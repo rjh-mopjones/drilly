@@ -151,6 +151,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Vercel's own endpoints (the Web Analytics script) are never cached: the
+  // platform updates them, and cacheFirst below would pin the first copy.
+  // Offline the script fails to load and nothing is counted, which is correct.
+  if (url.origin === self.location.origin && url.pathname.startsWith("/_vercel/")) {
+    return;
+  }
+
   // SPA navigations → network-first, cached shell offline. But a real
   // standalone HTML file (e.g. the printable cheat sheet) must serve ITSELF,
   // never the SPA shell — so don't use the /index.html fallback key for it

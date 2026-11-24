@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { Platform, View, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Analytics } from "@vercel/analytics/react";
 import { SettingsProvider, useSettings } from "../lib/settings";
 import { ThemeProvider, useTheme } from "../lib/theme";
 import { ManifestProvider } from "../lib/manifest";
@@ -63,8 +64,11 @@ export default function RootLayout() {
     );
   }
 
+  // Vercel Web Analytics: anonymous page views, no cookies. Web branch only,
+  // which also covers the Android app since its WebView loads this site.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <Analytics />
       <SafeAreaProvider>
         <SettingsProvider>
           <ThemeProvider>
