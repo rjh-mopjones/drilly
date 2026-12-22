@@ -1,5 +1,4 @@
-import { Redis } from "@upstash/redis";
-import { Ratelimit } from "@upstash/ratelimit";
+import { first, redis, withinRateLimit, WORD, type Req, type Res } from "./_shared";
 
 /**
  * Drill progress sync, keyed by a memorable word.
@@ -8,58 +7,11 @@ import { Ratelimit } from "@upstash/ratelimit";
  * factor. That makes two things load-bearing here, because the endpoint is
  * public on a public site — the rate limit, and the fact that a word is only
  * ever a key into an opaque blob of flashcard labels.
- *
- * The Upstash Marketplace integration injects KV_* names rather than the
- * UPSTASH_REDIS_REST_* pair that Redis.fromEnv() looks for, so the client is
- * constructed explicitly. fromEnv() would throw at runtime here.
  */
 
-const url = process.env.KV_REST_API_URL;
-const token = process.env.KV_REST_API_TOKEN;
-
-/** Lazy: the module must import cleanly even when env vars are absent. */
-let _redis: Redis | null = null;
-function redis(): Redis | null {
-  if (!url || !token) return null;
-  if (!_redis) _redis = new Redis({ url, token });
-  return _redis;
-}
-
-let _limiter: Ratelimit | null = null;
-function limiter(): Ratelimit | null {
-  const r = redis();
-  if (!r) return null;
-  if (!_limiter) {
-    _limiter = new Ratelimit({
-      redis: r,
-      // Generous for a human, hostile to someone enumerating words.
-      limiter: Ratelimit.slidingWindow(30, "1 m"),
-      prefix: "drill:rl",
-    });
-  }
-  return _limiter;
-}
-
 const KEY = (word: string) => `drill:v1:${word}`;
-/** Matches the client's normalise(): lowercase, trimmed, 8-64 chars. */
-const WORD = /^[a-z0-9][a-z0-9-]{7,63}$/;
 /** ~14k cards at ~50 bytes each, with headroom. Rejects abuse, not real use. */
 const MAX_BYTES = 512 * 1024;
-
-interface Req {
-  method?: string;
-  query: Record<string, string | string[] | undefined>;
-  body?: unknown;
-  headers: Record<string, string | string[] | undefined>;
-}
-interface Res {
-  status(code: number): Res;
-  json(body: unknown): void;
-  setHeader(k: string, v: string): void;
-}
-
-const first = (v: string | string[] | undefined) =>
-  (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default async function handler(req: Req, res: Res) {
   res.setHeader("Cache-Control", "no-store");
@@ -69,14 +21,8 @@ export default async function handler(req: Req, res: Res) {
     return res.status(503).json({ error: "Sync is not configured on this deployment." });
   }
 
-  const ip =
-    first(req.headers["x-forwarded-for"]).split(",")[0].trim() || "unknown";
-  const rl = limiter();
-  if (rl) {
-    const { success } = await rl.limit(ip);
-    if (!success) {
-      return res.status(429).json({ error: "Too many requests. Wait a minute." });
-    }
+  if (!(await withinRateLimit(req))) {
+    return res.status(429).json({ error: "Too many requests. Wait a minute." });
   }
 
   const word = first(
