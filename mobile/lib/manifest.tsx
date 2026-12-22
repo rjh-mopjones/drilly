@@ -10,6 +10,7 @@ import {
 import { Platform } from "react-native";
 import * as FS from "expo-file-system/legacy";
 import { SOURCES, type SourceConfig } from "./parser";
+import { loadPrivateSources, withPrivateSources } from "./privateContent";
 
 const IS_WEB = Platform.OS === "web";
 const REMOTE_BASE = "https://drilly-rjh-mopjones-projects.vercel.app";
@@ -122,7 +123,10 @@ export async function refreshManifest(): Promise<SourceConfig[]> {
 interface ManifestContextValue {
   sources: SourceConfig[];
   ready: boolean;
-  /** Force a remote refresh — used by pull-to-refresh in ItemList. */
+  /**
+   * Force a remote refresh — used by pull-to-refresh in ItemList, and after
+   * the sync word changes, since the word decides which private sources show.
+   */
   refresh: () => Promise<void>;
 }
 
@@ -138,6 +142,11 @@ export function ManifestProvider({ children }: { children: ReactNode }) {
       try {
         const loaded = await loadManifest();
         if (!cancelled) setSources(loaded);
+        // Second, so a slow or failed API call never holds up the public list.
+        const privateSources = await loadPrivateSources();
+        if (!cancelled && privateSources.length) {
+          setSources(withPrivateSources(loaded, privateSources));
+        }
       } catch {
         // Already seeded with bundled defaults
       } finally {
@@ -150,8 +159,11 @@ export function ManifestProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const fresh = await refreshManifest();
-    setSources(fresh);
+    const [fresh, privateSources] = await Promise.all([
+      refreshManifest(),
+      loadPrivateSources(),
+    ]);
+    setSources(withPrivateSources(fresh, privateSources));
   }, []);
 
   const value = useMemo(

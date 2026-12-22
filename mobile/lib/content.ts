@@ -21,6 +21,7 @@ import { Platform, Linking } from "react-native";
 import * as FS from "expo-file-system/legacy";
 import { Asset } from "expo-asset";
 import type { SourceConfig } from "./parser";
+import { isPrivateSource, loadPrivateMarkdown } from "./privateContent";
 
 const REMOTE_BASE = "https://drilly-rjh-mopjones-projects.vercel.app";
 
@@ -98,8 +99,10 @@ function nativeUrl(cfg: SourceConfig): string {
  * Web: fetch over HTTP, no filesystem cache (the browser caches GETs for us).
  * Native: cache-first via expo-file-system; bundled asset as offline fallback
  * on first launch; remote-only sources fall through to refreshSource.
+ * Private sources have no static file or cache: they always come from the API.
  */
 export async function loadSource(cfg: SourceConfig): Promise<string> {
+  if (isPrivateSource(cfg)) return loadPrivateMarkdown(cfg);
   if (IS_WEB) {
     const res = await fetch(webUrl(cfg));
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${webUrl(cfg)}`);
@@ -143,6 +146,7 @@ export async function loadSource(cfg: SourceConfig): Promise<string> {
  * error so the caller can fall back to whatever it already has.
  */
 export async function refreshSource(cfg: SourceConfig): Promise<string> {
+  if (isPrivateSource(cfg)) return loadPrivateMarkdown(cfg);
   if (IS_WEB) {
     const url = webUrl(cfg);
     const res = await fetch(url, { cache: "reload" });

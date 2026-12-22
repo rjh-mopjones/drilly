@@ -21,7 +21,7 @@ type Mode = "off" | "claim" | "connect" | "on";
 export function DrillSyncSection() {
   const palette = useTheme();
   const styles = useMemo(() => makeStyles(palette), [palette]);
-  const { sources } = useManifest();
+  const { sources, refresh: refreshManifest } = useManifest();
 
   const [mode, setMode] = useState<Mode>("off");
   const [word, setWordInput] = useState("");
@@ -102,6 +102,8 @@ export function DrillSyncSection() {
         const { all, n: count } = await readAll();
         await push(n, all);
         await setWord(n);
+        // The word decides which private sources this device can see.
+        void refreshManifest().catch(() => {});
         setSaved(n);
         setLocalCards(count);
         setSynced(Date.now());
@@ -113,7 +115,7 @@ export function DrillSyncSection() {
         setBusy(false);
       }
     },
-    [word, deckIds, readAll],
+    [word, deckIds, readAll, refreshManifest],
   );
 
   const syncNow = useCallback(async () => {
@@ -263,7 +265,12 @@ export function DrillSyncSection() {
               </Text>
             </Pressable>
             <Pressable
-              onPress={async () => { await setWord(""); setSaved(""); setMode("off"); }}
+              onPress={async () => {
+                await setWord("");
+                void refreshManifest().catch(() => {});
+                setSaved("");
+                setMode("off");
+              }}
               style={styles.button}
             >
               <Text style={styles.buttonText}>Stop syncing</Text>

@@ -64,6 +64,26 @@ Plain-markdown conventions the reader draws (`makeRules` in `ItemView.tsx`):
 - `patterns.md` ships in the native bundle: mirror to
   `mobile/assets/content/patterns.md` after editing.
 
+## Private sources
+
+Sources only some sync words can see. Their markdown is **never** in this repo
+or in `mobile/dist/`: it lives in a separate private repository, whose push
+script uploads it to the same Upstash Redis as drill sync
+(`private:v1:manifest`, `private:v1:md:<id>`, `private:v1:access`).
+
+- `api/private-content.ts` (POST `{ word, id? }`) returns the private manifest
+  entries, or one source's markdown, to a word on the access list. Every
+  refusal is the same 404. Shared Redis / rate-limit code is `api/_shared.ts`
+  (the underscore stops Vercel making it an endpoint).
+- The API stamps `file: "private/<id>"`; `isPrivateSource()` in
+  `mobile/lib/privateContent.ts` keys off that prefix, so `SourceConfig` and the
+  parser are untouched. `loadSource` / `refreshSource` route such a source to
+  the API, and `ManifestProvider` appends private sources after the public ones.
+- The section follows the sync word: set it under Settings → Sync and the
+  sources appear, clear it and they go. No redeploy to change content or access.
+- Markdown primers only, online only: no diagrams, cheat sheets or service
+  worker cache. Never add private content, source ids or access words here.
+
 ## Cheat sheets
 
 `web/public/*-cheatsheet.html` are standalone A4 print sheets. All 56 share a
