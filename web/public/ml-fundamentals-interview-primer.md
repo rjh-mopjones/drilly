@@ -44,6 +44,42 @@ The groundwork every machine-learning interview opens with: what ML actually *is
 
 Machine learning is **writing programs by example instead of by hand**. In classic software you specify the rules; in ML you supply input-output pairs and an algorithm searches for a function that reproduces them and, crucially, *keeps working on new inputs*. So the whole game is **generalization**: not "can the model memorize the training data" (a lookup table does that) but "does it perform on data drawn from the same distribution it will see in production." That reframes everything. You hold out a **test set** the model never touches during development precisely so you have an honest estimate of unseen-data performance. You worry about **distribution shift** because "same distribution" is an assumption that decays. You reach for ML only when the mapping is too complex or too fluid to hand-code (recognizing spam, ranking search results, forecasting demand) — and you reach for a plain `if` statement when the rule is known, stable, and auditable. The workflow is a loop: monitoring in production feeds back into reframing and retraining.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Classic software: a person writes the rules. Machine learning: an algorithm finds the function from input and output pairs. Either way it is then run on new inputs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who writes the function?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="50" text-anchor="start">Classic software</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="58" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="75.6" text-anchor="middle">Person</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="90.6" text-anchor="middle">writes rules</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="168" y="58" width="94" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="83.1" text-anchor="middle">Program</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="58" width="86" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="83.1" text-anchor="middle">Output</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="123,79 157,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M165,79L157,83.5L157,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="265,79 291,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M299,79L291,83.5L291,74.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="140" text-anchor="start">Machine learning</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="148" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="165.6" text-anchor="middle">Pairs (x, y)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="180.6" text-anchor="middle">examples</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="168" y="148" width="94" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="165.6" text-anchor="middle">Learned</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="180.6" text-anchor="middle">function</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="148" width="86" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="173.1" text-anchor="middle">Prediction</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="123,169 157,169"/>
+  <path fill="var(--accent)" d="M165,169L157,173.5L157,164.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="265,169 291,169"/>
+  <path fill="currentColor" fill-opacity=".8" d="M299,169L291,173.5L291,164.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="143" y="162" text-anchor="middle">search</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,220 215,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M215,193L219.5,201L210.5,201Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="234" text-anchor="middle">new, unseen x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">The test is the unseen x, not the training pairs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Machine learning** — algorithms that learn patterns from data to generalize to unseen inputs, rather than following explicitly programmed rules.
@@ -301,6 +337,54 @@ The paradigm that powers most production ML: learning a function from labeled ex
 **Mental model**
 
 Supervised learning is **curve-fitting with a conscience**. You have labeled pairs `(x, y)`. You assume the labels come from some unknown function plus noise, and you propose a *family* of candidate functions parameterized by `theta` (a line, a tree, a network). Learning = searching that family for the `theta` whose predictions best match the labels, where "best" is defined by a **loss function** you choose to reflect what you care about. Regression uses **MSE** (squared error, punishes big misses); classification uses **cross-entropy / log-loss** (punishes confident wrong probabilities). The "with a conscience" part is that you are *not* trying to match the training labels perfectly — that's memorization. You're trying to recover the underlying function so predictions transfer to new `x`. The whole tension of supervised learning — the choice of model family, the loss, the regularization — is a negotiation between fitting the data you have and generalizing to the data you don't. `theta` is what's learned; the family and the loss are what you bring.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="Regression fits a line and measures squared vertical misses. Classification fits a boundary and penalises confident wrong probabilities" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two targets, two losses</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="46" text-anchor="middle">Regression</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="46" text-anchor="middle">Classification</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,54 16,172"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,172 180,172"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,54 220,172"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,172 384,172"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="34,150.1 34,136.1"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="34" cy="136.1" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="56,138 56,150"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="56" cy="150" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="80,124.8 80,104.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="104.8" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="102,112.7 102,128.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="102" cy="128.7" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="124,100.6 124,90.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="124" cy="90.6" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="148,87.4 148,105.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="148" cy="105.4" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="166,77.5 166,68.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="166" cy="68.5" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="18,158.9 176,72"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="240" cy="82" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="256" cy="104" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="236" cy="122" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="268" cy="76" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="278" cy="98" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="254" cy="140" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="300" cy="72" r="4.5"/>
+  <circle fill="var(--accent)" cx="336" cy="96" r="4.5"/>
+  <circle fill="var(--accent)" cx="352" cy="122" r="4.5"/>
+  <circle fill="var(--accent)" cx="322" cy="142" r="4.5"/>
+  <circle fill="var(--accent)" cx="368" cy="92" r="4.5"/>
+  <circle fill="var(--accent)" cx="340" cy="156" r="4.5"/>
+  <circle fill="var(--accent)" cx="370" cy="150" r="4.5"/>
+  <circle fill="var(--accent)" cx="312" cy="160" r="4.5"/>
+  <circle fill="var(--accent)" cx="292" cy="148" r="4.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="252,170 346,60"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="190" text-anchor="middle">predict a number</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="190" text-anchor="middle">predict a class</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="208" text-anchor="middle">loss: MSE</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="302" y="208" text-anchor="middle">loss: cross-entropy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">Learning means searching for the theta with the lowest loss.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -573,6 +657,96 @@ Learning structure from data that has **no labels**. Two big jobs live here: (1)
 **Mental model**
 
 Supervised learning has an answer key; unsupervised learning doesn't. You're handed a pile of points and asked "what's the structure here?" — and structure is in the eye of the algorithm. That's the central mental shift: **each method imposes its own notion of structure**, and the results are only as sensible as that assumption's fit to your data. k-means asks "where are the `k` blob centers?" and *assumes* roughly spherical, similar-sized blobs — feed it crescents and it fails confidently. DBSCAN asks "where are the dense regions?" and finds arbitrary shapes plus outliers, but stumbles when densities vary. PCA asks "which few directions capture the most variance?" and *assumes* the interesting structure is linear and high-variance. Because there's no label to score against, you can't just "check accuracy" — you're evaluating with internal geometry (are clusters tight and separated?) and, above all, **whether the structure is useful downstream**. Unsupervised learning is exploratory and assumption-laden; the skill is matching the method's built-in worldview to your data and staying honest about validation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Two interlocking crescents. k-means cuts straight across both; DBSCAN follows the dense shapes and leaves one sparse point as noise" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same points, two worldviews</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="46" text-anchor="middle">k-means</text>
+  <circle fill="var(--accent)" cx="122.4" cy="124.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="73.4" cy="104.1" r="4.5"/>
+  <circle fill="var(--accent)" cx="120.4" cy="112.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="77.5" cy="110" r="4.5"/>
+  <circle fill="var(--accent)" cx="121.8" cy="104.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="78" cy="122.5" r="4.5"/>
+  <circle fill="var(--accent)" cx="113.6" cy="96.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="80.7" cy="127.2" r="4.5"/>
+  <circle fill="var(--accent)" cx="111.3" cy="84.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="90.4" cy="139.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="100.6" cy="79.7" r="4.5"/>
+  <circle fill="var(--accent)" cx="97.6" cy="141.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="95.4" cy="78.3" r="4.5"/>
+  <circle fill="var(--accent)" cx="105.5" cy="147.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="83.8" cy="74.9" r="4.5"/>
+  <circle fill="var(--accent)" cx="114.1" cy="153.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="76.6" cy="69.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="124.3" cy="153.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="66.7" cy="72.5" r="4.5"/>
+  <circle fill="var(--accent)" cx="136" cy="149" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="54.9" cy="76.3" r="4.5"/>
+  <circle fill="var(--accent)" cx="143.7" cy="148.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="44.2" cy="81.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="153.7" cy="146.3" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="35.9" cy="85.9" r="4.5"/>
+  <circle fill="var(--accent)" cx="158" cy="137.1" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="32.3" cy="95.2" r="4.5"/>
+  <circle fill="var(--accent)" cx="168.6" cy="131.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="27.3" cy="104.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="171" cy="122.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="24.1" cy="110.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="172" cy="111.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="26.4" cy="124.4" r="4.5"/>
+  <circle fill="var(--accent)" cx="171.4" cy="103.6" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54.1,87.9 68.1,101.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54.1,101.9 68.1,87.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126.1,121.2 140.1,135.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126.1,135.2 140.1,121.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="124.4,52.6 69.8,170.5"/>
+  <circle fill="var(--accent)" cx="169" cy="67" r="4.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="303" y="46" text-anchor="middle">DBSCAN</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="326.4" cy="124.4" r="4.5"/>
+  <circle fill="var(--accent)" cx="277.4" cy="104.1" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="324.4" cy="112.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="281.5" cy="110" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="325.8" cy="104.5" r="4.5"/>
+  <circle fill="var(--accent)" cx="282" cy="122.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="317.6" cy="96.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="284.7" cy="127.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="315.3" cy="84.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="294.4" cy="139.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="304.6" cy="79.7" r="4.5"/>
+  <circle fill="var(--accent)" cx="301.6" cy="141.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="299.4" cy="78.3" r="4.5"/>
+  <circle fill="var(--accent)" cx="309.5" cy="147.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="287.8" cy="74.9" r="4.5"/>
+  <circle fill="var(--accent)" cx="318.1" cy="153.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="280.6" cy="69.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="328.3" cy="153.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="270.7" cy="72.5" r="4.5"/>
+  <circle fill="var(--accent)" cx="340" cy="149" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="258.9" cy="76.3" r="4.5"/>
+  <circle fill="var(--accent)" cx="347.7" cy="148.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="248.2" cy="81.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="357.7" cy="146.3" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="239.9" cy="85.9" r="4.5"/>
+  <circle fill="var(--accent)" cx="362" cy="137.1" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="236.3" cy="95.2" r="4.5"/>
+  <circle fill="var(--accent)" cx="372.6" cy="131.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="231.3" cy="104.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="375" cy="122.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="228.1" cy="110.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="376" cy="111.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="230.4" cy="124.4" r="4.5"/>
+  <circle fill="var(--accent)" cx="375.4" cy="103.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="373" cy="67" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="71" text-anchor="end">noise</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,44 200,206"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="195" text-anchor="middle">assumes round blobs,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="210" text-anchor="middle">cuts each crescent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="195" text-anchor="middle">follows density,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="210" text-anchor="middle">finds each shape</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="233" text-anchor="middle">No labels, so neither one reports an error.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -954,6 +1128,34 @@ The third paradigm of machine learning — the one that isn't supervised or unsu
 
 Picture training a dog. You can't label every muscle movement, but you can reward it after it sits. The dog (agent) tries actions, occasionally gets a treat (reward), and gradually shifts its behavior (policy) toward whatever earns treats. The hard part is that the treat comes *after* a sequence of actions — the **credit assignment problem**: which of the last ten things caused the reward? RL is the machinery for learning under **delayed, sparse, evaluative** feedback. The loop is: observe state s -> pick action a -> environment returns reward r and next state s'. Repeat. The agent's goal is not to maximize the *immediate* reward but the **cumulative discounted return** G = r_0 + gamma*r_1 + gamma^2*r_2 + ..., where the **discount factor gamma** (0..1) trades off "treats now" against "treats later." Everything in RL — value functions, Q-learning, policy gradients — is a different strategy for estimating and maximizing that long-run return from trial-and-error experience.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="The agent sends an action to the environment, which returns a reward and next state. Later rewards are discounted by powers of gamma" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Learning from delayed reward</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="62" width="104" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="84.6" text-anchor="middle">Agent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="99.6" text-anchor="middle">follows a policy</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="62" width="104" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="92.1" text-anchor="middle">Environment</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="121,76 271,76"/>
+  <path fill="var(--accent)" d="M279,76L271,80.5L271,71.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="69" text-anchor="middle">action a</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="279,100 129,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M121,100L129,95.5L129,104.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="116" text-anchor="middle">reward r, next state s'</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="148" text-anchor="start">What it maximises: the discounted sum</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,222 380,222"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="164" width="50" height="58" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="238" text-anchor="middle">r_0</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="181.4" width="50" height="40.6" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="238" text-anchor="middle">gamma * r_1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="193.6" width="50" height="28.4" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="238" text-anchor="middle">gamma^2 * r_2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="202.1" width="50" height="19.9" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="238" text-anchor="middle">gamma^3 * r_3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">A treat now counts in full; later treats count for less.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Agent** — the learner/decision-maker that chooses actions.
@@ -1195,6 +1397,62 @@ The single most important conceptual lens in all of classical machine learning: 
 **Mental model**
 
 Imagine shooting arrows at a target, and you repeat the whole training process on many different training sets. **Bias** is how far your *average* arrow lands from the bullseye — a systematic offset caused by wrong assumptions (your model is too simple to capture the truth). **Variance** is how *scattered* your arrows are around their own average — sensitivity to the particular training set you happened to get. Four regimes: low bias + low variance (arrows clustered on the bullseye — the goal); high bias + low variance (tightly clustered but off-target — **underfitting**, e.g. a straight line fit to a curve); low bias + high variance (centered on target but wildly scattered — **overfitting**, e.g. a degree-15 polynomial that snakes through every training point); high bias + high variance (the worst). The tradeoff exists because the *same knob* — model **capacity** — moves both: add capacity and you reduce bias (the model can fit the true shape) but raise variance (it also fits the noise). The art is finding the capacity that minimizes their *sum*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Four targets: low or high bias against low or high variance. High variance scatters the shots, high bias shifts them off centre" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each dot: a model from a new sample</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="46" text-anchor="middle">Low variance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="46" text-anchor="middle">High variance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="106" text-anchor="start">Low</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="121" text-anchor="start">bias</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="232" text-anchor="start">High</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="247" text-anchor="start">bias</text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="106" r="48"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="106" r="32"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="106" r="16"/>
+  <circle fill="var(--accent)" cx="145.1" cy="103.2" r="3.6"/>
+  <circle fill="var(--accent)" cx="153.5" cy="100.4" r="3.6"/>
+  <circle fill="var(--accent)" cx="156.3" cy="108.1" r="3.6"/>
+  <circle fill="var(--accent)" cx="148.6" cy="112.3" r="3.6"/>
+  <circle fill="var(--accent)" cx="143.7" cy="109.5" r="3.6"/>
+  <circle fill="var(--accent)" cx="151.4" cy="106.7" r="3.6"/>
+  <circle fill="var(--accent)" cx="154.2" cy="111.6" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="106" r="48"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="106" r="32"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="106" r="16"/>
+  <circle fill="var(--accent)" cx="281" cy="94" r="3.6"/>
+  <circle fill="var(--accent)" cx="317" cy="82" r="3.6"/>
+  <circle fill="var(--accent)" cx="329" cy="115" r="3.6"/>
+  <circle fill="var(--accent)" cx="296" cy="133" r="3.6"/>
+  <circle fill="var(--accent)" cx="275" cy="121" r="3.6"/>
+  <circle fill="var(--accent)" cx="308" cy="109" r="3.6"/>
+  <circle fill="var(--accent)" cx="320" cy="130" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="232" r="48"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="232" r="32"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="150" cy="232" r="16"/>
+  <circle fill="var(--accent)" cx="167.1" cy="209.2" r="3.6"/>
+  <circle fill="var(--accent)" cx="175.5" cy="206.4" r="3.6"/>
+  <circle fill="var(--accent)" cx="178.3" cy="214.1" r="3.6"/>
+  <circle fill="var(--accent)" cx="170.6" cy="218.3" r="3.6"/>
+  <circle fill="var(--accent)" cx="165.7" cy="215.5" r="3.6"/>
+  <circle fill="var(--accent)" cx="173.4" cy="212.7" r="3.6"/>
+  <circle fill="var(--accent)" cx="176.2" cy="217.6" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="232" r="48"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="232" r="32"/>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="302" cy="232" r="16"/>
+  <circle fill="var(--accent)" cx="307.2" cy="202.4" r="3.6"/>
+  <circle fill="var(--accent)" cx="336" cy="192.8" r="3.6"/>
+  <circle fill="var(--accent)" cx="345.6" cy="219.2" r="3.6"/>
+  <circle fill="var(--accent)" cx="319.2" cy="233.6" r="3.6"/>
+  <circle fill="var(--accent)" cx="302.4" cy="224" r="3.6"/>
+  <circle fill="var(--accent)" cx="328.8" cy="214.4" r="3.6"/>
+  <circle fill="var(--accent)" cx="338.4" cy="231.2" r="3.6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="150" y="171" text-anchor="middle">the goal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="171" text-anchor="middle">overfitting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="297" text-anchor="middle">underfitting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="297" text-anchor="middle">the worst</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1463,6 +1721,27 @@ The applied, hands-on twin of the bias-variance topic: how overfitting and under
 **Mental model**
 
 Think of model capacity as a dial from "too dumb to learn" to "smart enough to memorize the answer key." At low capacity the model **underfits**: it can't capture the pattern, so it does badly on *both* the training data and new data — both errors are high and close. Crank the dial up and the model does progressively better on training data; at some point it starts doing *worse* on new data even as training error keeps dropping — that's **overfitting**, where it's memorizing the training set (including noise) rather than learning the general rule. The two signals you watch are **training error** (can the model fit at all?) and **validation error** (does it generalize?), and the **gap between them** is your compass. Underfitting: both high, small gap — move the dial up. Overfitting: train low, val high, big gap — move the dial down or feed more data. The whole game is finding the capacity where validation error bottoms out — enough to learn the signal, not so much that it memorizes the noise.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Error against capacity. Training error keeps falling while validation error falls, bottoms out and rises, opening a gap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Read the gap between the curves</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,48 40,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,200 384,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="44,83 50,90 56.1,96.6 62.1,102.7 68.2,108.5 74.2,113.8 80.2,118.7 86.3,123.3 92.3,127.6 98.4,131.6 104.4,135.4 110.4,138.9 116.5,142.1 122.5,145.1 128.6,147.9 134.6,150.5 140.7,153 146.7,155.2 152.7,157.3 158.8,159.3 164.8,161.1 170.9,162.8 176.9,164.4 182.9,165.9 189,167.3 195,168.6 201.1,169.8 207.1,170.9 213.1,171.9 219.2,172.9 225.2,173.8 231.3,174.6 237.3,175.4 243.3,176.1 249.4,176.8 255.4,177.4 261.5,178 267.5,178.6 273.6,179.1 279.6,179.6 285.6,180 291.7,180.4 297.7,180.8 303.8,181.1 309.8,181.5 315.8,181.8 321.9,182.1 327.9,182.3 334,182.6 340,182.8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="44,77 50,84 56.1,90.6 62.1,96.7 68.2,102.5 74.2,107.8 80.2,112.7 86.3,117.3 92.3,121.6 98.4,125.6 104.4,129.2 110.4,132.5 116.5,135.5 122.5,138.2 128.6,140.6 134.6,142.8 140.7,144.8 146.7,146.5 152.7,148 158.8,149.3 164.8,150.4 170.9,151.3 176.9,152 182.9,152.6 189,153 195,153.2 201.1,153.3 207.1,153.2 213.1,153 219.2,152.7 225.2,152.2 231.3,151.7 237.3,151 243.3,150.1 249.4,149.2 255.4,148.2 261.5,147 267.5,145.8 273.6,144.4 279.6,143 285.6,141.5 291.7,139.8 297.7,138.1 303.8,136.3 309.8,134.4 315.8,132.4 321.9,130.4 327.9,128.2 334,126 340,123.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="201.4,58 201.4,200"/>
+  <circle fill="var(--accent)" cx="201.4" cy="153.3" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="201.4" y="50" text-anchor="middle">sweet spot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="186.8" text-anchor="start">train</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="115.7" text-anchor="middle">validation</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="318,135.7 318,177.9"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="312" y="162.8" text-anchor="end">gap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="60" text-anchor="start">error</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="216" text-anchor="middle">model capacity</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="234" text-anchor="middle">Underfit: both high</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="234" text-anchor="middle">Overfit: big gap</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1776,6 +2055,37 @@ Regularization is the family of techniques that fight **overfitting** by discour
 
 Unregularized fitting has one goal: make the training loss as small as possible. Given enough capacity it will contort the model to chase every point, including the noise — that's overfitting, and it shows up as huge, twitchy weights and a big train/val gap. Regularization changes the objective from "fit the data" to "fit the data **and** stay simple": `total_loss = data_loss + lambda*complexity_penalty`. Now the optimizer has to buy every increase in weight magnitude with a reduction in fit that's worth it. Small, unhelpful weights get pushed toward zero because they cost penalty without paying their way. The knob `lambda` sets the exchange rate: `lambda=0` is no regularization (pure fit, max variance); `lambda` huge crushes all weights to zero (pure penalty, max bias, underfit). The sweet spot lives in between and you find it by cross-validation, not by eye. The unifying idea across L1/L2/dropout/early-stopping is identical: constrain the effective capacity so the model can't memorize noise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Loss contours meeting the L2 circle away from the axes, and the L1 diamond at a corner where one weight is exactly zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why L1 gives exact zeros</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="46" text-anchor="middle">L2 / Ridge</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="18,166 160,166"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="84,220 84,68"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="84" cy="166" r="46"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="113.9" cy="94.7" r="31.3"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="113.9" cy="94.7" r="19.4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="113.9" cy="94.7" r="8.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="113.9" cy="94.7" r="2.5"/>
+  <circle fill="var(--accent)" cx="101.8" cy="123.6" r="5.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="181" text-anchor="end">w1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="78" text-anchor="end">w2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="284" y="46" text-anchor="middle">L1 / Lasso</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="218,166 360,166"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="284,220 284,68"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M330,166L284,120L238,166L284,212Z"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="313.9" cy="94.7" r="39.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="313.9" cy="94.7" r="24.3"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="313.9" cy="94.7" r="11"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="313.9" cy="94.7" r="2.5"/>
+  <circle fill="var(--accent)" cx="284" cy="120" r="5.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="181" text-anchor="end">w1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="78" text-anchor="end">w2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="238" text-anchor="middle">both weights shrink</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="284" y="238" text-anchor="middle">lands on a corner: w1 = 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Dashed rings: equal data loss. Shape: the penalty budget.</text>
+</svg>
+```
+
 **Key terms**
 
 - **L2 / Ridge / weight decay** — penalty `lambda*sum(w^2)`; shrinks all weights smoothly toward zero, none reach exactly zero.
@@ -2014,6 +2324,54 @@ Cross-validation (CV) is how you estimate how well a model will generalize *befo
 **Mental model**
 
 Every number you compute on data the model trained on is a lie about generalization — the model has already seen the answers. So you always hold out data. A single split (e.g. 80/20) does this but has two flaws: the estimate is **noisy** (you got lucky or unlucky with which 20% landed in validation) and you **waste** 20% of your data for training. K-fold fixes both: split into k equal parts, train on k-1 and validate on the held-out 1, **rotate** so every point is validated exactly once, and average the k scores. Now every point contributes to both training and validation (across folds), and averaging cuts the variance of the estimate. The deeper discipline is a *hierarchy of held-out data*: the **validation** set (or CV folds) is spent making decisions — which model, which hyperparameters — and the **test** set is a sealed vault opened once at the very end to get an honest number. The instant a decision is influenced by the test set, that set is contaminated and its estimate is optimistic. Guarding that boundary is most of what "doing CV right" means.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Five rounds of five-fold cross-validation, each holding out a different fold, beside a sealed test set" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Rotate the held-out fold</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="182" y="48" text-anchor="middle">Training data, 5 folds</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="352" y="48" text-anchor="middle">Test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="74" text-anchor="end">Round 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="58" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="113" y="58" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="58" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="207" y="58" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="58" width="44" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="102" text-anchor="end">Round 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="86" width="44" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="113" y="86" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="86" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="207" y="86" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="86" width="44" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="130" text-anchor="end">Round 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="114" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="113" y="114" width="44" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="114" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="207" y="114" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="114" width="44" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="158" text-anchor="end">Round 4</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="142" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="113" y="142" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="142" width="44" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="207" y="142" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="142" width="44" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="186" text-anchor="end">Round 5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="170" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="113" y="170" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="170" width="44" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="207" y="170" width="44" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="254" y="170" width="44" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="58" width="68" height="135" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="106" text-anchor="middle">sealed:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="121" text-anchor="middle">opened</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="136" text-anchor="middle">once, at</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="151" text-anchor="middle">the end</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="206" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="86" y="217" text-anchor="start">validate</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="206" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="217" text-anchor="start">train</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">Average the five scores to choose; test only to report.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2264,6 +2622,31 @@ This topic is about measuring a classifier correctly — which is harder and mor
 
 Start from the **confusion matrix**: every prediction is one of TP, FP, TN, FN. Every scalar metric is just a different summary of those four counts, emphasizing different mistakes. The two mistakes are not symmetric in the real world — a **false positive** (flag something that's fine) and a **false negative** (miss something that's bad) usually have very different costs, and *that asymmetry should drive your metric choice*. **Precision** answers "when I say positive, am I right?" (cost of FP); **recall** answers "of all the real positives, how many did I find?" (cost of FN). You can trade one for the other by moving the **threshold**: lower it to catch more (recall up, precision down), raise it to be more selective (precision up, recall down). Because most classifiers output a *score*, not a hard label, the threshold is a knob you set *after* training based on business cost — and threshold-free metrics (AUC) evaluate the *ranking* across all thresholds at once. The cardinal sin is **accuracy under imbalance**: when 99% of data is one class, predicting that class always scores 99% while being worthless.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Overlapping score distributions for negatives and positives cut by a threshold, giving true negatives, false negatives, false positives and true positives" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The threshold sets the mistakes</text>
+  <path fill="currentColor" fill-opacity=".1" d="M208,182L208,152.7L211.2,155.9L214.3,158.9L217.5,161.7L220.7,164.2L223.9,166.5L227,168.6L230.2,170.4L233.4,172.1L236.6,173.5L239.7,174.8L242.9,175.9L246.1,176.9L249.2,177.7L252.4,178.5L255.6,179.1L258.8,179.6L261.9,180L265.1,180.4L268.3,180.7L271.4,181L274.6,181.2L277.8,181.3L281,181.5L284.1,181.6L287.3,181.7L290.5,181.7L293.7,181.8L296.8,181.8L300,181.9L300,182Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" d="M130,182L130,181.3L132.7,181.1L135.4,181L138.1,180.8L140.8,180.5L143.4,180.3L146.1,179.9L148.8,179.6L151.5,179.2L154.2,178.7L156.9,178.1L159.6,177.5L162.3,176.8L165,176L167.7,175.1L170.3,174.1L173,173L175.7,171.8L178.4,170.4L181.1,168.9L183.8,167.3L186.5,165.6L189.2,163.7L191.9,161.7L194.6,159.5L197.2,157.2L199.9,154.8L202.6,152.2L205.3,149.6L208,146.8L208,182Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,182 384,182"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="20,179.1 25.7,178 31.4,176.5 37.1,174.5 42.9,172 48.6,168.8 54.3,165 60,160.4 65.7,155 71.4,148.9 77.1,142 82.9,134.6 88.6,126.7 94.3,118.5 100,110.4 105.7,102.5 111.4,95.3 117.1,89.1 122.9,84 128.6,80.4 134.3,78.4 140,78.1 145.7,79.6 151.4,82.7 157.1,87.4 162.9,93.3 168.6,100.3 174.3,108 180,116.1 185.7,124.2 191.4,132.2 197.1,139.9 202.9,146.9 208.6,153.3 214.3,158.9 220,163.7 225.7,167.7 231.4,171.1 237.1,173.8 242.9,175.9 248.6,177.6 254.3,178.8 260,179.8 265.7,180.5 271.4,181 277.1,181.3 282.9,181.5 288.6,181.7 294.3,181.8 300,181.9"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,181.3 135.2,181 140.4,180.6 145.6,180 150.7,179.3 155.9,178.3 161.1,177.1 166.3,175.6 171.5,173.6 176.7,171.3 181.8,168.5 187,165.2 192.2,161.4 197.4,157.1 202.6,152.3 207.8,147 212.9,141.4 218.1,135.5 223.3,129.5 228.5,123.6 233.7,117.9 238.9,112.6 244,107.8 249.2,103.9 254.4,100.9 259.6,98.9 264.8,98 270,98.3 275.1,99.8 280.3,102.3 285.5,105.9 290.7,110.2 295.9,115.3 301.1,120.8 306.2,126.7 311.4,132.7 316.6,138.7 321.8,144.4 327,149.8 332.2,154.9 337.3,159.4 342.5,163.5 347.7,167 352.9,170.1 358.1,172.6 363.3,174.7 368.4,176.4 373.6,177.8 378.8,178.9 384,179.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="208,56 208,202"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="50" text-anchor="middle">threshold</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="88" text-anchor="middle">negatives</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="340" y="100" text-anchor="middle">positives</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="140" text-anchor="middle">TN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="140" text-anchor="middle">TP</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="190" y="198" text-anchor="middle">FN</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="227" y="198" text-anchor="middle">FP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="198" text-anchor="start">low score</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="198" text-anchor="end">high score</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="224" text-anchor="start">Move left: fewer FN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="240" text-anchor="start">recall up, precision down</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="224" text-anchor="end">Move right: fewer FP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="240" text-anchor="end">precision up, recall down</text>
+</svg>
+```
+
 **Key terms**
 
 - **Confusion matrix** — the 2x2 table of TP, FP, TN, FN; the source of every classification metric.
@@ -2508,6 +2891,32 @@ How to score a model whose output is a **number** (regression) or an **ordered l
 
 Every regression metric is a choice about **how much a big miss should hurt relative to a small one**. Square the errors (MSE/RMSE) and a single 10-unit miss counts as much as a hundred 1-unit misses — large errors and outliers dominate, and the model bends to appease them. Take absolute values (MAE) and every unit of error counts the same — the model chases the **median**, shrugs at outliers. That one dial — the loss's curvature — explains most of the family. R^2 rescales error against a dumb baseline (always predict the mean), so it answers "am I better than guessing the average, and by how much?" on a 0-to-1-ish scale that transfers across datasets. Ranking metrics throw away absolute values entirely and ask only: **did the good stuff end up near the top?** Position matters (a right answer at rank 1 beats the same answer at rank 9), so they discount by position. Pick the metric by imagining the *decision* the number drives and the *cost* of each kind of mistake.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Penalty against size of error. Absolute error grows in a straight line, squared error curves up sharply, so one big miss dominates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much should a big miss hurt?</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="30,196 370,196"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,196 200,58"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="55.1,67 60,75.6 64.9,83.9 69.8,91.9 74.7,99.6 79.7,107 84.6,114.1 89.5,121 94.4,127.5 99.3,133.7 104.2,139.6 109.1,145.3 114,150.6 119,155.6 123.9,160.4 128.8,164.8 133.7,169 138.6,172.8 143.5,176.4 148.4,179.7 153.3,182.6 158.2,185.3 163.2,187.7 168.1,189.7 173,191.5 177.9,193 182.8,194.2 187.7,195.1 192.6,195.7 197.5,196 202.5,196 207.4,195.7 212.3,195.1 217.2,194.2 222.1,193 227,191.5 231.9,189.7 236.8,187.7 241.8,185.3 246.7,182.6 251.6,179.7 256.5,176.4 261.4,172.8 266.3,169 271.2,164.8 276.1,160.4 281,155.6 286,150.6 290.9,145.3 295.8,139.6 300.7,133.7 305.6,127.5 310.5,121 315.4,114.1 320.3,107 325.3,99.6 330.2,91.9 335.1,83.9 340,75.6 344.9,67"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="48.2,153.1 200,196 351.8,153.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="246,196 246,183"/>
+  <circle fill="var(--accent)" cx="246" cy="183" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="246" cy="183" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="338,196 338,79"/>
+  <circle fill="var(--accent)" cx="338" cy="79" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="338" cy="157" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="326" y="82" text-anchor="end">squared</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="97" text-anchor="end">9 times</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="146" text-anchor="middle">absolute</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="176" text-anchor="start">3 times</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="212" text-anchor="middle">1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="212" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="212" text-anchor="middle">error</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="234" text-anchor="start">RMSE: big misses dominate</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="234" text-anchor="end">MAE: each unit is equal</text>
+</svg>
+```
+
 **Key terms**
 
 - **MSE** — mean of squared errors, `mean((y - yhat)^2)`; units are target-squared, so hard to interpret directly.
@@ -2736,6 +3145,76 @@ Turning raw data into the inputs a model can actually learn from — historicall
 **Mental model**
 
 A model can only draw the decision boundaries its representation allows. Linear/logistic regression can only combine features additively, so *you* have to hand it the interactions and non-linearities (via polynomial terms, ratios, buckets) it can't discover itself. Trees can carve axis-aligned boxes, so they find some interactions for free but struggle with smooth diagonal relationships and things like "distance between two points." Feature engineering is the act of **rewriting the data into the coordinate system where the pattern is easy to express** — the same problem that's hard in raw pixels or raw timestamps becomes trivial once you extract the right feature (day-of-week, radius, TF-IDF weight). Two constant disciplines govern it: (a) **is this feature available at prediction time, and computed the same way then?** (else you've built leakage or train/serve skew), and (b) **does this transformation match what the model needs** — scaling matters enormously to kNN and vanishes for a random forest. Good feature engineering is domain knowledge encoded as arithmetic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="An inner cluster ringed by another class cannot be split by a line in x and y, but one threshold on the radius separates them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Change the coordinates, not the model</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="48" text-anchor="middle">Raw: x and y</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="28,60 28,176"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="28,176 160,176"/>
+  <circle fill="var(--accent)" cx="98" cy="116" r="4.5"/>
+  <circle fill="var(--accent)" cx="89.4" cy="120.2" r="4.5"/>
+  <circle fill="var(--accent)" cx="94.7" cy="107.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="100.4" cy="124.4" r="4.5"/>
+  <circle fill="var(--accent)" cx="81.4" cy="113.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="106.7" cy="108" r="4.5"/>
+  <circle fill="var(--accent)" cx="89.5" cy="132.6" r="4.5"/>
+  <circle fill="var(--accent)" cx="85.1" cy="98.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="114.3" cy="123.4" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="134.8" cy="120.1" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="133.7" cy="137.2" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="125.2" cy="153.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="109.7" cy="166.6" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="90.1" cy="160" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="71.8" cy="158.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="54.1" cy="149.7" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="52.7" cy="129.3" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="46.7" cy="112.3" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="48.1" cy="92.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="66.2" cy="83.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="79.2" cy="71.8" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="97.4" cy="65.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="112.5" cy="78.5" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="128.3" cy="85.7" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="141.1" cy="99.7" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="48,72 150,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,116 204,116"/>
+  <path fill="var(--accent)" d="M212,116L204,120.5L204,111.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="294" y="48" text-anchor="middle">Engineered: radius</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="228,126 388,126"/>
+  <circle fill="var(--accent)" cx="244.8" cy="116" r="4.5"/>
+  <circle fill="var(--accent)" cx="250.7" cy="104" r="4.5"/>
+  <circle fill="var(--accent)" cx="256.7" cy="92" r="4.5"/>
+  <circle fill="var(--accent)" cx="262.6" cy="116" r="4.5"/>
+  <circle fill="var(--accent)" cx="268.6" cy="104" r="4.5"/>
+  <circle fill="var(--accent)" cx="274.5" cy="92" r="4.5"/>
+  <circle fill="var(--accent)" cx="280.4" cy="116" r="4.5"/>
+  <circle fill="var(--accent)" cx="286.4" cy="104" r="4.5"/>
+  <circle fill="var(--accent)" cx="292.3" cy="92" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="344.7" cy="116" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="355.5" cy="104" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="366.3" cy="92" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="377.1" cy="80" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="353.3" cy="116" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="364.1" cy="104" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="374.9" cy="92" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="351.2" cy="80" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="362" cy="116" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="372.8" cy="104" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="349" cy="92" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="359.8" cy="80" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="370.6" cy="116" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="346.9" cy="104" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="357.7" cy="92" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="368.5" cy="80" r="4.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="317.7,66 317.7,138"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="317.7" y="154" text-anchor="middle">one threshold</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="142" text-anchor="end">radius</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="196" text-anchor="middle">no straight line works</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="196" text-anchor="middle">a linear model is enough</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="226" text-anchor="middle">Use only what is known at prediction time.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3003,6 +3482,33 @@ The single most common reason a model looks brilliant offline and dies in produc
 
 Imagine freezing time at the exact instant your model must predict. **Only information that exists and is knowable at that instant is legal.** Leakage is any feature, any preprocessing statistic, any row overlap that smuggles in knowledge from *after* that instant or from the *answer itself*. The model isn't cheating on purpose — it's an optimizer, and if a shortcut feature perfectly predicts the label, it will gleefully use it, learn nothing generalizable, and hand you a 0.99 AUC. The betrayal comes at serving time when that feature is absent, empty, or computed differently, and the model face-plants. The mental habit that prevents nearly all of it: for every feature and every transformation, ask **"would I know this, computed exactly this way, at the moment of prediction — before the outcome is known?"** If the scaler's mean was computed using test rows, if the "account_closed_date" only exists for churned users, if a rolling average included tomorrow, if the same patient is in train and test — the answer is no, and you have a leak.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A timeline cut at the moment of prediction. Information before it is legal; fields filled in afterwards, future values and the label are leaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Freeze time at the prediction</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="210,42 210,196"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="50" text-anchor="middle">Known now: legal</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="50" text-anchor="middle">Not yet known: a leak</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="60" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="78.1" text-anchor="middle">past purchases</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="96" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="114.1" text-anchor="middle">account age</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="132" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="150.1" text-anchor="middle">averages up to today</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="226" y="60" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="78.1" text-anchor="middle">account_closed_date</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="226" y="96" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="114.1" text-anchor="middle">average incl. tomorrow</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="226" y="132" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="150.1" text-anchor="middle">the label itself</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,184 380,184"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,184L380,188.5L380,179.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="200" text-anchor="end">time</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="212" text-anchor="middle">moment of prediction</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">Same rule for statistics: a mean computed with</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="249" text-anchor="middle">test rows also carries information it should not.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data leakage** — information available at training time that won't be available (the same way) at prediction time, inflating offline performance.
@@ -3257,6 +3763,55 @@ The unglamorous 80% of real ML work: turning messy raw data into something a mod
 **Mental model**
 
 Think of data prep as building a repeatable transformation, not a one-off cleanup. Every operation you do to the data — imputing a mean, computing a scaling factor, learning SMOTE's synthetic points, fitting a target encoder — has *parameters learned from data*. The golden question for each is: "was this learned from the training set only, or did the test set sneak in?" If the answer is anything but "train only," you have leakage and your offline metric is a fantasy. That's why the split comes first and the pipeline exists: the pipeline is a machine that gets *fit* on train and *applied* to val/test, so every learned parameter respects the wall. For imbalance, the mental shift is that the model isn't broken — your *metric* and your *decision threshold* are. A classifier that predicts "not fraud" every time is a perfect accuracy-optimizer; you have to change what you're optimizing (weights/loss) or how you evaluate (PR-AUC) or where you cut (threshold), and often resample only inside the training fold.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Data is split first. The training side fits the imputer and resampler and the model; learned parameters are applied to the untouched test side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Split first, then fit</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="38" width="180" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Raw data</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,69 117.1,86.3"/>
+  <path fill="var(--accent)" d="M110,90L115,82.3L119.2,90.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,69 294.6,87"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,90L292.9,91.2L296.3,82.8Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="86" text-anchor="middle">split</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="92" width="196" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="110.1" text-anchor="middle">Training rows</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="92" width="160" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="110.1" text-anchor="middle">Test rows</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,123 110,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,138L105.5,130L114.5,130Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="140" width="196" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="158.6" text-anchor="middle">Fit imputer and scaler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="173.6" text-anchor="middle">learns means, medians</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,187 110,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,202L105.5,194L114.5,194Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="204" width="196" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="222.6" text-anchor="middle">Resample or weight</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="237.6" text-anchor="middle">SMOTE on this side only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,251 110,256"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,264L105.5,256L114.5,256Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="266" width="196" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="285.1" text-anchor="middle">Fit model</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="308,123 308,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,138L303.5,130L312.5,130Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="140" width="160" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="158.6" text-anchor="middle">Apply only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="173.6" text-anchor="middle">nothing is learned</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="211,162 217,162"/>
+  <path fill="var(--accent)" d="M225,162L217,166.5L217,157.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="308,187 308,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,202L303.5,194L312.5,194Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="204" width="160" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="222.6" text-anchor="middle">Real class ratio</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="237.6" text-anchor="middle">never resampled</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="308,251 308,256"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,264L303.5,256L312.5,256Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="266" width="160" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="285.1" text-anchor="middle">Score: PR-AUC, F1</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="211,281 217,281"/>
+  <path fill="var(--accent)" d="M225,281L217,285.5L217,276.5Z"/>
+</svg>
+```
 
 **Key terms**
 
@@ -3544,6 +4099,42 @@ The workhorse baselines that every ML project should start with: **linear regres
 
 A linear model assumes the answer is a weighted sum of the inputs. For regression, that sum *is* the prediction: `y_hat = w1*x1 + w2*x2 + ... + b`. For classification, you take that same weighted sum (call it `z`) and squash it through the **sigmoid** into a probability between 0 and 1: `p = 1/(1+exp(-z))`. The crucial insight most people miss: the sigmoid is monotonic, so the *decision* (`p > 0.5`) happens exactly when `z > 0` — and `z = w·x + b` is linear. So the boundary between classes is a flat hyperplane, even though the probability curve is S-shaped. The sigmoid bends the *output* into a probability; it doesn't bend the *boundary*. Fitting means finding the weights that minimize a loss: squared error for regression (which has a clean closed-form solution), log-loss for classification (which doesn't, so you use gradient descent). The weights themselves are the payoff — each one tells you how the output moves per unit of that feature, which is why linear models are the interpretable baseline.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The sigmoid turns z into an S-shaped probability that crosses one half at z equals zero; in feature space that crossing is a straight line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Curved output, straight boundary</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="46" text-anchor="middle">Probability</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="46" text-anchor="middle">Feature space</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,172 180,172"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="98,60 98,172"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="16,167.8 19.3,167.8 22.7,167.7 26,167.6 29.4,167.5 32.7,167.3 36.1,167.1 39.4,166.9 42.8,166.5 46.1,166.1 49.5,165.6 52.8,164.9 56.2,164 59.5,162.9 62.9,161.5 66.2,159.7 69.6,157.5 72.9,154.8 76.2,151.6 79.6,147.7 82.9,143.2 86.3,138 89.6,132.2 93,125.9 96.3,119.3 99.7,112.7 103,106.1 106.4,99.8 109.7,94 113.1,88.8 116.4,84.3 119.8,80.4 123.1,77.2 126.4,74.5 129.8,72.3 133.1,70.5 136.5,69.1 139.8,68 143.2,67.1 146.5,66.4 149.9,65.9 153.2,65.5 156.6,65.1 159.9,64.9 163.3,64.7 166.6,64.5 170,64.4 173.3,64.3 176.7,64.2 180,64.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="16,116 180,116"/>
+  <circle fill="var(--accent)" cx="98" cy="116" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="110" text-anchor="start">p = 0.5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="188" text-anchor="end">z</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="188" text-anchor="middle">z = 0</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,60 220,172"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,172 384,172"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="236,66 366,166"/>
+  <circle fill="var(--accent)" cx="290" cy="76" r="4.5"/>
+  <circle fill="var(--accent)" cx="322" cy="92" r="4.5"/>
+  <circle fill="var(--accent)" cx="348" cy="84" r="4.5"/>
+  <circle fill="var(--accent)" cx="336" cy="120" r="4.5"/>
+  <circle fill="var(--accent)" cx="366" cy="112" r="4.5"/>
+  <circle fill="var(--accent)" cx="312" cy="74" r="4.5"/>
+  <circle fill="var(--accent)" cx="364" cy="140" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="236" cy="98" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="252" cy="124" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="240" cy="150" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="278" cy="134" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="296" cy="156" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="268" cy="156" r="4.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="256" cy="102" r="4.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="302" y="188" text-anchor="middle">line: w . x + b = 0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="214" text-anchor="middle">z = w . x + b, then p = sigmoid(z)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">p passes 0.5 exactly where z passes 0.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Weights / coefficients (w)** — how much each feature contributes; the interpretable output of the model.
@@ -3818,6 +4409,120 @@ The family that dominates tabular machine learning: **decision trees** and the t
 **Mental model**
 
 Start with one decision tree: it asks a sequence of yes/no questions about features ("is income > 50k?", "is age < 30?"), splitting the data into ever-purer groups until each leaf is dominated by one class or a tight range of values. Each split is chosen greedily to reduce **impurity** the most. A tree is wonderfully interpretable — you can read the rules — but left to grow it will carve the training data into tiny perfect leaves, memorizing noise: **high variance**. The two ensemble strategies attack different weaknesses. **Bagging** says: a single tree is noisy, so train hundreds on different bootstrap samples and *average* them — the errors cancel, variance plummets, bias stays put. Random forests add random feature subsets so the trees don't all make the same mistakes. **Boosting** says the opposite: start with a weak model and *sequentially* add trees, each one trained on what the ensemble still gets wrong (the residuals/gradient) — this drives down *bias*, building a very accurate model from many weak ones. Parallel-and-reduce-variance versus sequential-and-reduce-bias: that contrast is the heart of the topic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Bagging trains trees in parallel on bootstrap samples and averages them. Boosting trains trees one after another on the remaining error" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two ways to combine trees</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">Bagging: in parallel</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Boosting: in sequence</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,42 200,222"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="56" width="160" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="73.1" text-anchor="middle">bootstrap samples</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,84 42,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M42,102L37.5,94L46.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,108 29,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,108 55,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="29,124 23,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="29,124 35,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,124 49,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,124 61,138"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="42" cy="108" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="29" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="55" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="23" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="35" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="49" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="61" cy="138" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,144 42,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M42,162L37.5,154L46.5,154Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,84 98,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,102L93.5,94L102.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,108 85,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,108 111,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="85,124 79,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="85,124 91,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="111,124 105,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="111,124 117,138"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="98" cy="108" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="85" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="111" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="79" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="91" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="105" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="117" cy="138" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,144 98,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,162L93.5,154L102.5,154Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,84 154,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,102L149.5,94L158.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,108 141,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,108 167,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="141,124 135,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="141,124 147,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="167,124 161,138"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="167,124 173,138"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="154" cy="108" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="141" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="167" cy="124" r="3.2"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="135" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="147" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="161" cy="138" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="173" cy="138" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,144 154,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,162L149.5,154L158.5,154Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="164" width="160" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="181.1" text-anchor="middle">average or vote</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,64 219,80"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,64 245,80"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="219,80 213,94"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="219,80 225,94"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="245,80 239,94"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="245,80 251,94"/>
+  <circle fill="var(--accent)" cx="232" cy="64" r="4"/>
+  <circle fill="var(--accent)" cx="219" cy="80" r="3.2"/>
+  <circle fill="var(--accent)" cx="245" cy="80" r="3.2"/>
+  <circle fill="var(--accent)" cx="213" cy="94" r="2.6"/>
+  <circle fill="var(--accent)" cx="225" cy="94" r="2.6"/>
+  <circle fill="var(--accent)" cx="239" cy="94" r="2.6"/>
+  <circle fill="var(--accent)" cx="251" cy="94" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="254,78 284,78 284,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M284,96L279.5,88L288.5,88Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="284,102 271,118"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="284,102 297,118"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="271,118 265,132"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="271,118 277,132"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="297,118 291,132"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="297,118 303,132"/>
+  <circle fill="var(--accent)" cx="284" cy="102" r="4"/>
+  <circle fill="var(--accent)" cx="271" cy="118" r="3.2"/>
+  <circle fill="var(--accent)" cx="297" cy="118" r="3.2"/>
+  <circle fill="var(--accent)" cx="265" cy="132" r="2.6"/>
+  <circle fill="var(--accent)" cx="277" cy="132" r="2.6"/>
+  <circle fill="var(--accent)" cx="291" cy="132" r="2.6"/>
+  <circle fill="var(--accent)" cx="303" cy="132" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,116 336,116 336,126"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,134L331.5,126L340.5,126Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,140 323,156"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,140 349,156"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="323,156 317,170"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="323,156 329,170"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="349,156 343,170"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="349,156 355,170"/>
+  <circle fill="var(--accent)" cx="336" cy="140" r="4"/>
+  <circle fill="var(--accent)" cx="323" cy="156" r="3.2"/>
+  <circle fill="var(--accent)" cx="349" cy="156" r="3.2"/>
+  <circle fill="var(--accent)" cx="317" cy="170" r="2.6"/>
+  <circle fill="var(--accent)" cx="329" cy="170" r="2.6"/>
+  <circle fill="var(--accent)" cx="343" cy="170" r="2.6"/>
+  <circle fill="var(--accent)" cx="355" cy="170" r="2.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="70" text-anchor="start">what is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="85" text-anchor="start">still wrong</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="184" width="160" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="201.1" text-anchor="middle">add up small steps</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="212" text-anchor="middle">cuts variance</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="302" y="230" text-anchor="middle">cuts bias</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">One smooths noisy trees, the other corrects weak ones.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4122,6 +4827,55 @@ The three "geometry-and-probability" classifiers that every ML interview eventua
 
 Picture three different ways to answer "what class is this point?". **kNN** is the honest lazy student: it stores everything, and at test time asks "who are my k closest neighbours, and what were they?" — no model, no training, just a distance metric and a majority vote. **SVM** is the geometer: it ignores the easy interior points and obsesses over the few points near the boundary (the **support vectors**), positioning a hyperplane to leave the widest possible **margin** between classes; if the data is not linearly separable, it implicitly bends space via a **kernel** so a straight cut in the new space is a curve in the old one. **Naive Bayes** is the fast probabilist: it uses Bayes' rule to compute P(class | features), and to make that tractable it pretends every feature is independent given the class — a lie that still ranks the classes correctly often enough to be useful. Two of the three (kNN, SVM) live and die by distance, so scaling is not optional; the third lives by counting, so it barely trains at all.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="kNN lets the five nearest points vote. SVM places the boundary with the widest margin, touching only the support vectors" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Neighbours vote, margins hold</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="46" text-anchor="middle">kNN, k = 5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="46" text-anchor="middle">SVM</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,42 200,206"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" cx="98" cy="118" r="40"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,112 104,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,124 104,112"/>
+  <circle fill="var(--accent)" cx="84" cy="96" r="5"/>
+  <circle fill="var(--accent)" cx="120" cy="106" r="5"/>
+  <circle fill="var(--accent)" cx="112" cy="140" r="5"/>
+  <circle fill="var(--accent)" cx="150" cy="82" r="5"/>
+  <circle fill="var(--accent)" cx="164" cy="112" r="5"/>
+  <circle fill="var(--accent)" cx="142" cy="64" r="5"/>
+  <circle fill="var(--accent)" cx="156" cy="152" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="74" cy="124" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="92" cy="146" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="44" cy="96" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="34" cy="136" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="50" cy="164" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="66" cy="72" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="30" cy="76" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="188" text-anchor="middle">3 of 5 are filled,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="203" text-anchor="middle">so the X is filled</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="220,170 320,62"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,170 346,62"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="272,170 372,62"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="255" cy="132.2" r="5"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="255" cy="132.2" r="9"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="300" cy="83.6" r="5"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="300" cy="83.6" r="9"/>
+  <circle fill="var(--accent)" cx="322" cy="116" r="5"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="322" cy="116" r="9"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="224" cy="96" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="236" cy="70" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="262" cy="64" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="222" cy="126" r="5"/>
+  <circle fill="var(--accent)" cx="352" cy="122" r="5"/>
+  <circle fill="var(--accent)" cx="372" cy="98" r="5"/>
+  <circle fill="var(--accent)" cx="340" cy="152" r="5"/>
+  <circle fill="var(--accent)" cx="376" cy="146" r="5"/>
+  <circle fill="var(--accent)" cx="308" cy="162" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="188" text-anchor="middle">ringed: support vectors,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="203" text-anchor="middle">the only points that matter</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="234" text-anchor="middle">Both measure distance, so scale the features first.</text>
+</svg>
+```
+
 **Key terms**
 
 - **kNN** — k-nearest-neighbours; classify by majority vote (or average) of the k closest training points under some distance metric.
@@ -4409,6 +5163,59 @@ How models actually **learn**: the numerical machinery that turns "minimize this
 **Mental model**
 
 Imagine standing on a foggy hillside (the loss surface) trying to reach the lowest valley. You can't see the whole terrain, but you can feel the **slope** under your feet — that's the **gradient**, the direction of steepest ascent. To go down, you step in the **opposite** direction. The size of each step is the **learning rate**: tiny steps mean a slow, safe descent; giant steps risk leaping across the valley and bouncing up the far wall (diverging). **Batch GD** surveys the whole hillside before each step — accurate direction, but exhausting on a huge map. **SGD** feels the slope at a single random spot and steps immediately — jittery and noisy, but fast, and the noise can bounce it out of shallow dips. **Mini-batch** averages a small handful of spots — smooth enough, fast enough, the practical default. **Momentum** is rolling a ball downhill so it builds speed through flat stretches; **Adam** additionally gives each direction its own adaptive step size. If the valley is a single smooth bowl (**convex**), any downhill path reaches the bottom. If it is a rugged mountain range (**non-convex**), you may settle in a local dip — usually good enough in practice.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Gradient steps on a bowl with a learning rate that is too low, about right, and too high. The last one bounces up the walls" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The learning rate is the step size</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="50" text-anchor="middle">Too low</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="15.5,58.1 18.2,67.3 20.9,76 23.6,84.2 26.3,92 29,99.2 31.7,106 34.3,112.2 37,118 39.7,123.4 42.4,128.2 45.1,132.5 47.8,136.4 50.5,139.8 53.2,142.7 55.9,145.1 58.6,147 61.3,148.5 64,149.5 66.7,149.9 69.3,149.9 72,149.5 74.7,148.5 77.4,147 80.1,145.1 82.8,142.7 85.5,139.8 88.2,136.4 90.9,132.5 93.6,128.2 96.3,123.4 99,118 101.7,112.2 104.3,106 107,99.2 109.7,92 112.4,84.2 115.1,76 117.8,67.3 120.5,58.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="20,73.2 22.3,80.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M24.8,87.8L18,81.6L26.6,78.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="24.8,87.8 29.1,99.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="29.1,99.6 33,109.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="33,109.2 36.5,116.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36.5,116.9 39.7,123.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="39.7,123.2 42.5,128.3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="20" cy="73.2" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="24.8" cy="87.8" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="29.1" cy="99.6" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="33" cy="109.2" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="36.5" cy="116.9" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="39.7" cy="123.2" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="42.5" cy="128.3" r="3.4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="174" text-anchor="middle">safe, but crawls</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">About right</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="147.5,58.1 150.2,67.3 152.9,76 155.6,84.2 158.3,92 161,99.2 163.7,106 166.3,112.2 169,118 171.7,123.4 174.4,128.2 177.1,132.5 179.8,136.4 182.5,139.8 185.2,142.7 187.9,145.1 190.6,147 193.3,148.5 196,149.5 198.7,149.9 201.3,149.9 204,149.5 206.7,148.5 209.4,147 212.1,145.1 214.8,142.7 217.5,139.8 220.2,136.4 222.9,132.5 225.6,128.2 228.3,123.4 231,118 233.7,112.2 236.3,106 239,99.2 241.7,92 244.4,84.2 247.1,76 249.8,67.3 252.5,58.1"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,73.2 177.5,130.4"/>
+  <path fill="var(--accent)" d="M180.8,137.7L173.4,132.2L181.6,128.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="180.8,137.7 186.4,142.7"/>
+  <path fill="var(--accent)" d="M192.3,148L183.4,146L189.4,139.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192.3,148 196.9,149.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="196.9,149.7 198.8,149.9"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="198.8,149.9 199.5,150"/>
+  <circle fill="var(--accent)" cx="152" cy="73.2" r="3.4"/>
+  <circle fill="var(--accent)" cx="180.8" cy="137.7" r="3.4"/>
+  <circle fill="var(--accent)" cx="192.3" cy="148" r="3.4"/>
+  <circle fill="var(--accent)" cx="196.9" cy="149.7" r="3.4"/>
+  <circle fill="var(--accent)" cx="198.8" cy="149.9" r="3.4"/>
+  <circle fill="var(--accent)" cx="199.5" cy="150" r="3.4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="174" text-anchor="middle">settles quickly</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="50" text-anchor="middle">Too high</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="279.5,58.1 282.2,67.3 284.9,76 287.6,84.2 290.3,92 293,99.2 295.7,106 298.3,112.2 301,118 303.7,123.4 306.4,128.2 309.1,132.5 311.8,136.4 314.5,139.8 317.2,142.7 319.9,145.1 322.6,147 325.3,148.5 328,149.5 330.7,149.9 333.3,149.9 336,149.5 338.7,148.5 341.4,147 344.1,145.1 346.8,142.7 349.5,139.8 352.2,136.4 354.9,132.5 357.6,128.2 360.3,123.4 363,118 365.7,112.2 368.3,106 371,99.2 373.7,92 376.4,84.2 379.1,76 381.8,67.3 384.5,58.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306.5,128.3 355.8,118.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M363.6,116.7L356.7,122.7L354.9,113.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="363.6,116.7 300.5,100.7"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292.8,98.8L301.7,96.4L299.4,105.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="292.8,98.8 373,73.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M380.6,71.2L374.3,77.9L371.6,69.3Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="306.5" cy="128.3" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="363.6" cy="116.7" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="292.8" cy="98.8" r="3.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="380.6" cy="71.2" r="3.4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="174" text-anchor="middle">bounces, diverges</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="202" text-anchor="middle">theta = theta - lr * gradient</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4707,6 +5514,64 @@ The bridge from classical ML to deep learning: how a stack of simple units becom
 **Mental model**
 
 A neural network is a pipeline of two alternating operations, repeated. First a **linear** step: each layer multiplies its inputs by a weight matrix and adds a bias — a weighted sum, exactly like linear/logistic regression. Then a **non-linear** step: an activation function (ReLU, sigmoid, tanh) bends the output so the layer can represent curves, not just lines. Stack these and each layer transforms the representation from the one below: early layers learn simple features (edges, in an image), later layers combine them into complex ones (shapes, then objects). That's **representation learning** — the network discovers useful features instead of you hand-crafting them, which is exactly why deep nets dominate on raw perceptual data where good features are hard to engineer. Training is a feedback loop: run data forward to get a prediction (**forward pass**), measure the loss, then **backpropagate** the error to compute how much each weight contributed, and nudge every weight downhill (**gradient descent**). Repeat over many batches and epochs. The magic isn't any single neuron — it's that a big enough stack of linear+non-linear layers, tuned by gradient descent, can approximate almost any input-output mapping given enough data.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Without an activation two weight matrices multiply into one and give a straight line; with ReLU between them the output can bend" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why the activation matters</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="48" text-anchor="start">Without an activation</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="64" width="46" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="35" y="85.1" text-anchor="middle">W1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="92" y="64" width="46" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="85.1" text-anchor="middle">W2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="61,81 82,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M90,81L82,85.5L82,76.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="86" text-anchor="start">= one W</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="118" text-anchor="start">stacking adds nothing</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="244,54 244,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="244,124 380,124"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="253.3" cy="81" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="264" cy="76.4" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="274.7" cy="63.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="285.3" cy="69.1" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="296" cy="68.1" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="306.7" cy="83.7" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="317.3" cy="89.6" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="328" cy="106.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="338.7" cy="108.8" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="349.3" cy="117.3" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="360" cy="107.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="370.7" cy="105.4" r="3.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,71 376,109"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="142" text-anchor="start">With ReLU between layers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="158" width="46" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="35" y="179.1" text-anchor="middle">W1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="158" width="46" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="179.1" text-anchor="middle">W2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="61,175 69,175"/>
+  <path fill="currentColor" fill-opacity=".8" d="M77,175L69,179.5L69,170.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="158" width="50" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="179.1" text-anchor="middle">ReLU</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="132,175 140,175"/>
+  <path fill="currentColor" fill-opacity=".8" d="M148,175L140,179.5L140,170.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="212" text-anchor="start">folds at each hidden unit</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="244,148 244,218"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="244,218 380,218"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="253.3" cy="175" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="264" cy="170.4" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="274.7" cy="157.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="285.3" cy="163.1" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="296" cy="162.1" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="306.7" cy="177.7" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="317.3" cy="183.6" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="328" cy="200.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="338.7" cy="202.8" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="349.3" cy="211.3" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="360" cy="201.9" r="3.2"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="370.7" cy="199.4" r="3.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,184 269.8,163.3 294.1,163.8 335,203.6 360.6,204.5 376,190.8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">More hidden units allow more bends.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5039,6 +5904,36 @@ Why a model made a prediction, and how confident you should be in that answer. T
 
 Split every interpretability question along two axes. **Axis 1 — intrinsic vs post-hoc**: some models are interpretable *by construction* (linear/logistic regression, a shallow decision tree, a rule list — you can read the mechanism directly), while for everything else (random forests, gradient-boosted trees, neural nets) you bolt on an *explanation method* after training. **Axis 2 — global vs local**: global explanations summarise the whole model ("income is the strongest driver of default risk"); local explanations decompose one prediction ("this applicant was denied mostly because of a recent delinquency"). The best modern methods (SHAP especially) give you *both from the same math* — per-prediction attributions that you can average up into a global picture. Keep one honest caveat front and centre: an explanation is a **model of the model**, not ground truth. A LIME surrogate or a PDP can be locally faithful and globally misleading, and correlated features make any attribution ambiguous. Interpretability buys you a defensible story and a debugging handle, not the mechanism of reality.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="One applicant: starting from the average prediction, each feature pushes the score up or down until it reaches the prediction. Averaging many gives the global view" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">SHAP: split one score into credit</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="48" text-anchor="start">Local: why this applicant?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="72" text-anchor="end">average prediction</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="150,58 150,160"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="150" cy="68" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="96" text-anchor="end">recent delinquency</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="84" width="120" height="16" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="270,100 270,108"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="120" text-anchor="end">high debt</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="108" width="46" height="16" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="316,124 316,132"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="144" text-anchor="end">long credit history</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="132" width="34" height="16" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="282,148 282,156"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="136" y="168" text-anchor="end">this prediction</text>
+  <circle fill="var(--accent)" cx="282" cy="164" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="168" text-anchor="start">they add up</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="196" text-anchor="start">Global: average the sizes over many rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="217" text-anchor="end">income</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="206" width="170" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="237" text-anchor="end">recent delinquency</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="226" width="128" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="257" text-anchor="end">high debt</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="246" width="70" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">Explains the model, not the world.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Global explanation** — model-wide behaviour: which features matter, in what direction, on average.
@@ -5262,6 +6157,32 @@ The gap between a notebook that scores well and a system that works in productio
 **Mental model**
 
 Picture the ML lifecycle as a loop, not a line: **frame → data → baseline → features → model → evaluate → deploy → monitor → (drift detected) → back to data**. Beginners over-index on the "model" box; practitioners know the value and the risk live in the boxes on either side of it. Two mental anchors. First, **the offline/online gap is the default, not the exception** — assume your validation number is optimistic and hunt for the reasons (leakage, skew, a test set that doesn't resemble production, distribution shift). Second, **a model in production is a depreciating asset** — the moment you ship, the world starts drifting away from your training distribution, so a model is a *service to be monitored*, not an artefact to be delivered and forgotten. Everything in this topic is about closing the offline/online gap and keeping it closed: baselines tell you if the model earns its complexity, monitoring tells you when it's decaying, and simplicity keeps the whole thing debuggable at 3am.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Live quality decays after each deployment as the world drifts. When it falls to the alert line the model is retrained and quality jumps back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A model is a depreciating asset</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,48 40,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,186 386,186"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="56" text-anchor="start">live quality</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="40,146 386,146"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="162" text-anchor="start">alert line</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="44,78 52,78.9 60,80.7 68,83.2 76,86.2 84,89.7 92,93.7 100,98.1 108,102.9 116,108 124,113.5 132,119.4 140,125.6 148,132.1 156,138.9 164,146"/>
+  <circle fill="var(--accent)" cx="164" cy="146" r="5"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="164,140 164,88"/>
+  <path fill="var(--accent)" d="M164,80L168.5,88L159.5,88Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,78 168.4,78.9 172.8,80.7 177.2,83.2 181.6,86.2 186,89.7 190.4,93.7 194.8,98.1 199.2,102.9 203.6,108 208,113.5 212.4,119.4 216.8,125.6 221.2,132.1 225.6,138.9 230,146"/>
+  <circle fill="var(--accent)" cx="230" cy="146" r="5"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="230,140 230,88"/>
+  <path fill="var(--accent)" d="M230,80L234.5,88L225.5,88Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,78 237.9,78.9 245.7,80.7 253.6,83.2 261.5,86.2 269.3,89.7 277.2,93.7 285.1,98.1 292.9,102.9 300.8,108 308.7,113.5 316.5,119.4 324.4,125.6 332.3,132.1 340.1,138.9 348,146"/>
+  <circle fill="var(--accent)" cx="348" cy="146" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="178" y="72" text-anchor="middle">retrain</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="244" y="72" text-anchor="middle">retrain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="202" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">The world drifts at its own pace, so let monitoring</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">trigger the retrain, not the calendar.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5499,6 +6420,44 @@ This is a **pure scenario topic** — no new theory, just the disciplined applic
 **Mental model**
 
 ML interviews reward **structured thinking over recall**. The interviewer usually can't tell if you *memorised* that SMOTE exists; they can absolutely tell whether you **decompose an ambiguous problem, reason from first principles, and arrive at a defensible recommendation**. So carry a small number of reusable scaffolds and apply them out loud. For a design question: **frame → data → baseline → features → model → metric → validate → deploy/monitor**. For a diagnosis question: **read the symptom → form hypotheses → give a distinguishing test for each → propose the fix**. For a metric question: **what does a false positive cost vs a false negative? → pick the metric that reflects that asymmetry**. The two meta-moves that separate strong candidates: (1) **clarify before you solve** — ask about the data, the label, the business objective, the constraints, because leaping to "I'd use XGBoost" on an underspecified problem is a junior tell; and (2) **think out loud and land the plane** — narrate your reasoning, name the tradeoffs, then *commit* to a recommendation. An answer that surveys five options without choosing is worse than a well-justified single choice.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Decision tree for a model that is great offline and poor in production: ask whether it was ever good live, then whether live features match training" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Great offline, poor in production</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="94" y="40" width="212" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.6" text-anchor="middle">Was it ever good</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="72.6" text-anchor="middle">in production?</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,85 107,108.2"/>
+  <path fill="var(--accent)" d="M100,112L104.9,104.2L109.2,112.2Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="112" y="98" text-anchor="end">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,85 308.6,109"/>
+  <path fill="currentColor" fill-opacity=".8" d="M316,112L306.9,113.1L310.3,104.8Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="98" text-anchor="start">yes, then it fell</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="114" width="196" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="131.6" text-anchor="middle">Are live features computed</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="146.6" text-anchor="middle">the same way as in training?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="114" width="138" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="319" y="132.1" text-anchor="middle">Drift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="147.1" text-anchor="middle">compare input</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="162.1" text-anchor="middle">distributions</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,159 64,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M64,184L59.5,176L68.5,176Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="176" text-anchor="end">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,159 175,177.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,184L171.5,180.6L178.5,174.9Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="173" text-anchor="start">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="186" width="112" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="204.1" text-anchor="middle">Train/serve</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="219.1" text-anchor="middle">skew</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="234.1" text-anchor="middle">share the code</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="186" width="138" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="203" y="204.1" text-anchor="middle">Leakage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="203" y="219.1" text-anchor="middle">audit the top</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="203" y="234.1" text-anchor="middle">features</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Each answer rules a cause in or out, and only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">then is it time to propose the fix.</text>
+</svg>
+```
 
 **Key terms**
 

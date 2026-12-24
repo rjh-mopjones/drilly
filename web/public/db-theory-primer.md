@@ -35,6 +35,49 @@ Each answer is interview-shaped: concise, opinionated, with concrete examples an
 
 **Mental model** — Carry two layers in your head. The bottom layer is set theory: a relation is a set of tuples drawn from the Cartesian product of domains, and relational algebra is closed — every operator takes relations and returns a relation, so you can compose them arbitrarily. This closure property is *why* subqueries, views, and CTEs nest cleanly. The top layer is SQL, which is a *bag* (multiset) language wearing relational clothing: it allows duplicate rows, imposes column order, and pretends `NULL` is a value when it's really a marker. A senior engineer keeps these layers distinct, because most "weird" SQL behavior — `SELECT DISTINCT` changing results, `NOT IN` returning nothing, `COUNT(*)` vs `COUNT(col)` — is the bag/null reality leaking through the set-theory abstraction. When you reason about correctness, drop to the algebra; when you reason about a real query, remember you're in bag-land with three-valued logic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="NOT IN with a NULL in the list evaluates to UNKNOWN or FALSE for every row, so nothing is returned" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">x NOT IN (1, NULL) never returns a row</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="52" text-anchor="middle">x</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="52" text-anchor="middle">x &lt;&gt; 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="188" y="52" text-anchor="middle">x &lt;&gt; NULL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="284" y="52" text-anchor="middle">both (AND)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="360" y="52" text-anchor="middle">kept?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="62" width="44" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="80.6" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="62" width="76" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="80.6" text-anchor="middle">FALSE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="62" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="80.6" text-anchor="middle">UNKNOWN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="62" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="80.6" text-anchor="middle">FALSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="334" y="62" width="52" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="80.6" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="96" width="44" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="114.6" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="96" width="76" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="114.6" text-anchor="middle">TRUE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="96" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="114.6" text-anchor="middle">UNKNOWN</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="96" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="114.6" text-anchor="middle">UNKNOWN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="334" y="96" width="52" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="114.6" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="130" width="44" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="148.6" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="130" width="76" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="148.6" text-anchor="middle">TRUE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="130" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="148.6" text-anchor="middle">UNKNOWN</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="130" width="92" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="148.6" text-anchor="middle">UNKNOWN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="334" y="130" width="52" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="148.6" text-anchor="middle">no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="188" text-anchor="middle">WHERE keeps a row only when the test is TRUE, and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="203" text-anchor="middle">one NULL in the list means it never can be.</text>
+</svg>
+```
+
 **Key terms**
 - **Relation** — a set of tuples over a fixed heading (attribute names + domains); unordered, no duplicates.
 - **Tuple** — one element of a relation; a set of attribute-value pairs, not an ordered list.
@@ -215,6 +258,55 @@ So: is SQL relational? **Relational-*inspired*, not relational.** It's a bag-bas
 **What this topic covers** — This topic is about the discipline of designing relational schemas so that each fact lives in exactly one place. Normalization is the formal theory — functional dependencies and the normal forms (1NF through BCNF, then 4NF/5NF) — that tells you *why* a given table layout is or isn't prone to redundancy and update anomalies. Schema design is the engineering judgment layered on top: when to follow the theory to the letter, when to denormalize for read performance, and how to model relationships (one-to-many, many-to-many) and choose between a relational and a document/embedded shape.
 
 **Mental model** — A normalized schema is a factored representation of a set of true statements. Every non-key column states a fact *about* the key; if a fact depends on only part of a composite key, or on another non-key column, it's stored in the wrong table and will eventually be stored inconsistently. The master rule, paraphrasing Codd via Kent: "every non-key attribute must provide a fact about the key, the whole key, and nothing but the key" — that one sentence encodes 2NF, 3NF, and BCNF respectively. A senior engineer reads a schema by asking "what does this row claim, and is each claim derivable from the primary key alone?" Redundancy is the enemy not because it wastes space (storage is cheap) but because two copies of a fact will diverge under concurrent writes, and now you have data that contradicts itself with no authority to resolve it. Normalization buys *write correctness*; denormalization trades it back for *read speed*, and you should always know which direction you're moving and why.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Department facts depend on dept_id rather than the key, so they move to their own table" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A fact stored against the wrong key</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="15" y="80" width="60" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="45" y="96" text-anchor="middle">emp_id</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="75" y="80" width="76" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113" y="96" text-anchor="middle">emp_name</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="151" y="80" width="68" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="185" y="96" text-anchor="middle">dept_id</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="219" y="80" width="80" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="259" y="96" text-anchor="middle">dept_name</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="299" y="80" width="86" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="96" text-anchor="middle">dept_budget</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="45,80 45,60 175,60"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="113,60 113,71"/>
+  <path fill="currentColor" fill-opacity=".8" d="M113,79L108.5,71L117.5,71Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="175,60 175,71"/>
+  <path fill="currentColor" fill-opacity=".8" d="M175,79L170.5,71L179.5,71Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="195,80 195,50 342,50"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="259,50 259,71"/>
+  <path fill="var(--accent)" d="M259,79L254.5,71L263.5,71Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="342,50 342,71"/>
+  <path fill="var(--accent)" d="M342,79L337.5,71L346.5,71Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="50" text-anchor="middle">about the key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="43" text-anchor="middle">about dept_id, not the key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122" text-anchor="middle">The budget is copied onto every employee row, so</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="137" text-anchor="middle">the copies can come to disagree.</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,146 184,156"/>
+  <path fill="currentColor" fill-opacity=".8" d="M184,164L179.5,156L188.5,156Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="182" text-anchor="start">employees</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="188" width="60" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="204" text-anchor="middle">emp_id</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="74" y="188" width="76" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="204" text-anchor="middle">emp_name</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="188" width="68" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="204" text-anchor="middle">dept_id</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="184,212 184,233"/>
+  <path fill="var(--accent)" d="M184,241L179.5,233L188.5,233Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="231" text-anchor="start">foreign key</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="259" text-anchor="end">departments</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="242" width="68" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="258" text-anchor="middle">dept_id</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="242" width="80" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="258" text-anchor="middle">dept_name</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="242" width="86" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="258" text-anchor="middle">dept_budget</text>
+</svg>
+```
 
 **Key terms**
 - **Functional dependency (FD)** — X → Y means: given a value of X, the value of Y is uniquely determined.
@@ -437,6 +529,38 @@ Embedding wins when the child is *part of* the parent's lifecycle and you read t
 
 **Mental model** — Think of a transaction as a *contract with rollback*. You declare a boundary (`BEGIN`), perform reads and writes that are invisible-or-tentative to everyone else, and then either ratify the whole thing (`COMMIT`) or pretend none of it happened (`ROLLBACK`). The database's job is to make that all-or-nothing illusion survive concurrency and crashes. Internally, two mechanisms carry most of the weight: a *log* that records intent before mutating the real data (so a crash can be replayed or undone), and a *concurrency control* scheme — locking or multi-version (MVCC) — that decides what one transaction sees of another's in-flight work. The senior insight is that ACID is not one feature but four loosely-coupled guarantees implemented by *different* subsystems: Atomicity and Durability come from the write-ahead log and recovery; Isolation comes from concurrency control; Consistency is mostly *your* invariants plus the engine's constraint checks. Knowing which subsystem owns which letter lets you reason about exactly what breaks under replication, async commit, or read-uncommitted.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A crash before the commit record reaches disk rolls the transaction back, a crash after it does not lose it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the crash lands decides</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="44" width="236" height="92" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="44" width="136" height="92" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="132" y="64" text-anchor="middle">Crash here: rolled back</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="64" text-anchor="middle">Crash here: kept</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="24,94 372,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M380,94L372,98.5L372,89.5Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="48" cy="94" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="116" text-anchor="middle">BEGIN</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="112" cy="94" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="116" text-anchor="middle">write</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="170" cy="94" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="116" text-anchor="middle">write</text>
+  <circle fill="var(--accent)" cx="250" cy="94" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="116" text-anchor="middle">COMMIT returns</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="330" cy="94" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="250,136 250,148"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="250" y="162" text-anchor="middle">commit record is on disk</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="186" width="118" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="204.6" text-anchor="middle">A and D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="219.6" text-anchor="middle">the log, recovery</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="141" y="186" width="118" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="204.6" text-anchor="middle">I</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="219.6" text-anchor="middle">locks or MVCC</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="268" y="186" width="118" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="204.6" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="219.6" text-anchor="middle">your invariants</text>
+</svg>
+```
+
 **Key terms**
 - **Atomicity** — all writes in a transaction take effect, or none do; there is no partial state visible after the fact.
 - **Isolation** — concurrent transactions produce a result equivalent to some serial order; isolation *levels* relax this.
@@ -603,6 +727,44 @@ The senior guidance: keep transactions short and scoped to actual DB work — ne
 
 **Mental model** — Think of isolation as a dial that trades correctness for concurrency. At the strong end, transactions behave *as if* they ran one at a time (serializable); at the weak end, they freely observe each other's in-flight changes for maximum throughput. The senior mental model is that the ANSI standard defines levels by which *phenomena they forbid*, but real databases implement them with two very different machines: lock-based (readers block writers) and MVCC (readers see a consistent snapshot, never blocking writers). These produce *different* anomaly profiles even at the "same" named level — Postgres `REPEATABLE READ` is actually snapshot isolation and forbids phantoms, while the ANSI definition allows them. So the level name is a loose promise; what matters is the concrete set of anomalies your engine permits. Always reason about your workload's invariants — "no two doctors both off-call", "balance never negative" — and ask which interleavings could break them, rather than trusting the marketing label.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Write skew: two transactions each read two doctors on call, each takes a different one off, and nobody is left" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Write skew: both commits look safe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="42" text-anchor="middle">Rule: at least one doctor on call</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="54" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="72.1" text-anchor="middle">Transaction for alice</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,82 94,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,97L89.5,89L98.5,89Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="98" width="160" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="117.1" text-anchor="middle">reads: 2 on call</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,128 94,147"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,155L89.5,147L98.5,147Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="156" width="160" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="175.1" text-anchor="middle">sets alice off call</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,186 94,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,209L89.5,201L98.5,201Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="226" y="54" width="160" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="72.1" text-anchor="middle">Transaction for bob</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,82 306,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,97L301.5,89L310.5,89Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="226" y="98" width="160" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="117.1" text-anchor="middle">reads: 2 on call</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,128 306,147"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,155L301.5,147L310.5,147Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="156" width="160" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="175.1" text-anchor="middle">sets bob off call</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,186 306,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,209L301.5,201L310.5,201Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="174,166 219.2,123.5"/>
+  <path fill="var(--accent)" d="M225,118L222.3,126.8L216.1,120.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="226,166 180.8,123.5"/>
+  <path fill="var(--accent)" d="M175,118L183.9,120.2L177.7,126.8Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="210" width="372" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="228.1" text-anchor="middle">Both commit: 0 doctors on call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">Dashed: each write breaks what the other one read.</text>
+</svg>
+```
+
 **Key terms**
 - **Dirty read** — reading a row another transaction has written but not yet committed.
 - **Non-repeatable read** — re-reading the same row in one transaction yields a different value because another committed in between.
@@ -750,6 +912,40 @@ The practical consequences for an interview: SSI gives you true serializability 
 **What this topic covers** — Concurrency control is the machinery a database uses to let many transactions run at once while preserving the illusion that each ran alone. It is the implementation layer beneath the isolation guarantees of ACID: where isolation levels describe *what anomalies are permitted*, concurrency control describes *how* the engine actually prevents (or admits) them — through locks, multi-version snapshots, validation passes, and the ordering rules that resolve conflicts. This topic spans the two dominant families (lock-based and version-based), the failure mode they create (deadlock), and the knobs that govern lock cost (granularity, escalation, lock modes).
 
 **Mental model** — Picture every transaction as wanting a consistent, private view of the data plus the right to mutate parts of it. Two strategies exist. The pessimistic one assumes conflicts are likely, so it makes a transaction *acquire permission* (a lock) before touching data and hold it until safe to release — readers and writers serialize at contended rows. The optimistic/multi-version one assumes conflicts are rare, so it lets transactions proceed against a snapshot and only checks for conflict at commit (OCC) or never blocks readers at all (MVCC). The deep truth: serializability is a property of the *schedule* of operations, and you can reach it either by physically preventing bad interleavings (strict 2PL) or by detecting and aborting them after the fact (serializable snapshot isolation, OCC). Every real engine is a blend — Postgres and InnoDB use MVCC for reads but locks for writes. Performance lives in the gap between "correct" and "minimally restrictive."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Locking makes the second transaction wait, optimistic control makes it redo work, MVCC lets a reader use the old version" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Wait, retry, or read an old version</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">Locking: assume conflict</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="124" text-anchor="start">Optimistic: check at commit</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="204" text-anchor="start">MVCC: readers never block</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="68" text-anchor="start">T1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="52" width="130" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="68.1" text-anchor="middle">holds the lock</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="96" text-anchor="start">T2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="90" y="80" width="104" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="96.1" text-anchor="middle">waits</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="80" width="130" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="96.1" text-anchor="middle">runs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="148" text-anchor="start">T1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="132" width="130" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="148.1" text-anchor="middle">runs, commits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="176" text-anchor="start">T2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="90" y="160" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="176.1" text-anchor="middle">runs, conflict</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="160" width="130" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="176.1" text-anchor="middle">runs again</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="228" text-anchor="start">Writer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="212" width="190" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="159" y="228.1" text-anchor="middle">adds a new version</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="256" text-anchor="start">Reader</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="240" width="216" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="256.1" text-anchor="middle">reads the old version, no wait</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,276 378,276"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,276L378,280.5L378,271.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="280" text-anchor="start">time</text>
+</svg>
+```
 
 **Key terms**
 - **Schedule** — the interleaved order of operations from concurrent transactions.
@@ -904,6 +1100,62 @@ Without the gap lock, that `INSERT` would succeed and the original transaction w
 
 **Mental model** — Think of every index as a sorted (or hashed) copy of one or more columns plus a pointer back to the row. Reads get faster because you binary-search or hash instead of scanning; writes get slower because every insert/update/delete must maintain every index that covers the touched columns. A senior engineer never reasons about indexes in isolation — they reason about *access paths*. Given a query, the planner enumerates ways to fetch rows (seq scan, index scan, index-only scan, bitmap scan), estimates the page I/O of each using table statistics, and picks the cheapest. The index exists to win that contest. The second instinct is to picture data laid out on disk in pages, because the unit of cost is page reads, not rows. A B+tree wins random point/range lookups because it converges in 3-4 page reads; a sequential scan wins when you'd touch most pages anyway, because sequential I/O is far cheaper than scattered random I/O. Everything else — column order, covering, clustering — is about shaving page touches.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A B+tree range scan descends three levels to the first key, then follows links between leaves" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">B+tree: WHERE id BETWEEN 40 AND 55</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="44" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="62.1" text-anchor="middle">40 | 70</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="45" y="100" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="118.1" text-anchor="middle">30</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="176,72 92.7,96.7"/>
+  <path fill="currentColor" fill-opacity=".8" d="M85,99L91.4,92.4L93.9,101Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="171" y="100" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="203" y="118.1" text-anchor="middle">50</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,72 202.1,91"/>
+  <path fill="var(--accent)" d="M203,99L197.6,91.5L206.6,90.6Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="297" y="100" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="118.1" text-anchor="middle">80</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="224,72 313.3,96.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M321,99L312.1,101.2L314.5,92.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="41" y="178.1" text-anchor="middle">10 20</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="67,128 46.1,152.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M41,159L42.7,150L49.6,155.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,174 69,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M77,174L69,178.5L69,169.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="77.2" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104.2" y="178.1" text-anchor="middle">30 35</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="87,128 100.3,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M104.2,159L96.4,154.2L104.3,149.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="131.2,174 132.2,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M140.2,174L132.2,178.5L132.2,169.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140.4" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="167.4" y="178.1" text-anchor="middle">40 45</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,128 172.5,152.8"/>
+  <path fill="var(--accent)" d="M167.4,159L169,150L176,155.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194.4,174 195.4,174"/>
+  <path fill="var(--accent)" d="M203.4,174L195.4,178.5L195.4,169.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="203.6" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230.6" y="178.1" text-anchor="middle">50 55</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="213,128 226.7,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230.6,159L222.7,154.3L230.6,149.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="257.6,174 258.6,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M266.6,174L258.6,178.5L258.6,169.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="266.8" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="293.8" y="178.1" text-anchor="middle">70 75</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="319,128 298.8,152.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M293.8,159L295.4,150L302.3,155.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="320.8,174 321.8,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M329.8,174L321.8,178.5L321.8,169.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="330" y="160" width="54" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="178.1" text-anchor="middle">80 90</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="339,128 353,152.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M357,159L349.1,154.3L356.9,149.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="208" text-anchor="middle">Three page reads find 40, then the leaf link gives the rest.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Wide nodes keep the tree shallow.</text>
+</svg>
+```
+
 **Key terms**
 - **B+tree** — balanced tree where all values live in leaves, leaves are linked, internal nodes hold only separator keys.
 - **Fan-out** — number of children per internal node; high fan-out keeps the tree shallow.
@@ -1036,6 +1288,45 @@ That second hop is the cost: N matches means up to N *random* page reads into th
 **What this topic covers** — This topic is about how a database actually stores bytes and turns them into rows: the fixed-size units of I/O (pages or blocks), the in-memory cache that holds hot pages (the buffer pool / page cache), the durability mechanism that lets the engine acknowledge a commit before flushing data files (the write-ahead log), the periodic flushing that bounds recovery work (checkpoints), and the two big choices in physical layout — how a table is organized (heap vs clustered) and how a row is laid out (row-oriented vs columnar). It is the layer beneath the query planner and the index, where performance is dictated by disk physics, not algorithms.
 
 **Mental model** — Think of the database as a memory-mapped illusion sitting on top of slow, block-addressable storage. The disk only deals in pages (commonly 4–16 KB), so the engine never reads "a row" — it reads the page that contains the row. The buffer pool is a software-managed cache of those pages with its own eviction (clock/LRU variants) and dirty-page tracking; a query touches buffer-pool pages, never the disk directly. Mutations happen in two streams: a small sequential append to the WAL that makes the change durable, and an in-place modification of the cached data page that is flushed lazily. This separation — durable-log-now, data-file-later — is the central trick. Sequential log writes are cheap; random data-file writes are expensive, so you defer and batch them. Recovery exists to reconcile the gap between "what the log promised" and "what made it to the data files," and checkpoints exist to keep that gap bounded.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A commit waits only for the log to reach disk; the changed data page is written later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Log now, data file later</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="38" width="180" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">UPDATE, then COMMIT</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,66 150,78 94,78 94,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,91L89.5,83L98.5,83Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,66 250,78 306,78 306,83"/>
+  <path fill="var(--accent)" d="M306,91L301.5,83L310.5,83Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="92" width="160" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="109.6" text-anchor="middle">Buffer pool</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="124.6" text-anchor="middle">page marked dirty</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="226" y="92" width="160" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="109.6" text-anchor="middle">Log record</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="124.6" text-anchor="middle">what changed</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,164 386,164"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="158" text-anchor="middle">memory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="178" text-anchor="middle">disk</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="94,134 94,187"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,195L89.5,187L98.5,187Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="153" text-anchor="start">later</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="306,134 306,187"/>
+  <path fill="var(--accent)" d="M306,195L301.5,187L310.5,187Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="316" y="153" text-anchor="start">now: fsync</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="196" width="160" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="213.6" text-anchor="middle">Data file</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="228.6" text-anchor="middle">random writes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="196" width="160" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="213.6" text-anchor="middle">WAL on disk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="228.6" text-anchor="middle">sequential append</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,217 183,217"/>
+  <path fill="currentColor" fill-opacity=".8" d="M175,217L183,212.5L183,221.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="210" text-anchor="middle">replay</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="306" y="256" text-anchor="middle">commit can return here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="256" text-anchor="middle">may be flushed minutes later</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">After a crash, replay closes the gap.</text>
+</svg>
+```
 
 **Key terms**
 - **Page / block** — fixed-size unit of storage and I/O (e.g. 8 KB in Postgres, 16 KB in InnoDB).
@@ -1178,6 +1469,40 @@ What it restores: **atomicity** — every transaction is either fully present or
 **What this topic covers** — This topic is about how a relational database turns a declarative SQL string into an efficient sequence of physical operations and the data it actually returns. SQL says *what* you want, not *how* to get it; the gap between those two is bridged by the query processor. We cover the four classic stages (parse, rewrite, plan/optimize, execute), the physical operators the engine chooses between (join algorithms, scan methods, aggregation strategies), and the cost-based optimizer that picks among them using statistics. We also cover cardinality estimation — the single most important and most fragile input to the whole process — and how to read an execution plan to diagnose why a query is slow.
 
 **Mental model** — Carry this picture: the query is a *logical intent*, and the optimizer's job is to find the cheapest *physical execution tree* that produces the same rows. There are usually thousands of equivalent trees (different join orders, join algorithms, access paths), and the optimizer can't enumerate all of them, so it uses dynamic programming or heuristics plus a cost model to prune. The cost model is fed by statistics — row counts, distinct values, histograms — collected by a background `ANALYZE`. Crucially, the optimizer is *estimating*: every cost is a guess derived from those statistics, and errors compound multiplicatively up the join tree. A senior engineer treats the plan as the source of truth and the SQL as merely a request; when a query is slow, you don't stare at the SQL, you read the plan, find where actual rows diverge from estimated rows, and fix the statistics or the access path. The optimizer is a probabilistic search, not an oracle.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A twofold row estimate error at each join becomes sixteenfold after four, and a wrong estimate picks a nested loop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Small estimate errors multiply</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="118" width="50" height="10" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="95" y="112" text-anchor="middle">2x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="143" text-anchor="middle">join 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="108" width="50" height="20" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="165" y="102" text-anchor="middle">4x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="143" text-anchor="middle">join 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="88" width="50" height="40" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="235" y="82" text-anchor="middle">8x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="143" text-anchor="middle">join 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="48" width="50" height="80" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="305" y="42" text-anchor="middle">16x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="143" text-anchor="middle">join 4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="56,128 344,128"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="58" text-anchor="start">Each join is off by 2x</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,156 386,156"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="175" text-anchor="middle">A bad estimate can pick a nested loop</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="186" width="176" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="204.1" text-anchor="middle">What it expected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="219.1" text-anchor="middle">5 outer rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="234.1" text-anchor="middle">5 index lookups</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="186" width="176" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="204.1" text-anchor="middle">What it got</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="219.1" text-anchor="middle">4.2 million outer rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="234.1" text-anchor="middle">4.2 million lookups</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,215 201,215"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,215L201,219.5L201,210.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">A hash join would have built one hash table instead.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">Compare estimated and actual rows, node by node.</text>
+</svg>
+```
 
 **Key terms**
 - **Logical plan** — a tree of relational operators (joins, filters, projections) independent of how they're executed.
@@ -1326,6 +1651,38 @@ Other common rewrites: **constant folding** (`WHERE x = 2 + 3` → `x = 5`), **p
 
 **Mental model** — Think of CAP not as a menu where you "pick two," but as a conditional: *when a partition happens*, you are forced to choose between serving possibly-stale (or no-longer-consistent) data and refusing to serve at all. Partitions are not a configuration choice — they are something the network does to you. So the real choice during a partition is C vs A; P is the precondition, not an option. PACELC then says the tradeoff doesn't disappear when the network is healthy: *else* (E), you trade latency (L) against consistency (C), because keeping replicas in sync synchronously costs round-trips. A useful image: every write either waits for a quorum/leader acknowledgment (more consistent, slower, and unavailable if it can't reach peers) or returns after a local write (faster, available, but replicas can diverge). The system's "personality" is defined by where it sits on both the partition-time C/A axis and the normal-time L/C axis.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="During a partition a CP system refuses requests on the minority side while an AP system answers on both and diverges" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The network splits: answer or refuse?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="48" text-anchor="start">CP: rather fail than be wrong</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="58" width="186" height="72" rx="8"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="240" y="58" width="146" height="72" rx="8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="74" r="8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="134" cy="74" r="8"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,74 126,74"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="313" cy="74" r="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="107" y="102" text-anchor="middle">majority: serves</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="107" y="117" text-anchor="middle">consistent data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="102" text-anchor="middle">minority: refuses</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="117" text-anchor="middle">client sees an error</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="220,56 220,132"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="158" text-anchor="start">AP: rather answer than fail</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="168" width="186" height="72" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="168" width="146" height="72" rx="8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="184" r="8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="134" cy="184" r="8"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,184 126,184"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="313" cy="184" r="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="107" y="212" text-anchor="middle">accepts key = 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="107" y="227" text-anchor="middle">client sees success</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="212" text-anchor="middle">accepts key = 9</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="227" text-anchor="middle">client sees success</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="220,166 220,242"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259" text-anchor="middle">After healing, AP must reconcile 5 with 9.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="280" text-anchor="middle">No split? The trade is latency against consistency.</text>
+</svg>
+```
+
 **Key terms** —
 - **Consistency (CAP-C)** — every read sees the most recent write; formally **linearizability** (a single, real-time-ordered view of the data).
 - **Availability (CAP-A)** — every request to a non-failed node gets a non-error response (no guarantee it's fresh).
@@ -1450,6 +1807,39 @@ The summary a senior gives: under partition, **CP trades "yes" for "correct" —
 **What this topic covers** — Replication is keeping copies of the same data on multiple nodes, for three overlapping reasons: durability and availability (survive a node loss), read scalability (serve reads from many machines), and latency (keep a copy near the user). This topic covers the three replication topologies — single-leader, multi-leader, and leaderless/quorum — and the consistency anomalies each one produces: stale reads, read-your-writes violations, non-monotonic reads, and write conflicts. It also covers failover and the split-brain problem that failover introduces.
 
 **Mental model** — Replication is fundamentally about *when* and *how* a write propagates to copies, and the whole design space falls out of two questions: who is allowed to accept a write, and does the system wait for the copy to acknowledge before telling the client "done." Single-leader makes one node the serialization point so there are no write conflicts, at the cost of that node being a write bottleneck and a failover liability. Multi-leader and leaderless relax "one serialization point" to get write availability or geo-locality, and pay for it with conflict resolution. The async-vs-sync axis is orthogonal: it decides whether you trade durability for latency. A senior engineer treats replication lag not as a bug but as the *default state* of any asynchronously-replicated system, and designs the application to tolerate reading from a copy that is seconds behind. Crucially, replication gives you redundant copies; it does *not* by itself give you a consistent view of those copies — that requires extra protocols (quorums, consensus, fencing).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A user writes to the leader, reads from a follower before replication arrives, and does not see their own comment" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Your comment has vanished</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="56.1" text-anchor="middle">You</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,66 64,240"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Leader</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,66 200,240"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="56.1" text-anchor="middle">Follower</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,66 336,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,92 191,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M199,92L191,96.5L191,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="86" text-anchor="middle">post comment</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,116 73,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M65,116L73,111.5L73,120.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="110" text-anchor="middle">ok, saved</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,146 195,146"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="205,146 327,146"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335,146L327,150.5L327,141.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="140" text-anchor="middle">read comments</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,172 205,172"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="195,172 73,172"/>
+  <path fill="var(--accent)" d="M65,172L73,167.5L73,176.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="132" y="166" text-anchor="middle">nothing there</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="200,124 328.3,207.6"/>
+  <path fill="var(--accent)" d="M335,212L325.8,211.4L330.8,203.9Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="262" y="222" text-anchor="middle">the copy arrives</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Lag is the normal state of an async replica, not a bug.</text>
+</svg>
+```
 
 **Key terms**
 - **Leader (primary)** — the replica that accepts writes and orders them.
@@ -1600,6 +1990,42 @@ The senior insight: detection alone is never enough — a paused-then-resumed ol
 - **Global secondary index** — an index partitioned independently on the indexed attribute.
 - **Scatter-gather** — querying all partitions and merging results because the partition key isn't in the predicate.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Consistent hashing ring before and after adding node D: only the arc between C and D changes owner" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Consistent hashing: add a node</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M142.3,166.9A56,56 0 0 1 61.7,166.9"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="150.5" cy="156" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150.5" y="160.3" text-anchor="middle">B</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M48.2,143.4A56,56 0 0 1 88.5,73.7"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="53.5" cy="156" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="53.5" y="160.3" text-anchor="middle">C</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M115.5,73.7A56,56 0 0 1 155.8,143.4"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="102" cy="72" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="76.3" text-anchor="middle">A</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M338.3,166.9A56,56 0 0 1 257.7,166.9"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="346.5" cy="156" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346.5" y="160.3" text-anchor="middle">B</text>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M244.2,143.4A56,56 0 0 1 244.2,112.6"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="249.5" cy="156" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249.5" y="160.3" text-anchor="middle">C</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M257.7,89.1A56,56 0 0 1 284.5,73.7"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="249.5" cy="100" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249.5" y="104.3" text-anchor="middle">D</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M311.5,73.7A56,56 0 0 1 351.8,143.4"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="298" cy="72" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="76.3" text-anchor="middle">A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="44" text-anchor="middle">Three nodes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="44" text-anchor="middle">D joins</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="126" text-anchor="middle">keys belong to</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="141" text-anchor="middle">next clockwise</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="306" y="126" text-anchor="middle">only this</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="306" y="141" text-anchor="middle">arc moves</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,206 386,206"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Keys on the marked arc move from A to D.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="248" text-anchor="middle">With hash mod N, almost every key would move.</text>
+</svg>
+```
+
 **Why interviewers ask this** — Sharding separates engineers who have only used a single database from those who have operated data at scale. A junior answer reaches for "just add more servers" and treats `hash(key) % N` as the obvious solution without noticing that changing `N` reshuffles nearly everything. A senior answer leads with the access pattern: "what query must be fast, and does it name the key?" It distinguishes partitioning (for scale) from replication (for availability and read throughput), recognizes hot spots before they happen, knows why consistent hashing exists, and — most tellingly — treats cross-shard transactions as a smell to design around rather than a feature to reach for. Interviewers also probe whether you understand the *irreversibility*: the candidates who say "I'd validate the shard key against real query logs before committing" are the ones who've been burned.
 
 **Common confusions**
@@ -1727,6 +2153,34 @@ When you genuinely can't avoid it — analytics across all customers — that's 
 **What this topic covers** — Consistency models are the contract a storage system makes about what values reads can return when multiple clients read and write concurrently, especially when data is replicated across machines. This topic spans the strong end (linearizability), the relationship between consistency models and transaction isolation (serializability), the weak end (eventual consistency and session guarantees), the strongest model compatible with high availability (causal consistency), and the data structures that make convergence automatic (CRDTs). It is fundamentally about ordering: which writes a reader is guaranteed to see, and in what order.
 
 **Mental model** — Picture a single logical register replicated across three datacenters. Every consistency model answers one question: given a write `W` and a later read `R`, must `R` reflect `W`? Linearizability says yes the instant `W` returns — the system behaves as if there is one copy and operations happen at a single point in time on a global timeline. Weaker models relax that timeline: maybe `R` sees a stale value, maybe different readers see writes in different orders. The deep insight is the CAP/PACELC tradeoff: to confirm a write everywhere before acknowledging it, you must talk to a quorum across the network, which costs latency and forces you to reject writes during a partition. So consistency is bought with latency and availability. A senior engineer reads "strong consistency" as "synchronous cross-replica coordination on the write path" and immediately asks what that costs in p99 and what happens during a network split. The model you pick is a business decision about whether stale or conflicting reads are tolerable.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Consistency models from strict serializable down to eventual, with a line below which a system can stay available in a partition" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From strongest to weakest</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="36" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="54.5" text-anchor="start">Strict serializable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="54.5" text-anchor="end">transactions, in real-time order</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="68" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="86.5" text-anchor="start">Linearizable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="86.5" text-anchor="end">one object, in real-time order</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="100" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="118.5" text-anchor="start">Sequential</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="118.5" text-anchor="end">one agreed order, not real time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="164" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="182.5" text-anchor="start">Causal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="182.5" text-anchor="end">effects never seen before causes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="196" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="214.5" text-anchor="start">Session</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="214.5" text-anchor="end">you see your own writes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="228" width="372" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="246.5" text-anchor="start">Eventual</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="246.5" text-anchor="end">converges once writes stop</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,148 48,148"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="352,148 386,148"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="152" text-anchor="middle">below: can stay available when split</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Each step up needs more agreement, so more latency.</text>
+</svg>
+```
 
 **Key terms**
 - **Linearizability** — every operation appears to take effect atomically at a single instant between its invocation and response, consistent with real-time order.
@@ -1859,6 +2313,45 @@ For sets, the subtlety is remove-vs-add. A naive set loses information on concur
 
 **Mental model** — Hold two distinct problems in your head and never conflate them. The first is *atomic commitment*: a transaction touched data on nodes A, B, and C, and you need all-or-nothing across them — either everyone commits or everyone aborts. 2PC solves this but blocks under coordinator failure. The second is *consensus*: a set of replicas must agree on one value (the next log entry, who is leader) even though messages get lost, delayed, and reordered, and nodes crash. Consensus is the more fundamental primitive — atomic commitment can be built on top of it (replicate the commit decision through a consensus log so it survives coordinator death). The deep insight is that asynchronous networks give you no reliable way to distinguish a *crashed* node from a *slow* one. Every protocol here is a strategy for making progress despite that ambiguity, usually by trading off availability (block and stay safe) against liveness (use timeouts and risk being wrong).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Two-phase commit: both participants vote yes, the coordinator crashes, and both are stuck holding locks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two-phase commit, stuck</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="56.1" text-anchor="middle">Participant A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="38" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Coordinator</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="38" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="56.1" text-anchor="middle">Participant B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,66 64,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,66 200,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,66 336,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,92 73,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M65,92L73,87.5L73,96.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,92 327,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335,92L327,96.5L327,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="86" text-anchor="middle">PREPARE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="86" text-anchor="middle">PREPARE</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="64,124 191,124"/>
+  <path fill="var(--accent)" d="M199,124L191,128.5L191,119.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,124 209,124"/>
+  <path fill="var(--accent)" d="M201,124L209,119.5L209,128.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="132" y="118" text-anchor="middle">YES</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="268" y="118" text-anchor="middle">YES</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192,156 208,172"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192,172 208,156"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190" text-anchor="middle">crashes before</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="205" text-anchor="middle">deciding</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="186" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="205.6" text-anchor="middle">Stuck</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="220.6" text-anchor="middle">holding locks</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="282" y="186" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="205.6" text-anchor="middle">Stuck</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="220.6" text-anchor="middle">holding locks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Having voted YES, neither may abort alone, and neither</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="271" text-anchor="middle">knows the outcome. Replicating the decision fixes it.</text>
+</svg>
+```
+
 **Key terms**
 - **Atomic commitment** — getting all participants in a distributed transaction to commit or all to abort.
 - **Coordinator** — the node that drives a 2PC/3PC round and decides the outcome.
@@ -1987,6 +2480,73 @@ Three standard techniques: (1) **idempotency keys** — the client attaches a un
 **What this topic covers** — This topic is about the landscape of non-relational data stores: the major families (key-value, document, wide-column, graph, time-series), how each physically lays out data, and the access patterns each is built to serve. It also covers the design discipline that goes with them — modeling around queries instead of around normalized entities — and the harder organizational question of when to reach for NoSQL at all, including running several stores side by side (polyglot persistence) and keeping them in sync.
 
 **Mental model** — The senior frame is that "NoSQL" is not a coherent category; it's a marketing label that lumps together stores whose only shared trait is "not a 1970s-style relational SGBD with SQL and joins." The useful axis is *physical data layout* and *what that layout makes cheap*. A relational engine is a general-purpose machine: it stores rows in a B-tree, lets you join anything to anything at query time, and pays for that flexibility with coordination and per-query planning cost. A NoSQL store typically picks one access pattern, bakes it into the storage layout, and gets enormous throughput or horizontal scale for *that* pattern while making everything else painful or impossible. So the real question is never "SQL or NoSQL?" — it's "what is my dominant access pattern, what is my consistency requirement, and what scale forces me off a single node?" Once you know the read/write shape, the storage engine almost picks itself.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Physical shape of key-value, document, wide-column, graph and time-series stores and what each makes cheap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The layout decides what is cheap</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="65" text-anchor="start">Key-value</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="65" text-anchor="end">get, put by key</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="116" text-anchor="start">Document</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="116" text-anchor="end">read a whole record</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,87 386,87"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="167" text-anchor="start">Wide-column</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="167" text-anchor="end">scan one partition</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,138 386,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="218" text-anchor="start">Graph</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="218" text-anchor="end">follow links</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,189 386,189"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="269" text-anchor="start">Time-series</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="269" text-anchor="end">append, scan a range</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,240 386,240"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="47" width="40" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="65.1" text-anchor="middle">key</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="148,61 161,61"/>
+  <path fill="currentColor" fill-opacity=".8" d="M169,61L161,65.5L161,56.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="47" width="88" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="65.1" text-anchor="middle">any value</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="98" width="40" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="116.1" text-anchor="middle">key</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="148,112 161,112"/>
+  <path fill="currentColor" fill-opacity=".8" d="M169,112L161,116.5L161,107.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="93" width="88" height="38" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="99" width="34" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="99" width="38" height="11" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="114" width="38" height="11" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="145" width="40" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="145" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="145" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="145" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="145" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="242" y="145" width="16" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="164" width="40" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="164" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="188" y="164" width="16" height="16" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="242" y="164" width="16" height="16" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="118,223 150,203"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,203 186,225"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="186,225 214,203"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,203 250,221"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,203 214,203"/>
+  <circle fill="var(--accent)" cx="118" cy="223" r="7"/>
+  <circle fill="var(--accent)" cx="150" cy="203" r="7"/>
+  <circle fill="var(--accent)" cx="186" cy="225" r="7"/>
+  <circle fill="var(--accent)" cx="214" cy="203" r="7"/>
+  <circle fill="var(--accent)" cx="250" cy="221" r="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,280 250,280"/>
+  <path fill="currentColor" fill-opacity=".8" d="M258,280L250,284.5L250,275.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="270" width="9" height="8" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="264" width="9" height="14" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="267" width="9" height="11" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="260" width="9" height="18" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="256" width="9" height="22" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="172" y="262" width="9" height="16" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="258" width="9" height="20" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="252" width="9" height="26" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="259" width="9" height="19" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="254" width="9" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="250" width="9" height="28" rx="1"/>
+</svg>
+```
 
 **Key terms**
 - **Key-value store** — a hash/dictionary at scale; get/put by primary key, no query over values (Redis, DynamoDB core, Riak).
@@ -2122,6 +2682,92 @@ The honest framing: you are trading strong consistency for **eventual consistenc
 **What this topic covers** — This topic separates the two great workload families of data systems: OLTP (online transaction processing), which runs the operational business — placing orders, updating balances, recording clicks — and OLAP (online analytical processing), which answers questions about the business — revenue by region by quarter, cohort retention, funnel conversion. The split drives almost everything downstream: storage layout (row vs column), schema design (normalized vs star), indexing strategy, hardware sizing, and the entire ecosystem of warehouses, lakes, ETL/ELT pipelines, and dimensional modeling. Understanding why these workloads diverge is the foundation for choosing the right engine.
 
 **Mental model** — Picture two opposite shapes of access. OLTP is a needle: each query touches a handful of rows by key, reads and writes many columns of those few rows, and demands millisecond latency under high concurrency with strict transactional correctness. OLAP is a dragnet: each query scans millions or billions of rows but touches only a few columns, aggregating them into a small result, tolerating seconds-to-minutes latency at low concurrency. Because OLTP reads whole rows, store rows together; because OLAP reads few columns over many rows, store columns together. From this single axis — "few rows × many columns" vs "many rows × few columns" — everything else falls out: B-tree point lookups vs sequential column scans, third-normal-form to avoid update anomalies vs denormalized stars to avoid joins, row-level locking for concurrent writers vs append-mostly immutable partitions for readers. A senior engineer doesn't memorize a feature list; they reason from the access shape to the architecture.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="OLTP touches one whole row, OLAP touches one column of every row, so each wants a different layout on disk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A few whole rows, or one long column</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">OLTP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="62" text-anchor="middle">one row, all columns</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="65" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="72" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="91" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="65" y="91" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="91" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="135" y="91" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="65" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="65" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="148" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="65" y="148" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="148" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="148" width="33" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="188" text-anchor="middle">row store on disk</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="15.7" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="25.3" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34.9" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44.5" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="59.1" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="68.7" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78.3" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="87.9" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102.5" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112.1" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="121.7" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="131.3" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="145.9" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="155.5" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="165.1" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="174.7" y="197" width="8.4" height="24" rx="1"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">OLAP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="62" text-anchor="middle">every row, one column</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="72" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="335" y="72" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="91" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="91" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="91" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="335" y="91" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="110" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="335" y="110" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="129" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="335" y="129" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="148" width="33" height="17" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="148" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="148" width="33" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="335" y="148" width="33" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="188" text-anchor="middle">column store on disk</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="223" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232.6" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="242.2" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="251.8" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="261.4" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="285.6" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="295.2" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304.8" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314.4" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="329" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="338.6" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="348.2" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="357.8" y="197" width="8.4" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="367.4" y="197" width="8.4" height="24" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="238" text-anchor="middle">the row sits together</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="238" text-anchor="middle">the column sits together</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Similar values side by side also compress well.</text>
+</svg>
+```
 
 **Key terms**
 - **OLTP** — high-concurrency, short, read/write transactions on few rows; the operational system of record.
@@ -2308,6 +2954,36 @@ The senior instinct: ask "does this business care about as-of-then truth?" If ye
 **What this topic covers** — This topic sits at the boundary between the database and the systems around it: the caches that protect it from read load, and the storage stack beneath it that decides whether an acknowledged write actually survives a crash. It is where correctness meets operations. We cover the canonical caching strategies and their consistency tradeoffs, why invalidation is genuinely hard, the failure modes caches exhibit under load, what durability really means once you account for the OS page cache and disk firmware, how backups and point-in-time recovery work, and how replication and backups combine into an end-to-end reliability story. The recurring theme: every layer that makes the system faster or more available adds a window in which data can be stale, lost, or unrecoverable.
 
 **Mental model** — Picture data as living in a tower of volatile layers, each faster and less trustworthy than the one below: application memory, a distributed cache (Redis/Memcached), the database buffer pool, the OS page cache, the disk's own write cache, and finally the persistent platters or flash cells. A write is only as durable as the lowest layer it has reached, and a read is only as fresh as the highest layer it consults. Caching pushes hot data up the tower for speed; durability pushes critical writes down the tower for safety. The senior engineer never says "it's saved" — they ask "saved where, and what survives a power cut at this exact instant?" Likewise they never trust a cache to be correct, only to be probably-correct-and-cheap, with the database as the source of truth. Reliability is reasoning about the windows between these layers: the milliseconds where a write lives only in a volatile buffer, or where a cache entry contradicts the row it shadows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Layers a write passes through, from application memory to flash; only the bottom layer survives a power cut" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How far down has the write got?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="38" width="190" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="56.6" text-anchor="middle">Application memory</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="72" width="190" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="90.6" text-anchor="middle">Cache (Redis)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="106" width="190" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="124.6" text-anchor="middle">Database buffer pool</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="140" width="190" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="158.6" text-anchor="middle">OS page cache</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="174" width="190" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="192.6" text-anchor="middle">Disk's own write cache</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="224" width="190" height="29" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="109" y="242.6" text-anchor="middle">Platters or flash</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="56" text-anchor="start">fast, volatile</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,155 214,155"/>
+  <path fill="currentColor" fill-opacity=".8" d="M206,155L214,150.5L214,159.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="159" text-anchor="start">write() returned</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,162 230,162 230,238"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,200 230,238 214,238"/>
+  <path fill="var(--accent)" d="M206,238L214,233.5L214,242.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="193" text-anchor="start">fsync and flush</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,216 222,216"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="238,216 386,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="242" text-anchor="start">survives a power cut</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="272" text-anchor="middle">Saved where? Only the bottom layer is durable.</text>
+</svg>
+```
 
 **Key terms**
 - **Cache-aside (lazy loading)** — app checks cache, on miss reads DB and populates cache itself.

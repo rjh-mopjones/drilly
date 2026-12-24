@@ -37,6 +37,46 @@ Each answer is interview-shaped: 2–6 sentences, code where useful, no textbook
 
 **Mental model** — Go is a small, value-oriented language with explicit memory layout and no hidden runtime magic. Variables are values; assignment and function calls copy values. The "reference-ish" types — slices, maps, channels, pointers, functions — are themselves small value structs that *contain* a pointer to shared backing storage, so copying the header is cheap but the copies alias the same data. Hold that distinction and most "spooky action at a distance" bugs become obvious. The compiler decides stack vs heap via escape analysis, not you. There is no inheritance, no constructors, no exceptions; you compose structs and return `error` values. Everything has a zero value that must be usable, which is why idiomatic Go types are designed so the zero value is the empty-but-valid state. Once you internalize "copy the header, share the array; zero value is the constructor," the language stops surprising you.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 255" role="img" aria-label="Two slice headers copied from one another point at the same backing array; append either writes into it or allocates a new one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Copy the header, share the array</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="46" text-anchor="middle">s</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35" y="72" text-anchor="middle">ptr</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="72" text-anchor="middle">len 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="72" text-anchor="middle">cap 4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="46" text-anchor="middle">t := s</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="72" text-anchor="middle">ptr</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="72" text-anchor="middle">len 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="340" y="54" width="50" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="72" text-anchor="middle">cap 4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="35,82 35,136 100,136"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,136L100,140.5L100,131.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="265,82 265,102 132,102 132,112"/>
+  <path fill="var(--accent)" d="M132,120L127.5,112L136.5,112Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="122" width="45" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132.5" y="140" text-anchor="middle">10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="155" y="122" width="45" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177.5" y="140" text-anchor="middle">20</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="122" width="45" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222.5" y="140" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="122" width="45" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="168" text-anchor="middle">one backing array, one spare slot</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="184" width="185" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102.5" y="205.1" text-anchor="middle">append with room</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="220.1" text-anchor="middle">writes the spare slot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="235.1" text-anchor="middle">that both headers share</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="205" y="184" width="185" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297.5" y="205.1" text-anchor="middle">append when full</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="220.1" text-anchor="middle">allocates a new array;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="235.1" text-anchor="middle">the old one is untouched</text>
+</svg>
+```
+
 **Key terms**
 - **Zero value** — the default value a variable gets with no initializer: `0`, `""`, `false`, `nil` for pointers/slices/maps/channels/interfaces/funcs.
 - **Slice header** — a 3-word struct `{ptr, len, cap}` describing a window into a backing array.
@@ -384,6 +424,34 @@ The compatibility angle is the senior tell. Go's **compatibility promise** says 
 
 **Mental model** — An interface value is *not* a pointer to a thing; it's a two-word pair: a type descriptor and a data word. The first word answers "what concrete type is in here, and which methods does it have?" (the itable, which embeds the type's method set), and the second points to the actual value. This pairing explains almost every interface surprise: why a `nil`-typed interface differs from an interface boxing a nil pointer, why assigning a large struct to an interface allocates, why type assertions are a fast pointer comparison. Senior engineers think in terms of *method sets*: a type satisfies an interface iff its method set is a superset. Pointer receivers mean only `*T` satisfies, not `T`. Interfaces are consumer-defined contracts — you declare the interface where you *use* it, keeping it small, and the producer never imports it. Generics, by contrast, operate at compile time and erase to either a single shared shape or a few GC-shape stencils; they give you type safety without the boxing tax, but they're a different tool with different limits.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 273" role="img" aria-label="An interface value is two words, and it is nil only when both the type word and the data word are nil" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Nil only when both words are nil</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="56" text-anchor="middle">type word</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="56" text-anchor="middle">data word</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="56" text-anchor="middle">err == nil ?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="82" text-anchor="start">var err error</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="89" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="107" text-anchor="middle">nil</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="89" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="107" text-anchor="middle">nil</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="107" text-anchor="middle">true</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="144" text-anchor="start">a nil *MyErr returned as error</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="151" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="169" text-anchor="middle">*MyErr</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="151" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="169" text-anchor="middle">nil</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="335" y="169" text-anchor="middle">false</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="206" text-anchor="start">a real *MyErr</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="213" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="231" text-anchor="middle">*MyErr</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="213" width="130" height="28" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="231" text-anchor="middle">pointer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="231" text-anchor="middle">false</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">The middle row is the bug: no error, yet err != nil.</text>
+</svg>
+```
+
 **Key terms**
 - **Method set** — the set of methods callable on a type; determines interface satisfaction. `*T`'s set includes `T`'s.
 - **itable (itab)** — runtime structure pairing a concrete type with an interface's method pointers; cached per (interface, concrete-type) pair.
@@ -633,6 +701,46 @@ That said, the senior answer ends with "and usually you shouldn't." This constra
 **What this topic covers** — This topic is about Go's flagship feature: concurrency built into the language via goroutines, channels, `select`, and the `context` package, backed by the `sync` package for shared-memory coordination. It covers the cost model of goroutines versus OS threads, the semantics of channels (buffered, unbuffered, closed), cancellation propagation, the classic concurrency patterns (worker pools, fan-out/fan-in, pipelines), how goroutines leak, and the guarantees the memory model and race detector give you. The thread running through all of it is that concurrency is cheap to spawn but easy to get subtly wrong, and the discipline is in cleanup and synchronization, not in starting work.
 
 **Mental model** — Hold two layers in your head. The bottom layer is the runtime scheduler: an M:N model where many goroutines (G) are multiplexed onto a small set of OS threads (M) via logical processors (P, count = `GOMAXPROCS`). Goroutines are cooperatively-then-preemptively scheduled green threads with a tiny 2 KB starting stack that grows on demand. The top layer is the programming model: you reason about *ownership* of data. At any instant, exactly one goroutine should own a piece of mutable state. Channels transfer ownership — when you send a value, you hand it off and stop touching it. `sync.Mutex` is the alternative: instead of moving data between goroutines, you let the data sit still and serialize access to it. The senior instinct is: who owns this, when does the owning goroutine exit, and what wakes it up? Every goroutine you start needs an answer to "how does this end" — a closed channel, a cancelled context, or a finite loop. Leaks happen when that answer is "never."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="A channel moves ownership of a value from one goroutine to another, a mutex keeps the data still and admits one goroutine at a time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who owns the data?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Channel: the data moves</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="54" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="73.6" text-anchor="middle">Goroutine A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="88.6" text-anchor="middle">lets go of it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="54" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="73.6" text-anchor="middle">Goroutine B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="88.6" text-anchor="middle">now owns it</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,77 180,77"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="220,77 270,77"/>
+  <path fill="var(--accent)" d="M278,77L270,81.5L270,72.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="65" width="40" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="81" text-anchor="middle">v</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="108" text-anchor="middle">ch &lt;- v hands it over</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,124 390,124"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="146" text-anchor="start">Mutex: the data stays, access takes turns</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="156" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="174.1" text-anchor="middle">Goroutine A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="190" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="208.1" text-anchor="middle">Goroutine B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="224" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="242.1" text-anchor="middle">Goroutine C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="180" y="184" width="60" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="208.1" text-anchor="middle">Lock</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="184" width="90" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="208.1" text-anchor="middle">Data</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="122,170 150,170 150,196 170,196"/>
+  <path fill="var(--accent)" d="M178,196L170,200.5L170,191.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,204 290,204"/>
+  <path fill="var(--accent)" d="M298,204L290,208.5L290,199.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="120,204 176,204"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="120,238 150,238 150,214 176,214"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="246" text-anchor="start">B and C wait</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Every goroutine needs an end: a closed channel,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">a cancelled context or a finite loop.</text>
+</svg>
+```
 
 **Key terms**
 - **Goroutine** — a lightweight, runtime-scheduled function invocation started with `go f()`.
@@ -981,6 +1089,55 @@ err := g.Wait()                     // first error; ctx already cancelled
 
 **Mental model** — Carry three letters: `G`, `M`, `P`. A `G` is a goroutine (its stack, instruction pointer, and bookkeeping). An `M` is a machine — a real OS thread. A `P` is a processor, a *scheduling context* that holds a run queue of runnable `G`s and the resources needed to execute Go code. The invariant: to run Go code, an `M` must hold a `P`. The number of `P`s is fixed at `GOMAXPROCS` (defaults to logical CPU count), so that's your ceiling on goroutines executing Go code *simultaneously*. `M`s are created on demand and can outnumber `P`s — many are parked or blocked in syscalls. The scheduler's job is to keep every `P` busy: when a `P`'s local queue empties, its `M` steals work from another `P` or the global queue. Blocking syscalls detach the `M` so the `P` can be handed to another thread. Network I/O doesn't block an `M` at all — it parks the `G` on the netpoller. Internalize "P is the permit to run, and there are exactly GOMAXPROCS permits."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 321" role="img" aria-label="Goroutines queue on processors, each processor is held by one thread, and an idle processor steals work" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">P is the permit to run Go code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="40" width="260" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="60" text-anchor="start">Global run queue</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="215" cy="56" r="8"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="240" cy="56" r="8"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="265" cy="56" r="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="96" width="160" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="114" text-anchor="start">P0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="114" text-anchor="end">local queue</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="138" r="9"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="72" cy="138" r="9"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="138" r="9"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="136" cy="138" r="9"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="96" width="160" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="114" text-anchor="start">P1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="114" text-anchor="end">local queue</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="260" cy="138" r="9"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="292" cy="138" r="9"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="324" cy="138" r="9"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="356" cy="138" r="9"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,138 220,138"/>
+  <path fill="var(--accent)" d="M228,138L220,142.5L220,133.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="174" text-anchor="middle">steals half</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="90,72 90,94"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="310,72 310,94"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,186 60,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,160L64.5,168L55.5,168Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,186 340,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,160L344.5,168L335.5,168Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="188" width="130" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="207.6" text-anchor="middle">M holds P0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="222.6" text-anchor="middle">a thread, running a G</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="260" y="188" width="130" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="207.6" text-anchor="middle">M holds P1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="222.6" text-anchor="middle">a thread, needs a G</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">G: small circles</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="252" width="185" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102.5" y="272.1" text-anchor="middle">Blocking syscall</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="287.1" text-anchor="middle">M is stuck, so its P is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="302.1" text-anchor="middle">handed to another M</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="205" y="252" width="185" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297.5" y="272.1" text-anchor="middle">Network wait</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="287.1" text-anchor="middle">only the G parks, on the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="302.1" text-anchor="middle">netpoller; M carries on</text>
+</svg>
+```
+
 **Key terms**
 - **G (goroutine)** — A user-space coroutine: stack, PC, status. Cheap to create (~few KB).
 - **M (machine)** — An OS thread. Runs Go code only while holding a `P`.
@@ -1132,6 +1289,49 @@ Fixes are opposite, which is why the distinction matters: a leak is fixed by giv
 **What this topic covers** — This topic is about where Go puts your data (stack vs heap), how the runtime decides, and how the garbage collector reclaims heap memory without stopping your program for long. It spans escape analysis, the concurrent tri-color mark-sweep collector, the `GOGC` and `GOMEMLIMIT` knobs, allocation-reduction techniques, leak hunting with heap profiles, and the allocation consequences of value vs pointer semantics. The thread running through all of it: Go gives you a fast, low-latency GC and mostly automatic memory management, but a senior engineer knows when allocations escape to the heap, how to measure GC behavior, and how to tune it for a throughput batch job versus a latency-sensitive service.
 
 **Mental model** — Hold two pictures. First, the compiler's escape analysis runs at build time and answers one question per value: "can this outlive the function that created it?" If no, it goes on the stack and costs nothing to free (the stack just unwinds). If yes — it's returned by pointer, stored in an interface, captured by a closure that outlives the frame, or its size isn't known at compile time — it escapes to the heap and becomes the GC's problem. Second, the GC itself: a concurrent, non-generational, non-compacting mark-sweep collector that runs mostly while your goroutines keep executing. It trades a little CPU and a little extra memory for very short stop-the-world pauses (sub-millisecond, typically). You don't free memory; you produce less garbage and tune how aggressively the collector runs. The single most useful instinct: *allocation is the cost, not collection*. Cut allocations and GC pressure drops automatically.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Tri-colour marking spreads from the roots through grey objects; what stays white is swept" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Marking, halfway through</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="80" width="62" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="104.1" text-anchor="middle">Roots</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="72,92 108.9,72.7"/>
+  <path fill="currentColor" fill-opacity=".8" d="M116,69L111,76.7L106.8,68.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="72,108 108.9,127.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M116,131L106.8,131.3L111,123.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="144,62 188,62"/>
+  <path fill="currentColor" fill-opacity=".8" d="M196,62L188,66.5L188,57.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="144,138 188,138"/>
+  <path fill="currentColor" fill-opacity=".8" d="M196,138L188,142.5L188,133.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,62 258,62"/>
+  <path fill="currentColor" fill-opacity=".8" d="M266,62L258,66.5L258,57.5Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="62" r="14"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="138" r="14"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="210" cy="62" r="14"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="210" cy="138" r="14"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="280" cy="62" r="14"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,138 258,138"/>
+  <path fill="currentColor" fill-opacity=".8" d="M266,138L258,142.5L258,133.5Z"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="280" cy="138" r="14"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="318" y="66" width="72" height="92" rx="8"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="354" cy="86" r="14"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="354" cy="138" r="14"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="354,100 354,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M354,122L349.5,114L358.5,114Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="354" y="174" text-anchor="middle">garbage</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="24" cy="196" r="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="200" text-anchor="start">Black</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="200" text-anchor="start">solid here: reached, children all scanned</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="24" cy="222" r="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="226" text-anchor="start">Grey</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="226" text-anchor="start">coloured here: reached, children still to scan</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="24" cy="248" r="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="252" text-anchor="start">White</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="252" text-anchor="start">outline here: not reached yet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">When no grey is left, everything still white</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">is swept, while your goroutines keep running.</text>
+</svg>
+```
 
 **Key terms**
 - **Escape analysis** — compile-time analysis deciding whether a value can live on the stack or must move to the heap.
@@ -1316,6 +1516,35 @@ Where `GOMEMLIMIT` still fails: it's a *soft* limit, so under sustained over-all
 **What this topic covers** — This topic is about how Go represents, propagates, inspects, and contains failure. Go has no exceptions for ordinary error flow: functions return `error` as an ordinary value, callers check it explicitly, and the type system makes the error a first-class part of every signature. The topic spans the `error` interface, the wrapping/unwrapping machinery (`fmt.Errorf("%w", err)`, `errors.Is`, `errors.As`, `errors.Join`), API design choices (sentinels vs typed errors vs opaque errors), the `panic`/`recover` escape hatch for truly exceptional situations, and the surprisingly tricky business of handling errors returned from deferred calls like `f.Close()`.
 
 **Mental model** — Think of an error in Go as a *value that travels up the call stack by hand*, not a control-flow event that unwinds it automatically. Because errors are values, you can store them, compare them, wrap them, log them, and write helper functions over them — the same way you would with any other return value. The senior instinct is: *errors are part of your API contract*. What a function returns on failure is as much a design decision as what it returns on success. Wrapping builds a *chain* — a linked list from the outermost context (`"loading config: open /etc/app.conf: permission denied"`) down to the root cause — and `errors.Is`/`errors.As` walk that chain so callers can branch on a root cause buried three layers deep without string-matching. `panic` is reserved for *programmer errors and unrecoverable invariants*, not for "the file wasn't there." You reach for `recover` only at trust boundaries (a request handler, a worker loop) to stop one bad request from killing the process.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 303" role="img" aria-label="A wrapped error is a chain that errors.Is and errors.As walk down to the root cause" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Wrapping with %w builds a chain</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="44" width="190" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="60.6" text-anchor="middle">"loading config"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="75.6" text-anchor="middle">added by your code</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="112" width="190" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="128.6" text-anchor="middle">"open /etc/app.conf"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="143.6" text-anchor="middle">*fs.PathError</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="180" width="190" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="196.6" text-anchor="middle">"permission denied"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="211.6" text-anchor="middle">the root cause</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="105,84 105,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M105,110L100.5,102L109.5,102Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="101" text-anchor="start">Unwrap</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="105,152 105,170"/>
+  <path fill="currentColor" fill-opacity=".8" d="M105,178L100.5,170L109.5,170Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="169" text-anchor="start">Unwrap</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="222" y="129" text-anchor="start">errors.As</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="145" text-anchor="start">finds a type, gives fields</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="222" y="197" text-anchor="start">errors.Is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="213" text-anchor="start">finds a specific value</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,238 390,238"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="252" width="380" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270.6" text-anchor="middle">"loading config: open /etc/app.conf: permission denied"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285.6" text-anchor="middle">with %v: same text, but no chain left to walk</text>
+</svg>
+```
 
 **Key terms**
 - **`error`** — the built-in interface: a single method `Error() string`.
@@ -1596,6 +1825,44 @@ For the API-design question, I'd map it to who consumes the error. **Sentinels**
 
 **Mental model** — Think of the stdlib as a set of small, composable interfaces (`io.Reader`, `io.Writer`, `http.Handler`, `sort.Interface`) wrapped by concrete helpers. Almost everything is built from one-method interfaces, which is why `io.Copy`, `gzip.NewWriter`, `bufio.Scanner`, and `http.ResponseWriter` all snap together without adapters. The model a senior carries is "stream, don't buffer; cancel, don't leak; compose, don't reinvent." You assume any byte-producing thing is a `Reader` and any sink is a `Writer`, so plumbing data through compression, hashing, and the network is just function composition. You also assume the stdlib is conservative and rarely changes behavior — so when it does (loop variables in 1.22, the new `ServeMux` routing in 1.22, `min`/`max` builtins, `slices`/`maps` in 1.21), those version boundaries matter for what you can rely on. Finally, you treat `context.Context` as a first-class argument that flows through every blocking call, because the stdlib's network and DB packages honor it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 295" role="img" aria-label="Reading a whole file fills memory with it; io.Copy moves a small buffer from a Reader to a Writer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Stream, do not buffer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">io.ReadAll: memory grows with the payload</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="80" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="94.1" text-anchor="middle">Upload</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="58" width="170" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="86.6" text-anchor="middle">Whole payload</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="101.6" text-anchor="middle">held in memory</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="324" y="58" width="66" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="357" y="94.1" text-anchor="middle">Output</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,90 112,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,90L112,94.5L112,85.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,90 314,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M322,90L314,94.5L314,85.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,140 390,140"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="164" text-anchor="start">io.Copy: memory stays flat</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="188" width="80" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="216.6" text-anchor="middle">Upload</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="231.6" text-anchor="middle">io.Reader</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="196" width="72" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="216.6" text-anchor="middle">Small</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="231.6" text-anchor="middle">buffer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="226" y="176" width="164" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="195" text-anchor="middle">gzip.NewWriter</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="238" y="204" width="140" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="224.6" text-anchor="middle">ResponseWriter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="239.6" text-anchor="middle">also an io.Writer</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="92,220 112,220"/>
+  <path fill="var(--accent)" d="M120,220L112,224.5L112,215.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="196,220 216,220"/>
+  <path fill="var(--accent)" d="M224,220L216,224.5L216,215.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="158,246 158,268 106,268 106,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="284" text-anchor="middle">refilled until EOF</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="284" text-anchor="middle">a Writer wraps a Writer</text>
+</svg>
+```
+
 **Key terms**
 - **`http.Handler`** — interface with `ServeHTTP(ResponseWriter, *Request)`; the unit of HTTP handling.
 - **`http.HandlerFunc`** — adapter turning a function into a `Handler`.
@@ -1848,6 +2115,36 @@ defer func() {
 **What this topic covers** — This topic is about Go's built-in testing story: the standard-library `testing` package, the `go test` toolchain, and the idioms that have crystallized around them. Go ships testing, benchmarking, fuzzing, and coverage in the core toolchain — there is no Jest, no JUnit, no pytest to choose between. That deliberate minimalism shapes everything: tests are ordinary Go functions in `_test.go` files, mocks are hand-written interface implementations, and the "framework" debate that consumes other ecosystems mostly doesn't exist here. We cover `*testing.T`, table-driven tests and subtests, benchmarks and the optimizer traps that ruin them, mocking philosophy, fixtures and golden files, `TestMain`, native fuzzing (Go 1.18+), and coverage.
 
 **Mental model** — Treat `go test` as a compiler-plus-runner that builds a throwaway binary per package from your `_test.go` files and runs every `func TestXxx(t *testing.T)` it finds. Tests are code, not configuration: you express setup, assertions, and teardown in plain Go, which is why Go has no assertion DSL — you write `if got != want { t.Errorf(...) }`. A senior engineer thinks in terms of *the test binary's lifecycle*: `TestMain` wraps the whole package run, `t.Cleanup` registers LIFO teardown scoped to a test or subtest, and `t.Parallel` pauses a test until its siblings have been collected so they run concurrently. Failures are values, not exceptions: `t.Error` records and continues; `t.Fatal` calls `runtime.Goexit` on the test's goroutine — which is why you must never call `t.Fatal` from a goroutine you spawned. The whole design optimizes for tests that read like specifications and run deterministically in CI.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Timeline of one test binary: parallel tests pause until the serial tests have finished, then run together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One test binary, over time</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="38" width="340" height="186" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="57" text-anchor="start">TestMain wraps the whole run</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="96" text-anchor="start">TestA</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="130" text-anchor="start">TestB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="164" text-anchor="start">TestC</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="76" y="80" width="26" height="24" rx="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="102,92 220,92"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="86" text-anchor="middle">paused</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="104" y="114" width="58" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="130" text-anchor="middle">serial</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="148" width="26" height="24" rx="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="190,160 220,160"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="80" width="116" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="96" text-anchor="middle">runs</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="148" width="84" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="264" y="164" text-anchor="middle">runs</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="221,70 221,180"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="221" y="194" text-anchor="middle">siblings collected: go</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="214" text-anchor="middle">A and C call t.Parallel() at once; B never does</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,242 342,242"/>
+  <path fill="currentColor" fill-opacity=".8" d="M350,242L342,246.5L342,237.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="246" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">When each test ends, its t.Cleanup</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">functions run, last registered first.</text>
+</svg>
+```
 
 **Key terms**
 - **`*testing.T`** — the handle passed to every test; carries failure state, logging, parallel/cleanup hooks.
@@ -2106,6 +2403,36 @@ For actually finding *where* to optimize, profile rather than guess. `go test -b
 
 **Mental model** — Think of a Go build as a pure function of (source tree, module graph, toolchain version, GOOS/GOARCH, build tags). Pin all five and you get a byte-identical binary. `go.mod` declares your *direct* dependencies and the minimum version of each you require; the full graph is computed transitively. MVS is the algorithm that resolves that graph: for each module, take the maximum of the minimum versions anyone asked for — never "latest." That's the opposite of npm/SAT-solver resolution, and it's why Go builds are stable: adding a dependency can't silently float your transitive versions forward. `go.sum` is a tamper-evidence ledger of cryptographic hashes, not a lockfile — MVS already makes versions deterministic, so `go.sum` only verifies that the bytes you downloaded match what the graph resolved to. Major versions are different *import paths*, not just different tags, which is how Go lets v1 and v2 of a library coexist in one build. Everything else — vendoring, toolchain pinning, workspaces — is about controlling the inputs to that pure function.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 301" role="img" aria-label="Minimal version selection picks the highest of the minimum versions requested, not the latest release" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Highest of the minimums, not latest</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="40" width="140" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="61.1" text-anchor="middle">Your module</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="104" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="125.1" text-anchor="middle">Library A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="260" y="104" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="125.1" text-anchor="middle">Library B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,74 97.4,99"/>
+  <path fill="currentColor" fill-opacity=".8" d="M90,102L95.8,94.9L99.1,103.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,74 302.6,99"/>
+  <path fill="currentColor" fill-opacity=".8" d="M310,102L300.9,103.2L304.2,94.9Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="158" text-anchor="middle">needs X v1.2.0 or up</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="158" text-anchor="middle">needs X v1.4.0 or up</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="196" text-anchor="start">Releases of X</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,222 370,222"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="222" r="6"/>
+  <circle fill="var(--accent)" cx="200" cy="222" r="9"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="330" cy="222" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="246" text-anchor="middle">v1.2.0</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="248" text-anchor="middle">v1.4.0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="246" text-anchor="middle">v1.9.0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="262" text-anchor="middle">a minimum</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="264" text-anchor="middle">selected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="262" text-anchor="middle">exists, ignored</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Same go.mod files in, same versions out.</text>
+</svg>
+```
+
 **Key terms**
 - **`go.mod`** — declares the module path, Go version, and `require`/`replace`/`exclude`/`retract` directives.
 - **`go.sum`** — content hashes (module zip + its `go.mod`) for integrity verification; not a version lock.
@@ -2284,6 +2611,47 @@ One caveat to flag: stripping with `-s -w` is fine for binaries you ship with ex
 **What this topic covers** — This topic is about making Go programs fast and proving why they were slow. It spans the `runtime/pprof` and `net/http/pprof` profilers (CPU, heap, goroutine, block, mutex), the execution tracer (`go tool trace`), benchmark-driven measurement (`go test -bench` with `-benchmem`), and the practical engineering of reducing allocations, avoiding reflection, buffering IO, and picking the right data structure. The throughline is a discipline: measure before you optimize, and let the tool — not your intuition — point at the hot path.
 
 **Mental model** — A senior engineer treats performance work as a feedback loop, never a guessing game. The model is: form a hypothesis, capture a profile under representative load, read it top-down by cumulative cost to find the expensive subtree, then drill into flat cost to find the leaf doing the actual work. CPU profiles answer "where are cycles spent?"; heap profiles answer "what is allocating and surviving GC?"; the tracer answers "why is wall-clock time elapsing when CPUs are idle?" — scheduling, GC pauses, blocking syscalls, lock contention. You hold two distinct clocks in your head: on-CPU time (what pprof samples) and wall-clock time (what the tracer shows). Most "it's slow" mysteries that pprof can't explain are wall-clock problems: a goroutine blocked on a channel, a mutex, or a network read. You also internalize that allocation is the dominant tunable cost in Go — fewer allocations means less GC pressure, better cache locality, and less work overall — so `-benchmem` and the heap profile are where you spend most of your time.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 289" role="img" aria-label="One request on a timeline: a CPU profile samples only the running segments, the execution trace shows the waits as well" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two clocks for one slow request</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">What the goroutine did</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="56" width="50" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35" y="76" text-anchor="middle">run</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="60" y="56" width="110" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="76" text-anchor="middle">wait: mutex</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="56" width="40" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="76" text-anchor="middle">run</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="210" y="56" width="135" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277.5" y="76" text-anchor="middle">wait: network</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="345" y="56" width="45" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="367.5" y="76" text-anchor="middle">run</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="120" text-anchor="start">CPU profile sees: on-CPU time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="128" width="50" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35" y="148" text-anchor="middle">run</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="128" width="40" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="148" text-anchor="middle">run</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="345" y="128" width="45" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="367.5" y="148" text-anchor="middle">run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="148" text-anchor="middle">nothing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="148" text-anchor="middle">nothing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="192" text-anchor="start">Execution trace sees: wall-clock time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="200" width="50" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35" y="220" text-anchor="middle">run</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="200" width="110" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="220" text-anchor="middle">wait: mutex</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="200" width="40" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="220" text-anchor="middle">run</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="200" width="135" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277.5" y="220" text-anchor="middle">wait: network</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="345" y="200" width="45" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="367.5" y="220" text-anchor="middle">run</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,250 347,250"/>
+  <path fill="currentColor" fill-opacity=".8" d="M355,250L347,254.5L347,245.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="254" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">Slow with idle CPUs? The answer is in the waits.</text>
+</svg>
+```
 
 **Key terms**
 - **pprof** — sampling profiler and the tool (`go tool pprof`) that reads its output.
@@ -2492,6 +2860,29 @@ The deeper point for a senior: microbenchmarks measure a *call site under specif
 **What this topic covers** — This topic is about building HTTP services with Go's `net/http` package: the middleware idiom, handler structuring and dependency injection, the `http.Client` and its pitfalls, graceful shutdown, request validation and panic recovery, and routing choices including the 1.22 `ServeMux` upgrade versus third-party frameworks. Go's standard library is genuinely production-grade for HTTP — most services never need a framework — so the bar here is knowing the stdlib well enough to decide when not to reach for one.
 
 **Mental model** — An HTTP server in Go is a tree of `http.Handler` values, where `Handler` is just an interface with one method: `ServeHTTP(w http.ResponseWriter, r *http.Request)`. Everything composes around that. A middleware is a function that takes a `Handler` and returns a `Handler` — it's decoration, not inheritance. A router is a `Handler` that dispatches to other `Handler`s by matching method and path. The `*http.Request` carries a `context.Context` that is cancelled when the client disconnects or the server shuts down; you thread that context into everything downstream (DB calls, outbound HTTP). The `ResponseWriter` is write-once: headers must be set before the first `Write` or `WriteHeader`, and once the body starts flowing you cannot change the status. Holding these invariants — handler-as-interface, middleware-as-decoration, context-as-cancellation-spine, write-once-response — lets you reason about an entire service without a framework's magic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="A request passes inward through recovery, logging and auth middleware to the handler, and the response passes back out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Middleware wraps the handler</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="76" y="40" width="276" height="216" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="60" text-anchor="middle">Recovery</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="72" width="232" height="160" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="92" text-anchor="middle">Logging</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="104" width="188" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="124" text-anchor="middle">Auth</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="136" width="132" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="160" text-anchor="middle">Handler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="177" text-anchor="middle">ServeHTTP(w, r)</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,152 138,152"/>
+  <path fill="var(--accent)" d="M146,152L138,156.5L138,147.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="146,178 18,178"/>
+  <path fill="currentColor" fill-opacity=".8" d="M10,178L18,173.5L18,182.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="142" text-anchor="start">request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="197" text-anchor="start">response</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Each layer is func(http.Handler) http.Handler.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">Outermost runs first in and last out.</text>
+</svg>
+```
 
 **Key terms**
 - **`http.Handler`** — interface with `ServeHTTP(w, r)`; the unit of composition.
@@ -2826,6 +3217,40 @@ At scale, HTTP/2 changes the math. Under HTTP/1.1 each SSE stream is its own TCP
 
 **Mental model** — Think of `*sql.DB` as a *handle to a pool of connections*, not a connection. You open it once at startup, store it on a struct or package var, and share it across every goroutine — it is safe for concurrent use and manages its own connections internally. Every `Query`/`Exec`/`QueryRow` call borrows a connection from the pool, runs, and returns it (sometimes the borrowing is deferred until you finish reading rows). The pool is lazy: `sql.Open` does *not* connect — it just validates the DSN and constructs the struct; the first real connection happens on first use or `Ping`. Because connections are recycled, you must respect lifecycle limits (`SetConnMaxLifetime`) and clean up resources (`rows.Close()`) or you starve the pool. The driver does the wire protocol; `database/sql` does pooling, retry-on-bad-conn, and the `Scanner`/`Valuer` plumbing.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 261" role="img" aria-label="Goroutines borrow connections from the sql.DB pool; rows left open keep one checked out and others wait" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">*sql.DB is a pool, not a connection</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="50" text-anchor="middle">Goroutines</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="50" text-anchor="middle">*sql.DB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="50" text-anchor="middle">Database</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="62" width="96" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="83.1" text-anchor="middle">query</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="110" width="96" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="131.1" text-anchor="middle">rows left open</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="158" width="96" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="179.1" text-anchor="middle">query</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="60" width="120" height="134" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="155" y="68" width="100" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="87.1" text-anchor="middle">conn, in use</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="155" y="112" width="100" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="131.1" text-anchor="middle">conn, stuck</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="155" y="156" width="100" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="175.1" text-anchor="middle">max reached</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="60" width="80" height="134" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="131.1" text-anchor="middle">Server</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,83 145,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M153,83L145,87.5L145,78.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,127 145,127"/>
+  <path fill="var(--accent)" d="M153,127L145,131.5L145,122.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="106,175 142,175"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,83 310,83"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="255,127 310,127"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="208" text-anchor="middle">waits its turn</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="232" text-anchor="middle">No rows.Close(): the connection never comes back.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Leak a few like that and every query waits.</text>
+</svg>
+```
+
 **Key terms**
 - **Driver** — a package implementing `database/sql/driver` (e.g. `github.com/jackc/pgx/v5/stdlib`, `github.com/go-sql-driver/mysql`) registered via `sql.Register`.
 - **DSN** — data source name, the connection string parsed by the driver (`postgres://user:pass@host/db?sslmode=disable`).
@@ -3051,6 +3476,38 @@ The senior framing: choose your protocol mode deliberately. Implicit prepared st
 **What this topic covers** — How Go expresses the classic design problems — construction, dependency wiring, behavioral variation, cross-cutting concerns, and state ownership — using its own small vocabulary of features: first-class functions, interfaces satisfied implicitly, goroutines, and channels. The Gang-of-Four catalogue mostly survives, but Go reshapes it. Half the patterns collapse into "pass a function" or "define a one-method interface," and the ones that remain (decorator, strategy, options) look nothing like their Java incarnations. This topic also covers idiomatic package layout and the anti-patterns that mark code as written by someone fighting the language rather than using it.
 
 **Mental model** — Go has no constructors, no inheritance, no method overloading, and no annotations. That sounds impoverishing; in practice it forces composition over hierarchy. The senior instinct is: reach for a plain function or a closure first, an interface second, and a struct-with-methods third — and never a "framework" until the wiring genuinely hurts. Interfaces are *consumer-defined*: you declare the small interface where you *use* it, not where you implement it, because implementations satisfy interfaces structurally without any `implements` keyword. Behavior is injected by passing values — functions or interface values — through constructors that return concrete structs. State is owned, not shared: either one goroutine owns a piece of data and others talk to it via channels, or you guard it with a mutex and keep the critical section tiny. Almost every "pattern" in Go is one of those moves dressed up. When you find yourself building elaborate type hierarchies or generic abstractions, you've usually left idiomatic Go.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 293" role="img" aria-label="The consumer package declares a small interface, a concrete store satisfies it without importing it, and main wires the two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The consumer owns the interface</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="40" width="180" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.6" text-anchor="middle">main()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="72.6" text-anchor="middle">imports both, wires them</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="120" width="180" height="140" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="140" text-anchor="start">package orders</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="150" width="156" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="168.6" text-anchor="middle">Store interface</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="183.6" text-anchor="middle">Get(id)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="208" width="156" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="224.6" text-anchor="middle">Service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="239.6" text-anchor="middle">calls Store.Get</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="120" width="160" height="140" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="140" text-anchor="start">package postgres</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="150" width="136" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="169.1" text-anchor="middle">DB struct</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="184.1" text-anchor="middle">Get, Put, List</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="199.1" text-anchor="middle">and more</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="234" text-anchor="middle">knows nothing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="249" text-anchor="middle">about orders</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,82 106.5,113.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,118L103.9,109.7L109.1,117Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,82 303.1,113.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M310,118L300.8,117.7L305.5,110Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="240,172 189,172"/>
+  <path fill="var(--accent)" d="M181,172L189,167.5L189,176.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="282" text-anchor="middle">Having the methods is enough: there is no "implements".</text>
+</svg>
+```
 
 **Key terms**
 - **Functional options** — variadic `...Option` functions that mutate a config struct, giving extensible, defaulted constructors.
@@ -3300,6 +3757,53 @@ The rule I give: embed when you genuinely want the embedded type's interface to 
 **What this topic covers** — This is the "have you been burned yet" topic. It collects the bugs every Go engineer ships at least once: capturing a loop variable in a goroutine, returning a typed nil that compares unequal to `nil` through an interface, mutating a caller's backing array via `append`, fighting the compiler over addressability of map values, leaking goroutines and tickers, and shipping a data race that passes every test until production. Most of these are not exotic — they fall directly out of Go's value semantics, its interface representation as a (type, value) pair, and the slice header. Knowing them cold is the difference between a candidate who has read the spec and one who has paged a service at 3am.
 
 **Mental model** — Hold three facts in your head and most of these bugs become predictable. First, **everything is a value**: a slice is a 3-word header (pointer, len, cap), a map is a pointer to a runtime structure, an interface is a 2-word (type, data) pair. Copying a slice copies the header, not the backing array — so two slices can alias the same memory. Second, **an interface is nil only when both words are nil**; stuff a `(*T)(nil)` into an `error` and the type word is non-nil, so `err != nil` is true even though the pointer is nil. Third, **goroutines and the variable they close over are separate**: pre-1.22, the loop variable was one shared address, so by the time goroutines ran they all read the final value. Once you internalize header-copy semantics, interface identity, and closure-by-reference, "spot the bug" becomes mechanical rather than magical. The `-race` detector and `go vet` mechanize the rest.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Before Go 1.22 three goroutines share one loop variable; from 1.22 each iteration has its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Loop variable capture</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="52" text-anchor="middle">Before Go 1.22</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="37" y="84.1" text-anchor="middle">G1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="71" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="84.1" text-anchor="middle">G2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="159" y="84.1" text-anchor="middle">G3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="52" text-anchor="middle">Go 1.22 on</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="84.1" text-anchor="middle">G1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="275" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="84.1" text-anchor="middle">G2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="336" y="64" width="54" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="363" y="84.1" text-anchor="middle">G3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="62" y="134" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="155" text-anchor="middle">i = 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="37,96 72,126.7"/>
+  <path fill="var(--accent)" d="M78,132L69,130.1L75,123.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,96 98,124"/>
+  <path fill="var(--accent)" d="M98,132L93.5,124L102.5,124Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="159,96 124,126.7"/>
+  <path fill="var(--accent)" d="M118,132L121,123.3L127,130.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,96 241,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M241,132L236.5,124L245.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="134" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="241" y="155.1" text-anchor="middle">i = 0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,96 302,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,132L297.5,124L306.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="134" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="155.1" text-anchor="middle">i = 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="363,96 363,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M363,132L358.5,124L367.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="336" y="134" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="363" y="155.1" text-anchor="middle">i = 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,44 200,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="190" text-anchor="middle">one shared variable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="190" text-anchor="middle">a new variable each time</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="214" text-anchor="middle">often prints 3 3 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="214" text-anchor="middle">prints 0, 1, 2, any order</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">G1 to G3 are goroutines started in the loop.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="263" text-anchor="middle">Each closure captures the variable, not its value.</text>
+</svg>
+```
 
 **Key terms**
 - **Loop variable capture** — closures sharing one loop variable's address; fixed by per-iteration scoping in Go 1.22.
@@ -3644,6 +4148,35 @@ for i := range 3 {
 
 **Mental model** — Think of a cloud-native Go service as a single self-contained executable that the platform treats as a black box with three contracts: a packaging contract, a runtime contract, and an observability contract. The packaging contract is "I am one static binary with no libc dependency, so you can drop me in `FROM scratch` and I'll run anywhere the kernel does." The runtime contract is "I read all my config at startup from env/flags, I expose a health endpoint, and when you send me `SIGTERM` I stop accepting new work, drain in-flight requests, and exit before the grace period." The observability contract is "I emit structured logs to stdout, expose `/metrics` for Prometheus to scrape, and propagate trace context so a request can be followed across services." When you internalize this, most cloud-native questions reduce to "which contract is this testing, and what's the failure mode if I get it wrong?" — e.g. a service that ignores `SIGTERM` causes dropped requests on every rolling deploy.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="Shutdown timeline: readiness fails first, traffic stops, in-flight requests drain, and the process exits before SIGKILL" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Shutting down without dropping requests</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="50" text-anchor="middle">SIGTERM</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="362" y="50" text-anchor="middle">SIGKILL</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="112,58 112,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="366,58 366,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="87" text-anchor="start">Readiness</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="127" text-anchor="start">New traffic</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="167" text-anchor="start">In-flight</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="207" text-anchor="start">Process</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="70" width="28" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="112" y="70" width="174" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="199" y="87" text-anchor="middle">failing: 503</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="110" width="112" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="127" text-anchor="middle">arriving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="127" text-anchor="start">stopped</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="150" width="202" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="167" text-anchor="middle">draining</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="190" width="202" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="207" text-anchor="middle">running</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="207" text-anchor="start">exits</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="196,104 196,226"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="242" text-anchor="middle">Shutdown()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Wait between the two coloured lines: the load</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">balancer needs time to notice the failing probe.</text>
+</svg>
+```
+
 **Key terms**
 - **Static binary** — a Go executable with no dynamic library dependencies; produced when `CGO_ENABLED=0`, lets you use `FROM scratch`.
 - **CGO** — Go's C interop; enabling it links against libc, forcing a glibc/musl-bearing base image and breaking `scratch`.
@@ -3851,6 +4384,37 @@ To defend against the residual split-brain window you add fencing at the write l
 
 **Mental model** — Treat the Go runtime as memory-safe *only in the absence of data races*. Bounds-checked slices, GC, and the lack of pointer arithmetic eliminate whole classes of CVEs (buffer overflows, use-after-free, double-free) that dominate C. But the moment two goroutines touch the same memory without synchronization, those guarantees evaporate: a torn write to an interface or slice header can hand you a corrupted pointer the runtime will dereference. So the senior mental model is layered: the *language* protects you from spatial memory bugs; *the race detector and `sync`* protect you from temporal ones; and *you* protect everything above that — input validation, crypto choices, resource limits. Crypto follows the same posture: the stdlib gives correct primitives but no opinions, so picking `crypto/rand` over `math/rand`, constant-time comparison, and a real password KDF is your job. Supply chain is verified by default (`go.sum` + checksum DB) but only as strong as your discipline about *not* disabling it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 289" role="img" aria-label="Two unsynchronised writers leave an interface with the type word of one value and the data word of another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A data race can break memory safety</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="50" text-anchor="middle">Goroutine 1 writes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="50" text-anchor="middle">Goroutine 2 writes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="60" width="80" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="79" text-anchor="middle">type *Foo</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="60" width="80" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="79" text-anchor="middle">data Foo</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="60" width="80" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="79" text-anchor="middle">type *Bar</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="290" y="60" width="80" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="79" text-anchor="middle">data Bar</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="124" text-anchor="middle">same variable, no lock</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,90 60,134 150,134 150,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,150L145.5,142L154.5,142Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,90 330,134 250,134 250,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,150L245.5,142L254.5,142Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="152" width="100" height="34" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="173" text-anchor="middle">type *Foo</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="152" width="100" height="34" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="173" text-anchor="middle">data Bar</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="206" text-anchor="middle">a torn value that neither goroutine wrote</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,214 200,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,234L195.5,226L204.5,226Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="236" width="280" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="255.6" text-anchor="middle">Next method call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270.6" text-anchor="middle">treats a Bar as if it were a Foo</text>
+</svg>
+```
+
 **Key terms**
 - **Data race** — concurrent unsynchronized access to memory with at least one write; UB in Go, can corrupt multi-word values.
 - **`crypto/rand`** — cryptographically secure RNG; the only acceptable source for keys, tokens, salts, nonces.
@@ -4033,6 +4597,41 @@ The reasons these recur even with good libraries: the API surface *can* be used 
 **What this topic covers** — How Go services survive partial failure: bounding the time you wait on anything (timeouts/deadlines via `context`), safely re-driving failed work (retries with backoff and jitter), shedding load when a dependency is sick (circuit breakers and bulkheads), and protecting yourself and others from overload (rate limiting). These are the patterns that separate a service that degrades gracefully from one that collapses under cascading failure. Go's standard library gives you the primitives — `context.Context`, `time`, channels — and the ecosystem fills the gaps (`sony/gobreaker`, `golang.org/x/time/rate`).
 
 **Mental model** — Every outbound call is a liability with a clock attached. A senior engineer treats latency, not just errors, as the thing that kills systems: a downstream that's slow-but-up is more dangerous than one that's cleanly down, because it consumes your goroutines, connections, and memory while you wait. So the mental model is "bound everything." You set a deadline at the edge (the inbound request), thread the same `context.Context` through every hop, and let cancellation propagate so that when the client gives up — or the deadline fires — every downstream call unwinds. Retries are a multiplier: useful for transient blips, catastrophic during an outage because they amplify load on an already-struggling dependency (the "retry storm"). Circuit breakers exist precisely to stop that multiplier; bulkheads exist to make sure one sick dependency can't drain the resources the rest of the system needs. Rate limiting is the same instinct turned outward: bounding the rate of work so neither you nor your callers exceed what the system can sustain.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 295" role="img" aria-label="Circuit breaker states: closed opens on failures, open becomes half-open after a cooldown, a probe decides what follows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The circuit breaker</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="60" width="130" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="80.1" text-anchor="middle">Closed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="95.1" text-anchor="middle">calls pass through,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="110.1" text-anchor="middle">failures are counted</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="60" width="130" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="80.1" text-anchor="middle">Open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="95.1" text-anchor="middle">calls fail fast, no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="110.1" text-anchor="middle">downstream hit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="196" width="130" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="216.1" text-anchor="middle">Half-open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="231.1" text-anchor="middle">a few probe calls</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246.1" text-anchor="middle">are let through</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="142,82 250,82"/>
+  <path fill="var(--accent)" d="M258,82L250,86.5L250,77.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="60" text-anchor="middle">too many</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="75" text-anchor="middle">failures</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="345,124 345,234 275,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M267,234L275,229.5L275,238.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="176" text-anchor="end">cooldown</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="191" text-anchor="end">ends</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,194 230,108 250,108"/>
+  <path fill="var(--accent)" d="M258,108L250,112.5L250,103.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="146" text-anchor="end">probe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="161" text-anchor="end">fails</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="133,234 75,234 75,132"/>
+  <path fill="currentColor" fill-opacity=".8" d="M75,124L79.5,132L70.5,132Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="176" text-anchor="start">probe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="191" text-anchor="start">succeeds</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Open protects both sides: no wait for you, no load for them.</text>
+</svg>
+```
 
 **Key terms**
 - **Deadline** — an absolute time after which a `context` is `Done`; derived with `context.WithDeadline`.
@@ -4318,6 +4917,24 @@ case <-ctx.Done():
 **What this topic covers** — Go ships an unusually opinionated toolchain, and the `go` command is the front door to all of it: building, testing, dependency management, vetting, profiling, and code generation. This topic is about the ecosystem of analysis and productivity tools layered on top of the compiler — `go vet`, `staticcheck`, `golangci-lint`, `gofmt`/`goimports`, the race detector, `go generate`, and the grab-bag of `go` subcommands and `GODEBUG` knobs that separate someone who *writes* Go from someone who *operates* it. The throughline is that Go's culture pushes correctness and uniformity into tooling rather than into reviewer discretion.
 
 **Mental model** — Think in three concentric rings of correctness. The innermost ring is the **compiler**: it guarantees type safety and rejects unused variables and imports, but it deliberately stays cheap and fast, so it ignores whole classes of "compiles fine, wrong at runtime" bugs. The middle ring is **static analysis** — `go vet`, `staticcheck`, `golangci-lint` — which runs the heuristic and dataflow checks the compiler won't, catching `Printf` format mismatches, lost loop variables, ineffectual assignments, and nil-deref patterns. The outer ring is **dynamic analysis** — the race detector and the profilers — which observes the program actually running because some bugs (data races, lock contention) are invisible to static reasoning. A senior engineer wires all three into CI so that the cheap rings gate every commit and the expensive dynamic rings gate the merge. The cultural payoff: machines enforce mechanical correctness, freeing humans to review design.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 301" role="img" aria-label="Three nested rings of checks: the compiler inside, static analysis around it, dynamic analysis outside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three rings of correctness</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="340" height="232" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="58" text-anchor="middle">Dynamic analysis: watch it run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="75" text-anchor="middle">race detector, profilers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34" y="88" width="292" height="136" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="108" text-anchor="middle">Static analysis: read the code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="125" text-anchor="middle">go vet, staticcheck, golangci-lint</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="138" width="220" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="157" text-anchor="middle">Compiler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="173" text-anchor="middle">types, unused variables, imports</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="206" text-anchor="middle">Printf mismatches, nil dereferences</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="250" text-anchor="middle">data races, lock contention</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="290" text-anchor="middle">Cheap rings gate every commit, the outer one the merge.</text>
+</svg>
+```
 
 **Key terms**
 - **`go vet`** — built-in static checker for suspicious-but-compilable constructs, run automatically by `go test`.

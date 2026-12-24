@@ -38,6 +38,63 @@ The on-disk and in-memory shape of a running Postgres cluster: the process model
 
 Think of Postgres as a federation of OS processes coordinated through shared memory and a single WAL stream. The **postmaster** is a supervisor — it accepts TCP connections, `fork()`s a backend per client, and supervises a small fleet of background workers (`checkpointer`, `bgwriter`, `walwriter`, `autovacuum`, `archiver`, stats collector, logical replication launcher). Each backend is a full OS process holding ~10 MB of private memory (catalog cache, `work_mem` allocations, prepared-statement cache); shared memory holds the buffer pool, the WAL ring buffer, the lock table, replication slots, and the cumulative statistics tables (PG 15+). On disk, every relation is one or more 1 GB files made of 8 KB pages, supplemented by **forks** — the main heap, the free-space map (FSM), the visibility map (VM), and the init fork for unlogged tables. The visibility map is the unsung hero: its `all-visible` and `all-frozen` bits power index-only scans and let vacuum skip whole regions of huge static tables.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Each client gets its own backend process, forked by the postmaster; all backends share one block of shared memory over the files on disk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One process per client, one shared memory</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="84" width="98" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="59" y="102.6" text-anchor="middle">postmaster</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="117.6" text-anchor="middle">forks each one</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="40" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="56.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="170,64 170,75"/>
+  <path fill="currentColor" fill-opacity=".8" d="M170,83L165.5,75L174.5,75Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="84" width="80" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="102.6" text-anchor="middle">Backend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="117.6" text-anchor="middle">own ~10 MB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="170,128 170,147"/>
+  <path fill="var(--accent)" d="M170,155L165.5,147L174.5,147Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="40" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="56.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,64 260,75"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,83L255.5,75L264.5,75Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="84" width="80" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="102.6" text-anchor="middle">Backend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="117.6" text-anchor="middle">own ~10 MB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,128 260,147"/>
+  <path fill="var(--accent)" d="M260,155L255.5,147L264.5,147Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="40" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="56.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="350,64 350,75"/>
+  <path fill="currentColor" fill-opacity=".8" d="M350,83L345.5,75L354.5,75Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="84" width="80" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="102.6" text-anchor="middle">Backend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="117.6" text-anchor="middle">own ~10 MB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="350,128 350,147"/>
+  <path fill="var(--accent)" d="M350,155L345.5,147L354.5,147Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,106 121,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M129,106L121,110.5L121,101.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="156" width="380" height="68" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="172" text-anchor="middle">Shared memory</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="181" width="118" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="201.1" text-anchor="middle">shared_buffers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="181" width="118" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="201.1" text-anchor="middle">WAL buffers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="181" width="118" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="201.1" text-anchor="middle">lock table</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,224 200,243"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,251L195.5,243L204.5,243Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="242" text-anchor="start">background workers flush</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="252" width="380" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="268" text-anchor="middle">On disk</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="276" width="118" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="294.1" text-anchor="middle">heap pages</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="141" y="276" width="118" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="294.1" text-anchor="middle">WAL</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="276" width="118" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="294.1" text-anchor="middle">FSM and VM</text>
+</svg>
+```
+
 **Key terms**
 
 - **postmaster** — the supervisor process that accepts connections and supervises background workers.
@@ -122,6 +179,29 @@ How Postgres achieves "readers never block writers, writers never block readers"
 
 MVCC means **never overwrite a row in place** — every `UPDATE` is a logical delete-then-insert, every `DELETE` is a tombstone marker. A tuple's `xmin` is the transaction that created it; `xmax` is the transaction that deleted/updated it (zero if alive). A transaction snapshot is the triple `(xmin, xmax, in-progress-xid-list)` — the bounds of "what was committed when I started". A `SELECT` running under that snapshot looks at each tuple's `xmin`/`xmax` and decides visibility: visible iff `xmin` committed before the snapshot **and** (`xmax` is zero, or `xmax` is in-progress, or `xmax` committed after the snapshot). This rule runs on **every tuple touched** — it's hot-path code. The consequence: dead tuples accumulate, and vacuum has to reclaim them, but it can only reclaim tuples whose `xmax` is older than the **oldest live snapshot in the cluster**. One backend with a snapshot open at noon prevents vacuum cleanup of *every* dead tuple in *every* table for the duration. That's the secret architecture of every bloat and "autovacuum can't keep up" outage.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An update keeps the old row version beside the new one; a reader with an earlier snapshot still sees the old version" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One UPDATE, two row versions</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="42" text-anchor="middle">xid 100 inserts</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="42" text-anchor="middle">xid 105 updates</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="60,48 60,60"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="215,48 215,148"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="60" width="155" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="137.5" y="75.6" text-anchor="middle">v1: price 10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="137.5" y="90.6" text-anchor="middle">xmin 100, xmax 105</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="215" y="104" width="171" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300.5" y="119.6" text-anchor="middle">v2: price 12</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300.5" y="134.6" text-anchor="middle">xmin 105, xmax 0</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="140" cy="164" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,164 386,164"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="181" text-anchor="start">Reader A's earlier snapshot: sees v1</text>
+  <circle fill="var(--accent)" cx="280" cy="200" r="5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="280,200 386,200"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="217" text-anchor="start">Reader B: sees v2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="243" text-anchor="middle">Vacuum cannot remove v1 until reader A is done.</text>
+</svg>
+```
+
 **Key terms**
 
 - **MVCC** — readers see a consistent snapshot; writers create new tuple versions instead of mutating in place.
@@ -197,6 +277,27 @@ The cleanup daemon that makes MVCC sustainable. What `VACUUM` actually does (mar
 **Mental model**
 
 Autovacuum is the **garbage collector** for MVCC. Like every GC, two things determine whether it keeps up: how fast it runs (cost throttle, worker count) and what it has to do (dead-tuple count). The threshold formula `dead_tuples > threshold + scale_factor × n_live_tup` means autovacuum fires at **20% bloat** by default — fine for a 10k-row table (autovacuum fires every 2000 dead tuples), catastrophic for a 1B-row table (autovacuum waits for 200M dead tuples before firing, then has to scan all of them in one pass). The fix is **per-table overrides**: `ALTER TABLE huge SET (autovacuum_vacuum_scale_factor = 0.02)`. The two failure shapes are: (1) autovacuum **isn't running** — usually because a long transaction or replication slot has pinned the xmin horizon, so vacuum reports "0 tuples removed" forever; (2) autovacuum is running but **losing the race** — write rate outpaces clean rate, dead tuples grow monotonically. The diagnostic ladder: check `pg_stat_user_tables.n_dead_tup` and `last_autovacuum`; check `pg_stat_activity` for old `xact_start`; check `pg_replication_slots` for dormant slots; raise `autovacuum_max_workers` and lower `autovacuum_vacuum_cost_delay`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Dead tuples over time: a sawtooth when vacuum keeps up, a steady climb when an old transaction pins the xmin horizon" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two shapes of the dead-tuple graph</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="42" text-anchor="start">Vacuum keeps up</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,50 24,124 386,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="24,74 386,74"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="68" text-anchor="end">trigger threshold</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,118 104,74 114,116 194,74 204,116 284,74 294,116 374,74 380,98"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="156" text-anchor="start">xmin horizon pinned by one old transaction</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,164 24,240 386,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="24,214 386,214"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,234 372,168"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="213.9" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="200" cy="200.6" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="270" cy="187.3" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="340" cy="174.1" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="232" text-anchor="middle">each dot: vacuum runs, 0 tuples removed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Up: dead tuples. Across: time.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -289,6 +390,40 @@ The durability machinery: the **Write-Ahead Log** (WAL), the checkpoint cycle th
 **Mental model**
 
 WAL is the **single source of durability truth** in Postgres. Every modification — heap insert, index update, vacuum cleanup — generates a WAL record, written sequentially to `$PGDATA/pg_wal/` in 16 MB segments. The discipline: WAL is `fsync`'d to disk **before** the corresponding data pages are flushed, so on crash you can replay WAL from the last checkpoint forward and rebuild any unwritten dirty pages. A **checkpoint** is the I/O wave that flushes all currently-dirty buffers, writes a checkpoint record to WAL, and lets older WAL segments be recycled. Tune checkpoints toward "by timeout, not by `max_wal_size`" — frequent forced checkpoints (because WAL filled before the timer) means bursty I/O and double-write amplification via **full-page writes** (the first WAL record for any page after a checkpoint is the entire 8 KB image, to protect against torn writes). The three knobs are entangled: more frequent checkpoints → faster recovery but more FPW WAL volume; less frequent → less WAL but slow startup after crash. `synchronous_commit` is the durability dial — `on` waits for local fsync, `remote_apply` waits for a sync replica to apply, `off` returns before fsync and risks losing up to `wal_writer_delay` of commits on crash.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="The WAL as a strip: recovery replays from the last checkpoint to the crash; the first change to each page after a checkpoint logs the full page" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Replay starts at the last checkpoint</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="60" width="26" height="36" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="43" y="60" width="26" height="36" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="72" y="60" width="26" height="36" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="52" text-anchor="middle">older WAL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="112" text-anchor="middle">recyclable</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="104" y="60" width="13" height="36" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="110" y="38" text-anchor="middle">checkpoint</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="110,43 110,58"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="60" width="78" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="82.1" text-anchor="middle">A: full page</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="203" y="60" width="24" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="82.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="60" width="78" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="82.1" text-anchor="middle">B: full page</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="311" y="60" width="24" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="82.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="338" y="60" width="24" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="82.1" text-anchor="middle">A</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="370,71 384,85"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="370,85 384,71"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="374" y="52" text-anchor="middle">crash</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="110,110 369,110"/>
+  <path fill="var(--accent)" d="M377,110L369,114.5L369,105.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="128" text-anchor="middle">replay forward, rebuild unwritten pages</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,142 386,142"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="162" text-anchor="middle">The first change to a page after a checkpoint logs the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="177" text-anchor="middle">whole 8 KB page. Later changes log only a small record.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="201" text-anchor="middle">WAL reaches disk before the data page does.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -389,6 +524,79 @@ The planner is a **cost-based optimiser** searching the space of equivalent plan
 - **merge join** — both inputs sorted; wins when input order is preserved.
 - **extended statistics** — `CREATE STATISTICS … ON (a, b)` fixes correlated-predicate misestimates.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Order in which heap pages are read by a sequential scan, index scan, bitmap heap scan and index-only scan" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four scans, one ten-page table</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="40" text-anchor="middle">Shaded: has a matching row. Number: read order.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="73" text-anchor="start">Seq scan</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="72" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="72" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="72" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="72" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="72" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="72" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="72" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="72" text-anchor="middle">8</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="72" text-anchor="middle">9</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="360" y="54" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="72" text-anchor="middle">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="97" text-anchor="middle">every page, in order</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="132" text-anchor="start">Index scan</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="113" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="113" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="131" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="113" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="113" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="113" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="131" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="113" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="131" text-anchor="middle">2,5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="113" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="113" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="113" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="131" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="360" y="113" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="156" text-anchor="middle">jumps in index order, may revisit a page</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="191" text-anchor="start">Bitmap scan</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="172" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="172" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="190" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="172" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="172" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="172" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="190" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="172" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="190" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="172" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="172" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="172" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="190" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="360" y="172" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="215" text-anchor="middle">sorts matches by page, then reads in order</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="250" text-anchor="start">Index-only</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="231" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="231" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="231" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="231" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="231" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="231" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="231" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="231" width="24" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="231" width="24" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="360" y="231" width="24" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="274" text-anchor="middle">no heap reads, if pages are all-visible</text>
+</svg>
+```
+
 **Why interviewers ask this**
 
 Three signals. (1) **Can you read `EXPLAIN ANALYZE`?** A surprising number of candidates can't tell `cost=10..200` from `actual time=10..200` or know that `loops=N` means the node ran N times. The senior tell is spotting the "actual rows=10 loops=10000" inner-loop trap. (2) **Do you know the failure modes of cost estimation?** Stale stats, correlated predicates (`WHERE country='IE' AND city='Dublin'`), expression predicates, and default `random_page_cost` for SSDs — naming these unprompted shows you've debugged real plan regressions. (3) **Do you reach for the right fix?** Junior candidates `SET enable_seqscan = off`; senior candidates `CREATE STATISTICS` and lower `random_page_cost`. The diagnostic story arc — "stats stale → ANALYZE; correlated predicate → CREATE STATISTICS; SSD → random_page_cost = 1.1; planner trapped → pg_hint_plan as last resort" — is the senior shape.
@@ -470,6 +678,43 @@ The index types Postgres ships (B-tree, hash, GIN, GiST, SP-GiST, BRIN) and what
 **Mental model**
 
 Indexes are a **write-cost-for-read-gain** trade. Every index touches the write path: an INSERT writes to every index, an UPDATE writes to every index whose column was modified (the HOT optimisation tries to avoid this), a DELETE marks every index entry. So the right index strategy is **the smallest set that supports the read paths actually hot enough to need them** — not "index everything that might be queried". Pick the index *type* by the operator: equality and range comparisons → B-tree; containment / set operations on JSON or arrays / full-text → GIN; geometric or KNN / range overlap → GiST; massive append-only with natural physical order → BRIN; equality only and you're sure → hash (rarely worth it). Use **partial indexes** when one predicate filters most of the table (`WHERE status = 'pending'` queue patterns); use **expression indexes** when you query a computed value and remember `CREATE STATISTICS` on the same expression so the planner gets accurate selectivity. The senior reflex: when you see "we added an index and writes got slow", ask which other indexes that same table has — the right cure is often *dropping* an index, not adding one.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="One insert writes the heap and every index, except a partial index whose predicate the row does not match" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Every index joins the write path</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="104" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="123.6" text-anchor="middle">INSERT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="138.6" text-anchor="middle">status = 'done'</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="128,127 158,127"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="158,57 158,183"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="158,183 158,226 186,226"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="190" y="40" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="54.6" text-anchor="middle">Heap page</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="69.6" text-anchor="middle">the row itself</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="158,58 181,58"/>
+  <path fill="var(--accent)" d="M189,58L181,62.5L181,53.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="82" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="96.6" text-anchor="middle">B-tree on id</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="111.6" text-anchor="middle">one entry</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="158,100 181,100"/>
+  <path fill="var(--accent)" d="M189,100L181,104.5L181,95.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="124" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="138.6" text-anchor="middle">B-tree on customer_id</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="153.6" text-anchor="middle">one entry</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="158,142 181,142"/>
+  <path fill="var(--accent)" d="M189,142L181,146.5L181,137.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="166" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="180.6" text-anchor="middle">GIN on tags</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="195.6" text-anchor="middle">one entry per tag</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="158,184 181,184"/>
+  <path fill="var(--accent)" d="M189,184L181,188.5L181,179.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="190" y="208" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="222.6" text-anchor="middle">Partial index: skipped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="237.6" text-anchor="middle">only WHERE status = 'pending'</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">An UPDATE that touches no indexed column and fits in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">the same page (HOT) writes none of these indexes.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -572,6 +817,36 @@ The SQL isolation levels Postgres actually implements (READ COMMITTED, REPEATABL
 
 Postgres's locking model is **MVCC for reads + explicit row/object locks for writes**. Readers don't block writers because MVCC gives them a consistent snapshot of past committed state. Writers block writers at the row level — an `UPDATE` takes `FOR NO KEY UPDATE` on the row, conflicting with another `UPDATE` of the same row. DDL takes table-level locks — `ALTER TABLE` typically wants `ACCESS EXCLUSIVE`, which blocks *everything*. The senior playbook for production DDL is "never hold `ACCESS EXCLUSIVE` for more than a second" — use `lock_timeout`, prefer `ADD CONSTRAINT … NOT VALID` + later `VALIDATE`, use `CREATE INDEX CONCURRENTLY`, and add columns nullable (or with PG 11+ "fast default" constants). Isolation level picks the **snapshot strategy**: READ COMMITTED takes a new snapshot per statement (fine for short OLTP); REPEATABLE READ takes one at first statement and holds it (good for reports needing internal consistency, but can `40001 serialize` on update conflicts); SERIALIZABLE (SSI) adds predicate locking and dependency tracking to catch write skew — pay the cost when invariants span multiple rows. Locking failure modes are the famous outage shapes: idle-in-transaction backends pinning row locks (and the xmin horizon), deadlock cycles from inconsistent lock ordering, `CREATE INDEX` (non-concurrent) holding `ShareLock` on a huge table, unindexed FK updates serialising the cluster.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Read committed takes a new snapshot per statement, repeatable read keeps the first one for the whole transaction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">When is the snapshot taken?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="42" text-anchor="middle">another session commits: balance 100 becomes 80</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="200,49 200,212"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="74" text-anchor="start">READ COMMITTED</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="82" width="372" height="50" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="74" text-anchor="start">SELECT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="74" text-anchor="end">SELECT</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="52" y="87" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="103.6" text-anchor="middle">new snapshot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="118.6" text-anchor="middle">sees 100</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="87" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="103.6" text-anchor="middle">new snapshot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="118.6" text-anchor="middle">sees 80</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="152" text-anchor="start">REPEATABLE READ</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="160" width="372" height="50" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="152" text-anchor="start">SELECT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="152" text-anchor="end">SELECT</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="52" y="165" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="181.6" text-anchor="middle">snapshot taken</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="196.6" text-anchor="middle">sees 100</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="165" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="181.6" text-anchor="middle">same snapshot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="196.6" text-anchor="middle">sees 100</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">SERIALIZABLE also keeps one snapshot, and tracks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">what was read so it can catch write skew.</text>
+</svg>
+```
+
 **Key terms**
 
 - **READ COMMITTED** — Postgres default; new snapshot per statement; no dirty reads.
@@ -666,6 +941,48 @@ The `json` (text) vs `jsonb` (binary, indexable) choice — and why you should p
 
 `jsonb` is **a real Postgres type with binary representation, deduplicated/sorted keys, and operator support** — not "just a text column with JSON in it". Storing `jsonb` is a structural decision: every nested object becomes a sub-document, every key access is O(log n) within the document, and the whole value gets TOASTed if it's large. Two costs always apply: (1) **no per-field statistics** — the planner has no idea how selective `doc @> '{"status":"active"}'` is, so it guesses; (2) **whole-row decode** — reading one key still TOAST-fetches the full document. The right design discipline: use `jsonb` for **genuinely sparse or schemaless data** (user prefs, integration payloads, audit blobs), and as patterns stabilise, **promote frequently-queried keys to real columns**. Indexing follows usage: ad-hoc containment queries → GIN with `jsonb_ops`; known-key predicates → expression B-tree on `(doc->>'key')`; large containment-only workloads → GIN with `jsonb_path_ops` (smaller, faster, but no `?` / `?&` / `?|` operators). The PG 17 SQL-standard syntax (`JSON_TABLE`, `JSON_QUERY`, `JSON_VALUE`) replaces awkward chains of `jsonb_array_elements` + lateral joins with declarative form — biggest readability win for nested-array queries in years.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="What each index type stores for the same JSON document, and which operators it can answer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One document, three ways to index it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="40" width="280" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="58.1" text-anchor="middle">{"status": "active", "plan": "pro"}</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="73,68 73,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M73,88L68.5,80L77.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="103" text-anchor="middle">GIN</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="118" text-anchor="middle">jsonb_ops</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="23" y="128" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="142.6" text-anchor="middle">status</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="23" y="152" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="166.6" text-anchor="middle">active</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="23" y="176" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="190.6" text-anchor="middle">plan</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="23" y="200" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="214.6" text-anchor="middle">pro</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="73" y="245" text-anchor="middle">@&gt;, ?, ?&amp;, ?|</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="261" text-anchor="middle">containment, keys</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,68 200,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,88L195.5,80L204.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="103" text-anchor="middle">GIN</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="118" text-anchor="middle">jsonb_path_ops</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="128" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="142.6" text-anchor="middle">status: active</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="152" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="166.6" text-anchor="middle">plan: pro</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="245" text-anchor="middle">@&gt; only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">smaller, faster</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="327,68 327,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M327,88L322.5,80L331.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="103" text-anchor="middle">B-tree on</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="118" text-anchor="middle">doc-&gt;&gt;'status'</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="128" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="142.6" text-anchor="middle">active</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="327" y="245" text-anchor="middle">=</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="261" text-anchor="middle">that one key only</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,228 386,228"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">Shaded: index entries. Below the line: what it answers.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`json`** — text storage; preserves whitespace, duplicate keys, key order; parsed on every operation.
@@ -735,6 +1052,45 @@ How Postgres implements built-in full-text search: `tsvector` (sorted list of le
 
 Postgres FTS is **lexeme-based whole-word matching with stemming**, not substring matching. The pipeline is: document → `to_tsvector('english', text)` → list of lemmatised words ("running" → "run") with stopwords removed and positions tracked → store as `tsvector` column → GIN-index it. Queries become `tsquery` boolean expressions over the same lemmas, matched via `@@`. The critical design choice: **store the `tsvector` as a generated column** (`GENERATED ALWAYS AS (to_tsvector('english', title || ' ' || body)) STORED`) — write once, index once, query never recomputes. Computing `to_tsvector` per row at query time forces a CPU scan and defeats GIN. The right tool depends on the search UX: built-in FTS for "find documents matching these words" (with stemming, ranking, phrase search via `<->`); `pg_trgm` GIN-indexed for autocomplete / "find by partial name" / typo tolerance / `ILIKE '%foo%'`. They're complementary, not competing — combine via `btree_gin` for multi-tenant scoping (`org_id` + `tsvector` in one GIN index). Always use `websearch_to_tsquery` for user input — `to_tsquery` parser errors on user typos and embarrasses you in production.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Document and search text both reduce to stems, which meet in the GIN index" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Both sides become the same stems</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="42" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="58.6" text-anchor="middle">Document</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="73.6" text-anchor="middle">The cats were running</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="42" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="58.6" text-anchor="middle">Search box</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="73.6" text-anchor="middle">cat runs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,82 40,107"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,115L35.5,107L44.5,107Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="102" text-anchor="start">to_tsvector</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="236,82 236,107"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,115L231.5,107L240.5,107Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="102" text-anchor="start">websearch_to_tsquery</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="116" width="176" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="133.6" text-anchor="middle">'cat':2  'run':4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="148.6" text-anchor="middle">stem and position</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="116" width="176" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="133.6" text-anchor="middle">'cat' &amp; 'run'</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="148.6" text-anchor="middle">stems to find</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,158 102,177"/>
+  <path fill="currentColor" fill-opacity=".8" d="M102,185L97.5,177L106.5,177Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="175" text-anchor="start">indexed</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="330,158 330,177"/>
+  <path fill="var(--accent)" d="M330,185L325.5,177L334.5,177Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="186" width="230" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="208" text-anchor="start">GIN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="208" text-anchor="start">cat: rows 3, 7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="228" text-anchor="start">run: rows 3, 9</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="244,213 265,213"/>
+  <path fill="var(--accent)" d="M273,213L265,217.5L265,208.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="186" width="112" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="209.6" text-anchor="middle">@@ match</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="224.6" text-anchor="middle">row 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Stopwords (the, were) are dropped. Whole words only.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`tsvector`** — sorted list of lexemes with positions; the indexable form of a document.
@@ -795,6 +1151,40 @@ Native declarative partitioning: range (by value range), list (by enumerated val
 **Mental model**
 
 Partitioning is **storage decomposition** — one logical table backed by N physical child tables, with the planner routing reads/writes to the right child via partition pruning. The three reasons partitioning earns its complexity tax: (1) **dropping old data is metadata-only** — `DETACH PARTITION` + `DROP TABLE` is instant; `DELETE FROM events WHERE created_at < '2025-01-01'` is hours of WAL + vacuum bloat. (2) **vacuum runs per partition**, fixing the "vacuum-this-2TB-table-takes-12-hours" pathology — partitions are vacuumed independently, in parallel by separate workers. (3) **partition-wise joins** parallelise across partitions when both joined tables share the partition key. Range partitioning is the workhorse for time-series (events by month, orders by year); list for geography or multi-tenant (orders by region); hash for shard-style even spread when no natural range exists. The gotchas: **no global unique indexes** (uniqueness on non-partition-key columns isn't enforceable across partitions), **plan-time scales with partition count** (1000+ partitions slows planning even with pruning), and **FKs into a partitioned table work but only since PG 12 for FKs from partitioned tables to non-partitioned ones**. The threshold rule of thumb: below 100 GB, indexes beat partitioning; above 100 GB and growing, partition by retention boundary (month / quarter) so you get archival for free.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="A query on March prunes to one partition while January is detached in a single step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Prune on read, detach to delete</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="40" width="240" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="58.1" text-anchor="middle">WHERE created_at is in March</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,68 200,83"/>
+  <path fill="var(--accent)" d="M200,91L195.5,83L204.5,83Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="92" width="372" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="110.1" text-anchor="middle">events: one logical table, no rows of its own</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="150" width="87" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57.5" y="168.6" text-anchor="middle">Jan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57.5" y="183.6" text-anchor="middle">detached</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="109" y="150" width="87" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="152.5" y="168.6" text-anchor="middle">Feb</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152.5" y="183.6" text-anchor="middle">pruned</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="152,120 152,150"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="150" width="87" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="247.5" y="168.6" text-anchor="middle">Mar</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247.5" y="183.6" text-anchor="middle">scanned</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="247,120 247,141"/>
+  <path fill="var(--accent)" d="M247,149L242.5,141L251.5,141Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="299" y="150" width="87" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342.5" y="168.6" text-anchor="middle">Apr</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342.5" y="183.6" text-anchor="middle">pruned</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="342,120 342,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="51,129 63,141"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="51,141 63,129"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="214" text-anchor="start">DROP is instant</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="214" text-anchor="end">each: own indexes, own vacuum</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="109,199 386,199"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="246" text-anchor="middle">No partition key in the WHERE? Every partition is read.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -867,6 +1257,41 @@ The two replication modes: **streaming (physical)** — ships raw WAL byte-for-b
 **Mental model**
 
 Replication is built on the WAL stream. Physical replication is "tail my WAL byte-for-byte and apply it" — replicas are exact copies, must match the major version, can't be written to, and serve as read replicas + failover targets. Logical replication is "decode my WAL into INSERT/UPDATE/DELETE events at commit time and ship them" — subscribers can be other Postgres versions, selective tables, even different DBMSes via plugins. The two big operational concerns: **replication slots** and **synchronous mode**. A slot records the LSN up to which a consumer has consumed; Postgres won't recycle WAL beyond that LSN. If a logical consumer (Debezium subscriber, CDC sink) goes away without dropping its slot, WAL accumulates until the disk fills — and logical slots additionally pin `xmin`, so vacuum stalls too. Sync mode is a durability dial: `synchronous_commit = remote_apply` with a sync standby waits for the standby to apply before returning commit (highest durability, highest latency); `local` doesn't wait for replicas at all. The right production pattern is `ANY 1 (s1, s2, s3)` — wait for any one of three standbys — so single failure doesn't stall writes. Failover is the cluster's most dangerous moment: fencing the old primary is mandatory to prevent split-brain. `pg_rewind` is what lets the old primary rejoin as a replica without a full rebuild. `pg_createsubscriber` is the 2026 way to do major-version upgrades — convert a physical replica to a logical subscriber in one command, flip traffic, drop the old version.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A replication slot whose consumer has gone keeps every later WAL segment on the primary until the disk fills" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An abandoned slot pins the WAL</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="94" y="58" text-anchor="middle">Slot, consumer gone</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="78,64 78,89"/>
+  <path fill="var(--accent)" d="M78,97L73.5,89L82.5,89Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="58" text-anchor="middle">Healthy replica</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="324,64 324,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M324,97L319.5,89L328.5,89Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="100" width="28" height="28" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="45" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="76" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="107" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="169" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="231" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="100" width="28" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="293" y="100" width="28" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="324" y="100" width="28" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="355" y="100" width="28" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="43" y="147" text-anchor="middle">recycled</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,132 76,140 321,140 321,132"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="157" text-anchor="middle">cannot be recycled, keeps growing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="355" y="147" text-anchor="middle">newest</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="176" width="160" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="195.1" text-anchor="middle">Disk fills</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,191 201,191"/>
+  <path fill="var(--accent)" d="M209,191L201,195.5L201,186.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="176" width="176" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="195.1" text-anchor="middle">Primary goes read-only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">A logical slot also pins xmin, so vacuum stalls too.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -957,6 +1382,46 @@ The two backup mechanisms: **logical** (`pg_dump`, `pg_dumpall`) — emit SQL or
 
 Backup in Postgres is **base backup + WAL archive** for any database large enough to take backups seriously. The `pg_basebackup` takes a snapshot of the data files while the cluster is running (via the `pg_backup_start` / `pg_backup_stop` low-level API); concurrently, `archive_command` ships every completed 16 MB WAL segment to durable storage. Recovery is: copy base backup to `$PGDATA` → drop a `recovery.signal` file (PG 12+) → set `restore_command` to fetch WAL from your archive → start Postgres → it replays WAL forward, optionally stopping at `recovery_target_time`. The discipline: the `archive_command` **must be reliable** — return 0 only after the WAL segment is durably stored on the remote — because Postgres won't recycle the segment until it succeeds, and a flaky command piles up WAL on the primary until the disk fills. `pg_dump` is for **logical** moves: migrations, per-table restores, major-version paths on small data. For anything > ~50 GB, `pg_dump` + `pg_restore` is unusably slow; use base backups + PITR or logical replication for cross-version moves. The senior insight: **practice your restore**. Every team thinks their backups work; only the teams that have rehearsed a restore at 3 AM on a Saturday know they really do. The PG 18 change worth knowing: data checksums on by default catch silent corruption before it propagates to replicas and backups.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Point-in-time recovery: restore the base backup, replay archived WAL, stop just before the bad statement" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Point-in-time recovery</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="68" width="76" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="85.6" text-anchor="middle">Base</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="100.6" text-anchor="middle">backup</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="72" width="28" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="72" width="28" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="162" y="72" width="28" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="72" width="28" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="72" width="28" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="258" y="72" width="28" height="34" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="290" y="72" width="28" height="34" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="322" y="72" width="28" height="34" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="354" y="72" width="28" height="34" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,54 288,122"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="288" y="48" text-anchor="middle">recovery target</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="298,83 310,95"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="298,95 310,83"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="138" text-anchor="start">DROP TABLE</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,120 276,120"/>
+  <path fill="var(--accent)" d="M284,120L276,124.5L276,115.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="138" text-anchor="middle">replay archived WAL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="162" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="179.6" text-anchor="middle">1 Restore</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="194.6" text-anchor="middle">base backup</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="128,183 134,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M142,183L134,187.5L134,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="162" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="179.6" text-anchor="middle">2 Replay</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="194.6" text-anchor="middle">restore_command</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="257,183 263,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,183L263,187.5L263,178.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="272" y="162" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="179.6" text-anchor="middle">3 Stop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="194.6" text-anchor="middle">at the target</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227" text-anchor="middle">A dump alone cannot do this: it holds no WAL.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`pg_dump`** — logical dump; SQL or custom archive (`-Fc`); per-table restores possible.
@@ -1021,6 +1486,54 @@ Why a connection pooler is mandatory in production — every Postgres backend is
 **Mental model**
 
 The process-per-connection model means **scaling connections is operationally non-trivial**. Apps want thousands of cheap connections (one per HTTP handler, one per worker, one per cron); Postgres performs best at 50-200. The pooler bridges this — clients connect cheaply to PgBouncer, PgBouncer maps active sessions onto a small Postgres backend pool, idle clients consume no Postgres resources. **Transaction pooling** is the workhorse mode: a backend is assigned per transaction and returned to the pool at `COMMIT`/`ROLLBACK`. This means **no server-side state survives across transactions** — named prepared statements, advisory locks, `SET` (use `SET LOCAL`), `LISTEN`/`NOTIFY` all break under transaction pooling because the next transaction lands on a different backend that's never seen the state. The senior pattern is: transaction pooling for the bulk of OLTP traffic; session pooling on a separate port for the `LISTEN` workers and anything else with sticky state. Pool sizing math: start with `CPU × 2` to `CPU × 4` per backend pool. Higher numbers add lock contention without throughput. The three timeouts — `idle_in_transaction_session_timeout` (5min), `statement_timeout` (30s on OLTP), `lock_timeout` (5s on DDL) — are the **highest-ROI Postgres safety net in existence** and should be set at the role level on day one. They prevent the xmin-horizon pinning that causes the canonical "idle in transaction" outage.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Under transaction pooling a client can land on a different backend for each transaction, so session state is lost" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Transaction pooling loses session state</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="56.1" text-anchor="middle">A</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="85,64 85,80"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="56.1" text-anchor="middle">B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="131,64 131,80"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="158" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177" y="56.1" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="177,64 177,80"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="56.1" text-anchor="middle">D</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="223,64 223,80"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="56.1" text-anchor="middle">E</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="269,64 269,80"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="40" width="38" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="56.1" text-anchor="middle">F</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="315,64 315,80"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="56" text-anchor="start">Clients</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="80" width="268" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="98.1" text-anchor="middle">PgBouncer: many clients, few backends</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,108 200,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,130L195.5,122L204.5,122Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="153" text-anchor="start">Backend 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="132" width="112" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="153.1" text-anchor="middle">A: SET x = 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="132" width="60" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="153.1" text-anchor="middle">C</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="132" width="122" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="153.1" text-anchor="middle">E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="195" text-anchor="start">Backend 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="174" width="70" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="195.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="158" y="174" width="86" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201" y="195.1" text-anchor="middle">D</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="174" width="138" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="317" y="195.1" text-anchor="middle">A: x is not set</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,220 378,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,220L378,224.5L378,215.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="224" text-anchor="start">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Each slot is one transaction. The backend is handed back</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">at COMMIT, so use SET LOCAL and xact-scoped locks.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1093,6 +1606,51 @@ The type choices that compound across the schema: integer-family PKs (`int` vs `
 **Mental model**
 
 Schema design in Postgres is about **picking types that fit the data, indexes that fit the queries, and constraints that fit the invariants**. Three rules cover most of it. (1) **`timestamptz` always** — naive `timestamp` is correct for "wall clock at user location at event time" but mixing it with `timestamptz` in arithmetic causes half of all "the times are wrong" bugs. (2) **`bigint` PKs by default; `uuidv7` if you need distributed generation** — random UUIDv4 is the famous index-locality killer (every insert hits a random page; cache hit rates tank; B-tree bloat compounds). PG 17/18's `uuidv7()` is sortable by time and preserves locality. (3) **`numeric` for money, `float8` for science** — never store currency in floats unless you want a compliance call about a `$0.30000000000000004` balance. Beyond types, the senior moves are: declarative constraints over triggers (`GENERATED ALWAYS AS … STORED`, range types + exclusion constraints, domains for reusable invariants), partitioning by retention boundary on any growing time-series table, and promoting frequently-queried `jsonb` keys to real columns as patterns stabilise. PG 18's temporal `WITHOUT OVERLAPS` makes bitemporal modelling ergonomic for the first time — niche today, standard senior material in 2027.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Random UUIDv4 keys land on scattered index pages, time-ordered keys all land on the last page" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where does the next key land?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">UUIDv4: a random index page each time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="82" width="43" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="61" y="82" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="82" width="43" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="155" y="82" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="202" y="82" width="43" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="249" y="82" width="43" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="82" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="343" y="82" width="43" height="28" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="270.5,56 270.5,73"/>
+  <path fill="var(--accent)" d="M270.5,81L266,73L275,73Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="82.5,56 82.5,73"/>
+  <path fill="var(--accent)" d="M82.5,81L78,73L87,73Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="317.5,56 317.5,73"/>
+  <path fill="var(--accent)" d="M317.5,81L313,73L322,73Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="176.5,56 176.5,73"/>
+  <path fill="var(--accent)" d="M176.5,81L172,73L181,73Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="35.5,56 35.5,73"/>
+  <path fill="var(--accent)" d="M35.5,81L31,73L40,73Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="128" text-anchor="middle">pages fall out of cache, index bloats</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,142 386,142"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="164" text-anchor="start">UUIDv7 or bigint: always the right edge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="61" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="155" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="202" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="249" y="200" width="43" height="28" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="200" width="43" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="343" y="200" width="43" height="28" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="348,174 348,191"/>
+  <path fill="var(--accent)" d="M348,199L343.5,191L352.5,191Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="359,174 359,191"/>
+  <path fill="var(--accent)" d="M359,199L354.5,191L363.5,191Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="370,174 370,191"/>
+  <path fill="var(--accent)" d="M370,199L365.5,191L374.5,191Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="381,174 381,191"/>
+  <path fill="var(--accent)" d="M381,199L376.5,191L385.5,191Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">one hot page, already in cache</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1192,6 +1750,75 @@ The SQL features that separate "I write CRUD queries" from "I express business l
 
 Most CRUD apps use a tiny subset of SQL — `SELECT`, `INSERT`, `UPDATE`, `DELETE`, simple joins. The Advanced SQL toolkit lets you push business logic that would otherwise be N+1 queries or app-layer loops into a single planned query. Two ideas dominate. (1) **Set-based thinking** — replace "loop over rows in app code" with "express the operation on the set". Window functions ("rank each user's events by recency"), LATERAL ("top 3 orders per customer"), and recursive CTEs ("walk this org chart from any node to the root") are the heavy hitters. (2) **Declarative reconciliation** — `ON CONFLICT` and `MERGE` collapse "select-then-insert-or-update" race conditions into a single atomic statement. `ON CONFLICT` is faster and clearer for the common single-conflict-target upsert; `MERGE` (PG 15, with PG 17's `RETURNING`) handles complex multi-branch cases. The performance kicker: `COPY` for bulk loads is **10-100× faster** than equivalent `INSERT`s — the production ingest path drops indexes, runs `COPY`, recreates indexes `CONCURRENTLY`. The everyday landmine: `UNION` does a sort/distinct after concatenation; default to `UNION ALL` and only "upgrade" when dedup is actually required. The senior signal is reaching for these tools reflexively — recognising the "top N per group" pattern as LATERAL territory, the "pivot" pattern as FILTER territory, the "bulk import" pattern as `COPY` territory.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="GROUP BY collapses three input rows to two, a window function keeps all three and adds a column" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Collapse the rows, or keep them</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="104" width="52" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="120" text-anchor="middle">cust</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="104" width="52" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="120" text-anchor="middle">amt</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="128" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="144" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="128" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="144" text-anchor="middle">10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="152" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="168" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="152" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="168" text-anchor="middle">20</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="176" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="192" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="176" width="52" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="192" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="96" text-anchor="middle">orders</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="118,152 144,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="144,152 144,96 173,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M181,96L173,100.5L173,91.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,152 144,208 173,208"/>
+  <path fill="var(--accent)" d="M181,208L173,212.5L173,203.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="52" text-anchor="start">GROUP BY cust</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="186" y="60" width="62" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="76" text-anchor="middle">cust</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="60" width="62" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="279" y="76" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="84" width="62" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="100" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="84" width="62" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="279" y="100" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="108" width="62" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="124" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="108" width="62" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="279" y="124" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="100" text-anchor="start">2 rows out</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="158" text-anchor="start">SUM(amt) OVER (PARTITION BY cust)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="186" y="166" width="50" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="211" y="182" text-anchor="middle">cust</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="166" width="50" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="261" y="182" text-anchor="middle">amt</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="166" width="50" height="24" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="182" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="190" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="206" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="190" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="206" text-anchor="middle">10</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="286" y="190" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="206" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="214" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="230" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="214" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="230" text-anchor="middle">20</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="286" y="214" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="230" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="238" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="254" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="238" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="254" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="286" y="238" width="50" height="24" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="254" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="212" text-anchor="start">3 rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="227" text-anchor="start">out</text>
+</svg>
+```
+
 **Key terms**
 
 - **window function** — operates over rows related to current row via `OVER (PARTITION BY ... ORDER BY ...)`.
@@ -1276,6 +1903,39 @@ The diagnostic surface every Postgres operator needs to know: `pg_stat_statement
 
 Postgres ships with strong instrumentation but it's all *opt-in* — `pg_stat_statements` is the most important extension ever shipped for Postgres, yet it isn't enabled by default. The mental shift is **monitoring is for finding hotspots, diagnostics is for understanding them**. `pg_stat_statements` answers "what's slow?" — sort by `total_exec_time DESC` and the worst queries surface immediately. `pg_stat_activity` answers "what's happening right now?" — the `state` column distinguishes `active` (legitimate concurrency, scale up), `idle in transaction` (app leak, fix the app), `idle` (pool too large). `pg_stat_io` (PG 16+) finally answers "who's doing the I/O?" — was that checkpoint storm vacuum-driven, query-driven, or normal? The `pg_stat_progress_*` family turns "is this 6-hour vacuum stuck?" into "phase: heap scan, 47% complete, ~2 hours remaining" — first thing to check before panicking. `auto_explain` is the ambient capture layer — set `log_min_duration = '1s'` and any slow query logs its plan, no manual `EXPLAIN ANALYZE` needed. The extension story shifted in 2026: `pgvector` has become the standard answer for "we need vector search" — Pinecone/Weaviate's dominance has eroded as `pgvector` matured and HNSW indexes got good. The production reflex: install `pg_stat_statements`, `auto_explain`, `pg_trgm`, `btree_gin`, `pgcrypto`, `pg_repack` on every cluster on day one.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A backend moves between idle, active and idle in transaction; the last one pins the xmin horizon" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Reading pg_stat_activity.state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="44" width="146" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="87" y="65.6" text-anchor="middle">idle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="87" y="80.6" text-anchor="middle">many? pool too large</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="240" y="44" width="146" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="65.6" text-anchor="middle">active</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="80.6" text-anchor="middle">many? real load</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,60 231,60"/>
+  <path fill="currentColor" fill-opacity=".8" d="M239,60L231,64.5L231,55.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="54" text-anchor="middle">query</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,80 169,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M161,80L169,75.5L169,84.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="95" text-anchor="middle">commit</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="146" width="146" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="167.6" text-anchor="middle">idle in transaction</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="182.6" text-anchor="middle">many? app leak</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="280,94 280,137"/>
+  <path fill="var(--accent)" d="M280,145L275.5,137L284.5,137Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="273" y="124" text-anchor="end">app goes quiet</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="346,146 346,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M346,95L350.5,103L341.5,103Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="124" text-anchor="end">query</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="240,171 199,171"/>
+  <path fill="var(--accent)" d="M191,171L199,166.5L199,175.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="146" width="176" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="167.6" text-anchor="middle">Pins the xmin horizon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="182.6" text-anchor="middle">vacuum stalls everywhere</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">pg_blocking_pids(pid) names who blocks a waiting backend.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`pg_stat_statements`** — per-query-template aggregate stats; the first extension you install.
@@ -1352,6 +2012,40 @@ The features that matter operationally in PG 17 (Sept 2024) and PG 18 (Sept 2025
 **Mental model**
 
 The 2024-2025 Postgres releases represent **the biggest operational improvement cycle the project has shipped in years**. The vacuum bottleneck — the thing that's caused half of all production Postgres outages for a decade — has been substantially eased in PG 17. The old playbook of "set scale factor to 0.02, raise max workers to 8, hope" is replaced with "tune `autovacuum_naptime` to 10s, raise `maintenance_work_mem` to 1-2 GB so the new TID store doesn't spill, watch vacuum complete in minutes". The connection-pooling friction with prepared statements is finally fixed via protocol-level handling. PG 18 fixes UUID PK locality at the language level with `uuidv7()`, removes the post-upgrade ANALYZE storm by preserving statistics, and turns on data checksums for new clusters. The upgrade-path story is also new: `pg_createsubscriber` (PG 17) converts a physical replica to a logical subscriber in one command, replacing the "build fresh cluster + `pg_dump` for hours" path with a near-instant flip. PG 18 added `--swap` and `--jobs N` to `pg_upgrade`, dropping a 1 TB in-place upgrade from hours to minutes. The senior signal in 2026: knowing which excuses are dead. "We can't afford the downtime to upgrade" is dead. "Our UUID PKs make writes slow" is dead. "Autovacuum can't keep up on this 2 TB table" is mostly dead. "PgBouncer breaks prepared statements" is dead.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Major version upgrade: physical replica, converted to a logical subscriber, then traffic flips" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Upgrading by flipping, not dumping</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="50" text-anchor="start">1  Start with a physical replica</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="58" width="130" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="75.6" text-anchor="middle">Primary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="90.6" text-anchor="middle">old version</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="58" width="158" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="75.6" text-anchor="middle">Physical replica</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="90.6" text-anchor="middle">exact copy, same version</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,84 219,84"/>
+  <path fill="var(--accent)" d="M227,84L219,88.5L219,79.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="77" text-anchor="middle">raw WAL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="128" text-anchor="start">2  Convert it with pg_createsubscriber</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="136" width="130" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="153.6" text-anchor="middle">Primary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="168.6" text-anchor="middle">old version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="136" width="158" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="153.6" text-anchor="middle">Logical subscriber</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="168.6" text-anchor="middle">may run a newer version</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,162 219,162"/>
+  <path fill="var(--accent)" d="M227,162L219,166.5L219,157.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="155" text-anchor="middle">row changes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="206" text-anchor="start">3  Flip traffic, drop the old version</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="214" width="130" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="231.6" text-anchor="middle">Old primary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="246.6" text-anchor="middle">retired</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="214" width="158" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="231.6" text-anchor="middle">New primary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="246.6" text-anchor="middle">newer version</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="239" text-anchor="middle">no link</text>
+</svg>
+```
 
 **Key terms**
 

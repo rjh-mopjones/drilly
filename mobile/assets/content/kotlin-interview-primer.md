@@ -37,6 +37,32 @@ The language primitives every Kotlin interviewer warms up on — the building bl
 
 Think of Kotlin as a deliberate reaction to two decades of Java pain. Every defaults inversion you'll see — `val` over `var`, `final` over `open`, non-null over nullable, `private` constructors, `internal` visibility — is the language betting on safety first and giving you syntax to escape when you need to. The second mental shift is that **everything is an expression**. `if`, `when`, `try`, `return` — all return values, which is why `val x = if (...) a else b` is idiomatic and ternary operators don't exist. The third shift is **structural sugar that compiles to plain JVM bytecode**. Data classes are POJOs with generated `equals`/`hashCode`/`copy`. Extension functions are static methods with the receiver as their first argument. Companion objects are singletons. Scope functions are inline higher-order functions. None of this is magic — it's careful syntax over the same JVM you already know.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Scope functions by receiver name and return value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Scope functions: two questions pick one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="50" text-anchor="middle">Get back the object</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="50" text-anchor="middle">Get back the result</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="92" text-anchor="start">Object</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="108" text-anchor="start">is this</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="160" text-anchor="start">Object</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="176" text-anchor="start">is it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="72" y="64" width="152" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="89.6" text-anchor="middle">apply</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="104.6" text-anchor="middle">configure an object</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="64" width="150" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="89.6" text-anchor="middle">run, with</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="104.6" text-anchor="middle">compute from members</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="72" y="132" width="152" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="157.6" text-anchor="middle">also</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="172.6" text-anchor="middle">log or other side effect</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="132" width="150" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="157.6" text-anchor="middle">let</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="172.6" text-anchor="middle">transform, null check</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">Object back: keep chaining on the same thing.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227" text-anchor="middle">Result back: the last line of the block is the value.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`val` vs `var`** — immutable vs mutable reference; `val` is the default, `var` is opt-in. Note: `val` does not freeze the referenced object, only the binding.
@@ -195,6 +221,37 @@ The feature that sells Kotlin to most Java teams and the type system machinery t
 
 Two ideas explain everything. (1) **Nullability is part of the type**, not a runtime flag. `String` and `String?` are distinct types, and the compiler refuses to let you call `.length` on a `String?` without unwrapping it. The JVM still represents them identically at runtime, but the compile-time distinction means most NPEs become compile errors. (2) **Variance is about who can substitute for whom**. `List<out Number>` means "I produce Numbers, so I can be a list of Int", whereas `Comparator<in Number>` means "I consume Numbers, so I can compare Ints". The mnemonic is PECS — producer extends (`out`), consumer super (`in`) — borrowed from Java but enforced by the compiler in Kotlin. Add a third idea: **Java interop is the leak**. Platform types exist because Java methods don't carry nullability, and `!!`, `lateinit`, and explicit annotations are the tools you use to plug the hole the JVM has left.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Type lattice from Any? down to Nothing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">String and String? are different types</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="145" y="36" width="110" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Any?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="98" width="110" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="118.1" text-anchor="middle">Any</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="260" y="98" width="110" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="118.1" text-anchor="middle">String?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="160" width="110" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="180.1" text-anchor="middle">String</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="145" y="216" width="110" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="236.1" text-anchor="middle">Nothing</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="85,98 142.7,73.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,70L144.4,77.3L140.9,69Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="315,98 257.3,73.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,70L259.1,69L255.6,77.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,160 107.3,135.2"/>
+  <path fill="var(--accent)" d="M100,132L109.1,131L105.6,139.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="235,160 292.7,135.2"/>
+  <path fill="var(--accent)" d="M300,132L294.4,139.3L290.9,131Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,216 200,202"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,194L204.5,202L195.5,202Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="220" text-anchor="start">throw, TODO()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="235" text-anchor="start">have this type</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="236" text-anchor="start">holds no value</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Arrow: can be used as. None runs from String? to</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">String, so handle the null first, say with ?:.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Nullable type (`T?`)** — type that includes `null`; cannot be dereferenced without `?.`, `!!`, or a smart-cast guard.
@@ -307,6 +364,35 @@ The functional programming surface area of Kotlin and the lambda mechanics under
 
 Two ideas anchor everything. (1) **Functions are values, but only at the source level**. `(Int) -> Int` looks like a first-class type, but on the JVM it compiles to an instance of `Function1<Int, Int>`. Every `list.map { it * 2 }` you write allocates a `Function1` object — unless `map` is `inline`, in which case the compiler substitutes the body and there is no allocation at all. That's why the Kotlin stdlib marks almost every collection operator `inline`. (2) **Receivers turn lambdas into mini-languages**. A normal lambda `(T) -> R` receives `T` as `it`; a lambda with receiver `T.() -> R` receives `T` as `this`, so inside the block you can call `T`'s members without prefixing. This single mechanic is what makes `apply { ... }`, `buildString { ... }`, `html { body { } }`, and Gradle's Kotlin DSL all look the way they do. Functional programming in Kotlin is pragmatic, not dogmatic — pure functions and immutability are encouraged, but `var` and mutation are still right there when you need them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="An ordinary higher-order function allocates a Function1 object; inline pastes the bodies into the call site" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What inline removes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Ordinary function</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="56" width="104" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="75.6" text-anchor="middle">Call site</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="90.6" text-anchor="middle">passes a lambda</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="118,79 138,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M146,79L138,83.5L138,74.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="56" width="104" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="75.6" text-anchor="middle">Function1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="90.6" text-anchor="middle">heap object</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,79 272,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M280,79L272,83.5L272,74.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="56" width="104" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="75.6" text-anchor="middle">Function</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="90.6" text-anchor="middle">calls invoke()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122" text-anchor="middle">One object per lambda, one call per element.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,138 386,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="162" text-anchor="start">inline function</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="172" width="372" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="192" text-anchor="start">Call site</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="180" width="264" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="201.1" text-anchor="middle">loop over the items: it * 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">Both bodies are pasted in: no object, no call. That is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">also what makes non-local return and reified possible.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Higher-order function** — a function that takes a function as a parameter or returns one. `list.map`, `list.filter`, and `list.fold` are the canonical examples.
@@ -417,6 +503,72 @@ The data-shaping vocabulary that almost every Kotlin codebase uses on every page
 
 Two ideas explain almost everything. (1) **`List` is not `Collections.unmodifiableList`**. Kotlin's read-only interfaces are a *type-level* contract, not a runtime wrapper. At runtime, `List<T>` and `MutableList<T>` are usually the same `java.util.ArrayList` instance — the read-only view simply hides the mutating methods from the type checker. This matters in Java interop: a Kotlin `List<T>` exposed to Java is fully mutable from the Java side. (2) **`List` is eager, `Sequence` is lazy**. `xs.map { f(it) }.filter { p(it) }` on a `List` allocates a new list after `map`, then iterates it again to produce the filtered list — two passes, one intermediate allocation. The same pipeline on a `Sequence` fuses into a single pass: for each element, apply `f`, then `p`, then emit if true. Sequences pay a per-element overhead (each operator wraps the iterator) but win on long chains and large inputs. Lists win on short chains, small inputs, and operations that need random access or size.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Evaluation order: a list finishes map before filter; a sequence takes each element through both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same pipeline, different order of work</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="48" text-anchor="middle">List: a step at a time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="48" text-anchor="middle">Sequence: an item at a time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="68" text-anchor="middle">map</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="68" text-anchor="middle">filter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="68" text-anchor="middle">map</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="68" text-anchor="middle">filter</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="78" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="98.1" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="124" y="78" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="98.1" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="98" text-anchor="middle">a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="98" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="78" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="98.1" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="78" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="98.1" text-anchor="middle">2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="288,94 310,94"/>
+  <path fill="var(--accent)" d="M318,94L310,98.5L310,89.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="57,110 57,118"/>
+  <path fill="currentColor" fill-opacity=".8" d="M57,126L52.5,118L61.5,118Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="149,110 149,118"/>
+  <path fill="currentColor" fill-opacity=".8" d="M149,126L144.5,118L153.5,118Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="345,110 345,119 263,119 263,119"/>
+  <path fill="var(--accent)" d="M263,127L258.5,119L267.5,119Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="128" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="148.1" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="124" y="128" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="148.1" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="148" text-anchor="middle">b</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="148" text-anchor="middle">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="128" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="148.1" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="128" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="148.1" text-anchor="middle">4</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="288,144 310,144"/>
+  <path fill="var(--accent)" d="M318,144L310,148.5L310,139.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="57,160 57,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M57,176L52.5,168L61.5,168Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="149,160 149,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M149,176L144.5,168L153.5,168Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="345,160 345,169 263,169 263,169"/>
+  <path fill="var(--accent)" d="M263,177L258.5,169L267.5,169Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="178" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="198.1" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="124" y="178" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="198.1" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="198" text-anchor="middle">c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="198" text-anchor="middle">c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="178" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="198.1" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="178" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="198.1" text-anchor="middle">6</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="288,194 310,194"/>
+  <path fill="var(--accent)" d="M318,194L310,198.5L310,189.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="94" y="78" width="18" height="132" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="226" text-anchor="middle">extra list</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="241" text-anchor="middle">in between</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="226" text-anchor="middle">no list in between</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Numbers show the order the calls run in.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">With first() or take(), a sequence can stop early.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`List<T>` vs `MutableList<T>`** — read-only view vs read-write; the same underlying object on the JVM, distinguished only by interface.
@@ -513,6 +665,40 @@ The async story that defines modern Kotlin and the topic that dominates any seri
 **Mental model**
 
 Three ideas anchor everything. (1) **`suspend` is a compile-time transform, not a runtime construct**. Every `suspend fun` is rewritten by the compiler into a state machine that takes a hidden `Continuation` parameter; suspension points are state transitions, and when the coroutine resumes the JVM jumps back into the same state machine. There are no green threads, no fibers — just compiler-generated callbacks that happen to read like sequential code. (2) **Structured concurrency means jobs form a tree**. Every coroutine launched from a scope becomes a child of that scope's job. Cancelling the scope cancels every descendant. A child's failure cancels its siblings (unless the parent is a `SupervisorJob`). This is the safety property that distinguishes coroutines from threads: leaks are nearly impossible if you avoid `GlobalScope`. (3) **Cold vs hot is about who drives emission**. A cold `Flow` runs its block once per collector; a hot `SharedFlow`/`StateFlow` runs forever and broadcasts to whoever is listening. Cold flows are pull-based; hot flows are push-based.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A failing child cancels siblings under a Job but not under a SupervisorJob" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One child fails: what happens to the others?</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="42" width="172" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="60.6" text-anchor="middle">Job</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="75.6" text-anchor="middle">cancelled too</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,86 32,208"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,116 52,116"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="52" y="100" width="134" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="120.1" text-anchor="middle">A: cancelled</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,160 52,160"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="52" y="144" width="134" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="164.1" text-anchor="middle">B: fails</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,204 52,204"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="52" y="188" width="134" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="208.1" text-anchor="middle">C: cancelled</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="42" width="172" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="60.6" text-anchor="middle">SupervisorJob</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="75.6" text-anchor="middle">keeps running</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="232,86 232,208"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="232,116 252,116"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="100" width="134" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="120.1" text-anchor="middle">A: keeps running</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="232,160 252,160"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="144" width="134" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="319" y="164.1" text-anchor="middle">B: fails</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="232,204 252,204"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="188" width="134" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="208.1" text-anchor="middle">C: keeps running</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">Either way the exception still needs a handler.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269" text-anchor="middle">Cancel the scope and every child goes with it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -712,6 +898,44 @@ The object-oriented machinery Kotlin inherits from Java plus the operator and de
 
 Two ideas explain almost everything. (1) **Delegation is composition with syntax sugar**. `class LoggedList<T>(private val backing: MutableList<T>) : MutableList<T> by backing` tells the compiler to generate every `MutableList` method as a forwarding call to `backing`. You then override only what you want to change. This is the decorator pattern made cheap — no boilerplate, no risk of forgetting a method. Property delegation generalises the same idea: `val name by lazy { ... }` lets a delegate object intercept get/set, hiding the storage and timing decisions. (2) **Operators are just methods with conventional names**. `a + b` compiles to `a.plus(b)`. `a[i]` is `a.get(i)`. `a()` is `a.invoke()`. There's no special operator machinery; you implement `operator fun plus(other: T): T` and the compiler wires up the syntax. This is why DSLs can use `+`, `..`, and `()` so freely — they're not magic, just convention-bound method names.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Class delegation: the compiler writes forwarding methods, you override one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What "by backing" generates</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="112" width="70" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="136.1" text-anchor="middle">Caller</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="42" width="160" height="186" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="60" text-anchor="middle">LoggedList</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="68" width="140" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="82.6" text-anchor="middle">add()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="97.6" text-anchor="middle">yours: log, forward</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,86 294,86"/>
+  <path fill="var(--accent)" d="M302,86L294,90.5L294,81.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="107" width="140" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="121.6" text-anchor="middle">get()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="136.6" text-anchor="middle">generated</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,125 294,125"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,125L294,129.5L294,120.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="146" width="140" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="160.6" text-anchor="middle">remove()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="175.6" text-anchor="middle">generated</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,164 294,164"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,164L294,168.5L294,159.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="185" width="140" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="199.6" text-anchor="middle">all the others</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="214.6" text-anchor="middle">generated</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,203 294,203"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,203L294,207.5L294,198.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,132 102,132"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,132L102,136.5L102,127.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="304" y="68" width="82" height="153" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="133.6" text-anchor="middle">backing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="148.6" text-anchor="middle">the real</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="163.6" text-anchor="middle">MutableList</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">LoggedList implements the interface and holds a list.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">It does not extend one: there is no super to call.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Class delegation (`by`)** — forwards an implemented interface to a constructor-provided object, generating each forwarded method automatically.
@@ -830,6 +1054,37 @@ The intersection of Spring's enterprise machinery and Kotlin's ergonomic upgrade
 
 Two ideas explain the section. (1) **Spring loves Kotlin more than Kotlin loves Spring**. Spring 5+ added first-class Kotlin support: constructor injection without `@Autowired`, null-safe types in `@RequestMapping`, the `beans { }` and `routes { }` Kotlin DSLs, `runBlocking`/`suspend` interop in MVC and WebFlux. The combination is genuinely good — Kotlin trims Spring's verbosity by half. But Spring's runtime is still classpath-scanning, proxy-based, and reflection-heavy, which fights Kotlin's compile-time bias. (2) **The `final` default is the friction point**. Kotlin classes are `final` unless declared `open`; Spring's proxies need to subclass at runtime. The `kotlin-spring` Gradle plugin makes `@Component`, `@Service`, `@Repository`, `@Configuration`, `@Controller`, and `@Bean` classes implicitly `open`. Without it, every Spring class needs an explicit `open` keyword. Similar plugins exist for JPA (`kotlin-jpa` for no-arg constructors) and Allopen (custom annotation-driven opening). Knowing about these plugins is a strong senior signal.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A Spring proxy must subclass the bean; final blocks it until kotlin-spring opens the class" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why Spring needs the kotlin-spring plugin</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="48" text-anchor="start">Without the plugin</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="58" width="140" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="77.6" text-anchor="middle">Spring proxy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="92.6" text-anchor="middle">needs to subclass</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="154,81 192,81"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="195,73 211,89"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="195,89 211,73"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="250" y="58" width="136" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="77.6" text-anchor="middle">Your service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="92.6" text-anchor="middle">final by default</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="214,81 250,81"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="124" text-anchor="start">No subclass, so no proxy and no transactions.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,140 386,140"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="164" text-anchor="start">With the plugin</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="174" width="140" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="193.6" text-anchor="middle">Spring proxy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="208.6" text-anchor="middle">adds the transaction</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="154,197 240,197"/>
+  <path fill="var(--accent)" d="M248,197L240,201.5L240,192.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="189" text-anchor="middle">extends</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="174" width="136" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="193.6" text-anchor="middle">Your service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="208.6" text-anchor="middle">opened at compile</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">Your source does not change. kotlin-jpa does the same</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">job for the no-arg constructor Hibernate needs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`@Bean`** — method-level annotation that registers the return value as a Spring bean; used in `@Configuration` classes for third-party objects or conditional wiring.
@@ -917,6 +1172,30 @@ The testing toolkit and discipline expected of any Kotlin engineer shipping prod
 
 Two ideas explain the section. (1) **Tests test behaviour, not implementation**. Kotlin's data classes, sealed classes, and value classes make this easier than in Java — equality and structural comparison are built in, so assertions like `assertEquals(expected, actual)` work on whole result graphs. Resist the urge to verify private methods or internal state; if a refactor breaks a test that didn't observe a behaviour change, the test was over-specified. (2) **The mocking decision is structural, not tooling**. If you find yourself mocking many fine-grained collaborators, the design is over-coupled. Kotlin's `class delegation` and constructor injection make it cheap to inject test doubles, but the cheaper path is often to write code with fewer collaborators and use real implementations or thin in-memory fakes. MockK is the right tool when you genuinely need to intercept (e.g. a network client), not when you're papering over a tangled service.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="runBlocking waits out a delay in real time; runTest skips it by moving a virtual clock" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">delay(1000) in a test</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="50" text-anchor="start">runBlocking: real clock</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="60" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="80.1" text-anchor="middle">act</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="70" y="60" width="246" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="193" y="80.1" text-anchor="middle">waits a full second</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="316" y="60" width="70" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="351" y="80.1" text-anchor="middle">assert</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="122" text-anchor="start">runTest: virtual clock</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="132" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="152.1" text-anchor="middle">act</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="132" width="70" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="152.1" text-anchor="middle">assert</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="146" text-anchor="start">the delay is skipped; the test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="161" text-anchor="start">clock jumps from 0 to 1000 ms</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,182 378,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,182L378,186.5L378,177.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="198" text-anchor="middle">real time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Same code under test, same order of events.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Fixture** — pre-built test data or environment; can be per-test, per-class, or per-suite scope.
@@ -970,6 +1249,45 @@ The everyday small-syntax decisions a Kotlin engineer makes hundreds of times a 
 **Mental model**
 
 Two ideas anchor everything. (1) **Kotlin's idioms are opinions, not syntax**. `val` over `var`, `?.` over `!!`, `data class` with all-`val` properties, `require` at the top of a function — none of these are mandated by the compiler, but every well-run Kotlin codebase enforces them via convention, code review, or detekt rules. Knowing the syntax is junior-level; knowing the *defaults* and *escape conditions* is the seniority signal. (2) **The spot-the-bug questions all share a pattern: they look correct because they compile**. Kotlin's type system catches a vast class of bugs, which conditions readers to trust compiling code. The bugs that remain are the ones the type system *can't* catch — runtime nullability via `!!`, race conditions across dispatchers, `lateinit` before init, member-shadowing of extensions, hash invariants violated by mutation. The skill is reading code with the type checker turned off in your head.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Mutating a data class after adding it to a HashSet sends the lookup to the wrong bucket" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A var in a data class loses its own bucket</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="50" text-anchor="middle">Buckets</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="60" width="56" height="42" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="102" width="56" height="42" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="144" width="56" height="42" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="186" width="56" height="42" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="60" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="77.6" text-anchor="middle">1. add(p)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="92.6" text-anchor="middle">x is 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,81 154,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,81L154,85.5L154,76.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="220,81 244,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,81L244,85.5L244,76.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="254" y="60" width="132" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="77.6" text-anchor="middle">p lives here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="92.6" text-anchor="middle">under its old hash</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="122" width="112" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="143.1" text-anchor="middle">2. p.x = 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,102 70,112"/>
+  <path fill="currentColor" fill-opacity=".8" d="M70,120L65.5,112L74.5,112Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,156 70,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M70,184L65.5,176L74.5,176Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="186" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="203.6" text-anchor="middle">3. contains(p)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="218.6" text-anchor="middle">x is 3, new hash</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,207 154,207"/>
+  <path fill="var(--accent)" d="M162,207L154,211.5L154,202.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="220,207 244,207"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,207L244,211.5L244,202.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="254" y="186" width="132" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="203.6" text-anchor="middle">Empty</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="218.6" text-anchor="middle">returns false</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">The object is still in the set, but nobody can find it.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="271" text-anchor="middle">Make the properties val and use copy() instead.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1155,6 +1473,38 @@ The Android platform vocabulary that distinguishes a Kotlin engineer who has shi
 
 Two ideas explain the section. (1) **Android has its own lifecycle model and Kotlin coroutines bolt onto it via scopes**. `viewModelScope` is cancelled when the `ViewModel` is cleared; `lifecycleScope` is cancelled when the owner's lifecycle reaches `DESTROYED`. Launching coroutines from these scopes is the canonical way to avoid the classic Android leak (a background task outliving the `Activity` it was supposed to update). `GlobalScope.launch { ... }` in an Activity is the bug everyone writes once and then never writes again. (2) **Compose is React with a Kotlin compiler plugin**. `@Composable` functions describe UI as a function of state; when state changes, the framework recomposes the affected subtree. The mental model is functional and declarative — the same intuitions that apply to React with hooks apply to Compose with `remember`. The catch is that Compose's correctness depends on its compiler plugin, on the discipline of keeping state inside `remember`, and on understanding that recomposition can run many times per frame.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="The ViewModel outlives a rotation; its scope is cancelled when it is cleared; a GlobalScope job leaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What survives a rotation</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="70" text-anchor="start">Activity</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="110" text-anchor="start">ViewModel</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="150" text-anchor="start">viewModelScope</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="190" text-anchor="start">GlobalScope</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="50" width="74" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="163" y="69.1" text-anchor="middle">first</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="50" width="106" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="69.1" text-anchor="middle">recreated</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="90" width="180" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="109.1" text-anchor="middle">same instance</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="130" width="180" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="149.1" text-anchor="middle">its coroutines</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="170" width="180" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="189.1" text-anchor="middle">its coroutines</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="306,185 378,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,185L378,189.5L378,180.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="177" text-anchor="middle">leak</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="314" y="149" text-anchor="start">cancelled</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="126,214 378,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,214L378,218.5L378,209.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,208 200,220"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">rotation</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,208 306,220"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="234" text-anchor="middle">screen closed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">viewModelScope ends in onCleared(). GlobalScope has no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">parent, so nothing ever cancels its work.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`ViewModel`** — survives configuration changes (rotation, theme change); cleared when the owning scope is permanently destroyed.
@@ -1232,6 +1582,29 @@ The collection of language features that lets Kotlin be used to build Domain-Spe
 **Mental model**
 
 Two ideas explain DSL design entirely. (1) **A Kotlin DSL is a tree of nested lambdas-with-receivers**. The outer block sets the root receiver (`html { }` — receiver is `Html`); inside it, calling `body { }` invokes a member function of `Html` that itself takes a `Body.() -> Unit` lambda; inside that, `h1 { }` calls a member of `Body` taking `H1.() -> Unit`; and so on. The DSL is just method calls, with the lambda-with-receiver mechanic making each level feel like its own mini-language. (2) **`@DslMarker` exists because lambda-with-receiver leaks scope**. By default, inside a nested lambda you have access to all enclosing receivers via implicit `this`. That means inside `body { ... }` you could accidentally call `html { ... }` again, nesting an HTML root inside a body. `@DslMarker` shuts this down: applying it to a marker annotation, then annotating each receiver class with that marker, tells the compiler "only the innermost receiver is accessible implicitly". This single annotation is what makes typed DSLs safe.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Nested receivers: with DslMarker only the innermost is implicit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each block changes what this means</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="42" width="372" height="184" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="61" text-anchor="start">html {</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="61" text-anchor="end">this is Html</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="38" y="72" width="336" height="142" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="91" text-anchor="start">body {</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="91" text-anchor="end">this is Body</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="62" y="102" width="300" height="100" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="121" text-anchor="start">h1 {</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="121" text-anchor="end">this is H1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="146" text-anchor="start">+"hi"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="146" text-anchor="start">calls a member of H1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="168" text-anchor="start">body { }</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="168" text-anchor="start">compile error with @DslMarker</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="190" text-anchor="start">this@Html</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="190" text-anchor="start">outer scope, but you must say so</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Without the marker every outer receiver is in reach,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="263" text-anchor="middle">so a misplaced tag would compile silently.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1315,6 +1688,43 @@ The mechanisms Kotlin offers for working with types, classes, and properties at 
 
 Two ideas explain everything. (1) **There are two ways to do metaprogramming on Kotlin: reflection at runtime or code generation at compile time, and modern Kotlin strongly prefers the latter**. Java's tradition is runtime reflection (Jackson, Spring, Hibernate). Kotlin's modern stack is code generation: kotlinx.serialization generates serialisers at compile time, Compose generates state machinery at compile time, Room generates DAOs at compile time, Parcelize generates `Parcelable` implementations at compile time. The reflection API exists and is useful, but it's the second choice — slower, larger artefact, harder to optimise for AOT and GraalVM Native Image. (2) **`reified` is the bridge for the common case**. When you want type information at runtime without paying the reflection cost, `inline fun <reified T>` makes the compiler substitute the type at every call site. The function body can then call `T::class` and `is T` as if `T` were a real type, because at the call site it *is* one.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Code generation does the work at compile time; reflection does it at run time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who works out the shape of the class?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="48" text-anchor="middle">Compile time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="48" text-anchor="middle">Run time</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="152,40 152,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="76" text-anchor="start">Reflection</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="86" width="126" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="104.6" text-anchor="middle">Compiler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="119.6" text-anchor="middle">just the class</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,108 160,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M168,108L160,112.5L160,103.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="86" width="132" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="104.6" text-anchor="middle">kotlin-reflect</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="119.6" text-anchor="middle">inspects members</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,108 320,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M328,108L320,112.5L320,103.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="330" y="86" width="56" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="358" y="112.1" text-anchor="middle">JSON</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="162" text-anchor="start">Codegen</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="172" width="126" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="190.6" text-anchor="middle">Compiler plugin</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="205.6" text-anchor="middle">writes a serializer</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,194 160,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M168,194L160,198.5L160,189.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="172" width="132" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="190.6" text-anchor="middle">Serializer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="205.6" text-anchor="middle">ordinary calls</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,194 320,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M328,194L320,198.5L320,189.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="330" y="172" width="56" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="358" y="198.1" text-anchor="middle">JSON</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Codegen is faster and suits native images, where</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="263" text-anchor="middle">reflection is restricted.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`KClass<T>`** — Kotlin's reflection root; obtained via `T::class` or `obj::class`. Distinct from `java.lang.Class<T>` (bridge with `.java`).
@@ -1384,6 +1794,57 @@ The performance-aware corner of Kotlin — the cost model behind the syntax, the
 **Mental model**
 
 Two ideas explain everything. (1) **Kotlin is a thin layer over the JVM's allocation and GC model**. Every `data class` instance is a heap object. Every `mapOf(...)` is an `ArrayList<Pair<...>>` of `Pair` objects feeding a hash map. Every lambda you write, unless inlined, is a `Function1` allocation. Every `Int` boxed into a `List<Int>` is an `Integer`. Kotlin's syntactic sugar doesn't change the cost — it changes whether you notice it. Profiling tools (JFR, async-profiler, VisualVM) reveal what the language hides. (2) **`inline` and primitive arrays are the main escape hatches**. `inline` removes function-call overhead and lambda allocation for higher-order functions. `IntArray`, `LongArray`, `DoubleArray` etc. give you flat, unboxed storage for primitives — `IntArray(n)` is one allocation of `n * 4` bytes, while `Array<Int>` is one allocation of `n` references plus `n` boxed `Integer` objects. For hot, primitive-heavy code, the difference is order-of-magnitude.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="IntArray is one flat block; Array&lt;Int&gt; is references to boxed Integer objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same four numbers in memory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">IntArray</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="56" width="56" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="76.1" text-anchor="middle">7</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="56" width="56" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="76.1" text-anchor="middle">8</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="56" width="56" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="76.1" text-anchor="middle">9</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="56" width="56" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="76.1" text-anchor="middle">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="69" text-anchor="start">one allocation,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="84" text-anchor="start">n * 4 bytes, flat</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,108 386,108"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="132" text-anchor="start">Array&lt;Int&gt;, List&lt;Int&gt;</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="142" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="162.1" text-anchor="middle">ref</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,174 44.2,196"/>
+  <path fill="currentColor" fill-opacity=".8" d="M45,204L39.7,196.5L48.7,195.6Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="206" width="62" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="45" y="220.6" text-anchor="middle">7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="45" y="235.6" text-anchor="middle">Integer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="142" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="162.1" text-anchor="middle">ref</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,174 112.7,197.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,204L108.9,199.6L116.5,194.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="86" y="206" width="62" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="117" y="220.6" text-anchor="middle">8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="235.6" text-anchor="middle">Integer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="142" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="162.1" text-anchor="middle">ref</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,174 182.9,198.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M189,204L180,202.2L185.9,195.4Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="158" y="206" width="62" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="220.6" text-anchor="middle">9</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="235.6" text-anchor="middle">Integer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="182" y="142" width="56" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="162.1" text-anchor="middle">ref</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,174 254.1,199.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M261,204L251.8,203.8L256.4,196.1Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="206" width="62" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="261" y="220.6" text-anchor="middle">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="235.6" text-anchor="middle">Integer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="155" text-anchor="start">the references, plus</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="170" text-anchor="start">n separate objects</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Every read follows a pointer, and every box is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">one more object for the GC.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1463,6 +1924,37 @@ The set of mechanisms that let Kotlin and Java coexist in the same project — a
 
 Two ideas explain almost everything. (1) **The compiler bends backwards to make interop seamless, but the null-safety contract leaks at the boundary**. Calling a Java method that returns `String` gives you back `String!` — a *flexible type* that the compiler accepts as either `String` or `String?` without warning. This is by design; mass-annotating every Java return type as nullable would make Java codebases unusable from Kotlin. The cost is that NPEs can sneak in via Java calls. Best practice: wrap Java APIs at the module boundary with Kotlin-typed adapters that explicitly choose `T` or `T?`. (2) **Java callers see whatever the Kotlin compiler emits, which is often surprising**. A top-level `fun foo()` in `Utils.kt` becomes `UtilsKt.foo()` from Java. A property `val name` becomes `getName()`. An object's member is reached through `Foo.INSTANCE.bar()`. Default arguments become method overloads only if you add `@JvmOverloads`. Extension functions become static methods with the receiver as the first parameter. The `@Jvm*` annotation suite exists to make these emissions Java-friendly when you need them to be.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A Java String becomes a platform type; declaring it String risks an NPE, String? forces a check" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Null safety leaks at the Java boundary</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="36" width="180" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="53.6" text-anchor="middle">Java: String getName()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="68.6" text-anchor="middle">may return null</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,78 200,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,116L195.5,108L204.5,108Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,96 186,96"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="214,96 300,96"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="100" text-anchor="end">Java / Kotlin</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="118" width="180" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="135.6" text-anchor="middle">String!</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="150.6" text-anchor="middle">nullability unknown</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,160 103.8,187.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M97,192L101.5,184L106.2,191.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,160 296.2,187.9"/>
+  <path fill="var(--accent)" d="M303,192L293.8,191.7L298.5,184Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="194" width="166" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="97" y="212.1" text-anchor="middle">val n: String</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="97" y="227.1" text-anchor="middle">compiles; a null throws</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="97" y="242.1" text-anchor="middle">NPE at run time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="194" width="166" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="212.1" text-anchor="middle">val n: String?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="227.1" text-anchor="middle">compiler makes you</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="242.1" text-anchor="middle">handle the null</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">Choose at the boundary, in one wrapper, or annotate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289" text-anchor="middle">the Java side with @Nullable and @NotNull.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Platform type (`T!`)** — Kotlin's representation of a Java type with unknown nullability; the compiler accepts it as both `T` and `T?` without warning.
@@ -1528,6 +2020,43 @@ The senior-and-staff-level grab bag — features that don't fit neatly into the 
 **Mental model**
 
 Two ideas anchor everything. (1) **Most advanced Kotlin features are about making a previously-implicit cost explicit and zero**. Value classes (`@JvmInline value class UserId(val id: Int)`) wrap a primitive with type safety but emit as the underlying primitive at runtime — zero allocation, full compile-time type distinction. `tailrec` lets you write recursion with the safety of a loop. `inline` + `reified` preserves type information without runtime reflection. `by lazy` defers expensive initialisation without sacrificing non-null typing. Each of these features answers "how do I get safety/expressivity without paying the runtime cost?" and Kotlin's answer is consistently "the compiler will rewrite it". (2) **The design patterns chapter of the Gang-of-Four book gets shorter in Kotlin**. Singleton is `object`. Decorator is class delegation. Factory is `companion object invoke`. Builder is a scoped lambda-with-receiver. Observer is `Flow` or `StateFlow`. Strategy is a function parameter. The interview question "explain pattern X in Kotlin" usually has a one-line answer that surprises Java-trained candidates.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="typealias, value class and data class compared for compile-time type and run-time form" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">UserId around an Int, three ways</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="48" text-anchor="middle">typealias</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="78" width="120" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="96.6" text-anchor="middle">same as Int:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="111.6" text-anchor="middle">mix-ups compile</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="49" y="166" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="186.1" text-anchor="middle">42</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48" text-anchor="middle">value class</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="78" width="120" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="96.6" text-anchor="middle">its own type:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="111.6" text-anchor="middle">mix-ups rejected</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="175" y="166" width="50" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="186.1" text-anchor="middle">42</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="48" text-anchor="middle">data class</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="78" width="120" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="96.6" text-anchor="middle">its own type:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="111.6" text-anchor="middle">mix-ups rejected</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="166" width="34" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="186.1" text-anchor="middle">ref</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,182 312,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M320,182L312,186.5L312,177.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="160" width="64" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="178.6" text-anchor="middle">UserId</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="354" y="193.6" text-anchor="middle">42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="70" text-anchor="start">To the compiler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="150" text-anchor="start">At run time</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,134 386,134"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="218" text-anchor="middle">plain int</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="218" text-anchor="middle">plain int</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="218" text-anchor="middle">heap object</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">A value class gives you the distinct type</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">without paying for the wrapper object.</text>
+</svg>
+```
 
 **Key terms**
 

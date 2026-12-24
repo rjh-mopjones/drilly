@@ -10,6 +10,43 @@ The method for solving an open-ended modern-C++ prompt — "write a move-only ha
 
 Every C++ design decision starts with **ownership and lifetime, made explicit**. Before logic, answer: does this type *own* its resource (and therefore need a destructor, and therefore the rule of five), or is it a non-owning view? Owning types put cleanup in the destructor (**RAII**) so it runs on every path — normal return, early `return`, thrown exception — which is the single most important C++ idiom: a resource with an owner is released exactly once, automatically. If you write a destructor, you almost certainly must reason about all five special members (destructor, copy ctor/assign, move ctor/assign) — the **rule of five** — because the compiler's defaults will do the wrong thing (double-free, or a silent copy of a handle). If your type owns nothing, write none of them — the **rule of zero**. Moves transfer ownership and must leave the source in a valid, destructible state. For raw storage you separate *allocation* from *construction* (`operator new` + placement `new`, `std::destroy_at`), because that is what containers do under the hood. And when threads share mutable state, the compiler offers no protection: you pick the primitive (mutex, atomics, a seqlock, a lock-free ring) and you *prove* it with TSan.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Decision tree: a type that owns nothing uses the rule of zero; an owner needs a destructor and the rule of five, with copy deleted for one owner or counted for shared owners; shared mutable state adds a synchronisation primitive proved under TSan" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Ownership first, then the special members</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="42" width="170" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="62.1" text-anchor="middle">Does it own a resource?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,58 248,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M256,58L248,62.5L248,53.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="51" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="256" y="40" width="132" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="322" y="55.6" text-anchor="middle">Rule of zero</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="70.6" text-anchor="middle">write none of the five</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="105,74 105,92"/>
+  <path fill="var(--accent)" d="M105,100L100.5,92L109.5,92Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="113" y="91" text-anchor="start">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="100" width="170" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="117.6" text-anchor="middle">Destructor releases it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="132.6" text-anchor="middle">so: rule of five</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="105,142 105,158"/>
+  <path fill="var(--accent)" d="M105,166L100.5,158L109.5,158Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="166" width="170" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="186.1" text-anchor="middle">How many owners?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,174 212,174 212,144 228,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,144L228,148.5L228,139.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,190 212,190 212,206 228,206"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,206L228,210.5L228,201.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="122" width="152" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="139.6" text-anchor="middle">One: move-only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="154.6" text-anchor="middle">delete the copies</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="184" width="152" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="201.6" text-anchor="middle">Several: count them</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="216.6" text-anchor="middle">copy adds an owner</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="10,240 390,240"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="260" text-anchor="middle">Threads share mutable state? Add a primitive:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">mutex, atomics, seqlock or ring. Then prove it under TSan.</text>
+</svg>
+```
+
 **Key terms**
 
 - **RAII** — a resource's lifetime is tied to an object's; the destructor releases it, automatically and exception-safely.
@@ -95,6 +132,40 @@ C++ has no single standard test framework, and this module keeps to the repo's s
 **Mental model**
 
 Two kinds of test. A **behaviour test** proves logic — a ring buffer overwrites the oldest element, a move leaves the source empty, a parser rejects bad input — with `KATA_TEST` + `EXPECT_*`. A **concurrency test** proves an invariant under contention and, crucially, is checked twice: once by an **invariant assertion** that logic bugs break (a consistency relation on every value read, a strictly-increasing sequence, a conserved count), and once by **TSan**, which instruments memory accesses and reports the data race directly even when the invariant happens to pass on a given run. The gate matters: a `std::latch` released after all workers are spawned maximises the overlap that exposes a torn read or a lost update; a `sleep`-based test is a flaky coin flip. You never assert an exact interleaving — you assert the property. And you internalise the headline difference from Rust: there, data races don't compile; here they're real UB, so the sanitizer isn't optional polish, it's how you know the design is sound.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Without a gate, threads started one after another may barely overlap; with a latch all wait and are released together so their work overlaps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why the start gate matters</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="50" text-anchor="start">No gate: start as spawned</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="72" text-anchor="start">worker 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="60" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="94" text-anchor="start">worker 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="82" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="116" text-anchor="start">worker 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="104" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="385" y="140" text-anchor="end">little overlap, so the bug can hide</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,150 390,150"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="170" text-anchor="start">StartGate (std::latch)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="192" text-anchor="start">worker 1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="70" y="180" width="156" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="180" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="192" text-anchor="middle">wait</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="214" text-anchor="start">worker 2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="110" y="202" width="116" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="202" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="214" text-anchor="middle">wait</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="236" text-anchor="start">worker 3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="150" y="224" width="76" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="224" width="84" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="236" text-anchor="middle">wait</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="228,176 228,246"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="228" y="170" text-anchor="middle">release</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="200" text-anchor="start">all overlap:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="215" text-anchor="start">most</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="230" text-anchor="start">contention</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="259" text-anchor="start">time runs left to right</text>
+</svg>
+```
 
 **Key terms**
 
@@ -195,6 +266,53 @@ You build the object every trading strategy holds to talk to a venue: an `Exchan
 **Mental model**
 
 RAII means a resource's lifetime *is* an object's lifetime: acquire in the constructor, release in the destructor, and C++'s deterministic scope-exit does the rest — no GC, no `finally`, no manual `close()`. The whole kata is one question: **who runs the destructor's release, and how many times?** A connection has exactly one owner, so copying is nonsense — two handles would each `close()` the same slot, a double-close on the second destruction. You therefore *delete* copy and transfer ownership by **move**: the move constructor steals the source's state and flips the source to "closed / inert" so *its* destructor becomes a no-op. That flag — the moved-from state — is the entire trick, identical to how a moved-from `unique_ptr` holds `nullptr`. Move *assignment* adds one wrinkle: `b = std::move(a)` must release whatever `b` already owns *before* stealing `a`'s, or you leak `b`'s old connection. And the destructor must be `noexcept`: if it threw during stack unwinding of another exception, C++ calls `std::terminate`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Move assignment b = std::move(a): b first closes slot 2, then takes slot 1 from a, then a is marked closed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What b = std::move(a) must do</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="46" text-anchor="start">Before</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="54" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="71.1" text-anchor="middle">a: open</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="86" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="103.1" text-anchor="middle">b: open</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="54" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="71.1" text-anchor="middle">slot 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="86" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="103.1" text-anchor="middle">slot 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,67 192,67"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,67L192,71.5L192,62.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,99 192,99"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,99L192,103.5L192,94.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="71" text-anchor="start">two sessions,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="87" text-anchor="start">two owners</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="132" text-anchor="start">1  b closes what it owns</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="140" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="157.1" text-anchor="middle">a: open</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="12" y="172" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="189.1" text-anchor="middle">b: closed</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="140" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="157.1" text-anchor="middle">slot 1</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="200" y="172" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="189.1" text-anchor="middle">slot 2: freed</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,153 192,153"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,153L192,157.5L192,148.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="157" text-anchor="start">skip this and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="173" text-anchor="start">slot 2 leaks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="218" text-anchor="start">2  steal, then mark a closed</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="12" y="226" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="243.1" text-anchor="middle">a: closed</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="258" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="275.1" text-anchor="middle">b: open</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="226" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="243.1" text-anchor="middle">slot 1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="200" y="258" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="275.1" text-anchor="middle">slot 2: free</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,271 150,271 150,239 192,239"/>
+  <path fill="var(--accent)" d="M200,239L192,243.5L192,234.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="243" text-anchor="start">a's destructor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="259" text-anchor="start">is a no-op</text>
+</svg>
+```
 
 **Key terms**
 
@@ -389,6 +507,47 @@ You build a fixed-capacity rolling window of the last N market ticks for a symbo
 **Mental model**
 
 `std::vector<T>` and `new T[capacity]` both *default-construct* every element up front (and `vector` may reallocate as it grows). That is wrong twice: a `Tick` has no meaningful "empty" value, and constructing N of them is work you never asked for. So you separate the two things `vector` fuses — **allocation** and **construction**. Allocate once: `capacity` slots of raw, uninitialised, correctly-aligned bytes (`::operator new(sizeof(T)*capacity, align_val_t(alignof(T)))`). Then a slot is just a bag of bytes; reading it is undefined behaviour until you *construct* a live `T` in it with placement `new`, and you must *destroy* that `T` with `std::destroy_at` before the slot is reused or the buffer dies. The ring is bookkeeping over those slots: `head_` is the physical index of the oldest live element, `count_` how many are live, the write slot is `(head_ + count_) % capacity_`. The whole kata lives in keeping construction, destruction, and the ring indices in exact lockstep so every recorded tick is constructed once and destroyed exactly once.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A ring of six slots with head at 3 and count 4: slots 3, 4, 5 and 0 hold live objects, slots 1 and 2 are raw bytes, and the next write goes to slot (3+4) mod 6 = 1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Slots are bytes until you construct in them</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="88" y="57" width="48" height="38" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="73" text-anchor="middle">[0]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="88" text-anchor="middle">tick 4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="150.4" y="93" width="48" height="38" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174.4" y="109" text-anchor="middle">[1]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174.4" y="124" text-anchor="middle">raw</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="150.4" y="165" width="48" height="38" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174.4" y="181" text-anchor="middle">[2]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174.4" y="196" text-anchor="middle">raw</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="88" y="201" width="48" height="38" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="217" text-anchor="middle">[3]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="232" text-anchor="middle">tick 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="25.6" y="165" width="48" height="38" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49.6" y="181" text-anchor="middle">[4]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49.6" y="196" text-anchor="middle">tick 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="25.6" y="93" width="48" height="38" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49.6" y="109" text-anchor="middle">[5]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49.6" y="124" text-anchor="middle">tick 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="146" text-anchor="middle">capacity 6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="161" text-anchor="middle">count 4</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="112" y="256" text-anchor="middle">head: oldest, slot 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="58" text-anchor="start">Write slot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="74" text-anchor="start">(head + count) % cap</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="236" y="89" text-anchor="start">(3 + 4) % 6 = 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="118" text-anchor="start">Into a raw slot</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="126" width="150" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="143.1" text-anchor="middle">placement new</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="178" text-anchor="start">When full, oldest slot</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="186" width="150" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="203.1" text-anchor="middle">destroy_at</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="311,212 311,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M311,228L306.5,220L315.5,220Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="228" width="150" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="245.1" text-anchor="middle">placement new</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">One allocation up front; none per tick.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -629,6 +788,42 @@ You build the owning reference a matching engine hands around: a fixed `OrderPoo
 **Mental model**
 
 `std::shared_ptr` puts the count in a *separate* heap-allocated control block reached through the pointer — external refcounting, one extra allocation and indirection per shared object. The intrusive model puts the count *inside* the `Order` itself (`ref_count`), so one cache line holds the payload and its count, and a raw `Order*` can be promoted straight back to an owning handle with no lookup — exactly what a hot matching loop wants. The price is discipline: only `OrderHandle` may touch `ref_count`, and every one of the five special members must keep it balanced. Think of the handle as a valve on a shared counter — **copy bumps** (a new owner appeared), **move steals** the pointer and nulls the source (ownership transfers, count untouched), and **destructor / `reset` releases** (decrement, and reclaim the slot on the single 0-transition). Get any one wrong and the count drifts: too high and the slot leaks forever, too low and it is handed to a future `acquire()` while an owner still holds it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Three handles, from the price level, the id index and the risk engine, point at one Order that stores its own count of 3; copy adds one, move leaves it, destruction subtracts one, and at zero the slot returns to the pool" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The count lives inside the Order</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="42" width="118" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="61.1" text-anchor="middle">price level</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,57 168,57 168,87 206,87"/>
+  <path fill="var(--accent)" d="M214,87L206,91.5L206,82.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="82" width="118" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="101.1" text-anchor="middle">id index</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,97 206,97"/>
+  <path fill="var(--accent)" d="M214,97L206,101.5L206,92.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="122" width="118" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="141.1" text-anchor="middle">risk engine</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,137 168,137 168,107 206,107"/>
+  <path fill="var(--accent)" d="M214,107L206,111.5L206,102.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="58" width="170" height="78" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="78" text-anchor="middle">Order (pool slot)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="95" text-anchor="middle">price, quantity, id</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="102" width="126" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="119.1" text-anchor="middle">ref_count = 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="172" width="120" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="195.6" text-anchor="middle">copy: +1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="210.6" text-anchor="middle">a new owner</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="172" width="120" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="195.6" text-anchor="middle">move: 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="210.6" text-anchor="middle">source is nulled</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="172" width="120" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="195.6" text-anchor="middle">destroy: -1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="210.6" text-anchor="middle">or reset()</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="328,226 328,240"/>
+  <path fill="var(--accent)" d="M328,248L323.5,240L332.5,240Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="248" width="210" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="264.1" text-anchor="middle">reaches 0: slot back to pool</text>
+</svg>
+```
 
 **Key terms**
 
@@ -913,6 +1108,40 @@ payload with plain (non-atomic) loads/stores is a **data race** — concurrent n
 the same object, i.e. UB — even though the retry loop throws away every torn value. TSan flags it.
 The fix that keeps the seqlock intact is to store each payload field as a `std::atomic` accessed
 `memory_order_relaxed`: identical codegen on x86/ARM, but race-free by definition.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The writer moves the sequence from 4 to odd 5, stores the payload, then to even 6; a reader that saw 4 both times returns, and a reader that saw 4 then 5 retries" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Readers check the counter twice</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="58" text-anchor="start">sequence</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="76" y="42" width="120" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="59.1" text-anchor="middle">4 (even: idle)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="42" width="96" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="244" y="59.1" text-anchor="middle">5 (odd)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="42" width="64" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="59.1" text-anchor="middle">6 (even)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="96" text-anchor="start">writer</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="80" width="96" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="97.1" text-anchor="middle">store payload</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="196,68 196,232"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="292,68 292,232"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="138" text-anchor="start">reader A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="122" width="104" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="136" y="139.1" text-anchor="middle">4, copy, 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="139" text-anchor="start">match: return</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="178" text-anchor="start">reader B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="162" width="104" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="179.1" text-anchor="middle"></text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="179" text-anchor="middle">4, copy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="179" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="179" text-anchor="start">changed: retry</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="218" text-anchor="start">reader C</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="202" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="219.1" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="219" text-anchor="start">odd: retry</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">The check rejects torn quotes. Fields must still be</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">relaxed atomics, or the overlapping copy is a data race.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1233,6 +1462,45 @@ You build a market-data feed pipe: a feed-handler thread parses UDP datagrams in
 
 A general MPMC queue needs CAS loops and reclamation; with exactly one producer and one consumer you can do far better, and the win comes from *ownership*. The producer owns the write index (`tail_`); the consumer owns the read index (`head_`). Each index has a **single writer**, so it never needs compare-and-swap — a plain atomic load/store with the right ordering is enough. That single-writer-per-index property is what makes both `try_push` and `try_pop` *wait-free*: each runs in a bounded number of steps with no spinning and no lock. The subtle part is the payload. The slots are plain `T`, touched with ordinary (non-atomic) reads and writes — which would be a data race, *except* the two index atomics fence them. The producer writes slot `tail`, then `release`-stores the new tail; the consumer `acquire`-loads tail and, on seeing the new value, is guaranteed to also see the payload written before it. Symmetrically the consumer reads slot `head` then `release`-stores head, and the producer `acquire`-loads head before overwriting. At any instant a given slot has exactly one accessor, and the release/acquire edges order the hand-off — so plain slots are race-free. This is the exact opposite of the seqlock kata, where reader and writer genuinely touch the payload at the same time and the payload therefore *must* be atomic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A ring of six slots for capacity five: the consumer owns head, the producer owns tail, slots from head up to tail are filled, and one slot always stays empty" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each index has exactly one writer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="42" width="150" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="87" y="57.6" text-anchor="middle">Consumer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="87" y="72.6" text-anchor="middle">only it writes head</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="42" width="146" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="281" y="57.6" text-anchor="middle">Producer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="281" y="72.6" text-anchor="middle">only it writes tail</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="112" width="60" height="36" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="112" width="60" height="36" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="134.2" text-anchor="middle">e1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="112" width="60" height="36" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="134.2" text-anchor="middle">e2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="112" width="60" height="36" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="134.2" text-anchor="middle">e3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="260" y="112" width="60" height="36" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="320" y="112" width="60" height="36" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="163" text-anchor="middle">[0]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="163" text-anchor="middle">[1]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="163" text-anchor="middle">[2]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="163" text-anchor="middle">[3]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="163" text-anchor="middle">[4]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="163" text-anchor="middle">[5]</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,80 110,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,112L105.5,104L114.5,104Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="100" text-anchor="start">head</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="290,80 290,104"/>
+  <path fill="var(--accent)" d="M290,112L285.5,104L294.5,104Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="298" y="100" text-anchor="start">tail</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="190" text-anchor="start">Push</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="190" text-anchor="start">write slot 4, then release-store tail = 5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="208" text-anchor="start">Pop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="208" text-anchor="start">acquire-load tail, read slot 1, release-store head = 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">head == tail: empty.   tail + 1 == head: full.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">So one slot always stays empty, and slots can be plain T.</text>
+</svg>
+```
+
 **Key terms**
 
 - **single-producer/single-consumer (SPSC)** — exactly one thread pushes, exactly one (other) thread pops; the two run fully concurrently. The precondition that unlocks the whole optimisation.
@@ -1451,6 +1719,60 @@ You build the front door of the whole trading system: the thing that turns a raw
 **Mental model**
 
 The naive parse — `getline` into a string, then `std::stringstream` / `std::stod` per field — is wrong three separate ways, and naming all three *is* the kata. `stod` **throws** (`std::invalid_argument` / `out_of_range`) on bad input, so one malformed field aborts the stream unless every call is wrapped in try/catch, and exceptions on the ingest hot path are exactly what a feed handler exists to avoid. `stringstream` **allocates** and is **locale-sensitive** — under a comma-decimal locale it silently misparses `1.95` and mis-marks the book. And splitting into `std::string` fields **copies** bytes you already hold in the line buffer. The right model is: slice the trimmed line into field *views* (`std::string_view`) that point into the buffer without copying, then parse each view with `std::from_chars`, which never allocates, never throws (it hands back a `std::errc` and a past-the-end pointer), and is locale-independent by construction. The one unavoidable copy is the symbol into `Quote::symbol` — because the getline buffer is *reused* across lines, so every view into it dangles the instant the next line is read. That lifetime caveat is the trap the whole design turns on.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A line buffer sliced into four string_views that point into it; the symbol is copied into the Quote while numbers go through from_chars; the next getline overwrites the buffer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Views into a buffer that gets reused</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="50" text-anchor="start">getline buffer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="58" width="98" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="61" y="76" text-anchor="middle">LIV-MUN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="58" width="16" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="76" text-anchor="middle">|</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="58" width="72" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="76" text-anchor="middle">1.95</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="58" width="16" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="76" text-anchor="middle">|</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="58" width="72" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="76" text-anchor="middle">2.05</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="58" width="16" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="76" text-anchor="middle">|</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="58" width="82" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="76" text-anchor="middle">1000</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="50" text-anchor="end">each view: pointer + length, no copy</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="12" y="114" width="98" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61" y="131.1" text-anchor="middle">symbol view</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="61,114 61,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M61,86L65.5,94L56.5,94Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="61,140 61,160"/>
+  <path fill="var(--accent)" d="M61,168L56.5,160L65.5,160Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="126" y="114" width="72" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="131.1" text-anchor="middle">bid</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="162,114 162,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,86L166.5,94L157.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="162,140 162,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,168L157.5,160L166.5,160Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="214" y="114" width="72" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="131.1" text-anchor="middle">ask</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="250,114 250,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,86L254.5,94L245.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,140 250,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,168L245.5,160L254.5,160Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="302" y="114" width="82" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="131.1" text-anchor="middle">qty</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="343,114 343,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M343,86L347.5,94L338.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="343,140 343,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M343,168L338.5,160L347.5,160Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="168" width="98" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="61" y="184.6" text-anchor="middle">std::string</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61" y="199.6" text-anchor="middle">must copy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="168" width="262" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="184.6" text-anchor="middle">from_chars: no throw, no allocation</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="199.6" text-anchor="middle">valid only if ec is clear and ptr == last</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="234" text-anchor="middle">The next getline overwrites the buffer:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">every view dangles; the copied symbol survives.</text>
+</svg>
+```
 
 **Key terms**
 

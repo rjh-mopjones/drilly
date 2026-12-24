@@ -10,6 +10,48 @@ The method for turning an open-ended Go prompt — "many handlers read the lates
 
 Go concurrency correctness comes down to one question asked at every shared value: **what establishes happens-before here?** A bare `map` read next to a concurrent write has no ordering edge — that's a data race, undefined behaviour, and `go test -race` will catch it. The fixes are a small menu, and choosing among them *is* the design: a `sync.Mutex`/`RWMutex` for shared mutable state (RWMutex only when reads truly don't mutate — an LRU "get" mutates recency, so a read-lock is wrong); a **channel** to pass ownership instead of sharing memory ("don't communicate by sharing memory; share memory by communicating"); `context.Context` to thread cancellation and deadlines to every downstream call; `sync/atomic` (or `atomic.Pointer`) for lock-free single values; a `sync.WaitGroup` to know when a set of goroutines is done so exactly one closer can close the channel. The second reflex is **lifecycle**: every goroutine you start needs a defined way to end — a closed channel, a cancelled context, or a finite loop — or it leaks. Design the exit before you write the `go`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Without a happens-before edge a write and a read overlap; with one, the unlock comes before the next lock." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What orders the write before the read?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">Nothing: a data race</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="74" text-anchor="start">Writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,70 120,70"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="58" width="130" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="185" y="74" text-anchor="middle">write map</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="250,70 390,70"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="106" text-anchor="start">Reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,102 190,102"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="90" width="130" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="106" text-anchor="middle">read map</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="320,102 390,102"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="220" y="132" text-anchor="middle">They overlap: undefined behaviour.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,146 390,146"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="168" text-anchor="start">A happens-before edge: safe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="196" text-anchor="start">Writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,192 70,192"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="180" width="40" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="196" text-anchor="middle">Lock</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="110,192 112,192"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="180" width="68" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="196" text-anchor="middle">write map</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="180,192 182,192"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="182" y="180" width="50" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="196" text-anchor="middle">Unlock</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="232,192 390,192"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="232" text-anchor="start">Reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,228 256,228"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="256" y="216" width="40" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="232" text-anchor="middle">Lock</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="296,228 298,228"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="216" width="68" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="232" text-anchor="middle">read map</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="366,228 390,228"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212,205 212,228 246,228"/>
+  <path fill="var(--accent)" d="M254,228L246,232.5L246,223.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">A channel send and its receive give the same edge.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data race** — concurrent access to the same memory, ≥1 write, no synchronisation; undefined behaviour, caught by `-race`.
@@ -99,6 +141,44 @@ The concrete Go testing tools that make "write the tests first" mechanical for c
 **Mental model**
 
 Correctness tests and concurrency tests answer different questions. A **functional test** (arrange–act–assert, table-driven) proves *behaviour*: the state machine rejects an illegal transition, the fan-in returns every item. A **race/stress test** proves *safety under contention*: it launches many goroutines that hammer the same value with mixed reads and writes, then asserts an **invariant** that a race would break — conservation (a ledger's total never changes), uniqueness (every message delivered exactly once), or liveness (the drain finishes, no goroutine left blocked). The `-race` detector instruments memory access and flags any unsynchronised read/write it *observes* — so the stress test's job is to *exercise* the concurrent paths hard enough that the race actually happens. Because interleavings are probabilistic, you crank goroutine count and iterations, and rerun with `-count=N`; a design that's green once but red at `-count=10` was never correct. Leaks are caught by snapshotting `runtime.NumGoroutine()` before and after and asserting it returns to baseline; deadlocks by wrapping the operation in a timeout (`context` or a `select` with `time.After`) so a hang fails loudly instead of hanging the suite.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A gate releases every goroutine onto one shared value at once, then the test asserts an invariant, no leak and no hang." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A stress test forces the bad overlap</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="44" width="84" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="60.1" text-anchor="middle">writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,56 230.2,84.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,86L229.2,88.7L231.1,79.9Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="74" width="84" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="90.1" text-anchor="middle">reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,86 230,97.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,98L229.6,101.8L230.4,92.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="104" width="84" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="120.1" text-anchor="middle">writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,116 230,110.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,110L230.2,114.8L229.8,105.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="134" width="84" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="150.1" text-anchor="middle">reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,146 230.1,123.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,122L230.9,127.8L229.4,118.9Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="150,40 150,160"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="150" y="176" text-anchor="middle">gate opens: all at once</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="72" width="120" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="100.6" text-anchor="middle">Shared value</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="115.6" text-anchor="middle">under -race</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="200" text-anchor="start">Then assert</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="208" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="224.6" text-anchor="middle">Invariant</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="239.6" text-anchor="middle">total conserved</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="208" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="224.6" text-anchor="middle">Goroutines</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="239.6" text-anchor="middle">back to baseline</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="208" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="224.6" text-anchor="middle">Finishes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="239.6" text-anchor="middle">before a timeout</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="267" text-anchor="middle">Repeat with -count=N: one green run is not proof.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -225,6 +305,52 @@ You build the read-mostly hot path of a betting platform: a `PriceCache` that on
 **Mental model**
 
 Two distinct hazards hide in "a map shared by goroutines." First, the map itself: Go's runtime map is not safe for concurrent use, and the writer physically reshapes bucket memory during a `Set`, so a reader walking those buckets can crash the process. Second, *value tearing*: `Price{Bid, Ask, Seq}` is three words, and a struct copy is not atomic, so a read overlapping a write could splice the new `Bid` onto the old `Ask`/`Seq`. `Seq` exists precisely so a reader (and a test) can check that all fields came from one write. An `RWMutex` closes both: it establishes happens-before ordering so writes are fully published before any reader observes them, and it makes each `Get`/`Set` see the map and the struct as one indivisible unit. Because the workload is read-heavy, `RWMutex` lets readers run in parallel and only serialises on the rare write.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Without a lock a reader copies one new word and two old ones; an RWMutex keeps the write and the copies apart." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A price is three words, not one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">No lock: the copy lands mid-write</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="73" text-anchor="start">In the map</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="56" width="76" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="73" text-anchor="middle">Bid new</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="56" width="76" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="73" text-anchor="middle">Ask old</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="56" width="76" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="73" text-anchor="middle">Seq old</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="168,84 168,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M168,106L163.5,98L172.5,98Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,84 248,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M248,106L243.5,98L252.5,98Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="328,84 328,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M328,106L323.5,98L332.5,98Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="125" text-anchor="start">Reader gets</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="108" width="76" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="125" text-anchor="middle">Bid new</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="108" width="76" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="125" text-anchor="middle">Ask old</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="108" width="76" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="125" text-anchor="middle">Seq old</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="154" text-anchor="middle">A torn price that no feed ever sent.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,166 390,166"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="188" text-anchor="start">RWMutex: write alone, read together</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="216" text-anchor="start">Writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,212 70,212"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="200" width="120" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="216" text-anchor="middle">Lock: all 3 words</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="190,212 390,212"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="244" text-anchor="start">Reader 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,240 200,240"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="228" width="130" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="244" text-anchor="middle">RLock: whole copy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="330,240 390,240"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="272" text-anchor="start">Reader 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,268 214,268"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="256" width="130" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="279" y="272" text-anchor="middle">RLock: whole copy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="344,268 390,268"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="195,198 195,284"/>
+</svg>
+```
 
 **Key terms**
 - **data race** — two goroutines touch the same memory, at least one writing, with no synchronisation between them; undefined behaviour in Go.
@@ -474,6 +600,48 @@ A betting market has a current price, and a stream of feed goroutines apply *rel
 
 Picture two goroutines and one shared cell holding `2.00`. A reads `2.00`. B reads `2.00` before A has written. A adds `+0.10` and writes `2.10`. B adds `+0.05` to the `2.00` *it* read and writes `2.05`. A's update is gone: the answer is `2.05`, but every-delta-applied is `2.15`. The read and the write raced, and the later writer clobbered the earlier one. The fix is to make the whole read+add+write **indivisible** — one held lock spanning all three, so no other goroutine can observe or mutate the cell mid-sequence. The subtle, interview-grade point: locking is necessary but *not sufficient if scoped wrong*. A "get-then-set" assembled from two separately-locked operations (lock-read-unlock … lock-write-unlock) still loses updates, because another goroutine slips into the gap. The lock must cover the entire RMW as a single critical section.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Two goroutines both read 2.00; the later write of 2.05 overwrites the earlier write of 2.10." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Both read 2.00, so one update dies</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="49" text-anchor="middle">Goroutine A</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="49" text-anchor="middle">Price</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="49" text-anchor="middle">Goroutine B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="56" width="80" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="74.1" text-anchor="middle">2.00</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="56" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="74.1" text-anchor="middle">reads 2.00</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="158,70 130,70"/>
+  <path fill="currentColor" fill-opacity=".8" d="M122,70L130,65.5L130,74.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="92" width="80" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="110.1" text-anchor="middle">2.00</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="92" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="110.1" text-anchor="middle">reads 2.00</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="242,106 270,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M278,106L270,110.5L270,101.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="128" width="80" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="146.1" text-anchor="middle">2.10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="128" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="146.1" text-anchor="middle">writes 2.10</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,142 150,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,142L150,146.5L150,137.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="164" width="80" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="182.1" text-anchor="middle">2.05</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="164" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="182.1" text-anchor="middle">writes 2.05</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="278,178 250,178"/>
+  <path fill="var(--accent)" d="M242,178L250,173.5L250,182.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="220" text-anchor="middle">A's +0.10 has vanished: both together give 2.15.</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="257" text-anchor="start">Fix: one lock</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="106" y="236" width="284" height="34" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="114" y="241" width="86" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="257" text-anchor="middle">read</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="205" y="241" width="86" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="257" text-anchor="middle">add</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="241" width="86" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="257" text-anchor="middle">write</text>
+</svg>
+```
+
 **Key terms**
 - **read-modify-write (RMW)** — read a value, compute a new one from it, write it back; must be atomic to be safe under contention.
 - **lost update** — a write based on a stale read overwrites a concurrent write; the overwritten delta silently vanishes.
@@ -712,6 +880,52 @@ You are handed a live odds feed as a `<-chan Message` and told to fan it out acr
 
 A worker cannot loop on a bare receive. `for m := range in` exits only when `in` is closed; a hand-rolled `for { m := <-in; ... }` exits on nothing at all. Either one leaks the instant the producer stalls without closing. The fix is a `select` on **two** arms at once: `<-ctx.Done()` (caller cancelled — the arm the naive loop forgets) and `m, ok := <-in` with the closed-channel `ok` check (producer finished — the arm `for range` gives you for free but the manual loop drops). Only with both does every worker have a guaranteed exit on *every* shutdown path. Then join the pool with a `sync.WaitGroup`: `Run` calls `wg.Wait()` before returning, so it is synchronous — when it returns, the pool is provably gone and no handler is still in flight. A `Run` that returned early would itself be the leak.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="A worker ranging over the channel ignores cancellation and leaks; a select on both signals always exits." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Does every shutdown signal reach the worker?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">for range: hears one signal</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="56" width="104" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="74.1" text-anchor="middle">in closes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="92" width="104" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="110.1" text-anchor="middle">ctx cancelled</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="56" width="104" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="212" y="84.6" text-anchor="middle">Worker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="99.6" text-anchor="middle">range in</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,70 150,70"/>
+  <path fill="var(--accent)" d="M158,70L150,74.5L150,65.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="116,106 130,106"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="133,100 145,112"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="133,112 145,100"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,70 290,70"/>
+  <path fill="var(--accent)" d="M298,70L290,74.5L290,65.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="56" width="90" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="74.1" text-anchor="middle">Exits</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="266,106 290,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M298,106L290,110.5L290,101.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="300" y="92" width="90" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="110.1" text-anchor="middle">Parked</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,134 390,134"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="156" text-anchor="start">select: hears both</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="166" width="104" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="184.1" text-anchor="middle">in closes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="202" width="104" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="220.1" text-anchor="middle">ctx cancelled</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="166" width="104" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="212" y="194.6" text-anchor="middle">Worker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="209.6" text-anchor="middle">select</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,180 150,180"/>
+  <path fill="var(--accent)" d="M158,180L150,184.5L150,175.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,216 150,216"/>
+  <path fill="var(--accent)" d="M158,216L150,220.5L150,211.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,198 290,198"/>
+  <path fill="var(--accent)" d="M298,198L290,202.5L290,193.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="300" y="166" width="90" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="194.6" text-anchor="middle">Exits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="209.6" text-anchor="middle">on either</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Run waits on the WaitGroup, so no worker outlives it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **goroutine leak** — a goroutine that never exits, pinning its stack, closed-over variables, and the feed connection/buffers behind it. Invisible to error handling: nothing errors, it is simply parked.
@@ -946,6 +1160,38 @@ You build the fan-out broker at the heart of a market-data service: many publish
 **Mental model**
 
 Three classic channel bugs converge here. (1) **Send on a closed channel panics** — `close` is a one-way, irreversible broadcast; a later send explodes. (2) **A nil channel blocks forever** — the zero-value `Broker` has nil channels, so its methods hang silently; you force construction via `NewBroker`. (3) **A full channel applies backpressure** — a naive `ch <- v` blocks indefinitely if the subscriber stalls, so you bound the buffer and wrap the send in a `select` on `ctx.Done()`. The subtle bit: closing `done` first is *necessary but not sufficient* to prevent the panic. A `select` with several ready cases picks one uniformly at random, so a publisher parked on its send arm does not deterministically wake on `done`. What actually makes close safe is an `RWMutex`: `Publish` holds `RLock` across its check-and-send; `Close` takes `Lock` before `close(updates)`. The write lock can't be granted while any read lock is held, so no send can be in flight when the channel closes. The mutex is the linearisation point.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Close waits for the write lock until every publisher holding a read lock has finished its send." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Close waits until no send is in flight</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="64" text-anchor="start">Publisher 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,60 84,60"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="48" width="112" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="64" text-anchor="middle">RLock: send</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="196,60 390,60"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="98" text-anchor="start">Publisher 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,94 120,94"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="82" width="118" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="179" y="98" text-anchor="middle">RLock: send</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="238,94 390,94"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="132" text-anchor="start">Close</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,128 150,128"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="150" y="116" width="92" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="132" text-anchor="middle">waits for Lock</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="242,128 246,128"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="246" y="116" width="60" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="276" y="132" text-anchor="middle">close</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="306,128 390,128"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="166" text-anchor="start">Publisher 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,162 312,162"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="312" y="150" width="78" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="351" y="166" text-anchor="middle">ErrClosed</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="242,44 242,180"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="242" y="196" text-anchor="middle">every read lock released</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">Closing done alone is not enough: with several arms</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">ready, select picks one at random and may still send.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1209,6 +1455,43 @@ You build a bet-lifecycle state machine that stays correct when events are *dupl
 
 Two concurrent `Settle` events land on the same `Accepted` bet. Each reads "Accepted", each independently concludes "Settle is legal from Accepted", and each writes "Settled" and fires the payout — two payouts, though every call looked correct in isolation. That is TOCTOU: the check and the set were separated by a window another goroutine slipped through. The fix is to hold one mutex across *both* the validation and the state write, so the read-decide-write is indivisible. Only one goroutine can observe the bet in a settleable (`Accepted`) state; every other concurrent or duplicate `Settle` observes the already-`Settled` state and short-circuits to an idempotent no-op. The lock collapses "check" and "set" into a single step — that atomicity, not the table, is what prevents the double fire. Idempotency is then a data rule layered on top: an event whose *target* state equals the bet's current state is a benign redelivery, return success without re-running the side effect.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Pending to Accepted to Settled, with Rejected and Cancelled as exits; a duplicate Settle is a no-op." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The payout fires on one arrow only</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="70" width="88" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="92.1" text-anchor="middle">Pending</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="156" y="70" width="88" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="92.1" text-anchor="middle">Accepted</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="302" y="70" width="88" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="92.1" text-anchor="middle">Settled</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,88 146,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,88L146,92.5L146,83.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="81" text-anchor="middle">Accept</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,88 292,88"/>
+  <path fill="var(--accent)" d="M300,88L292,92.5L292,83.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="272" y="81" text-anchor="middle">Settle</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="328,68 328,50 364,50 364,60"/>
+  <path fill="currentColor" fill-opacity=".8" d="M364,68L359.5,60L368.5,60Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="124" text-anchor="middle">Settle again:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="139" text-anchor="middle">no-op success</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="164" width="88" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="186.1" text-anchor="middle">Rejected</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,108 54,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M54,162L49.5,154L58.5,154Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="140" text-anchor="end">Reject</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="164" width="88" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="186.1" text-anchor="middle">Cancelled</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,108 200,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,162L195.5,154L204.5,154Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="140" text-anchor="start">Cancel</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,108 84,130 130,130 130,182 146,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,182L146,186.5L146,177.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="122" text-anchor="middle">Cancel</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">One lock covers the check and the set, so only one</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">Settle ever finds the bet in Accepted.</text>
+</svg>
+```
+
 **Key terms**
 - **at-least-once delivery** — the transport may redeliver any event, so duplicates are the normal case, not an edge case.
 - **TOCTOU** — time-of-check-to-time-of-use: a race where state changes between validating it and acting on it.
@@ -1385,6 +1668,55 @@ You subscribe to several venue feeds — NYSE, LSE, TSE — each delivered as it
 **Mental model**
 
 Fan-in is N producers, one consumer, one output channel. The synchronisation question is: *who closes the output, and when?* A channel must be closed exactly once, and only by a sender, and only after the last send. No single forwarder can own the close — if it closed when its own source drained, quotes still queued in the *other* forwarders would hit a send-on-closed panic, and if two forwarders both closed, the second panics. So you separate the two concerns: forwarders only forward-and-`Done()`; a **separate** closer goroutine blocks on `wg.Wait()` (which returns only after the last forwarder exits, so every value it would send has been sent) and then closes exactly once. `wg.Wait()` is the happens-before edge that guarantees the close comes after all sends. That is the "WaitGroup-then-close" idiom, and it's the reusable shape of every correct fan-in.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="One forwarder per source feeds a bounded output channel; a separate closer waits for all of them, then closes it once." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Forwarders send, one closer closes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="48" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="66.1" text-anchor="middle">NYSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="48" width="84" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="66.1" text-anchor="middle">forwarder</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,62 98,62"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,62L98,66.5L98,57.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194,62 227.6,87.2"/>
+  <path fill="var(--accent)" d="M234,92L224.9,90.8L230.3,83.6Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="86" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="104.1" text-anchor="middle">LSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="86" width="84" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="104.1" text-anchor="middle">forwarder</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,100 98,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,100L98,104.5L98,95.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194,100 226,100"/>
+  <path fill="var(--accent)" d="M234,100L226,104.5L226,95.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="124" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="142.1" text-anchor="middle">TSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="124" width="84" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="142.1" text-anchor="middle">forwarder</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,138 98,138"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,138L98,142.5L98,133.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194,138 227.6,112.8"/>
+  <path fill="var(--accent)" d="M234,108L230.3,116.4L224.9,109.2Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="76" text-anchor="middle">out, bounded</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="86" width="22" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="86" width="22" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="86" width="22" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="86" width="22" height="28" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="280,116 280,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M280,148L275.5,140L284.5,140Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="150" width="88" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="169.1" text-anchor="middle">Consumer</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="150,154 150,186"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,194L145.5,186L154.5,186Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="178" text-anchor="end">Done from each</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="196" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="212.6" text-anchor="middle">Closer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="227.6" text-anchor="middle">wg.Wait</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,216 356,216 356,100 334,100"/>
+  <path fill="var(--accent)" d="M326,100L334,95.5L334,104.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="280" y="208" text-anchor="middle">close(out), once</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Wait returns after the last send, so close is safe.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1594,6 +1926,38 @@ When a market settles you must pay out every winning bet by calling a downstream
 **Mental model**
 
 Context is a one-way propagation channel: a parent cancellation flows *down* to every context derived from it. `context.Background()` is a root with no deadline that is never cancelled — passing it downstream is not "a context", it is a wall that stops the caller's cancel signal dead. The fix is two-sided. Your half: *pass* the received `ctx` into `payout` unchanged (or narrowed via `WithTimeout`, never replaced), and *check* `ctx.Err()` at the top of each iteration before dispatching the next call. The payout's half: *observe* the ctx — select on `ctx.Done()`, attach it to the outbound request, return `ctx.Err()` promptly. You cannot rescue a payout that ignores its ctx, but you can refuse to *start* further calls once yours is dead, which bounds overrun to at most one in-flight call. The whole thing is synchronous and lock-free in the base kata — correctness comes from *never detaching*, not from mutexes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="After the caller cancels, a propagated context stops at bet 2; a fresh root context lets bets 3 and 4 pay out." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The caller cancels during bet 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Pass the received ctx</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="190,40 190,92"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="58" width="86" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="76" text-anchor="middle">bet 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="58" width="90" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="76" text-anchor="middle">bet 2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="208" y="58" width="86" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="251" y="76" text-anchor="middle">bet 3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="58" width="86" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="76" text-anchor="middle">bet 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="108" text-anchor="middle">Bet 2 returns early; 3 and 4 are never sent.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,122 390,122"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="144" text-anchor="start">Pass Background()</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="190,132 190,154"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="198" y="144" text-anchor="start">cancel stops here</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="156" width="86" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="174" text-anchor="middle">bet 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="156" width="104" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="174" text-anchor="middle">bet 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="156" width="86" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="174" text-anchor="middle">bet 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="156" width="86" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="174" text-anchor="middle">bet 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="206" text-anchor="middle">A root is never cancelled: orphaned payouts go out.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="232" text-anchor="middle">Your half: check ctx.Err() before each call.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">The payout's half: watch ctx.Done().</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1919,6 +2283,54 @@ You run a bet-processing server: many goroutines `Submit` jobs onto a bounded in
 
 Shutdown is a *fence-then-drain* sequence with a linearisation point. The fence: close a separate `done` channel exactly once (via `sync.Once`) so `Submit` observes shutdown and returns `ErrShuttingDown` — never sends. But `Submit` sends on `jobs` and `Shutdown` wants to `close(jobs)`; "only the sender closes" fails because there are many senders. So an `RWMutex` makes `Submit`'s check-then-send *atomic* against the close: `Submit` holds the read lock across `check(done) + send`; `Shutdown` takes the write lock before `close(jobs)`. Holding the write lock proves no `Submit` is mid-send, so the close can't race a send. The drain: workers `range jobs`; ranging a *closed* channel yields every buffered element before ending, so closing `jobs` drains the queue rather than dropping it, and a `WaitGroup` (one count per worker, `Done` when `range` ends) tells you the drain finished. The anti-hang: run `wg.Wait()` in a goroutine that closes `finished`, then `select` on `finished` vs `ctx.Done()`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Shutdown fences off Submit, locks and closes jobs, lets workers drain the buffer, then waits with a deadline." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Fence, close, drain, then wait</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="130" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="60.6" text-anchor="middle">1 Fence</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="75.6" text-anchor="middle">close(done)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="104" width="130" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="122.6" text-anchor="middle">2 Lock out sends</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="137.6" text-anchor="middle">close(jobs)</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,86 75,94"/>
+  <path fill="var(--accent)" d="M75,102L70.5,94L79.5,94Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="166" width="130" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="184.6" text-anchor="middle">3 Drain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="199.6" text-anchor="middle">range jobs</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,148 75,156"/>
+  <path fill="var(--accent)" d="M75,164L70.5,156L79.5,156Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="228" width="130" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="246.6" text-anchor="middle">4 Wait</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="261.6" text-anchor="middle">up to the deadline</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,210 75,218"/>
+  <path fill="var(--accent)" d="M75,226L70.5,218L79.5,218Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="50" width="74" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="68.1" text-anchor="middle">Submit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="246,64 260,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,64L260,68.5L260,59.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="50" width="120" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="68.1" text-anchor="middle">ErrShuttingDown</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="122" text-anchor="start">Lock granted: no Submit is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="137" text-anchor="start">mid-send, so no panic</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="174" width="28" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="192" text-anchor="middle">j1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="174" width="28" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="192" text-anchor="middle">j2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="174" width="28" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="192" text-anchor="middle">j3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,188 284,188"/>
+  <path fill="var(--accent)" d="M292,188L284,192.5L284,183.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="294" y="174" width="96" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="192.1" text-anchor="middle">workers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="230" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="222" y="246.6" text-anchor="middle">finished</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="261.6" text-anchor="middle">returns nil</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="286" y="230" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="246.6" text-anchor="middle">ctx.Done</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="261.6" text-anchor="middle">ctx.Err()</text>
+</svg>
+```
+
 **Key terms**
 
 - **`done` channel** — closed once to broadcast "shutting down"; a closed channel makes every `<-done` return immediately, so it fans out to all `Submit` callers.
@@ -2156,6 +2568,38 @@ You build the core of an exchange: a limit order book that matches incoming orde
 
 **Mental model**
 Two ideas stacked. First, **the data structure IS the policy**: keep each side's price levels sorted (bids high→low, asks low→high) and each level a FIFO queue. Walk the best level, drain its queue front-to-back, advance to the next level — that walk *is* price-time priority, with no scoring or heuristics, so the outcome is reproducible from the arrival sequence alone. Second, **single-writer beats locking**. A matching engine is the textbook single-writer state machine: every op is a read-modify-write of the same book and the *order* of ops is the result. A mutex would serialise everything anyway plus add lock overhead and a forgotten-critical-section risk on real money. Instead, funnel all orders through one channel into one goroutine: same serialisation, a genuinely lock-free core (the book is touched by exactly one goroutine), and determinism for free. You scale not by locking but by **sharding per instrument** — one Engine per symbol, a router hashing orders to shards.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A buy for 7 at 101 fills order A for 5, then order B for 2, before touching the next price level." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Best price first, then oldest first</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Asks (sellers)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="73" text-anchor="start">102</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="56" width="62" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="73" text-anchor="middle">C 4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="105" text-anchor="start">101</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="88" width="62" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="91" y="105" text-anchor="middle">A 5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="88" width="62" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="157" y="105" text-anchor="middle">B 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="105" text-anchor="start">oldest at the front</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="91,140 91,124"/>
+  <path fill="var(--accent)" d="M91,116L95.5,124L86.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="142" width="128" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="161.1" text-anchor="middle">Buy 7 at 101</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="154" text-anchor="start">A fills 5, then B fills 2.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="169" text-anchor="start">B keeps 1 and its place.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="200" text-anchor="start">Bids (buyers)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="225" text-anchor="start">100</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="208" width="62" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="225" text-anchor="middle">D 6</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="208" width="62" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="225" text-anchor="middle">E 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="257" text-anchor="start">99</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="240" width="62" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="257" text-anchor="middle">F 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">One goroutine makes this walk, so the book needs no lock.</text>
+</svg>
+```
 
 **Key terms**
 - **price-time priority** — best price trades first; ties broken by earliest arrival.
@@ -2434,6 +2878,36 @@ You build an in-memory message broker that models RabbitMQ's delivery semantics:
 **Mental model**
 Think AMQP: publisher → **exchange** → **binding** → **queue** → consumer. This broker collapses exchange+binding into `Publish` (the topic is the routing key) and gives each `Subscribe` its own queue fed by one dispatcher goroutine. That dispatcher is the *only* goroutine that sends on and closes the delivery channel — this is what makes "close exactly once, only the owner closes" true and kills send-on-closed panics. All mutable queue state (FIFO, inflight set, dead-letter slice) lives behind one `sync.Mutex`; the dispatcher and the ack/nack callbacks mutate it under the lock, then fire a capacity-1 `wake` channel as an edge-triggered "state changed" nudge. No lock is ever held across the channel send to the consumer. At-least-once falls straight out of manual ack: a delivery stays *unacked* (the broker still owns it) until `Ack`; a crash, a `Nack(true)`, or an ack-timeout means redeliver. Prefetch caps how many unacked deliveries are outstanding — the backpressure that paces a fast producer to a slow consumer instead of leaking memory.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A delivered message stays unacked until Ack; a Nack, crash or timeout sends it back to the queue, and poison messages go to dead letters." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delivered is not done</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="60" width="96" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="88.1" text-anchor="middle">Queue</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="56" width="116" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="80.6" text-anchor="middle">Unacked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="95.6" text-anchor="middle">at most prefetch</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="60" width="84" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="88.1" text-anchor="middle">Done</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,84 132,84"/>
+  <path fill="var(--accent)" d="M140,84L132,88.5L132,79.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,84 296,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,84L296,88.5L296,79.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="77" text-anchor="middle">Ack</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,114 172,146 58,146 58,118"/>
+  <path fill="var(--accent)" d="M58,110L62.5,118L53.5,118Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="164" text-anchor="middle">Nack(true), crash or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="179" text-anchor="middle">timeout: redeliver</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,114 228,188"/>
+  <path fill="currentColor" fill-opacity=".8" d="M228,196L223.5,188L232.5,188Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="146" text-anchor="start">Nack(false), or past</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="161" text-anchor="start">maxRetries</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="198" width="136" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="215.6" text-anchor="middle">Dead letters</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="230.6" text-anchor="middle">poison messages</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Redelivery is why the consumer dedupes on message ID.</text>
+</svg>
+```
+
 **Key terms**
 - **at-least-once** — every accepted message is delivered one or more times; never lost, possibly duplicated.
 - **Ack / Nack(requeue)** — consumer confirms processing; `Nack(true)` redelivers, `Nack(false)` dead-letters.
@@ -2676,6 +3150,52 @@ This is the money store for the betting platform: customer wallets backed by a d
 
 **Mental model**
 Every mutation is a read-modify-write on a balance. Correctness requires the read, the decision (funds check / dedupe check), the mutation, and the audit posting to be one indivisible critical section — hold the account's own mutex across all of it. A single-account op locks one account; a transfer locks *two*. Two locks is where deadlock breeds: if each transfer locks source-then-destination, opposing transfers each grab one lock and wait on the other forever. The fix is a **total order** — always acquire the lower account id's lock first, regardless of transfer direction — so no waits-for cycle can form. Money is integer minor units (pence), never `float64`. Conservation is structural: every operation writes balanced signed entries, so transfer postings across the whole ledger net to exactly zero.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Locking source first makes opposing transfers wait on each other in a cycle; locking the lower id first makes them queue." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two transfers, two locks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="46" text-anchor="middle">Source first</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">Lower id first</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="195,40 195,204"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="58" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="78.1" text-anchor="middle">T1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="58" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="78.1" text-anchor="middle">Lock B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="116" y="142" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="162.1" text-anchor="middle">T2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="142" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="162.1" text-anchor="middle">Lock A</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="78,74 106,74"/>
+  <path fill="var(--accent)" d="M114,74L106,78.5L106,69.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="67" text-anchor="middle">wants</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="149,92 149,132"/>
+  <path fill="currentColor" fill-opacity=".8" d="M149,140L144.5,132L153.5,132Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144" y="120" text-anchor="end">held by</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="114,158 86,158"/>
+  <path fill="var(--accent)" d="M78,158L86,153.5L86,162.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="174" text-anchor="middle">wants</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="43,140 43,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M43,92L47.5,100L38.5,100Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="120" text-anchor="start">held by</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="95" y="198" text-anchor="middle">A cycle: both hang</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="58" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="78.1" text-anchor="middle">T1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="58" width="66" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="78.1" text-anchor="middle">T2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="112" width="76" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="132.1" text-anchor="middle">Lock A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="164" width="76" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="184.1" text-anchor="middle">Lock B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="245,92 245,128 252,128"/>
+  <path fill="var(--accent)" d="M260,128L252,132.5L252,123.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="355,92 355,128 348,128"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,128L348,123.5L348,132.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="146" text-anchor="middle">waits</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,146 300,154"/>
+  <path fill="var(--accent)" d="M300,162L295.5,154L304.5,154Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">T2 queues on A holding nothing, so no cycle can form.</text>
+</svg>
+```
 
 **Key terms**
 - **read-modify-write (RMW)** — read balance, compute, write back; must be atomic under one lock or updates are lost
@@ -2950,6 +3470,64 @@ When a market settles, every bet on it flows through four stages — **validate 
 **Mental model**
 
 A pipeline is producers and consumers joined by channels. Each `Stage` is a fan-out (N workers over one `in`) feeding a fan-in (all workers into one `out`). The two load-bearing rules are **WaitGroup-then-close** and **select-on-`ctx.Done()` on every op**. Only the sole producer of a channel may close it, exactly once, and only after every producer has finished — so each worker `wg.Done()`s on exit and one closer goroutine does `wg.Wait(); close(out)`. Separately, one derived `context` is shared by the feeder and all four stages; cancelling it (caller gave up, *or* first error) unblocks every parked send and receive at once, tearing the graph down through the mechanism every stage already watches. The subtlety: you must select on `ctx.Done()` on the **send** too, not just the receive — a full output buffer with a departed consumer parks a worker forever, its closer's `wg.Wait()` never returns, and the goroutine leaks. Cancel + WaitGroup-then-close together give a prompt, leak-free teardown.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Four stages joined by bounded channels all watch one derived context, which the first error cancels." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One cancel stops all four stages</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="186" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="63" text-anchor="start">Validate</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="59" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="59" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="59" r="5"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,59 206,59"/>
+  <path fill="var(--accent)" d="M198,59L206,54.5L206,63.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="102" width="186" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="123" text-anchor="start">Reserve funds</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="119" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="119" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="119" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,78 40,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,100L35.5,92L44.5,92Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="81" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="81" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="81" width="22" height="16" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="94" text-anchor="start">bounded</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,119 206,119"/>
+  <path fill="var(--accent)" d="M198,119L206,114.5L206,123.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="162" width="186" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="183" text-anchor="start">Settle</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="179" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="179" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="179" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,138 40,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,160L35.5,152L44.5,152Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="141" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="141" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="141" width="22" height="16" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,187 206,187"/>
+  <path fill="var(--accent)" d="M198,187L206,182.5L206,191.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="222" width="186" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="243" text-anchor="start">Notify</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="239" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="239" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="239" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,198 40,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,220L35.5,212L44.5,212Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="201" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="201" width="22" height="16" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="201" width="22" height="16" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,239 206,239"/>
+  <path fill="var(--accent)" d="M198,239L206,234.5L206,243.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="42" width="100" height="214" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="140" text-anchor="middle">One derived</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="155" text-anchor="middle">ctx</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="176" text-anchor="middle">shared by all</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="198,171 280,171"/>
+  <path fill="var(--accent)" d="M288,171L280,175.5L280,166.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="243" y="164" text-anchor="middle">first error</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Circles are workers. Parked sends must watch ctx too.</text>
+</svg>
+```
 
 **Key terms**
 - **fan-out / fan-in** — N workers reading one input channel (fan-out), all writing one output channel (fan-in).
@@ -3360,6 +3938,61 @@ One package, three caches that a low-latency betting platform leans on constantl
 
 Two different locking regimes, chosen by workload. The TTL cache is read-heavy: unlimited `Get`s under `RLock`, rare `Set`/`Delete`/sweep under the full `Lock`. That split only holds because `Get` is genuinely read-only — it finds an expired entry and *declines to delete it* (deleting would force a lock upgrade), leaving reclamation to the sweeper; serving a stale value is the one thing it must never do. The LRU and LFU flip this: their `Get` mutates order/frequency, so there is no read-only path and both use a plain `sync.Mutex`. Put an `RWMutex` on an LRU `Get` and two `RLock`-holding readers splice the same list concurrently — silent corruption that `-race` catches. The stampede guard is a third idea: a hand-rolled singleflight where the leader runs `fn` **holding no lock** (it may be slow I/O) and a `WaitGroup` publishes the result to waiters with a happens-before edge.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Get C unlinks node C and relinks it at the front of the recency list." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">In an LRU, a read is a write</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Before Get(C)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="68" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="88.1" text-anchor="middle">A</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,79 112,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,79L112,83.5L112,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,89 104,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,89L104,84.5L104,93.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="68" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="88.1" text-anchor="middle">B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="188,79 204,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M212,79L204,83.5L204,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,89 196,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M188,89L196,84.5L196,93.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="214" y="68" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="88.1" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="280,79 296,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,79L296,83.5L296,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="304,89 288,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M280,89L288,84.5L288,93.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="68" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="88.1" text-anchor="middle">D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="62" text-anchor="middle">newest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="62" text-anchor="middle">evicted next</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,102 246,126 62,126 62,150"/>
+  <path fill="var(--accent)" d="M62,158L57.5,150L66.5,150Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="154" y="120" text-anchor="middle">moves to the front</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="390" y="150" text-anchor="end">After Get(C)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="160" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="180.1" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,171 112,171"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,171L112,175.5L112,166.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,181 104,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,181L104,176.5L104,185.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="160" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="180.1" text-anchor="middle">A</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="188,171 204,171"/>
+  <path fill="currentColor" fill-opacity=".8" d="M212,171L204,175.5L204,166.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,181 196,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M188,181L196,176.5L196,185.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="160" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="180.1" text-anchor="middle">B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="280,171 296,171"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,171L296,175.5L296,166.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="304,181 288,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M280,181L288,176.5L288,185.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="160" width="64" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="180.1" text-anchor="middle">D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="218" text-anchor="middle">Two readers under RLock would splice this list at once.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="233" text-anchor="middle">A TTL cache Get changes nothing, so RLock is right there.</text>
+</svg>
+```
+
 **Key terms**
 - **`sync.RWMutex`** — many readers or one writer; right default for read-mostly, wrong for a cache whose reads mutate.
 - **lazy expiry** — `Get` checks `expiresAt` and returns a miss; never deletes.
@@ -3704,6 +4337,40 @@ You build the `http.Handler` that a betslip POSTs to when a punter taps "Place b
 
 The guard is a **single-flight per key**. Keep one in-flight `entry` per `Idempotency-Key`. The first request for a key installs its entry under a *short-held* mutex, releases the lock, then performs the single `Place` call; concurrent requests for the same key find the existing entry, block on its `ready` channel, and return the identical result. The mutex protects only the map read-modify-write — install-or-find — which is fast and never wraps the network call. Exactly one `Place` runs per key; unrelated keys never serialise behind each other because the lock is released before the slow work. The waiter/leader hand-off is a channel `close`: the leader fills `entry.bet`/`entry.err` and closes `ready`; every waiter's `<-e.ready` unblocks and reads the now-published fields. The close is the happens-before edge, so waiters see the writes without a data race.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The first request installs an entry and calls Place once; duplicates block on ready and share the result." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Many identical POSTs, one Place</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="42" width="100" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="58.6" text-anchor="middle">First request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="73.6" text-anchor="middle">leader</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="155" y="42" width="90" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="66.1" text-anchor="middle">Placer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="42" width="100" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="58.6" text-anchor="middle">Duplicates</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="73.6" text-anchor="middle">waiters</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,84 70,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,84 200,182"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="330,84 330,226"/>
+  <circle fill="var(--accent)" cx="70" cy="102" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="106" text-anchor="start">installs entry</text>
+  <circle fill="var(--accent)" cx="330" cy="122" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="126" text-anchor="end">find the entry</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,140 190,140"/>
+  <path fill="var(--accent)" d="M198,140L190,144.5L190,135.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="135" y="133" text-anchor="middle">Place, once</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="323" y="136" width="14" height="64" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="160" text-anchor="end">blocked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="175" text-anchor="end">on ready</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,172 80,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M72,172L80,167.5L80,176.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="165" text-anchor="middle">result</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,204 320,204"/>
+  <path fill="var(--accent)" d="M328,204L320,208.5L320,199.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="198" text-anchor="middle">close(ready)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">The lock guards only find-or-install, never the call to Place.</text>
+</svg>
+```
+
 **Key terms**
 - **TOCTOU / lost update** — time-of-check-to-time-of-use: two goroutines both pass `!seen`, both act; one placement is lost (duplicated).
 - **single-flight** — collapse N concurrent calls for one key into one execution; the rest wait and share the result.
@@ -3954,6 +4621,47 @@ You build a low-latency market-data aggregator for a sports-betting firm: many v
 
 Two independent contention domains. The read/write hot path uses per-market copy-on-write: a top-level `map[string]*market` guarded by an `RWMutex` taken only to find-or-create, and each market publishing its computed best view through an `atomic.Pointer[MarketView]`. Readers do one atomic `Load()` — no lock. Writers recompute an immutable view under the market's own `Mutex` and atomically swap it in. The subscription domain is a *separate* registry with its *own* mutex, so subscribe/unsubscribe never contend with reads. The concurrency danger lives entirely in channel lifetime: a subscriber channel has multiple would-be closers. The fix is a single ownership rule — the registry owns each channel and closes it exactly once via `sync.Once`, with a `closed` flag set under the registry lock *before* the close, checked under the same lock by non-blocking `publish` sends. That interlock (flag-then-close, both under one lock) is what makes send-on-closed structurally impossible rather than merely improbable.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Three paths try to end a subscription; under one lock the flag is set and the channel closed once, and publish checks the flag." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three closers, one close</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="60" width="96" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="78.1" text-anchor="middle">unsubscribe</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,74 144.4,85.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M152,88L143,89.9L145.7,81.3Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="96" width="96" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="114.1" text-anchor="middle">ctx cancel</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,110 144.6,95"/>
+  <path fill="currentColor" fill-opacity=".8" d="M152,92L146.3,99.2L142.9,90.9Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="132" width="96" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="150.1" text-anchor="middle">Close</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,146 146.7,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M152,96L150.1,105L143.3,99Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="142" y="42" width="150" height="196" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="217" y="60" text-anchor="middle">Registry lock</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="74" width="126" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="94.1" text-anchor="middle">closed = true</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="217,108 217,114"/>
+  <path fill="var(--accent)" d="M217,122L212.5,114L221.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="124" width="126" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="144.1" text-anchor="middle">Once: close(ch)</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="282,140 300,140"/>
+  <path fill="var(--accent)" d="M308,140L300,144.5L300,135.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="124" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="144.1" text-anchor="middle">Channel</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="190" width="96" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="208.1" text-anchor="middle">publish</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,204 144,204"/>
+  <path fill="currentColor" fill-opacity=".8" d="M152,204L144,208.5L144,199.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="184" width="126" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="201.6" text-anchor="middle">closed?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="216.6" text-anchor="middle">if so, skip</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="282,204 350,204 350,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M350,158L354.5,166L345.5,166Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="220" text-anchor="middle">else send</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">Flag, close and send share a lock: no send on closed.</text>
+</svg>
+```
+
 **Key terms**
 - **RWMutex** — many readers or one writer; here it guards only the markets-map *shape* (find-or-create), not the hot read.
 - **atomic.Pointer[T]** — lock-free publish/consume of an immutable snapshot; `Store` swaps, `Load` reads with no lock.
@@ -4122,6 +4830,47 @@ You build the ingest path for a market-data feed: a text stream of two-sided quo
 **Mental model**
 
 Think of the parser as a pipe, not a bucket. Data flows through one line at a time: pull a line, trim it, decide skip-or-decode, hand the result to the callback, discard the buffer, repeat. `bufio.Scanner` reuses its internal buffer between `Scan()` calls, so memory stays flat no matter how long the feed is, and the consumer can act on early quotes (backpressure, cancellation) before the producer has finished writing. Errors are values that travel *with* the record, not exceptions that unwind the loop: a malformed line yields a `*ParseError` carrying its line number and flows through the same callback as a good `Quote`, so one bad record never stops the stream. Validation is a fixed pipeline — field-count → empty-symbol → bid → ask → qty — so the same dirty line always produces the same first error across every port of this kata. `ParseAll` is just a callback that appends into two slices; the streaming primitive is the foundation and the collector is the convenience, never the reverse.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Lines pass one at a time through a reused buffer; good lines become quotes, the bad line becomes an error carrying line number 5." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A pipe, not a bucket</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Feed, by physical line</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="222" y="48" text-anchor="middle">Buffer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="48" text-anchor="middle">Callback gets</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="204" y="58" width="36" height="150" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="77" text-anchor="start">1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="28" y="60" width="160" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="76" text-anchor="start">comment</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="76" text-anchor="middle">skipped</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="107" text-anchor="start">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="90" width="160" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="106" text-anchor="start">LIV-MUN|1.95|2.05|1000</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,102 256,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M264,102L256,106.5L256,97.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="90" width="124" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="106.1" text-anchor="middle">Quote LIV-MUN</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="137" text-anchor="start">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="28" y="120" width="160" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="136" text-anchor="start">blank</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="136" text-anchor="middle">skipped</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="167" text-anchor="start">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="150" width="160" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="166" text-anchor="start">ARS-CHE|1.50|1.60|500</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,162 256,162"/>
+  <path fill="currentColor" fill-opacity=".8" d="M264,162L256,166.5L256,157.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="150" width="124" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="166.1" text-anchor="middle">Quote ARS-CHE</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="197" text-anchor="start">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="180" width="160" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="36" y="196" text-anchor="start">|1.0|2.0|10</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="190,192 256,192"/>
+  <path fill="var(--accent)" d="M264,192L256,196.5L256,187.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="180" width="124" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="196.1" text-anchor="middle">Error, line 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">One line in memory at a time, however long the feed.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">Skipped lines still count; a bad one never stops the rest.</text>
+</svg>
+```
 
 **Key terms**
 - **streaming vs slurping** — process one line at a time (bounded memory) vs read the whole payload then split (memory grows with input).

@@ -43,6 +43,40 @@ How .NET actually executes your code — the layer between your C# source and th
 
 Think of .NET in three layers. (1) **Source → IL**: `csc` (or Roslyn in modern toolchains) compiles `.cs` files into platform-independent IL inside assemblies. (2) **IL → native**: at runtime, the CLR loads assemblies via an `AssemblyLoadContext`, verifies IL, and the **tiered JIT** compiles methods — Tier 0 for fast startup, then Tier 1 with **dynamic PGO** for hot code. .NET 10's JIT pushes escape analysis, devirtualization, and inlining further so more allocations stay on the stack and more virtual calls collapse to direct ones. (3) **The GC** owns the managed heap — Server GC by default in ASP.NET Core, regions (not segments) since .NET 7, DATAS adapting heap count to actual workload size. The alternative branch is **Native AOT** — compile to native at publish time, no JIT, no IL at runtime, closed world. The other big mental shift is **value types live where they're declared**: a struct local sits on the stack; a struct field of a class lives on the heap inside that object. "Structs are stack-allocated" is the textbook lie that breaks the moment escape analysis or boxing enters the picture.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="C# source compiles to IL. At runtime the JIT compiles it at Tier 0 and recompiles hot methods at Tier 1. Native AOT instead compiles to native code at publish." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From source to machine code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="34" width="160" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="53.1" text-anchor="middle">C# source</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,64 200,74"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,82L195.5,74L204.5,74Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="77" text-anchor="start">compiler</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="84" width="160" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="105.1" text-anchor="middle">IL in assemblies</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,118 116.4,143.2"/>
+  <path fill="var(--accent)" d="M110,148L113.7,139.6L119.1,146.8Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="112" y="134" text-anchor="end">at runtime</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,118 295.1,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,148L292.8,147.9L297.3,140.1Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="134" text-anchor="start">at publish</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="150" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="166.6" text-anchor="middle">JIT, Tier 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="181.6" text-anchor="middle">quick compile, not optimised</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,190 112,210"/>
+  <path fill="var(--accent)" d="M112,218L107.5,210L116.5,210Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="120" y="208" text-anchor="start">hot method + profile</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="220" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="236.6" text-anchor="middle">JIT, Tier 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="251.6" text-anchor="middle">optimised, inlined</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="150" width="138" height="110" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="319" y="186.6" text-anchor="middle">Native AOT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="201.6" text-anchor="middle">one native binary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="216.6" text-anchor="middle">no JIT, no IL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="231.6" text-anchor="middle">closed world</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="282" text-anchor="middle">OSR moves a long-running loop to Tier 1 while it runs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **JIT tiering** — Tier 0 (fast compile, unoptimised) → instrumented with **dynamic PGO** → Tier 1 (optimised, devirtualised, inlined). **OSR** swaps the running frame mid-loop.
@@ -132,6 +166,51 @@ The toolkit modern C# gives you to write low-allocation, high-throughput code wi
 
 There are three tiers of optimisation in .NET. (1) **Algorithmic** — pick the right data structure, the right query shape, the right caching layer. (2) **Allocation reduction** — use `Span<T>` slices instead of substring copies, `ArrayPool<T>` instead of `new byte[]`, source-generated serialisers instead of reflection, `ValueTask` for synchronous fast paths. (3) **Memory-layout-aware** — pinning, `stackalloc`, blittable structs, P/Invoke with `LibraryImport`. The middle tier is where most senior C# work happens — you stay in safe code, the compiler keeps you honest with `ref struct` rules, and the GC stops being the bottleneck. The mental shift versus textbook C# is that **a hot path is not measured in CPU cycles, it's measured in allocations per request**. A method that does the same work but allocates 2 KB per call will dominate any algorithmic win on a 10k-RPS endpoint because Gen 0 pressure builds → Gen 1 promotions → eventual Gen 2 collection → p99 spike. `Span<T>` and friends exist so you can write straightforward code that simply doesn't allocate. The other shift: `ref struct` is a *compile-time* enforcement — the compiler refuses to let `Span<T>` escape its stack frame, so memory safety is preserved without runtime checks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Substring copies characters into a new heap string. A span on the stack points at part of the original buffer and allocates nothing." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Slice by copying, or by pointing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="48" text-anchor="middle">Stack</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="48" text-anchor="middle">Heap</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,40 140,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="72" text-anchor="start">original string</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="171" y="97" text-anchor="middle">i</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="182" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="193" y="97" text-anchor="middle">d</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="215" y="97" text-anchor="middle">=</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="237" y="97" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="259" y="97" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="281" y="97" text-anchor="middle">;</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="303" y="97" text-anchor="middle">o</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="80" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="325" y="97" text-anchor="middle">k</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="136" width="112" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="155.6" text-anchor="middle">ReadOnlySpan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="170.6" text-anchor="middle">pointer, length 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,150 248,150 248,116"/>
+  <path fill="var(--accent)" d="M248,108L252.5,116L243.5,116Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="262" y="140" text-anchor="start">same memory,</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="262" y="155" text-anchor="start">no allocation</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="190" width="112" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="207.1" text-anchor="middle">string reference</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="124,203 150,203"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,203L150,207.5L150,198.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="190" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="171" y="207" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="182" y="190" width="22" height="26" rx="0"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="193" y="207" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="200" text-anchor="start">Substring: a new object</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="215" text-anchor="start">for the GC to collect</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">A span may not leave the stack, so it cannot be a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">class field or live across an await.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`Span<T>`** — stack-only `ref struct` wrapping arbitrary contiguous memory (array, string, `stackalloc`, native); zero-copy slicing.
@@ -208,6 +287,41 @@ How modern C# expresses concurrent and asynchronous work — and how to avoid th
 **Mental model**
 
 `async/await` is **cooperative multitasking on top of the thread pool**. The compiler rewrites an `async` method into a state machine; each `await` is a potential suspension point. If the awaited operation has already completed (cache hit, channel with buffered data), execution continues synchronously with **zero allocations**. If it hasn't, the state machine hoists to the heap (one allocation), the continuation is registered with the awaited source, and the method returns its `Task`/`ValueTask` to the caller. When the source completes, the continuation reschedules — on the captured `SynchronizationContext` if there is one, otherwise on the thread pool. This explains every async behaviour: why `ConfigureAwait(false)` matters in libraries (avoids capturing a UI context), why `.Result` deadlocks under a captured context (resume needs the thread holding the wait), why `ValueTask` exists (eliminate the allocation on synchronous fast paths), why `IAsyncEnumerable<T>` works (the iterator is itself an async state machine yielding values lazily). The second mental shift is **cancellation is a first-class concern, not an optional parameter**. Every async method that can take meaningful time accepts a `CancellationToken` and passes it down. ASP.NET Core wires `HttpContext.RequestAborted` automatically — when the client disconnects, every downstream call unwinds. Skip the token and your server burns CPU on dead requests.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="At an await, if the operation already completed the method continues synchronously. Otherwise its state moves to the heap, the thread is released, and a continuation resumes it later." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What happens at an await</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="34" width="160" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50.6" text-anchor="middle">await operation</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="65.6" text-anchor="middle">already complete?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,54 66,54 66,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,92L61.5,84L70.5,84Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="76" text-anchor="end">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="94" width="108" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="113.1" text-anchor="middle">Carry on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="128.1" text-anchor="middle">same thread,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="143.1" text-anchor="middle">no allocation</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,74 230,84"/>
+  <path fill="var(--accent)" d="M230,92L225.5,84L234.5,84Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="238" y="88" text-anchor="start">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="94" width="238" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="269" y="110.6" text-anchor="middle">State machine moves to the heap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="125.6" text-anchor="middle">continuation registered</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="269,134 269,144"/>
+  <path fill="var(--accent)" d="M269,152L264.5,144L273.5,144Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="154" width="238" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="269" y="170.6" text-anchor="middle">Method returns its Task</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="185.6" text-anchor="middle">the thread goes off to do other work</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="269,194 269,206"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="269,206 269,212"/>
+  <path fill="var(--accent)" d="M269,220L264.5,212L273.5,212Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="277" y="212" text-anchor="start">later: it completes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="222" width="238" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="269" y="238.6" text-anchor="middle">Continuation resumes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="253.6" text-anchor="middle">on the captured context, or the pool</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">No thread sits waiting while the operation is in flight.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -303,6 +417,39 @@ The C# language has moved fast since C# 8 in 2019 — records, pattern matching,
 
 Modern C# has two design directions pulling in the same direction. (1) **Make immutable data ergonomic**: records collapse the boilerplate that made immutable DTOs miserable — auto-generated equality, `with`-expressions for non-destructive updates, deconstruction, `ToString` — and `readonly record struct` makes value objects (Money, OrderId, Coordinates) a one-liner. The 12-parameter constructor disappears under `required` + `init`. (2) **Push more validity into the compiler**: NRT turns "NullReferenceException at runtime" into a build error; static abstract members let `Sum<T>(IEnumerable<T>) where T : INumber<T>` work for `int`, `decimal`, `Money`, all without boxing; source generators replace reflection with compile-time-emitted code that's AOT-safe and 30-50% faster. Pattern matching ties these together: a switch expression on a discriminated union of records, with exhaustiveness analysis, replaces the visitor pattern in ~6 lines. The mental shift versus "Java with semicolons" is that C# 14 expects you to lean on the compiler for correctness — NRT, required, switch exhaustiveness, source generators — rather than tests and runtime checks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="Records: with creates a changed copy and leaves the original alone, and two records with equal values compare equal although they are separate objects." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Records: copy with a change, compare by value</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="12" y="54" text-anchor="start">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="60" width="138" height="42" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="22" y="77" text-anchor="start">Id = 7</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="22" y="94" text-anchor="start">Status = "new"</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="250" y="54" text-anchor="start">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="60" width="138" height="42" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="260" y="77" text-anchor="start">Id = 7</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace,Menlo,Consolas,monospace" x="260" y="94" text-anchor="start">Status = "paid"</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,81 240,81"/>
+  <path fill="var(--accent)" d="M248,81L240,85.5L240,76.5Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace,Menlo,Consolas,monospace" x="200" y="74" text-anchor="middle">a with {..}</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="97" text-anchor="middle">new object</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122" text-anchor="middle">a is unchanged; only the named property differs in b.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,136 388,136"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="12" y="160" text-anchor="start">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="166" width="138" height="42" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="22" y="183" text-anchor="start">Id = 7</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="22" y="200" text-anchor="start">Status = "new"</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="250" y="160" text-anchor="start">c</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="166" width="138" height="42" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="260" y="183" text-anchor="start">Id = 7</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="260" y="200" text-anchor="start">Status = "new"</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="152,187 248,187"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace,Menlo,Consolas,monospace" x="200" y="180" text-anchor="middle">a == c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="203" text-anchor="middle">true</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">Two objects, equal because every value matches.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">An ordinary class would compare the references.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`record` (class)** — reference type with value-equality, `with`-expressions, auto-`ToString`; DTOs and immutable models.
@@ -381,6 +528,50 @@ LINQ is the query language at the heart of every .NET codebase — and a place w
 
 LINQ has two universes. (1) **LINQ to Objects** — extension methods on `IEnumerable<T>` that compile to plain delegate calls; `Where`/`Select` build a lazy pipeline; nothing executes until a terminal operator (`ToList`, `Count`, `First`, `foreach`). The whole thing is just in-process function composition. (2) **LINQ to Providers** (EF Core, Linq2DB, MongoDB driver) — methods on `IQueryable<T>` that build an **expression tree** the provider translates to its native query language (SQL, MQL, etc.). The provider sees `x => x.Status == "active"` not as a delegate but as an AST it can walk and rewrite. The bug magnet is the boundary: when the provider encounters something it can't translate (a custom helper method, an instance call on a non-mapped property), older EF silently fell back to **client evaluation** — pull the whole table into memory and run the rest in-process. EF Core 3.0+ throws by default. The other mental shift since .NET 9 is that **LINQ is no longer slow**. Toub's perf work added internal `Span<T>` paths, SIMD vectorisation, fast paths for `T[]` / `List<T>` sources, and short-circuits for empty enumerables. .NET 10 pushed it further — `AddRange`, `CopyTo`, `Contains` got 65%+ improvements. The 2020 reflex "rewrite this LINQ to `for`" is now usually wrong; measure first.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="The same lambda becomes a delegate for IEnumerable, run on every row in process, or an expression tree for IQueryable, translated to SQL so only matches return." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One lambda, two meanings</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="76" y="34" width="248" height="28" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="200" y="52" text-anchor="middle">x =&gt; x.Status == "active"</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,62 106.7,77.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,82L104.2,73.8L109.2,81.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="270,62 293.3,77.6"/>
+  <path fill="var(--accent)" d="M300,82L290.8,81.3L295.8,73.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,74 200,264"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="98" text-anchor="middle">IEnumerable&lt;T&gt;</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="98" text-anchor="middle">IQueryable&lt;T&gt;</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="108" width="152" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="129.1" text-anchor="middle">a compiled delegate</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="106" width="44" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="122.1" text-anchor="middle">==</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="146" width="74" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="162.1" text-anchor="middle">x.Status</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="146" width="74" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347" y="162.1" text-anchor="middle">"active"</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="288,130 254,146"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="312,130 346,146"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,142 100,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,180L95.5,172L104.5,172Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,172 300,188"/>
+  <path fill="var(--accent)" d="M300,196L295.5,188L304.5,188Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="308" y="188" text-anchor="start">to SQL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="182" width="152" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="198.6" text-anchor="middle">Called on each row</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="213.6" text-anchor="middle">in your process</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="198" width="156" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="214.6" text-anchor="middle">WHERE clause</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="229.6" text-anchor="middle">runs in the database</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,222 100,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,246L95.5,238L104.5,238Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,238 300,238"/>
+  <path fill="var(--accent)" d="M300,246L295.5,238L304.5,238Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="262" text-anchor="middle">every row is read</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="300" y="262" text-anchor="middle">only matches come back</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">A method the provider cannot translate has no SQL form:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">EF Core 3.0 and later throws.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Deferred execution** — lazy pipeline; nothing runs until a terminal operator pulls.
@@ -451,6 +642,68 @@ C# generics, unlike Java's type-erased generics, are **reified** — they exist 
 
 Generics in C# are **a contract between you, the compiler, and the JIT**. (1) The **compiler** uses constraints to know what operations are legal on a `T` — without `where T : INumber<T>`, the compiler refuses `a + b`; with it, the addition compiles and works for `int`, `decimal`, `BigInteger`, your `Money` type. (2) The **CLR** specialises at JIT time. For value types — `List<int>`, `List<long>`, `List<Money>` — each gets its own JITted method body with the int/long/struct inlined; no boxing, full layout optimisation. For reference types, all instantiations share a single body (`__Canon`) because every reference is pointer-sized — the methods only manipulate references. This explains the perf characteristics: generic value types are fast but bloat code; generic reference types are slim but pay the indirection cost of pointer-equality checks. (3) **Variance** is the type-system permission slip for substituting subtypes. `IEnumerable<out T>` says `T` only appears in *output* position, so `IEnumerable<string>` is safely substitutable for `IEnumerable<object>` — the consumer reads, never writes. `Action<in T>` says `T` only appears in *input* position, so `Action<object>` is safely substitutable for `Action<string>` — the consumer writes, never reads back. Variance applies only to reference types; `IEnumerable<int>` is not `IEnumerable<object>` because boxing every int would change runtime semantics. The fourth mental shift: **AOT closes the world**. Reflection-driven generic patterns (`Activator.CreateInstance(typeof(T))`, runtime `MakeGenericType` calls) require annotations or break entirely.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="Each value type instantiation of List gets its own machine code with values stored inline; reference type instantiations share one body working on references." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One generic, how many native bodies?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="52" text-anchor="start">Value types: one body each</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="152" text-anchor="start">Reference types: one shared body</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="60" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="78.1" text-anchor="middle">List&lt;int&gt;</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="122,74 142,74"/>
+  <path fill="var(--accent)" d="M150,74L142,78.5L142,69.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="60" width="108" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="78.1" text-anchor="middle">code for int</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="94" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="112.1" text-anchor="middle">List&lt;long&gt;</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="122,108 142,108"/>
+  <path fill="var(--accent)" d="M150,108L142,112.5L142,103.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="94" width="108" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="112.1" text-anchor="middle">code for long</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="65" width="16" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="65" width="16" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="316" y="65" width="16" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="332" y="65" width="16" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="99" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="99" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="336" y="99" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="362" y="99" width="26" height="18" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="131" text-anchor="middle">values inline</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="160" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="178.1" text-anchor="middle">List&lt;string&gt;</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,174 142.5,181.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,184L141,185.5L144,177.1Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="194" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="212.1" text-anchor="middle">List&lt;Order&gt;</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,208 142.5,200.7"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,198L144,204.9L141,196.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="152" y="170" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="187.6" text-anchor="middle">__Canon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="202.6" text-anchor="middle">shared code</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="170" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="170" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="336" y="170" width="26" height="18" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="362" y="170" width="26" height="18" rx="0"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="297" cy="179" r="2.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="297,179 297,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M297,202L292.5,194L301.5,194Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="297" cy="207" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="323" cy="179" r="2.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="323,179 323,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M323,202L318.5,194L327.5,194Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="323" cy="207" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="349" cy="179" r="2.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="349,179 349,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M349,202L344.5,194L353.5,194Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="349" cy="207" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="375" cy="179" r="2.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="375,179 375,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M375,202L370.5,194L379.5,194Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="375" cy="207" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="226" text-anchor="middle">pointers to objects</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">Separate bodies avoid boxing; one shared body saves code.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Reified generics** — type arguments exist at runtime; `typeof(T)` works; no Java-style erasure.
@@ -513,6 +766,52 @@ The data structures every .NET engineer uses daily, and the specialised ones tha
 **Mental model**
 
 Pick a collection by access pattern, not by familiarity. (1) **Mutable, growing, random-access by key** — `Dictionary<TKey, TValue>`. Internally an array of buckets prime-sized for hash distribution; each bucket chains entries storing `(hashCode, key, value, next)`. Strings hash via Marvin (since .NET Core 2.1) to prevent hash-flood attacks. Grow at load factor 1.0, doubling capacity. The senior trick: `CollectionsMarshal.GetValueRefOrAddDefault` gives you a `ref` to the slot in one lookup — replaces "TryGetValue then Add". (2) **Read-only after build, accessed millions of times** — `FrozenDictionary` / `FrozenSet`. The `.ToFrozenDictionary()` call is slow (it picks an optimal internal layout — perfect hash for small key sets, integer-keyed specialisations), but reads are the fastest in .NET. Config tables, lookup tables, route maps loaded at startup. (3) **Immutable with versioning** — `ImmutableArray<T>` for small collections you read often (thin wrapper around `T[]`, O(1) reads, O(n) on "modify"), `ImmutableList<T>` for large collections with frequent versioning (AVL tree with structural sharing — the new list shares most of its tree with the old, O(log n) for both reads and "mutations"). (4) **Niche** — `PriorityQueue` for Dijkstra and scheduled events (no priority-update; workaround is the "stale entry" pattern). `ConcurrentBag` only when producers consume what they pushed on the same thread.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Changing one item in an ImmutableList copies only the path from the root to that node; the new version shares every other subtree with the old one." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">ImmutableList: a new version, mostly shared</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137.7,74.2 99.3,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M93.1,111.2L96.4,102.6L102.1,109.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160.4,76.1 183.7,103.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M188.9,109.1L180.3,106L187.1,100.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71.3,135.4 53.6,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M49.2,169.7L49.8,160.6L57.3,165.4Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="87,136.4 99.1,161.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M102.6,168.7L95.1,163.5L103.2,159.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="191.3,135.4 173.6,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M169.2,169.7L169.8,160.6L177.3,165.4Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="208.7,135.4 226.4,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230.8,169.7L222.7,165.4L230.2,160.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="298.7,77.4 306.3,89.1"/>
+  <path fill="var(--accent)" d="M310.7,95.8L302.6,91.5L310.1,86.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="326,124.8 340.6,160.8"/>
+  <path fill="var(--accent)" d="M343.6,168.2L336.4,162.5L344.8,159.1Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="274.6,68.3 104.1,115.3"/>
+  <path fill="var(--accent)" d="M96.4,117.5L102.9,111L105.3,119.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="305.5,116.7 182.7,173.5"/>
+  <path fill="var(--accent)" d="M175.4,176.9L180.8,169.4L184.6,177.6Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="150" cy="64" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="80" cy="122" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="200" cy="122" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="184" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="110" cy="184" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="160" cy="184" r="15"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="240" cy="184" r="15"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="290" cy="64" r="15"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="320" cy="110" r="15"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="350" cy="184" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="42" text-anchor="middle">old version</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="42" text-anchor="middle">new version</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="240" y="188" text-anchor="middle">x</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="350" y="188" text-anchor="middle">y</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="214" width="20" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="226" text-anchor="start">copied: 3 nodes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="214" width="20" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="226" text-anchor="start">old nodes, left as they were</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Replacing x with y copies one path, O(log n).</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">ImmutableArray would copy every element, O(n).</text>
+</svg>
+```
 
 **Key terms**
 
@@ -580,6 +879,47 @@ String handling is where well-meaning code meets the messy reality of Unicode, l
 
 Strings in C# are **UTF-16 sequences of `char` (16-bit code units)**, not characters. Three layers of "character" abstraction matter. (1) **`char`** — a single UTF-16 code unit. Iterating `string` with `foreach` yields `char`s, which means surrogate-pair characters (anything in the astral planes — most emoji) are *split* into two `char`s. (2) **`Rune`** — a Unicode scalar value (a code point). `string.EnumerateRunes()` yields proper code points, handling surrogate pairs. (3) **Grapheme cluster** — a user-perceived character, which may consist of multiple code points (emoji with skin tone modifier, combining accents, ZWJ-joined family emoji). `StringInfo.GetTextElementEnumerator` yields graphemes. `"👨‍👩‍👧".Length == 8` because it's 8 UTF-16 code units; the rune count is 5; the grapheme count is 1. Knowing which abstraction your code needs is the senior signal. The second mental shift is **always specify `StringComparison`**. The default `string.Equals`/`Contains`/`StartsWith` (without overload) uses `CurrentCulture` — a Turkish locale will treat `"i".Equals("I", StringComparison.CurrentCulture)` as **false** because Turkish has dotted and dotless i's as separate letters. Locale-dependent bugs are the worst kind: green on developer machines, fail on user devices. The CA1310 analyzer flags missing comparisons — enable it as an error. The third mental shift is **regex is a build-time concern in modern C#** — `[GeneratedRegex(...)]` produces a `partial` method with the matching code emitted at compile time, AOT-compatible, faster cold start than `RegexOptions.Compiled`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A family emoji is one grapheme cluster, five code points, and eight UTF-16 code units, which is what Length returns." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One family emoji, counted three ways</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="54" text-anchor="start">Grapheme cluster</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="54" text-anchor="end">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="122" text-anchor="start">Code points (Rune)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="122" text-anchor="end">5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="190" text-anchor="start">UTF-16 code units (char)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="190" text-anchor="end">8</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="62" width="376" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="81" text-anchor="middle">one character to the reader</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="130" width="94" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="149" text-anchor="middle">man</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35.5" y="217" text-anchor="middle">high</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="59" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82.5" y="217" text-anchor="middle">low</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="106" y="130" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129.5" y="149" text-anchor="middle">joiner</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="106" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129.5" y="217" text-anchor="middle">char</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="153" y="130" width="94" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="149" text-anchor="middle">woman</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="153" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176.5" y="217" text-anchor="middle">high</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223.5" y="217" text-anchor="middle">low</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="247" y="130" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270.5" y="149" text-anchor="middle">joiner</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="247" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270.5" y="217" text-anchor="middle">char</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="130" width="94" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="149" text-anchor="middle">girl</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="317.5" y="217" text-anchor="middle">high</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="341" y="198" width="47" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364.5" y="217" text-anchor="middle">low</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="372" y="190" text-anchor="end">Length</text>
+</svg>
+```
+
 **Key terms**
 
 - **`StringComparison.Ordinal`** — byte-exact comparison; fastest; no locale awareness.
@@ -643,6 +983,48 @@ Exception handling in C# is straightforward at the surface — `try`/`catch`/`fi
 
 Exceptions in .NET are **structured exception handling on top of a two-pass model**. (1) **First pass**: when an exception is thrown, the runtime walks the stack looking for a matching `catch`. **Exception filters** (`when (condition)`) run during this pass — *before* the stack unwinds. If a filter returns false, the search continues up the call stack as if the catch wasn't there. This means a filter can inspect the exception, log it, and decline to catch — keeping the original stack trace intact. (2) **Second pass**: the runtime unwinds the stack to the chosen handler, running `finally` blocks along the way. The perf cost lives in the first pass — walking frames, resolving PDB metadata for the stack trace, crossing managed/native boundaries. .NET 9 aligned the exception model with Native AOT and removed legacy overhead, roughly halving throw/catch cost. But "don't use exceptions for control flow" is still the rule — even at half the cost, exceptions are dramatically slower than a `Result<T, E>` return. The third mental shift is **`throw;` vs `throw ex;`**. `throw;` rethrows the current exception preserving its stack; `throw ex;` is treated as a new throw and overwrites the stack trace at the rethrow site, losing diagnostic information. For cross-thread/cross-frame rethrows, `ExceptionDispatchInfo.Capture(ex).Throw()` is the correct pattern — it preserves the original stack across the boundary. This is exactly what `async/await` does internally: when an awaited task fails, the awaiter sees the *original* exception with the *original* stack, not a new exception originating from the await machinery.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Exception handling in two passes: the first walks up the frames testing catch filters without unwinding; the second unwinds to the chosen handler, running finally blocks." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two passes over the same stack</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="48" text-anchor="middle">Pass 1: search</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="48" text-anchor="middle">Pass 2: unwind</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="60" width="156" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="75.6" text-anchor="middle">Main</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="90.6" text-anchor="middle">catch: matches</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="60" width="136" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="75.6" text-anchor="middle">Main</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="90.6" text-anchor="middle">handler runs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="108" width="156" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="123.6" text-anchor="middle">Handle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="138.6" text-anchor="middle">when (...) is false</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="250" y="108" width="136" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="123.6" text-anchor="middle">Handle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="138.6" text-anchor="middle">frame gone</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="156" width="156" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="171.6" text-anchor="middle">Load</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="186.6" text-anchor="middle">try / finally</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="250" y="156" width="136" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="171.6" text-anchor="middle">Load</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="186.6" text-anchor="middle">finally runs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="204" width="156" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="219.6" text-anchor="middle">Parse</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="234.6" text-anchor="middle">throw</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="250" y="204" width="136" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="219.6" text-anchor="middle">Parse</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="234.6" text-anchor="middle">frame gone</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="22,222 22,88"/>
+  <path fill="var(--accent)" d="M22,80L26.5,88L17.5,88Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="22,222 38,222"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,222 232,88"/>
+  <path fill="var(--accent)" d="M232,80L236.5,88L227.5,88Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,222 248,222"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="22,79 38,79"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="232,79 248,79"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">A filter is tested while every frame is still there,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">so declining keeps the original stack intact.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Exception filter** — `catch (Exception ex) when (predicate)`; runs in the first pass, before stack unwinding; if false, search continues.
@@ -699,6 +1081,43 @@ Modern .NET I/O is built around three primitives — `Stream`, `System.IO.Pipeli
 **Mental model**
 
 Three patterns frame this section. (1) **Connection pool ownership**: every `HttpClient` instance owns a `SocketsHttpHandler` and its connection pool. Creating one per request leaks sockets into TIME_WAIT (4 minutes on most kernels), and a high-throughput service exhausts ephemeral ports — the canonical "1 hour of healthy traffic, then 500s start" outage. A single static `HttpClient` for the app lifetime fixes the leak but caches DNS forever — stale records persist after DNS changes (failover, blue/green deploys). `IHttpClientFactory` solves both by rotating the underlying `HttpMessageHandler` periodically (default 2 minutes via `SetHandlerLifetime`), pooling handlers across requests, and integrating with DI. Typed clients (`services.AddHttpClient<MyApi>()`) give you a class with `HttpClient` injected and DI-managed lifetime. (2) **Zero-copy pipelines**: `System.IO.Pipelines` is Kestrel's internal buffer abstraction made public. Producer writes into a `Memory<byte>` provided by the pipe; consumer reads `ReadOnlySequence<byte>` (possibly non-contiguous), consumes a portion, advances. The pipe manages buffer allocation, slicing, and recycling. Beats `Stream` for parsing — you don't allocate per-read buffers, you don't copy between layers, you slice and parse in-place. (3) **Async file I/O is opt-in**: without `useAsync: true` or `FileOptions.Asynchronous`, "async" file reads block a thread-pool thread on the synchronous kernel call. The flag is non-negotiable for high-throughput file processing. (4) **Retries are dangerous when wrong**: Polly v8 makes retries, circuit breakers, timeouts, bulkheads, and fallbacks declarative. The senior discipline is *not* "retry everything" — never retry non-idempotent POSTs, never retry 4xx client errors, never retry into a downstream that's already overloaded (retry storm = cascading failure).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Three HttpClient lifetimes over time. One per request leaves sockets in TIME_WAIT. One static client keeps stale DNS. The factory rotates handlers, so new DNS is picked up." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three lifetimes for a connection pool</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="230,62 230,254"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="230" y="54" text-anchor="middle">DNS record changes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="54" text-anchor="start">New per request</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="66" width="16" height="8" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="28" y="66" width="130" height="8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="77" width="16" height="8" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="74" y="77" width="130" height="8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="104" y="88" width="16" height="8" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="120" y="88" width="130" height="8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="99" width="16" height="8" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="166" y="99" width="130" height="8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="110" width="16" height="8" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="110" width="130" height="8" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="79" text-anchor="end">sockets pile up</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="94" text-anchor="end">in TIME_WAIT</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="148" text-anchor="start">One static client</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="156" width="218" height="20" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="230" y="156" width="158" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="170" text-anchor="middle">old address kept</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="206" text-anchor="start">IHttpClientFactory</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="214" width="72" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="87.2" y="214" width="72" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162.4" y="214" width="72" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="237.6" y="214" width="72" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312.8" y="214" width="72" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="228" text-anchor="middle">handler</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="388" y="206" text-anchor="end">new address in use</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,250 380,250"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,250L380,254.5L380,245.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="266" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">The factory replaces its handler every 2 minutes by default.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -763,6 +1182,51 @@ JSON serialisation is the universal API contract format, and in .NET 2026 it liv
 
 Two design pressures shape modern .NET serialisation. (1) **Performance + AOT** — runtime reflection over types is slow (it walks the type graph, resolves properties, allocates) and incompatible with Native AOT (the trimmer removes "unused" type information). The source-generator path solves both: at build time, you annotate a partial class with `[JsonSerializable(typeof(MyDto))]`, and the generator emits dedicated `JsonTypeInfo<MyDto>` with hard-coded property access, hard-coded converters, and no reflection. Wire it via `JsonSerializerOptions.TypeInfoResolver = MyJsonContext.Default;`. Wins: 30-50% faster, smaller binary, AOT-compatible, compile-time validation of the type graph. (2) **Security** — Newtonsoft's `TypeNameHandling` (auto-emit `$type` discriminators for arbitrary types) was the vector for many deserialisation gadget chains: an attacker crafts a payload that, when deserialised, instantiates a chain of `IDeserializationCallback` handlers executing arbitrary code. `BinaryFormatter` had the same problem in worse form — its design *requires* type instantiation by name during deserialisation, which made it impossible to fix without abandoning the format. Microsoft tried hardening it, deprecated it, and finally **removed it entirely in .NET 9**. `System.Text.Json` polymorphism takes the opposite approach: you must enumerate the closed set of derived types with `[JsonDerivedType(typeof(Dog), "dog")]`, and the discriminator is a property name you control. An attacker can't trick the deserialiser into instantiating an arbitrary type because the deserialiser only knows the types you declared. The senior mental model: **serialisation is an attack surface**; closed-world by default, source-gen for perf and AOT, never trust arbitrary type names from the wire.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="With TypeNameHandling the payload names any type and the deserialiser creates it. With JsonDerivedType the discriminator is looked up in a declared list and anything else is rejected." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who chooses the type?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="52" text-anchor="start">Open: the payload does</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="62" width="112" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="78.6" text-anchor="middle">"$type":</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="93.6" text-anchor="middle">any type name</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,82 144,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M152,82L144,86.5L144,77.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="62" width="100" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="78.6" text-anchor="middle">deserialiser</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="93.6" text-anchor="middle">creates it</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,82 276,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M284,82L276,86.5L276,77.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="286" y="62" width="102" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="78.6" text-anchor="middle">gadget chain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="93.6" text-anchor="middle">runs code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="122" text-anchor="start">Newtonsoft TypeNameHandling, BinaryFormatter</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,136 388,136"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="158" text-anchor="start">Closed: your declared list does</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="170" width="110" height="66" rx="8"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="213" y="186" text-anchor="middle">declared types</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="213" y="206" text-anchor="middle">"dog"</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="213" y="226" text-anchor="middle">"cat"</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="170" width="112" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="188.1" text-anchor="middle">"$type": "dog"</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="208" width="112" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="226.1" text-anchor="middle">"$type": "other"</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,184 148,184"/>
+  <path fill="var(--accent)" d="M156,184L148,188.5L148,179.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,222 148,222"/>
+  <path fill="currentColor" fill-opacity=".8" d="M156,222L148,226.5L148,217.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="270,184 292,184"/>
+  <path fill="var(--accent)" d="M300,184L292,188.5L292,179.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="302" y="170" width="86" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="188.1" text-anchor="middle">new Dog</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,222 292,222"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,222L292,226.5L292,217.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="302" y="208" width="86" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="226.1" text-anchor="middle">rejected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="256" text-anchor="start">System.Text.Json with [JsonDerivedType]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="274" text-anchor="start">A name that was never declared cannot become an object.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`System.Text.Json` (STJ)** — the modern JSON serialiser; case-sensitive default, strict, AOT-friendly.
@@ -820,6 +1284,38 @@ ASP.NET Core is the framework most senior .NET interviews probe deepest — it's
 **Mental model**
 
 ASP.NET Core is **a pipeline of `RequestDelegate`s sitting on top of Kestrel and the generic host**. Each request flows through middleware (cross-cutting concerns: exception handling, HSTS, HTTPS redirect, static files, routing, CORS, auth, authorization) and lands at an endpoint — either a Minimal API handler or an MVC controller action. Order matters: exception handler first, then security, then routing, then auth, then authorization, then the endpoint. A misplaced `UseAuthentication` after `UseAuthorization` means the authorize check sees an unauthenticated user. The DI container manages object lifetimes — Singleton (one per app), Scoped (one per request via `IServiceScope`), Transient (new every resolve) — and the captive-dependency trap (Singleton holding a Scoped) is the single most common DI bug. Enable `ValidateScopes` and `ValidateOnBuild` to catch it at startup, not at 3am. The configuration layer has three flavours of `IOptions`: plain `IOptions<T>` (singleton, captured at start), `IOptionsSnapshot<T>` (scoped, refreshes between requests — for file-watched config), `IOptionsMonitor<T>` (singleton with `OnChange` callbacks — for singletons reacting to changes). Always pair with `.ValidateDataAnnotations().ValidateOnStart()` so misconfiguration fails at boot, not at first use. The 2026 default for new APIs is **Minimal APIs** with `TypedResults` returning union types (`Results<Ok<T>, NotFound, BadRequest<ProblemDetails>>`) — better source generators, more AOT-friendly, OpenAPI auto-documented. The production stack adds `HybridCache` (L1+L2 with per-key stampede protection), `BackgroundService` for long-running work, `MapHealthChecks` split into liveness (`/health/live` — restart pod) and readiness (`/health/ready` — remove from LB), rate limiting per endpoint, and `ForwardedHeaders` configured before anything reads `RemoteIpAddress`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A request passes down through exception handler, HTTPS redirect, routing, authentication and authorization to the endpoint, and the response passes back up through the same layers." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Down through the pipeline, and back up</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="42" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="55.6" text-anchor="middle">Exception handler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="70.6" text-anchor="middle">catches anything thrown below</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="82" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="95.6" text-anchor="middle">HTTPS redirect</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="110.6" text-anchor="middle">can answer and stop here</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="122" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="135.6" text-anchor="middle">Routing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="150.6" text-anchor="middle">picks the endpoint</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="162" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="175.6" text-anchor="middle">Authentication</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190.6" text-anchor="middle">who is this?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="202" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="215.6" text-anchor="middle">Authorization</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230.6" text-anchor="middle">may they do it?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="242" width="240" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="255.6" text-anchor="middle">Endpoint</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270.6" text-anchor="middle">Minimal API or controller</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="44,58 44,259 70,259"/>
+  <path fill="var(--accent)" d="M78,259L70,263.5L70,254.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="322,259 356,259 356,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M356,58L360.5,66L351.5,66Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="44" y="50" text-anchor="middle">request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="50" text-anchor="middle">response</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">Swap the two auth steps and authorization</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310" text-anchor="middle">sees an unauthenticated user.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -937,6 +1433,71 @@ EF Core is the .NET ORM senior interviews probe most aggressively — because it
 
 EF Core is **a change tracker, a query translator, and a unit of work, bundled into `DbContext`**. (1) The **change tracker** observes every entity returned by a tracking query and detects mutations on `SaveChanges`. Tracking overhead is 3-10× slower per row than `AsNoTracking()` — for read-only queries going straight to a controller or DTO, always disable tracking. (2) The **query translator** walks the `IQueryable<T>` expression tree and emits SQL. Three failure modes: client evaluation (a method the provider can't translate falls back to in-process — EF Core 3.0+ throws by default), Cartesian explosion (large `Include` chains produce one massive joined result), and inefficient SQL from poorly shaped LINQ. The three fixes for N+1 are `Include` (joins, may explode), `AsSplitQuery` (separate queries per `Include`, EF stitches in memory — usually faster on wide aggregates), and projection to DTO (`Select(o => new OrderDto { ... })` — translates fully to SQL, never materialises entities). (3) The **unit of work** is `DbContext` itself — `DbSet<T>` *is* a repository. Wrapping it in `IGenericRepository<T>` is usually leaky abstraction; domain-specific repositories with business-shaped methods (`IOrderRepository.GetActiveByCustomer(id)`) are the senior compromise. The fourth mental shift is **production hardening lives outside the ORM**: optimistic concurrency via `RowVersion`, migration runs as a separate CI/CD step before deploy rollout (never on app start — race condition), cursor-based pagination over offset for any list that grows past a few thousand rows. EF Core 10 closes long-standing gaps — vector columns for embeddings, native JSON, full AOT compatibility for most providers.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Loading orders and their items: N+1 sends one query plus one per order, Include sends one joined query, AsSplitQuery sends one query per collection." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Orders and items: count the round trips</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="50" text-anchor="middle">N + 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="65" text-anchor="middle">lazy loop</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="22,92 22,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="114,92 114,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="86" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="86" text-anchor="middle">DB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">Include</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="65" text-anchor="middle">one JOIN</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="154,92 154,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="246,92 246,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="86" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="86" text-anchor="middle">DB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="50" text-anchor="middle">AsSplitQuery</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="65" text-anchor="middle">one per Include</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="286,92 286,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="378,92 378,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="86" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="378" y="86" text-anchor="middle">DB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="22,102 104,102"/>
+  <path fill="var(--accent)" d="M112,102L104,106.5L104,97.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,122 104,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,122L104,126.5L104,117.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,142 104,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,142L104,146.5L104,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,162 104,162"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,162L104,166.5L104,157.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,182 104,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,182L104,186.5L104,177.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,202 104,202"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,202L104,206.5L104,197.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="240" text-anchor="middle">1 for the orders,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="255" text-anchor="middle">1 more per order</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="154,112 236,112"/>
+  <path fill="var(--accent)" d="M244,112L236,116.5L236,107.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="130" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="130" width="28" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="141" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="141" width="28" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="152" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="152" width="28" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="163" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="163" width="28" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="174" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="174" width="28" height="9" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">order data repeated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">on every row</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="286,112 368,112"/>
+  <path fill="var(--accent)" d="M376,112L368,116.5L368,107.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="286,166 368,166"/>
+  <path fill="var(--accent)" d="M376,166L368,170.5L368,161.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="122" width="28" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="133" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="176" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="187" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="198" width="28" height="9" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="209" width="28" height="9" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="240" text-anchor="middle">no repeats, EF</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="255" text-anchor="middle">joins in memory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="282" text-anchor="middle">Or project to a DTO and fetch only the columns you need.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`DbContext`** — change tracker + query translator + unit of work; **not thread-safe**; Scoped by design.
@@ -1029,6 +1590,46 @@ The .NET testing ecosystem in 2026 looks different from 2020 — sponsorship dra
 
 Testing in .NET 2026 has three layers. (1) **Unit tests** — xUnit with `[Fact]` and `[Theory]`, NSubstitute for mocks, run fast, run on every commit. The modern test class shape uses `IClassFixture<T>` for expensive shared setup (one fixture instance per class), `ICollectionFixture<T>` for cross-class sharing via `[Collection]`, and `IAsyncLifetime` for async setup/teardown. Tests in the same class don't share state beyond fixtures because xUnit parallelises across classes by default. (2) **Integration tests** — `WebApplicationFactory<TEntryPoint>` boots the real ASP.NET Core pipeline in-process, lets you override specific services (swap the DB to in-memory or a Testcontainer), and gives you a `HttpClient` to hit. Routing, model binding, filters, middleware, auth — all exercised end-to-end without a process boundary. Pair with **Testcontainers for .NET** (`Testcontainers.PostgreSql`, `Testcontainers.MsSql`) for real database integration: spin up a container per test fixture, run migrations, run the test, tear down. This is the gold standard for "does it work end-to-end" — the EF-Core-with-real-SQL question that in-memory providers can't answer (different SQL dialect, no real constraint enforcement, no concurrency). (3) **Property-based tests** — FsCheck generates random inputs to verify *invariants* rather than specific examples. The classic: "a sorted list is sorted" — 1000 random lists, assert `sort(input)` is sorted. Catches edge cases (empty, duplicates, max-int) you'd never hand-write. Worth the learning curve on parsers (roundtrip property: `parse(format(x)) == x`), state machines, and mathematical functions. Doesn't replace example-based tests — augments them. The 2025 ecosystem shifts: **Moq** had a telemetry sponsorship incident (phoned home on each test run) and many teams moved to **NSubstitute**. **FluentAssertions v8** went commercial; the community forked v7 as **AwesomeAssertions** under Apache; **Shouldly** is the other clean option. Plain xUnit assertions are also fine.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A unit test reaches one class with mocks around it. WebApplicationFactory runs the whole pipeline in the test process against a real database in a container." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much of the app each test runs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="40" width="84" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="62.1" text-anchor="middle">Unit test</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,58 122,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,58L122,62.5L122,53.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="40" width="110" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="187" y="62.1" text-anchor="middle">one class</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="244,58 268,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M276,58L268,62.5L268,53.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="40" width="110" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="62.1" text-anchor="middle">mocks</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,92 388,92"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="106" width="262" height="144" rx="8"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="22" y="123" text-anchor="start">one process: WebApplicationFactory</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="164" width="72" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="180.6" text-anchor="middle">Test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="195.6" text-anchor="middle">HttpClient</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="96,184 114,184"/>
+  <path fill="var(--accent)" d="M122,184L114,188.5L114,179.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="134" width="138" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="193" y="150.1" text-anchor="middle">middleware, auth</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="162" width="138" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="193" y="178.1" text-anchor="middle">routing, binding</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="190" width="138" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="193" y="206.1" text-anchor="middle">handler</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="218" width="138" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="193" y="234.1" text-anchor="middle">EF Core</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="264,230 290,230"/>
+  <path fill="var(--accent)" d="M298,230L290,234.5L290,225.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="186" text-anchor="middle">container</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="300" y="194" width="88" height="56" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="203" width="76" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="218.6" text-anchor="middle">Postgres</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="233.6" text-anchor="middle">real SQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">No sockets on the left, a real database on the right.</text>
+</svg>
+```
+
 **Key terms**
 
 - **xUnit** — dominant .NET test framework; `[Fact]`, `[Theory] + [InlineData]`, `[MemberData]`, `[ClassData]`.
@@ -1098,6 +1699,44 @@ How modern .NET 10 projects are built, packaged, and shipped. The 3 questions in
 
 Two design pressures shape modern .NET build: (1) **monorepos and dependency drift** — multiple projects in one repo end up with subtly different package versions, leading to runtime conflicts and "works in OrderApi, breaks in UserApi" bugs. Central Package Management solves this with a single `Directory.Packages.props` at the repo root listing every `<PackageVersion>`, and project files using `<PackageReference Include="Pkg" />` without versions. One source of truth. Combine with `Directory.Build.props` for repo-wide MSBuild settings — target framework, langversion, nullable enable, treat warnings as errors — and you get a consistent build profile across every project without copy-pasting csproj fragments. Essential for any solution with more than ~3 projects. (2) **Publishing as a continuum**, not a binary. **Framework-dependent** (default, smallest output, requires runtime on host) for server apps where you control the host environment. **Self-contained** (~80 MB output, includes runtime) for sealed appliances and containers where you want zero host dependencies. **Single-file** bundles into one executable; combine with self-contained for true portability. **R2R (ReadyToRun)** precompiles native code alongside IL — bigger output, faster startup. **Native AOT** is the extreme — full AOT compile, no JIT, smallest startup and working set, but a closed-world model that breaks most reflection. The 2026 default: framework-dependent for typical server apps; Native AOT for CLI tools, serverless cold-starts, and minimal-reflection ASP.NET Core APIs. The third mental shift is **`dnx`** (.NET 10) — execute .NET tools directly without `dotnet tool install -g my-tool`. `dnx my-tool@1.2.3 -- args` resolves the NuGet package, runs the tool, caches it. Particularly useful in CI pipelines and one-off invocations where global installs clutter the environment.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="What each publish mode ships: framework-dependent ships IL and needs a runtime on the host; self-contained adds the runtime; ReadyToRun adds native code beside the IL; Native AOT ships only native code." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What ends up in the output?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="50" text-anchor="middle">you ship</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="50" text-anchor="middle">host needs</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="296,42 296,222"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="75" text-anchor="start">Framework-</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="90" text-anchor="start">dependent</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="62" width="44" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="81.1" text-anchor="middle">IL</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="308" y="62" width="72" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="81.1" text-anchor="middle">runtime</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="117" text-anchor="start">ReadyToRun</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="132" text-anchor="start">IL kept</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="104" width="44" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="123.1" text-anchor="middle">IL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="104" width="50" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="123.1" text-anchor="middle">native</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="308" y="104" width="72" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="123.1" text-anchor="middle">runtime</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="159" text-anchor="start">Self-contained</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="174" text-anchor="start">about 80 MB</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="146" width="44" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="165.1" text-anchor="middle">IL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="184" y="146" width="98" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="233" y="165.1" text-anchor="middle">runtime + JIT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="165" text-anchor="middle">nothing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="201" text-anchor="start">Native AOT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="216" text-anchor="start">no JIT</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="188" width="98" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="185" y="207.1" text-anchor="middle">native only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="207" text-anchor="middle">nothing</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,230 388,230"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">ReadyToRun can also be self-contained. Single-file only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">changes the packaging: the same parts in one executable.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`Directory.Packages.props`** — repo-root file with `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` and `<PackageVersion>` entries.
@@ -1156,6 +1795,36 @@ Logging, metrics, and tracing — the three pillars of observability — in thei
 **Mental model**
 
 Observability is **the difference between "the service is broken" and "the service is broken because X is at fault at line Y"**. Three layers. (1) **Logging** — every line your code emits to a sink. Use **structured message templates**: `logger.LogInformation("Order {OrderId} processed in {Elapsed}ms", id, ms)` — the template is preserved as a *message ID*, and `OrderId` + `Elapsed` are emitted as searchable fields. Sinks (Seq, Elasticsearch, Datadog) index those fields. Search "all logs where OrderId=42" trivially. String interpolation (`$"Order {id} processed in {ms}ms"`) loses all structure and formats every time even at filtered-out levels — actively harmful. `[LoggerMessage]` source-generated logging takes it further: compile-time-emitted strongly-typed call sites with no boxing, no allocation, AOT-friendly. Adopt for any high-throughput log call. (2) **Metrics** — counts, gauges, histograms. `System.Diagnostics.Metrics`'s `Meter` factory produces OpenTelemetry-compatible instruments: `Counter<long>` for monotonic counts, `Histogram<double>` for latency distributions, `ObservableGauge<T>` for sampled values, `UpDownCounter<T>` for non-monotonic. Wire to OpenTelemetry exporter; ship OTLP to Prometheus/Grafana/Datadog. Replaces the older EventCounters pattern — same low-allocation philosophy, more instrument types, portable. (3) **Distributed tracing** — `Activity` (System.Diagnostics) is .NET's span primitive. ASP.NET Core's instrumentation reads the `traceparent` header inbound, creates the root `Activity`, and propagates it through `ExecutionContext`. `ActivitySource.StartActivity("op-name")` creates child spans for internal work. `HttpClient` instrumentation injects `traceparent` on outbound calls. Across `Channel<T>` workers and `Task.Run` boundaries — where the worker runs on a separate `ExecutionContext` — you must manually capture `Activity.Current?.Context` at enqueue and pass it as `parentContext` to the worker's `StartActivity`. Otherwise the worker's spans look orphaned.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="A trace drawn as spans over time. HTTP and database spans nest under the request. A Channel worker joins the trace only if the parent context is carried in the message." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One trace, and the span that falls out</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="42" width="232" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="59.1" text-anchor="middle">HTTP request</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="74" width="70" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="91.1" text-anchor="middle">DB query</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="74" width="110" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="91.1" text-anchor="middle">HttpClient call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="92" text-anchor="start">traceparent header</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,68 24,87 40,87"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="106" width="78" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="123.1" text-anchor="middle">enqueue</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="12,146 388,146"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="12" y="140" text-anchor="start">Channel&lt;T&gt;</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="189,132 189,171 206,171"/>
+  <path fill="var(--accent)" d="M214,171L206,175.5L206,166.5Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="180" y="164" text-anchor="end">context in the message</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="158" width="172" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="175.1" text-anchor="middle">worker span, same trace</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="216" y="200" width="172" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="217.1" text-anchor="middle">worker span, orphaned</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="217" text-anchor="end">context not captured</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,238 380,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,238L380,242.5L380,233.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="253" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="270" text-anchor="middle">Context flows across await, but not through a Channel.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1224,6 +1893,52 @@ Security in ASP.NET Core is a wide topic; this section covers the senior bar in 
 **Mental model**
 
 Two design principles frame .NET security. (1) **Defence in depth** — every layer adds protection independent of others, so a single mistake doesn't end the game. Password hashing uses memory-hard Argon2id (resistant to GPU/ASIC attacks); cookies are encrypted via Data Protection API (so stealing the cookie file doesn't yield credentials); CSRF tokens are validated on every state-changing request (so cookie theft alone doesn't authorise actions); input validation rejects malformed data before it hits the database; DTOs at the API boundary prevent mass assignment from setting fields the client shouldn't touch. Every layer is independent. (2) **Closed defaults** — modern ASP.NET Core defaults are secure: HTTPS enforced, antiforgery on for cookie-based auth, HSTS on, password validators sane. Most security bugs come from *opening* the closed default — `[IgnoreAntiforgeryToken]` for "convenience," `FromSqlRaw($"...{userInput}...")` for "speed," `@Html.Raw(userInput)` for "rich text." The Data Protection API specifically is the most-forgotten security configuration: by default the key ring persists to `%LOCALAPPDATA%` (user-local), which means in a multi-instance deployment behind a load balancer, every instance has its own key ring → cookies issued on instance A can't be decrypted on instance B → users get logged out after a load-balancer flip. Fix: `services.AddDataProtection().PersistKeysToAzureBlobStorage(...) / Redis / FileSystem(shared mount)`. The frontier mental shift is **post-quantum crypto agility**. .NET 10 surfaces ML-KEM (key encapsulation), ML-DSA (signatures), and SLH-DSA (hash-based signatures) — the NIST PQC algorithms. Production today still stays on AES-GCM + ECDSA P-256, but design for crypto agility so the eventual migration (5-10 years) is a configuration change, not a rewrite. Threat: "harvest now, decrypt later" — adversaries record encrypted traffic now to decrypt once quantum hardware matures.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="With a key ring on each instance, a cookie issued by A cannot be read by B. With one shared key ring, either instance can read it." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who can decrypt the login cookie?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="50" text-anchor="start">Default: a key ring per instance</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="78" width="80" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="92.6" text-anchor="middle">Browser</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="107.6" text-anchor="middle">cookie</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="58" width="100" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="77.1" text-anchor="middle">Instance A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="106" width="100" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="125.1" text-anchor="middle">Instance B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="148,73 101.7,85.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,88L100.5,81.5L102.9,90.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,104 140.4,118.6"/>
+  <path fill="var(--accent)" d="M148,121L139,122.9L141.7,114.3Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="68" text-anchor="middle">issues</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="116" y="132" text-anchor="middle">sends</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="58" width="98" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="77.1" text-anchor="middle">key ring 1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="290" y="106" width="98" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="125.1" text-anchor="middle">key ring 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,73 290,73"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,121 290,121"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="200" y="154" text-anchor="middle">B holds a different key: the user is logged out.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,166 388,166"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="186" text-anchor="start">Persisted to shared storage</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="212" width="80" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="226.6" text-anchor="middle">Browser</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="241.6" text-anchor="middle">cookie</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="194" width="100" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="213.1" text-anchor="middle">Instance A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="236" width="100" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="255.1" text-anchor="middle">Instance B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="148,209 101.8,220.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,222L100.7,215.8L102.8,224.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,238 140.2,249.1"/>
+  <path fill="var(--accent)" d="M148,251L139.2,253.5L141.3,244.8Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="212" width="112" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="226.6" text-anchor="middle">one key ring</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="241.6" text-anchor="middle">Redis, blob, share</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,209 276,220"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,251 276,240"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Either instance can decrypt what the other issued.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1297,6 +2012,62 @@ The big-picture design choices senior .NET interviews probe — and the 2025-202
 **Mental model**
 
 Three principles frame modern .NET architecture. (1) **Pick complexity that matches the domain**. Clean architecture, CQRS, event sourcing, microservices — all costly. Each pays off only when the domain has the corresponding pressure: clean architecture for genuinely rich domain logic; CQRS when reads dominate writes 10×+ *and* the models diverge; event sourcing when audit history is a real requirement; microservices when team-independence pressure justifies the operational cost. The seasoned answer to "monolith vs microservices" is **start with a modular monolith with clear bounded contexts; extract services when team/scale/independence pain justifies the cost.** Extracting early "to future-proof" without the deployment/observability/team structure to support distributed systems is the canonical mistake. (2) **Vertical slices beat layered architecture for greenfield APIs**. Each endpoint is a folder with its own request, handler, validator, response — self-contained, easy to add/remove, low cognitive load. Clean architecture's layered model (Domain / Application / Infrastructure / Presentation) wins on enforcing dependency direction but costs ceremony — every feature touches every layer. Reach for clean only when domain logic is rich enough to warrant the separation. (3) **Watch the ecosystem licensing**. MediatR moved to commercial in 2025; replacements are **Mediator** (source-generated, near-zero overhead, free), **Wolverine** (mediator + messaging + sagas + outbox, broader scope), or hand-rolled handlers (~30 lines for a single service). The senior signal is knowing the licensing situation and picking based on team scale — for a single-service API, hand-rolled handlers beat any framework. **MassTransit** is the abstraction layer when you want broker portability + sagas + outbox + OTel observability across services. The fourth shift: **DDD tactical patterns map cleanly to C#** — Value Objects are `readonly record struct`, Entities are classes with identity, Aggregates are entity clusters with one root enforcing invariants, Domain Events are `record` types published via a mediator, Specifications are composable `Expression<Func<T, bool>>` predicates. Knowing the mapping is the senior tell.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="In clean architecture one feature cuts through every layer. In vertical slices each feature is a self-contained column." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What one new feature touches</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">Clean: layers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">Vertical slices</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="58" width="176" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="78" text-anchor="start">Presentation</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="63" width="44" height="22" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,85 152,101"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="96" width="176" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="116" text-anchor="start">Application</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="101" width="44" height="22" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,123 152,139"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="134" width="176" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="154" text-anchor="start">Domain</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="139" width="44" height="22" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,161 152,177"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="172" width="176" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="192" text-anchor="start">Infrastructure</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="177" width="44" height="22" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="58" width="54" height="146" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="76" text-anchor="middle">Create</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="84" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="100" text-anchor="middle">request</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="113" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="129" text-anchor="middle">validate</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="142" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="158" text-anchor="middle">handler</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="171" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="187" text-anchor="middle">reply</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="58" width="54" height="146" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="76" text-anchor="middle">Cancel</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="84" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="100" text-anchor="middle">request</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="113" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="129" text-anchor="middle">validate</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="142" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="158" text-anchor="middle">handler</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="171" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="187" text-anchor="middle">reply</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="58" width="54" height="146" rx="8"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="361" y="76" text-anchor="middle">Refund</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="84" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="100" text-anchor="middle">request</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="113" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="129" text-anchor="middle">validate</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="142" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="158" text-anchor="middle">handler</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="171" width="48" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="187" text-anchor="middle">reply</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="224" text-anchor="middle">a piece in every layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="224" text-anchor="middle">one folder</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Layers earn their ceremony when the domain logic is rich.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1380,6 +2151,46 @@ Native AOT is the deployment model that brings .NET into territory previously ow
 
 Native AOT is **closing the world at compile time**. Standard .NET is open-world: at runtime, the CLR can load any assembly via `Assembly.LoadFrom`, instantiate any type via `Activator.CreateInstance(type)`, emit IL via `Reflection.Emit`, and JIT-compile new code as needed. AOT removes all of this — the publish step walks every statically-reachable type and method from the entry point, compiles them to native code, and discards the rest. The result: a single native executable, no JIT, no IL at runtime, no dynamic assembly loading. Benefits: ~3× smaller binary, ~10× faster cold start (no JIT warmup), ~50% smaller working set, ahead-of-time error detection of dependency issues. Costs: a closed-world model that breaks any library relying on runtime reflection or IL emit. The trimmer is the enforcement mechanism — it analyses the call graph, removes unreachable code, and emits **trim warnings** for patterns it can't analyse safely (typically reflection over `Type.GetMethod("Foo")` where the string is opaque to static analysis). You respond to warnings either with annotations (`[DynamicallyAccessedMembers(...)]` to preserve specific members, `[RequiresUnreferencedCode("Reason")]` to mark a method as "this uses reflection, callers beware") or by replacing reflection with source generators. **Zero trim warnings is the AOT-ready bar.** The 2026 AOT-compatibility landscape has matured: System.Text.Json source-gen, `[LoggerMessage]`, `[GeneratedRegex]`, Mapperly, EF Core 10, ASP.NET Core Minimal APIs with `TypedResults`, `[LibraryImport]` for P/Invoke — all AOT-friendly. The remaining AOT-hostile libraries are mostly the runtime-reflection-heavy classics (older AutoMapper, Newtonsoft with reflection, Castle.DynamicProxy used by older Moq) — find a non-emit alternative or skip AOT. **`dotnet publish -t:PublishContainer`** is the .NET 10 default container publish — no Dockerfile, picks Ubuntu chiseled (distroless) as the base, proper layer caching driven by build output.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="From the entry point the trimmer follows static calls and keeps what it reaches. A type reached only through a reflection string is not seen, so it is removed and a trim warning is raised." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Only what can be reached is kept</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="12" y="34" width="232" height="166" rx="8"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="22" y="51" text-anchor="start">compiled to native code</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="98" width="64" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="119.1" text-anchor="middle">Main</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="64" width="62" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147" y="83.1" text-anchor="middle">Orders</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,115 109.6,85.7"/>
+  <path fill="var(--accent)" d="M114,79L113.3,88.2L105.8,83.2Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="142" width="62" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147" y="161.1" text-anchor="middle">Parser</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,115 110,150.1"/>
+  <path fill="var(--accent)" d="M114,157L106.1,152.3L113.9,147.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="64" width="44" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="83.1" text-anchor="middle">Json</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="180,79 182,79"/>
+  <path fill="var(--accent)" d="M190,79L182,83.5L182,74.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="142" width="44" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="161.1" text-anchor="middle">Text</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="180,157 182,157"/>
+  <path fill="var(--accent)" d="M190,157L182,161.5L182,152.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="142" width="92" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="157.6" text-anchor="middle">Plugin</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="172.6" text-anchor="middle">only by name</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="68" width="92" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="83.6" text-anchor="middle">Unused</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="98.6" text-anchor="middle">no caller</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="147,172 147,186 268,186 268,166"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="268,166 268,161 286,161"/>
+  <path fill="currentColor" fill-opacity=".8" d="M294,161L286,165.5L286,156.5Z"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="270" y="216" text-anchor="middle">GetMethod("Run")</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="58" text-anchor="middle">removed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">The trimmer cannot see through a string, so it raises</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">a trim warning. Annotate the type, or replace the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">reflection with a source generator.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Native AOT** — `<PublishAot>true</PublishAot>`; closed-world compile to native binary; no JIT, no IL at runtime.
@@ -1444,6 +2255,50 @@ Native interop — calling C/C++ libraries from C# and exposing C# functions to 
 **Mental model**
 
 Two principles frame modern .NET interop. (1) **Blittable means free**. A blittable type has identical representation in managed and native memory — `int`, `long`, `float`, `double`, `IntPtr`, `byte`, `nuint`, structs containing only blittable fields with `LayoutKind.Sequential`. When you call a P/Invoke with a blittable struct, the runtime hands the native side a pointer — no copy, no conversion, no allocation. Non-blittable types (`string`, `bool` historically, complex structs with managed references) require **stub-generated conversion** — copy/transform/free. Hot interop paths are designed around blittable types: use `byte` instead of `bool`, pass strings as `byte*` + length or `ReadOnlySpan<byte>` when feasible, prefer fixed-size struct fields over object references, mark structs `[StructLayout(LayoutKind.Sequential, Pack = N)]` to match the native layout exactly. The second mental shift is the **`[LibraryImport]` modernisation** (covered in Memory Management Q15) — source-generated marshalling stubs that are faster than runtime-emitted ones, AOT-friendly, and give compile-time diagnostics on bad marshalling. Always prefer in new code. (2) **Function pointers replace delegate marshalling on the hot path**. `Marshal.GetDelegateForFunctionPointer<TDelegate>(ptr)` allocates a delegate object and creates a managed-to-native stub on every call. `delegate* unmanaged<int, int>` is a typed function pointer — direct call, no allocation, no stub, lowest possible interop overhead. Pair with `[UnmanagedCallersOnly]` on managed functions you want to expose to native callers (callbacks from a C library, vtable entries) — the runtime emits an unmanaged entry point that native code can call directly. Niche but transformative: custom JITs, FFI to high-throughput C++ libraries (graphics, audio, video codecs), embedding .NET runtimes in native hosts. For ultra-short native calls (microseconds), add `[SuppressGCTransition]` to skip the GC transition (no managed-to-native frame switch) — only safe for fast, non-blocking native calls because the runtime can't interrupt the call for a GC.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A blittable struct has the same bytes on both sides, so native code gets a pointer. A string must be converted into a new buffer first." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same layout: pass a pointer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="48" text-anchor="middle">Managed (C#)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="48" text-anchor="middle">Native (C)</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="205,40 205,108"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="205,144 205,164"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="70" text-anchor="start">Blittable struct</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="78" width="66" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="45" y="97" text-anchor="middle">long</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="78" width="66" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="111" y="97" text-anchor="middle">double</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="78" width="66" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="97" text-anchor="middle">int64_t</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="78" width="66" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="351" y="97" text-anchor="middle">double</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,93 156,93"/>
+  <path fill="var(--accent)" d="M148,93L156,88.5L156,97.5Z"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="200" y="122" text-anchor="middle">pointer to the same memory: no copy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,138 388,138"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="160" text-anchor="start">string</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="252" y="160" text-anchor="start">char*</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="168" width="44" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="187" text-anchor="middle">H (2B)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="168" width="44" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="78" y="187" text-anchor="middle">i (2B)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="168" width="26" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="187" text-anchor="middle">H</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="278" y="168" width="26" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="291" y="187" text-anchor="middle">i</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="168" width="26" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="317" y="187" text-anchor="middle">0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,183 142,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,183L142,187.5L142,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="152" y="168" width="62" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="187.1" text-anchor="middle">convert</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="216,183 242,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,183L242,187.5L242,178.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">a stub allocates, copies, then frees</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">On a hot path use int, double or byte fields in a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">sequential struct, not string or bool.</text>
+</svg>
+```
 
 **Key terms**
 

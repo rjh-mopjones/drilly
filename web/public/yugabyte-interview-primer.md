@@ -44,6 +44,47 @@ The 30-second-and-30-minute answers to "what is YugabyteDB?" This is the warm-up
 
 Think of YugabyteDB as **"scale-out PostgreSQL that never has a single point of failure."** Picture three layers stacked on a cluster of identical nodes. At the top, a **query layer**: for YSQL this is *literally the real PostgreSQL query engine* (parser, planner, executor) running on each node, so joins, indexes, foreign keys, triggers, and extensions work. Under it, **DocDB** — a distributed document store that shards every table by primary key into **tablets** and spreads them across nodes. Under each tablet, **Raft consensus** replicating it (RF=3) to a majority before any write is acknowledged, giving strong consistency and automatic leader failover. At the bottom, a per-tablet **RocksDB** LSM-tree persisting the bytes. The key mental shift from single-node Postgres: there is no one "primary" server. Every node hosts data *and* can serve queries; the metadata "brain" (YB-Master) is deliberately kept out of the read/write path so it can never become a per-request bottleneck. You scale by adding nodes; you survive failures because any tablet's followers can elect a new leader in seconds.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="Three identical nodes, each with a query layer, DocDB and RocksDB. Raft links the copies of one tablet across the nodes. The master sits outside the request path." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three layers on identical nodes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="40" width="116" height="166" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="56" text-anchor="middle">Node 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="62" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="77.6" text-anchor="middle">Query layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="92.6" text-anchor="middle">real Postgres</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="114" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="129.6" text-anchor="middle">Tablet 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="144.6" text-anchor="middle">leader</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="164" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="185.1" text-anchor="middle">RocksDB</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="40" width="116" height="166" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56" text-anchor="middle">Node 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="62" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="77.6" text-anchor="middle">Query layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="92.6" text-anchor="middle">real Postgres</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="114" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="129.6" text-anchor="middle">Tablet 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="144.6" text-anchor="middle">follower</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="164" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="185.1" text-anchor="middle">RocksDB</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="40" width="116" height="166" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="56" text-anchor="middle">Node 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="62" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="77.6" text-anchor="middle">Query layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="92.6" text-anchor="middle">real Postgres</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="114" width="100" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="129.6" text-anchor="middle">Tablet 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="144.6" text-anchor="middle">follower</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="164" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="185.1" text-anchor="middle">RocksDB</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="10" y="108" width="380" height="50" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="222" text-anchor="middle">Dashed: one Raft group. A majority saves each write.</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="234" width="368" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="253.1" text-anchor="middle">YB-Master: keeps the map, stays out of the request path</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">Any node takes any query. There is no single primary.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Distributed SQL / NewSQL** — SQL + ACID transactions of a traditional RDBMS, plus the horizontal scale-out and fault tolerance of NoSQL. YugabyteDB's category.
@@ -250,6 +291,45 @@ Zooming out from YugabyteDB to the *category* it lives in, so you can situate it
 
 Databases have swung on a pendulum. **Traditional RDBMS** (Oracle, Postgres, MySQL) gave us SQL + ACID but scale by getting a bigger single box, with the primary as a single point of failure. When web-scale outgrew the biggest box, **NoSQL** (Dynamo, Cassandra, MongoDB) scaled *out* across commodity nodes — but paid for it by dropping SQL, joins, multi-row ACID, and often strong consistency, pushing that complexity into every application. **NewSQL / distributed SQL** is the pendulum swinging back with new engineering: keep the SQL + ACID + strong consistency of the RDBMS, but get the horizontal scale-out and fault tolerance of NoSQL, by **sharding data and replicating each shard with a consensus protocol**. The mental anchor: distributed SQL is "have your cake and eat it" made real by two ideas — automatic sharding and per-shard consensus (Raft/Paxos) — plus distributed transactions to glue shards together. Everything in the landscape is a variation on *how* a given product does those three things and *which* SQL dialect it speaks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="What each generation keeps. A traditional RDBMS keeps SQL, ACID and strong consistency. NoSQL keeps scale-out and fault tolerance. Distributed SQL keeps all five and pays in latency." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each generation kept</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="48" text-anchor="middle">RDBMS</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="278" y="48" text-anchor="middle">NoSQL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="48" text-anchor="middle">Distrib.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="63" text-anchor="middle">SQL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="68" width="64" height="146" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="88" text-anchor="start">SQL and joins</text>
+  <circle fill="var(--accent)" cx="206" cy="84" r="6.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="84" r="6.5"/>
+  <circle fill="var(--accent)" cx="350" cy="84" r="6.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,98 382,98"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="116" text-anchor="start">Multi-row ACID</text>
+  <circle fill="var(--accent)" cx="206" cy="112" r="6.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="112" r="6.5"/>
+  <circle fill="var(--accent)" cx="350" cy="112" r="6.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,126 382,126"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="144" text-anchor="start">Strong consistency</text>
+  <circle fill="var(--accent)" cx="206" cy="140" r="6.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="140" r="6.5"/>
+  <circle fill="var(--accent)" cx="350" cy="140" r="6.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,154 382,154"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="172" text-anchor="start">Scales out</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="206" cy="168" r="6.5"/>
+  <circle fill="var(--accent)" cx="278" cy="168" r="6.5"/>
+  <circle fill="var(--accent)" cx="350" cy="168" r="6.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,182 382,182"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="200" text-anchor="start">Survives node loss</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="206" cy="196" r="6.5"/>
+  <circle fill="var(--accent)" cx="278" cy="196" r="6.5"/>
+  <circle fill="var(--accent)" cx="350" cy="196" r="6.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="232" text-anchor="start">What you pay</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="232" text-anchor="middle">latency</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">Hollow: dropped, or often dropped. Latency: each</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">write waits for a majority of its copies.</text>
+</svg>
+```
+
 **Key terms**
 
 - **NewSQL / distributed SQL** — RDBMS guarantees (SQL, ACID, strong consistency) plus NoSQL scale-out and fault tolerance.
@@ -441,6 +521,47 @@ The physical anatomy of a running YugabyteDB cluster: the two server processes t
 **Mental model**
 
 A YugabyteDB **universe** is a cluster of identical machines, but two *roles* run on them. Picture the **YB-TServers** as the workforce: each one stores a slice of the data (its **tablets**), participates in each tablet's Raft group, *and* runs the query layer (the PostgreSQL process for YSQL) that clients talk to. There's no separate "SQL tier" — the compute and the storage live together on every TServer, which is why any node can serve any query. Now picture the **YB-Masters** as the **brain, not the gatekeeper**: a small Raft group (usually 3) that remembers the map — which tables exist, which tablets live on which TServers, placement/replication policy — and does the housekeeping: DDL coordination, tablet assignment, load balancing, membership tracking. Crucially the master is consulted to *learn the map* (and that map is cached), then it gets out of the way — it is **not** touched on every read or write. Contrast an HDFS NameNode, which sits in the path; YB-Master is explicitly designed *not* to. Data plane scales with your data (many TServers); control plane is fixed and small (3 masters for quorum).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A client connects to any TServer. Its query layer uses a cached map to reach the TServer holding the tablet leader. The masters only supply the map and receive heartbeats." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The brain is not the gatekeeper</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="56" width="72" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="80.1" text-anchor="middle">Client</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,76 111,76"/>
+  <path fill="var(--accent)" d="M119,76L111,80.5L111,71.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="40" width="118" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="181" y="57" text-anchor="middle">TServer 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="64" width="102" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="181" y="79.1" text-anchor="middle">query layer</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="130" y="94" width="102" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="181" y="109.1" text-anchor="middle">cached map</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,75 271,75"/>
+  <path fill="var(--accent)" d="M279,75L271,79.5L271,70.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="40" width="106" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="57" text-anchor="middle">TServer 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="64" width="90" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="79.1" text-anchor="middle">tablet leader</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="110" text-anchor="middle">data lives here</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="150" text-anchor="start">Data plane</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="12,162 388,162"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="160,218 160,137"/>
+  <path fill="currentColor" fill-opacity=".8" d="M160,129L164.5,137L155.5,137Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="184" text-anchor="end">the map,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="199" text-anchor="end">when needed</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="335,128 335,210"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335,218L330.5,210L339.5,210Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="192" text-anchor="end">heartbeats</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="221" width="266" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="229" width="78" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="169" y="248.1" text-anchor="middle">Master</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="229" width="78" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="248.1" text-anchor="middle">Master</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="229" width="78" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="248.1" text-anchor="middle">Master</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="248" text-anchor="start">Control plane</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">Growing means more TServers. Masters stay at three.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -661,6 +782,47 @@ DocDB is the layer everyone forgets is there — the distributed document store 
 
 Think of YugabyteDB as two boxes stacked. The **top box** is a query layer — for YSQL it is literally the PostgreSQL parser/planner/executor; for YCQL it is a Cassandra-flavoured layer. The **bottom box** is DocDB, and it does not know or care about SQL. It speaks one language: encoded key-value documents. A single logical row becomes a small "document" — the primary key encodes into a **document key**, and each non-key column becomes a **sub-document (cell)** hanging off that key, each cell tagged with a **hybrid-time** timestamp. DocDB is per-**tablet**: a table is sharded into tablets, and every tablet is its own pair of RocksDB instances (one for regular data, one for provisional/intents data) plus its own Raft group. Writes append to a memtable and WAL, flush to immutable SSTables, and get merged by background compaction — classic LSM. Because every version is timestamped, a read is a *snapshot at a hybrid-time*: DocDB merges the visible versions and hides anything newer or deleted. That is how you get consistent, non-blocking reads without readers taking locks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="One row is stored as separate cells, each with a hybrid time. A read at time 20 takes the newest version of each cell that is not later than 20." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One row, many timestamped cells</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="52" text-anchor="start">key</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="52" text-anchor="start">column</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="166" y="52" text-anchor="start">time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="224" y="52" text-anchor="start">value</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="62" width="368" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="80.5" text-anchor="start">id 7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="80.5" text-anchor="start">name</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="80.5" text-anchor="start">30</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="80.5" text-anchor="start">alicia</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="80.5" text-anchor="end">too new</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="94" width="368" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="112.5" text-anchor="start">id 7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="112.5" text-anchor="start">name</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="112.5" text-anchor="start">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="112.5" text-anchor="start">alice</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="112.5" text-anchor="end">visible</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="126" width="368" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="144.5" text-anchor="start">id 7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="144.5" text-anchor="start">city</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="144.5" text-anchor="start">20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="144.5" text-anchor="start">Oslo</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="144.5" text-anchor="end">visible</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="158" width="368" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="176.5" text-anchor="start">id 7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="176.5" text-anchor="start">city</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="176.5" text-anchor="start">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="176.5" text-anchor="start">Rome</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="176.5" text-anchor="end">superseded</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,190 200,201"/>
+  <path fill="var(--accent)" d="M200,209L195.5,201L204.5,201Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="212" width="280" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="228.6" text-anchor="middle">Read at time 20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243.6" text-anchor="middle">id 7, name alice, city Oslo</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Writes add versions and never overwrite, so readers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">take no locks. Compaction drops old versions later.</text>
+</svg>
+```
+
 **Key terms**
 
 - **DocDB** — YugabyteDB's distributed document store; the common, sharded, replicated key-value/document storage engine under both APIs.
@@ -848,6 +1010,75 @@ This is the topic that decides whether your YugabyteDB cluster scales linearly o
 **Mental model**
 
 Picture the primary key as a coordinate that decides *which tablet* a row lives in. With **hash sharding**, YugabyteDB hashes the partition columns and scatters rows uniformly across tablets — so 1000 users land evenly on all nodes, and a lookup by key goes straight to one tablet. The cost: keys that are "close" (e.g. consecutive timestamps) land on *different* tablets, so you can't scan a range efficiently. With **range sharding**, rows are stored in **sorted key order**, so `WHERE ts BETWEEN …` and `ORDER BY` hit a contiguous set of tablets — but if your key monotonically increases (timestamp, `serial` id), **every new write targets the last tablet**, pinning all write load to one node: a hotspot. The whole art of data modelling in YugabyteDB is choosing, per table, between "even distribution, no ordered scans" and "ordered scans, watch for hotspots." Tablets aren't static — they **auto-split** as they grow, and you can **presplit** a known-large table at creation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="New rows with increasing timestamps. Hash sharding scatters them over all tablets. Range sharding sends every one to the last tablet." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the next five rows land</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="48" text-anchor="start">Hash</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="48" text-anchor="end">PRIMARY KEY ((ts) HASH)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="58" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="73.1" text-anchor="middle">09:01</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="58" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="73.1" text-anchor="middle">09:02</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="58" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="73.1" text-anchor="middle">09:03</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="58" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="73.1" text-anchor="middle">09:04</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="58" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="73.1" text-anchor="middle">09:05</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,82 237.1,108.7"/>
+  <path fill="var(--accent)" d="M245,110L236.4,113.1L237.8,104.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="138,82 54.6,107.6"/>
+  <path fill="var(--accent)" d="M47,110L53.3,103.3L56,111.9Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,82 329.2,108.4"/>
+  <path fill="var(--accent)" d="M337,110L328.3,112.8L330.1,104Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,82 160.7,108"/>
+  <path fill="var(--accent)" d="M153,110L159.6,103.7L161.9,112.4Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="324,82 82.9,109.1"/>
+  <path fill="var(--accent)" d="M75,110L82.4,104.6L83.5,113.6Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="113" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="132.1" text-anchor="middle">tablet 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="113" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="132.1" text-anchor="middle">tablet 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="113" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="132.1" text-anchor="middle">tablet 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="113" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="132.1" text-anchor="middle">tablet 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160" text-anchor="middle">Load is even, but a time range is scattered.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,172 384,172"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="194" text-anchor="start">Range</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="194" text-anchor="end">PRIMARY KEY (ts ASC)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="204" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="219.1" text-anchor="middle">09:01</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="204" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="219.1" text-anchor="middle">09:02</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="204" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="219.1" text-anchor="middle">09:03</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="204" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="219.1" text-anchor="middle">09:04</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="204" width="52" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="219.1" text-anchor="middle">09:05</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,228 303.1,255.1"/>
+  <path fill="var(--accent)" d="M311,256L302.5,259.5L303.6,250.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="138,228 316.1,254.8"/>
+  <path fill="var(--accent)" d="M324,256L315.4,259.3L316.8,250.4Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,228 329.2,254.4"/>
+  <path fill="var(--accent)" d="M337,256L328.3,258.8L330.1,250Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,228 342.4,253.6"/>
+  <path fill="var(--accent)" d="M350,256L341,257.9L343.7,249.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="324,228 356.5,251.3"/>
+  <path fill="var(--accent)" d="M363,256L353.9,255L359.1,247.7Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="259" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="278.1" text-anchor="middle">..to 06:00</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="259" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="278.1" text-anchor="middle">..to 07:00</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="259" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="278.1" text-anchor="middle">..to 08:00</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="259" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="278.1" text-anchor="middle">08:00 on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">Time ranges are contiguous, but one leader is hot.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1122,6 +1353,46 @@ This topic is about survival: how YugabyteDB places tablet replicas across the c
 
 Every tablet has **RF peers**, and those peers form a **Raft group** — a write must reach a **majority (quorum)** of peers before it's acknowledged. That single fact drives everything. Since Raft needs a majority alive, RF must be **odd** (a majority is well-defined), and a cluster tolerates ⌊RF/2⌋ peer failures: RF=3 keeps quorum with 1 down, RF=5 with 2 down. But *tolerating a failure* only helps if the failure doesn't take out your quorum — which is where **placement** comes in. If all 3 peers of a tablet sit in one availability zone, losing that zone loses the tablet. So YugabyteDB spreads each tablet's peers across **fault domains**: different nodes, then different zones, then different regions. The **fault-tolerance level** (node / zone / region) is a function of RF *and* how widely you spread. The YB-Master continuously **rebalances** replicas and leaders to honour placement and even out load; **preferred zones** let you pin leaders near your writers to cut latency.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The same three copies of a tablet. Placed in one zone, losing that zone loses them all. Spread over three zones, losing one leaves a majority of two." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same RF of 3, different placement</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="50" text-anchor="start">All copies in one zone</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="60" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="26" y="77" text-anchor="start">Zone 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="77" text-anchor="end">down</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="44" cy="98" r="10"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="38,92 50,104"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="38,104 50,92"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="74" cy="98" r="10"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,92 80,104"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,104 80,92"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="98" r="10"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,92 110,104"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,104 110,92"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="60" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="77" text-anchor="start">Zone 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="60" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="77" text-anchor="start">Zone 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="138" text-anchor="middle">0 of 3 left: no majority, tablet offline</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,154 384,154"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="178" text-anchor="start">One copy per zone</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="188" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="26" y="205" text-anchor="start">Zone 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="205" text-anchor="end">down</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="74" cy="226" r="10"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,220 80,232"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,232 80,220"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="188" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="205" text-anchor="start">Zone 2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="226" r="10"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="188" width="116" height="58" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="205" text-anchor="start">Zone 3</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="326" cy="226" r="10"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="266" text-anchor="middle">2 of 3 left: majority holds, service goes on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Circles are copies (peers) of one tablet.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Replication factor (RF)** — number of tablet peers (copies) per tablet; 3 standard, 5 for higher fault tolerance; **must be odd**.
@@ -1343,6 +1614,55 @@ How YugabyteDB keeps your data safe and consistent even when nodes die: **replic
 
 Forget the whole-database-replication picture from primary/replica Postgres. In YugabyteDB the **unit of replication is the tablet**, not the database or the node. Each tablet (a shard of a table's rows) is stored on **RF nodes** — with the default **RF=3** that's **one leader + two followers** — and those three replicas form a **Raft consensus group**. The leader is the only replica that accepts writes for that tablet. It appends the write to its **Raft log**, ships the log entry to the followers, and once a **majority (quorum)** of the group has the entry durably on disk, the entry is **committed** — applied to the DocDB state machine (RocksDB) and acknowledged to the client. Because a committed write lives on a majority, any minority failure can't lose it, and Raft's election rules guarantee the next leader already has every committed entry. A big cluster runs **millions of these Raft groups concurrently**, and the YB-Master spreads tablet leaders evenly so no single node is a bottleneck. Node death is a non-event: the affected tablets simply elect new leaders from up-to-date followers within seconds.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Raft logs of three replicas. The leader has entries 1 to 6, follower A has 1 to 5, follower B has 1 to 3. Entries 1 to 5 are on a majority and so committed." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Committed means on a majority</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="50" text-anchor="start">One tablet, RF 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="82" text-anchor="start">Leader</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="82.5" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="82.5" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="82.5" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="82.5" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="282" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="82.5" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="326" y="62" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="82.5" text-anchor="middle">6</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="124" text-anchor="start">Follower A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="124.5" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="124.5" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="124.5" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="124.5" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="282" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="124.5" text-anchor="middle">5</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="326" y="104" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="166" text-anchor="start">Follower B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="146" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="166.5" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="146" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="166.5" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="146" width="44" height="32" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="166.5" text-anchor="middle">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="238" y="146" width="44" height="32" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="282" y="146" width="44" height="32" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="326" y="146" width="44" height="32" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="326,52 326,186"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="320" y="202" text-anchor="end">1 to 5 committed, client told OK</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="202" text-anchor="start">6 waiting</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,216 384,216"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="238" text-anchor="middle">If the leader dies now</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">A can win the vote: it has every committed entry.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">B cannot beat A. It is behind, and catches up later.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Raft** — a distributed consensus protocol: one elected leader accepts writes, replicates them to followers, commits on majority ack. Guarantees agreement and durability despite failures.
@@ -1537,6 +1857,41 @@ What consistency guarantees YugabyteDB actually gives you, and how to pick an **
 **Mental model**
 
 Two axes, don't conflate them. **Consistency (linearizability)** is about *ordering of operations in real time* on a single object — YugabyteDB gives you this for single-key ops because every tablet commits via Raft quorum and reads go to the leader under a lease. **Isolation** is about *how concurrent transactions see each other* — that's the SQL isolation level (SI / Serializable / Read Committed). YugabyteDB implements isolation with **MVCC over hybrid-time timestamps**: each transaction reads a consistent snapshot as of a chosen hybrid time, so **readers never block writers and writers never block readers**. Where transactions genuinely conflict (write-write on the same key, or serializability violations), one transaction is **aborted** and must be **retried** by the application — there is no lock-wait-forever; conflicts surface as serialization failures. Think "Postgres semantics, but the snapshot is a distributed hybrid-time snapshot and conflicts resolve by abort-and-retry rather than always blocking."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A transaction runs two statements, and another transaction commits a change from 100 to 80 in between. Read Committed sees 80 the second time. Snapshot and Serializable still see 100." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which snapshot does a statement see?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="54" text-anchor="start">Another txn</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="38" width="92" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="55.1" text-anchor="middle">100 to 80</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="242,66 242,206"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="86" text-anchor="middle">statement 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="86" text-anchor="middle">statement 2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="248" y="232" text-anchor="middle">commits here</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="106" text-anchor="start">Read</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="121" text-anchor="start">Committed</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="94" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="113.1" text-anchor="middle">reads 100</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="284" y="94" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="113.1" text-anchor="middle">reads 80</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="146" text-anchor="start">Snapshot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="161" text-anchor="start">the default</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="134" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="153.1" text-anchor="middle">reads 100</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="134" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="153.1" text-anchor="middle">reads 100</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="186" text-anchor="start">Serializable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="201" text-anchor="start">strongest</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="174" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="193.1" text-anchor="middle">reads 100</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="174" width="84" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="193.1" text-anchor="middle">reads 100</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="108,214 368,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M376,214L368,218.5L368,209.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Snapshot still allows write skew. Serializable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">prevents it, at the price of more retries.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1750,6 +2105,46 @@ The mechanism behind a YugabyteDB transaction that touches **multiple rows acros
 **Mental model**
 
 A distributed transaction is orchestrated by a **transaction status record** that lives on a single **transaction status tablet** — the one authoritative place that says whether the transaction is PENDING, COMMITTED, or ABORTED. As the transaction runs, its writes don't go straight into the data; they're written as **provisional records (write intents)** into a special intents section of DocDB on **each involved tablet**, tagged with the **transaction id** and a hybrid time. These intents are tentative — visible only to the transaction itself until it commits. **Commit is a single atomic act**: the coordinator flips the status record to COMMITTED via one Raft write to the status tablet. That one write makes the whole multi-tablet transaction durable and visible — the essence of the 2PC-style design. Afterward, an **apply phase** asynchronously converts each provisional intent into a normal committed record on its tablet. Any reader that meets a provisional value **checks the transaction's status** to decide whether it's committed (visible) or not. Single-shard transactions skip all of this — they're just one Raft write.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="Phase one writes provisional intents on each tablet. Phase two flips a single status record to committed. Phase three turns intents into normal records in the background." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One flip commits every tablet</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="58" text-anchor="start">1. Write intents</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="144" text-anchor="start">2. Commit</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="230" text-anchor="start">3. Apply</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="74" text-anchor="start">tentative,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="89" text-anchor="start">hidden from others</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="160" text-anchor="start">one Raft write</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="246" text-anchor="start">in the background</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="140" y="40" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="58.6" text-anchor="middle">Tablet A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="73.6" text-anchor="middle">intent: debit 10</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="270" y="40" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="58.6" text-anchor="middle">Tablet B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="73.6" text-anchor="middle">intent: credit 10</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="122" width="244" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="262" y="142.6" text-anchor="middle">Status record on its own tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="157.6" text-anchor="middle">PENDING to COMMITTED</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="212" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="230.6" text-anchor="middle">Tablet A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="245.6" text-anchor="middle">debited 10</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="212" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="230.6" text-anchor="middle">Tablet B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="245.6" text-anchor="middle">credited 10</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="197,86 197,111"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,119L192.5,111L201.5,111Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="327,86 327,111"/>
+  <path fill="currentColor" fill-opacity=".8" d="M327,119L322.5,111L331.5,111Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197,172 197,201"/>
+  <path fill="var(--accent)" d="M197,209L192.5,201L201.5,201Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="327,172 327,201"/>
+  <path fill="var(--accent)" d="M327,209L322.5,201L331.5,201Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="262" y="195" text-anchor="middle">visible now</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,272 384,272"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">A reader that meets an intent asks the status record.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="309" text-anchor="middle">One-tablet transactions skip all this: one Raft write.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1984,6 +2379,44 @@ How YugabyteDB answers the hardest question in any distributed database: *what t
 
 Think of every write in YugabyteDB as being stamped with a **hybrid timestamp**: a pair `(physical, logical)` where `physical` is a wall-clock microsecond reading (NTP-synced) and `logical` is a monotonic counter. When two events happen far apart in real time, the physical component orders them — timestamps track real time closely, so snapshots at "now" mean roughly what you expect. When two events happen so close together that physical clocks can't distinguish them (or slightly disagree due to skew), the logical counter breaks the tie and preserves **causality** (happens-before). The clock never runs backwards: on receiving a message with a higher timestamp, a node advances its own clock forward and bumps the logical counter. That's the whole trick — you get *approximately real* timestamps (good for snapshots) *plus* a strict, causal, monotonic order (good for correctness), without atomic clocks. The cost is that you must *assume* a bound on how wrong the physical clocks can be — `max_clock_skew` — and occasionally pay for that assumption with a **read restart** when a read lands inside the ambiguity window.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Node A stamps an event 105,0 and sends a message. Node B, whose wall clock still reads 101, adopts 105 and bumps the counter to give 105,1. When its wall clock reaches 106 it uses that again." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A clock that never runs backwards</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="38" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="55.6" text-anchor="middle">Node A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="70.6" text-anchor="middle">clock is ahead</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="38" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="55.6" text-anchor="middle">Node B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="70.6" text-anchor="middle">clock is behind</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="110,82 110,248"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="290,82 290,248"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="110" cy="104" r="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34" y="92" width="66" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="67" y="108.5" text-anchor="middle">(105, 0)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="130" text-anchor="middle">wall 105</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="114" r="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="102" width="66" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="118.5" text-anchor="middle">(100, 0)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="140" text-anchor="middle">wall 100</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="110,112 278.4,165.6"/>
+  <path fill="var(--accent)" d="M286,168L277,169.9L279.7,161.3Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="120" text-anchor="start">message</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="170" r="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="300" y="158" width="66" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="174.5" text-anchor="middle">(105, 1)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="196" text-anchor="middle">wall 101</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="226" r="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="214" width="66" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="230.5" text-anchor="middle">(106, 0)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="252" text-anchor="middle">wall 106</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="196" text-anchor="start">B jumps to 105 and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="212" text-anchor="start">bumps the counter:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="228" text-anchor="start">effect after cause.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">Pairs are (physical, logical). No atomic clocks, but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">the skew between nodes must stay within a set bound.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Hybrid Logical Clock (HLC)** — a clock combining a physical-time component (NTP wall clock) with a logical Lamport-style counter; tracks real time yet guarantees monotonic, causal ordering.
@@ -2168,6 +2601,44 @@ YSQL is YugabyteDB's flagship API: a **fully-relational, PostgreSQL-compatible S
 **Mental model**
 
 Picture a classic Postgres server sliced in half horizontally. The **top half** — the parser, the planner/optimizer, the executor, the type system, PL/pgSQL, the catalog logic — is the actual PostgreSQL C code. The **bottom half** — Postgres's native heap storage, its single-node WAL, its buffer manager — has been *removed and replaced* by **DocDB**: distributed, sharded, Raft-replicated, MVCC-over-RocksDB storage. YSQL runs that Postgres upper half **on every TServer**, and where Postgres would read/write local heap pages it instead issues reads/writes to DocDB tablets that may live on other nodes. This is why compatibility is high (the SQL surface is *literally Postgres*) and why some things behave differently (a `SERIAL` sequence is now a distributed coordination point; a join may cross the network; the planner's cost assumptions were written for local pages, not remote tablets). Hold this "Postgres head on a distributed body" image and almost every YSQL quirk becomes predictable.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Postgres and YSQL side by side. The parser, planner and executor are the same code. The heap, WAL and buffer manager are replaced by DocDB tablets spread over nodes." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Postgres head, distributed body</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">PostgreSQL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">YSQL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="58" width="168" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="76.1" text-anchor="middle">drivers, ORMs, wire protocol</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="92" width="168" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="111.1" text-anchor="middle">Parser, planner,</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="126.1" text-anchor="middle">executor, PL/pgSQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="141.1" text-anchor="middle">actual Postgres code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="58" width="168" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="76.1" text-anchor="middle">drivers, ORMs, wire protocol</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="216" y="92" width="168" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="111.1" text-anchor="middle">Parser, planner,</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="126.1" text-anchor="middle">executor, PL/pgSQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="141.1" text-anchor="middle">actual Postgres code</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="126" text-anchor="middle">=</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="8,164 392,164"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="176" width="168" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="196.1" text-anchor="middle">Heap, local WAL,</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="211.1" text-anchor="middle">buffer manager</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="226.1" text-anchor="middle">one machine</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="176" width="168" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="193" text-anchor="middle">DocDB tablets</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="202" width="48" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="219.1" text-anchor="middle">node 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="202" width="48" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="219.1" text-anchor="middle">node 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="328" y="202" width="48" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="219.1" text-anchor="middle">node 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="186,207 205,207"/>
+  <path fill="var(--accent)" d="M213,207L205,211.5L205,202.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Above the cut, apps work unchanged. Below it, a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">sequence or a join may have to cross the network.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2474,6 +2945,60 @@ How to design schemas and — above all — **primary keys** in YugabyteDB, wher
 **Mental model**
 
 In single-node Postgres, the primary key is *just a unique B-tree index* — where a row physically lives is irrelevant. In YugabyteDB, **the primary key IS the sharding key**: it determines which **tablet** (and therefore which node) a row lives on. So one DDL decision now controls three things at once — uniqueness, data distribution, and query performance. The core lever is in the PK definition itself: **`HASH`** scatters rows evenly across tablets by a hash of the key (great for point lookups and write scaling, but you lose ordered range scans on that key), while **range** (`ASC`/`DESC`) keeps rows physically ordered (great for `ORDER BY` and range queries, but a monotonically increasing key funnels every new write to the *last* tablet on *one* node — a hotspot). The winning pattern for most real tables is a **composite** PK: hash on a distribution column to spread load, then range on a second column to keep related rows ordered and local. Design the PK for the *access pattern*, and the cluster scales; design it like a Postgres PK, and you get hotspots.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A composite key. The hash of tenant_id picks the tablet, and inside it rows stay ordered by timestamp, newest first." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Hash to spread, range to order</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="34" width="310" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="185" y="53" text-anchor="middle">PRIMARY KEY ((tenant_id) HASH, ts DESC)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="110" y="82" text-anchor="middle">picks the tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="82" text-anchor="middle">orders rows inside it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="94" width="116" height="154" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="111" text-anchor="middle">Tablet 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="118" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="135" text-anchor="start">tenant A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="135" text-anchor="end">09:07</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="146" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="163" text-anchor="start">tenant A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="163" text-anchor="end">09:02</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="182" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="199" text-anchor="start">tenant B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="199" text-anchor="end">09:06</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="210" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="227" text-anchor="start">tenant B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="227" text-anchor="end">08:55</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="94" width="116" height="154" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="111" text-anchor="middle">Tablet 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="118" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="135" text-anchor="start">tenant C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="135" text-anchor="end">09:08</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="146" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="163" text-anchor="start">tenant C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="163" text-anchor="end">09:01</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="182" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="199" text-anchor="start">tenant D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="199" text-anchor="end">09:05</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="210" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="227" text-anchor="start">tenant D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="227" text-anchor="end">08:40</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="94" width="116" height="154" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="111" text-anchor="middle">Tablet 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="118" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="135" text-anchor="start">tenant E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="135" text-anchor="end">09:04</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="146" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="163" text-anchor="start">tenant E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="163" text-anchor="end">08:59</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="182" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="199" text-anchor="start">tenant F</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="199" text-anchor="end">09:03</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="210" width="104" height="26" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="227" text-anchor="start">tenant F</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="227" text-anchor="end">08:51</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Newest rows (highlighted) land on every tablet.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">"Last rows for tenant C" reads one short run.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2833,6 +3358,41 @@ YugabyteDB's *second* query API. Everyone reaches for YSQL (the PostgreSQL-compa
 
 Think of YugabyteDB as **one storage engine (DocDB) with two front doors**. YSQL reuses the actual PostgreSQL query layer; YCQL reuses Cassandra's query *language and data model* but re-implements the engine underneath on top of DocDB's Raft-replicated, strongly-consistent tablets. So YCQL gives you Cassandra's *ergonomics* — `CREATE TABLE`, `PRIMARY KEY ((partition_key), clustering_col)`, wide rows, time-series-friendly layout, mostly-compatible drivers — but Cassandra's *distributed-systems weaknesses are gone*. There is no tunable eventual consistency, no read repair, no `gc_grace_seconds` tombstone/zombie problem, no manual `nodetool repair`, no anti-entropy, no compaction-strategy tuning to babysit. Every write is Raft-committed to a quorum before it's acknowledged, so a read sees the latest write. The pitch in one line: **"Cassandra-compatible, but strongly consistent, with global indexes and distributed transactions."** You keep the data model and drivers; you drop the operational tax.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two query APIs, YSQL and YCQL, sit on one DocDB engine but keep separate tables. YCQL keeps the Cassandra data model and drops its eventual consistency and repair work." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two front doors, one engine</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="38" width="176" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="57.6" text-anchor="middle">YSQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="72.6" text-anchor="middle">PostgreSQL query layer</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="38" width="176" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="57.6" text-anchor="middle">YCQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="72.6" text-anchor="middle">Cassandra data model</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,86 104,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M104,102L99.5,94L108.5,94Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="296,86 296,94"/>
+  <path fill="var(--accent)" d="M296,102L291.5,94L300.5,94Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="105" width="368" height="58" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="26" y="112" width="150" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="127.1" text-anchor="middle">YSQL tables</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="112" width="150" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="127.1" text-anchor="middle">YCQL tables</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="127" text-anchor="middle">no join</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="154" text-anchor="middle">DocDB: tablets, Raft, RocksDB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="188" text-anchor="start">Kept from Cassandra</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="188" text-anchor="start">Gone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="206" text-anchor="start">partition and clustering keys</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="223" text-anchor="start">wide rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="240" text-anchor="start">CQL and most drivers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="206" text-anchor="start">eventual consistency</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="223" text-anchor="start">manual repair</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="240" text-anchor="start">zombie tombstones</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,176 200,246"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="16" y="270" text-anchor="start">Added</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="270" text-anchor="start">quorum writes, global indexes,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="287" text-anchor="start">multi-row ACID transactions</text>
+</svg>
+```
+
 **Key terms**
 
 - **YCQL** — YugabyteDB's Cassandra-Query-Language-compatible, semi-relational API over DocDB.
@@ -3075,6 +3635,54 @@ How indexing actually works in a *distributed* SQL database, and how you use it 
 
 Picture an index as **a second table you didn't write, that the database maintains for you, sharded across the whole cluster**. Its rows are `(indexed_column → base_row_locator)`, distributed over tablets by the index key. That gives you two facts to reason about at all times. First, **reads get cheaper**: a lookup on an indexed column routes straight to the index tablet that owns that value, then fetches the base row — instead of scanning every tablet. Second, **writes get more expensive**: every insert/update/delete on the base table must *also* transactionally update every index that covers the changed columns, adding write amplification and latency. So indexing is a **read-vs-write trade**, amplified by the network — each extra index is extra distributed work on every write. The senior instinct is: index exactly to your access patterns, use covering indexes to turn two round-trips into one (an index-only scan), and never over-index a write-heavy table.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="A plain index lookup goes to an index tablet and then to the base table. A covering index holds the extra column, so one trip is enough. Every write must update both." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An index is a second sharded table</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="50" text-anchor="start">Plain index on email</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="60" width="70" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51" y="86.1" text-anchor="middle">Query</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="60" width="112" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="78.6" text-anchor="middle">Index tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="93.6" text-anchor="middle">email to id</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="60" width="98" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="78.6" text-anchor="middle">Base tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="93.6" text-anchor="middle">id to row</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,82 119,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M127,82L119,86.5L119,77.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="244,82 275,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M283,82L275,86.5L275,77.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="107" y="74" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="74" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="132" text-anchor="start">Covering: INCLUDE (name)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="142" width="70" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51" y="168.1" text-anchor="middle">Query</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="142" width="112" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="160.6" text-anchor="middle">Index tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="175.6" text-anchor="middle">email, id, name</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="286" y="142" width="98" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="160.6" text-anchor="middle">Base tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="175.6" text-anchor="middle">not visited</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="88,164 119,164"/>
+  <path fill="var(--accent)" d="M127,164L119,168.5L119,159.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="107" y="156" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,202 384,202"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="224" text-anchor="start">The price, on every write</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="234" width="70" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51" y="260.1" text-anchor="middle">Insert</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="234" width="112" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="252.6" text-anchor="middle">Index tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="267.6" text-anchor="middle">updated</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="234" width="98" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="252.6" text-anchor="middle">Base tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="267.6" text-anchor="middle">updated</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,256 119,256"/>
+  <path fill="currentColor" fill-opacity=".8" d="M127,256L119,260.5L119,251.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="51,280 51,290 335,290 335,289"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335,281L339.5,289L330.5,289Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="264" y="260" text-anchor="middle">both</text>
+</svg>
+```
+
 **Key terms**
 
 - **Secondary index** — a distributed, sharded index table kept transactionally in sync with the base table.
@@ -3313,6 +3921,70 @@ What actually happens between "I ran a SELECT" and "I got rows back" in a distri
 
 Hold two pictures in your head. First, the **shape of execution**: a client connects to some TServer; that node's **Postgres query-layer process is the coordinator** for the query. It parses/plans, then issues **RPCs to the tablet leaders** that own the needed rows — those leaders may be on other nodes — and assembles the answer. Every one of those RPCs is a network round-trip, and **network latency is the dominant cost** in a shared-nothing database. Second, the **optimization lever**: for each tablet, you can either ship all its raw rows back to the coordinator and process them centrally (bad — lots of bytes on the wire), or you can **push the work into the tablet** so it filters, projects, and pre-aggregates locally and returns only the small result (good). The senior mindset is to structure schema and queries so work is *pushed down* and, ideally, restricted to a *single tablet* — one hop, minimal data — rather than a wide scatter-gather with a cross-node join in the middle.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Without pushdown three tablets send all their rows to the coordinator, which filters them. With pushdown each tablet filters first and sends only the matches." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Move the filter, not the rows</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Without pushdown</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="58" width="140" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="74.6" text-anchor="middle">Coordinator</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="89.6" text-anchor="middle">filters everything</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="217" text-anchor="middle">reads</text>
+  <path fill="currentColor" fill-opacity=".45" d="M27.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M35.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M43.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M51.5,182h5v-70h-5z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,114 42,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M42,100L46.5,108L37.5,108Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="217" text-anchor="middle">reads</text>
+  <path fill="currentColor" fill-opacity=".45" d="M85.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M93.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M101.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M109.5,182h5v-70h-5z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,114 100,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,100L104.5,108L95.5,108Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="217" text-anchor="middle">reads</text>
+  <path fill="currentColor" fill-opacity=".45" d="M143.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M151.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M159.5,182h5v-70h-5z"/>
+  <path fill="currentColor" fill-opacity=".45" d="M167.5,182h5v-70h-5z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="158,114 158,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,100L162.5,108L153.5,108Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">With pushdown</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="58" width="140" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="74.6" text-anchor="middle">Coordinator</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="89.6" text-anchor="middle">gathers</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="217" text-anchor="middle">filters</text>
+  <path fill="var(--accent)" d="M240.5,182h3v-70h-3z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,114 242,108"/>
+  <path fill="var(--accent)" d="M242,100L246.5,108L237.5,108Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="217" text-anchor="middle">filters</text>
+  <path fill="var(--accent)" d="M298.5,182h3v-70h-3z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,114 300,108"/>
+  <path fill="var(--accent)" d="M300,100L304.5,108L295.5,108Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="332" y="186" width="52" height="48" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="358" y="201" text-anchor="middle">tablet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="358" y="217" text-anchor="middle">filters</text>
+  <path fill="var(--accent)" d="M356.5,182h3v-70h-3z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="358,114 358,108"/>
+  <path fill="var(--accent)" d="M358,100L362.5,108L353.5,108Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,240"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="256" text-anchor="middle">every row crosses</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="272" text-anchor="middle">the network</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="256" text-anchor="middle">only matching rows</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="272" text-anchor="middle">cross the network</text>
+</svg>
+```
+
 **Key terms**
 
 - **Coordinator** — the query-layer (Postgres) process on the node the client hit; plans the query and orchestrates scatter-gather.
@@ -3499,6 +4171,66 @@ How to run YugabyteDB across more than one region — and the fact that there is
 **Mental model**
 
 Start from the write path. Every write commits through Raft to a **majority of its tablet's replicas**. If those replicas sit in three different regions, the leader must hear back from at least one *remote* region before it acknowledges — so the floor on write latency is roughly one cross-region round-trip (tens of ms within a continent, 100+ ms intercontinental). That single fact generates the whole design space. If you cannot tolerate that latency but still want multi-region, you either (a) keep the *data* that a user touches in *their* region so the quorum is local (**geo-partitioning**), (b) keep writes single-region and replicate **asynchronously** to another universe for DR (**xCluster**, accepting a data-loss window), or (c) leave writes alone but make *reads* local (**follower reads / read replicas**). Everything else is tuning: **preferred region / leader placement** pins tablet leaders into one region so the common write path stays intra-region while followers absorb the WAN cost. Think of it as a dial from "one strongly-consistent universe stretched thin" to "two loosely-coupled universes glued with async replication."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="Three layouts. A stretched cluster waits for a remote region on each write. Geo-partitioning keeps each quorum in its own region. xCluster copies asynchronously between two universes." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where does a write wait?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="48" text-anchor="start">Stretched: one universe</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="56" width="108" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="71" text-anchor="middle">Region 1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="70" cy="88" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="92.5" text-anchor="middle">L</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="56" width="108" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="71" text-anchor="middle">Region 2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="88" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="92.5" text-anchor="middle">F</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="56" width="108" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="71" text-anchor="middle">Region 3</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="330" cy="88" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="92.5" text-anchor="middle">F</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="82,88 188,88"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="120" text-anchor="start">Waits for a remote region. Loses nothing (RPO 0).</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="148" text-anchor="start">Geo-partitioned: rows pinned to a region</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="156" width="176" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="171" text-anchor="middle">EU rows, EU region</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="76" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="192.5" text-anchor="middle">L</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="104" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="192.5" text-anchor="middle">F</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="132" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="132" y="192.5" text-anchor="middle">F</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="156" width="176" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="171" text-anchor="middle">US rows, US region</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="268" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268" y="192.5" text-anchor="middle">L</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="296" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="192.5" text-anchor="middle">F</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="324" cy="188" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="192.5" text-anchor="middle">F</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="220" text-anchor="start">Waits locally. Data stays in its jurisdiction.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="248" text-anchor="start">xCluster: two universes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="256" width="150" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="271" text-anchor="middle">Universe A</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="63" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="292.5" text-anchor="middle">L</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="91" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="91" y="292.5" text-anchor="middle">F</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="119" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="292.5" text-anchor="middle">F</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="234" y="256" width="150" height="48" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="271" text-anchor="middle">Universe B</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="281" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="281" y="292.5" text-anchor="middle">L</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="309" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="292.5" text-anchor="middle">F</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="337" cy="288" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="292.5" text-anchor="middle">F</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="168,284 223,284"/>
+  <path fill="currentColor" fill-opacity=".8" d="M231,284L223,288.5L223,279.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">async</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="320" text-anchor="start">Waits locally. Failover can lose the tail (RPO above 0).</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3737,6 +4469,40 @@ Why YugabyteDB stays up when hardware, zones, or whole regions fail — and what
 
 Picture the cluster as thousands of small independent Raft groups (one per tablet), each with a leader and RF-1 followers, plus one special Raft group of 3 YB-Masters holding the metadata. **Failure is local to the groups that lost their leader.** When a node dies, only the tablets whose *leaders* lived on it are briefly affected — each of those groups runs a leader election (a surviving follower wins in a few seconds) and service resumes; tablets that only lost a *follower* never even hiccup. As long as a **majority of each group survives**, the group keeps committing — so RF=3 tolerates 1 loss, RF=5 tolerates 2. There is no "promote the replica" script, no external failover coordinator, no split-brain: Raft's majority rule *is* the failover mechanism, and a minority partition simply cannot elect a leader, so it stops rather than diverging. After a permanent loss, the cluster **self-heals** — the load balancer re-replicates under-replicated tablets onto surviving nodes to restore RF. The whole story is "majority survives → keep going; automatically re-elect and re-replicate."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="Timelines of three tablets when a node dies. The tablet whose leader was there pauses for an election of seconds. The tablet that lost a follower and the one with no copy there keep serving." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A node dies: who notices?</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="170,42 170,214"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="36" text-anchor="middle">node dies</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="66" text-anchor="start">Its leader</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="81" text-anchor="start">was there</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="54" width="70" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="73.1" text-anchor="middle">serving</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="54" width="62" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201" y="73" text-anchor="middle">election</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232" y="54" width="152" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="73.1" text-anchor="middle">new leader serves</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="110" text-anchor="start">A follower</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="125" text-anchor="start">was there</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="98" width="284" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="117.1" text-anchor="middle">serving, no pause</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="154" text-anchor="start">No copy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="169" text-anchor="start">was there</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="142" width="284" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="161.1" text-anchor="middle">serving, no pause</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="206" text-anchor="start">Copies</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,196 170,196 170,212 330,212 330,196 384,196"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="190" text-anchor="middle">3 of 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="207" text-anchor="middle">2 of 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="190" text-anchor="middle">3 of 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="100,226 376,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M384,226L376,230.5L376,221.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="242" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Two of three is still a majority, so writes continue.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">The balancer then rebuilds the third copy elsewhere.</text>
+</svg>
+```
+
 **Key terms**
 
 - **No single point of failure (SPOF)** — every role (data tablets and the master control plane) is a replicated Raft group, so no one node is irreplaceable.
@@ -3932,6 +4698,39 @@ How YugabyteDB scales and the concrete levers you pull when it's slow. Two halve
 **Mental model**
 
 Performance in YugabyteDB is governed by **where the data is and how evenly work spreads across tablets**. Throughput scales when load is spread over many tablets on many nodes; it collapses when load concentrates on one — a **hotspot**. So the first question for any slow workload is "is the work *balanced*?" A monotonic primary key (timestamp, `SERIAL`, sequence) on a range-sharded table sends every new write to the *last* tablet, pinning your whole write throughput to one node no matter how many you have — the classic anti-pattern. The fix is to **distribute the key**: hash-shard it, salt it, or use random UUIDs. The second governor is **round-trips**: a write costs a Raft quorum round-trip, a distributed transaction costs a 2-phase coordination across tablets, and a cross-region write costs a WAN hop — so batching, prepared statements, single-shard transactions, and index-only scans all win by cutting round-trips or the amount of cross-tablet work. The third is **connections**: YSQL is Postgres, so each connection is a heavyweight backend process; thousands of them exhaust memory/CPU, hence pooling. Diagnose in that order: **balance → round-trips → connections.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Throughput against node count. A balanced workload rises nearly in line with nodes. A hotspot workload stays flat because one node does all the work." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">More nodes only help balanced work</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,170 40,48"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,40L44.5,48L35.5,48Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,170 362,170"/>
+  <path fill="currentColor" fill-opacity=".8" d="M370,170L362,174.5L362,165.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="46" text-anchor="start">throughput</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="366" y="186" text-anchor="end">nodes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="40,170 110,140 180,112 250,86 320,62"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="236" y="70" text-anchor="end">balanced keys</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="40,170 75,152 110,147 320,145"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="136" text-anchor="end">one hot tablet</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="26" y="220" width="20" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="52" y="218" width="20" height="26" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="221" width="20" height="23" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="104" y="219" width="20" height="25" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="220" width="20" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="218" width="20" height="26" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="22,244 182,244"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="260" text-anchor="middle">load per node, hash key</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="241" width="20" height="3" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="240" width="20" height="4" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="241" width="20" height="3" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="240" width="20" height="4" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="326" y="241" width="20" height="3" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="198" width="20" height="46" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="218,244 378,244"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="260" text-anchor="middle">load per node, timestamp</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="286" text-anchor="middle">Check balance first, then round trips, then connections.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4200,6 +4999,57 @@ How you actually get YugabyteDB running, keep it healthy, and hand it to an on-c
 
 Think of a YugabyteDB cluster (a "universe") as two cooperating process fleets plus the tooling wrapped around them. **YB-Masters** are the control plane — a Raft group of 3 that holds cluster metadata, assigns tablets to nodes, runs the load balancer, and coordinates DDL. **YB-TServers** are the data plane — they host tablet-peers (each its own Raft group) and run the YSQL/YCQL query layer. `yugabyted` is a friendly wrapper that starts a master and a tserver on one node for you and can join others into a cluster; it is the on-ramp, not what you tune in production. Operationally the mindset is: the system *wants* to self-heal — lose a node and Raft re-elects leaders and the master re-replicates under-replicated tablets automatically. Your job is to give it correct placement (fault-domain awareness across zones/regions via `placement_*` flags), enough headroom (CPU, disk, tablet count), TLS + auth, backups you've actually restored, and observability so you see tablet imbalance or Raft trouble before users do. More moving parts than a single Postgres, but the payoff is that most failures are non-events.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="A rolling upgrade over three nodes. One node restarts at each step while the other two keep a majority, until all run the new version." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A rolling upgrade, node by node</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="50" text-anchor="middle">Node 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="50" text-anchor="middle">Node 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="50" text-anchor="middle">Node 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="81" text-anchor="start">Step 1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="96" y="60" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="73.6" text-anchor="middle">restarting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="88.6" text-anchor="middle">leaders moved</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="60" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="73.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="88.6" text-anchor="middle">old version</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="60" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="73.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="88.6" text-anchor="middle">old version</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="123" text-anchor="start">Step 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="102" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="115.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="130.6" text-anchor="middle">new version</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="192" y="102" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="115.6" text-anchor="middle">restarting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="130.6" text-anchor="middle">leaders moved</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="102" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="115.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="130.6" text-anchor="middle">old version</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="165" text-anchor="start">Step 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="144" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="157.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="172.6" text-anchor="middle">new version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="192" y="144" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="157.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="172.6" text-anchor="middle">new version</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="288" y="144" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="157.6" text-anchor="middle">restarting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="172.6" text-anchor="middle">leaders moved</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="207" text-anchor="start">Done</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="186" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="199.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="214.6" text-anchor="middle">new version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="192" y="186" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="199.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="214.6" text-anchor="middle">new version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="186" width="88" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="199.6" text-anchor="middle">serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="214.6" text-anchor="middle">new version</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">At every step two of three copies are up, so each</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="267" text-anchor="middle">tablet keeps its majority and nothing goes offline.</text>
+</svg>
+```
+
 **Key terms**
 
 - **yugabyted** — single-binary daemon that bootstraps a node (master + tserver) and can form a cluster; the quick-start / dev on-ramp.
@@ -4457,6 +5307,33 @@ The "when would you pick X over Y" conversation that shows up in almost every di
 
 Arrange the options on two axes: **how much you scale writes horizontally** and **how much ops you own**. Single-node **Postgres** scales up only and you run it. **Aurora** distributes *storage* and scales reads, but it's still a **single writer** — it does not scale write throughput horizontally and isn't active-active multi-region; it's managed, so low ops. **Spanner** scales writes globally with external consistency via TrueTime atomic clocks, zero ops — but it's proprietary and GCP-locked. **YugabyteDB** and **CockroachDB** are the open, self-hostable, shared-nothing, Raft-based distributed SQL databases that scale writes horizontally and run anywhere/multi-cloud — Spanner's model without the lock-in. Within that pair, YugabyteDB reuses the *actual* Postgres query layer and adds a Cassandra API (YCQL) under Apache-2.0; CockroachDB is a from-scratch Postgres-wire reimplementation under a source-available BSL license. **Citus/Vitess** are "shard your existing Postgres/MySQL" middleware — a different, coordinator/proxy model. **Cassandra/Mongo** trade SQL and strong consistency for eventual-consistency scale. The senior move is to start every comparison from "do you actually need horizontal write scale / multi-region-active / beyond-single-primary resilience?" — because if not, Postgres or Aurora is simpler.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="A map with write scaling on the vertical axis and who runs it on the horizontal axis. Postgres and Aurora have one writer. YugabyteDB, CockroachDB and Spanner scale writes across nodes." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who scales writes, and who runs it?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="40" width="158" height="104" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="40" width="158" height="104" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="150" width="158" height="104" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="150" width="158" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="62" text-anchor="middle">YugabyteDB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="78" text-anchor="middle">open source, Apache 2.0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="108" text-anchor="middle">CockroachDB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="124" text-anchor="middle">BSL, Postgres wire</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="80" text-anchor="middle">Spanner</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="96" text-anchor="middle">atomic clocks,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="111" text-anchor="middle">Google Cloud only</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="190" text-anchor="middle">PostgreSQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="206" text-anchor="middle">simplest, scales up</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="190" text-anchor="middle">Aurora</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="206" text-anchor="middle">storage spreads,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="221" text-anchor="middle">still one writer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="272" text-anchor="middle">you can run it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="272" text-anchor="middle">provider runs it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" text-anchor="middle" transform="translate(28 92) rotate(-90)">many writers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" text-anchor="middle" transform="translate(28 202) rotate(-90)">one writer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="298" text-anchor="middle">No need for the top row? Take the simpler bottom one.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Shared-nothing** — each node owns its data partitions; scale by adding nodes (YugabyteDB, CockroachDB, Spanner). Contrast shared-storage.
@@ -4653,6 +5530,60 @@ Run every scenario through the same funnel, in order:
 6. **Expect and design around distributed-txn and cross-region latency** — it's physics, not a bug.
 
 Almost every "diagnose this" answer is one of these principles violated.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 328" role="img" aria-label="A decision path. If one Postgres fits, use it. Otherwise check that keys spread writes, that transactions stay on one tablet, and pick the region layout the requirement needs." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same questions, in order</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="36" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="60.1" text-anchor="middle">One Postgres is enough?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="198,56 229,56"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,56L229,60.5L229,51.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="50" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="36" width="148" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="60.1" text-anchor="middle">Use Postgres</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,78 104,86"/>
+  <path fill="var(--accent)" d="M104,94L99.5,86L108.5,86Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="90" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="96" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="120.1" text-anchor="middle">Does the key spread writes?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="198,116 229,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,116L229,120.5L229,111.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="110" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="96" width="148" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="112.6" text-anchor="middle">Hash it or add</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="127.6" text-anchor="middle">a bucket column</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,138 104,146"/>
+  <path fill="var(--accent)" d="M104,154L99.5,146L108.5,146Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="150" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="156" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="180.1" text-anchor="middle">Transactions on one tablet?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="198,176 229,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,176L229,180.5L229,171.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="170" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="156" width="148" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="172.6" text-anchor="middle">Colocate, keep small,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="187.6" text-anchor="middle">retry on 40001</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,198 104,206"/>
+  <path fill="var(--accent)" d="M104,214L99.5,206L108.5,206Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="210" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="216" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="240.1" text-anchor="middle">One region is enough?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="198,236 229,236"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,236L229,240.5L229,231.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="230" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="216" width="148" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="232.6" text-anchor="middle">Pick by need: stretch,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="247.6" text-anchor="middle">geo-partition, xCluster</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,258 104,266"/>
+  <path fill="var(--accent)" d="M104,274L99.5,266L108.5,266Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="270" text-anchor="start">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="277" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="293.6" text-anchor="middle">Index for the reads</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="308.6" text-anchor="middle">prefer covering</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="294" text-anchor="start">After a fix on the right,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="310" text-anchor="start">carry on down the left.</text>
+</svg>
+```
 
 **Key terms**
 

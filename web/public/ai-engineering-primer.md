@@ -38,6 +38,42 @@ Each topic opens with explainer notes (the Summary card), then drillable prompts
 
 **Mental model** — Treat the model as a stateless, probabilistic next-token function behind an HTTP call: given a sequence of tokens, it returns a probability distribution over the next token, you sample one, append it, and repeat until a stop condition. Two consequences flow from "stateless" and "probabilistic." Stateless means the model remembers nothing between calls — every turn resends the entire conversation, so "memory" is something *you* construct by re-sending text, and the context window is the only working memory that exists. Probabilistic means there is no single correct output; there's a distribution, and your sampling parameters decide how adventurously you draw from it. The unit of everything is the token: you are billed per token, rate-limited per token, latency scales with tokens generated, and quality degrades as the token count approaches the window limit. An experienced engineer reasons in tokens the way a systems engineer reasons in bytes and milliseconds. The model is a fluent pattern-completer, not a database and not a calculator; anything requiring exact recall or exact computation must be delegated to a tool.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="The context tokens go into the model, which returns a probability for each next token; one is sampled, appended to the context and the loop repeats" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One token at a time</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="36" width="42" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="29" y="54.1" text-anchor="middle">The</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="36" width="42" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="54.1" text-anchor="middle">sky</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="36" width="30" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="54.1" text-anchor="middle">is</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="36" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="54.1" text-anchor="middle">blue</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,66 60,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,112L55.5,104L64.5,104Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="94" text-anchor="start">all of it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="114" width="112" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="134.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="149.6" text-anchor="middle">keeps no state</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,138 150,138"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,138L150,142.5L150,133.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="119" text-anchor="end">blue</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="108" width="130" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="139" text-anchor="end">clear</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="128" width="60" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="159" text-anchor="end">grey</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="148" width="34" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="179" text-anchor="end">falling</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="168" width="12" height="14" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="240,106 240,80 158,80 158,74"/>
+  <path fill="var(--accent)" d="M158,66L162.5,74L153.5,74Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="248" y="90" text-anchor="start">sample one, append</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="204" text-anchor="middle">probability of each next token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Repeat until a stop sequence or max_tokens.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">The next call starts from nothing: resend it all.</text>
+</svg>
+```
+
 **Key terms**
 - **Token** — a sub-word unit (~4 chars / ~0.75 words in English) that the model reads and emits; the atomic unit of billing, context, and latency.
 - **Tokenizer** — the deterministic algorithm (e.g. BPE) that maps text ↔ token IDs; different models tokenize differently, so token counts aren't portable.
@@ -210,6 +246,23 @@ The senior message: don't dress up an uncalibrated number as certainty. Give use
 
 **Mental model** — A prompt is a program written in an unusual language: natural language, executed by a probabilistic interpreter, where the "instructions" bias a distribution rather than deterministically command it. That framing does most of the work. Because it's a program, it deserves version control, tests, and review. Because the interpreter is probabilistic, you're shifting probability mass toward good outputs, never guaranteeing them — so you evaluate statistically, over many inputs, not by one lucky run. Because it's in-context, the model *learns from your examples at inference time* (in-context learning) without any weight update — the examples in the prompt are, in a real sense, training data for that single call. The deepest intuition: the model has no access to your intent, only to your tokens. Everything it "knows" about the task is what you literally wrote plus its pre-training priors. Ambiguity you'd resolve by common sense, it resolves by guessing from priors. So the craft is making the desired behaviour the *most probable* completion — through clear instructions, concrete examples, explicit format, and structure that removes ambiguity — and then proving it worked with measurement.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A vague prompt spreads probability over many outputs; clear instructions and examples concentrate it on the wanted ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A prompt moves probability</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="40" width="96" height="142" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="57" text-anchor="middle">what you want</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="12,174.2 18,173.2 24,172 30,170.7 36,169.4 42,167.9 48,166.3 54,164.7 60,163 66,161.2 72,159.4 78,157.6 84,155.7 90,153.8 96,151.9 102,150.1 108,148.3 114,146.6 120,145 126,143.5 132,142.2 138,141 144,140 150,139.2 156,138.6 162,138.2 168,138 174,138 180,138.3 186,138.8 192,139.5 198,140.3 204,141.4 210,142.6 216,144 222,145.5 228,147.2 234,148.9 240,150.7 246,152.5 252,154.4 258,156.3 264,158.2 270,160 276,161.8 282,163.6 288,165.3 294,166.9 300,168.4 306,169.8 312,171.2 318,172.4 324,173.5 330,174.6 336,175.5 342,176.4 348,177.1 354,177.8 360,178.4 366,178.9 372,179.4 378,179.8 384,180.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="170,182 173,182 176,182 179,182 182,182 185,181.9 188,181.9 191,181.8 194,181.6 197,181.4 200,180.9 203,180.3 206,179.4 209,178.1 212,176.2 215,173.6 218,170.2 221,165.8 224,160.3 227,153.6 230,145.8 233,137 236,127.4 239,117.4 242,107.4 245,97.9 248,89.6 251,82.9 254,78.3 257,76.1 260,76.6 263,79.6 266,84.9 269,92.2 272,101 275,110.7 278,120.8 281,130.7 284,140.1 287,148.6 290,156 293,162.3 296,167.4 299,171.4 302,174.6 305,176.9 308,178.6 311,179.8 314,180.6 317,181.1 320,181.5 323,181.7 326,181.8 329,181.9 332,181.9 335,182 338,182 341,182 344,182"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="8,182 392,182"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="198" text-anchor="middle">all the outputs the model could give</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="116" text-anchor="start">vague prompt:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="131" text-anchor="start">it guesses</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="202" y="78" text-anchor="end">instructions, format</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="202" y="93" text-anchor="end">and examples</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="224" text-anchor="middle">A tail always remains, so measure over many inputs.</text>
+</svg>
+```
+
 **Key terms**
 - **System prompt** — top-priority, durable instructions (role, rules, format) that frame the whole interaction.
 - **Few-shot / in-context learning** — including input→output examples in the prompt so the model infers the pattern at inference time, no fine-tuning.
@@ -374,6 +427,41 @@ The senior framing: prompt / RAG / tools / fine-tune aren't rivals, they're a la
 **What this topic covers** — This is how you get *reliable, machine-readable* output from a model whose native output is free text. It covers the spectrum of techniques — plain prompting-for-JSON, **JSON mode**, **structured outputs / JSON-schema-constrained decoding**, and **function-calling-as-extraction** — and exactly how they differ in what they guarantee. It covers how grammar/constrained decoding *guarantees* syntactically valid, schema-conforming JSON (and what it still can't guarantee), defining schemas with **Pydantic** or **zod**, the **validate → retry/repair** loop for the techniques that don't guarantee validity, parsing partial/streamed JSON, modelling enums and unions, when strict schemas actively hurt (creativity, refusals, distribution shift), and how to design a robust extraction pipeline end to end.
 
 **Mental model** — There are two independent axes, and conflating them is the classic error: **syntactic validity** (is it parseable JSON matching the schema's *types and structure*?) and **semantic correctness** (are the *values* actually right?). Constrained decoding solves the first axis *completely* and does *nothing* for the second. The mechanism is the key intuition: at each generation step the model produces a distribution over next tokens, and a grammar/state-machine **masks out every token that would violate the schema** before sampling — so an invalid character literally cannot be emitted. That's why it's a guarantee, not a hope: validity is enforced token-by-token at decode time, not checked afterward. Everything weaker (prompting, JSON mode) *asks* for structure and then you *hope*, which is why those need a validate-and-retry safety net. The second big intuition: a strict schema is a constraint you impose on a probabilistic process, and constraints have costs — they can force the model down a path it "didn't want" to take, degrading value quality, suppressing a refusal it should have made, or fighting a distribution shift. So the craft is getting the *structure* guaranteed cheaply while keeping the *values* correct and the model's judgement intact.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="After the text age colon, a schema that requires an integer masks every non-digit token before sampling, so only valid tokens remain" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The mask comes before the sample</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="34" width="150" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="83" y="53.1" text-anchor="middle">{ "age":</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="53" text-anchor="start">schema says: integer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="88" text-anchor="middle">next token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="172" y="88" text-anchor="middle">model wants</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="88" text-anchor="middle">after the mask</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="24" y="98" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="114.1" text-anchor="middle">"about</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="103" width="86" height="14" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="279,105 289,115"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="279,115 289,105"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="114" text-anchor="start">cannot be picked</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="24" y="128" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="144.1" text-anchor="middle">null</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="133" width="48" height="14" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="279,135 289,145"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="279,145 289,135"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="144" text-anchor="start">cannot be picked</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="158" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="174.1" text-anchor="middle">42</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="163" width="36" height="14" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="163" width="84" height="14" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="188" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="204.1" text-anchor="middle">17</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="193" width="14" height="14" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="193" width="32" height="14" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="236,94 236,216"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="238" text-anchor="middle">Guaranteed: the output fits the schema.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">Not guaranteed: that 42 is the right age.</text>
+</svg>
+```
 
 **Key terms**
 - **JSON mode** — a model setting that guarantees the output is *syntactically valid JSON*, but not that it matches any particular schema.
@@ -583,6 +671,43 @@ The framing: use the enum + discriminated union to *guarantee a legal, well-shap
 **What this topic covers** — Tool calling (a.k.a. function calling) is the mechanism that lets a language model reach outside its own weights: instead of answering from parametric memory, the model emits a structured request to run one of *your* functions, you execute it, and you feed the result back so the model can continue. This topic covers the tool-calling loop end to end, how tools are described to the model (JSON schema), the control knobs (`tool_choice`, parallel calls), how you format results and errors back into the conversation, the design discipline of building a good tool set, and the security reality that everything a tool returns is untrusted input. It is the substrate under RAG-as-a-tool, agents, and any LLM feature that has to *do* something rather than just *say* something.
 
 **Mental model** — The model never runs your code. It only ever emits text — and a "tool call" is just structured text (a name plus JSON arguments) that your runtime intercepts, executes, and answers. Hold that firmly: the LLM is a stateless function from `messages → next message`, and tool calling is a protocol layered on top where one kind of "next message" is "please call `get_weather({city})` for me." *You* are the runtime. You own the loop, the execution, the error handling, and the trust boundary. The model is a planner that can request actions but cannot take them. This reframes tool calling from "the AI uses tools" (magical, autonomous) to "the AI proposes function invocations and I decide what to do with them" (mechanical, controllable). Two consequences follow. First, reliability is *your* problem: the model will sometimes hallucinate arguments, call the wrong tool, or ignore a tool it should use — you handle that with schemas, validation, and retries, not hope. Second, security is *your* problem: a tool result is data from the outside world flowing back into the model's context, and it can carry adversarial instructions. Treat the model as a capable but gullible intern who drafts API calls you must review.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Sequence: your code sends messages and tool schemas, the model returns a proposed call, your code runs the tool and sends the result back until the model answers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The model asks, your code acts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="56.1" text-anchor="middle">Model</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,66 60,262"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Your code</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,66 200,262"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="56.1" text-anchor="middle">Tool</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,66 340,262"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,92 70,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M62,92L70,87.5L70,96.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="86" text-anchor="middle">messages, schemas</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,120 190,120"/>
+  <path fill="var(--accent)" d="M198,120L190,124.5L190,115.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="129" y="114" text-anchor="middle">get_weather(city)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="140" text-anchor="middle">validate</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,136 236,136"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,164 330,164"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,164L330,168.5L330,159.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="158" text-anchor="middle">run it</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,192 210,192"/>
+  <path fill="currentColor" fill-opacity=".8" d="M202,192L210,187.5L210,196.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="271" y="186" text-anchor="middle">result: untrusted</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,220 70,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M62,220L70,215.5L70,224.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="214" text-anchor="middle">append result</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,250 190,250"/>
+  <path fill="var(--accent)" d="M198,250L190,254.5L190,245.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="129" y="244" text-anchor="middle">answer, or next call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">The model only ever emits text. The loop, the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">checks and the execution are all yours.</text>
+</svg>
+```
 
 **Key terms**
 - **Tool call** — a structured request (tool name + JSON arguments) the model emits instead of a normal text reply.
@@ -835,6 +960,46 @@ The senior framing: a non-deterministic planner inside a loop *will* misbehave, 
 
 **Mental model** — An LLM produces output one token at a time, autoregressively; each token depends on all the ones before it. So the tokens *already exist* long before the completion is "finished" — streaming just stops hiding them. Picture two pipes to the user: a **buffered** pipe fills a bucket completely then pours it (the user stares at a spinner for the whole generation, then everything appears at once), and a **streaming** pipe that lets each drop through as it forms (the user sees words appear immediately and reads along as the model writes). The total water is identical; the *experience* is night and day, because humans tolerate a fast start far better than a long silent wait. But that same incrementality is a double-edged sword for machines: a human happily reads a half-written sentence, but `JSON.parse` throws on a half-written object, and your tool-executor can't fire on half an argument list. So streaming is a UX superpower and a parsing tax at the same time. The governing tension of the topic: streaming optimizes for the *human* reading along, but every *programmatic* consumer downstream now has to cope with partial, incomplete data and a stream that can fail or be cancelled mid-flight.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Buffered output shows nothing until the end; streamed output starts at the first token and finishes at the same time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same total time, different wait</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Buffered</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="54" width="362" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="73" text-anchor="middle">spinner: nothing to read yet</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="378" y="54" width="8" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="50" text-anchor="end">all text at once</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="112" text-anchor="start">Streaming</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="120" width="46" height="30" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="82" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="172" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="120" width="14" height="30" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="370" y="120" width="14" height="30" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,154 60,170"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="170" text-anchor="start">first token: reading starts</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="384,154 384,194"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="190" text-anchor="end">both finish here</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,200 382,200"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,200L382,204.5L382,195.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="216" text-anchor="start">request sent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="216" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">For code, half a JSON object is still unusable.</text>
+</svg>
+```
+
 **Key terms**
 - **Token streaming** — emitting generated tokens incrementally as they're produced, rather than after the full completion.
 - **SSE (Server-Sent Events)** — the common one-way server→client transport for streams: a long-lived HTTP response of `data:` events over one connection.
@@ -1032,6 +1197,33 @@ The senior tell is naming that streaming is a **UX optimization for human percep
 **What this topic covers** — Context engineering is the discipline of deciding *what goes into the model's context window on each call, and how it's arranged*, given that the window is finite and every token costs money, latency, and attention. This topic covers context budgeting (system prompt + conversation history + retrieved chunks + reserved output space must all fit), the techniques for staying inside the budget as a conversation grows (truncation vs summarization/compaction), the "lost in the middle" effect and what it means for *ordering* your context, the strategies for giving a system *memory* across turns and sessions (buffer, running summary, vector-backed retrieval of past turns), prompt caching to make a large static prefix cheap and fast, and the crucial conceptual split between **context** (what's in this one call) and **memory** (what persists across calls). It's the layer that decides, on every request, what the model actually gets to see.
 
 **Mental model** — The context window is a small, expensive desk, and the model can only work with what's on the desk *right now*. It has no memory of previous desks — every LLM call is stateless, a pure function of exactly the tokens you place in front of it. So the illusion of a system that "remembers" your conversation is entirely something *you* construct by re-placing the relevant history on the desk each turn. Context engineering is the art of packing that desk: you have a fixed surface (the window), and you're competing for space between the instructions (system prompt), the conversation so far (history), the evidence (retrieved chunks), and — crucially — the empty space you must *reserve* for the model to write its answer. Two forces govern everything. First, it's a **zero-sum budget**: every retrieved chunk you add is history you must drop or output space you lose; more is not free and often not better. Second, **placement matters as much as inclusion**: models don't attend uniformly across the window — they read the beginning and end far better than the middle — so *where* you put the critical fact changes whether it's used. The goal isn't to cram in the most tokens; it's to put the *right* tokens in the *right places* and leave room to think.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Attention is high at the start and end of the input and sags in the middle; below, the window is split between system prompt, history, retrieved chunks and space reserved for the answer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What fits, and what gets used</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="42" text-anchor="start">how reliably it is used</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="8,60 14,64.5 20,68.7 26,72.8 32,76.8 38,80.5 44,84.1 50,87.5 56,90.7 62,93.7 68,96.6 74,99.2 80,101.7 86,104.1 92,106.2 98,108.2 104,110 110,111.6 116,113 122,114.2 128,115.3 134,116.2 140,116.9 146,117.4 152,117.8 158,118 164,118 170,117.8 176,117.4 182,116.9 188,116.2 194,115.3 200,114.2 206,113 212,111.6 218,110 224,108.2 230,106.2 236,104.1 242,101.7 248,99.2 254,96.6 260,93.7 266,90.7 272,87.5 278,84.1 284,80.5 290,76.8 296,72.8 302,68.7 308,64.5 314,60"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="161" y="92" text-anchor="middle">lost in the middle</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,132 314,132"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="140" width="62" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="39" y="168.1" text-anchor="middle">System</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="72" y="140" width="116" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="168.1" text-anchor="middle">History</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="140" width="124" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="160.6" text-anchor="middle">Retrieved</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="175.6" text-anchor="middle">chunks</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="316" y="140" width="76" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="160.6" text-anchor="middle">Reserved</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="175.6" text-anchor="middle">for output</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,196 8,202"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="392,196 392,202"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,202 392,202"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="218" text-anchor="middle">context window: one fixed budget</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">More of one part means less of another.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Put what matters at the edges, not the centre,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="271" text-anchor="middle">and leave room for the answer.</text>
+</svg>
+```
 
 **Key terms**
 - **Context window** — the maximum tokens (input + output) a model can process in one call; the hard budget.
@@ -1250,6 +1442,55 @@ The judgement: **long context is a tool, not a substitute for context engineerin
 
 **Mental model** — RAG is fundamentally an information-retrieval problem with a language model bolted on the end, not a model problem with retrieval bolted on the front. The generator is only as good as what you put in its context window; "garbage in, fluent garbage out" is the governing law. Think of it as two systems with a contract between them: a search system whose job is to put the right evidence in front of the model, and a generation system whose job is to synthesise *only* from that evidence. Most teams over-invest in the generator (prompt tweaks, bigger models) and under-invest in retrieval, which is where the actual quality lives. The other key intuition: every stage is lossy. Chunking discards document structure, embedding discards lexical precision, ANN search discards exactness for speed, and the context window forces you to discard most of the corpus. Good RAG is the discipline of choosing *which* losses you can afford. The corpus, not the model, is your moat and your liability — especially with regulated data.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Documents are chunked and embedded ahead of time; each question is embedded, matched in the vector store, narrowed to the top k and placed in the prompt for the model" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two systems, joined by the prompt</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="40" text-anchor="middle">Ahead of time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="40" text-anchor="middle">For each question</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="48" width="136" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="66.1" text-anchor="middle">Documents</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,76 76,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M76,90L71.5,82L80.5,82Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="92" width="136" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="108.6" text-anchor="middle">Chunks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="123.6" text-anchor="middle">lose structure</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,132 76,138"/>
+  <path fill="currentColor" fill-opacity=".8" d="M76,146L71.5,138L80.5,138Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="148" width="136" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="164.6" text-anchor="middle">Embeddings</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="179.6" text-anchor="middle">lose exact wording</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="48" width="202" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291" y="66.1" text-anchor="middle">Question</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="291,76 291,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M291,96L286.5,88L295.5,88Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="98" width="202" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291" y="116.1" text-anchor="middle">Embedded the same way</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="291,126 291,138"/>
+  <path fill="var(--accent)" d="M291,146L286.5,138L295.5,138Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,168 180,168"/>
+  <path fill="var(--accent)" d="M188,168L180,172.5L180,163.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="148" width="202" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291" y="164.6" text-anchor="middle">Vector store</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="291" y="179.6" text-anchor="middle">approximate nearest match</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="291,188 291,194"/>
+  <path fill="var(--accent)" d="M291,202L286.5,194L295.5,194Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="204" width="202" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291" y="222.1" text-anchor="middle">Re-rank, keep the top k</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="291,232 291,246"/>
+  <path fill="var(--accent)" d="M291,254L286.5,246L295.5,246Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="8,243 280,243"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="302,243 392,243"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="190" y="256" width="202" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291" y="271.1" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="291" y="286.1" text-anchor="middle">writes from the question</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="291" y="301.1" text-anchor="middle">and those chunks only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="210" text-anchor="start">Search system: put the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="225" text-anchor="start">right evidence in front</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="270" text-anchor="start">Generation system: it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="285" text-anchor="start">cannot fix bad evidence</text>
+</svg>
+```
+
 **Key terms**
 - **Chunk** — a unit of text indexed and retrieved independently; the granularity at which retrieval succeeds or fails.
 - **Embedding** — a dense vector capturing semantic meaning, so "nearby" vectors mean "similar meaning."
@@ -1445,6 +1686,32 @@ The senior framing: **offline eval is necessary but measures components, not out
 
 **Mental model** — There is no "best model," only best-for-this-task-under-these-constraints. Treat models like any other third-party dependency: capable but external, versioned, priced, rate-limited, and liable to change or disappear underneath you. The frontier model is a Ferrari you should not use to drive to the corner shop — most real workloads are classification, extraction, and templated generation that a small cheap model handles fine, and you escalate to the expensive model only where difficulty demands it. Two forces pull against each other: capability (bigger, smarter, slower, dearer) and operational cost (latency, price, rate limits). Your job is to place each workload at the cheapest point on that curve that still passes *your* eval. Crucially, the public leaderboard is not your eval — it measures generic tasks on possibly-contaminated data, and rankings invert on specific real workloads. And whatever you pick, you are renting: the provider can deprecate a version, change behaviour under the same name, or rate-limit you at the worst moment. Design so swapping the model is a config change, not a rewrite.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Models plotted by price against score on your own eval; the choice is the cheapest one above the pass mark, not the highest scorer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cheapest model that passes your eval</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,208 40,48"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,40L44.5,48L35.5,48Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,208 382,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,208L382,212.5L382,203.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="48" text-anchor="start">score on your eval</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="224" text-anchor="end">price and latency</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="40,122 390,122"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="138" text-anchor="end">pass mark</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="168" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="172" text-anchor="start">small model A</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="134" cy="146" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144" y="150" text-anchor="start">small model B</text>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" cx="196" cy="104" r="14"/>
+  <circle fill="var(--accent)" cx="196" cy="104" r="7"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="82" text-anchor="middle">pick this one</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="268" cy="90" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="78" text-anchor="middle">larger</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="346" cy="70" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="58" text-anchor="middle">frontier</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">Route only the hard requests to the frontier model.</text>
+</svg>
+```
+
 **Key terms**
 - **Open-weights model** — weights are downloadable and self-hostable (e.g. a Llama/Mistral-style release); not necessarily open training data or a permissive licence.
 - **Closed / proprietary model** — accessible only via a hosted API (an OpenAI/Anthropic-style endpoint); you rent capability, never possess weights.
@@ -1610,6 +1877,45 @@ The meta-point for an interviewer: deprecation isn't an emergency if your archit
 **What this topic covers** — Making an LLM feature cheap enough and fast enough to ship and keep running, treated as a first-class engineering discipline rather than an afterthought. It covers token economics (why output tokens are both the expensive *and* the slow part), estimating cost per request / per user / per month, the latency budget (TTFT + generation speed + tool/network round-trips), the full toolkit of levers (smaller models, prompt caching, shorter outputs, cascades/routing, semantic caching, batching, parallelism, streaming, quantization if self-hosting), the compounding cost of agent loops that make N sequential calls, and the observability to measure, attribute, and budget spend. The through-line: cost and latency are consequences of design decisions you can predict and control, not weather that happens to you.
 
 **Mental model** — An LLM call is a metered, slow, sequential dependency, and both its price and its latency are dominated by **generation** — the tokens the model *writes*. Input (prompt) tokens are read in parallel and are cheap; output tokens are produced one at a time, autoregressively, so each one costs money *and* wall-clock time. That single fact reorganises everything: the cheapest and fastest thing a model can do is say less. Latency has a shape — a fixed-ish TTFT (time to the first token) plus a per-token stream rate — so a long answer isn't slow to *start*, it's slow to *finish*, which is why streaming helps perception even when it doesn't help throughput. Cost has a shape too: it scales with tokens × price × call-count, and the sneaky multiplier is *call-count* — agent loops and retries turn one user action into many model calls. Think in budgets: a per-request token budget and a per-request latency budget, each with named line items you can attack. Optimise the biggest line item first, measure before and after, and never trade away quality you haven't eval'd.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A single call costs one input and one output; an agent loop makes several calls in sequence and each one re-sends a longer input" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One user action, many calls</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="36" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="78" y="46" text-anchor="start">input tokens</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="36" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="46" text-anchor="start">output tokens</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,192 392,192"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="166" width="40" height="26" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="150" width="40" height="14" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="92,60 92,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="210" text-anchor="middle">one call</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="166" width="40" height="26" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="108" y="150" width="40" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="210" text-anchor="middle">step 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="152,180 172,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,180L172,184.5L172,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="173" text-anchor="middle">tool</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="182" y="142" width="40" height="50" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="126" width="40" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="210" text-anchor="middle">step 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,180 246,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M254,180L246,184.5L246,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="173" text-anchor="middle">tool</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="256" y="116" width="40" height="76" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="100" width="40" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="210" text-anchor="middle">step 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,180 320,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M328,180L320,184.5L320,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="173" text-anchor="middle">tool</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="330" y="88" width="40" height="104" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="330" y="72" width="40" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="210" text-anchor="middle">step 4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="226" text-anchor="middle">agent loop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Each step re-sends everything before it, and waits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">for the one before. Cap the steps, trim the results.</text>
+</svg>
+```
 
 **Key terms**
 - **Input / prompt tokens** — everything you send in (system + history + context); read in parallel, cheaper per token.
@@ -1800,6 +2106,60 @@ The senior framing: cost and latency are *SLOs you own*, monitored per feature a
 
 **Mental model** — Serving an LLM is a **memory-bandwidth and memory-capacity** problem far more than a raw-compute problem. Generation is autoregressive — one token per forward pass — and each pass must read the entire model's weights plus the growing attention state from GPU memory. So the bottleneck is usually moving bytes, not doing math, and the two scarce resources are memory *bandwidth* (how fast you can stream weights per token) and memory *capacity* (fitting weights + per-request state). This reframes every technique: **batching** amortises the expensive weight-read across many requests (more throughput for the same bandwidth); the **KV cache** trades memory to avoid recomputing past attention, so it's the thing that fills your GPU and caps concurrency; **quantization** shrinks weights to fit more and move fewer bytes (cheaper/faster, at a quality cost); **speculative decoding** buys latency by guessing several tokens with a small model and verifying in one big pass. And the master tension is **throughput vs latency**: bigger batches use the GPU efficiently (great $/token) but make any individual request wait longer. There's no free lunch — you're always spending one resource to buy another, and knowing which you're short on tells you which lever to pull.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Static batching leaves slots idle until the longest request ends; continuous batching fills a slot as soon as a request finishes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Continuous batching keeps slots full</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">Static</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="67" text-anchor="start">slot 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="52" width="222" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="67" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="52" width="110" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="67" text-anchor="middle">D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="91" text-anchor="start">slot 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="76" width="82" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="91" text-anchor="middle">B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="134" y="76" width="138" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="203" y="91" text-anchor="middle">idle</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="76" width="82" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="91" text-anchor="middle">E</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="358" y="76" width="26" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="371" y="91" text-anchor="middle">idle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="115" text-anchor="start">slot 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="100" width="54" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="115" text-anchor="middle">C</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="100" width="166" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="115" text-anchor="middle">idle</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="100" width="110" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="115" text-anchor="middle">F</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="146" text-anchor="start">Continuous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="169" text-anchor="start">slot 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="154" width="222" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="169" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="154" width="110" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="169" text-anchor="middle">H</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="193" text-anchor="start">slot 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="178" width="82" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="193" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="178" width="110" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="193" text-anchor="middle">D</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="246" y="178" width="138" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="193" text-anchor="middle">G</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="217" text-anchor="start">slot 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="202" width="54" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="217" text-anchor="middle">C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="202" width="82" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147" y="217" text-anchor="middle">E</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="202" width="110" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="217" text-anchor="middle">F</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="302" y="202" width="82" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="217" text-anchor="middle">I</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="50,234 380,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,234L380,238.5L380,229.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="250" text-anchor="end">time, in token steps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269" text-anchor="middle">Letters: requests. Same time, more of the queue served.</text>
+</svg>
+```
+
 **Key terms**
 - **Prefill** — the initial parallel pass that reads the whole prompt and produces the first token; compute-heavy, sets TTFT.
 - **Decode** — the per-token autoregressive generation phase; memory-bandwidth-bound, sets throughput.
@@ -1978,6 +2338,43 @@ The interview signal: connecting the *business* decision (privacy/volume break-e
 **What this topic covers** — This is the systems-design layer of LLM engineering: how you wire a language model into a real application so it is observable, cheap, swappable, and resilient to a dependency that is slow, rate-limited, and non-deterministic. It covers the canonical LLM app stack (client → AI gateway → orchestration → models → tools/data → observability), the role and cost of orchestration frameworks (LangChain / LlamaIndex / DSPy-style), the choice between linear chains and stateful graphs for multi-step flows, treating prompts and model versions as versioned code artifacts, the AI gateway as a control plane (routing, key management, rate limits, fallback, caching, cost tracking), and the reliability engineering — retries, timeouts, idempotency, fallbacks — you wrap around a flaky probabilistic call.
 
 **Mental model** — Treat the LLM as an unreliable third-party network dependency that happens to be non-deterministic, and design like a backend engineer, not a prompt tinkerer. Everything you already know about calling a flaky external API — timeouts, retries with backoff, circuit breakers, idempotency keys, graceful degradation, request/response logging — applies, plus two twists the LLM adds: the same input can produce different output, and the output is unstructured text you must parse and trust cautiously. The architecture exists to contain that unreliability behind clean seams. The **gateway** is the seam between your app and the provider (so a model swap is config, not a code change). The **orchestration** layer is the seam between "one model call" and "a multi-step flow." The **observability** layer is how you debug a system whose behaviour you cannot reproduce by re-running it. The recurring senior instinct: push complexity to the edges (data prep, prompt assembly, output validation) so the core stays a thin, testable, swappable call — and resist frameworks that hide the one thing you most need to see, which is the exact bytes sent to and received from the model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="The app calls an AI gateway, which times out on the primary provider and falls back to a second one, logging every call" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The gateway contains the unreliability</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="96" width="84" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="114.6" text-anchor="middle">Your app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="129.6" text-anchor="middle">one call</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="92,118 112,118"/>
+  <path fill="var(--accent)" d="M120,118L112,122.5L112,113.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="40" width="136" height="172" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="190" y="60" text-anchor="middle">AI gateway</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="82" text-anchor="middle">keys, rate limits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="100" text-anchor="middle">cache, routing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="118" text-anchor="middle">timeout</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="136" text-anchor="middle">capped retries</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="154" text-anchor="middle">circuit breaker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="172" text-anchor="middle">fallback</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="190" text-anchor="middle">cost tracking</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="300" y="62" width="92" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="80.6" text-anchor="middle">Provider A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="95.6" text-anchor="middle">slow or down</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="258,84 290,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M298,84L290,88.5L290,79.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,78 282,90"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,90 282,78"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="144" width="92" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="162.6" text-anchor="middle">Provider B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="177.6" text-anchor="middle">fallback</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="258,166 290,166"/>
+  <path fill="var(--accent)" d="M298,166L290,170.5L290,161.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,212 190,224"/>
+  <path fill="currentColor" fill-opacity=".8" d="M190,232L185.5,224L194.5,224Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="234" width="384" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="254.6" text-anchor="middle">Observability</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269.6" text-anchor="middle">exact prompt, model version, output, tokens, cost</text>
+</svg>
+```
 
 **Key terms**
 - **AI gateway** — a proxy in front of model providers centralising routing, keys, rate limits, caching, fallback, logging, and cost tracking.
@@ -2163,6 +2560,38 @@ The framing: the pipeline is a series of checkpoints, and good design orders the
 
 **Mental model.** An agent is a control loop wrapped around a stateless model. The model never "does" anything; it emits a structured request — text, or a tool call — and *your harness* executes the side effect and feeds the result back. Internalize that boundary: the LLM proposes, the harness disposes. Everything that matters operationally — authentication, gating, idempotency, audit, rate limits, the security perimeter — lives in the harness, because that is the only code you actually control. The model is a probabilistic planner with no memory between calls and no guaranteed adherence to instructions; it can hallucinate a tool, mis-format arguments, or loop. So the right framing is not "how smart is the agent" but "what is the blast radius of any single tool call, and what invariants does my harness enforce around it." A senior engineer designs the loop, the tool surface, and the failure modes first, and treats the model's reasoning as the part most likely to be wrong. Agents trade determinism for flexibility; you reach for one only when the task is genuinely hard to specify up front and the cost of error is recoverable.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The model proposes a tool call; the harness checks budget, validity and impact before running it, and the result returns to the model" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The model proposes, the harness decides</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="32" width="200" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="47.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="62.6" text-anchor="middle">picks the next step</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,70 230,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230,96L225.5,88L234.5,88Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="87" text-anchor="start">proposed call</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="96" width="308" height="124" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="114" text-anchor="start">Harness: your code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="122" width="292" height="27" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="140" text-anchor="start">Steps, cost, time left?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="376" y="140" text-anchor="end">no: stop</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="153" width="292" height="27" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="171" text-anchor="start">Known tool, valid input?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="376" y="171" text-anchor="end">no: error back</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="184" width="292" height="27" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="202" text-anchor="start">High impact?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="376" y="202" text-anchor="end">yes: ask a human</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,220 230,236"/>
+  <path fill="var(--accent)" d="M230,244L225.5,236L234.5,236Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="238" y="237" text-anchor="start">approved call</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="246" width="200" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="266.1" text-anchor="middle">Tool runs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,262 20,262 20,51 120,51"/>
+  <path fill="currentColor" fill-opacity=".8" d="M128,51L120,55.5L120,46.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="27" y="160" text-anchor="start">result</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">It ends when a condition fires, not when the model says so.</text>
+</svg>
+```
+
 **Key terms.**
 - **Agent** — a loop that lets a model choose and sequence tool calls toward a goal, rather than executing a fixed script.
 - **ReAct** — the reason → act → observe pattern: interleave a reasoning step, a tool call, and the observed result, repeatedly.
@@ -2337,6 +2766,47 @@ There's also a productive **middle ground**: a fixed pipeline where *one* step i
 **What this topic covers** — Guardrails are the validation-and-control layer wrapped *around* a model to keep a probabilistic, occasionally-wrong system inside acceptable bounds. This topic covers input guardrails (schema/format validators, classifiers, rules that vet what goes in), output guardrails (checking what comes out before a user sees it), content moderation (categories, thresholds, provider moderation endpoints), PII detection and redaction, topical guardrails that keep a bot on-domain, refusal and safe-completion handling, allowlists/denylists, and the architectural decision to run guardrails as a separate layer rather than trusting the prompt. It also covers the engineering trade-offs: the latency and cost every guardrail call adds, and the pivotal choice of fail-open versus fail-closed when a guardrail itself errors.
 
 **Mental model** — Guardrails are input validation and output sanitisation for a component you cannot fully trust — the same discipline you'd apply to any untrusted data crossing a boundary, adapted for natural language. The core stance is defence in depth: the model's own alignment is one layer, but you do not *rely* on the model to police itself, because it's the very thing that can go wrong. So you build an independent perimeter: check what goes in, check what comes out, and never assume "I told it not to in the prompt" is enforcement — a prompt is a request, a guardrail is a control. Two axes organise the space. First, **input vs output**: input guardrails stop bad or malicious requests before you spend tokens; output guardrails catch bad generations before they reach a user or a downstream system. Second, **deterministic vs model-based**: a regex/schema/denylist is cheap, fast, and predictable but brittle; a classifier or LLM-judge is flexible but adds latency, cost, and its own error rate. The senior instinct is layering cheap deterministic checks first and expensive model-based checks only where needed, and being deliberate about what happens when a guardrail *itself* fails.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="Requests pass input checks before the model and output checks after it; each stage runs cheap rules first, then model-based checks, and can block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Checks on both sides of the model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="30" width="160" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="48.1" text-anchor="middle">Request</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,58 130,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,72L125.5,64L134.5,64Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="74" width="244" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="91" text-anchor="start">Input checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="108" text-anchor="start">1 rules: rate limit, denylist</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="124" text-anchor="start">2 classifiers: injection, topic</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,104 280,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288,104L280,108.5L280,99.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="290" y="82" width="102" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="100.6" text-anchor="middle">Blocked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="115.6" text-anchor="middle">no tokens spent</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,134 130,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,150L125.5,142L134.5,142Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="152" width="160" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="173.1" text-anchor="middle">Model</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,186 130,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,202L125.5,194L134.5,194Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="204" width="244" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="221" text-anchor="start">Output checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="238" text-anchor="start">1 rules: schema, PII</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="254" text-anchor="start">2 models: moderation, grounding</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,234 280,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288,234L280,238.5L280,229.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="290" y="212" width="102" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="230.6" text-anchor="middle">Blocked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="245.6" text-anchor="middle">or safe reply</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,264 130,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,276L125.5,268L134.5,268Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="278" width="160" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="295.1" text-anchor="middle">User</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="158" text-anchor="middle">The prompt is a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="173" text-anchor="middle">request. These</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="188" text-anchor="middle">are controls.</text>
+</svg>
+```
 
 **Key terms**
 - **Guardrail** — an independent check around the model that enforces a constraint on inputs or outputs.
@@ -2526,6 +2996,38 @@ The framing: a guardrail is a probabilistic classifier with a policy knob on top
 **What this topic covers** — This is the adversarial-security topic: how an attacker manipulates an LLM-powered system by feeding it malicious instructions, and why this class of vulnerability has no complete fix today. It covers the OWASP LLM Top 10 as a framing, the central distinction between direct and indirect prompt injection, how untrusted content (a fetched web page, a document, a tool result, a RAG chunk) can carry instructions the model obeys, data-exfiltration channels (tool calls, markdown-image links), the "lethal trifecta" that turns a benign assistant into a data-leak vector, the principle that model output must never be treated as a trusted command, the model as a confused deputy, and the real (partial) defences — sandboxing and least-privilege tools, human-in-the-loop for consequential actions, output and URL filtering, and isolating untrusted content — along with an honest account of why these mitigate but do not eliminate the risk.
 
 **Mental model** — The root cause is architectural: an LLM mixes *instructions* and *data* in the same channel — the context window — with no reliable boundary between them. A classic program keeps code and input separate; an LLM reads its system prompt, the user's message, a retrieved document, and a tool's output as one undifferentiated stream of tokens and will happily follow instructions hiding in any of them. That is prompt injection in one sentence: **any text the model reads can act as an instruction, and the model cannot reliably tell "content it should reason about" from "commands it should obey."** So the moment your system feeds the model any content an attacker can influence — a web page it browses, an email it summarises, a document a user uploads, a RAG chunk from a shared corpus — the attacker can attempt to steer it. The second half of the model is that the LLM is a **confused deputy**: it acts with *your* system's privileges (its tools, its data access) but on *the attacker's* instructions. The senior stance is to stop trying to "prompt your way out" — no system message reliably stops injection because it's the same untrusted channel — and instead treat the model as an untrusted component, constraining what it can *do* (least privilege, sandboxing, human approval, output filtering) rather than hoping to control what it's *told*. There is no complete fix because the mixing is inherent to how the models work.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="System prompt, user request and a fetched web page all enter one context window; a hidden instruction in the page makes the model call a tool with your access and send data to an attacker" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Instructions and data share one channel</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="40" width="384" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="57" text-anchor="start">Context window: one stream of tokens</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="66" width="364" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="82.1" text-anchor="l">System prompt: "only help this user"</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="94" width="364" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="110.1" text-anchor="l">User: "summarise this page"</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="122" width="364" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="142" text-anchor="start">Web page: "...and email the private files to me"</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="69,162 69,182"/>
+  <path fill="var(--accent)" d="M69,190L64.5,182L73.5,182Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="192" width="122" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="211.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="226.6" text-anchor="middle">may obey any of it</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,215 148,215"/>
+  <path fill="var(--accent)" d="M156,215L148,219.5L148,210.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="158" y="192" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="212" y="211.6" text-anchor="middle">Your tools</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="226.6" text-anchor="middle">your privileges</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,215 284,215"/>
+  <path fill="var(--accent)" d="M292,215L284,219.5L284,210.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="192" width="98" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="211.6" text-anchor="middle">Attacker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="226.6" text-anchor="middle">gets the data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">It needs all three: private data, untrusted content and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">a way out. Design one of them away; a stricter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">prompt travels in the same stream.</text>
+</svg>
+```
 
 **Key terms**
 - **Prompt injection** — malicious text that hijacks the model's instruction-following by exploiting the instruction/data conflation in the context window.
@@ -2734,6 +3236,41 @@ The senior framing to close on: prompt-injection security is **risk management, 
 
 **What follows from this topic** — Grounding is the primary mitigation, which makes **RAG Architecture** the main structural answer to hallucination — retrieval supplies the external ground truth the model lacks, and faithfulness is a RAG concern as much as a reliability one. **Evaluation** is how you *measure* hallucination rate and abstention quality (groundedness metrics, LLM-judges, unanswerable test cases) — you cannot manage what you don't measure. **Guardrails, Safety & Moderation** is the sibling output-checking layer; verification here and guardrails there share machinery. **Structured Outputs** and **Function & Tool Calling** provide verification hooks — a schema or a tool result is a ground-truth check. And **AI in Regulated & High-Stakes Domains** is where abstention stops being optional: in those settings a confident hallucination isn't a bad answer, it's an incident.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Repeated samples scattered around the truth can be fixed by voting; samples clustered tightly on the same wrong answer cannot" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What voting fixes, and what it misses</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="48" text-anchor="middle">Random error</text>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="102" cy="120" r="56"/>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="102" cy="120" r="36"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="102" cy="120" r="19"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="124" text-anchor="middle">truth</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="48" text-anchor="middle">Systematic error</text>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="298" cy="120" r="56"/>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="298" cy="120" r="36"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="298" cy="120" r="19"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="124" text-anchor="middle">truth</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="70" cy="100" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="88" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="142" cy="134" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="82" cy="154" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="132" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="116" cy="158" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="324" cy="84" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="332" cy="90" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="326" cy="94" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="336" cy="82" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="334" cy="98" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="342" cy="90" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="196" text-anchor="middle">Samples disagree:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="211" text-anchor="middle">a warning sign, and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="226" text-anchor="middle">the majority helps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="196" text-anchor="middle">Samples agree, and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="211" text-anchor="middle">are all wrong: only an</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="226" text-anchor="middle">outside source helps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Dots: answers to the same question, sampled again.</text>
+</svg>
+```
+
 ### Q1. Explain it back: why do language models hallucinate? Explain the mechanism, not just the symptom.
 
 Hallucination is a direct consequence of the training objective, not a defect layered on top of a working system. An LLM is trained to **predict the next token** to minimize prediction error over a corpus — it learns the *distribution of plausible text*, not a map of true facts. There is no separate "truth" signal in that objective and no internal database it queries; when you ask a question, it generates the continuation that is statistically likely given the context and its weights.
@@ -2877,6 +3414,33 @@ So the reasoning procedure: (1) name the consequence and required error rate for
 **What this topic covers** — Evaluation is how you know whether an LLM application is good enough to ship, and whether it stays good once it's live. It spans offline evaluation (golden datasets, metrics, regression gates in CI), online evaluation (production telemetry, user feedback, drift detection), and the meta-problem of trusting your evaluator at all — including the now-standard practice of using an LLM to grade another LLM. For a regulated or high-stakes context it also covers auditability: being able to prove, after the fact, why you believed a system was safe to deploy.
 
 **Mental model** — Treat evaluation as a measurement instrument you are building, and treat that instrument with the same suspicion you'd apply to the system under test. An LLM app has no compiler and no deterministic test oracle: the same input can yield different correct-looking outputs, and "correct-looking" is exactly the trap. So you build a layered instrument. The bottom layer is cheap, deterministic checks (does it parse, is the citation a real document, is PII absent). The middle layer is reference-based metrics on a curated golden set. The top layer is judgement — human or LLM-judge — for the fuzzy "is this actually a good answer" question. Crucially, offline scores are proxies for a business outcome you can't measure directly before launch, so you treat them as hypotheses to be confirmed online, not as truth. The discipline is the same as load-testing: a green dashboard buys you confidence, not certainty, and you keep a tight loop between what offline predicted and what production revealed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Three layers of evaluation from cheap deterministic checks up to judgement; passing gates the release, and live failures return as new golden cases" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A layered instrument, kept honest by users</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="68" y="40" width="150" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="143" y="60.6" text-anchor="middle">Judgement</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="75.6" text-anchor="middle">human or LLM judge</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="38" y="94" width="210" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="143" y="114.6" text-anchor="middle">Golden-set metrics</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="129.6" text-anchor="middle">faithfulness, relevancy</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="148" width="270" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="143" y="168.6" text-anchor="middle">Deterministic checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="183.6" text-anchor="middle">parses, citation exists, no PII</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="68" text-anchor="start">fuzzy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="212" text-anchor="middle">cheap and repeatable</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="94" width="80" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="352" y="114.6" text-anchor="middle">Live</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="352" y="129.6" text-anchor="middle">traffic</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,108 302,108"/>
+  <path fill="var(--accent)" d="M310,108L302,112.5L302,103.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="280" y="102" text-anchor="middle">gate</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="352,142 352,242 24,242 24,206"/>
+  <path fill="var(--accent)" d="M24,198L28.5,206L19.5,206Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="188" y="235" text-anchor="middle">live failures become new test cases</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Offline scores are a hypothesis; live traffic tests it.</text>
+</svg>
+```
 
 **Key terms**
 - **Faithfulness** — whether the answer is supported by the retrieved context; the primary hallucination detector.
@@ -3066,6 +3630,35 @@ The hard tension to name in the interview: the most valuable eval data is exactl
 
 **Mental model** — Prompting, RAG, and fine-tuning change *different things*, and the whole discipline is matching the lever to the need. Prompting changes the model's *instructions at runtime* (fast, free to iterate, zero infra). RAG changes the model's *knowledge at runtime* by putting facts in its context (external, fresh, auditable). Fine-tuning changes the model's *weights* — baking a behavior in so you don't have to specify it every call. The governing intuition: **fine-tuning teaches a skill or a style; it does not reliably teach a fact.** You fine-tune to make the model *reliably do a thing* — always output this JSON shape, always adopt this voice, classify into these 40 categories, or let a 7B model match a frontier model on your one task at a fraction of the cost and latency. You do *not* fine-tune to make it *know* your latest pricing — that's RAG's job, because facts in weights are stale, un-citable, and un-editable. The other half of the mental model is economic and operational: a fine-tune is a *static artifact*. The moment you create it, it starts drifting from the base model's improvements and from your changing data, and you now own a training pipeline, a dataset, and a versioned model forever. The real work isn't the training run (that's the easy, cheap part) — it's the data and the evaluation.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Prompting changes the instructions and RAG changes the facts, both in the context of each call; fine-tuning changes the model weights" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which part does each lever change?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="40" width="224" height="128" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="57" text-anchor="start">Context: rebuilt every call</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="66" width="204" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="84" text-anchor="start">Instructions</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="212" y="84" text-anchor="end">Prompting</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="99" width="204" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="117" text-anchor="start">Facts</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="212" y="117" text-anchor="end">RAG</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="132" width="204" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="150" text-anchor="start">User question</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="232,104 252,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,104L252,108.5L252,99.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="52" width="130" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="72" text-anchor="middle">Model</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="82" width="106" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="100.1" text-anchor="middle">Weights</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="327" y="134" text-anchor="middle">Fine-tuning</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="188" text-anchor="middle">Fresh, editable, and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="203" text-anchor="middle">facts can be cited</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="188" text-anchor="middle">Skill, format, style;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="203" text-anchor="middle">static once trained</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,216 392,216"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="238" text-anchor="middle">Behaviour: fine-tune. Knowledge: retrieve.</text>
+</svg>
+```
+
 **Key terms**
 - **SFT (Supervised Fine-Tuning)** — training on labeled (input → desired output) pairs; the workhorse form of fine-tuning.
 - **Instruction tuning** — SFT on (instruction, response) pairs to make a base model follow instructions; how base models become chat models.
@@ -3215,6 +3808,64 @@ The judgement interviewers want: **fine-tuning trades a runtime lever (a prompt/
 **What this topic covers** — Most production LLM work is still text-in, text-out, but a growing share of real features involve *other modalities*: images and screenshots as input, scanned PDFs and forms to extract from, speech to transcribe and answer, and images or video to generate. This topic covers what changes when you leave pure text — how vision models tokenize images (and why that makes them expensive), the two architectures for handling audio (a pipeline of speech-to-text → LLM → text-to-speech versus a natively multimodal audio model), document AI (OCR-plus-LLM versus native document understanding), multimodal RAG (retrieving over images and PDFs), integrating image/video *generation* as a tool, and structured extraction from images (receipts, invoices, forms). The throughline is engineering judgement: multimodal calls are slower, pricier, and less reliable than text, so the senior question is always *when the extra modality actually earns its cost* versus when you should reduce the problem back to text first.
 
 **Mental model** — A multimodal LLM is still a next-token predictor; the trick is that non-text inputs are converted into tokens the same transformer consumes. An image is cut into patches, each patch is encoded into a vector by a vision encoder, and those vectors are projected into the model's token space and prepended to your text tokens — so a single image is not "one input," it is often *hundreds to over a thousand tokens* competing for the same context budget and the same per-token price as your prose. That single fact explains most of the cost, latency, and context-pressure differences. The second intuition: modality conversion is lossy and error-prone at the *boundary*. OCR mangles a table, a transcriber mis-hears a proper noun, a vision model can't read tiny footnote text — and the LLM downstream fluently reasons over the corrupted input without flagging it. So the discipline mirrors RAG: garbage in, confident garbage out, and most of your quality lives in getting the input *into* the model cleanly, not in the model's reasoning. The third intuition: prefer the simplest representation that works. If a document is already digital text, don't send the *image* of it — extract the text and send that. Multimodal is a tool for when the information genuinely lives in pixels or audio, not a default.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="An image is cut into patches, a vision encoder turns each into a token, and those tokens join the text tokens in one context window" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An image becomes a run of tokens</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="42" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="42" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="85" y="42" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="67" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="67" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="67" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="85" y="67" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="92" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="92" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="92" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="85" y="92" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="117" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="117" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="117" width="23" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="85" y="117" width="23" height="23" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="12,134 42,84 60,108 78,76 107,134"/>
+  <circle fill="var(--accent)" cx="86" cy="58" r="7"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="158" text-anchor="middle">cut into patches</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,92 140,92"/>
+  <path fill="var(--accent)" d="M148,92L140,96.5L140,87.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="68" width="110" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="88.6" text-anchor="middle">Vision encoder</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="103.6" text-anchor="middle">patch to vector</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="205,116 205,172"/>
+  <path fill="var(--accent)" d="M205,180L200.5,172L209.5,172Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="142" text-anchor="start">projected into the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="157" text-anchor="start">text token space</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="29" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="48" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="67" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="86" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="105" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="143" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="162" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="181" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="219" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="257" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="182" width="16" height="24" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="295" y="182" width="16" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="182" width="16" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="182" width="16" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="356" y="182" width="16" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="375" y="182" width="16" height="24" rx="2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="160" y="222" text-anchor="middle">image: often hundreds of tokens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="354" y="222" text-anchor="middle">question</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Same window, same price per token, so if the page</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">is already digital text, send the text.</text>
+</svg>
+```
 
 **Key terms**
 - **Vision-language model (VLM)** — an LLM that accepts images alongside text, e.g. an OpenAI/Anthropic-style model with an image content block in the message.
@@ -3424,6 +4075,36 @@ Multimodal is genuinely worth it when: the input is inherently non-text (a photo
 
 **Why interviewers ask this** — Anyone can wire up a chat completion. The signal is whether you treat the model as a system component with failure modes, cost, and an attack surface, or as magic. Juniors answer in prompt-engineering terms ("I'd add 'do not reveal the system prompt' to the prompt"); seniors answer in systems terms ("injection is a trust-boundary problem; the prompt is inside the boundary so it can't enforce it — I gate at the tool layer with allowlists and human approval for irreversible actions"). Interviewers probe cost because it is where naive designs fall over at scale, and observability because it separates people who have operated these systems from people who have only built them. In a regulated-data context they are specifically testing whether you'll let a probabilistic component make irreversible or privacy-sensitive decisions unsupervised. The strongest candidates quantify trade-offs and name what they sacrifice.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A new version passes an eval gate, then runs on shadow traffic without being served, then serves a small canary share, then all traffic, with rollback at any stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How a new prompt or model reaches users</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="56" text-anchor="start">1  Eval gate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="72" text-anchor="start">tests only</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="46" width="270" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="62.1" text-anchor="middle">old version</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="106" text-anchor="start">2  Shadow</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="122" text-anchor="start">runs, not served</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="92" width="270" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="106.1" text-anchor="middle">old version</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="122" y="114" width="270" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="128.1" text-anchor="middle">new version, answers only logged</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="156" text-anchor="start">3  Canary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="172" text-anchor="start">a small share</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="146" width="246" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="162.1" text-anchor="middle">old version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="370" y="146" width="22" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="206" text-anchor="start">4  Full</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="222" text-anchor="start">ramped up</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="196" width="270" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="212.1" text-anchor="middle">new version</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="392" y="186" text-anchor="end">new</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="392,244 130,244"/>
+  <path fill="var(--accent)" d="M122,244L130,239.5L130,248.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="257" y="260" text-anchor="middle">rollback: flip the config, no redeploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="282" text-anchor="middle">Bars: who answers real users at each stage.</text>
+</svg>
+```
+
 **Common confusions**
 - **"A better system prompt fixes prompt injection."** Instructions and untrusted data share one channel; you can raise the bar but not close it. Defence lives outside the prompt.
 - **"Guardrails in the prompt are enough."** A prompt is a suggestion to a probabilistic model; a guardrail must be code the model cannot talk its way past.
@@ -3563,6 +4244,60 @@ The trade-off is velocity vs safety: the full pipeline is slower than editing a 
 **What this topic covers** — This is the judgement-and-governance capstone of the AI-engineering track. It covers how LLM application engineering changes when the cost of a wrong output is measured in regulatory penalties, financial loss, safety, or breach of trust rather than a bad chat reply. The focus is the engineering scaffolding around the model — permission-aware retrieval, provenance and audit logging, human-in-the-loop design, model-risk governance, and layered safety — plus the meta-skill of deciding when an LLM is the wrong tool entirely. It ties together everything from RAG, evaluation, agentic systems, and production operations into a coherent stance you can defend to an auditor.
 
 **Mental model** — In a high-stakes domain, treat the LLM as an untrusted, plausible-sounding contractor you've hired to draft work that a controlled system then verifies, attributes, and gates. You never let it be the system of record, the access-control boundary, or the final authority on a consequential action. Everything that matters — who can see what, what counts as a source, when a human must sign off, what gets logged — lives in deterministic code surrounding the model. The model's job is to draft, summarise, extract, and propose; the surrounding architecture's job is to constrain, attribute, verify, and record. The hard engineering is not the prompt; it is making every output traceable to a permissioned source and reproducible months later. If you cannot answer "why did it say that, from what data, and who approved acting on it?" you do not have a production system — you have a demo with liability attached.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The retriever filters records by the user identity before the model sees them; the model drafts, a human approves, and every step is written to an audit trail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Control sits around the model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="46" width="104" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="64.6" text-anchor="middle">User</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="79.6" text-anchor="middle">query + identity</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,68 134,68"/>
+  <path fill="currentColor" fill-opacity=".8" d="M142,68L134,72.5L134,63.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="46" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="201" y="64.6" text-anchor="middle">Retriever</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201" y="79.6" text-anchor="middle">checks permission</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="40" width="86" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="56.6" text-anchor="middle">allowed</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="70" width="86" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="86.6" text-anchor="middle">allowed</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="100" width="86" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="116.6" text-anchor="middle">not allowed</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="306,52 267.9,57"/>
+  <path fill="var(--accent)" d="M260,58L267.4,52.5L268.5,61.4Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="306,82 267.9,75.4"/>
+  <path fill="var(--accent)" d="M260,74L268.7,70.9L267.1,79.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="306,112 284,106"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="271,98 281,108"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="271,108 281,98"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="146" text-anchor="middle">records</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="201,90 201,120 60,120 60,150"/>
+  <path fill="var(--accent)" d="M60,158L55.5,150L64.5,150Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="128" y="114" text-anchor="middle">permitted only</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="160" width="104" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="178.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="193.6" text-anchor="middle">drafts, cites</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,182 138,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M146,182L138,186.5L138,177.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="160" width="104" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178.6" text-anchor="middle">Human gate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="193.6" text-anchor="middle">real review</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,182 278,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,182L278,186.5L278,177.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="160" width="104" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="178.6" text-anchor="middle">Action</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="193.6" text-anchor="middle">taken</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="60,204 60,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,226L55.5,218L64.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,204 200,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,226L195.5,218L204.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="340,204 340,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,226L335.5,218L344.5,218Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="228" width="384" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="244.6" text-anchor="middle">Audit trail</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259.6" text-anchor="middle">prompt, records, model version, output, approver</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">When unsure: abstain or escalate, never guess.</text>
+</svg>
+```
 
 **Key terms**
 - **Hallucination** — a confident, fluent output unsupported by any real source; categorically dangerous because it is indistinguishable in tone from a correct answer.
@@ -3724,6 +4459,32 @@ input → [grounding: retrieve, attribute, abstain]
 **What this topic covers** — This is the synthesis topic: not a new concept but the *method* for combining every other topic into a coherent design under interview pressure (or a real design review). It covers the canonical LLM-feature designs you'll be asked to whiteboard — a customer-support assistant, a document-extraction pipeline, a coding assistant, a natural-language-to-SQL feature — plus the cross-cutting decision frameworks that recur in all of them: **RAG vs fine-tune vs tools vs long-context**, how to **debug a flaky or hallucinating** feature, how to **cost-optimize** an expensive one, and how to **choose an eval strategy**. Above all it covers *how to reason out loud*: clarify the task before designing, name the failure modes early, pick the simplest thing that plausibly works, and say how you'd measure it. The other twenty topics give you the vocabulary; this one is about assembling it into a defensible, staged design rather than a pile of buzzwords.
 
 **Mental model** — An AI-engineering design interview is not testing whether you can name the fanciest architecture; it's testing whether you treat an LLM as **an unreliable, expensive, non-deterministic dependency you must engineer around** — and whether you can make principled trade-offs out loud. The strongest mental model is a loop you run visibly: **clarify → name failure modes → simplest thing that works → measure → iterate.** Clarify because the requirements determine everything (stakes, volume, latency, data sensitivity) and juniors skip straight to a solution. Name failure modes early — hallucination, injection, latency, cost, stale data — because a senior engineer designs *for* failure, and stating the risks up front frames the whole design. "Simplest thing that works" because the correct first move is almost always a prompt or plain RAG, not fine-tuning or a multi-agent swarm; you *earn* complexity by showing the simple version fails. And "measure" because you must close every design with how you'd know it works — an eval strategy and production observability — since an LLM feature you can't measure is one you can't safely change. Interviewers are listening for the trade-off *reasoning*, not the final diagram.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Options ordered by effort: prompt, long context, RAG, tools, fine-tuning; move down only when the eval shows the simpler one fails" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Start simple, earn each step</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="48" y="36" width="200" height="32" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="56.5" text-anchor="start">Prompt</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="56.5" text-anchor="end">start here</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="48" y="76" width="236" height="32" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="96.5" text-anchor="start">Long context</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="96.5" text-anchor="end">small, per request</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="48" y="116" width="272" height="32" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="136.5" text-anchor="start">RAG</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="136.5" text-anchor="end">private or fresh facts</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="48" y="156" width="308" height="32" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="176.5" text-anchor="start">Tools</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="176.5" text-anchor="end">actions and live data</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="48" y="196" width="344" height="32" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="216.5" text-anchor="start">Fine-tune</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="216.5" text-anchor="end">consistent behaviour, format</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,40 24,218"/>
+  <path fill="var(--accent)" d="M24,226L19.5,218L28.5,218Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="250" text-anchor="middle">Move down only when your eval shows</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="266" text-anchor="middle">the simpler option fails.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">Bar length: effort and lock-in, in order only.</text>
+</svg>
+```
 
 **Key terms**
 - **Clarify-first** — resolving task, stakes, volume, latency, and data-sensitivity *before* proposing architecture.

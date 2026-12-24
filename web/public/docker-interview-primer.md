@@ -44,6 +44,56 @@ The bedrock every Docker interview stands on: what a container actually *is*, ho
 
 Stop picturing a tiny computer. A container is **one (or a few) normal processes on the host, running directly on the host kernel**, that have been placed inside a set of Linux **namespaces** (so they see their own PID 1, their own network interfaces, their own mount tree, their own hostname) and constrained by **cgroups** (so they can't use more than their share of CPU, memory, or IO). The filesystem they see is a **union mount** — a stack of read-only image layers with a thin writable layer on top. That's it. There is no guest kernel, no hypervisor, no emulated hardware. `ps aux` on the host shows the container's processes as ordinary PIDs; the container just can't *see* them because its PID namespace hides them. This is why containers boot in milliseconds and pack hundreds to a host: they're processes, not machines. It's also why a container built for Linux can't run natively on a Mac kernel — Docker Desktop quietly runs a Linux VM to host the daemon.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Each virtual machine carries its own guest kernel on a hypervisor; containers are processes that share the one host kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where is the kernel?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="48" text-anchor="middle">Virtual machines</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="48" text-anchor="middle">Containers</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="60" width="54" height="102" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="66" width="46" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="37" y="88.1" text-anchor="middle">app</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="108" width="46" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="37" y="127.6" text-anchor="middle">guest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="37" y="142.6" text-anchor="middle">kernel</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="218" y="120" width="54" height="42" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="125" width="46" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="145.1" text-anchor="middle">app</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="69" y="60" width="54" height="102" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="73" y="66" width="46" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="88.1" text-anchor="middle">app</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="73" y="108" width="46" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="127.6" text-anchor="middle">guest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="142.6" text-anchor="middle">kernel</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="277" y="120" width="54" height="42" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="281" y="125" width="46" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="145.1" text-anchor="middle">app</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="128" y="60" width="54" height="102" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="132" y="66" width="46" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="155" y="88.1" text-anchor="middle">app</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="132" y="108" width="46" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="127.6" text-anchor="middle">guest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="142.6" text-anchor="middle">kernel</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="336" y="120" width="54" height="42" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="340" y="125" width="46" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="363" y="145.1" text-anchor="middle">app</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="168" width="172" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="186.1" text-anchor="middle">Hypervisor</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="168" width="172" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="186.1" text-anchor="middle">One host kernel</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="202" width="172" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="220.1" text-anchor="middle">Hardware</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="218" y="202" width="172" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="220.1" text-anchor="middle">Hardware</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="80" text-anchor="middle">Dashed: namespaces</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="95" text-anchor="middle">and cgroups, a fence</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="110" text-anchor="middle">drawn by the kernel</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="250" text-anchor="middle">Boots an OS.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="265" text-anchor="middle">A kernel bug stays inside.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="250" text-anchor="middle">Starts a process.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="265" text-anchor="middle">A kernel bug is shared.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Container** — an isolated process (group) sharing the host kernel, bounded by namespaces + cgroups + a union filesystem.
@@ -262,6 +312,61 @@ The image is Docker's unit of distribution, and this topic is about what one act
 **Mental model**
 
 An image is a **content-addressed bundle**, not a file. At the top sits a **manifest**: a small JSON document listing (a) a **config blob** — the image's env, entrypoint, working dir, and the ordered list of layer digests — and (b) the **layer blobs** themselves, each a compressed tarball of filesystem changes, each identified by its SHA-256 **digest**. Because everything is named by the hash of its content, identical layers are the *same object* everywhere — pulled once, reused across every image and container that references them. A **tag** (`:latest`, `:1.2.3`) is just a human-friendly, *mutable* pointer to a manifest; the manifest's own digest is *immutable*. For multi-arch, the tag can point to a **manifest list** (OCI index) that fans out to one manifest per platform, and the client picks the match. This is why `docker pull` is fast on a warm cache (most layers already exist) and why pinning `@sha256:…` guarantees you get *exactly* the bytes you tested.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A mutable tag points to an index, which points to one manifest per platform, which lists a config blob and layer blobs named by digest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A tag points, a digest identifies</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="20" y="40" width="130" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="61.1" text-anchor="middle">app:1.2.3</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="162" y="54" text-anchor="start">tag: can be moved</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="69" text-anchor="start">to other content</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="85,76 85,90"/>
+  <path fill="var(--accent)" d="M85,98L80.5,90L89.5,90Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="100" width="130" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="115.6" text-anchor="middle">Index</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="130.6" text-anchor="middle">sha256:7f..</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="116" text-anchor="start">from here down, each is named</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="131" text-anchor="start">by the hash of its bytes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,140 60,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,162L55.5,154L64.5,154Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,140 130,151 255,151 255,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M255,162L250.5,154L259.5,154Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="164" width="150" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="179.6" text-anchor="middle">Manifest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="194.6" text-anchor="middle">linux/amd64</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="164" width="150" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="179.6" text-anchor="middle">Manifest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="194.6" text-anchor="middle">linux/arm64</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="38,204 38,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M38,226L33.5,218L42.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,204 95,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,226L90.5,218L99.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="143,204 143,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,226L138.5,218L147.5,218Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="6" y="228" width="64" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="243.6" text-anchor="middle">config</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="258.6" text-anchor="middle">env, cmd</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="228" width="42" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="251.1" text-anchor="middle">layer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="228" width="42" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="251.1" text-anchor="middle">layer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="228" width="64" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="243.6" text-anchor="middle">config</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="258.6" text-anchor="middle">env, cmd</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="228" width="42" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="251.1" text-anchor="middle">layer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="228" width="42" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="317" y="251.1" text-anchor="middle">layer</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="317,204 317,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M317,226L312.5,218L321.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,204 212,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M212,226L207.5,218L216.5,218Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="269,204 269,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M269,226L264.5,218L273.5,218Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">A layer you already have is not pulled again,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="305" text-anchor="middle">whichever image asked for it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -567,6 +672,52 @@ How an image's filesystem is actually assembled and why that design drives build
 
 Picture a stack of transparent sheets. Each **layer** is one sheet holding only the *changes* from an instruction — files added, modified, or whited-out (deleted). The **union filesystem** (overlay2/overlayfs) looks down through the stack from the top and presents the merged result as a single filesystem: `lowerdir` = the read-only image layers, `upperdir` = the container's thin writable layer. Reads resolve to the topmost sheet that has the file. Writes obey **copy-on-write**: to modify a file that lives in a read-only lower layer, the whole file is first *copied up* into the writable layer, then edited there — the lower layer never changes. Two big implications fall out. First, **sharing**: because layers are content-addressed by digest, the same base layer is stored once and shared read-only across every image and running container that references it — pull once, reuse everywhere. Second, **ephemerality**: everything a container writes lands in its private upper layer, which is destroyed on `docker rm` — so data you care about must go in a **volume**, which sits *outside* the union filesystem.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Four files seen through stacked layers: one read from below, one copied up and edited, one hidden by a whiteout, one new in the writable layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Looking down through the sheets</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="96" y="58" width="280" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="74" text-anchor="start">Merged view</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="89" text-anchor="start">what you see</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="116" width="280" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="132" text-anchor="start">Writable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="147" text-anchor="start">upperdir</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="164" width="280" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="180" text-anchor="start">Layer 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="195" text-anchor="start">read-only</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="212" width="280" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="228" text-anchor="start">Layer 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="243" text-anchor="start">read-only</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="64" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="132" y="81.1" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="64" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="81.1" text-anchor="middle">b'</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="316" y="64" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="81.1" text-anchor="middle">d</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="122" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="139.1" text-anchor="middle">b'</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="248" y="122" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268" y="139.1" text-anchor="middle">hide</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="316" y="122" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="139.1" text-anchor="middle">d</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="170" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="187.1" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="218" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="132" y="235.1" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="218" width="40" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268" y="235.1" text-anchor="middle">c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="81" text-anchor="middle">gone</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="132,216 132,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M132,94L136.5,102L127.5,102Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,168 200,160"/>
+  <path fill="var(--accent)" d="M200,152L204.5,160L195.5,160Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="132" y="268" text-anchor="middle">read</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="268" text-anchor="middle">edited</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268" y="268" text-anchor="middle">deleted</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="268" text-anchor="middle">new</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Deleting c only hides it: its bytes still ship.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Layer** — the filesystem diff (added/changed/deleted files) produced by one image-building instruction.
@@ -842,6 +993,49 @@ The Dockerfile is the recipe that turns source code into an image. This topic co
 
 A Dockerfile is a sequence of instructions, read top to bottom, each producing a new **layer** stacked on the one before. Think of it as a series of `docker commit`s you never have to type: start `FROM` a base image, and each `RUN`/`COPY`/`ADD` runs against the result of the previous step and freezes the diff as a new read-only layer. Instructions like `ENV`, `WORKDIR`, `EXPOSE`, `CMD`, `LABEL` only change **image metadata/config**, not the filesystem — they are effectively free. When you run `docker build .`, the CLI tars up the **build context** (that trailing `.`) and ships it to the daemon; the daemon executes each instruction in a throwaway container and snapshots the result. Two consequences fall out of this and explain half of all Dockerfile behaviour: (1) the daemon can only see files inside the context, so `COPY ../thing` fails; (2) order matters, because the layer for each instruction is cached and reused only until an input changes.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="FROM, COPY and RUN each add a filesystem layer; EXPOSE and CMD only write to the image config" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which lines add a layer?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Dockerfile</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="48" text-anchor="middle">Image</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="58" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="75.6" text-anchor="start">FROM node:slim</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="76" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="90" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="107.6" text-anchor="start">COPY package*.json ./</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="108" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="122" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="139.6" text-anchor="start">RUN npm ci</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="140" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="154" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="171.6" text-anchor="start">COPY . .</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="172" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="186" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="203.6" text-anchor="start">EXPOSE 3000</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="218" width="184" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="235.6" text-anchor="start">CMD ["node", "app.js"]</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="58" width="128" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="76.1" text-anchor="start">4  source</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="90" width="128" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="108.1" text-anchor="start">3  node_modules</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="122" width="128" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="140.1" text-anchor="start">2  manifest</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="154" width="128" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="172.1" text-anchor="start">1  base layers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="190" width="128" height="55" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="214.1" text-anchor="middle">Config</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="229.1" text-anchor="middle">port, command</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,232 237,232"/>
+  <path fill="currentColor" fill-opacity=".8" d="M245,232L237,236.5L237,227.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,204 237,204"/>
+  <path fill="currentColor" fill-opacity=".8" d="M245,204L237,208.5L237,199.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,180 222,70"/>
+  <path fill="var(--accent)" d="M222,62L226.5,70L217.5,70Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Each numbered line stacks one layer on the last.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289" text-anchor="middle">Config lines change no files, so they are nearly free.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Base image** — the image named in `FROM`; the starting filesystem. `scratch` is the empty base (nothing, not even a shell).
@@ -1116,6 +1310,40 @@ This is where you turn a working Dockerfile into a *fast, small, reproducible, s
 **Mental model**
 
 Picture the image as a stack of layers, each keyed by a **cache key** = the instruction text plus a hash of its inputs (for `COPY`/`ADD`, the file contents; for `RUN`, just the command string). Docker walks the Dockerfile top-down: as long as each instruction's key matches a previously built layer, it reuses the cache — **for free**. The moment one instruction's key differs, that layer and *every layer after it* are rebuilt, because each layer depends on the exact filesystem produced by the one before. This is the whole game. It means two things: **order least-to-most-volatile** so the volatile stuff (your source) is last and rarely-changing stuff (base image, deps) is cached; and **be deliberate about inputs**, because a stray `COPY . .` early means any file change rebuilds everything. Cleanup has the same logic: deleting a file in a *later* layer doesn't shrink the image, because the earlier layer still contains it — you must create and clean in the *same* `RUN`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="After a source edit, copying source first rebuilds the install step; copying the manifest first keeps the install cached" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">You edited one source file</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">Source first</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="48" text-anchor="middle">Manifest first</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="76.6" text-anchor="middle">FROM node</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="94" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="112.6" text-anchor="middle">COPY . .</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="130" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="148.6" text-anchor="middle">RUN npm ci</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="166" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="184.6" text-anchor="middle">RUN npm run build</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="58" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="76.6" text-anchor="middle">FROM node</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="94" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="112.6" text-anchor="middle">COPY package*.json ./</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="130" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="148.6" text-anchor="middle">RUN npm ci</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="214" y="166" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="184.6" text-anchor="middle">COPY . .</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="214" y="202" width="176" height="29" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="220.6" text-anchor="middle">RUN npm run build</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,240"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="220" text-anchor="middle">The change is high up, so</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="235" text-anchor="middle">npm ci runs every time.</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="254" width="16" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="265" text-anchor="start">from cache</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="254" width="16" height="14" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="232" y="265" text-anchor="start">rebuilt</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">The first changed line rebuilds everything below it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1451,6 +1679,36 @@ Multi-stage builds are the single most effective technique for producing small, 
 
 Think of a multi-stage Dockerfile as several independent mini-Dockerfiles in one file, each starting with its own `FROM`, where later stages can reach back and **copy files out of earlier ones** — but only the **last stage** becomes the image you ship. Everything in the earlier "builder" stages (compilers, SDKs, dev dependencies, source code, intermediate artifacts, build secrets) is used to *produce* an artifact and then **thrown away**. The final stage starts from a clean, minimal base and does nothing but `COPY --from=builder /app/binary /app/binary` and set the entrypoint. So the fat JDK/gcc/`node_modules`-dev that you needed to *build* never reaches production. This is why a Go service can compile in a 900 MB `golang` image and ship as a 10 MB `scratch` image containing one static binary. The mental shift: separate *build environment* from *runtime environment*, in one file, with the artifact as the only bridge.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A large builder stage holds the compiler, source and module cache; only the binary is copied into the small final stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Only the last stage ships</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="58" width="190" height="176" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="48" text-anchor="middle">Stage 1: builder</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="48" text-anchor="middle">Stage 2: final</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="68" width="166" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="84.6" text-anchor="middle">Go toolchain</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="98" width="166" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="114.6" text-anchor="middle">OS packages and shell</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="128" width="166" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="144.6" text-anchor="middle">source code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="158" width="166" height="25" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="174.6" text-anchor="middle">downloaded modules</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="194" width="166" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="213.1" text-anchor="middle">/app/binary</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="256" y="166" width="100" height="68" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="184" text-anchor="middle">scratch</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="194" width="88" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="213.1" text-anchor="middle">binary</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="191,209 251,209"/>
+  <path fill="var(--accent)" d="M259,209L251,213.5L251,204.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="229" y="184" text-anchor="middle">COPY</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="229" y="199" text-anchor="middle">--from</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="252" text-anchor="middle">about 900 MB, discarded</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="306" y="252" text-anchor="middle">about 10 MB, shipped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">No compiler or shell left for an attacker to use.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Stage** — a section beginning with `FROM`; has its own filesystem, discarded unless it's the final stage or is copied from.
@@ -1772,6 +2030,68 @@ How to choose a base image and keep the final image small, secure, and debuggabl
 
 Image size is a **tax you pay on every operation**: every `docker pull` and `docker push`, every node that cold-starts a pod, every CI job that builds or pulls the base. A 1GB image pulled onto 50 fresh nodes is 50GB of network transfer and slow autoscaling; a 20MB image is invisible. So the goal is: **ship only what the app needs to run at runtime — nothing to build it, nothing to debug it, nothing you forgot to delete.** The dominant lever is the **multi-stage build**: a fat "builder" stage with compilers, headers, and package managers, then a minimal final stage that `COPY --from=builder` only the compiled artifact. The base image you land that artifact on sits on a spectrum from `ubuntu` (familiar, glibc, ~70MB+) down through `debian-slim` and `alpine` (~5MB, but musl libc) to `distroless` (no shell/package manager) and `scratch` (literally empty). Smaller is better *until* it costs you more in debugging time or compatibility bugs than it saves. The senior move is picking the right point on that spectrum for your language and team.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="From ubuntu down to scratch each base drops something: extras, then glibc for musl, then the shell and package manager, then everything" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each base still contains</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="54" text-anchor="middle">C library</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="213" y="54" text-anchor="middle">Shell</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="54" text-anchor="middle">Pkg manager</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="54" text-anchor="middle">Extras</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="79" text-anchor="start">ubuntu</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="94" text-anchor="start">70 MB and up</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="68" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="86.1" text-anchor="middle">glibc</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="68" width="60" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="86.1" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="68" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="86.1" text-anchor="middle">apt</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="68" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="86.1" text-anchor="middle">docs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="121" text-anchor="start">debian-slim</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="136" text-anchor="start">30 to 80 MB</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="110" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="128.1" text-anchor="middle">glibc</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="110" width="60" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="128.1" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="110" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="128.1" text-anchor="middle">apt</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="110" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="128.1" text-anchor="middle"></text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="163" text-anchor="start">alpine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="178" text-anchor="start">about 5 MB</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="152" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="170.1" text-anchor="middle">musl</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="152" width="60" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="170.1" text-anchor="middle">BusyBox</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="152" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="170.1" text-anchor="middle">apk</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="152" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="170.1" text-anchor="middle"></text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="205" text-anchor="start">distroless</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="220" text-anchor="start">2 to 20 MB</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="194" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="212.1" text-anchor="middle">glibc</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="183" y="194" width="60" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="212.1" text-anchor="middle"></text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="194" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="212.1" text-anchor="middle"></text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="194" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="212.1" text-anchor="middle"></text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="247" text-anchor="start">scratch</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="262" text-anchor="start">0 MB</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="112" y="236" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="254.1" text-anchor="middle"></text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="183" y="236" width="60" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="254.1" text-anchor="middle"></text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="236" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="254.1" text-anchor="middle"></text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="236" width="56" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="254.1" text-anchor="middle"></text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">musl is the odd one out: glibc-only binaries break.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">scratch runs only fully static binaries.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Base image** — the `FROM` your image starts from; everything you add layers on top of it.
@@ -1996,6 +2316,38 @@ How a container actually starts, what runs as its main process, and why containe
 **Mental model**
 
 A container is **one main process** — the thing you point `ENTRYPOINT`/`CMD` at — running as **PID 1** inside the container's PID namespace. When Docker stops a container it sends **SIGTERM to PID 1**, waits a grace period (default 10s), then **SIGKILL**s. So graceful shutdown depends entirely on PID 1 (a) *being* your app and (b) *receiving and handling* SIGTERM. Two things break this. First, **shell form** (`CMD nginx -g '...'`) wraps your command in `/bin/sh -c`, making the **shell** PID 1; the shell doesn't forward SIGTERM to its child, so your app never hears the stop signal, sits through the 10s grace period, and gets SIGKILLed — no clean shutdown. Second, **PID 1 is special**: the kernel doesn't give it default signal handlers, and it's responsible for **reaping zombie** (orphaned, exited) child processes — jobs a normal app process isn't built for. The fixes: use **exec form** so your app *is* PID 1 and gets signals directly, use `exec "$@"` in wrapper scripts to hand off PID 1, and use `--init`/tini when you need a real init to reap zombies and forward signals.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="In exec form the app is PID 1, gets SIGTERM and exits at once; in shell form sh is PID 1, the app never hears it and is killed after 10 seconds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What docker stop reaches</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">Exec form</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="62" text-anchor="start">CMD ["python", "app.py"]</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="72" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="93.1" text-anchor="middle">PID 1: python</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="76" width="40" height="26" rx="4"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="86" text-anchor="start">drains and exits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="101" text-anchor="start">well inside the 10 s</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,126 390,126"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="148" text-anchor="start">Shell form</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="164" text-anchor="start">CMD python app.py</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="174" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="195.1" text-anchor="middle">PID 1: sh</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,208 30,229"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,229 46,229"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="46" y="214" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="88" y="233.1" text-anchor="middle">python</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="160" y="178" width="206" height="26" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="195" text-anchor="middle">app never told, still running</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="160,208 160,254"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="366,208 366,254"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,254 366,254"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="270" text-anchor="middle">0 s</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="366" y="270" text-anchor="middle">10 s</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="225" text-anchor="start">SIGTERM</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="360" y="225" text-anchor="end">SIGKILL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">sh gets the signal and does not pass it on.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2263,6 +2615,37 @@ The modern Docker build engine and how to use it to build fast, secure, multi-ar
 **Mental model**
 
 Old-Docker built a Dockerfile **linearly**, one instruction at a time, with a crude cache. **BuildKit** models the build as a **dependency graph (DAG)**: independent stages run **in parallel**, unused stages are skipped, and caching is content-addressed and far smarter. On top of that graph, BuildKit adds **`RUN --mount`**: you can mount things *for the duration of a single `RUN`* that **don't become part of any layer** — a **secret** (a token available only while that command runs), an **SSH agent** socket (for `git clone` of private deps), a **cache** directory (persist npm/apt/go caches across builds), or a **bind** of the build context. The crucial security consequence: a `--secret` mounted into a `RUN` is *gone* when the layer is committed — it never lands in image history — whereas an `ARG`/`ENV`/`COPY`'d secret persists **forever** in a layer, recoverable by anyone with the image. **buildx** is the CLI front-end that drives BuildKit and adds **multi-arch** builds (one `docker buildx build --platform linux/amd64,linux/arm64` producing a manifest list), plus **registry cache** (`--cache-to/--cache-from`) so ephemeral CI runners share a build cache. The mental shift: builds are a graph, secrets are mounts not layers, and cache is something you export and import.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A token passed as a build ARG stays in the image history; a secret mount exists only while its RUN executes and is in no layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the build token goes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">ARG or COPY</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="48" text-anchor="middle">--mount=type=secret</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,60 200,250"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="72" width="168" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="93.1" text-anchor="middle">RUN npm ci</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="160" width="168" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="181.1" text-anchor="middle">FROM node</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="116" width="168" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="137.1" text-anchor="middle">ARG NPM_TOKEN=abc</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="218" text-anchor="middle">Stays in the history of every</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="233" text-anchor="middle">copy, even if removed later.</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="72" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="264" y="93.1" text-anchor="middle">RUN npm ci</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="330" y="72" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="360" y="93.1" text-anchor="middle">token</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="329,89 321,89"/>
+  <path fill="var(--accent)" d="M313,89L321,84.5L321,93.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="116" width="168" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="137.1" text-anchor="middle">COPY package.json</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="160" width="168" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="181.1" text-anchor="middle">FROM node</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="218" text-anchor="middle">Present while that RUN runs,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="233" text-anchor="middle">then unmounted. In no layer.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="272" text-anchor="middle">Anyone who can pull the image can read</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="288" text-anchor="middle">everything on the left.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2561,6 +2944,48 @@ How images get from a build machine to wherever they run — the **registry** la
 
 Treat a registry as a **content-addressable blob store with a naming layer on top**. Underneath, an image is a set of layer blobs and a config blob, each addressed by its `sha256` digest, plus a **manifest** that lists them. On top of that immutable content sits a **mutable tag** — a human-friendly pointer (`app:1.2.3`) that can be re-pointed at any time. That single distinction drives every senior decision in this topic: **tags lie, digests don't**. When you `docker pull app:1.2.3`, the registry resolves the tag to a manifest digest and streams down only the layers you don't already have (content-addressing means shared base layers are downloaded once). "Promoting" an image between dev/staging/prod should therefore mean **moving the same digest forward**, never rebuilding — a rebuild produces different bytes and voids everything you tested. Think of the registry as the boundary between *build-time* and *run-time*: build once, push once, pull that exact artifact everywhere.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Promoting moves one digest from dev to staging to prod; rebuilding per environment produces three different digests" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Promote the bytes, do not rebuild them</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="50" text-anchor="middle">dev</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="50" text-anchor="middle">staging</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="50" text-anchor="middle">prod</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="80" text-anchor="start">Build once</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="95" text-anchor="start">promote it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="64" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="79.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="94.6" text-anchor="middle">ab12</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="64" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="79.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="94.6" text-anchor="middle">ab12</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="302" y="64" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="79.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="94.6" text-anchor="middle">ab12</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="191,83 196,83"/>
+  <path fill="var(--accent)" d="M204,83L196,87.5L196,78.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="287,83 292,83"/>
+  <path fill="var(--accent)" d="M300,83L292,87.5L292,78.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="246" y="122" text-anchor="middle">prod runs exactly what staging tested</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,138 392,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="168" text-anchor="start">Rebuild</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="183" text-anchor="start">per stage</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="152" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="167.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="182.6" text-anchor="middle">ab12</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="152" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="167.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="182.6" text-anchor="middle">c7f0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="152" width="80" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="167.6" text-anchor="middle">sha256:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="182.6" text-anchor="middle">93de</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="176" text-anchor="middle">≠</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="176" text-anchor="middle">≠</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="210" text-anchor="middle">prod runs bytes nobody tested</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">A tag is a label you can move at any time.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">A digest names exact bytes: deploy by digest.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Registry** — a server implementing the OCI distribution API that stores and serves images (Docker Hub, GHCR, ECR, Harbor).
@@ -2804,6 +3229,47 @@ The single most-used command in Docker — `docker run` — and everything aroun
 **Mental model**
 
 A container is **one main process (PID 1) plus its isolated environment** — namespaces, cgroups, and a writable layer over the image. `docker run` = *create a container from an image, then start it, running its entrypoint/command as PID 1*. The container lives **exactly as long as PID 1 lives**. When that process exits, the container exits — full stop. This one rule dissolves most confusion in this topic: containers aren't little VMs you log into; they're a process wrapper. "It exited immediately" almost always means PID 1 ran and finished (or crashed). "It won't stop gracefully" usually means PID 1 isn't receiving SIGTERM. `docker exec` doesn't restart or re-run the entrypoint; it **injects an additional process** into the already-running namespace. The **exit code** of PID 1 is surfaced as the container's exit code, and Linux signal conventions (`128 + signal`) let you read *how* it died. Keep "a container is a process" in your head and `run`, `stop`, `exec`, exit codes, and restart policies all become obvious.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Container states: created, running and exited, with docker start, PID 1 exiting, restart policy and docker rm between them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The container lives as long as PID 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="50" width="92" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="71.1" text-anchor="middle">created</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="50" width="92" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="71.1" text-anchor="middle">running</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="298" y="50" width="92" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="71.1" text-anchor="middle">exited</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,67 143,67"/>
+  <path fill="currentColor" fill-opacity=".8" d="M151,67L143,71.5L143,62.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="59" text-anchor="middle">start</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,67 287,67"/>
+  <path fill="var(--accent)" d="M295,67L287,71.5L287,62.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="272" y="42" text-anchor="middle">PID 1 exits</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="344,86 344,116 200,116 200,95"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,87L204.5,95L195.5,95Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="132" text-anchor="middle">start, or restart policy</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="372,86 372,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M372,156L367.5,148L376.5,148Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="152" text-anchor="end">docker rm</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="158" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="177.1" text-anchor="middle">gone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="120" text-anchor="start">docker run is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="135" text-anchor="start">create + start</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="180" text-anchor="start">What the exit code says</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="192" width="44" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="207.6" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="208" text-anchor="start">finished: nothing kept PID 1 alive</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="220" width="44" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="235.6" text-anchor="middle">137</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="236" text-anchor="start">128 + 9: SIGKILL, often out of memory</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="248" width="44" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="263.6" text-anchor="middle">143</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="264" text-anchor="start">128 + 15: SIGTERM, a normal docker stop</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="276" width="44" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="291.6" text-anchor="middle">127</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="292" text-anchor="start">the command was not found</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3094,6 +3560,40 @@ How containers get network connectivity and talk to each other, the host, and th
 
 Each container gets its **own network namespace** — its own interfaces, IP, routing table, and loopback. So **`localhost` inside a container means *that container*, never the host**. By default, containers attach to the **`bridge`** network: Docker creates a virtual Linux bridge (`docker0`), gives each container a private IP on it, and NATs their outbound traffic to the host's IP. To reach a container **from outside**, you must **publish** a port (`-p`), which installs an iptables **DNAT** rule forwarding a host port to the container's IP:port. The single most important nuance: the **default** bridge gives containers IPs but **no DNS** — they can only reach each other by raw IP. A **user-defined** bridge adds Docker's **embedded DNS** (at `127.0.0.11`) so containers resolve **each other by name/alias**. That's why the modern answer to "how do my services find each other" is *put them on a user-defined network (or a compose network) and call them by name* — never hardcode container IPs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="On the default bridge a lookup of db fails; on a user-defined bridge the embedded DNS at 127.0.0.11 answers with its address" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">app looks up the name "db"</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">Default bridge: addresses, no names</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="54" width="380" height="84" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="78" width="70" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="100.1" text-anchor="middle">app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="308" y="78" width="70" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="100.1" text-anchor="middle">db</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="94,96 182,96"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="185,89 199,103"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="185,103 199,89"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="88" text-anchor="middle">db?</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192" y="122" text-anchor="middle">no DNS here: lookup fails</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="164" text-anchor="start">User-defined bridge: names work</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="172" width="380" height="84" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="196" width="70" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="218.1" text-anchor="middle">app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="308" y="196" width="70" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="218.1" text-anchor="middle">db</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="178" width="112" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="192.6" text-anchor="middle">DNS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="207.6" text-anchor="middle">127.0.0.11</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,204 131.1,198.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M139,197L131.8,202.7L130.4,193.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="190" text-anchor="middle">db?</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,226 297,226"/>
+  <path fill="var(--accent)" d="M305,226L297,230.5L297,221.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="244" text-anchor="middle">then connects by address</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Compose creates the second kind for you.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">Never write container addresses down.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Network namespace** — the per-container isolated network stack (own interfaces, IP, loopback).
@@ -3376,6 +3876,43 @@ How Docker actually connects containers — to each other, to the host, and to t
 
 A container is just a process in its own **network namespace** — its own interfaces, routing table, and iptables rules, isolated from the host. Docker connects that namespace to the rest of the world with a **virtual ethernet (veth) pair**: think of it as a virtual cable with two ends. One end lands inside the container (as `eth0`), the other end attaches to a Linux **bridge** on the host (`docker0` for the default bridge, `br-<id>` for user-defined ones). The bridge is a virtual L2 switch: containers plugged into the same bridge can talk directly; containers on different bridges cannot, because there's no L2 path and Docker's iptables rules drop the cross-bridge traffic. For a container to reach the internet, its private IP (say 172.17.0.2) has to be translated to the host's IP — that's the **MASQUERADE** (source NAT) rule on the `POSTROUTING` chain. For the outside world to reach a container, a published port needs **DNAT** on `PREROUTING` rewriting `host:8080` to `container:80`. Once you hold "namespace + veth + bridge + iptables NAT" in your head, every Docker networking behaviour — DNS, isolation, published ports, host mode — is a variation on that theme.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 324" role="img" aria-label="Inside the host, each container connects by a veth pair to the docker0 bridge; iptables rewrites addresses between the bridge and the host interface" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The path of a packet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="34" width="344" height="220" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="52" text-anchor="start">Host</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="24" y="62" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="80" text-anchor="middle">container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="96" text-anchor="middle">eth0 172.17.0.2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,112 94,140"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="196" y="62" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="80" text-anchor="middle">container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="96" text-anchor="middle">eth0 172.17.0.3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="266,112 266,140"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="131" text-anchor="start">veth pair</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="274" y="131" text-anchor="start">veth pair</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="142" width="312" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="160.1" text-anchor="middle">docker0: a virtual switch</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,172 94,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,188L89.5,180L98.5,180Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,188 266,180"/>
+  <path fill="var(--accent)" d="M266,172L270.5,180L261.5,180Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="190" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="211.6" text-anchor="middle">MASQUERADE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="226.6" text-anchor="middle">source: host address</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="190" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="211.6" text-anchor="middle">DNAT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="226.6" text-anchor="middle">to 172.17.0.3:80</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,242 94,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,276L89.5,268L98.5,268Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,276 266,250"/>
+  <path fill="var(--accent)" d="M266,242L270.5,250L261.5,250Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="292" text-anchor="middle">out to the internet</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="266" y="292" text-anchor="middle">in to host:8080</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="315" text-anchor="middle">Same bridge: direct. Another bridge: dropped.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Network namespace** — the kernel isolation primitive giving each container its own interfaces, routes, and firewall rules.
@@ -3628,6 +4165,43 @@ How data survives — or doesn't — in Docker. A container's filesystem is a st
 **Mental model**
 
 Picture the container filesystem as a stack: **read-only image layers** at the bottom, a **thin writable layer** (copy-on-write via overlayfs) on top. Writes go to that top layer; it's born with the container and **dies with it**. A **mount** punches a hole in that stack: at a chosen path, the container sees storage that lives *outside* the union filesystem and therefore outlives the container. That's the entire point of volumes. The three flavours differ only in *where* that outside storage lives: a **named volume** is a directory Docker manages under `/var/lib/docker/volumes` (portable, lifecycle-managed, driver-pluggable); a **bind mount** is a specific **host path** you choose (great for editing source live in dev); a **tmpfs** is **RAM** (fast, never hits disk, gone on stop — for secrets and scratch). Hold onto "the writable layer is ephemeral; mounts are how data escapes it," and every rule — why prod uses named volumes, why bind mounts are a dev tool, why anonymous volumes surprise you — follows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A container writable layer is deleted with the container, while mounts reach storage outside it: a named volume, a host path, or memory" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Mounts are holes in the stack</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="58" width="150" height="150" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="48" text-anchor="middle">Container</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="20" y="68" width="130" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="95.6" text-anchor="middle">Writable layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="110.6" text-anchor="middle">dies on docker rm</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="138" width="130" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="164.6" text-anchor="middle">Image layers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="179.6" text-anchor="middle">read-only</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="48" text-anchor="middle">Outside it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="58" width="156" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="75.6" text-anchor="middle">Named volume</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="90.6" text-anchor="middle">Docker manages it</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,79 213,79"/>
+  <path fill="var(--accent)" d="M221,79L213,83.5L213,74.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="112" width="156" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="129.6" text-anchor="middle">Bind mount</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="144.6" text-anchor="middle">a host path you pick</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,133 213,133"/>
+  <path fill="currentColor" fill-opacity=".8" d="M221,133L213,137.5L213,128.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="166" width="156" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="183.6" text-anchor="middle">tmpfs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="198.6" text-anchor="middle">memory only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,187 213,187"/>
+  <path fill="currentColor" fill-opacity=".8" d="M221,187L213,191.5L213,182.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="70" text-anchor="middle">/data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="124" text-anchor="middle">/src</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="178" text-anchor="middle">/tmp</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,222 390,222"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="242" text-anchor="start">After docker rm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="260" text-anchor="start">Volume and host files stay. Memory and layer are gone.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="280" text-anchor="start">Volumes stay until you delete them, so they pile up.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3932,6 +4506,38 @@ Docker Compose — defining and running a **multi-container application declarat
 **Mental model**
 
 Think of Compose as **`docker run` for a whole application, written down**. Every flag you'd pass to `docker run` — image, ports, env vars, volumes, network, restart policy — becomes a **key under a service** in `docker-compose.yml`. Compose reads that file and reconciles reality to match it: it creates a dedicated **project** (namespaced by the directory/`-p` name), an implicit **user-defined bridge network** all services join, any declared **volumes**, and one container per service. The single most valuable thing it does is that network: because services share a user-defined network, Compose's embedded DNS lets them reach each other **by service name** (`db`, `redis`, `api`) with zero hardcoded IPs — the exact convenience that raw `docker run` lacks. Compose is **declarative and idempotent**: `up` again after an edit and it recreates only what changed. And it's **local-first**: brilliant for standing up your app's full stack on one machine for development or CI, deliberately *not* a production cluster orchestrator.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A Compose project holds web, db and cache on one network, only web is published, and db data sits in a named volume that survives down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One file, one project</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="56" width="340" height="172" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="74" text-anchor="start">Project network</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="92" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="116.1" text-anchor="middle">web</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="84" width="90" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="106.1" text-anchor="middle">db</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="134" width="90" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="156.1" text-anchor="middle">cache</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,106 189,102.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,102L189.2,106.9L188.8,97.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,120 189.5,147.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,150L187.9,151.4L191.1,143Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="97" text-anchor="middle">db:5432</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="160" text-anchor="middle">cache:6379</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="72,42 72,81"/>
+  <path fill="var(--accent)" d="M72,89L67.5,81L76.5,81Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="82" y="48" text-anchor="start">ports: the only way in</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="200" y="186" width="120" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="206.1" text-anchor="middle">pgdata volume</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="290,102 306,102 306,183"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="196" text-anchor="start">Service names</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="211" text-anchor="start">are host names.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="252" text-anchor="start">down</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="252" text-anchor="start">removes containers and network, keeps pgdata</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="274" text-anchor="start">down -v</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="76" y="274" text-anchor="start">removes pgdata too: the data is lost</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4344,6 +4950,41 @@ Compose beyond the first `docker compose up` — the parts that separate someone
 **Mental model**
 
 Think of Compose as a **declarative front-end over the same `docker run` you'd type by hand** — every key maps to a flag or an API field. A `compose.yaml` describes a *desired state* for a set of services on one host: their images, env, ports, mounts, networks, and dependencies. Compose is a **single-host** orchestrator — it is superb for local dev and small deployments, and deliberately limited in production (no rescheduling, no rolling updates across nodes, no self-healing beyond `restart:`). The two ideas that trip people up: (1) **`depends_on` orders *start*, not *readiness*** — the container being "up" says nothing about the app inside being able to serve traffic, so you either gate on a healthcheck or make the app retry; (2) **compose files *merge*** — a base file plus overrides combine field-by-field, which is how you keep one source of truth and vary it per environment. Everything else — profiles, anchors, `config` — is machinery for keeping that one desired-state document DRY and environment-aware.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="With plain depends_on the app starts while the database is still initialising and crashes; with service_healthy it waits until the healthcheck passes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Started is not ready</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">depends_on: db</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="73" text-anchor="start">db</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="105" text-anchor="start">app</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="44" y="56" width="150" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="73.1" text-anchor="middle">running init</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="194" y="56" width="186" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="287" y="73.1" text-anchor="middle">accepting connections</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="88" width="62" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="105.1" text-anchor="middle">starts</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,95 138,107"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,107 138,95"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="146" y="105" text-anchor="start">connection refused</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,128 390,128"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="152" text-anchor="start">condition: service_healthy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="179" text-anchor="start">db</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="211" text-anchor="start">app</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="44" y="162" width="150" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="179.1" text-anchor="middle">running init</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="194" y="162" width="186" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="287" y="179.1" text-anchor="middle">accepting connections</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="194" width="180" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="211.1" text-anchor="middle">starts and connects</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="44,207 198,207"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="202" text-anchor="middle">waits</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,236 382,236"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,236L382,240.5L382,231.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="252" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="256" text-anchor="start">The healthcheck decides when db is ready.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="274" text-anchor="start">Still retry in the app: databases restart later too.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4848,6 +5489,38 @@ How a container is bounded and observed at runtime — the cgroup limits, the ru
 
 A container is **just a host process** wearing three costumes: namespaces (what it can *see*), a union filesystem (what it *reads/writes*), and **cgroups** (what it can *consume*). Resource management is entirely the cgroups costume. The single most important distinction: **memory is a hard wall, CPU is a rubber band.** Blow past the memory limit and the kernel's OOM killer terminates your process — instantly, exit 137, no negotiation. Blow past the CPU limit and the kernel simply *throttles* you — the process runs slower but never dies. That asymmetry drives everything: memory limits must be sized with real headroom or you get mysterious 137s; CPU limits are safer to set aggressively because the failure mode is latency, not death. The second big idea: **a limit is only useful if the software inside knows about it.** For years the JVM and Node.js read `/proc/meminfo` and saw the *host's* RAM, sized their heaps for that, and got OOM-killed inside a small cgroup. Modern runtimes read the cgroup — but you must verify. Everything else — logging drivers, ulimits, `--shm-size`, `docker stats` — is about not letting a container quietly exhaust a shared host resource, and being able to *see* it when it does.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Memory use that reaches its limit ends in an OOM kill; CPU demand above its limit is flattened and the process keeps running slowly" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A hard wall and a rubber band</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="50" text-anchor="middle">Memory</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="16,62 16,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="16,200 184,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="16,104 184,104"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="50" text-anchor="middle">CPU</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="216,62 216,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="216,200 384,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="216,104 384,104"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="16,186 40,176 62,180 86,152 104,140 120,104"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="114,98 126,110"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="114,110 126,98"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="132" y="122" text-anchor="start">killed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="137" text-anchor="start">exit 137</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="97" text-anchor="start">--memory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="97" text-anchor="start">--cpus</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="216,184 240,168 258,150 280,104 334,104 352,146 382,160"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="280,104 300,72 316,72 334,104"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="78" text-anchor="start">wanted</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="307" y="122" text-anchor="middle">throttled</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="218" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="218" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="242" text-anchor="middle">Over the limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="257" text-anchor="middle">the process dies.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="242" text-anchor="middle">Over the limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="257" text-anchor="middle">it only runs slower.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">So leave real headroom on memory.</text>
+</svg>
+```
+
 **Key terms**
 
 - **cgroup (control group)** — the kernel mechanism that limits/accounts a process group's CPU, memory, PIDs, IO; cgroups v2 is the unified hierarchy on modern hosts.
@@ -5196,6 +5869,40 @@ Hardening containers against escape and compromise — the practices that turn a
 
 Start from the uncomfortable truth: **a container is a process, and the isolation is a kernel feature, not a hardware wall.** Every container on a host shares one kernel; namespaces restrict what a process *sees* and cgroups restrict what it *consumes*, but a kernel vulnerability turns a container breakout into host root. So container security is **defense in depth** — you assume any single layer can fail and stack independent controls so a breakout has to defeat all of them. The mental checklist has a natural shape: reduce **who** you are (non-root `USER`), reduce **what you can do** (drop capabilities, `no-new-privileges`, seccomp/AppArmor), reduce **what you can touch** (read-only FS, no host namespaces, no docker socket, minimal devices), and reduce **what's even present to attack** (small base image, no secrets baked in). The single highest-leverage move is **not running as root**, because most of the scary capabilities and escape paths require root inside the container. And the single most dangerous mistake is **mounting `/var/run/docker.sock`** into a container — that's not a container anymore, it's a root shell on the host with extra steps.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="A container with the Docker socket mounted asks the root daemon to start a privileged container that mounts the host filesystem" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How a mounted socket becomes host root</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="40" width="336" height="196" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="58" text-anchor="start">Host</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="70" width="130" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="90.6" text-anchor="middle">Your container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="89" y="105.6" text-anchor="middle">docker.sock mounted</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="70" width="130" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="269" y="90.6" text-anchor="middle">dockerd</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="105.6" text-anchor="middle">runs as root</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,94 193,94"/>
+  <path fill="var(--accent)" d="M201,94L193,98.5L193,89.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="179" y="86" text-anchor="middle">1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="269,120 269,144"/>
+  <path fill="var(--accent)" d="M269,152L264.5,144L273.5,144Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="280" y="141" text-anchor="start">2</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="188" y="154" width="146" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="261" y="174.6" text-anchor="middle">New container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="189.6" text-anchor="middle">privileged, / mounted</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="186,178 165,178"/>
+  <path fill="var(--accent)" d="M157,178L165,173.5L165,182.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="172" y="170" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="154" width="130" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="174.6" text-anchor="middle">Host filesystem</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="89" y="189.6" text-anchor="middle">all of it, as root</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="224" text-anchor="middle">No kernel bug was needed.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="256" text-anchor="start">1  asks the API to run a container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="272" text-anchor="start">2  the daemon obeys: it trusts the socket</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="288" text-anchor="start">3  the attacker now owns the host</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="304" text-anchor="start">A read-only mount does not help: the API still works.</text>
+</svg>
+```
+
 **Key terms**
 
 - **shared kernel** — all containers use the host's one kernel; a kernel exploit escapes the container. Not a VM boundary.
@@ -5530,6 +6237,30 @@ Container images are a **software supply chain**, and this topic is about securi
 
 Think of image security as a **pipeline of trust gates**, not a one-time scan. An image is untrusted until proven otherwise, and "proven" is a chain: (1) **build** from a pinned, minimal base by digest; (2) **generate an SBOM** so you always know what's inside; (3) **scan** the image against CVE databases and fail the build on criticals; (4) **sign** the image and **attest** its provenance (who built it, from what commit, on what runner); (5) at deploy time, an **admission controller verifies** the signature and scan result and rejects anything that fails. The key insight is that security is a **property of the pipeline**, not of a single command. The other half of the model is **patch velocity**: a scanned image is only "clean" the day you scanned it — new CVEs are disclosed daily against packages already in your image, so an old pinned base **rots**. Security therefore requires **rebuilding regularly**, not just building once. Digests give you reproducibility; a rebuild pipeline gives you patches; you need both.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Known CVEs in an image that is never rebuilt keep climbing after a clean scan, while regular rebuilds bring the count back down each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A clean scan does not stay clean</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,56 30,214"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,214 380,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,214L380,218.5L380,209.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="230" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="60" text-anchor="start">known CVEs in the image</text>
+  <path stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" d="M30,206 C120,196 220,150 372,84"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="96" text-anchor="end">pinned, never rebuilt</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="30,206 64,200 98,186 98,206 132,200 166,186 166,206 200,200 234,186 234,206 268,200 302,186 302,206 336,200 370,186 370,206"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="172" text-anchor="middle"></text>
+  <circle fill="var(--accent)" cx="98" cy="206" r="3.5"/>
+  <circle fill="var(--accent)" cx="166" cy="206" r="3.5"/>
+  <circle fill="var(--accent)" cx="234" cy="206" r="3.5"/>
+  <circle fill="var(--accent)" cx="302" cy="206" r="3.5"/>
+  <circle fill="var(--accent)" cx="370" cy="206" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="230" text-anchor="start">scan passes</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="234" y="230" text-anchor="middle">dots: rebuild and rescan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">A digest pin makes a build repeatable, not patched.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">A scheduled job moves the pin, rebuilds and re-signs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Supply chain** — everything that goes into your image: base image, OS packages, language dependencies (and their transitive deps), build tools. You inherit all of it.
@@ -5801,6 +6532,53 @@ When a container misbehaves — exits instantly, won't start, can't reach anothe
 **Mental model**
 
 A container is **a single process (PID 1) with an isolated view of the filesystem, network, and resources.** Almost every failure maps to one of those: **the process** (it exited, crashed, or was never long-running), **the filesystem** (missing file, wrong path, permission, bad mount), **the network** (wrong host, no DNS, wrong port), or **resources** (OOM, CPU throttling). So the triage flow is always: *is the container running or exited?* (`docker ps -a`) → *why did it exit?* (exit code via `inspect`, was it `OOMKilled`?) → *what did it say?* (`docker logs`) → *what's its actual config?* (`inspect` for mounts, env, networks, entrypoint) → *get inside and reproduce* (`exec` into a running one, or override the entrypoint with a shell for a crashing one). The single most important reframe for beginners: a container **is not a machine that stays up** — it lives exactly as long as PID 1 lives. If PID 1 exits, the container exits. Most "it won't stay running" bugs are really "your main process finished or died."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="Triage: docker ps -a tells running from exited; exited leads to the exit code and logs, running leads to exec, stats and network checks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Is it running or did it exit?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="34" width="140" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="53.1" text-anchor="middle">docker ps -a</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,66 103.4,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,92L101.7,84.8L105.1,93.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,66 296.6,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,92L294.9,93.2L298.3,84.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="78" text-anchor="end">exited</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="78" text-anchor="start">running</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="94" width="180" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="110.6" text-anchor="middle">docker inspect</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="125.6" text-anchor="middle">read the exit code</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="94" width="180" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="110.6" text-anchor="middle">docker exec -it app sh</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="125.6" text-anchor="middle">look from inside</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="144" width="36" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="160.1" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="160" text-anchor="start">it finished: check CMD</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="174" width="36" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="190.1" text-anchor="middle">1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="190" text-anchor="start">app error: read the logs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="204" width="36" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="220.1" text-anchor="middle">127</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="220" text-anchor="start">wrong command or path</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="234" width="36" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="250.1" text-anchor="middle">137</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="250" text-anchor="start">killed: check OOMKilled</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="144" width="64" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="160.1" text-anchor="middle">Slow</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="160" text-anchor="start">docker stats</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="174" width="64" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="190.1" text-anchor="middle">No peer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="190" text-anchor="start">network inspect</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="204" width="64" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="220.1" text-anchor="middle">No file</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="220" text-anchor="start">inspect: mounts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="234" width="64" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="250.1" text-anchor="middle">No shell</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="250" text-anchor="start">docker debug</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,142 200,262"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Crash loop? Start it by hand with</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">--entrypoint sh and run the command yourself.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6104,6 +6882,41 @@ For **any** Docker design or debug question, evaluate against five axes — they
 - **Is the build cacheable?** Copy dependency manifests and install deps *before* copying source; a `.dockerignore`; registry cache for ephemeral CI runners.
 
 When you write, you satisfy all five. When you debug, you find which one is violated. That's the whole topic in one frame: **PID 1, image, data, networking, cache.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Each CI runner starts empty so its local cache is lost; exporting the cache to a registry lets the next runner import it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why the cache never hits in CI</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Local cache only</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="150" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="76.6" text-anchor="middle">Runner 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="91.6" text-anchor="middle">builds all, fills cache</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="236" y="58" width="150" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="76.6" text-anchor="middle">Runner 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="91.6" text-anchor="middle">empty: builds all</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="162,80 186,80"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192,74 204,86"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192,86 204,74"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="210,80 234,80"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="118" text-anchor="middle">runner deleted, cache with it</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,134 390,134"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="156" text-anchor="start">Registry cache</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="166" width="150" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="184.6" text-anchor="middle">Runner 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="199.6" text-anchor="middle">builds all</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="166" width="150" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="184.6" text-anchor="middle">Runner 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="199.6" text-anchor="middle">rebuilds what changed</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="128" y="238" width="140" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="258.1" text-anchor="middle">Registry</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,212 60,254 117,254"/>
+  <path fill="var(--accent)" d="M125,254L117,258.5L117,249.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="270,254 336,254 336,221"/>
+  <path fill="var(--accent)" d="M336,213L340.5,221L331.5,221Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="68" y="232" text-anchor="start">--cache-to</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="328" y="232" text-anchor="end">--cache-from</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">Then order the layers so that it hits.</text>
+</svg>
+```
 
 **Key terms**
 

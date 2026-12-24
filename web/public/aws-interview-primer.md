@@ -44,6 +44,46 @@ The physical and organizational skeleton every other AWS service hangs off — a
 
 Think of AWS as nested isolation boundaries, largest to smallest: **partition** (aws, aws-cn, aws-us-gov) → **Region** (a physical geography like `eu-west-1`, fully isolated from other Regions) → **Availability Zone** (one or more discrete data centers with independent power/cooling/networking, within a Region, connected by low-latency links) → **data center** → **rack/host**. The single most important design instinct: **a Region is a hard failure and compliance boundary; an AZ is your unit of fault tolerance.** You get reliability by spreading across *multiple AZs* inside one Region; you get disaster recovery and data-residency compliance by choosing *which Region(s)*. Edge locations are a fourth thing entirely — hundreds of PoPs for CloudFront/Route 53, close to users, not where you run workloads. The other shift from on-prem thinking: **AWS runs the infrastructure, you run what's on it** (shared responsibility), and almost everything is soft-limited by a service quota you can raise — capacity is an API call, not a purchase order.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="A partition contains isolated Regions; a Region contains several Availability Zones, each one or more data centers; edge locations sit outside, close to users" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Isolation boundaries, nested</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="40" width="384" height="196" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="57" text-anchor="start">Partition: aws</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="66" width="270" height="160" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="28" y="84" text-anchor="start">Region: eu-west-1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="99" text-anchor="start">failure and residency boundary</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="110" width="78" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="67" y="127" text-anchor="middle">AZ a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="31" y="134" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="150.1" text-anchor="middle">data center</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="31" y="164" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="180.1" text-anchor="middle">data center</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="110" width="78" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="153" y="127" text-anchor="middle">AZ b</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="117" y="134" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="153" y="150.1" text-anchor="middle">data center</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="110" width="78" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="127" text-anchor="middle">AZ c</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="203" y="134" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="150.1" text-anchor="middle">data center</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="203" y="164" width="72" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="180.1" text-anchor="middle">data center</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="106,190 114,190"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="192,190 200,190"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="153" y="216" text-anchor="middle">low-latency links between AZs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="66" width="84" height="160" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="127.6" text-anchor="middle">Another</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="142.6" text-anchor="middle">Region</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="157.6" text-anchor="middle">fully</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="172.6" text-anchor="middle">isolated</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="250" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="83" y="266.6" text-anchor="middle">Edge locations</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="83" y="281.6" text-anchor="middle">caching and DNS</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="266" text-anchor="start">Multi-AZ: high availability</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="284" text-anchor="start">Multi-Region: disaster recovery</text>
+</svg>
+```
+
 **Key terms**
 
 - **Region** — an isolated geographic area (e.g. `us-east-1`, `eu-west-1`) containing multiple AZs; the primary data-residency and blast-radius boundary. ~30+ Regions globally.
@@ -266,6 +306,55 @@ AWS's authorization system — the single most security-critical and most freque
 **Mental model**
 
 Every AWS API call is an **authorization decision**: a *principal* (who) requests an *action* (what) on a *resource* (which), possibly with *conditions* (context — source IP, MFA, tags, time). IAM answers **allow or deny** by evaluating all applicable policies. The mental model that unlocks everything: **deny by default; you need an explicit `Allow`; a single explicit `Deny` anywhere overrides every `Allow`.** Prefer **roles over users** — a role is a set of permissions with *no long-lived credentials*; principals *assume* it and get **temporary credentials** from STS (minutes to hours), which is dramatically safer than static access keys that leak into git and stay valid forever. The second shift: **stop thinking "give the human/app keys," start thinking "let the identity assume a role."** EC2 gets an instance profile, a Lambda gets an execution role, a user in another account assumes a cross-account role, an employee federates via IAM Identity Center into a role. Long-lived access keys are the exception you should be able to justify — and usually can't.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Policy evaluation: any explicit deny ends in denied; otherwise an allow is needed and must fit inside the SCP and permission boundary" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One request, three questions</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="34" width="230" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="50.6" text-anchor="middle">Request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="65.6" text-anchor="middle">who, action, resource, context</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="125,74 125,85"/>
+  <path fill="var(--accent)" d="M125,93L120.5,85L129.5,85Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="94" width="230" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="111.6" text-anchor="middle">Explicit Deny</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="126.6" text-anchor="middle">in any policy?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,115 263,115"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,115L263,119.5L263,110.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="108" text-anchor="middle">yes</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="272" y="94" width="122" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="111.6" text-anchor="middle">Denied</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="126.6" text-anchor="middle">nothing overrides it</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="125,136 125,153"/>
+  <path fill="var(--accent)" d="M125,161L120.5,153L129.5,153Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="134" y="153" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="162" width="230" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="179.6" text-anchor="middle">Explicit Allow</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="194.6" text-anchor="middle">in some policy?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,183 263,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,183L263,187.5L263,178.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="176" text-anchor="middle">no</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="272" y="162" width="122" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="179.6" text-anchor="middle">Denied</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="194.6" text-anchor="middle">the default</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="125,204 125,221"/>
+  <path fill="var(--accent)" d="M125,229L120.5,221L129.5,221Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="134" y="221" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="230" width="230" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="247.6" text-anchor="middle">Inside the SCP</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="262.6" text-anchor="middle">and boundary?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,251 263,251"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,251L263,255.5L263,246.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="244" text-anchor="middle">no</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="272" y="230" width="122" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="247.6" text-anchor="middle">Denied</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="262.6" text-anchor="middle">a cap, not a grant</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="125,272 125,279"/>
+  <path fill="var(--accent)" d="M125,287L120.5,279L129.5,279Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="134" y="284" text-anchor="start">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="288" width="230" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="305.1" text-anchor="middle">Allowed</text>
+</svg>
+```
 
 **Key terms**
 
@@ -579,6 +668,33 @@ The foundational compute service — virtual machines — and the surprisingly d
 
 Think of every EC2 decision as trading **cost against flexibility, performance, and resilience.** On purchasing: **On-Demand** = maximum flexibility, maximum price; **Reserved/Savings Plans** = commit for 1–3 years, trade flexibility for ~30–72% savings on steady baseline; **Spot** = rent spare capacity for up to ~90% off but AWS can reclaim it with a 2-minute warning, so only for interruption-tolerant work. The right architecture usually **blends** them: Reserved/Savings Plans for the always-on baseline, On-Demand for normal variability, Spot for fault-tolerant bursty batch. On the instances themselves: they're **cattle, not pets** — stateless, disposable, behind an Auto Scaling Group and a load balancer, replaced automatically when they fail health checks. State lives on EBS (persistent, network-attached, AZ-scoped) or, better, off-instance in managed stores. The **Nitro system** (AWS's lightweight hypervisor + dedicated hardware cards) is why modern instances get near-bare-metal performance and better security isolation. And an instance lives in exactly one AZ, so availability comes from spreading an ASG across AZs — the same multi-AZ instinct from the fundamentals topic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Demand over time split into a flat baseline on Savings Plans, normal variability on On-Demand, and bursty batch on Spot" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Blend the purchasing models</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="150" width="260" height="70" rx="0"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M20,142.2L24,140L28,137L32,133.3L36,129L40,124.4L44,119.5L48,114.6L52,109.7L56,105.2L60,101.2L64,97.7L68,95L72,93.1L76,92.1L80,92.1L84,93L88,94.8L92,97.4L96,100.8L100,104.8L104,109.3L108,114L112,119L116,123.9L120,128.6L124,132.9L128,136.6L132,139.7L136,142L140,143.5L144,144L148,143.6L152,142.2L156,140L160,137L164,133.3L168,129L172,124.4L176,119.5L180,114.6L184,109.7L188,105.2L192,101.2L196,97.7L200,95L204,93.1L208,92.1L212,92.1L216,93L220,94.8L224,97.4L228,100.8L232,104.8L236,109.3L240,114L244,119L248,123.9L252,128.6L256,132.9L260,136.6L264,139.7L268,142L272,143.5L276,144L280,143.6L280,150L20,150Z"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" d="M120,72L172,72L172,124.4L168,129L164,133.3L160,137L156,140L152,142.2L148,143.6L144,144L140,143.5L136,142L132,139.7L128,136.6L124,132.9L120,128.6Z"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" d="M236,58L268,58L268,142L264,139.7L260,136.6L256,132.9L252,128.6L248,123.9L244,119L240,114L236,109.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,220 20,48"/>
+  <path fill="currentColor" fill-opacity=".8" d="M20,40L24.5,48L15.5,48Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,220 282,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M290,220L282,224.5L282,215.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="48" text-anchor="start">demand</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="238" text-anchor="end">time</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="62" text-anchor="start">Spot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="78" text-anchor="start">fault-tolerant</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="93" text-anchor="start">bursts</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="118" text-anchor="start">On-Demand</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="134" text-anchor="start">normal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="149" text-anchor="start">variability</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="176" text-anchor="start">Savings Plan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="192" text-anchor="start">steady baseline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="207" text-anchor="start">1 to 3 years</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">Spot can be reclaimed with 2 minutes of warning,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">so never put the primary database on it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Instance family** — categories tuned to a workload profile: general purpose (M/T), compute-optimized (C), memory-optimized (R/X), storage-optimized (I/D), accelerated (P/G, GPU/ML).
@@ -838,6 +954,48 @@ AWS Lambda is the flagship function-as-a-service (FaaS) offering and the mental 
 
 Think of Lambda as a **stateless function bound to an event source**, run inside a short-lived, AWS-managed micro-VM (Firecracker). You don't manage servers, patching, or capacity — you hand AWS a zip or container image and an IAM role, and AWS runs one concurrent invocation per **execution environment**. The unit of scaling is the concurrent invocation: 100 simultaneous events means up to 100 environments spun up in parallel, each handling exactly one request at a time (no in-process request multiplexing like a threaded server). An environment is reused across invocations when warm — which is why you initialise SDK clients and DB connections *outside* the handler, in the init phase, so they're amortised. The three invocation styles — **synchronous** (caller waits for the result), **asynchronous** (fire-and-forget, Lambda queues and retries), and **poll-based** (Lambda polls a stream/queue and batches records) — each have different retry, ordering, and error semantics, and confusing them is the most common production bug. The whole model optimises for spiky, event-driven, short-lived work; it fights you the moment work is long-running, stateful, or steady-state high-throughput.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Overlapping requests each need their own execution environment, which pays a cold start once; later requests reuse a warm one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One environment, one request at a time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="46" text-anchor="start">Requests</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="90,66 384,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M392,66L384,70.5L384,61.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="82" text-anchor="end">time</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="100,54 100,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,156L95.5,148L104.5,148Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="100" cy="46" r="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="50" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="120,54 120,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,96L115.5,88L124.5,88Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="120" cy="46" r="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="50" text-anchor="middle">2</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="250,54 250,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,156L245.5,148L254.5,148Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="250" cy="46" r="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="50" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="178" text-anchor="start">Env A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="76" y="152" width="316" height="44" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="158" width="50" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="178.1" text-anchor="middle">init</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="158" width="64" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="178.1" text-anchor="middle">run 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="158" width="64" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="178.1" text-anchor="middle">run 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="118" text-anchor="start">Env B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="76" y="92" width="316" height="44" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="98" width="50" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="118.1" text-anchor="middle">init</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="98" width="64" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="118.1" text-anchor="middle">run 2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="354" y="178" text-anchor="middle">warm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="118" text-anchor="middle">idle, kept warm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">1 and 2 overlap, so each needs an environment.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">3 finds A free and skips the init phase.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="266" text-anchor="middle">Create clients and connections in init:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">later requests reuse them.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Execution environment** — the isolated micro-VM that runs your function; reused when warm, one concurrent invocation each.
@@ -1079,6 +1237,39 @@ This is the container-orchestration half of AWS compute — where you land when 
 
 Separate two axes that beginners conflate. **Axis 1 — the orchestrator** (the control plane that decides *what* runs *where*, handles scheduling, health, rollout): ECS or EKS. **Axis 2 — the compute** (the actual capacity your containers run on): self-managed **EC2** instances, or **Fargate** serverless capacity. Any combination is valid — ECS on Fargate, ECS on EC2, EKS on Fargate, EKS on EC2. **ECS** is AWS-proprietary, deeply integrated, and simple: define a **task definition** (like a pod spec — image, CPU/memory, env, roles), run it as a **task** (a running instance) inside a **service** (which keeps N tasks alive behind a load balancer) in a **cluster**. **EKS** is conformant Kubernetes: you get the full k8s API, ecosystem (Helm, operators, CRDs), and portability, but you also inherit its complexity and pay for the managed control plane. **Fargate** removes the node layer entirely — no patching, no capacity planning, you're billed per vCPU-second and GB-second per task. The trade is always the same: managing your own EC2 nodes gives you cost control, GPUs, and instance-level tuning at the price of operational burden; Fargate gives you serverless simplicity at a per-task premium.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="Two independent choices: orchestrator ECS or EKS, and compute EC2 or Fargate; all four combinations are valid" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two choices, four valid answers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="58" text-anchor="middle">ECS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="74" text-anchor="middle">AWS-only, simpler</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="58" text-anchor="middle">EKS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="74" text-anchor="middle">real Kubernetes</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="237" y="42" text-anchor="middle">Orchestrator: what runs where</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="116" text-anchor="start">Fargate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="132" text-anchor="start">no nodes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="86" width="144" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="117.6" text-anchor="middle">Tasks, no servers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="132.6" text-anchor="middle">least to operate</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="242" y="86" width="144" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="314" y="117.6" text-anchor="middle">Pods, no servers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="132.6" text-anchor="middle">via Fargate profiles</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="196" text-anchor="start">EC2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="212" text-anchor="start">your nodes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="90" y="166" width="144" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="197.6" text-anchor="middle">Tasks on your EC2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="212.6" text-anchor="middle">cost control, GPUs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="242" y="166" width="144" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="314" y="197.6" text-anchor="middle">Pods on your nodes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="212.6" text-anchor="middle">most control and work</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="8" y="42" text-anchor="start">Compute</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,252 378,252"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,252L378,256.5L378,247.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="270" text-anchor="start">simple</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="270" text-anchor="end">portable, more complex</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Fargate is where tasks run, not a third orchestrator.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Cluster** — a logical grouping of capacity/tasks; the top-level ECS/EKS boundary.
@@ -1309,6 +1500,42 @@ Amazon S3 is the foundational object store of AWS and shows up in nearly every a
 **Mental model**
 
 S3 is a **flat key-value object store**, not a filesystem. A bucket holds objects; each object has a **key** (a string like `logs/2025/01/app.log`), the object bytes, and metadata. The `/` in a key is pure convention — the console *renders* prefixes as folders, but there are no real directories, which is why "listing a folder" is really "list keys with this prefix." Design around three ideas. (1) **Durability is about not losing data** — S3 Standard is **11 nines (99.999999999%)** durable, replicating across ≥3 AZs; **availability** is a separate, lower number about whether you can reach it right now. (2) **You pick a storage class per object based on access pattern**, trading retrieval latency and per-request cost against storage price — hot data in Standard, cold archives in Glacier tiers, unknown patterns in Intelligent-Tiering. (3) **Security is deny-by-default and layered** — Block Public Access, bucket policies, IAM, and (legacy) ACLs stack, and *explicit deny always wins*. Since December 2020, S3 gives **strong read-after-write consistency** for all operations, so the old "eventually consistent, might read a stale object" caveat is gone. The cost model punishes the naive: you pay to store, to request, to retrieve from cold tiers, and — most painfully — to **egress** data out to the internet.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="The console shows folders, but a bucket only stores a flat list of keys; opening a folder lists the keys that share a prefix" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">There are no folders, only keys</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="44" text-anchor="middle">What you see</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="52" text-anchor="middle">What is stored</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="56" width="146" height="160" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="80" text-anchor="start">logs/</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="104" text-anchor="start">2025/</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="29,90 29,100 38,100"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="128" text-anchor="start">app.log</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="49,114 49,124 58,124"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="152" text-anchor="start">web.log</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="49,138 49,148 58,148"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="176" text-anchor="start">img/</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="200" text-anchor="start">cat.png</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="29,186 29,196 38,196"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="130" text-anchor="middle">drawn</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,140 166,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,140L166,135.5L166,144.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="158" text-anchor="middle">from</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="202" y="64" width="190" height="152" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="72" width="178" height="54" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="92" text-anchor="start">logs/2025/app.log</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="354" y="82" width="24" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="116" text-anchor="start">logs/2025/web.log</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="354" y="106" width="24" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="152" text-anchor="start">img/cat.png</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="354" y="142" width="24" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="186" text-anchor="middle">key and object bytes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="203" text-anchor="middle">one flat namespace</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="242" text-anchor="middle">"Open logs/2025/" means</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="259" text-anchor="middle">"list the keys that start with logs/2025/".</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">The / is only a character in the key.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1558,6 +1785,52 @@ The storage that attaches to your compute — as opposed to object storage (S3),
 
 Think in three axes: **persistence**, **sharing**, and **performance shape**. Persistence: EBS and EFS/FSx survive instance termination; instance store dies with the instance (stop, terminate, or underlying-hardware failure). Sharing: EBS is single-attach block (one instance at a time, except io1/io2 multi-attach in one AZ); EFS/FSx are multi-attach file (thousands of instances, a real filesystem with POSIX/SMB semantics). Object (S3) is neither — it's an HTTP API, no filesystem, no block device. Performance shape: block storage gives you raw IOPS and low latency for a database or boot volume; file storage gives you shared throughput for web content, home directories, or HPC scratch; instance store gives you the highest raw IOPS/lowest latency of all (NVMe on the host) but zero durability. The senior instinct: default to **gp3** for general block, reach for **io2 Block Express** only when a single volume genuinely needs >16k IOPS or sub-millisecond consistency, use **EFS** when more than one instance must see the same files, and use **instance store** only for scratch/cache you can rebuild.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Instance store lives inside one host, an EBS volume in one Availability Zone, EFS spans zones, and snapshots are regional in S3" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the bytes live</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="38" width="186" height="172" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="53" text-anchor="start">AZ a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="58" width="162" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="75" text-anchor="middle">Instance</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="30" y="82" width="142" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="97.6" text-anchor="middle">Instance store</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="112.6" text-anchor="middle">lost on stop</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="58,128 58,148"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="148" width="76" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="167.6" text-anchor="middle">EBS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="182.6" text-anchor="middle">one AZ</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="142,234 142,137"/>
+  <path fill="var(--accent)" d="M142,129L146.5,137L137.5,137Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="142,129.5 142,226"/>
+  <path fill="var(--accent)" d="M142,234L137.5,226L146.5,226Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="206" y="38" width="186" height="172" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="53" text-anchor="start">AZ b</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="58" width="162" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="75" text-anchor="middle">Instance</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="228" y="82" width="142" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="97.6" text-anchor="middle">Instance store</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="112.6" text-anchor="middle">lost on stop</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,128 256,148"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="218" y="148" width="76" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="167.6" text-anchor="middle">EBS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="182.6" text-anchor="middle">one AZ</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,234 340,137"/>
+  <path fill="var(--accent)" d="M340,129L344.5,137L335.5,137Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,129.5 340,226"/>
+  <path fill="var(--accent)" d="M340,234L335.5,226L344.5,226Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="108" y="235" width="284" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="255.1" text-anchor="middle">EFS: shared files, many instances</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,194 40,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,234L35.5,226L44.5,226Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="235" width="92" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="254.6" text-anchor="middle">Snapshot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="269.6" text-anchor="middle">in S3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="284" text-anchor="middle">spans AZs in the Region</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="302" text-anchor="middle">To move an EBS volume to another AZ,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="317" text-anchor="middle">snapshot it and restore it there.</text>
+</svg>
+```
+
 **Key terms**
 
 - **EBS** — Elastic Block Store; network-attached block volumes, persist independently of the instance, live in one AZ.
@@ -1774,6 +2047,48 @@ The virtual network your resources live in, and every mechanism for controlling 
 **Mental model**
 
 A **VPC is a software-defined network scoped to one region**, carved into **subnets that each live in exactly one AZ**. "Public" vs "private" subnet isn't a checkbox — it's entirely determined by routing: a subnet is *public* if its route table sends `0.0.0.0/0` to an **Internet Gateway** *and* the instance has a public/elastic IP. Everything else is private. Traffic flow is governed at two layers: **security groups** wrap the ENI (instance) and are **stateful** (return traffic is auto-allowed); **NACLs** wrap the subnet and are **stateless** (you must allow both directions). To reach AWS services privately (no internet), you use **VPC endpoints**. To connect VPCs you use **peering** (simple, non-transitive) or **Transit Gateway** (hub-and-spoke at scale). To reach on-prem you use **VPN** (over internet, encrypted) or **Direct Connect** (private dedicated line). Almost every connectivity bug is a mismatch between *route table*, *security group*, *NACL*, and *IP/gateway* — check those four in order.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="Path of a packet: internet gateway to public subnet, private subnet reached through NACL and security group, outbound only through NAT" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Follow the packet</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="130" y="30" width="140" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="47.1" text-anchor="middle">Internet</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="180,57 180,65"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,73L175.5,65L184.5,65Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="220,73 220,65"/>
+  <path fill="currentColor" fill-opacity=".8" d="M220,57L224.5,65L215.5,65Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="129,86 8,86 8,270 392,270 392,86 271,86"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="74" width="140" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="91.1" text-anchor="middle">Internet Gateway</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="104" text-anchor="start">VPC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="118" width="176" height="142" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="134" text-anchor="middle">Public subnet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="149" text-anchor="middle">0.0.0.0/0 to the IGW</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="118" width="176" height="142" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="134" text-anchor="middle">Private subnet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="149" text-anchor="middle">0.0.0.0/0 to the NAT</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="28" y="160" width="72" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="175.6" text-anchor="middle">Load</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="190.6" text-anchor="middle">balancer</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="28" y="210" width="72" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="225.6" text-anchor="middle">NAT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="240.6" text-anchor="middle">Gateway</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="262" y="158" width="112" height="94" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="272" y="182" width="92" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="201.6" text-anchor="middle">Instance</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="216.6" text-anchor="middle">private IP</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="318" y="174" text-anchor="middle">SG</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="101,192 263,192"/>
+  <path fill="var(--accent)" d="M271,192L263,196.5L263,187.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="271,222 109,222"/>
+  <path fill="currentColor" fill-opacity=".8" d="M101,222L109,217.5L109,226.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="146" y="185" text-anchor="middle">in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="238" text-anchor="middle">out only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Subnet edge: NACL, stateless, allow both ways.</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="304" text-anchor="middle">Instance edge: SG, stateful, replies allowed.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="321" text-anchor="middle">No route to the IGW means private.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2030,6 +2345,51 @@ The edge of your architecture: how users find your application (**DNS via Route 
 
 Three layers between the user and your origin. **Route 53** answers "where is `acme.com`?" — it's the authoritative DNS that turns a name into an address (or an Alias to an AWS resource) and can make that answer *smart* (latency-based, weighted, failover). **CloudFront** is the **content delivery** layer: a global fleet of edge locations that cache your responses close to users and terminate TLS at the edge — it's HTTP(S)-only and cache-oriented. **Global Accelerator** is the **network** layer: static anycast IPs that pull user traffic onto the AWS backbone at the nearest edge and route it to the healthiest regional endpoint — protocol-agnostic (TCP/UDP), no caching. The mental sort: *DNS routing decisions* live in Route 53; *cache and HTTP content* live in CloudFront; *raw global network acceleration for any protocol* lives in Global Accelerator. Most web stacks use Route 53 + CloudFront; Global Accelerator enters for gaming, IoT, VoIP, or when you need fixed IPs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Route 53 answers where the name points; CloudFront serves cached HTTP from the edge; Global Accelerator carries any TCP or UDP over the AWS backbone without caching" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Look up, then take one of two paths</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="34" width="90" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="58.1" text-anchor="middle">User</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101,48 201,48"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,48L201,52.5L201,43.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="209,62 109,62"/>
+  <path fill="currentColor" fill-opacity=".8" d="M101,62L109,57.5L109,66.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="42" text-anchor="middle">acme.com?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="78" text-anchor="middle">an address</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="38" width="130" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="275" y="54.6" text-anchor="middle">Route 53</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="275" y="69.6" text-anchor="middle">DNS only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,74 30,247"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="112" text-anchor="start">HTTP content: CloudFront</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,143 51,143"/>
+  <path fill="currentColor" fill-opacity=".8" d="M59,143L51,147.5L51,138.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="122" width="120" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="141.6" text-anchor="middle">Edge location</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="156.6" text-anchor="middle">cache, TLS</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="122" width="112" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="141.6" text-anchor="middle">Origin</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="156.6" text-anchor="middle">S3 or ALB</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="181,143 271,143"/>
+  <path fill="currentColor" fill-opacity=".8" d="M279,143L271,147.5L271,138.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="136" text-anchor="middle">on a miss</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="120" y="184" text-anchor="middle">hit: answered here</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="214" text-anchor="start">Any TCP or UDP: Global Accelerator</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,247 51,247"/>
+  <path fill="currentColor" fill-opacity=".8" d="M59,247L51,251.5L51,242.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="224" width="120" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="243.6" text-anchor="middle">Nearest edge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="258.6" text-anchor="middle">2 static IPs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="224" width="112" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="243.6" text-anchor="middle">Healthiest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="258.6" text-anchor="middle">Region endpoint</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="181,247 271,247"/>
+  <path fill="var(--accent)" d="M279,247L271,251.5L271,242.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="240" text-anchor="middle">backbone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="264" text-anchor="middle">no cache</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="296" text-anchor="middle">Route 53 never carries the traffic itself.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Route 53** — AWS's authoritative, highly-available DNS service (100% SLA) plus domain registration and health checks.
@@ -2248,6 +2608,45 @@ Elastic Load Balancing (ELB) is how AWS spreads incoming traffic across a fleet 
 
 A load balancer is two things at once: a **stable front door** (a DNS name, and for NLB optionally a fixed IP) that clients hit, and a **health-aware fan-out** that only sends traffic to targets currently passing checks. Think of the pipeline as *listener → rules → target group → target*. The **listener** binds a port/protocol; its **rules** (ALB) decide which **target group** gets the request based on host/path/header; the **target group** holds the registered targets and runs the health check that decides who is "in". Everything else is a variation on that pipeline. The layer you operate at determines what you can route on: at layer 7 the LB reads the HTTP request, so it can path-route, rewrite, redirect, authenticate, and inject headers — at the cost of terminating and re-originating the connection. At layer 4 it barely looks at the packet, so it's faster and protocol-agnostic but blind to HTTP semantics. Pick the lowest layer that still gives you the routing feature you need.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A request passes the listener, a rule picks a target group by path, and only healthy targets in the group receive traffic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Listener, rules, target group, target</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="34" width="180" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50.6" text-anchor="middle">Listener</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="65.6" text-anchor="middle">HTTPS on port 443</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,75 200,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,91L195.5,83L204.5,83Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="92" width="180" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="108.6" text-anchor="middle">Rules</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="123.6" text-anchor="middle">read host, path, headers</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,132 200,144"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,144 98,144 98,155"/>
+  <path fill="var(--accent)" d="M98,163L93.5,155L102.5,155Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,144 302,144 302,155"/>
+  <path fill="var(--accent)" d="M302,163L297.5,155L306.5,155Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="90" y="140" text-anchor="end">/api/*</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="310" y="140" text-anchor="start">default</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="164" width="180" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="181" text-anchor="middle">Target group: api</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="219.1" text-anchor="middle">up</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="72" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="219.1" text-anchor="middle">up</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="128" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="219.1" text-anchor="middle">failing</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="164" width="180" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="181" text-anchor="middle">Target group: web</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="219.1" text-anchor="middle">up</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="219.1" text-anchor="middle">up</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="332" y="192" width="52" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="358" y="219.1" text-anchor="middle">up</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="266" text-anchor="middle">failed check: gets no traffic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">An NLB works at layer 4: it cannot read the path.</text>
+</svg>
+```
+
 **Key terms**
 
 - **ALB (Application Load Balancer)** — layer-7 HTTP/HTTPS/gRPC load balancer; host/path routing, redirects, auth, WebSocket, HTTP/2.
@@ -2458,6 +2857,55 @@ Managed relational databases are where most application state ultimately lives, 
 **Mental model**
 
 Separate the two axes interviewers constantly conflate: **availability** and **read scaling**. **Multi-AZ** is an *availability* feature — a hot **synchronous** standby in another AZ that you never read from; if the primary dies, RDS flips a DNS CNAME to the standby (typically 60–120s) and your app reconnects to the *same endpoint*. **Read replicas** are a *scaling* feature — **asynchronous** copies you *do* read from, with replication lag, reached via a different endpoint. Multi-AZ protects durability/uptime; read replicas offload read traffic. Aurora collapses much of this: it decouples compute from a shared, distributed **storage volume** that all instances mount, so "replicas" are just additional compute pointing at the same data — which is why Aurora failover and replica creation are far faster than classic RDS, and why it stores **six copies of every 10 GB segment across three AZs**. When you reason about an RDS design, always ask: what's my availability story, what's my read-scaling story, and how does the app behave the instant a failover happens?
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="RDS has a synchronous standby you cannot read and an asynchronous replica you can; Aurora instances share one storage volume with six copies across three zones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Availability and read scaling differ</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">RDS</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="56" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="75.6" text-anchor="middle">Standby</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="90.6" text-anchor="middle">not readable</text>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M150,58A48.0,6 0 0 1 246,58V100A48.0,6 0 0 1 150,100Z"/>
+  <path stroke="var(--accent)" stroke-width="1.4" fill="none" d="M150,58A48.0,6 0 0 0 246,58"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="79" text-anchor="middle">Primary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="94" text-anchor="middle">reads, writes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="56" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="75.6" text-anchor="middle">Read replica</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="90.6" text-anchor="middle">readable</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="149,79 127,79"/>
+  <path fill="var(--accent)" d="M119,79L127,74.5L127,83.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="247,79 275,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M283,79L275,83.5L275,74.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="134" y="50" text-anchor="middle">sync</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="50" text-anchor="middle">async</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="120" text-anchor="middle">for failover</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="120" text-anchor="middle">for scale, may lag</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,136 390,136"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="158" text-anchor="start">Aurora</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="168" width="114" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="186.1" text-anchor="middle">Writer</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="65,196 65,214"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="143" y="168" width="114" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="186.1" text-anchor="middle">Reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,196 200,214"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="278" y="168" width="114" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="186.1" text-anchor="middle">Reader</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="335,196 335,214"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="214" width="384" height="74" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="231" text-anchor="middle">One shared storage volume</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="264" text-anchor="middle">AZ a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="246" width="24" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="94" y="246" width="24" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="264" text-anchor="middle">AZ b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="246" width="24" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="246" width="24" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="264" text-anchor="middle">AZ c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="246" width="24" height="28" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="246" width="24" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">Six copies in three AZs. A reader is only compute,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="322" text-anchor="middle">so failover does not wait for data to be copied.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2687,6 +3135,46 @@ DynamoDB is AWS's fully-managed, serverless key-value and document database — 
 **Mental model**
 
 Stop thinking like a relational modeler. In SQL you model entities first and query however you like later; in DynamoDB you **enumerate your access patterns first** and design keys so every pattern is a direct **Query** on a partition key (plus maybe a sort-key condition) — no joins, no scans, no ad-hoc queries. The physical reality underneath: DynamoDB **hashes the partition key** to pick a physical partition (each partition holds ~10 GB and serves up to 3,000 RCU / 1,000 WCU). Items with the same partition key live together, sorted by **sort key** — that's what makes range queries (`begins_with`, `between`) fast. Two consequences follow directly: (1) if one partition key gets disproportionate traffic you create a **hot partition** and get throttled even with capacity to spare; (2) because there are no joins, you either denormalize or you pack **multiple entity types into one table** (single-table design) with generic `PK`/`SK` attributes and overloaded GSIs so related items co-locate and one query returns them together. Design keys for reads; writes fall out of it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="The partition key is hashed to choose a partition; items with the same key sit together ordered by sort key, so one Query reads a contiguous run" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The key decides where an item lives</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="34" width="152" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="52.6" text-anchor="middle">PK = USER#7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="67.6" text-anchor="middle">partition key</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="161,56 195,56"/>
+  <path fill="var(--accent)" d="M203,56L195,60.5L195,51.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="204" y="40" width="72" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="60.1" text-anchor="middle">hash</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="240,72 240,88"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="240,88 200,88 200,95"/>
+  <path fill="var(--accent)" d="M200,103L195.5,95L204.5,95Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="104" width="120" height="144" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="121" text-anchor="middle">Partition 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="144" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="158.6" text-anchor="middle">USER#3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="169" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="183.6" text-anchor="middle">USER#3</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="140" y="104" width="120" height="144" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="121" text-anchor="middle">Partition 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="137" text-anchor="middle">USER#7, by SK</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="144" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="158.6" text-anchor="middle">PROFILE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="169" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="183.6" text-anchor="middle">ORDER#01</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="194" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="208.6" text-anchor="middle">ORDER#02</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="219" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="233.6" text-anchor="middle">ORDER#03</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="104" width="120" height="144" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="121" text-anchor="middle">Partition 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="144" width="100" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="158.6" text-anchor="middle">USER#9</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="268" text-anchor="middle">Query: PK = USER#7, SK begins with ORDER#</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">reads one contiguous run. A Scan reads all three.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="300" text-anchor="middle">Too much traffic on one key makes a hot partition.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2931,6 +3419,49 @@ Everything that sits between your compute and your database to make reads fast a
 **Mental model**
 
 A cache is a **bet that the same data will be read many times before it changes**. The whole discipline is managing that bet: what happens on a miss, what happens on a write, and what happens when your assumption about staleness is wrong. Think of three axes. (1) **Placement** — client-side, a dedicated cache tier (ElastiCache), or in front of a specific store (DAX in front of DynamoDB, CloudFront in front of S3). Closer to the reader = faster but harder to invalidate. (2) **Strategy** — who populates the cache and when: the application on a miss (cache-aside), or the write path (write-through / write-behind). (3) **Consistency** — a cache is a second copy of the truth, so every cache decision is really a staleness-tolerance decision. Data that must never be stale (account balances at settlement) either isn't cached or is cached with invalidation you trust. Data that tolerates seconds of staleness (product catalog, a user's follower count) is the sweet spot. The senior instinct: reach for a cache to *offload* a bottleneck you've measured, not as a reflex, and always be able to answer "what's the worst thing that happens if this entry is stale?"
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Cache-aside sequence: a miss reads the database and fills the cache with a TTL; later reads hit until the entry expires, possibly stale" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cache-aside: a miss pays, hits collect</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="38" width="112" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="56.1" text-anchor="middle">App</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,66 64,264"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="38" width="112" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="56.1" text-anchor="middle">Cache</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="198,66 198,264"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="38" width="112" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="56.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="332,66 332,200"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="332,250 332,264"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,88 188,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M196,88L188,92.5L188,83.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="82" text-anchor="middle">get</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="198,110 74,110"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,110L74,105.5L74,114.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="104" text-anchor="middle">miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,136 322,136"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,136L322,140.5L322,131.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="130" text-anchor="middle">read</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="332,160 74,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,160L74,155.5L74,164.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="154" text-anchor="middle">row</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="64,184 188,184"/>
+  <path fill="var(--accent)" d="M196,184L188,188.5L188,179.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="130" y="178" text-anchor="middle">set, with a TTL</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,218 188,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M196,218L188,222.5L188,213.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="212" text-anchor="middle">get</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="198,240 74,240"/>
+  <path fill="var(--accent)" d="M66,240L74,235.5L74,244.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="132" y="234" text-anchor="middle">hit</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="208" y="200" width="184" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="221.6" text-anchor="middle">Database not touched</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="236.6" text-anchor="middle">the copy may be stale</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="284" text-anchor="middle">The TTL bounds how stale a hit can be.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="301" text-anchor="middle">Many misses at once on one hot key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="316" text-anchor="middle">all reach the database: a stampede.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3177,6 +3708,73 @@ The asynchronous backbone of AWS: **SQS** (queues), **SNS** (pub/sub topics), **
 **Mental model**
 
 Think along two axes: **queue vs stream**, and **point-to-point vs pub/sub**. A **queue** (SQS) is *work to be done once* — a message is consumed and deleted; each message goes to one worker; it's about distributing tasks and smoothing load. A **stream** (Kinesis/Kafka) is an *ordered, replayable log* — records persist for a retention window, many independent consumers each read at their own offset, and order is preserved per shard/partition; it's about event history and multiple views over the same firehose. **Pub/sub** (SNS/EventBridge) is *fan-out* — one event, many interested subscribers, publisher doesn't know or care who's listening. The design instinct: if consumers *compete* for work and each item is handled once, use a **queue**. If you need *replay*, *ordering*, or *many independent consumers* of the same data, use a **stream**. If one event should notify *N decoupled subscribers*, use **pub/sub**, and if that routing is rich (content filtering, schemas, SaaS sources, scheduling), reach past SNS to **EventBridge**. Everything else — visibility timeouts, DLQs, dedup — is machinery to make those guarantees hold under failure and retry.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 324" role="img" aria-label="Queue: workers compete and each message is handled once then deleted. Stream: ordered log, each consumer has its own offset. Pub/sub: every subscriber gets a copy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Compete, replay or fan out</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Queue: SQS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="60" text-anchor="start">handled, then deleted</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="56" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="72.1" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="177" y="56" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="72.1" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="204" y="56" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="72.1" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="231" y="56" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="72.1" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,68 282.4,52.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M289,48L285,56.2L279.9,48.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="40" width="98" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="57.1" text-anchor="middle">worker gets 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,68 282.8,86.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M289,92L280,90.4L285.7,83.4Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="80" width="98" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="97.1" text-anchor="middle">worker gets 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,118 390,118"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="140" text-anchor="start">Stream: Kinesis</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="156" text-anchor="start">ordered, replayable</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="170.1" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="179" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="170.1" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="220" y="170.1" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="237" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="249" y="170.1" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="170.1" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="295" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="170.1" text-anchor="middle">6</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="324" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="170.1" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="353" y="154" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="170.1" text-anchor="middle">8</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="220,200 220,187"/>
+  <path fill="var(--accent)" d="M220,179L224.5,187L215.5,187Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,200 336,187"/>
+  <path fill="var(--accent)" d="M336,179L340.5,187L331.5,187Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="220" y="214" text-anchor="middle">consumer A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="214" text-anchor="middle">consumer B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="182" text-anchor="start">own offset each</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,226 390,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="248" text-anchor="start">Pub/sub: SNS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="264" text-anchor="start">or EventBridge</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="254" width="62" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="161" y="278.1" text-anchor="middle">topic</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,274 266.4,251.4"/>
+  <path fill="var(--accent)" d="M274,249L267.7,255.7L265,247.1Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="238" width="113" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331.5" y="253.1" text-anchor="middle">copy of event</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,274 266,274.9"/>
+  <path fill="var(--accent)" d="M274,275L265.9,279.4L266.1,270.4Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="264" width="113" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331.5" y="279.1" text-anchor="middle">copy of event</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,274 266.4,298.5"/>
+  <path fill="var(--accent)" d="M274,301L265,302.7L267.8,294.2Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="290" width="113" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331.5" y="305.1" text-anchor="middle">copy of event</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3440,6 +4038,48 @@ The services that expose and coordinate your backend: **API Gateway** (managed f
 
 Two jobs live here: **exposing** an API and **orchestrating** a workflow. For **exposure**, API Gateway (and AppSync for GraphQL) is a managed proxy that handles the cross-cutting concerns you'd otherwise rebuild per service — auth, throttling, request validation, caching, TLS, mapping — so your backend stays focused on business logic. Pick the *thinnest* front door that meets the need: HTTP API if you just need a fast, cheap proxy to Lambda; REST API when you need the full toolbox (API keys, request validation, WAF, private endpoints); WebSocket for bidirectional; AppSync when the client wants GraphQL with subscriptions. For **orchestration**, the choice is *who owns the control flow*. Step Functions makes the workflow **explicit and durable** — a state machine you can see, retry, and debug, ideal for multi-step processes with error handling, human approval, or long durations. The alternative is embedding coordination in Lambda code (fine for a couple of steps, a nightmare at ten) or **choreography** via events (loose coupling, but no central view). The senior instinct: reach for orchestration when a *process* must be reliable, visible, and recoverable; reach for choreography when *services* should stay autonomous and loosely coupled; and always make long-running or retried steps **idempotent**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="In orchestration one state machine calls each service and sees every failure; in choreography services react to events and nobody holds the whole flow" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who owns the control flow?</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Orchestration: Step Functions</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="54" width="260" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="70.6" text-anchor="middle">State machine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="85.6" text-anchor="middle">order, retries, catch, history</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="110,95 74.7,118.6"/>
+  <path fill="var(--accent)" d="M68,123L72.2,114.8L77.2,122.3Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="124" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="142.1" text-anchor="middle">1  Reserve</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,95 200,115"/>
+  <path fill="var(--accent)" d="M200,123L195.5,115L204.5,115Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="124" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="142.1" text-anchor="middle">2  Charge</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="290,95 325.3,118.6"/>
+  <path fill="var(--accent)" d="M332,123L322.8,122.3L327.8,114.8Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="124" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="142.1" text-anchor="middle">3  Ship</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="171" text-anchor="middle">One place to see, retry and undo the process.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,184 390,184"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="206" text-anchor="start">Choreography: events</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="216" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="234.1" text-anchor="middle">Reserve</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="216" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="234.1" text-anchor="middle">Charge</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="216" width="116" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="234.1" text-anchor="middle">Ship</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="264" width="380" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280.1" text-anchor="middle">EventBridge</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,245 68,255"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,263L63.5,255L72.5,255Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="186,245 186,255"/>
+  <path fill="currentColor" fill-opacity=".8" d="M186,263L181.5,255L190.5,255Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="214,263 214,253"/>
+  <path fill="currentColor" fill-opacity=".8" d="M214,245L218.5,253L209.5,253Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="332,263 332,253"/>
+  <path fill="currentColor" fill-opacity=".8" d="M332,245L336.5,253L327.5,253Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">Loosely coupled, but no single view of the order.</text>
+</svg>
+```
+
 **Key terms**
 
 - **API Gateway** — managed API front door; three types: REST, HTTP, WebSocket.
@@ -3700,6 +4340,44 @@ How you *see* what a distributed AWS system is doing — and how you prove what 
 **Mental model**
 
 Split observability into two orthogonal questions. First, **operational health**: is the system working, and if not, where is it broken? That is metrics → alarms → traces → logs, in that order of drill-down. You alert on a metric (latency, error rate), you find the failing dependency on the X-Ray service map, and you read the logs of that specific component to get the actual exception. Second, **governance**: who did what, and does the account still comply with policy? That is CloudTrail (API-call audit trail) plus AWS Config (resource-configuration history and compliance rules). The trap juniors fall into is treating CloudTrail as a monitoring tool — it is an *audit* log, delivered with delay, not a real-time alerting stream. The other core idea is **correlation**: a single request should be findable across all three pillars via a shared trace ID, so an alarm leads you to a trace which links to the exact log lines. Observability that can't correlate is just three separate haystacks.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Drill down from a metric alarm to a trace to the log lines, linked by one trace ID; CloudTrail and Config answer the separate audit question" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From alarm to the exact log line</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Is it healthy, and where is it broken?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="54" width="118" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="67" y="77.6" text-anchor="middle">Metric</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="92.6" text-anchor="middle">error rate alarm</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="54" width="118" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="77.6" text-anchor="middle">Trace</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="92.6" text-anchor="middle">X-Ray</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="54" width="118" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="77.6" text-anchor="middle">Logs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="92.6" text-anchor="middle">that component</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="127,81 132,81"/>
+  <path fill="var(--accent)" d="M140,81L132,85.5L132,76.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,81 265,81"/>
+  <path fill="var(--accent)" d="M273,81L265,85.5L265,76.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="124" text-anchor="middle">what is wrong</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="124" text-anchor="middle">which hop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="124" text-anchor="middle">the exception</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="138" width="340" height="19" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="151.6" text-anchor="middle">gateway</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="161" width="300" height="19" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="174.6" text-anchor="middle">checkout</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="184" width="220" height="19" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="197.6" text-anchor="middle">DynamoDB call</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="224" text-anchor="middle">one trace ID links all three</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,238 390,238"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="260" text-anchor="start">Who did what, and is it compliant?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="270" width="186" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="286.6" text-anchor="middle">CloudTrail</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="301.6" text-anchor="middle">who called which API</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="270" width="186" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="286.6" text-anchor="middle">AWS Config</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="301.6" text-anchor="middle">resource state over time</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3962,6 +4640,49 @@ The AWS-managed services that implement the **security** pillar of Well-Architec
 
 Two axes organise everything here. First, **preventive vs detective**: KMS, WAF, Shield, Secrets Manager, IAM, security groups *prevent*; GuardDuty, Macie, Inspector, CloudTrail, Config *detect*. You need both — prevention fails, and detection is how you find out. Second, the **layers you're defending**: network/DDoS (Shield), application L7 (WAF), identity/access (IAM, Cognito), data at rest (KMS), data in transit (ACM/TLS), and secrets (Secrets Manager). A real architecture stacks these — an attacker must beat every layer, and each is cheap insurance against the failure of the one below it. The single most important primitive is **envelope encryption**: KMS doesn't encrypt your terabytes directly (that would be slow and expensive) — it protects small *data keys* that encrypt your data locally, which is how nearly all AWS encryption ("SSE-KMS," EBS encryption, RDS encryption) actually works under the hood. Understanding that unlocks most KMS questions.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 324" role="img" aria-label="Envelope encryption: KMS returns a data key in plain and encrypted form; data is encrypted locally and stored with the encrypted data key" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Envelope encryption: KMS guards the key</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="8" y="34" width="130" height="106" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="73" y="52" text-anchor="middle">KMS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="62" width="106" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="78.6" text-anchor="middle">KMS key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="93.6" text-anchor="middle">never leaves</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="124" text-anchor="middle">handles small keys</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="139,64 199,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M207,64L199,68.5L199,59.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="139,114 199,114"/>
+  <path fill="var(--accent)" d="M207,114L199,118.5L199,109.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="208" y="42" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="59.6" text-anchor="middle">Plain data key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="74.6" text-anchor="middle">kept in memory only</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="93" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="110.6" text-anchor="middle">Encrypted data key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="125.6" text-anchor="middle">safe to store</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="166" width="130" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="183.6" text-anchor="middle">Your data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="198.6" text-anchor="middle">terabytes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="139,187 199,187"/>
+  <path fill="currentColor" fill-opacity=".8" d="M207,187L199,191.5L199,182.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="208" y="166" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="183.6" text-anchor="middle">Encrypt locally</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="198.6" text-anchor="middle">fast, no KMS call</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="359,63 380,63 380,187 367,187"/>
+  <path fill="currentColor" fill-opacity=".8" d="M359,187L367,182.5L367,191.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="232" width="308" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="250" text-anchor="start">Stored</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="266" text-anchor="start">together</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="240" width="100" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="261.1" text-anchor="middle">ciphertext</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="264" y="240" width="114" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="261.1" text-anchor="middle">encrypted key</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="236,209 236,231"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,239L231.5,231L240.5,231Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="300" text-anchor="middle">To read, KMS decrypts the small key,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="315" text-anchor="middle">then you decrypt the data locally.</text>
+</svg>
+```
+
 **Key terms**
 
 - **KMS CMK / KMS key** — a managed encryption key. Three ownership types: **AWS-owned** (invisible, free, AWS's own), **AWS-managed** (`aws/service`, auto-created per service, free, AWS controls rotation), **customer-managed** (you create, set key policy, control rotation — the one you pay for and audit).
@@ -4222,6 +4943,41 @@ How you define, version, and safely deploy AWS infrastructure and application ch
 **Mental model**
 
 Two ideas anchor everything. First, **infrastructure is code you can review, version, test, and roll back** — the same discipline you apply to application code applies to the platform it runs on. That means Git as the source of truth, pull requests as the change-control gate, and *no manual console changes* (which cause **drift** — the real infrastructure diverging from the declared template). Second, **deployments are risk events, and the whole job of CI/CD is to shrink the blast radius of a bad change** — through gradual rollout (canary/blue-green), automated verification (health checks, alarms, tests), and **automatic rollback** so a bad deploy self-heals in minutes rather than paging a human at 3am. The unifying theme is **declarative + immutable**: describe the desired end state, let the tool converge to it, and replace resources rather than mutate them in place — because a fleet of identically-built, throwaway instances is far easier to reason about, secure, and roll back than a set of hand-patched pets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="A template in Git becomes a change set to review, then a stack; a manual console edit makes real resources drift from the template" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Declare, preview, converge</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="32" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48.6" text-anchor="middle">Template in Git</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="63.6" text-anchor="middle">reviewed in a pull request</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,73 200,81"/>
+  <path fill="var(--accent)" d="M200,89L195.5,81L204.5,81Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="90" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="106.6" text-anchor="middle">Change set</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="121.6" text-anchor="middle">add, modify or replace?</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,131 200,153"/>
+  <path fill="var(--accent)" d="M200,161L195.5,153L204.5,153Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="150" text-anchor="start">execute</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="162" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178.6" text-anchor="middle">Real resources</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="193.6" text-anchor="middle">the stack</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="162" width="76" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="178.6" text-anchor="middle">Console</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="193.6" text-anchor="middle">edit</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="317,182 309,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M301,182L309,177.5L309,186.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="99,190 20,190 20,52 91,52"/>
+  <path fill="currentColor" fill-opacity=".8" d="M99,52L91,56.5L91,47.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="112" text-anchor="start">drift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="127" text-anchor="start">detection</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="142" text-anchor="start">compares</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,218 390,218"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="240" text-anchor="middle">Replace is the word to look for</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">A replaced database is a new, empty database.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">A console edit makes the real state differ from Git.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="301" text-anchor="middle">Fix it with a commit, not another edit.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4500,6 +5256,48 @@ The discipline of making AWS cost a first-class design input rather than a month
 
 Think of the bill as the sum of three meters running continuously: **compute-time**, **stored-bytes-months**, and **moved-bytes**. Optimising cost is optimising each meter independently. For compute, the lever is *commitment vs. flexibility*: Spot is cheapest but interruptible, on-demand is most flexible but priciest, and Savings Plans/RIs trade a 1-3 year commitment for 30-70% off. The senior instinct is "right-size *before* you commit" — a Savings Plan on an over-provisioned fleet just locks in waste. For storage, the lever is *access frequency*: hot data on Standard, cold data tiered down (or Intelligent-Tiering if the pattern is unknown), and ruthless deletion of orphaned snapshots and un-lifecycled logs. For data transfer, the lever is *architecture*: keep chatty traffic inside an AZ, avoid routing everything through a NAT Gateway, and never let internet egress be an afterthought. The through-line: **cost is a function of architecture, not a billing setting**. You can't discount your way out of a design that shuffles terabytes across AZs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 324" role="img" aria-label="Where moved bytes are billed: free inbound and inside one zone, billed across zones both ways, through a NAT Gateway per GB, and out to the internet" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The third meter: where moving bytes costs</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="120" y="32" width="160" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="49.1" text-anchor="middle">Internet</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="104" width="384" height="152" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="121" text-anchor="start">Region</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="130" width="146" height="116" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="147" text-anchor="start">AZ a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="130" width="146" height="116" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="147" text-anchor="start">AZ b</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="212" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="229.1" text-anchor="middle">app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="98" y="212" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="229.1" text-anchor="middle">app</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,225 98,225"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="205" text-anchor="middle">free</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="212" width="122" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="229.1" text-anchor="middle">app</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="153,220 239,220"/>
+  <path fill="var(--accent)" d="M247,220L239,224.5L239,215.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="247,232 161,232"/>
+  <path fill="var(--accent)" d="M153,232L161,227.5L161,236.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="196" text-anchor="middle">billed</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="211" text-anchor="middle">both ways</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="154" width="86" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="109" y="173.1" text-anchor="middle">NAT</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="140,211 140,193"/>
+  <path fill="var(--accent)" d="M140,185L144.5,193L135.5,193Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,153 130,67"/>
+  <path fill="var(--accent)" d="M130,59L134.5,67L125.5,67Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="78" text-anchor="end">out: per GB</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="94" text-anchor="end">plus NAT per GB</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,59 270,95"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,103L265.5,95L274.5,95Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="84" text-anchor="start">in: free</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="276" text-anchor="middle">S3 and DynamoDB: a gateway endpoint</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="292" text-anchor="middle">skips the NAT and is free.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="314" text-anchor="middle">No discount fixes a design that shuffles terabytes.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Savings Plans** — flexible spend commitment ($/hour for 1 or 3 years) for a discount; Compute Savings Plans apply across EC2, Fargate, and Lambda regardless of instance family/region.
@@ -4744,6 +5542,50 @@ How AWS wants you to think about building systems that survive failure, and the 
 **Mental model**
 
 Resilience is **assuming things will fail and designing so that failure is survivable and localised**. Werner Vogels' line — "everything fails all the time" — is the mindset: instances die, AZs have outages, dependencies time out, and occasionally a whole region degrades. You design for each failure *domain* at the right level. Within a region, you get HA by spreading across **Availability Zones** (physically separate data centers with independent power/network) — a multi-AZ deployment survives losing an AZ automatically. That handles the common case. Across regions, you get **DR and global reach** — protection against a region-wide event or the need to serve users near them — but at the cost of data-replication complexity, latency, and roughly doubled spend. The second axis is **blast radius**: partition the system so one failure can't cascade — bulkheads, cell-based architecture, decoupling via queues, circuit breakers. The third is **the recovery contract**: **RTO** (how fast you recover) and **RPO** (how much data you can lose) are business decisions that determine which DR strategy — and cost — you choose. You don't build the most resilient thing possible; you build the resilience the business is willing to pay for, and you *know the number*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="RPO is the data lost before a disaster and RTO the downtime after; four strategies keep more running in the second Region as cost rises and recovery shortens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two numbers pick the strategy</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,84 384,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M392,84L384,88.5L384,79.5Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="84" r="5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="182,76 198,92"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="182,92 198,76"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="350" cy="84" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="104" text-anchor="middle">last copy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="190" y="108" text-anchor="middle">disaster</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="104" text-anchor="middle">back up</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="80,72 80,64 186,64 186,72"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="133" y="56" text-anchor="middle">RPO: data lost</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,72 194,64 350,64 350,72"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="56" text-anchor="middle">RTO: time down</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="136" text-anchor="start">Strategy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="136" text-anchor="middle">Second Region holds</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="390" y="136" text-anchor="end">RTO</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="163" text-anchor="start">Backup, restore</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="160" y="146" width="150" height="24" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="146" width="34" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="163" text-anchor="end">hours</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="195" text-anchor="start">Pilot light</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="160" y="178" width="150" height="24" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="178" width="64" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="194.1" text-anchor="middle">data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="195" text-anchor="end">10s of min</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="227" text-anchor="start">Warm standby</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="160" y="210" width="150" height="24" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="210" width="104" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="226.1" text-anchor="middle">small stack</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="227" text-anchor="end">minutes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="259" text-anchor="start">Active-active</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="160" y="242" width="150" height="24" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="242" width="150" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="258.1" text-anchor="middle">full stack, live</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="259" text-anchor="end">near zero</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="163" text-anchor="start">backups only</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="292" text-anchor="middle">More running there: faster recovery, higher cost.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310" text-anchor="middle">Losing one AZ needs only multi-AZ, not this.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5042,6 +5884,60 @@ The capstone: putting the whole primer together to *design* systems on AWS and t
 **Mental model**
 
 An AWS design interview is not a trivia quiz; it's a **structured conversation about trade-offs**. The reliable method: (1) **clarify requirements** — scale (RPS, data volume, users), latency, consistency, availability targets (RTO/RPO), budget, and constraints (compliance, existing stack). Never start drawing before you know these. (2) **Sketch the happy path** — a simple end-to-end design that works, naming concrete services. (3) **Address the cross-cutting concerns unprompted** — security (IAM least privilege, encryption, no public buckets), reliability (multi-AZ, DLQs, retries), cost (the three meters, cross-AZ, NAT), and scale (where it breaks and how you'd shard/cache/queue). (4) **Justify every service choice** — "SQS here because we need to decouple and absorb spikes; DynamoDB because the access pattern is key-based and we need single-digit-ms at scale." The senior differentiator is **naming the trade-off you're making and why it's acceptable here** — and knowing the anti-patterns cold, because half of real architecture is *not doing the dumb thing*. When you see a design, run the same checklist backward: where's the single point of failure, the open security hole, the hidden cost, the thing that melts at 10x?
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Image upload pipeline: the client gets a presigned URL, uploads straight to S3, an event goes to a queue, a worker processes it, failures go to a dead-letter queue" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A worked design: image upload</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="36" width="100" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="60.1" text-anchor="middle">Client</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="234" y="38" width="120" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="53.6" text-anchor="middle">Backend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="68.6" text-anchor="middle">signs only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="109,46 225,46"/>
+  <path fill="currentColor" fill-opacity=".8" d="M233,46L225,50.5L225,41.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="233,64 117,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M109,64L117,59.5L117,68.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="40" text-anchor="middle">ask to upload</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="79" text-anchor="middle">presigned URL</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="58,77 58,109"/>
+  <path fill="var(--accent)" d="M58,117L53.5,109L62.5,109Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="96" text-anchor="start">image goes</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="111" text-anchor="start">direct</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="118" width="100" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="135.6" text-anchor="middle">S3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="150.6" text-anchor="middle">private</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="109,139 141,139"/>
+  <path fill="currentColor" fill-opacity=".8" d="M149,139L141,143.5L141,134.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="132" text-anchor="middle">event</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="118" width="96" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="135.6" text-anchor="middle">SQS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="150.6" text-anchor="middle">absorbs bursts</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="247,139 279,139"/>
+  <path fill="currentColor" fill-opacity=".8" d="M287,139L279,143.5L279,134.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="118" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="135.6" text-anchor="middle">Lambda</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="150.6" text-anchor="middle">thumbnails</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="198,161 198,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,187L193.5,179L202.5,179Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="150" y="188" width="96" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="205.6" text-anchor="middle">DLQ</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="220.6" text-anchor="middle">plus an alarm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="178" text-anchor="start">keeps failing</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,161 340,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,187L335.5,179L344.5,179Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="188" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="205.6" text-anchor="middle">DynamoDB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="220.6" text-anchor="middle">metadata</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,246 390,246"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="267" text-anchor="start">What each choice avoids</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="284" text-anchor="start">Presigned URL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="284" text-anchor="start">a public bucket, uploads through compute</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="300" text-anchor="start">Queue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="300" text-anchor="start">a burst swamping the workers</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="316" text-anchor="start">DLQ</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="316" text-anchor="start">images silently lost</text>
+</svg>
+```
 
 **Key terms**
 

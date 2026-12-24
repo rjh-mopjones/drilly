@@ -44,6 +44,45 @@ This topic sets up the single idea the rest of the primer decodes: a large langu
 
 Picture a function with billions of numbers (weights) inside it. You feed in a sequence of tokens (integers) and it emits a vector of scores, one per vocabulary entry, saying how likely each possible next token is. That is the whole model. To generate text you run this function, pick a next token from its output distribution, append that token to the input, and run again — an **autoregressive loop**. Training is nothing more exotic than adjusting those billions of weights so the predicted distribution puts high probability on the token that *actually* came next in real text. Compress "predict the next token over trillions of tokens of the internet" hard enough and the model is forced to learn grammar, facts, translation, arithmetic, code, and reasoning as *side effects* — because all of those help it predict better. There is no separate "reasoning module." It is one differentiable function trained on one objective, sampled in a loop.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="A prompt goes into the model, which outputs a probability for each possible next token; the chosen token is appended and the model runs again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One model, run in a loop</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="40" width="38" height="26" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="57.5" text-anchor="middle">The</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="55" y="40" width="58" height="26" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="57.5" text-anchor="middle">capital</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="40" width="30" height="26" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="57.5" text-anchor="middle">of</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="153" y="40" width="56" height="26" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="181" y="57.5" text-anchor="middle">France</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="40" width="28" height="26" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="57.5" text-anchor="middle">is</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="247" y="40" width="52" height="26" rx="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="273" y="57.5" text-anchor="middle">Paris</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,70 68,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,96L63.5,88L72.5,88Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="98" width="112" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="126.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="141.6" text-anchor="middle">fixed weights</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="128,130 150,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M158,130L150,134.5L150,125.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="97" text-anchor="start">p(next | previous)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="117" text-anchor="end">Paris</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="107" width="110" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="135" text-anchor="end">the</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="125" width="26" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="153" text-anchor="end">a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="143" width="18" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="171" text-anchor="end">located</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="161" width="10" height="12" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,113 385,113 385,53 310,53"/>
+  <path fill="var(--accent)" d="M302,53L310,48.5L310,57.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="378" y="88" text-anchor="end">pick, append</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="196" text-anchor="middle">Then run the whole function again on the longer input,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="211" text-anchor="middle">one token at a time, until it stops.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Next-token prediction** — the core task: output `p(next token | all previous tokens)` over the vocabulary.
@@ -229,6 +268,52 @@ Before a language model can do anything, text has to become numbers. **Tokenizat
 **Mental model**
 
 Think of tokenization as a fixed dictionary of subword chunks, learned once before training and then frozen. Common words become a single token; rarer words get split into a few subword pieces; truly novel strings fall back to bytes. The model **never sees characters or raw text** — it only ever sees the integer IDs. That single fact is the source of a whole class of behaviors: because the token for "strawberry" is one opaque integer (or a couple of chunks), the letters s-t-r-a-w-b-e-r-r-y are simply not present as separate inputs, so counting them is like being asked to count the letters in a word you can only hear as a single sound. Tokenization sits *outside* the neural network — it's a deterministic preprocessing/postprocessing step — but it shapes everything: what the model can perceive, how long a prompt is, and how much it costs.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The word strawberry as ten letters becomes two tokens and then two integer IDs, so the letters never reach the model" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the letters disappear</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="46" text-anchor="middle">What you read</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="56" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="72.5" text-anchor="middle">s</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="85" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="72.5" text-anchor="middle">t</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="72.5" text-anchor="middle">r</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="72.5" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="172" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="185" y="72.5" text-anchor="middle">w</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="201" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="72.5" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="243" y="72.5" text-anchor="middle">e</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="259" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="72.5" text-anchor="middle">r</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="72.5" text-anchor="middle">r</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="317" y="54" width="26" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="72.5" text-anchor="middle">y</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="128,86 128,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M128,104L123.5,96L132.5,96Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="273,86 273,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M273,104L268.5,96L277.5,96Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="106" width="142" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="125.1" text-anchor="middle">straw</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="201" y="106" width="142" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="125.1" text-anchor="middle">berry</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="125" text-anchor="middle"></text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="127,139 127,162"/>
+  <path fill="currentColor" fill-opacity=".8" d="M127,170L122.5,162L131.5,162Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,139 272,162"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,170L267.5,162L276.5,162Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="159" text-anchor="middle">tokenizer lookup</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="76" y="172" width="102" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="191.1" text-anchor="middle">7534</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="221" y="172" width="102" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="191.1" text-anchor="middle">8396</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="221" text-anchor="middle">The model gets two integers. The three r's are not in them.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -455,6 +540,82 @@ Tokenization gives us integer token IDs; those integers carry no meaning a neura
 
 Imagine a giant spreadsheet with one row per token in the vocabulary and `d_model` columns (say 4096). Row 5000 is a list of 4096 numbers — the "coordinates" of that token in a high-dimensional space. Embedding a token is just **looking up its row**. Initially these numbers are random; during training, gradient descent nudges them so that tokens used in similar ways drift close together and the geometry of the space comes to encode meaning — directions and distances become semantically meaningful. This is the model's first act of "understanding": turning a meaningless integer into a rich vector it can do math on. Crucially, the vector you get from the lookup is **static** — the same for "bank" whether you mean a riverbank or a financial one. It's the transformer blocks *above* the embedding that mix in context and produce a context-dependent representation. The embedding matrix is where discrete symbols become continuous geometry.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Token ID 5000 selects row 5000 of the embedding matrix, and that row is the token vector" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Embedding is a row lookup</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="46" text-anchor="middle">d_model columns</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="54" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="73" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="92" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="111" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="111" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="195" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="245" y="130" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="130" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="149" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="195" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="245" y="168" width="22" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="168" width="22" height="16" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="85" text-anchor="start">one row per</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="100" text-anchor="start">token in the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="115" text-anchor="start">vocabulary</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="120" width="66" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="45" y="134.6" text-anchor="middle">ID</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="45" y="149.6" text-anchor="middle">5000</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="82,138 106,138"/>
+  <path fill="var(--accent)" d="M114,138L106,142.5L106,133.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="207,190 207,198"/>
+  <path fill="var(--accent)" d="M207,206L202.5,198L211.5,198Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="303" y="143" text-anchor="start">row 5000</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="195" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="245" y="208" width="22" height="16" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="208" width="22" height="16" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="220" text-anchor="end">static vector</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">"bank" gets this same row in every sentence.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Embedding** — the dense vector a token ID maps to; a point in `d_model`-dimensional space.
@@ -678,6 +839,34 @@ Attention has no built-in sense of order. This topic explains why that is a prob
 **Mental model**
 
 Strip position away and self-attention treats the input as a **bag of tokens**, not a sequence. For a set, "dog bites man" and "man bites dog" are identical — same tokens, same multiset — so a position-blind model must produce the same output for both, which is obviously wrong for language. The fix is to stamp each token with *where* it sits before (or during) attention, so that otherwise-identical tokens at different positions become distinguishable, and the relative gap between two tokens becomes something attention can measure. There are two philosophies. The **absolute** camp says "give position 5 a signature vector and add it in." The **relative** camp says "what attention actually cares about is the *distance* between query and key (i-j), not their absolute indices" — and builds that directly into the dot product. RoPE is the elegant compromise: it applies an absolute, per-position rotation to Q and K such that their dot product depends only on their relative offset. That is why RoPE both behaves like relative position and extends gracefully to lengths never seen in training.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Two dials: query and key at positions 3 and 1, then 7 and 5. Both pairs are rotated by position, and the angle between them is the same" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">RoPE: rotate by position</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="100" cy="112" r="52"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,112 142.5,100.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150.2,98.5L143.7,105L141.3,96.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,112 103.8,68.2"/>
+  <path fill="var(--accent)" d="M104.5,60.2L108.3,68.6L99.4,67.8Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="121.3,106.3 120.6,104.2 119.7,102.1 118.6,100.2 117.3,98.4 115.8,96.7 114.1,95.1 112.4,93.8 110.4,92.6 108.4,91.7 106.3,90.9 104.1,90.4 101.9,90.1"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="161.8" y="99.4" text-anchor="middle">K</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="105.6" y="52.2" text-anchor="middle">Q</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="300" cy="112" r="52"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,112 260.1,93.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252.9,90L262,89.3L258.2,97.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,112 268.9,143.1"/>
+  <path fill="var(--accent)" d="M263.2,148.8L265.7,139.9L272.1,146.3Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="280.1,102.7 279.2,104.8 278.6,106.9 278.2,109.1 278,111.4 278.1,113.6 278.3,115.8 278.8,118 279.6,120.1 280.5,122.2 281.6,124.1 282.9,125.9 284.4,127.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="89" text-anchor="middle">K</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="254.7" y="161.3" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,48 200,186"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="190" text-anchor="middle">Key at position 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="205" text-anchor="middle">Query at position 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="190" text-anchor="middle">Key at position 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="205" text-anchor="middle">Query at position 7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="228" text-anchor="middle">Same gap, same angle, same dot product.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -938,6 +1127,56 @@ This is the heart of the transformer. It covers the three learned projections �
 **Mental model**
 
 Think of attention as a **soft dictionary lookup**. In a normal hash map you have keys, you look up one key, and you get its value. Attention softens every part of that. Each token emits a **Query** ("what information am I looking for?"), and every token also advertises a **Key** ("what information do I offer?") and holds a **Value** ("the information itself"). To decide how much token `i` should draw from token `j`, you take the **dot product** of `i`'s query with `j`'s key — a high dot product means "this key matches what I'm asking for." You do this for all pairs, getting a `(seq, seq)` score matrix, then **softmax each row** so the scores over all keys become weights that sum to 1. The output for token `i` is the **weighted average of all Values**, weighted by those attention weights. So instead of retrieving one value, you retrieve a blend, weighted by content-based relevance. Q, K, V are all just linear projections of the input — the model *learns*, via `W_q`, `W_k`, `W_v`, what to ask, what to advertise, and what to pass along.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="One query is compared with four keys, softmax turns the scores into weights, and the output is the weighted average of the four values" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One token looks up the others</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="92" width="78" height="66" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="47" y="114.1" text-anchor="middle">Query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="47" y="129.1" text-anchor="middle">what token i</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="47" y="144.1" text-anchor="middle">looks for</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="48" text-anchor="middle">Keys</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="226" y="48" text-anchor="middle">Weights</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="48" text-anchor="middle">Values</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="58" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="75.1" text-anchor="middle">K1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,125 120,71"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="64" width="10" height="14" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="58" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="75.1" text-anchor="middle">V1</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="213,71 285,71"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="341,71 364,71"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="94" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="111.1" text-anchor="middle">K2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="88,125 120,107"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="100" width="52" height="14" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="94" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="111.1" text-anchor="middle">V2</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="255,107 285,107"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="341,107 364,107"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="130" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="147.1" text-anchor="middle">K3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,125 120,143"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="136" width="20" height="14" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="130" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="147.1" text-anchor="middle">V3</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="223,143 285,143"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="341,143 364,143"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="166" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="183.1" text-anchor="middle">K4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,125 120,179"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="172" width="8" height="14" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="166" width="50" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="183.1" text-anchor="middle">V4</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="211,179 285,179"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="341,179 364,179"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="212" text-anchor="middle">dot products, softmaxed: they sum to 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="364,71 364,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M364,222L359.5,214L368.5,214Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="224" width="270" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="245.1" text-anchor="middle">Output: weighted average of Values</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1266,6 +1505,76 @@ Three closely-related mechanisms built on the Q/K/V attention from the previous 
 
 Everything here is about **who is allowed to attend to whom**. Start with the `(seq, seq)` score matrix from the previous topic. Three questions determine the model's character. First, *where do Q, K, V come from?* Same sequence -> self-attention; Q from a decoder and K/V from an encoder -> cross-attention. Second, *is the future visible?* If a token may attend both left and right, it is **bidirectional** (BERT), good for understanding a complete input. If a token may attend only to itself and earlier tokens, it is **causal** (GPT), required for generation. Third, *how do we enforce "only the past"?* We add a mask to the scores before softmax that sets every future position to **-inf**; after softmax those become exp(-inf) = 0, so no attention weight leaks backward from the future. The mask is just a lower-triangular pattern layered onto the same score matrix that positional encodings also touch. Get these three switches right and you can describe any transformer — BERT, GPT, or T5 — as the same attention machine with different wiring.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Two attention grids. Bidirectional attention fills every cell; causal attention fills only the lower triangle and sets the rest to minus infinity" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who may attend to whom</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="93" y="48" text-anchor="middle">Bidirectional (BERT)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="58" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="58" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="58" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="58" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="58" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="87" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="87" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="87" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="87" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="87" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="116" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="116" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="116" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="116" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="116" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="145" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="145" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="145" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="145" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="145" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="174" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="174" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="174" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="174" width="26" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="174" width="26" height="26" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="307" y="48" text-anchor="middle">Causal (GPT)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="58" width="26" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="265" y="58" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="74.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="294" y="58" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="74.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="323" y="58" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="74.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="352" y="58" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="74.5" text-anchor="middle">-inf</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="87" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="87" width="26" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="294" y="87" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="103.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="323" y="87" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="103.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="352" y="87" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="103.5" text-anchor="middle">-inf</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="116" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="116" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="116" width="26" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="323" y="116" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="132.5" text-anchor="middle">-inf</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="352" y="116" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="132.5" text-anchor="middle">-inf</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="145" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="145" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="145" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="323" y="145" width="26" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="352" y="145" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="365" y="161.5" text-anchor="middle">-inf</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="174" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="265" y="174" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="174" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="323" y="174" width="26" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="174" width="26" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">Row: the token looking. Column: the token looked at.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">-inf goes in before softmax, so the weight becomes exactly 0.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Self-attention** — Q, K, V from the same sequence; tokens attend within one input.
@@ -1548,6 +1857,94 @@ This topic explains why a real transformer never uses a single attention operati
 
 One attention head is a single "conversation": every token asks one question (its Query) and blends the answers (Values) it finds most relevant. But a token relates to its context in *many* ways at once — grammatically, semantically, positionally. Forcing all of that through one 64-or-more-dimensional averaging channel is a bottleneck: the softmax can only spread attention one way per token. Multi-head attention gives the model `h` **independent** channels, each operating in its own low-dimensional subspace (`d_k = d_model/h`). Head 3 can point at the verb while head 7 points at the pronoun's antecedent, with no interference. The trick is that we don't make each head as wide as the model; we *split* `d_model` into `h` pieces, so `h * d_k = d_model` and the total FLOPs and parameters are essentially unchanged versus one full-width head. After each head produces its own `(seq, d_k)` output, we glue them side by side into `(seq, d_model)` and pass through `W_o` so the model can recombine the per-subspace results. More views of the same data, same compute budget.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="d_model is split into slices, each head attends with its own pattern, then outputs are concatenated and mixed by W_o" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Split, attend separately, recombine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="42" text-anchor="middle">d_model wide</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="50" width="82" height="18" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,71 71,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M71,88L66.5,80L75.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="102" text-anchor="middle">Head 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="41" y="110" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="41" y="125" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="56" y="125" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="41" y="140" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="56" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="71" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="41" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="56" y="155" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="71" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="86" y="155" width="13" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="186" text-anchor="middle">previous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="201" text-anchor="middle">token</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,206 71,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M71,222L66.5,214L75.5,214Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="224" width="82" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="116" y="50" width="82" height="18" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="157,71 157,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M157,88L152.5,80L161.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="157" y="102" text-anchor="middle">Head 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="127" y="110" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="127" y="125" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="125" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="127" y="140" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="157" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="127" y="155" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="157" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="172" y="155" width="13" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="186" text-anchor="middle">subject</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="201" text-anchor="middle">and verb</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="157,206 157,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M157,222L152.5,214L161.5,214Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="116" y="224" width="82" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="50" width="82" height="18" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="243,71 243,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,88L238.5,80L247.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="243" y="102" text-anchor="middle">Head 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="213" y="110" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="213" y="125" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="125" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="213" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="243" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="213" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="155" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="243" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="155" width="13" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="186" text-anchor="middle">pronoun</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="201" text-anchor="middle">and noun</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="243,206 243,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,222L238.5,214L247.5,214Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="224" width="82" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="50" width="82" height="18" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="329,71 329,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M329,88L324.5,80L333.5,80Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="102" text-anchor="middle">Head 4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="299" y="110" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="299" y="125" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="125" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="299" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="140" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="329" y="140" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="299" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="155" width="13" height="13" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="329" y="155" width="13" height="13" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="344" y="155" width="13" height="13" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="186" text-anchor="middle">position</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="329,206 329,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M329,222L324.5,214L333.5,214Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="224" width="82" height="18" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="238" text-anchor="middle"></text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,245 200,250"/>
+  <path fill="var(--accent)" d="M200,258L195.5,250L204.5,250Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="82" y="260" width="236" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="274.6" text-anchor="middle">W_o mixes the heads</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289.6" text-anchor="middle">concatenated back to d_model</text>
+</svg>
+```
+
 **Key terms**
 
 - **head** — one independent scaled-dot-product attention operating in a `d_k`-dimensional subspace.
@@ -1756,6 +2153,52 @@ This topic assembles the two sublayers you already know — **multi-head attenti
 
 Picture a **residual stream**: a `(seq, d_model)` highway of vectors running straight from the embeddings to the final logits. It is never overwritten — each block only *reads* from it and *adds* a correction back. A block does this twice. First it normalises a copy of the stream, runs multi-head attention (letting tokens gather context from each other), and **adds** the result back to the stream. Then it normalises the stream again, runs a per-token feed-forward MLP (letting each token compute on what it just gathered), and adds that back too. Because every sublayer's contribution is *added*, not substituted, gradients flow backward along the identity path unobstructed — the network can be hundreds of layers deep and still train. The layer norm keeps the numbers in a stable range so each sublayer sees well-conditioned inputs. Every block has the same shape in and out (`(batch, seq, d_model)`), so the model is just this one Lego brick repeated N times, each brick free to learn a different transformation.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A residual stream runs straight down. Each sublayer reads a normalised copy and adds its result back to the stream" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The stream is read and added to</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="46" text-anchor="middle">x: (seq, d_model)</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,54 70,130"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,150 70,226"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,246 70,284"/>
+  <path fill="var(--accent)" d="M70,292L65.5,284L74.5,284Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,84 110,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M118,84L110,88.5L110,79.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="62" width="56" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="80.6" text-anchor="middle">Layer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="95.6" text-anchor="middle">norm</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="179,84 192,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,84L192,88.5L192,79.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="62" width="184" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="80.6" text-anchor="middle">Attention</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="95.6" text-anchor="middle">tokens share context</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,109 294,140 91,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M83,140L91,135.5L91,144.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="133" text-anchor="middle">add back</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="70" cy="140" r="10"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="65,140 75,140"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,135 70,145"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,180 110,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M118,180L110,184.5L110,175.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="158" width="56" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="176.6" text-anchor="middle">Layer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="191.6" text-anchor="middle">norm</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="179,180 192,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,180L192,184.5L192,175.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="158" width="184" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="176.6" text-anchor="middle">Feed-forward</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="191.6" text-anchor="middle">each token alone</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,205 294,236 91,236"/>
+  <path fill="currentColor" fill-opacity=".8" d="M83,236L91,231.5L91,240.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="229" text-anchor="middle">add back</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="70" cy="236" r="10"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="65,236 75,236"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,231 70,241"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="310" text-anchor="middle">same shape out</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="276" text-anchor="middle">Nothing sits on the main path but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="291" text-anchor="middle">additions, so gradients flow freely.</text>
+</svg>
+```
+
 **Key terms**
 
 - **transformer block / layer** — one attention sublayer + one FFN sublayer, each with residual + norm; the unit that stacks N times.
@@ -1953,6 +2396,40 @@ This topic covers the second sublayer of every transformer block: the **position
 
 If attention is where tokens *talk to each other*, the FFN is where each token *thinks by itself*. After attention has gathered relevant context into a token's vector, the FFN takes that single `d_model` vector, blows it up into a much wider hidden space (typically 4x), applies a non-linear activation, and squashes it back down to `d_model`. The wide hidden layer is the point: with `4 * d_model` neurons, the first matrix `W1` can be read as a big set of **keys** (each hidden unit detects some pattern in the input vector), the activation gates which of those units fire, and the second matrix `W2` reads out the corresponding **values** (each firing unit adds its learned vector to the output). That is why people describe the FFN as an associative key-value memory: it's where the model appears to store "when the context looks like X, contribute fact/feature Y." Every token runs through the *same* FFN weights with *no* interaction between positions — it's a per-token lookup-and-transform, the pure computation step between the cross-token mixing steps.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A token vector is expanded to four times its width, a few hidden units fire, and the result is projected back to the original width" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Expand, fire, project back</text>
+  <path fill="currentColor" fill-opacity=".1" d="M66,112L66,152L188,204L188,60Z"/>
+  <path fill="currentColor" fill-opacity=".1" d="M212,60L212,204L334,152L334,112Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="110" width="16" height="44" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="334" y="110" width="16" height="44" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="188" y="54" width="24" height="156" rx="6"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="64" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="76.4" r="4"/>
+  <circle fill="var(--accent)" cx="200" cy="88.8" r="4"/>
+  <circle fill="var(--accent)" cx="200" cy="101.2" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="113.6" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="126" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="138.4" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="150.8" r="4"/>
+  <circle fill="var(--accent)" cx="200" cy="163.2" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="175.6" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="188" r="4"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="200" cy="200.4" r="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="46" text-anchor="middle">4 * d_model</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="172" text-anchor="middle">d_model</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="172" text-anchor="middle">d_model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="122" text-anchor="middle">W1: keys</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="137" text-anchor="middle">detect a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="152" text-anchor="middle">pattern</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="122" text-anchor="middle">W2: values</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="137" text-anchor="middle">add what is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="152" text-anchor="middle">stored</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Filled units: the few that match this token.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">Every token uses the same weights, and tokens never mix.</text>
+</svg>
+```
+
 **Key terms**
 
 - **FFN / MLP** — the two-layer feed-forward sublayer applied per token.
@@ -2136,6 +2613,41 @@ Two small ideas that do the heavy lifting of making deep transformers actually t
 **Mental model**
 
 Picture a very deep stack of blocks. Each block wants to *add a small refinement* to the running representation, not replace it. The residual connection encodes exactly that: `x_out = x_in + sublayer(x_in)`. The representation flows down an uninterrupted **identity highway**, and each sublayer merely writes a delta onto it. In the backward pass the same highway carries the gradient: because `d(x + f(x))/dx = 1 + f'(x)`, there is always a `1` term, so the gradient can reach early layers even if `f'` is tiny. That is why 50-100 layer nets train at all. Normalization is the second guardrail: after summing many contributions, activations drift in scale, so you renormalize each token's feature vector to a controlled mean/variance (LayerNorm) or just controlled magnitude (RMSNorm), keeping every layer's inputs in a sane range. Residuals let signal *flow*; norm keeps that signal *well-scaled*. Together they turn "deep = untrainable" into "deep = better".
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Gradient size at each layer. Without residuals it shrinks towards the first layers; with residuals it stays usable all the way back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Gradient reaching each layer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="57" text-anchor="start">Without: each layer multiplies by f'(x)</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,112 346,112"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="110.4" width="28" height="1.6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="109.4" width="28" height="2.6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="104" y="107.8" width="28" height="4.2" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="144" y="105.2" width="28" height="6.8" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="184" y="101" width="28" height="11" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="224" y="94.3" width="28" height="17.7" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="264" y="83.5" width="28" height="28.5" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="304" y="66" width="28" height="46" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="371" y="94" text-anchor="middle">loss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="390,104 360,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M352,104L360,99.5L360,108.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="20" y="151" text-anchor="start">With x + f(x): multiplies by 1 + f'(x)</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,206 346,206"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="170.2" width="28" height="35.8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="168.9" width="28" height="37.1" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="104" y="167.5" width="28" height="38.5" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="166.1" width="28" height="39.9" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="164.7" width="28" height="41.3" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="163.2" width="28" height="42.8" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="264" y="161.6" width="28" height="44.4" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304" y="160" width="28" height="46" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="371" y="188" text-anchor="middle">loss</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="390,198 360,198"/>
+  <path fill="var(--accent)" d="M352,198L360,193.5L360,202.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="224" text-anchor="start">first layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="224" text-anchor="end">last layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">The 1 is always there, even when f' is tiny. (Schematic)</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2364,6 +2876,45 @@ How one transformer block becomes a whole language model. Everything so far — 
 **Mental model**
 
 A GPT is a sandwich. The **bread** is the vocabulary interface: an embedding matrix on the way in that turns token IDs into vectors, and an unembedding matrix (the LM head) on the way out that turns the final vector back into a score per vocabulary token. The **filling** is a tall stack of identical transformer blocks, each one reading the `(batch, seq, d_model)` residual stream, adding its refinement, and passing the same-shaped tensor to the next. Depth is literally how many blocks; width is `d_model`, the size of each token's vector. Every block does the same *kind* of work (mix across positions via attention, then process each position via the FFN), but learns different weights, so early layers tend to capture surface/syntactic structure and later layers more abstract/semantic structure. Nothing exotic happens at the top — the final block's output is normalized once and projected to `vocab` logits. Scaling the model means making the stack taller (more N), the vectors wider (bigger `d_model`), or both.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="The decoder-only stack from token IDs to logits, with the parameter count of each part" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The whole model, with its weights</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Parameters</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="48" text-anchor="middle">Token IDs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,53 110,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,66L105.5,58L114.5,58Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="68" width="180" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="87.1" text-anchor="middle">Embedding + position</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="87" text-anchor="middle">vocab * d_model</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,101 110,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,116L105.5,108L114.5,108Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="26" y="118" width="180" height="90" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="140" width="168" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="158.1" text-anchor="middle">Attention</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="32" y="174" width="168" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="192.1" text-anchor="middle">Feed-forward</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="133" text-anchor="start">Block</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="133" text-anchor="end">x N</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="158" text-anchor="middle">~4 * d_model^2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="192" text-anchor="middle">~8 * d_model^2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="352,140 360,140 360,202 352,202"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="379" y="175" text-anchor="middle">x N</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,211 110,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,226L105.5,218L114.5,218Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="228" width="180" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="245.1" text-anchor="middle">Final norm</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,257 110,260"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,268L105.5,260L114.5,260Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="270" width="180" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="288.1" text-anchor="middle">LM head</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="281" text-anchor="middle">d_model * vocab</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="296" text-anchor="middle">or 0 if tied to embedding</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,301 110,304"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,312L105.5,304L114.5,304Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="325" text-anchor="middle">Logits</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2620,6 +3171,83 @@ One clean, end-to-end trace of a prompt through a decoder-only model, following 
 
 Think of the forward pass as a shape-preserving pipe with two nozzles. You pour in a grid of integers — `batch` sequences, each `seq` tokens long. The embedding nozzle inflates each integer into a `d_model`-vector, giving `(batch, seq, d_model)`. Then the tensor flows through N transformer blocks that **never change its shape** — same `(batch, seq, d_model)` in and out of every block, values getting richer each time. A final norm tidies the scale, and the output nozzle (the LM head) projects each `d_model`-vector to `vocab` numbers, giving `(batch, seq, vocab)`. Those numbers are **logits**: raw, unbounded scores, one per vocabulary token, at *every* position. Position i's logits are the model's prediction of token i+1. During training you use all positions at once; during generation you only care about the *last* one, softmax it into probabilities, sample a token, append it, and run the pipe again. The model itself stops at logits — it never emits a word or a probability on its own.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Five input tokens go through a shape-preserving stack. Every position outputs logits for the next token, but generation uses only the last" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A prediction at every position</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="58" text-anchor="middle">(batch, seq)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="86" width="296" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="244" y="107.6" text-anchor="middle">Embedding, N blocks, LM head</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="122.6" text-anchor="middle">every block keeps the shape</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="107" text-anchor="middle">(batch, seq,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="122" text-anchor="middle">d_model)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="166" text-anchor="middle">(batch, seq,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="181" text-anchor="middle">vocab)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="42" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="59.1" text-anchor="middle">The</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="125,70 125,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M125,84L120.5,76L129.5,76Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="125,138 125,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M125,152L120.5,144L129.5,144Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="154" width="54" height="34" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="179" width="8" height="6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="116" y="161" width="8" height="24" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="176" width="8" height="9" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="173" width="8" height="12" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="204" text-anchor="middle">cat</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="157" y="42" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="184" y="59.1" text-anchor="middle">cat</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,70 184,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M184,84L179.5,76L188.5,76Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,138 184,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M184,152L179.5,144L188.5,144Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="157" y="154" width="54" height="34" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="165" y="165" width="8" height="20" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="175" y="177" width="8" height="8" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="185" y="179" width="8" height="6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="195" y="174" width="8" height="11" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="204" text-anchor="middle">sat</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="42" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="243" y="59.1" text-anchor="middle">sat</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="243,70 243,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,84L238.5,76L247.5,76Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="243,138 243,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,152L238.5,144L247.5,144Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="154" width="54" height="34" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="224" y="177" width="8" height="8" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="234" y="175" width="8" height="10" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="159" width="8" height="26" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="180" width="8" height="5" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="204" text-anchor="middle">on</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="275" y="42" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="59.1" text-anchor="middle">on</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,70 302,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,84L297.5,76L306.5,76Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,138 302,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,152L297.5,144L306.5,144Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="275" y="154" width="54" height="34" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="283" y="178" width="8" height="7" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="293" y="163" width="8" height="22" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="303" y="173" width="8" height="12" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="313" y="176" width="8" height="9" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="204" text-anchor="middle">the</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="334" y="42" width="54" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="361" y="59.1" text-anchor="middle">the</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="361,70 361,76"/>
+  <path fill="var(--accent)" d="M361,84L356.5,76L365.5,76Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="361,138 361,144"/>
+  <path fill="var(--accent)" d="M361,152L356.5,144L365.5,144Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="334" y="154" width="54" height="34" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="342" y="172" width="8" height="13" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="178" width="8" height="7" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="362" y="160" width="8" height="25" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="372" y="175" width="8" height="10" rx="1"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="361" y="204" text-anchor="middle">?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="204" text-anchor="middle">next token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Training scores every position at once.</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="248" text-anchor="middle">Generation samples from the last one only.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Token IDs** — integer inputs, shape `(batch, seq)`, each in `[0, vocab)`.
@@ -2858,6 +3486,38 @@ How the model's raw output — a vector of **logits** over the whole vocabulary 
 **Mental model**
 
 The transformer's last layer emits **logits** of shape `(vocab,)` for the position you want to extend — one unnormalized score per possible next token. Decoding is a two-stage pipeline: (1) **shape the distribution** — divide logits by temperature, then optionally zero out unlikely tokens via top-k / top-p, then renormalize with softmax; (2) **pick** — either take the argmax (greedy) or draw a random sample from the resulting distribution. Think of it as a dial from deterministic to creative: temperature T→0 collapses to always picking the single most likely token; T=1 samples from the model's honest distribution; T>1 flattens it toward uniform (wilder, more error-prone). top-k and top-p are safety rails that clip the long tail of garbage tokens *before* you roll the dice, so raising temperature stays coherent. The key realization: the model is not "deciding" — it outputs a probability distribution, and decoding is a policy for sampling from it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="The same five logits after softmax at low, normal and high temperature: sharp, unchanged and flattened" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Temperature reshapes the odds</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="72" y="50" text-anchor="middle">T &lt; 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="74.2" width="17" height="77.8" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="43" y="141.5" width="17" height="10.5" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="150.6" width="17" height="1.4" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="85" y="151.7" width="17" height="0.3" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="152" width="17" height="0" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="18,152 126,152"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="169" text-anchor="middle">sharper</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">T = 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="105.7" width="17" height="46.3" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="171" y="129" width="17" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="192" y="140.6" width="17" height="11.4" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="213" y="145.7" width="17" height="6.3" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="234" y="148.9" width="17" height="3.1" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="146,152 254,152"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="169" text-anchor="middle">as trained</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="50" text-anchor="middle">T &gt; 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="126.4" width="17" height="25.6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="299" y="131" width="17" height="21" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="320" y="134.8" width="17" height="17.2" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="341" y="137.5" width="17" height="14.5" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="362" y="140.2" width="17" height="11.8" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="274,152 382,152"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="169" text-anchor="middle">flatter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190" text-anchor="middle">Same logits each time: softmax(logits / T).</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="206" text-anchor="middle">The randomness is in the draw, not in the temperature.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3111,6 +3771,84 @@ How an LLM actually *generates* a sequence: not in one shot, but token by token 
 
 Generation is a `while` loop wrapped around the forward pass. You feed the current sequence in, the model outputs logits at every position, but you only care about the **last** one; you sample a token from it, glue that token onto the sequence, and run again. The naive problem: each step re-runs attention over the entire growing prefix, recomputing the Keys and Values for tokens that haven't changed — pure waste that makes generating n tokens cost O(n^2) work. The fix: a token's K and V vectors only depend on that token (and its position), so once computed they never change. **Cache them.** Then each new step computes Q/K/V for only the *one* new token, appends its K/V to the cache, and attends over the whole cache — roughly constant compute per token, with cache memory growing linearly. This splits inference into a big parallel **prefill** over the prompt and a long, sequential, memory-bound **decode**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Without a cache every step recomputes all earlier tokens; with a KV cache each decode step computes only the new token and reads the rest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each step computes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="48" text-anchor="middle">No cache</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="313" y="48" text-anchor="middle">KV cache</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="73" text-anchor="end">Prefill</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83.5" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122.5" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="255.5" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="275" y="58" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294.5" y="58" width="17" height="20" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="100" text-anchor="end">Decode 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="85" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83.5" y="85" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103" y="85" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122.5" y="85" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="85" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="85" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="255.5" y="85" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="85" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294.5" y="85" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="85" width="17" height="20" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="127" text-anchor="end">Decode 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83.5" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122.5" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="161.5" y="112" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="112" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="255.5" y="112" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="112" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294.5" y="112" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="314" y="112" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="333.5" y="112" width="17" height="20" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="154" text-anchor="end">Decode 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="161.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="181" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="255.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="314" y="139" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="333.5" y="139" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="353" y="139" width="17" height="20" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="181" text-anchor="end">Decode 4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="161.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="181" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="255.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="275" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="314" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="333.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="353" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="372.5" y="166" width="17" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="204" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="215" text-anchor="start">K and V computed now</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="204" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="215" text-anchor="start">read from cache</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">Past K and V never change, so the output is identical.</text>
+</svg>
+```
+
 **Key terms**
 
 - **autoregressive** — each token is predicted from all previous tokens; generation is inherently sequential.
@@ -3290,6 +4028,48 @@ How a base LLM is created: the self-supervised **next-token-prediction** objecti
 
 Pretraining is one idea applied at massive scale: **guess the next token, check the answer, nudge the weights, repeat — over trillions of tokens.** Take a chunk of text, and at every position ask the model to predict the actual next token given everything before it. Because the true next token is right there in the data, you need no human labels — the text *is* the supervision (self-supervised). Compare the model's predicted distribution to the truth with cross-entropy loss (`-log` of the probability it assigned to the correct token), backpropagate to get gradients, and let the optimizer shift every weight slightly to make the correct token more likely next time. Do this across the internet, code, and books, and to get good at the seemingly simple game of prediction the model is *forced* to learn grammar, facts, reasoning patterns, translation, and code — because all of those help it predict better. The output is a **base model**: a fluent, knowledgeable text-completer that will happily continue "The capital of France is" but doesn't yet know it's supposed to be a helpful assistant.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Targets are the input shifted by one token. The loss is minus log of the probability given to the true next token, and each update raises that probability" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The text is its own label</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="56" text-anchor="end">Input</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="52" y="88" text-anchor="end">Target</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="40" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="89" y="56.1" text-anchor="middle">The</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="62" y="72" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="89" y="88.1" text-anchor="middle">capital</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="40" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="56.1" text-anchor="middle">capital</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="72" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="88.1" text-anchor="middle">of</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="182" y="40" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="56.1" text-anchor="middle">of</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="72" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="88.1" text-anchor="middle">France</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="40" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="56.1" text-anchor="middle">France</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="242" y="72" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="88.1" text-anchor="middle">is</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="40" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="56.1" text-anchor="middle">is</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="302" y="72" width="54" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="88.1" text-anchor="middle">Paris</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,122 70,262"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,262 364,262"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76.1,122.9 76.7,126.4 77.4,129.8 78.1,133.2 78.9,136.6 79.8,140.1 80.8,143.5 81.9,146.9 83.1,150.4 84.4,153.8 85.8,157.2 87.4,160.7 89.1,164.1 91,167.5 93.1,171 95.4,174.4 98,177.8 100.8,181.3 103.9,184.7 107.2,188.1 111,191.5 115.1,195 119.6,198.4 124.5,201.8 130,205.3 136,208.7 142.6,212.1 149.8,215.6 157.8,219 166.6,222.4 176.3,225.9 186.9,229.3 198.6,232.7 211.4,236.2 225.6,239.6 241.1,243 258.3,246.4 277.1,249.9 297.8,253.3 320.6,256.7 345.6,260.2 360,262"/>
+  <circle fill="var(--accent)" cx="93.2" cy="171.1" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105.2" y="172.1" text-anchor="start">early in training</text>
+  <circle fill="var(--accent)" cx="191.8" cy="230.8" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201.8" y="224.8" text-anchor="start">after many updates</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="107.7,180.6 167.3,211.5"/>
+  <path fill="var(--accent)" d="M174.4,215.2L165.2,215.5L169.4,207.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="121" text-anchor="start">loss = -log(p)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="278" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="278" text-anchor="middle">1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="280" text-anchor="middle">p given to the true next token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">Making the real next token more likely is the only goal.</text>
+</svg>
+```
+
 **Key terms**
 
 - **pretraining** — the initial, expensive self-supervised training on a huge unlabeled corpus.
@@ -3452,6 +4232,51 @@ This topic explains what "learning" actually is inside an LLM — the mechanical
 **Mental model**
 
 Think of the network as one enormous differentiable function y = f(inputs; W) with billions of tunable knobs W. Training asks: which way should I turn every knob, by a tiny amount, to make the loss on this batch of text a little smaller? The forward pass computes the loss. The backward pass (backprop) is just the chain rule applied mechanically from the loss back to every weight, reusing the intermediate activations that the forward pass already computed — it produces one gradient number per weight: dL/dW. Gradient descent then does W = W - lr * gradient. Repeat this on trillions of tokens and the weights drift into a configuration that predicts text well. Nothing "understands" during a step; it is billions of tiny nudges down a loss surface. The optimizer (AdamW) is a smarter rule than raw subtraction: it keeps a running memory of each weight's gradients so it can take an adaptive, well-scaled step per parameter.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Forward pass left to right to the loss, backward pass right to left giving a gradient per weight matrix, then the optimizer changes the weights" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One training step</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="54" text-anchor="start">1 Forward: compute the loss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,83 46,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M54,83L46,87.5L46,78.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="66" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="86" y="87.1" text-anchor="middle">W1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="118,83 136,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M144,83L136,87.5L136,78.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="66" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="176" y="87.1" text-anchor="middle">W2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="208,83 226,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M234,83L226,87.5L226,78.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="66" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="87.1" text-anchor="middle">W3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="298,83 316,83"/>
+  <path fill="currentColor" fill-opacity=".8" d="M324,83L316,87.5L316,78.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="326" y="66" width="62" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="357" y="87.1" text-anchor="middle">Loss</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="357,103 357,139 309,139"/>
+  <path fill="var(--accent)" d="M301,139L309,134.5L309,143.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="51" y="125" width="70" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="86" y="143.1" text-anchor="middle">dL/dW1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="86,156 86,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M86,190L81.5,182L90.5,182Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="141" y="125" width="70" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="176" y="143.1" text-anchor="middle">dL/dW2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="138,139 131,139"/>
+  <path fill="var(--accent)" d="M123,139L131,134.5L131,143.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="176,156 176,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M176,190L171.5,182L180.5,182Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="231" y="125" width="70" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="143.1" text-anchor="middle">dL/dW3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="228,139 221,139"/>
+  <path fill="var(--accent)" d="M213,139L221,134.5L221,143.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="266,156 266,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M266,190L261.5,182L270.5,182Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="118" text-anchor="start">2 Backward: one gradient per weight</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="51" y="192" width="255" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178.5" y="212.1" text-anchor="middle">3 Optimizer (AdamW) steps W1 to W3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="246" text-anchor="middle">Only weights are updated, not activations or data.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3803,6 +4628,28 @@ This topic explains why making language models bigger keeps making them better, 
 
 Picture three dials — model size N, dataset size D, and compute C — and a single output, the test loss. Scaling laws say the loss traces a smooth, predictable **power law** as you turn any dial: doubling compute reduces loss by a fixed fraction, straight-line on a log-log plot, across many orders of magnitude. That predictability is the point — you can train small models, fit the curve, and *extrapolate* the loss of a model 100x bigger before spending the money. But N and D aren't independent: they're chained by compute, C ~ 6*N*D. So for a fixed budget C you must *split* it — bigger model or more data? Chinchilla answered: scale them *together*, roughly 20 tokens per parameter. GPT-3-era models spent almost everything on N and starved D, leaving performance on the table. The mental image: compute is a fixed pot of money; scaling laws are the exchange rate; Chinchilla is the optimal way to spend it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Parameters against training tokens on log axes. Along one equal-compute line, Gopher sits far to the big-model side and Chinchilla sits at about 20 tokens per parameter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two ways to spend the same compute</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,42 60,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,240 384,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="66.2,58 348.6,236.8"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="60,211.4 312.2,51.7"/>
+  <circle fill="var(--accent)" cx="186.8" cy="131.1" r="6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="277.1" cy="194.7" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="228" y="127" text-anchor="start">Chinchilla: better</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="142" text-anchor="start">70B params, 1.4T tokens</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="262" y="210" text-anchor="end">Gopher: under-trained</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="225" text-anchor="end">280B params, 300B tokens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="82" text-anchor="start">about 20 tokens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="97" text-anchor="start">per parameter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="198" text-anchor="start">equal compute</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="258" text-anchor="middle">parameters N (log scale)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="52" text-anchor="start">tokens D (log)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Training FLOPs ~ 6 * N * D: a fixed pot to split.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Scaling law** — an empirical power-law relationship: test loss decreases predictably as a function of N, D, or C.
@@ -4145,6 +4992,28 @@ This topic explains the crucial gap between a **base model** and a **chat model*
 **Mental model**
 
 A base model is a hyper-competent **improv text-completer** that has read the internet. It has all the knowledge and language ability, but no notion that it should *answer* you — its instinct is to continue the document in the most likely way, which for a question is often *more questions* or a tangent. SFT is a short, cheap phase of "here's how we'd like you to behave": you show it thousands of examples of a human asking something and an ideal assistant answering, formatted in a fixed turn-taking template, and you train on exactly those. Because it's the same next-token objective, the model simply learns that "after a user turn wrapped in these special tokens, the high-probability continuation is a helpful, well-structured assistant turn". You're not adding knowledge; you're **eliciting and formatting** knowledge the base model already has, and installing the assistant persona and the conversational protocol. Think of it as teaching an erudite person *the format of an interview*, not teaching them the facts.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A chat template with system, user and assistant turns. The training loss is computed only on the assistant tokens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What SFT trains on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="48" text-anchor="start">One demonstration in the chat template</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="56" width="274" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="73" text-anchor="start">&lt;|system|&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="89" text-anchor="start">You are a helpful assistant.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="81" text-anchor="middle">loss masked</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="104" width="274" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="121" text-anchor="start">&lt;|user|&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="137" text-anchor="start">What is the capital of France?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="129" text-anchor="middle">loss masked</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="152" width="274" height="42" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="169" text-anchor="start">&lt;|assistant|&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="185" text-anchor="start">The capital is Paris. &lt;|end|&gt;</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="342" y="177" text-anchor="middle">loss here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">Same next-token objective as pretraining, new data.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="231" text-anchor="middle">The model learns to write the answer turn,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">not to continue with more questions.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4498,6 +5367,44 @@ How a raw base model becomes the helpful, instruction-following, refusal-capable
 
 Pretraining gives you a model that knows the shape of all text — including unhelpful, harmful, and rambling text — because it was trained to imitate the internet. Post-training is **preference sculpting**: taking that broad distribution and concentrating probability mass on the responses a careful human would rate highly. SFT does the coarse move — show it thousands of (instruction, good-response) pairs and it learns "when I see a user turn, produce an assistant turn like these." But demonstrations only show good behavior; they never say what's *bad*, and humans find it easier to *compare* two responses than to *write* the ideal one. So the second stage learns from **preferences**: given prompt x and two responses, humans pick the better one, and we push the model to make preferred responses more likely and dispreferred ones less likely — while a **KL leash** stops it drifting so far from the SFT model that it forgets how to write. RLHF does this with a learned reward model and RL; DPO does it with a closed-form loss straight on the pairs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="Human preference pairs feed two routes: RLHF trains a reward model then runs PPO with a KL penalty, DPO uses one loss directly on the pairs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two routes from the same pairs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="38" width="260" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.1" text-anchor="middle">SFT model writes two responses</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,71 200,78"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,86L195.5,78L204.5,78Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="88" width="260" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="106.6" text-anchor="middle">Human picks the better one</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="121.6" text-anchor="middle">prompt, chosen, rejected</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,135 101.7,150.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,158L97.7,148.8L105.7,153Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="290,135 298.3,150.9"/>
+  <path fill="var(--accent)" d="M302,158L294.3,153L302.3,148.8Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="82" y="152" text-anchor="end">RLHF</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="318" y="152" text-anchor="start">DPO</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="160" width="178" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="178.6" text-anchor="middle">Reward model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="193.6" text-anchor="middle">learns to score a response</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="99,207 99,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M99,222L94.5,214L103.5,214Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="224" width="178" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="242.6" text-anchor="middle">PPO loop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="257.6" text-anchor="middle">score minus KL penalty</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="160" width="178" height="108" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="195.6" text-anchor="middle">One loss on the pairs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="210.6" text-anchor="middle">chosen more likely,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="225.6" text-anchor="middle">rejected less likely</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="240.6" text-anchor="middle">no reward model, no RL</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="99,271 99,278"/>
+  <path fill="currentColor" fill-opacity=".8" d="M99,286L94.5,278L103.5,278Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="301,271 301,278"/>
+  <path fill="var(--accent)" d="M301,286L296.5,278L305.5,278Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="288" width="380" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="307.1" text-anchor="middle">Chat model, kept close to the SFT model</text>
+</svg>
+```
+
 **Key terms**
 
 - **SFT (supervised fine-tuning)** — next-token training on curated (instruction, response) demonstrations; teaches instruction-following and the chat template.
@@ -4770,6 +5677,72 @@ Everything that makes a *real* production LLM differ from the vanilla decoder-on
 **Mental model**
 
 Start from the vanilla transformer and follow the two bottlenecks. **Bottleneck 1 — attention is O(n^2):** every token attends to every other, so doubling the sequence quadruples the score matrix and its memory traffic. **Bottleneck 2 — the KV cache is big:** to avoid recomputing the past every step, you cache each layer's Keys and Values, and that cache grows with sequence length × layers × heads, quickly dominating GPU memory during generation. Almost every "modern architecture" trick is a response to one of these. FlashAttention attacks the *memory traffic* of attention (keep the big matrix out of slow HBM). GQA/MQA attack the *KV cache size* (fewer K/V copies). MoE attacks the *cost of adding parameters* (activate only a slice per token). Long-context tricks attack the *quadratic scaling* (don't attend to everything) or the *positional encoding's* failure to extrapolate. Quantization attacks *both* memory and bandwidth by using fewer bits. Same transformer skeleton; smarter plumbing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="Query heads wired to key and value heads. Each has its own in MHA, groups share in GQA, and all share one in MQA, shrinking the KV cache" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Sharing K and V shrinks the cache</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="50" text-anchor="middle">MHA</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="27,84 27,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="15" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="27" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="57,84 57,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="45" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="87,84 87,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="75" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="87" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="117,84 117,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="105" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="76.1" text-anchor="middle">Q</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="13.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="27" y="134.1" text-anchor="middle">KV</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="43.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="134.1" text-anchor="middle">KV</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="73.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="87" y="134.1" text-anchor="middle">KV</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="103.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="134.1" text-anchor="middle">KV</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="160" text-anchor="middle">one each</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">GQA</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="155,84 170,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="185,84 170,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="173" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="185" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,84 230,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="203" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="245,84 230,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="233" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="76.1" text-anchor="middle">Q</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="134.1" text-anchor="middle">KV</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="134.1" text-anchor="middle">KV</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160" text-anchor="middle">shared in groups</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="136,44 136,166"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="328" y="50" text-anchor="middle">MQA</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="283,84 328,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="271" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="313,84 328,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="301" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="343,84 328,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="331" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="76.1" text-anchor="middle">Q</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="373,84 328,118"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="361" y="60" width="24" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="373" y="76.1" text-anchor="middle">Q</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314.5" y="118" width="27" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="134.1" text-anchor="middle">KV</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="160" text-anchor="middle">one for all</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="264,44 264,166"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="184" text-anchor="middle">The cache holds one K and V per KV head, per token.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="202" text-anchor="middle">Memory and bandwidth are what limit decoding.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5059,6 +6032,43 @@ A pure whiteboard/scenario topic: the classic "explain the internals" questions 
 **Mental model**
 
 Everything ties back to one sentence: **an LLM is a next-token predictor** — `p(next token | all previous tokens)` — implemented by a stack of transformer blocks, trained by gradient descent on cross-entropy, and *sampled* autoregressively at inference. Almost every "gotcha" question is a corollary. Can't count letters? Because it sees *tokens*, not characters. Same prompt varies? Because you *sample* from a distribution (and floating-point/batching wobble even at temperature 0). Order matters despite attention being a set operation? Because *positional encodings* break the symmetry. Base != chat? Because *post-training* reshaped the weights. So the winning strategy isn't memorizing 16 disconnected facts — it's holding the single pipeline in your head (text -> tokens -> vectors -> attention-mixed vectors -> logits -> sampled token, repeat) and reading each question as "which stage of the pipeline does this probe?" Answer from the mechanism, not from analogy, and you'll never hand-wave.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="The pipeline from text to sampled token, with the classic question each stage answers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which stage does it probe?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="38" width="96" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="60.1" text-anchor="middle">Tokens</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="53" text-anchor="start">Can't count the r's?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="69" text-anchor="start">It sees IDs, not letters.</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,76 92,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M92,87L87.5,79L96.5,79Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="88" width="96" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="110.1" text-anchor="middle">Vectors</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="103" text-anchor="start">Why does word order matter?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="119" text-anchor="start">Position is added to the set.</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,126 92,129"/>
+  <path fill="currentColor" fill-opacity=".8" d="M92,137L87.5,129L96.5,129Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="138" width="96" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="160.1" text-anchor="middle">Blocks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="153" text-anchor="start">Why is attention O(n^2)?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="169" text-anchor="start">Every token scores every other.</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,176 92,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M92,187L87.5,179L96.5,179Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="188" width="96" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="210.1" text-anchor="middle">Logits</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="203" text-anchor="start">Are these probabilities?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="219" text-anchor="start">No, raw scores until softmax.</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,226 92,229"/>
+  <path fill="currentColor" fill-opacity=".8" d="M92,237L87.5,229L96.5,229Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="44" y="238" width="96" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="260.1" text-anchor="middle">Sample</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="253" text-anchor="start">Same prompt, new answer?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="269" text-anchor="start">It is a draw from a distribution.</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="42,256 18,256 18,56 34,56"/>
+  <path fill="var(--accent)" d="M42,56L34,60.5L34,51.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Base or chat? Same pipeline, reshaped weights.</text>
+</svg>
+```
 
 **Key terms**
 

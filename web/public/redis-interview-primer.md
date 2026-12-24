@@ -44,6 +44,44 @@ The ground floor of Redis: what it actually *is*, why it's fast, and the mental 
 
 Think of Redis as a giant hash map that lives in RAM on a server, that many clients talk to over the network, and that ships with a library of specialized data structures baked into the server. You don't fetch a blob and manipulate it in your app — you send a command like `ZADD leaderboard 100 alice` and the *server* mutates the sorted set for you, atomically, in microseconds. Because a single thread executes commands one at a time on an event loop, you never reason about locks between commands: each command is atomic by construction. That same single thread is the sharpest edge — one slow O(N) command (`KEYS *`, `SMEMBERS` on a million-element set) blocks *every other client* until it finishes. So the whole art of Redis is: keep operations small and O(1)-ish, keep the working set in RAM, and lean on the rich types so the server does the work near the data instead of shuffling bytes to the client.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Three clients send commands to one Redis thread, which works on typed values held in RAM. Disk is only read at restart." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One thread, data in RAM</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="48" text-anchor="middle">Clients</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="58" width="94" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="77.1" text-anchor="middle">INCR hits</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,73 136.5,85.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M144,88L134.9,89.4L138.1,81Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="100" width="94" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="119.1" text-anchor="middle">ZADD board</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,115 136.5,102.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M144,100L138.1,107L134.9,98.6Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="142" width="94" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="161.1" text-anchor="middle">GET page</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,157 138.7,118"/>
+  <path fill="currentColor" fill-opacity=".8" d="M144,112L142,121L135.3,115Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="66" width="100" height="68" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198" y="89.1" text-anchor="middle">One thread</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="104.1" text-anchor="middle">one command</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="119.1" text-anchor="middle">at a time</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,100 268,100"/>
+  <path fill="var(--accent)" d="M276,100L268,104.5L268,95.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="42" width="112" height="126" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="60" text-anchor="middle">RAM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="78" text-anchor="middle">strings, hashes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="95" text-anchor="middle">lists, streams</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="112" text-anchor="middle">sets, sorted sets</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="129" text-anchor="middle">bitmaps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="146" text-anchor="middle">HyperLogLogs</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="336,170 336,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,190L331.5,182L340.5,182Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="230" y="193" width="162" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="215.1" text-anchor="middle">Disk: RDB and AOF</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="204" text-anchor="start">Reads never touch disk.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="219" text-anchor="start">Disk is for reloading on restart.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data-structure server** — Redis stores typed values (not opaque blobs) and exposes server-side operations on them.
@@ -310,6 +348,60 @@ The **string** — Redis's fundamental and most versatile type — and two power
 **Mental model**
 
 A Redis string is "a bag of bytes with a length" — that single abstraction is reinterpreted three ways. As **text/blob**, it's your cache entry, session token, or serialized object. As a **number**, Redis parses the ASCII digits on the fly so `INCR` can atomically add one — the value is still a string internally, just interpreted as an integer. As a **bitmap**, the same bytes are addressed one *bit* at a time, so 1 million users' daily-active flags fit in 125KB (1 bit each). The important instinct: strings aren't only for caching JSON. When you catch yourself doing "read value, add one, write it back," stop — that's a race, and `INCR` already does it atomically server-side. When you're tracking a yes/no fact for millions of IDs, don't store a set of IDs; set a bit.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The two bytes of the string 42 shown as sixteen bits, then read as text, as a number and as a bitmap." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One string, three readings</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="44" text-anchor="middle">byte "4"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="44" text-anchor="middle">byte "2"</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="35" y="71" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="71" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="68" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="71" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="71" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="71" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="71" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="156" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="167" y="71" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="71" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="211" y="71" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="233" y="71" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="71" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="71" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="71" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="71" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="332" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="71" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="354" y="52" width="22" height="28" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="365" y="71" text-anchor="middle">0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,46 200,86"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="104" width="352" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="122.5" text-anchor="start">As text</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122.5" text-anchor="middle">GET</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="364" y="122.5" text-anchor="end">"42"</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="140" width="352" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="158.5" text-anchor="start">As a number</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="158.5" text-anchor="middle">INCR</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="364" y="158.5" text-anchor="end">43</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="176" width="352" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="194.5" text-anchor="start">As a bitmap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="194.5" text-anchor="middle">BITCOUNT</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="364" y="194.5" text-anchor="end">6 bits set</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227" text-anchor="middle">The command decides how the same bytes are read.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -630,6 +722,54 @@ Two workhorse structures: the **hash** (a map of field→value stored under one 
 
 A **hash** is "one key that is itself a small dictionary." Instead of `user:123:name`, `user:123:age` as three separate keys, you have one key `user:123` whose fields are `name`, `age`, `email`. This groups related data, cuts key overhead, and lets you update one field atomically (`HINCRBY user:123 age 1`) without touching the rest. A **list** is a linked sequence optimized at its **two ends**: pushing and popping at the head or tail is O(1), but reaching into the middle is O(N). So think of lists as *pipes and stacks*, not as random-access arrays. The moment you want "the newest N items," you `LPUSH` new items and `LTRIM` to N. The moment you want a work queue, one process `LPUSH`es jobs and another `BRPOP`s them — the pop *blocks* until a job exists, so there's no busy-polling. When you outgrow "fire and forget" (you need acks, replay, consumer groups), you graduate from lists to Streams.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A hash is one key holding named fields. A list is a row of elements that is fast at both ends and slow in the middle." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A small dictionary, and a pipe</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="46" text-anchor="start">Hash: one key, many fields</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="62" width="96" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="85.6" text-anchor="middle">user:123</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="100.6" text-anchor="middle">key</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="54" width="90" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="54" width="120" height="24" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="70" text-anchor="middle">name</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="70" text-anchor="middle">alice</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="78" width="90" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="78" width="120" height="24" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="94" text-anchor="middle">age</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="94" text-anchor="middle">31</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="102" width="90" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="102" width="120" height="24" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="118" text-anchor="middle">email</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="118" text-anchor="middle">a@example.com</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="118,89 149,89"/>
+  <path fill="var(--accent)" d="M157,89L149,93.5L149,84.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,142 380,142"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="164" text-anchor="start">List: fast at the ends</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="208.5" text-anchor="middle">job 6</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="208.5" text-anchor="middle">job 5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="208.5" text-anchor="middle">job 4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="220" y="208.5" text-anchor="middle">job 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="208.5" text-anchor="middle">job 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="188" width="40" height="32" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="208.5" text-anchor="middle">job 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="40,204 69,204"/>
+  <path fill="var(--accent)" d="M77,204L69,208.5L69,199.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="322,204 352,204"/>
+  <path fill="var(--accent)" d="M360,204L352,208.5L352,199.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="40" y="186" text-anchor="middle">LPUSH</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="356" y="186" text-anchor="middle">BRPOP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="238" text-anchor="middle">O(1)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="238" text-anchor="middle">O(1)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">O(N) to reach</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">BRPOP waits on the server until a job arrives.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Hash** — a single key holding a map of field→value; ideal for objects/records.
@@ -945,6 +1085,61 @@ Two of Redis's most powerful native types: the **set** (an unordered collection 
 
 A **set** is a hash table with keys and no values — membership is O(1), and you get union/intersection/difference *computed inside Redis* rather than shipping millions of IDs to the app and looping. That server-side set algebra is the whole point: "which users have BOTH tag A and tag B" is one `SINTER`, not two `SMEMBERS` and a client-side loop. A **sorted set** is the killer combination of a **hash** (member → score, for O(1) score lookups and updates) and a **skip list** (ordered by score, for O(log N) inserts and O(log N + M) range scans). So a ZSET simultaneously answers "what's alice's score?" (hash) and "who are the top 10?" or "everything scored between two timestamps?" (skip list) — both fast. Whenever a problem has the shape *maintain a live ranking / ordering by some number and repeatedly ask for slices of it*, the answer is almost always a ZSET. Score can be points (leaderboard), a timestamp (feed / sliding window / delayed job due-time), or a priority (queue).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A sorted set keeps a hash from member to score and a skip list ordered by score. The search for score 90 hops along upper levels first." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A sorted set is two structures</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="46" text-anchor="start">Hash: score of a member, O(1)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="56" width="89" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="26" y="74.5" text-anchor="start">dave</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="74.5" text-anchor="end">90</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="109" y="56" width="89" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="74.5" text-anchor="start">alice</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="74.5" text-anchor="end">100</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="56" width="89" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="74.5" text-anchor="start">bob</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="74.5" text-anchor="end">70</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="295" y="56" width="89" height="28" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="74.5" text-anchor="start">carol</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="375" y="74.5" text-anchor="end">85</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="114" text-anchor="start">Skip list: ordered by score, O(log N)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="19" y="200" width="34" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="19" y="164" width="34" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="19" y="128" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="250" text-anchor="middle">head</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="99" y="200" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="250" text-anchor="middle">bob</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="218.5" text-anchor="middle">70</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="179" y="200" width="34" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="179" y="164" width="34" height="28" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="179" y="128" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="250" text-anchor="middle">carol</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="218.5" text-anchor="middle">85</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="259" y="200" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="276" y="250" text-anchor="middle">dave</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="218.5" text-anchor="middle">90</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="339" y="200" width="34" height="28" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="339" y="164" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356" y="250" text-anchor="middle">alice</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="218.5" text-anchor="middle">100</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="55,142 169,142"/>
+  <path fill="var(--accent)" d="M177,142L169,146.5L169,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,178 169,178"/>
+  <path fill="currentColor" fill-opacity=".8" d="M177,178L169,182.5L169,173.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,178 329,178"/>
+  <path fill="currentColor" fill-opacity=".8" d="M337,178L329,182.5L329,173.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,214 89,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M97,214L89,218.5L89,209.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="135,214 169,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M177,214L169,218.5L169,209.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="215,214 249,214"/>
+  <path fill="var(--accent)" d="M257,214L249,218.5L249,209.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="295,214 329,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M337,214L329,218.5L329,209.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">Finding 90: skip ahead on the top level,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">drop down at carol, take one more step.</text>
+</svg>
+```
+
 **Key terms**
 
 - **set** — unordered collection of unique strings; O(1) add/remove/membership.
@@ -1240,6 +1435,53 @@ Three specialised types that push Redis well past "cache": **Streams** (an appen
 
 Think of each as Redis absorbing a job you'd otherwise reach for another system to do. A **Stream** is a durable, ordered log: producers `XADD` entries (each with a time-ordered ID), consumers replay history or tail new entries, and **consumer groups** let a pool of workers split the load with per-message **acknowledgement**, delivery tracking, and reclaiming of stalled messages — i.e. reliable at-least-once processing, the thing Pub/Sub and a plain list-queue can't give you. **HyperLogLog** answers one question — "how many *distinct* items?" — using a fixed ~12KB of memory and ~0.81% error, by hashing items into a probabilistic sketch rather than storing them; you trade exactness for enormous memory savings when you only need a count, not the members. **Geo** is a clever reuse: encode latitude/longitude into a single 52-bit **geohash** number, store it as a ZSET score, and now "members within radius R of a point" becomes a bounded score range — you get spatial queries for free on top of the sorted set. In all three, the theme is: Redis gives you a specialised structure that's *good enough and in-memory-fast*, up to the point where a dedicated system's scale or durability guarantees win.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A stream is an append-only log. A consumer group hands entries to workers and keeps each one in a pending list until it is acknowledged." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A stream remembers what is unfinished</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="50" text-anchor="start">Stream: append-only log</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="78" text-anchor="middle">entry 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="94" text-anchor="middle">acked</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="72" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="78" text-anchor="middle">entry 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="94" text-anchor="middle">acked</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="78" text-anchor="middle">entry 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="94" text-anchor="middle">pending</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="78" text-anchor="middle">entry 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="94" text-anchor="middle">pending</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="78" text-anchor="middle">entry 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="94" text-anchor="middle">new</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="60" width="52" height="42" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="78" text-anchor="middle">entry 6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="94" text-anchor="middle">new</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="382,81 344,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,81L344,76.5L344,85.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="66" text-anchor="middle">XADD</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,104 106.5,135.3"/>
+  <path fill="var(--accent)" d="M100,140L103.9,131.7L109.1,139Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="202,104 245.5,135.3"/>
+  <path fill="var(--accent)" d="M252,140L242.9,139L248.1,131.7Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="143" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="159.6" text-anchor="middle">Worker A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="174.6" text-anchor="middle">has entry 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="143" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="159.6" text-anchor="middle">Worker B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="174.6" text-anchor="middle">has entry 4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,185 100,199"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,207L95.5,199L104.5,199Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,185 252,199"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,207L247.5,199L256.5,199Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="40" y="210" width="272" height="42" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="176" y="228" text-anchor="middle">Pending entries list</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="244" text-anchor="middle">3 is with A, 4 is with B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">XACK clears an entry from the list. If a worker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">dies, XAUTOCLAIM gives its entries to another.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Stream** — append-only log of entries; each entry is an auto/explicit ID plus field-value pairs.
@@ -1506,6 +1748,54 @@ The lifecycle of a Redis key: how you **name** keys (colon-namespacing conventio
 **Mental model**
 
 A Redis key has an optional **TTL** — a clock that, when it runs out, marks the key logically dead. But "logically dead" and "physically freed" are not the same instant. Redis removes expired keys two ways: **lazily**, when someone touches the key (it's checked on access and deleted if expired), and **actively**, via a background cycle that samples random keys with TTLs and reaps the expired ones. So an expired-but-untouched key can *still occupy memory* until it's sampled or accessed — that's why memory doesn't drop the moment a TTL passes. Separately, when total memory hits **`maxmemory`**, the **eviction policy** kicks in and removes keys to make room for new writes — this is *pressure-driven*, not TTL-driven, and can evict keys that haven't expired at all (or, with `noeviction`, just refuse the write). Hold these two clocks separately in your head: **TTL elapsed → expiration; RAM full → eviction.** Everything else in this topic hangs off that split.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Two separate triggers remove keys. Expiry starts when a TTL runs out. Eviction starts when memory reaches maxmemory." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two triggers, two mechanisms</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">Expiration</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">Eviction</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,256"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="58" width="172" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="78.1" text-anchor="middle">TTL runs out</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="214" y="58" width="172" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="78.1" text-anchor="middle">RAM hits maxmemory</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,92 100,102"/>
+  <path fill="var(--accent)" d="M100,110L95.5,102L104.5,102Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,92 300,102"/>
+  <path fill="var(--accent)" d="M300,110L295.5,102L304.5,102Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="113" width="172" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="131.6" text-anchor="middle">Logically dead</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="146.6" text-anchor="middle">still occupies memory</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="113" width="172" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="131.6" text-anchor="middle">Policy decides</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="146.6" text-anchor="middle">checked on a write</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,159 60.2,174.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M55,181L56.8,172L63.6,177.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,159 139.8,174.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,181L136.4,177.9L143.2,172Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="274,159 260.2,174.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M255,181L256.8,172L263.6,177.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="326,159 339.8,174.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M345,181L336.4,177.9L343.2,172Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="184" width="82" height="66" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="206.1" text-anchor="middle">Lazy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="221.1" text-anchor="middle">freed when</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="236.1" text-anchor="middle">touched</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="104" y="184" width="82" height="66" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="206.1" text-anchor="middle">Active</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="221.1" text-anchor="middle">freed when</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="236.1" text-anchor="middle">sampled</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="214" y="184" width="82" height="66" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="206.1" text-anchor="middle">noeviction</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="221.1" text-anchor="middle">the default:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="236.1" text-anchor="middle">write fails</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="184" width="82" height="66" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="206.1" text-anchor="middle">LRU or LFU</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="221.1" text-anchor="middle">drops keys to</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="236.1" text-anchor="middle">make room</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">Eviction can remove keys that have not expired.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1775,6 +2065,75 @@ The single biggest misconception about Redis is that "in-memory" means "your dat
 
 Think of the two mechanisms as **snapshot vs journal**. RDB is a camera: at chosen moments it photographs the entire dataset into one compact binary file (`dump.rdb`). Fast to write, tiny to store, lightning-fast to reload — but everything that happened between the last photo and a crash is gone. AOF is a flight recorder: it appends every write command as it happens, so replaying the log rebuilds state command-by-command. More durable (you can lose as little as one second, or nothing), but the file is larger and restart is slower because Redis re-executes the log. The crucial machinery under both background operations is **`fork()` + copy-on-write**: Redis forks a child process that holds a frozen view of memory and writes it to disk while the parent keeps serving clients. The OS shares pages between parent and child until the parent modifies one, at which point that page is copied. This is why a background save on a huge, write-heavy dataset needs spare RAM and can stall briefly — the fork itself, not the disk write, is the latency source.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="The same writes and the same crash under three settings. The highlighted span is what is lost: long for RDB, up to one second for AOF everysec, little or nothing for AOF always." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What a crash costs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="46" text-anchor="start">Writes</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,56 322,56"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="108" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="121" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="140" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="158" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="171" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="190" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="207" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="225" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="240" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="257" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="272" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="301" cy="56" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="312" cy="56" r="2.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="322,40 322,284"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="60" text-anchor="start">crash</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="86" text-anchor="start">RDB snapshots</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="100" width="242" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="215" y="100" width="107" height="22" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,97 130,125"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,97 215,125"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="139" text-anchor="start">lines: a photo of the whole dataset</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="108" text-anchor="start">since last</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="123" text-anchor="start">snapshot</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="166" text-anchor="start">AOF, everysec</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="180" width="242" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="180" width="26" height="22" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,177 104,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="128,177 128,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="152,177 152,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="176,177 176,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,177 200,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,177 224,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,177 248,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,177 272,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="296,177 296,205"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="219" text-anchor="start">lines: the log is flushed once a second</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="188" text-anchor="start">up to</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="203" text-anchor="start">1 second</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="246" text-anchor="start">AOF, always</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="260" width="242" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="260" width="6" height="22" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,257 92,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,257 108,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="121,257 121,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,257 140,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="158,257 158,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="171,257 171,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,257 190,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="207,257 207,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="225,257 225,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,257 240,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="257,257 257,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,257 272,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="290,257 290,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="301,257 301,285"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,257 312,285"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="299" text-anchor="start">lines: flushed on every write, slowest</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="268" text-anchor="start">little or</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="330" y="283" text-anchor="start">nothing</text>
+</svg>
+```
+
 **Key terms**
 
 - **RDB** — Redis Database snapshot; a compact point-in-time binary dump of the whole keyspace (`dump.rdb`).
@@ -2030,6 +2389,55 @@ Redis executes commands on a **single thread** — one command at a time on an e
 **Mental model**
 
 Picture a single cashier serving a queue. Every client request joins one line; the cashier handles them strictly one at a time, start to finish, before touching the next. That's the event loop. Two things fall straight out. First, **atomicity is free**: while the cashier processes your `INCR`, no other command can interleave, so you never need locks around a single command — it's inherently isolated. Second, **the slowest customer blocks the whole line**: there's no second cashier to absorb a customer who dumped 10 million items on the counter (`KEYS *` on a huge keyspace, or `SMEMBERS` of a giant set). Redis stays fast because each "transaction" is tiny — data is in RAM, most operations are O(1) or O(log N), there are no lock or context-switch costs, and the RESP protocol over epoll is cheap. The performance engineering job is therefore: keep every command short, batch round-trips, and never hand the single cashier an O(N) task on a big key.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two timelines of the one thread. With KEYS, commands B, C and D wait behind one long block. With SCAN, the same work is split into slices and the others run in between." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One slow command holds up the queue</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="50" text-anchor="start">KEYS * over the whole keyspace</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="60" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="33" y="79.5" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="49" y="60" width="240" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="169" y="79.5" text-anchor="middle">KEYS *</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="60" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="79.5" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="321" y="60" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="79.5" text-anchor="middle">C</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="350" y="60" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="363" y="79.5" text-anchor="middle">D</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="80,120 80,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M80,93L84.5,101L75.5,101Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="134" text-anchor="middle">B asks</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,120 130,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,93L134.5,101L125.5,101Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="134" text-anchor="middle">C asks</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="180,120 180,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,93L184.5,101L175.5,101Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="134" text-anchor="middle">D asks</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="196,108 284,108"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="112" text-anchor="start">all blocked</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,150 380,150"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="174" text-anchor="start">SCAN: the same work in slices</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="184" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="33" y="203.5" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="49" y="184" width="56" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="203.5" text-anchor="middle">SCAN</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="184" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="203.5" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="137" y="184" width="56" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="203.5" text-anchor="middle">SCAN</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="196" y="184" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="209" y="203.5" text-anchor="middle">C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="225" y="184" width="56" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="253" y="203.5" text-anchor="middle">SCAN</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="184" width="26" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="203.5" text-anchor="middle">D</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="313" y="184" width="56" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="203.5" text-anchor="middle">SCAN</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,228 372,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M380,228L372,232.5L372,223.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">time on the one command thread</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2297,6 +2705,51 @@ Redis **Pub/Sub** is a lightweight, fire-and-forget messaging system: publishers
 
 Think of Pub/Sub as a **live radio broadcast**, not a mailbox. When a station transmits, only radios currently tuned in hear it; anyone whose radio is off, or who tunes in a second later, misses that segment forever — nothing is recorded. Redis `PUBLISH` delivers a message synchronously to whoever is subscribed *at that instant* and then forgets it. There is no queue, no storage, no redelivery, no ack. This is the opposite of a durable message queue and the opposite of Redis **Streams** (which is a tape recorder — every message is stored, and consumers can rewind, replay, and acknowledge). Once you internalize "broadcast, not mailbox," every property follows: if no one's listening the message is gone; a subscriber that falls behind or disconnects loses messages; you can't get delivery guarantees; and it scales beautifully for low-stakes real-time fan-out precisely because it stores nothing. Keyspace notifications are just Redis itself acting as a publisher on special channels when data changes.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Three messages are published. A connected subscriber hears all three, one that dropped off misses the second, and one that joined late hears only the third." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A live broadcast, not a mailbox</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="54" text-anchor="start">PUBLISH</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="38" width="30" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="55.1" text-anchor="middle">m1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="160,66 160,216"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="225" y="38" width="30" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="55.1" text-anchor="middle">m2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="240,66 240,216"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="305" y="38" width="30" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="55.1" text-anchor="middle">m3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="320,66 320,216"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="96" text-anchor="start">Listening</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="111" text-anchor="start">throughout</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="87" width="250" height="18" rx="9"/>
+  <circle fill="var(--accent)" cx="160" cy="96" r="6"/>
+  <circle fill="var(--accent)" cx="240" cy="96" r="6"/>
+  <circle fill="var(--accent)" cx="320" cy="96" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="144" text-anchor="start">Dropped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="159" text-anchor="start">then returned</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="135" width="85" height="18" rx="9"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="285" y="135" width="85" height="18" rx="9"/>
+  <circle fill="var(--accent)" cx="160" cy="144" r="6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="235,139 245,149"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="235,149 245,139"/>
+  <circle fill="var(--accent)" cx="320" cy="144" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="196" text-anchor="start">Joined late</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="183" width="90" height="18" rx="9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="155,187 165,197"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="155,197 165,187"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="235,187 245,197"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="235,197 245,187"/>
+  <circle fill="var(--accent)" cx="320" cy="192" r="6"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="120,220 368,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M376,220L368,224.5L368,215.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="224" text-anchor="start">time</text>
+  <circle fill="var(--accent)" cx="70" cy="246" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="250" text-anchor="start">received</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="171.5,241.5 180.5,250.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="171.5,250.5 180.5,241.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="250" text-anchor="start">gone for good: nothing is stored</text>
+</svg>
+```
+
 **Key terms**
 
 - **channel** — a named topic; publishers `PUBLISH channel msg`, subscribers `SUBSCRIBE channel`.
@@ -2536,6 +2989,48 @@ Redis's own notion of a "transaction" — which is narrower and stranger than th
 **Mental model**
 
 Think of a Redis transaction as a **stapled batch of commands**, not a database transaction. Between `MULTI` and `EXEC` you are not running anything — you are *building a list*. Each command you send back returns `QUEUED`. When you call `EXEC`, Redis takes the whole list and runs it start-to-finish with nothing else allowed in between (single-threaded execution guarantees the isolation for free). That gives you **atomicity in the "all-or-nothing-gets-interleaved" sense and full isolation**, but NOT the SQL guarantee that a mid-batch failure rewinds earlier commands. There is no undo log. The other half of the model is `WATCH`: it turns the batch into a *conditional* batch — "run this only if these keys haven't changed since I looked." That is optimistic concurrency: you don't lock, you *detect* conflict at EXEC and retry. The whole design reflects Redis's philosophy — keep the server simple and fast, push correctness decisions to the client.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Client A watches a key and reads it. Client B writes the key. When A runs EXEC, Redis returns nil and none of the queued commands run." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">WATCH detects, it does not lock</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="34" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="52.1" text-anchor="middle">Client A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="34" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52.1" text-anchor="middle">Redis</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="42" width="96" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="58.1" text-anchor="middle">Client B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,68 64,284"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,68 200,284"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,68 336,284"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,94 189,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,94L189,98.5L189,89.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="88" text-anchor="middle">WATCH stock</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,120 189,120"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,120L189,124.5L189,115.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="114" text-anchor="middle">GET stock</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,142 75,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M67,142L75,137.5L75,146.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="136" text-anchor="middle">5</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,168 211,168"/>
+  <path fill="var(--accent)" d="M203,168L211,163.5L211,172.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="268" y="162" text-anchor="middle">SET stock 4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,194 189,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,194L189,198.5L189,189.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="188" text-anchor="middle">MULTI</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,220 189,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,220L189,224.5L189,215.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="214" text-anchor="middle">SET stock 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="224" text-anchor="start">queued, not run</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,246 189,246"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,246L189,250.5L189,241.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="240" text-anchor="middle">EXEC</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,270 75,270"/>
+  <path fill="var(--accent)" d="M67,270L75,265.5L75,274.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="132" y="264" text-anchor="middle">nil</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="274" text-anchor="start">stock was touched</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="302" text-anchor="middle">Nothing queued ran. A must start again from WATCH.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2821,6 +3316,41 @@ How to run your own logic *inside* Redis, atomically. Three concern areas: (1) *
 **Mental model**
 
 A Lua script is a **stored procedure that Redis runs atomically on its single thread**. Because Redis executes one thing at a time, from the moment your script starts until it returns, *nothing else runs on the server* — no other client's commands, no expiry processing. That is the superpower and the danger in one sentence. The superpower: you get genuine atomic read-modify-write and can branch on intermediate results (something MULTI/EXEC cannot). Write "check the count, and only if it's under the limit, increment and set a TTL" as one script and it's race-free. The danger: a slow script (a big loop, an O(N) over a huge key) freezes every client. So the rule is *keep scripts short, deterministic, and O(reasonable)*. Pass every key the script touches via `KEYS[]` (not hardcoded) so it's Cluster-correct, and everything else via `ARGV[]`. Cache scripts by SHA so you send `EVALSHA <sha>` instead of the whole body each time.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Limit of 10, count at 9. With separate commands two clients both read 9 and both increment, reaching 11. With a script each check and increment is one block, so the second client is refused." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Check and increment, limit 10</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="46" text-anchor="start">Separate commands</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="56" width="86" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="59" y="71.6" text-anchor="middle">A: GET</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="86.6" text-anchor="middle">reads 9</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="56" width="86" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="151" y="71.6" text-anchor="middle">B: GET</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="151" y="86.6" text-anchor="middle">reads 9</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="56" width="86" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="243" y="71.6" text-anchor="middle">A: INCR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="86.6" text-anchor="middle">now 10</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="56" width="92" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="71.6" text-anchor="middle">B: INCR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="86.6" text-anchor="middle">now 11</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="384" y="112" text-anchor="end">over the limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="112" text-anchor="start">B decides on a count that is about to change.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,130 384,130"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="154" text-anchor="start">One Lua script each</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="164" width="178" height="56" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="105" y="180" text-anchor="middle">A's script</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="196" text-anchor="middle">GET reads 9, under 10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="211" text-anchor="middle">INCR, now 10</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="164" width="178" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="180" text-anchor="middle">B's script</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="295" y="196" text-anchor="middle">GET reads 10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="295" y="211" text-anchor="middle">refused, still 10</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,238 376,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M384,238L376,242.5L376,233.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">time on the one thread</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">Nothing else runs during a block. Keep scripts short.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3120,6 +3650,46 @@ The #1 reason Redis exists in most stacks — putting a fast in-memory layer in 
 **Mental model**
 
 A cache is a **bet that recent/expensive reads will repeat**, traded against **staleness and an extra system to keep coherent**. Start from cache-aside: the application is in charge — on a read it checks Redis first (a **hit** returns fast), and on a **miss** it loads from the DB, writes the result into Redis with a **TTL**, and returns. Everything else is a variation on *who writes the cache and when*, and *how you deal with the cache being wrong*. The two eternal problems are **invalidation** (the cache says X, the DB now says Y) and **the stampede** (a hot key expires and a thundering herd of requests all miss and hammer the DB at once). Almost every advanced caching technique is a defense against one of those. And always assume the cache can vanish — design so a cold or failed cache degrades to "slower," not "broken." TTL is your safety net even when you also invalidate explicitly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Cache-aside. On a hit the app reads from Redis only. On a miss it reads the database, then stores the result in Redis with a TTL." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cache-aside: the app is in charge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="34" width="88" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="52.1" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="34" width="88" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52.1" text-anchor="middle">Redis</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="42" width="88" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="58.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,68 60,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,68 200,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,68 336,280"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="86" text-anchor="start">Hit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,104 189,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,104L189,108.5L189,99.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="98" text-anchor="middle">GET page:7</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,128 71,128"/>
+  <path fill="var(--accent)" d="M63,128L71,123.5L71,132.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="130" y="122" text-anchor="middle">value</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="8,144 392,144"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="162" text-anchor="start">Miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,180 189,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,180L189,184.5L189,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="174" text-anchor="middle">GET page:7</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,204 71,204"/>
+  <path fill="currentColor" fill-opacity=".8" d="M63,204L71,199.5L71,208.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="198" text-anchor="middle">nil</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,228 325,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M333,228L325,232.5L325,223.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="222" text-anchor="middle">query</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="336,250 71,250"/>
+  <path fill="currentColor" fill-opacity=".8" d="M63,250L71,245.5L71,254.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="244" text-anchor="middle">row</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,274 189,274"/>
+  <path fill="var(--accent)" d="M197,274L189,278.5L189,269.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="130" y="268" text-anchor="middle">SET with TTL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="302" text-anchor="middle">The next read is a hit, until the TTL ends.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3460,6 +4030,40 @@ How to use Redis as a **distributed lock** — a mutual-exclusion primitive that
 
 A distributed lock in Redis is just a well-known **key whose existence means "held"**. Acquire = atomically create the key only if absent, with a TTL. Release = delete the key — but only if it's still *your* lock. Everything hard about distributed locking comes from two facts: (1) the holder can **pause or die** at any moment (GC pause, container freeze, network partition), and (2) the TTL that saves you from deadlock is the same TTL that can **expire mid-work and hand your lock to someone else**. So there is no TTL value that is simultaneously safe against deadlock and safe against double-execution — you trade one risk for the other, or you add machinery (watchdog renewal, fencing tokens). Treat the lock as **advisory and best-effort**, not as a hard mutex. If two holders running at once would corrupt data or double-charge a customer, a Redis lock alone is the wrong tool; you need a linearizable store (ZooKeeper/etcd) or a fencing token the downstream resource checks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Client A takes the lock and pauses. The TTL runs out, client B takes the lock and writes with token 34. A wakes and writes with token 33, which the storage rejects." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">When the work outlives the lock</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="72" text-anchor="start">Client A</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="130" text-anchor="start">Client B</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="206" text-anchor="start">Storage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="221" text-anchor="start">keeps highest</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="92" y="56" width="64" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124" y="73" text-anchor="middle">holds 33</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="156" y="56" width="134" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="73" text-anchor="middle">paused</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="290" y="56" width="60" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="73" text-anchor="middle">awake</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="216,88 216,150"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="104" text-anchor="end">TTL ends</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="114" width="128" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="131" text-anchor="middle">holds 34</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="186" width="290" height="40" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="256,142 256,175"/>
+  <path fill="var(--accent)" d="M256,183L251.5,175L260.5,175Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="248" y="170" text-anchor="end">write, 34</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="210" text-anchor="middle">accepted</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="366,69 366,175"/>
+  <path fill="currentColor" fill-opacity=".8" d="M366,183L361.5,175L370.5,175Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="350,69 366,69"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="358" y="170" text-anchor="end">write, 33</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="210" text-anchor="middle">rejected</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="92,244 374,244"/>
+  <path fill="currentColor" fill-opacity=".8" d="M382,244L374,248.5L374,239.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="237" y="260" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">A still believes it holds the lock. The token catches it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Mutual exclusion** — at most one holder of the lock at a time; the whole point.
@@ -3668,6 +4272,30 @@ The everyday production patterns that make Redis the default "utility knife" of 
 **Mental model**
 
 Think of Redis as a box of **atomic data-structure operations with TTLs**, and most of these patterns as a thin recipe over one structure: a rate limiter is a *counter or a sorted set with expiry*; a session is a *string/hash with a sliding TTL*; a queue is a *list you push and pop*; a leaderboard is a *sorted set*; presence and DAU are *bitmaps*; unique counts are *HyperLogLog*. The engineering judgement is (1) picking the structure that matches the access pattern, (2) making the multi-step operations atomic so concurrent clients don't corrupt the invariant, and (3) knowing when the pattern outgrows Redis (a real message broker, a real database). Because Redis executes one command at a time, a single command is already atomic; the trap is *sequences* of commands (read a counter, decide, write it back) where two clients interleave. That's what Lua and `INCR`-style atomic primitives are for.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A limit of 100 per minute. 100 requests just before 12:01 and 100 just after both pass a fixed window, but a sliding window covering the boundary counts 200." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The hole at the window edge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="34" text-anchor="middle">Limit: 100 per minute</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="60" width="176" height="74" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="60" width="176" height="74" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="78" text-anchor="start">12:00 window</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="78" text-anchor="end">12:01 window</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="168" y="72" width="26" height="62" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="72" width="26" height="62" rx="2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="160" y="108" text-anchor="end">100 sent</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="108" text-anchor="start">100 sent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="152" text-anchor="middle">count 100: allowed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="152" text-anchor="middle">count 100: allowed</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,166 372,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M380,166L372,170.5L372,161.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="56" y="180" width="176" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144" y="199" text-anchor="middle">sliding: any 60 seconds</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="199" text-anchor="start">count 200: refused</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">Fixed windows let through 200 in about a second.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">A sliding window has no edge to exploit.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3944,6 +4572,40 @@ How Redis copies a dataset from one **primary** (master) to one or more **replic
 
 Replication is a **one-directional stream of writes** from primary to replicas. A replica, on connect, gets a **point-in-time snapshot** to catch up (a full sync: the primary forks and produces an RDB, streams it, buffering any writes that arrive meanwhile), and thereafter **replays every write command** the primary executes, in order, forever. Think "the replica is continuously re-executing the primary's write log." The critical subtlety is **when the client is told the write succeeded**: the primary replies `OK` as soon as *it* has applied the write, **before** the replica has it. So there's always a gap where a write exists only on the primary. If the primary dies in that gap and a replica is promoted, that write is **gone**. Everything else — `WAIT`, `min-replicas-to-write`, Sentinel's failover logic — is about managing the size and consequences of that gap. Replication gives you eventual consistency, not linearizability.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The client writes to the primary and is told OK at once. The write reaches the replica later. If the primary dies in that gap the acknowledged write is lost." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">OK comes before the copy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="34" width="88" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="52.1" text-anchor="middle">Client</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="34" width="88" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52.1" text-anchor="middle">Primary</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="42" width="88" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="58.1" text-anchor="middle">Replica</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,68 60,250"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,68 200,250"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,68 340,250"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,98 189,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,98L189,102.5L189,93.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="92" text-anchor="middle">write</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="102" text-anchor="start">applied in RAM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,126 71,126"/>
+  <path fill="var(--accent)" d="M63,126L71,121.5L71,130.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="130" y="120" text-anchor="middle">OK</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="130" width="12" height="78" rx="2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="156" text-anchor="start">Only copy is here.</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="171" text-anchor="start">Primary dies now:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="186" text-anchor="start">write is lost</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,212 329,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M337,212L329,216.5L329,207.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="206" text-anchor="middle">same write</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,238 211,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M203,238L211,233.5L211,242.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="232" text-anchor="middle">offset, later</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">WAIT and min-replicas-to-write shrink the gap.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">They do not remove it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Primary / replica** — the write-accepting node vs the read-only copies (`replicaof`/`REPLICAOF host port`).
@@ -4113,6 +4775,49 @@ How Redis stays available when a single primary node dies — **without sharding
 **Mental model**
 
 Think of Sentinel as an **external supervisor plane** sitting beside your data plane. Your data plane is one primary and N replicas doing async replication (the [[replication]] topic). None of those nodes can safely promote themselves — a replica can't tell "the primary died" from "I can't reach the primary" (a network partition), and if two replicas both promoted you'd get split-brain. So you add a *third* set of processes — the Sentinels — whose only job is to observe and coordinate. Sentinels gossip with each other and with the data nodes. When enough of them independently agree the primary is unreachable, they elect one Sentinel as leader (a Raft-like election), and that leader orchestrates the failover: pick the best replica, run `REPLICAOF NO ONE` on it to make it a primary, and tell every other replica to follow the new primary. Clients don't hardcode the primary's address — they **ask the Sentinels** "who is the primary for `mymaster` right now?" and reconnect there. The key insight: Sentinel adds availability, not consistency — it does not close the async-replication data-loss window.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="Five Sentinels and quorum 2. One Sentinel suspecting is SDOWN, two agreeing is ODOWN, three votes elect a leader, which promotes a replica." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Five Sentinels, quorum of 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="42" width="368" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="61" text-anchor="start">SDOWN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="77" text-anchor="start">one opinion: no PING reply</text>
+  <circle fill="var(--accent)" cx="266" cy="64" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="290" cy="64" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="314" cy="64" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="338" cy="64" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="362" cy="64" r="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,88 200,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,102L195.5,94L204.5,94Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="104" width="368" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="123" text-anchor="start">ODOWN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="139" text-anchor="start">quorum agrees: start failover</text>
+  <circle fill="var(--accent)" cx="266" cy="126" r="7"/>
+  <circle fill="var(--accent)" cx="290" cy="126" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="314" cy="126" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="338" cy="126" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="362" cy="126" r="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,150 200,156"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,164L195.5,156L204.5,156Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="166" width="368" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="185" text-anchor="start">Leader elected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="201" text-anchor="start">majority votes: may act</text>
+  <circle fill="var(--accent)" cx="266" cy="188" r="7"/>
+  <circle fill="var(--accent)" cx="290" cy="188" r="7"/>
+  <circle fill="var(--accent)" cx="314" cy="188" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="338" cy="188" r="7"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="362" cy="188" r="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,212 200,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,226L195.5,218L204.5,218Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="228" width="368" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="244.6" text-anchor="middle">Leader promotes the best replica</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259.6" text-anchor="middle">REPLICAOF NO ONE</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,270 200,276"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,284L195.5,276L204.5,276Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="287" width="368" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="307.1" text-anchor="middle">Other replicas and clients follow the new primary</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4328,6 +5033,50 @@ How Redis scales **horizontally** — sharding a dataset across many nodes — w
 **Mental model**
 
 Picture the keyspace pre-divided into **16384 numbered buckets** — the hash slots. Every key deterministically belongs to exactly one slot: `slot = CRC16(key) mod 16384`. Each **master node owns a contiguous-ish set of slots** (e.g. node A owns 0–5460, B owns 5461–10922, C owns 10923–16383). There is **no central proxy** deciding where a key lives — the mapping is pure math, and the *nodes themselves* know who owns what and gossip that map around on a separate **cluster bus** port. The client is smart: it caches the slot→node map and sends each command straight to the owning node. If it's wrong (the map changed), the node replies `MOVED` (permanent — update your map) or `ASK` (temporary — this slot is mid-migration). HA is folded in: each master has replica(s), and the cluster's own gossip-based failure detection promotes a replica if a master dies — **no Sentinel**. The mental shift from Sentinel: Cluster is about *where the data lives* (many nodes, sharded) as well as *staying up*, whereas Sentinel is only about staying up for data that lives on one node.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="The part of the key inside braces is hashed to slot 8000 of 16384, which node B owns. A client with an old map asks node A, is told MOVED, and retries at B." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From key to node by arithmetic</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="36" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="91" y="52.6" text-anchor="middle">cart:{42}</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="67.6" text-anchor="middle">only 42 is hashed</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="168,56 180,56"/>
+  <path fill="var(--accent)" d="M188,56L180,60.5L180,51.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="191" y="36" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="52.6" text-anchor="middle">slot 8000</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="67.6" text-anchor="middle">CRC16 mod 16384</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="112" width="122.7" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77.3" y="135" text-anchor="middle">Node A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138.7" y="112" width="122.7" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="135" text-anchor="middle">Node B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="261.3" y="112" width="122.7" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="322.7" y="135" text-anchor="middle">Node C</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200.7,78 197,101.1"/>
+  <path fill="var(--accent)" d="M195.7,109L192.5,100.4L201.4,101.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="166" text-anchor="start">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138.7" y="166" text-anchor="middle">5461</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261.3" y="166" text-anchor="middle">10923</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="166" text-anchor="end">16383</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,182 384,182"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="204" text-anchor="start">If the client has an old map</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="230" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="251.1" text-anchor="middle">Client</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="212" width="94" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="231.1" text-anchor="middle">Node A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="262" width="94" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="281.1" text-anchor="middle">Node B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,238 279,220.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M287,220L279.5,225.3L278.6,216.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="287,234 110,249.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M102,250L109.6,244.8L110.4,253.8Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="102,260 279,276.3"/>
+  <path fill="var(--accent)" d="M287,277L278.6,280.7L279.4,271.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="224" text-anchor="middle">GET</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">MOVED 8000 to B</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="284" text-anchor="middle">retry, map updated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">No proxy: the client routes, the nodes correct it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4601,6 +5350,61 @@ Redis is **memory-bound** — everything lives in RAM plus per-object overhead �
 
 Think of Redis memory as **data + structure overhead + fragmentation**, and your job as squeezing all three. The data is your values. The *structure overhead* is where Redis is cleverer than it looks: for **small** collections it stores them in a single compact, cache-friendly blob (a **listpack**/ziplist, or an **intset** for all-integer sets) instead of full hashtables/skiplists with pointers per element — dramatically less memory, at the cost of O(N) access, which is fine because they're small. Cross a configurable **threshold** (entries or value size) and Redis silently **converts** to the general, pointer-heavy structure that's O(1) but fatter. `OBJECT ENCODING` tells you which representation a key is in. The *fragmentation* is the gap between what Redis asked for (`used_memory`) and what the OS actually reserved (RSS) — the allocator (jemalloc) can't always hand back freed space. So optimizing memory is: keep collections under the encoding thresholds, avoid pathological **big keys** and **hot keys**, prefer a few well-packed hashes over millions of tiny top-level keys, and manage fragmentation. `maxmemory` + an eviction policy is your backstop when you still run out.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A small hash is stored as one flat listpack. Past a size threshold Redis converts it to a hashtable with separate entries reached by pointers." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Small is packed, large is linked</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="46" text-anchor="start">listpack: one flat block</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46.6" y="75" text-anchor="middle">name</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="77.3" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="107.9" y="75" text-anchor="middle">alice</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138.6" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169.2" y="75" text-anchor="middle">age</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="199.9" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230.5" y="75" text-anchor="middle">31</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="261.2" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="291.8" y="75" text-anchor="middle">city</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322.5" y="56" width="61.3" height="30" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="353.1" y="75" text-anchor="middle">Oslo</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="104" text-anchor="start">No pointers, little overhead. Scanned end to end, O(N).</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,114 200,134"/>
+  <path fill="var(--accent)" d="M200,142L195.5,134L204.5,134Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="126" text-anchor="start">over 128 entries or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="140" text-anchor="start">a value over 64 bytes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="164" text-anchor="start">hashtable: linked entries</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="174" width="40" height="18" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="192" width="40" height="18" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="210" width="40" height="18" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="228" width="40" height="18" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="16" y="246" width="40" height="18" rx="1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36,183 96,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M104,183L96,187.5L96,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="107" y="170" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="187" text-anchor="middle">name</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="199,183 228,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,183L228,187.5L228,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="239" y="170" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="187" text-anchor="middle">alice</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36,219 96,215.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M104,215L96.3,220L95.7,211Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="107" y="202" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="219" text-anchor="middle">age</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="199,215 228,215"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,215L228,219.5L228,210.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="239" y="202" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="219" text-anchor="middle">31</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36,255 96.1,247.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M104,247L96.6,252.4L95.5,243.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="107" y="234" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="251" text-anchor="middle">city</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="199,247 228,247"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,247L228,251.5L228,242.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="239" y="234" width="90" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="251" text-anchor="middle">Oslo</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="284" text-anchor="start">Any field in O(1), but every entry pays for pointers.</text>
+</svg>
+```
+
 **Key terms**
 
 - **used_memory** — bytes Redis has allocated for data + overhead (what Redis thinks it's using).
@@ -4872,6 +5676,41 @@ Running Redis as a production service rather than a laptop toy: how to observe i
 **Mental model**
 
 Treat Redis as a single-threaded, memory-bound process whose worst enemy is *anything that stalls the event loop or exhausts RAM*. So monitoring is really about answering three questions fast: **Am I about to run out of memory?** (`used_memory` vs `maxmemory`, `evicted_keys`, fragmentation), **Is something blocking the loop?** (`SLOWLOG`, `LATENCY`, big-key/O(N) commands, fork pauses), and **Is my topology healthy?** (`role`, `master_link_status`, replication lag, `rejected_connections`). Security has an equally simple model: Redis was designed to run on a trusted network with no auth by default, so *you* are responsible for the perimeter. Anyone who can send commands can run `CONFIG SET dir`, `SET`, `SAVE` and write a file anywhere the process can write — cron jobs, SSH keys, webshells. The whole security posture reduces to "no untrusted party can reach the port, and even trusted parties authenticate."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Five layers of protection in front of the data, from the network inward, with what each one stops." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Redis trusts whoever reaches it</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="34" width="320" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="51.1" text-anchor="middle">Traffic trying to reach the port</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,62 200,65"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,73L195.5,65L204.5,65Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="74" width="368" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="92.5" text-anchor="start">Network</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="92.5" text-anchor="start">firewall, bind, protected-mode</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,104 200,107"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,115L195.5,107L204.5,107Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="116" width="368" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="134.5" text-anchor="start">TLS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="134.5" text-anchor="start">client and replica traffic</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,146 200,149"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,157L195.5,149L204.5,149Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="158" width="368" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="176.5" text-anchor="start">Login</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="176.5" text-anchor="start">requirepass or ACL users</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,188 200,191"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,199L195.5,191L204.5,191Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="200" width="368" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="218.5" text-anchor="start">Permissions</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="218.5" text-anchor="start">ACL rules, rename-command</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,230 200,233"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,241L195.5,233L204.5,233Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="242" width="368" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="260.5" text-anchor="start">Process</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="260.5" text-anchor="start">run as non-root</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Skip the outer layers and anyone can use CONFIG SET</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">and SAVE to write files as the Redis user.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5157,6 +5996,27 @@ The modern Redis landscape beyond the core: what shipped in Redis 7.x, the modul
 
 Think of "Redis" today as three concentric rings. The **core** is the single-threaded data-structure server you already know. Around it, **Redis Stack modules** bolt on secondary indexing, JSON, time-series, and probabilistic structures — turning a cache into a multi-model database, and (via RediSearch vector search) into a vector store for AI. Around *that* is the **ecosystem and governance** layer: who owns the code (Redis Inc. vs the Valkey/Linux Foundation fork), who runs it for you (ElastiCache, MemoryDB, Redis Cloud), and who competes with it (Memcached for dumb-fast caching, KeyDB/DragonflyDB for multi-core throughput, Kafka for real event streaming, a real database for durable primary storage). The senior instinct is to hold two ideas at once: Redis is astonishingly versatile *and* it is not the right answer for a primary durable store larger than RAM, complex relational queries, or a real message bus. Knowing the edges is the signal.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Three nested rings: the core server, the Redis Stack modules around it, and the ecosystem of owners, hosts and competitors outside." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three rings called Redis</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="38" width="376" height="232" rx="16"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56" text-anchor="middle">Ecosystem</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Runs it: ElastiCache, MemoryDB, Redis Cloud</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">Forked it: Valkey</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Competes: Memcached, KeyDB, DragonflyDB</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="66" width="312" height="144" rx="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="84" text-anchor="middle">Redis Stack modules</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="177" text-anchor="middle">search and vectors, JSON</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="193" text-anchor="middle">time series, Bloom filters</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="94" width="200" height="66" rx="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="113" text-anchor="middle">Core</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="130" text-anchor="middle">single-threaded data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="145" text-anchor="middle">structures in RAM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Outside every ring: data larger than RAM,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">complex relational queries, a real message bus.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Redis Functions** — server-side function libraries (Redis 7) that persist and replicate, unlike ephemeral `EVAL` scripts.
@@ -5387,6 +6247,61 @@ Every Redis scenario answer is assembled from six recurring principles, and inte
 6. **Redis complements the primary DB** — it's the fast layer, rarely the source of truth.
 
 Run any scenario through those six and the answer writes itself. Diagnosis is the same six in reverse: a symptom almost always violates one of them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="A map of a typical Redis deployment with five numbered places where the common incidents happen." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where each incident happens</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="62" width="84" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="80.6" text-anchor="middle">App</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="95.6" text-anchor="middle">workers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="42" width="122" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="58" text-anchor="middle">Redis primary</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="66" width="106" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="82.1" text-anchor="start">one thread</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="98" width="106" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="114.1" text-anchor="start">RAM</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="318" y="62" width="74" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="88.1" text-anchor="middle">Replica</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="154" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="173.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,84 135,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,84L135,88.5L135,79.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="270,84 307,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M315,84L307,88.5L307,79.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,108 54,143"/>
+  <path fill="currentColor" fill-opacity=".8" d="M54,151L49.5,143L58.5,143Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="24" cy="48" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="52" text-anchor="middle">1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="76" cy="130" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="134" text-anchor="middle">2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="247" cy="78" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="247" y="82" text-anchor="middle">3</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="247" cy="110" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="247" y="114" text-anchor="middle">4</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="292" cy="66" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="70" text-anchor="middle">5</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="208" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="212" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="212" text-anchor="start">Lock expires mid-work</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="212" text-anchor="end">two workers run at once</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="232" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="236" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="236" text-anchor="start">Hot key expires</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="236" text-anchor="end">a stampede hits the database</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="256" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="260" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="260" text-anchor="start">KEYS *, big key, hot key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="260" text-anchor="end">everyone waits</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="280" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="284" text-anchor="middle">4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="284" text-anchor="start">Out of memory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="284" text-anchor="end">eviction storm or refused writes</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="304" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="308" text-anchor="middle">5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="308" text-anchor="start">Failover before the copy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="308" text-anchor="end">recent writes are lost</text>
+</svg>
+```
 
 **Key terms**
 

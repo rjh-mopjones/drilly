@@ -44,6 +44,68 @@ The conceptual ground floor: what Infrastructure as Code actually buys you, wher
 
 Think of Terraform as a **convergence engine over a desired-state document**. You don't tell it *how* to build infrastructure step by step — you describe the end state you want (this VPC, these subnets, this database), and Terraform figures out the create/update/delete operations needed to make reality match. It does this by reading your config, reading its **state file** (its record of what it built last time), querying the real provider APIs, and computing the diff. Two properties fall out of this: **idempotency** (running apply twice with no config change is a no-op — the second run converges to the same state) and **a dependency graph** (Terraform builds a DAG from your references and parallelises independent work). The other shift is that Terraform is **provider-agnostic orchestration**: it owns the workflow and the graph, but every actual API call is delegated to a **provider plugin** (AWS, GCP, Azure, Cloudflare, Kubernetes). Terraform itself knows nothing about EC2 — the AWS provider does.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Three applies: the first creates A, B and C, the second changes nothing, and after D is added to the config the third creates only D" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">You state the end, Terraform finds the steps</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="52" text-anchor="middle">Config says</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="52" text-anchor="middle">Already exists</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="52" text-anchor="middle">Apply does</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,62 392,62"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="94" text-anchor="start">First apply</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="118" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="95.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="95.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="95.1" text-anchor="middle">C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="95.1" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="336" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="95.1" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="358" y="79" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="368" y="95.1" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="95" text-anchor="middle">nothing</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="346" y="115" text-anchor="middle">create</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,120 392,120"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="146" text-anchor="start">Apply again</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="162" text-anchor="start">no edits</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="118" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="153.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="153.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="153.1" text-anchor="middle">C</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="218" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="153.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="153.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="137" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="153.1" text-anchor="middle">C</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="346" y="153" text-anchor="middle">no changes</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,178 392,178"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="204" text-anchor="start">Add D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="220" text-anchor="start">then apply</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="107" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="117" y="211.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="129" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="211.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="151" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="161" y="211.1" text-anchor="middle">C</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="173" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="183" y="211.1" text-anchor="middle">D</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="218" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="211.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="211.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="211.1" text-anchor="middle">C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="336" y="195" width="20" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="211.1" text-anchor="middle">D</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="346" y="231" text-anchor="middle">create</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">The same config gives the same result: idempotent.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Infrastructure as Code (IaC)** — defining and provisioning infrastructure through machine-readable config files under version control, rather than manual console/CLI actions.
@@ -315,6 +377,55 @@ The mechanics of how Terraform actually changes infrastructure, with the **plan*
 **Mental model**
 
 A **plan is a proposal, an apply is an attempt.** When you run `plan`, Terraform does four things in order: **refresh** (read the real state of everything it manages), **build the graph** (a DAG from your resource references), **diff** (compare desired config against refreshed state), and **produce an execution plan** — an ordered list of create/update/delete/replace actions. Crucially, the plan is a *prediction*. When you `apply`, Terraform walks the same graph and calls provider CRUD operations to realise it — but the world can refuse. An API can error, a quota can be hit, a resource can already exist. **Terraform is not transactional**: there is no rollback. If apply creates three resources and the fourth fails, those three exist and are recorded in state; you fix the problem and re-run, and Terraform converges from where it stopped. Internalising "plan predicts, apply attempts, nothing rolls back" is what makes you cautious in the right places — especially around replacements.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="An apply creates three resources, fails on the fourth and stops; the three stay in state, and the second run creates only the remaining two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Apply fails halfway: nothing rolls back</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="63" text-anchor="start">Run 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="42" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="63.1" text-anchor="middle">VPC</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="132,59 141,59"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="141" y="42" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="63.1" text-anchor="middle">subnet</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="195,59 204,59"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="204" y="42" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="231" y="63.1" text-anchor="middle">SG</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="258,59 267,59"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="267" y="42" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="63.1" text-anchor="middle">DB</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="321,59 330,59"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="330" y="42" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="357" y="63.1" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="92" text-anchor="middle">created</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="92" text-anchor="middle">created</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="231" y="92" text-anchor="middle">created</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="294" y="92" text-anchor="middle">API error</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="92" text-anchor="middle">not run</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="78,104 78,110 258,110 258,104"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="126" text-anchor="middle">kept, and recorded in state</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,136 200,152"/>
+  <path fill="var(--accent)" d="M200,160L195.5,152L204.5,152Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="152" text-anchor="start">fix the cause, run again</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="191" text-anchor="start">Run 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="78" y="170" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="191.1" text-anchor="middle">VPC</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="132,187 141,187"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="170" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="191.1" text-anchor="middle">subnet</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="195,187 204,187"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="170" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="231" y="191.1" text-anchor="middle">SG</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="258,187 267,187"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="267" y="170" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="191.1" text-anchor="middle">DB</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="321,187 330,187"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="330" y="170" width="54" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="357" y="191.1" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="220" text-anchor="middle">no changes</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="325" y="220" text-anchor="middle">created</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">State is how run 2 knows where run 1 stopped.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -635,6 +746,38 @@ HCL — the HashiCorp Configuration Language — as an actual language: its synt
 **Mental model**
 
 HCL is **a typed, declarative expression language wrapped around blocks.** Everything is either a **block** (a labelled container: `resource "aws_instance" "web" { ... }`) or an **argument** (a `name = expression` assignment) inside one. The expressions are where the power is: HCL has a real type system and a large standard library of functions, plus comprehensions (`for`) and conditionals — but no imperative control flow, no mutation, no loops-as-statements. You don't write "for each item, do this"; you write an *expression that evaluates to a collection*. The second mental shift is **references build the graph**: writing `aws_instance.web.id` isn't just a value lookup, it's a dependency edge Terraform uses to order operations. So HCL is simultaneously a config format, an expression language, and a graph-description language. When you find yourself fighting it — wanting a loop that HCL won't give you — that friction is information: use `for_each`/`dynamic`, or accept that some logic belongs in `templatefile`, an external data source, or a different tool.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A for expression turns a list of objects into a map keyed by name, and for_each turns each key into one resource address" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An expression, not a loop</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="52" text-anchor="start">A list of objects</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="60" width="186" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="79.1" text-anchor="middle">{ name = "web", port = 80 }</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="60" width="186" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="79.1" text-anchor="middle">{ name = "api", port = 8080 }</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,94 200,132"/>
+  <path fill="var(--accent)" d="M200,140L195.5,132L204.5,132Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="115" text-anchor="start">{ for s in var.svcs :</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="131" text-anchor="start">s.name =&gt; s.port }</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="140" text-anchor="start">A map, keyed by name</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="148" width="186" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="167.1" text-anchor="middle">"web" = 80</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="148" width="186" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="167.1" text-anchor="middle">"api" = 8080</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101,182 101,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M101,222L96.5,214L105.5,214Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,182 299,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M299,222L294.5,214L303.5,214Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="206" text-anchor="middle">for_each</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="226" width="186" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="243.6" text-anchor="middle">one resource</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="258.6" text-anchor="middle">svc["web"]</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="226" width="186" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="243.6" text-anchor="middle">one resource</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="258.6" text-anchor="middle">svc["api"]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">Nothing is mutated: each step is a new value.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1078,6 +1221,38 @@ Providers are the plugins that make Terraform useful — without them the langua
 
 Terraform core is a graph engine and a language runtime — it knows nothing about AWS, GCP, or Kubernetes. Every bit of platform knowledge lives in a **provider plugin**, a separate binary that speaks a gRPC protocol to core. Core hands the provider a desired-state object; the provider knows the target's API, performs the create/read/update/delete, and hands back the real attributes. So the flow is: your `resource "aws_instance"` block → core builds it into the graph → the `hashicorp/aws` provider turns it into `RunInstances` API calls → the returned instance id and attributes land in state. `terraform init` is the step that reads your `required_providers`, resolves versions against the lock file, downloads the plugins from the Registry into `.terraform/`, and records checksums. Think of a provider as a **driver**: same Terraform language, swappable backend. A provider is *configured* (region, credentials, endpoints) via a `provider` block, and you can have several configured instances of the same provider via **aliases** — one AWS provider for `us-east-1`, another for `eu-west-1`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Core sends the desired state to the AWS provider, which calls RunInstances and returns the instance id for core to save in state" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The provider does the talking</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,64 200,246"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="38" width="104" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="55.1" text-anchor="middle">aws provider</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,64 338,246"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="38" width="104" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="55.1" text-anchor="middle">AWS API</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,64 62,208"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="104" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="55.1" text-anchor="middle">Core</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,96 190,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,96L190,100.5L190,91.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="89" text-anchor="middle">desired state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="111" text-anchor="middle">over gRPC</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,128 328,128"/>
+  <path fill="var(--accent)" d="M336,128L328,132.5L328,123.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="269" y="121" text-anchor="middle">RunInstances</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,160 210,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M202,160L210,155.5L210,164.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="153" text-anchor="middle">instance id</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,192 72,192"/>
+  <path fill="currentColor" fill-opacity=".8" d="M64,192L72,187.5L72,196.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="185" text-anchor="middle">attributes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="208" width="100" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="227.1" text-anchor="middle">Save to state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Core knows the graph and HCL, never EC2.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">Only the plugin in the middle knows the API.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Provider** — a plugin binary translating HCL resources/data sources into a platform's API calls (aws, google, azurerm, kubernetes, helm, random, tls, http, ...).
@@ -1373,6 +1548,59 @@ Resources are the nouns of Terraform — every `resource` block is one real thin
 **Mental model**
 
 Think of every resource block as a **node in a dependency graph** carrying a stable address like `aws_instance.web` or `aws_instance.web["api"]`. You write **arguments** (desired inputs); after apply, the block also exposes **attributes** (values the provider computed — ids, ARNs, IPs). When you reference one resource's attribute inside another (`subnet_id = aws_subnet.main.id`), Terraform draws an **implicit edge** — it knows the subnet must exist before the instance, purely from the reference. That's the key idea: dependencies come from data flow, so you rarely need explicit `depends_on`. Multiplicity is where people get hurt. `count` gives you a **list** addressed by integer index; `for_each` gives you a **map** addressed by string key. The addressing model — index vs key — is the whole ballgame, because Terraform tracks resources in state by address, and if the address of an existing resource changes, Terraform thinks the old one is gone and a new one appeared.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Deleting b from a, b, c, d: with count every later index shifts and changes; with for_each only the b entry is destroyed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delete "b" from a, b, c, d</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="46" text-anchor="start">count: the address is a position</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="77" text-anchor="start">before</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="119" text-anchor="start">after</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="56" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="76.1" text-anchor="middle">[0] = a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="98" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="118.1" text-anchor="middle">[0] = a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="144" text-anchor="middle">same</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="56" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="76.1" text-anchor="middle">[1] = b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="98" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="118.1" text-anchor="middle">[1] = c</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="186" y="144" text-anchor="middle">replace</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="56" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="76.1" text-anchor="middle">[2] = c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="98" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="118.1" text-anchor="middle">[2] = d</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="268" y="144" text-anchor="middle">replace</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="312" y="56" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="76.1" text-anchor="middle">[3] = d</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="312" y="98" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="118.1" text-anchor="middle">gone</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="144" text-anchor="middle">destroy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,157 392,157"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="180" text-anchor="start">for_each: the address is a name</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="211" text-anchor="start">before</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="253" text-anchor="start">after</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="190" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="210.1" text-anchor="middle">["a"] = a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="232" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="252.1" text-anchor="middle">["a"] = a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="278" text-anchor="middle">same</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="190" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="210.1" text-anchor="middle">["b"] = b</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="148" y="232" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="252.1" text-anchor="middle">gone</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="186" y="278" text-anchor="middle">destroy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="190" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="210.1" text-anchor="middle">["c"] = c</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="232" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="252.1" text-anchor="middle">["c"] = c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="278" text-anchor="middle">same</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="312" y="190" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="210.1" text-anchor="middle">["d"] = d</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="312" y="232" width="76" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="252.1" text-anchor="middle">["d"] = d</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="278" text-anchor="middle">same</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1710,6 +1938,43 @@ State is the concept that separates Terraform from a shell script that calls clo
 
 Terraform is a **diff engine over three inputs**: your configuration (what you *want*), the state file (what Terraform *thinks* currently exists), and the real world (what's *actually* there). Every plan is: refresh state against reality, then compare desired config to state, then emit the create/update/delete/replace actions that converge them. State is the memory that makes this possible — it's how `aws_instance.web` in your HCL is tied to `i-0abc123` in AWS, and it caches attributes so Terraform doesn't have to re-discover the entire world every run. Crucially, state is a **derived-but-not-regenerable** artifact: you can delete all your config and rewrite it, but you cannot rebuild state by re-running Terraform — Terraform would just try to create everything fresh, because to it, no state means "I manage nothing." Recovering lost state means painstaking `import`. That asymmetry — config is disposable, state is precious — is the core intuition.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="State links the config address aws_instance.web to the real instance i-0abc123; without it Terraform plans a second instance" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">State ties a name to a real thing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="50" text-anchor="middle">Config</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">State</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="50" text-anchor="middle">Real world</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="75.6" text-anchor="middle">aws_instance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="90.6" text-anchor="middle">.web</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="58" width="110" height="42" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="75.6" text-anchor="middle">web is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="90.6" text-anchor="middle">i-0abc123</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="58" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="75.6" text-anchor="middle">i-0abc123</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="90.6" text-anchor="middle">running</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,79 145,79"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="255,79 270,79"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="120" text-anchor="middle">Plan: no changes</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,136 390,136"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="158" text-anchor="start">State file lost</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="168" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="185.6" text-anchor="middle">aws_instance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="200.6" text-anchor="middle">.web</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="145" y="168" width="110" height="42" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="193.1" text-anchor="middle">no record</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="168" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="185.6" text-anchor="middle">i-0abc123</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="200.6" text-anchor="middle">still running</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,212 70,239 258,239"/>
+  <path fill="var(--accent)" d="M266,239L258,243.5L258,234.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="270" y="222" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="243.1" text-anchor="middle">a second one</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="232" text-anchor="middle">Plan: create</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Rebuild the middle column with import.</text>
+</svg>
+```
+
 **Key terms**
 
 - **State** — the mapping from config addresses → real resource IDs, plus a cache of resource attributes and metadata.
@@ -1967,6 +2232,46 @@ State is the single most operationally dangerous thing in Terraform, and *where*
 **Mental model**
 
 Think of the backend as **two jobs bolted together**: (1) *storage* — a durable, versioned, encrypted place to keep `terraform.tfstate`, and (2) *coordination* — a lock so that only one `apply` mutates that state at a time. Local state does neither well: the file sits on one laptop, there's no lock, secrets sit in plaintext in your working directory, and a `rm -rf` or a lost machine loses your only record of what exists. A remote backend moves the state into shared, durable storage and adds a lock. The mental shift for a platform engineer: **state is a shared production database, not a build artifact.** Whoever can read it can read every secret it captured (RDS passwords, private keys, tokens) in plaintext. Whoever can write it can convince Terraform that reality is different from what it is. So you protect the backend the way you'd protect a secrets store — encryption, access control, versioning, locking — and you decide how to *slice* state so a mistake in one blast radius can't take down everything.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Apply A takes the lock, apply B is refused while A writes state, then B retries, gets the lock and reads the new state" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One lock, one writer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,64 62,280"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="38" width="100" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="55.1" text-anchor="middle">Apply A</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,64 200,280"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="38" width="100" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="55.1" text-anchor="middle">Backend</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,64 338,280"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="38" width="100" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="55.1" text-anchor="middle">Apply B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,92 190,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,92L190,96.5L190,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="85" text-anchor="middle">take lock</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="193" y="96" width="14" height="92" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,122 217,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,122L217,117.5L217,126.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="273" y="115" text-anchor="middle">take lock</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="207,142 328,142"/>
+  <path fill="var(--accent)" d="M336,142L328,146.5L328,137.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="273" y="158" text-anchor="middle">refused: locked</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,166 183,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M191,166L183,170.5L183,161.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="159" text-anchor="middle">write state</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,188 183,188"/>
+  <path fill="currentColor" fill-opacity=".8" d="M191,188L183,192.5L183,183.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="204" text-anchor="middle">release</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,226 217,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,226L217,221.5L217,230.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="273" y="219" text-anchor="middle">retry: lock is free</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="193" y="230" width="14" height="40" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="207,256 328,256"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,256L328,260.5L328,251.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="273" y="249" text-anchor="middle">reads A's result</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Without the lock both start from the same state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="313" text-anchor="middle">and the second write erases the first.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2248,6 +2553,50 @@ Terraform's world has **three things that can drift apart**: your **config** (`.
 - Resource needs to be **recreated** even though config didn't change → `-replace`.
 
 The senior instinct: prefer the **declarative, version-controlled** forms (`import`/`moved`/`removed` blocks) over the imperative CLI (`state mv`, `import ADDRESS ID`), because the blocks live in code, survive across a team, and are visible in `plan`. And treat `state pull`/`push` as surgery of last resort. Above all: **state is the source of truth Terraform diffs against — corrupt it and Terraform will happily destroy or duplicate real infrastructure to "fix" the discrepancy.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Four mismatches between state and reality and the operation that fixes each: import, state rm, a moved block, and replace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which record is wrong picks the tool</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="166" y="50" text-anchor="middle">State</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="50" text-anchor="middle">Reality</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="50" text-anchor="middle">Use</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,60 392,60"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="82" text-anchor="start">Exists, but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="97" text-anchor="start">untracked</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="138" y="70" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="89" text-anchor="middle">none</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="70" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="89" text-anchor="middle">yes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="89" text-anchor="middle">import block</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,112 392,112"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="134" text-anchor="start">Tracked, but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="149" text-anchor="start">it is gone</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="122" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="141" text-anchor="middle">yes</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="122" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="141" text-anchor="middle">none</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="141" text-anchor="middle">state rm</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,164 392,164"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="186" text-anchor="start">Right thing,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="201" text-anchor="start">new address</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138" y="174" width="56" height="30" rx="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="193" text-anchor="middle">rename</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="174" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="193" text-anchor="middle">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,189 212,189"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="193" text-anchor="middle">moved block</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,216 392,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="238" text-anchor="start">Must be</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="253" text-anchor="start">rebuilt</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="226" width="56" height="30" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="245" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="226" width="56" height="30" rx="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="245" text-anchor="middle">redo</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,241 212,241"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="245" text-anchor="middle">-replace</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Then run plan: it should show nothing you did not intend.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2562,6 +2911,49 @@ Think of a Terraform module as a **function**: **variables are its parameters**,
 - A value the module needs to **expose to whoever called it** (or to other configs via remote state) → **output**.
 
 Variables flow *in* (from defaults, env vars, tfvars, CLI flags — with a strict precedence order), locals are computed *inside* (DRY intermediate expressions, never settable from outside), and outputs flow *out*. Two more mental notes for a platform engineer: **type constraints and `validation` blocks are how you make a module fail fast and legibly** at plan time instead of exploding mid-apply; and **`sensitive` only redacts values from CLI output — it does not encrypt them or keep them out of state.** Secrets in a variable still land in plaintext state.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Variable sources stacked by precedence feed a module, which works like a function: variables in, locals inside, outputs out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A module is a function</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="48" text-anchor="middle">Who sets the value</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="58" width="116" height="27" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="75.6" text-anchor="middle">-var</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="89" width="116" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="106.6" text-anchor="middle">-var-file</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="120" width="116" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="137.6" text-anchor="middle">*.auto.tfvars</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="151" width="116" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="168.6" text-anchor="middle">terraform.tfvars</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="182" width="116" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="199.6" text-anchor="middle">TF_VAR_name</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="213" width="116" height="27" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="230.6" text-anchor="middle">default</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,242 10,68"/>
+  <path fill="var(--accent)" d="M10,60L14.5,68L5.5,68Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="80" y="260" text-anchor="middle">higher one wins</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="140,148 160,148"/>
+  <path fill="var(--accent)" d="M168,148L160,152.5L160,143.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="84" width="120" height="128" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="232" y="103" text-anchor="middle">Module</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="122" text-anchor="middle">variables</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="184" y="134" width="96" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="232" y="150.6" text-anchor="middle">locals</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="165.6" text-anchor="middle">private</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="197" text-anchor="middle">resources</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,122 310,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M318,122L310,126.5L310,117.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,174 310,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M318,174L310,178.5L310,169.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="76" text-anchor="middle">outputs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="320" y="104" width="72" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="126.1" text-anchor="middle">caller</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="320" y="154" width="72" height="40" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="170.6" text-anchor="middle">other</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="185.6" text-anchor="middle">configs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="238" text-anchor="middle">Callers set variables and read outputs.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278" y="254" text-anchor="middle">They never see locals.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2935,6 +3327,34 @@ Modules are Terraform's unit of reuse and encapsulation — a container for a gr
 
 Think of a module as a **function for infrastructure**: input variables are the parameters, resources are the body, and outputs are the return values. The `module` block is the call site. Just like a function, a good module has a small, meaningful signature and hides its internals — consumers should reason about *what* it provisions, not *how*. The **root module** is the directory you run `terraform apply` in; it wires child modules together and owns the backend and provider configuration. Child modules should generally **not** configure their own providers or backends — they inherit them. When you run `init`, Terraform downloads/copies each `source` into `.terraform/modules/` and records it in a manifest; `plan`/`apply` then treat the module's resources as part of one flattened dependency graph with addresses like `module.network.aws_vpc.this`. The key discipline: modules are an **abstraction boundary**, and every variable and output you expose is public API you'll have to keep stable.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A root module passes the network output into the app module; Terraform flattens both into one graph of addresses" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two modules, one flat graph</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="34" width="336" height="112" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="53" text-anchor="middle">Root module: owns backend and providers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="66" width="120" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="93.6" text-anchor="middle">module.network</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="108.6" text-anchor="middle">2 resources</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="66" width="120" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="93.6" text-anchor="middle">module.app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="108.6" text-anchor="middle">1 resource</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="146,98 201,98"/>
+  <path fill="var(--accent)" d="M209,98L201,102.5L201,93.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="178" y="90" text-anchor="middle">vpc_id</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="114" text-anchor="middle">out, in</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="178,148 178,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M178,176L173.5,168L182.5,168Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="166" text-anchor="start">plan flattens it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="180" width="216" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="197.1" text-anchor="middle">module.network.aws_vpc.this</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="214" width="216" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="231.1" text-anchor="middle">module.network.aws_subnet.this</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="248" width="216" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="265.1" text-anchor="middle">module.app.aws_instance.this</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Modules organise code for people. The graph has no walls.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Root module** — the top-level directory where you run Terraform; owns backend + providers.
@@ -3213,6 +3633,121 @@ The previous topic covered module *mechanics*; this one covers module **design**
 
 Design a module the way you'd design a **library API**: optimize for the *consumer's* experience, not the author's convenience. The best modules do **one thing**, have a **small required surface** (most inputs optional with good defaults), and **compose** — you build a platform out of a handful of focused modules, not one mega-module with a boolean for every decision. The central tension is **DRY vs readability**: yes, factor out repetition, but a module so parameterized that every use needs 40 arguments is worse than a little duplication. The mental test for any input: "does a real consumer genuinely need to vary this, or am I exposing an internal detail?" Prefer **composition over configuration** — instead of one module with `enable_x`, `enable_y`, `enable_z` flags, ship small modules the consumer combines. And remember the **rule of three**: don't abstract until you have three real, concrete uses; premature modularization bakes in the wrong seams.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="One god module exposes dozens of knobs, while three small modules each need a couple of inputs and are combined by the consumer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Composition over configuration</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="48" text-anchor="middle">One god module</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="48" text-anchor="middle">Small modules</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="60" width="160" height="150" rx="8"/>
+  <circle fill="var(--accent)" cx="31" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="77" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="93.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="110" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="126.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="159.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="176" r="3.4"/>
+  <circle fill="var(--accent)" cx="31" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="45" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="59" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="73" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="87" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="101" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="115" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="129" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="143" cy="192.5" r="3.4"/>
+  <circle fill="var(--accent)" cx="157" cy="192.5" r="3.4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="230" text-anchor="middle">80 inputs, most of them</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="245" text-anchor="middle">internal decisions</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,250"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="60" width="110" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="78" text-anchor="middle">network</text>
+  <circle fill="var(--accent)" cx="270" cy="91" r="3.4"/>
+  <circle fill="var(--accent)" cx="284" cy="91" r="3.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="332,82 352,82"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="112" width="110" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="130" text-anchor="middle">database</text>
+  <circle fill="var(--accent)" cx="263" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="277" cy="143" r="3.4"/>
+  <circle fill="var(--accent)" cx="291" cy="143" r="3.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="332,134 352,134"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="164" width="110" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="182" text-anchor="middle">service</text>
+  <circle fill="var(--accent)" cx="270" cy="195" r="3.4"/>
+  <circle fill="var(--accent)" cx="284" cy="195" r="3.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="332,186 352,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="352,82 352,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="352,134 362,134"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="378" y="131" text-anchor="middle">your</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="378" y="146" text-anchor="middle">root</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="230" text-anchor="middle">few required inputs each,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="245" text-anchor="middle">pick the ones you need</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Each dot is an input the consumer must understand.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Resource module** — a thin wrapper adding conventions around one resource type (e.g. an S3 bucket with your org's encryption/tagging defaults).
@@ -3450,6 +3985,42 @@ Configuration drift — the real infrastructure diverging from what Terraform's 
 **Mental model**
 
 Terraform tracks **three** things, and drift is a mismatch between two of them: your **config** (desired state, the `.tf` files), the **state** (what Terraform last recorded about real resources), and **reality** (what's actually deployed). A normal `plan` does two comparisons: first it **refreshes** — reads reality via provider APIs and updates its in-memory view of state — then it diffs that refreshed state against your config to compute changes. **Drift** is when *reality* has moved away from *state* (someone changed the SG in the console). A **pending change** is when *config* has moved away from state (you edited the `.tf`). Both show up in the same plan, which is why reading a plan carefully matters. The core reconciliation question is always: *which is right — the code or the world?* If code is the source of truth, apply and let Terraform revert reality. If the world's change is legitimate, update code (or accept it into state, or `ignore_changes` it). Terraform is a **convergence engine**: every apply drives reality toward config.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Drift is a gap between state and reality; a pending change is a gap between config and state; both appear in the same plan" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two gaps, one plan</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="52" text-anchor="middle">Config</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52" text-anchor="middle">State</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="52" text-anchor="middle">Reality</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="84" text-anchor="start">Drift: someone edited the console</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="94" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="115.1" text-anchor="middle">port 443</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="94" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="115.1" text-anchor="middle">port 443</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="284" y="94" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="115.1" text-anchor="middle">443 and 22</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,108 148,108"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,114 148,114"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="259,105 271,117"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="259,117 271,105"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="146" text-anchor="middle">Apply would remove port 22 again.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,162 390,162"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="186" text-anchor="start">Pending change: you edited the code</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="196" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="217.1" text-anchor="middle">443 and 80</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="196" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="217.1" text-anchor="middle">port 443</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="196" width="92" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="217.1" text-anchor="middle">port 443</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="129,207 141,219"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="129,219 141,207"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,210 278,210"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,216 278,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Apply would open port 80.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Both appear in the same plan. Ask which side is right:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">the code or the world?</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3726,6 +4297,36 @@ How you stand up the *same* infrastructure across multiple environments — dev,
 **Mental model**
 
 Think of "environment" as a fault-isolation boundary, not just a name. The core question is: *when I run `apply`, how much can I break, and does prod share fate with dev?* CLI workspaces answer "let one config produce N states" — cheap, DRY, but every workspace shares the same backend, the same credentials-in-practice, and the same code path, so isolation is soft and it's terrifyingly easy to apply to the wrong one. Directory-per-environment answers "give each env its own root, backend, and state" — more files, more duplication, but prod lives in its own bucket with its own credentials and can't be touched by an errant `workspace select`. The senior instinct is: **DRY the reusable parts (modules), duplicate the risky parts (root configs and backends).** Environments should differ only in variables (sizes, counts, CIDRs, feature flags), never in structure. Everything else — the "which env am I even in" problem, drift between envs, promotion — flows from getting that boundary right.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="CLI workspaces keep three states behind one backend and one set of credentials; a directory per environment gives each its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What does prod share with dev?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="48" text-anchor="middle">CLI workspaces</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Directory per env</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="60" width="168" height="150" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="79" text-anchor="middle">one backend, one login</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="90" width="136" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="109.1" text-anchor="middle">dev state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="128" width="136" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="147.1" text-anchor="middle">stage state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="166" width="136" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="185.1" text-anchor="middle">prod state</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,262"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="60" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="79.6" text-anchor="middle">dev</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="94.6" text-anchor="middle">own backend and login</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="112" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="131.6" text-anchor="middle">stage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="146.6" text-anchor="middle">own backend and login</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="164" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="183.6" text-anchor="middle">prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="198.6" text-anchor="middle">own backend and login</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="232" text-anchor="middle">Wrong workspace</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="247" text-anchor="middle">selected: prod changes.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="232" text-anchor="middle">A dev run holds no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="247" text-anchor="middle">credentials for prod.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4063,6 +4664,33 @@ Two related escape hatches from Terraform's pure declarative model: **provisione
 
 Terraform's whole value is that it's **declarative**: you describe desired state, it computes and executes the diff, and state records what exists. Provisioners break that model — they run **imperative scripts as a side effect**, aren't tracked in state, run **once at create time** (not on subsequent applies), and if they fail mid-run they can leave a resource that exists but is half-configured. So the mental model is: *provisioners are a last resort; reach for a cloud-native mechanism first* (`user_data`/cloud-init, a configuration-management tool, a Packer-baked image, or a proper provider). The `lifecycle` block is the opposite — it's still declarative, it just tunes the *algorithm* Terraform uses: create the replacement before destroying the old one (`create_before_destroy`), refuse to destroy this at all (`prevent_destroy`), stop diffing this attribute (`ignore_changes`), or force a replace when something upstream changes (`replace_triggered_by`). When a resource behaves badly — downtime on replace, accidental deletion, perpetual diffs — the fix is almost always a lifecycle rule, not a provisioner.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="By default the old resource is destroyed before the new one exists, leaving a gap; create_before_destroy overlaps them instead" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Replacing a resource: which goes first?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="50" text-anchor="start">Default: destroy, then create</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="60" width="130" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="78.1" text-anchor="middle">old</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="60" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="78.1" text-anchor="middle">new</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="144" y="60" width="82" height="28" rx="4"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="185" y="78" text-anchor="middle">downtime</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,104 390,104"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="128" text-anchor="start">create_before_destroy = true</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="138" width="220" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="156.1" text-anchor="middle">old</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="172" width="236" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="262" y="190.1" text-anchor="middle">new</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="144,138 144,206"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="230,138 230,206"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="187" y="219" text-anchor="middle">both exist</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,236 380,236"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,236L380,240.5L380,231.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="252" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="254" text-anchor="start">The overlap costs you: names must not</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="270" text-anchor="start">clash, and quota must allow two.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Provisioner** — an imperative action (script/file copy) run as a side effect of create or destroy; a last resort.
@@ -4378,6 +5006,41 @@ How Terraform figures out the *order* to do things. Terraform doesn't execute yo
 
 Stop thinking of `.tf` files as a script and start thinking of them as a **set of nodes and edges**. Each resource, data source, and module is a node. Every time you write `subnet_id = aws_subnet.web.id`, you draw an **edge**: "the instance depends on the subnet." Terraform collects all those edges into a directed acyclic graph, topologically sorts it, and then walks it — creating a node only after everything it depends on exists, and doing unrelated nodes **concurrently**. Destroy walks the *same* graph in reverse (you can't delete the subnet before the instance in it). This is why Terraform is declarative and order-independent in your source: **you express dependencies by referencing, and Terraform derives the order.** The senior instinct is to make dependencies *implicit* (through references) so the graph is accurate, and to reach for `depends_on` only when a real dependency exists that no reference captures. A "Cycle" error means you drew edges that form a loop; parallelism problems and ordering bugs are almost always a missing or wrong edge.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A dependency graph in three waves: VPC and bucket first, then subnet and security group together, then the instance; destroy runs in reverse" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">References decide the order</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="50" text-anchor="middle">first</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="50" text-anchor="middle">then, at once</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="50" text-anchor="middle">last</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="84" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="104.1" text-anchor="middle">VPC</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="156" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="176.1" text-anchor="middle">S3 bucket</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="62" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="82.1" text-anchor="middle">subnet</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="110" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="130.1" text-anchor="middle">SG</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="84" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="104.1" text-anchor="middle">instance</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="114,94 139.6,83.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M147,80L141.4,87.3L137.9,79Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="114,106 139.8,118.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M147,122L137.8,122.6L141.8,114.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,80 277.6,90.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M285,94L275.9,95L279.4,86.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,122 277.8,109.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M285,106L279.8,113.5L275.8,105.4Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124" y="176" text-anchor="start">no edges: runs alongside anything</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,222 380,222"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,222L380,226.5L380,217.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="216" text-anchor="start">create</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="388,246 20,246"/>
+  <path fill="var(--accent)" d="M12,246L20,241.5L20,250.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="262" text-anchor="end">destroy: same graph, backwards</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">An arrow means "must exist before".</text>
+</svg>
+```
+
 **Key terms**
 
 - **DAG (directed acyclic graph)** — the dependency graph Terraform builds; "acyclic" because cycles are illegal.
@@ -4678,6 +5341,41 @@ How you gain confidence that a Terraform change is correct, safe, and compliant 
 **Mental model**
 
 Think of it as a **validation ladder** — each rung is more expensive and slower than the last but catches a different class of problem. `fmt` and `validate` are milliseconds and catch typos and type errors with zero cloud access. `tflint` and static scanners (tfsec/checkov) parse your HCL and known plan JSON to flag misconfigurations — a public S3 bucket, a `0.0.0.0/0` security group — again with no apply. `terraform plan` is the first rung that talks to the provider API: it refreshes state and shows you exactly what will change, and reviewing that plan (or gating on it) is itself a control. `terraform test` runs `plan`-only or full `apply` against ephemeral resources and asserts on outputs and attributes. Terratest sits at the top: real infrastructure, real assertions, real teardown — slow, expensive, high-confidence. Policy engines (Sentinel/OPA) run against the plan to *block* non-compliant changes regardless of intent. The senior instinct is to run the cheap rungs on every commit and reserve the expensive ones for module releases and pre-merge gates.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A staircase of checks from fmt and validate up to Terratest; from plan upward they run a plan or an apply and cost more" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cheap rungs on every commit</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="218" width="72" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="86" y="180" width="72" height="64" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="162" y="142" width="72" height="102" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="104" width="72" height="140" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="66" width="72" height="178" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="196" text-anchor="start">fmt</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="211" text-anchor="start">validate</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="88" y="158" text-anchor="start">tflint</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="88" y="173" text-anchor="start">tfsec</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="120" text-anchor="start">plan</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="135" text-anchor="start">+ policy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="82" text-anchor="start">terraform</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="97" text-anchor="start">test</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="59" text-anchor="start">Terratest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="235" text-anchor="middle">typos</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="222" text-anchor="middle">unsafe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="237" text-anchor="middle">settings</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="222" text-anchor="middle">the real</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="237" text-anchor="middle">diff</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="274" y="222" text-anchor="middle">module</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="274" y="237" text-anchor="middle">logic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="222" text-anchor="middle">real infra</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="237" text-anchor="middle">works</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="160,64 160,262"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="262" text-anchor="end">reads files only</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="262" text-anchor="start">runs a plan or an apply</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,274 380,274"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,274L380,278.5L380,269.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">slower and dearer, but closer to reality</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5040,6 +5738,46 @@ How Terraform runs when it *isn't* a human typing `apply` on a laptop — the pi
 
 Think of the pipeline as turning an imperative, stateful, dangerous local operation into a **reviewed, gated, auditable Git workflow**. The unit of change is a pull request. The plan is the artifact you review — and critically, you **save that plan (`-out`) and apply that exact file**, so what merges is provably what was reviewed; nothing re-plans against a moved target between approval and apply. Two phases with different trust levels: **plan** needs only read/describe permissions and runs early and often (on every PR push); **apply** needs write permissions, runs once on merge, and is guarded by approvals and branch protection. State locking ensures two pipelines never apply the same state at once. Auth is short-lived (OIDC federation), never long-lived keys baked into the runner. The mental shift from local Terraform: you are no longer the executor — the pipeline is — so your job is to make the pipeline's decision (apply or not) safe, visible, and reversible-by-roll-forward.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The pull request job saves a plan file, a person reviews it, and after merge the apply job runs that same file; re-planning would run something unreviewed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Apply the file that was reviewed</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="50" text-anchor="middle">Pull request</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="50" text-anchor="middle">After merge</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="200,38 200,186"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="60" width="156" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="76.6" text-anchor="middle">plan -out=tfplan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="91.6" text-anchor="middle">read-only role</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="60" width="156" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="76.6" text-anchor="middle">apply tfplan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="91.6" text-anchor="middle">write role</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="62" y="130" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="151.1" text-anchor="middle">tfplan</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="276" y="130" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="151.1" text-anchor="middle">tfplan</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,102 92,119"/>
+  <path fill="currentColor" fill-opacity=".8" d="M92,127L87.5,119L96.5,119Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,147 265,147"/>
+  <path fill="var(--accent)" d="M273,147L265,151.5L265,142.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="306,128 306,111"/>
+  <path fill="var(--accent)" d="M306,103L310.5,111L301.5,111Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="162" y="139" text-anchor="middle">review</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="238" y="139" text-anchor="middle">same file</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,196 390,196"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="218" text-anchor="start">If the merge job plans again instead</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="228" width="104" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="249.1" text-anchor="middle">reviewed plan</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="148" y="228" width="104" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="249.1" text-anchor="middle">world moved</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="282" y="228" width="104" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="249.1" text-anchor="middle">different plan</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,245 137,245"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,245L137,249.5L137,240.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="254,245 271,245"/>
+  <path fill="currentColor" fill-opacity=".8" d="M279,245L271,249.5L271,240.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">You approved one diff and ran another.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Plan-in-PR / apply-on-merge** — plan runs and is posted on the PR; apply runs after merge to the main branch.
@@ -5368,6 +6106,37 @@ How to keep Terraform from becoming the place your secrets leak and your cloud g
 **Mental model**
 
 Picture state as an **unencrypted secrets database that Terraform maintains as a side effect of doing its job.** You didn't set out to build a secrets store, but every apply writes real-world values — including sensitive ones — into `terraform.tfstate` so it can diff them next time. That reframes every security question: the threat model isn't just "someone reads my `.tf` files," it's "someone reads my *state*." So the two pillars are (1) **keep secrets out of the parts you can control** — never in Git, marked `sensitive` in output, sourced at runtime — and (2) **lock down the one place they unavoidably rest** — an encrypted, access-controlled, audited state backend. The second axis is **identity**: Terraform runs with credentials powerful enough to build (and destroy) your infrastructure, so those credentials should be short-lived, federated (OIDC), least-privilege, and never static keys committed anywhere. Secrets-in-state and powerful-execution-identity are the two things a leak turns into a catastrophe.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A database password is hidden in plan output, stored in plaintext in state, and never written when passed as an ephemeral value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where does the password end up?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="116" width="96" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="139.6" text-anchor="middle">Vault</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="154.6" text-anchor="middle">db password</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="106,143 130,143"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,74 130,212"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,74 149,74"/>
+  <path fill="currentColor" fill-opacity=".8" d="M157,74L149,78.5L149,69.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="52" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="68.6" text-anchor="middle">Terminal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="83.6" text-anchor="middle">(sensitive value)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="107" text-anchor="middle">sensitive = true hides it here</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,143 149,143"/>
+  <path fill="var(--accent)" d="M157,143L149,147.5L149,138.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="121" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="137.6" text-anchor="middle">State file</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="152.6" text-anchor="middle">"s3cr3t" in plaintext</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="270" y="176" text-anchor="middle">anyone who can read state reads it</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,212 149,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M157,212L149,216.5L149,207.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="160" y="190" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="206.6" text-anchor="middle">Passed as ephemeral</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="221.6" text-anchor="middle">used, then forgotten</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="245" text-anchor="middle">never written to state or plan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Redacting output changes the screen, not the file.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">So encrypt the backend and limit who can read it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5717,6 +6486,52 @@ How Terraform stops being a single `main.tf` and becomes a discipline for a whol
 
 The organising principle at scale is **blast radius**: how much can one `terraform apply` break? A single state holding VPCs, databases, and every app service means one bad plan — or one stale lock — can touch all of it. So you decompose. Think of infrastructure as **layers stacked by rate-of-change and criticality**: a slow-moving networking/foundation layer at the bottom (VPCs, subnets, DNS zones, IAM) that changes monthly; a data layer (databases, buckets, queues) in the middle; and fast-moving application layers on top that deploy many times a day. Each layer gets its **own state file** so its lifecycle, its lock, and its blast radius are independent. Cross the seams, deliberately, with either `terraform_remote_state` (tight, read another state's outputs) or data-source/tag lookups (loose, discover by convention). Then multiply that grid by *environment* (dev/stage/prod), and the challenge becomes keeping all those near-identical roots DRY without copy-paste drift. The whole game is: small states, clear seams, shared modules, thin roots.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A grid of three layers by three environments, each cell its own state; one apply touches only one cell" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Nine small states, not one big one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="50" text-anchor="middle">dev</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="50" text-anchor="middle">stage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="50" text-anchor="middle">prod</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="80" text-anchor="start">Apps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="95" text-anchor="start">many per day</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="60" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="86.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="60" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="86.1" text-anchor="middle">state</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="60" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="86.1" text-anchor="middle">state</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="134" text-anchor="start">Data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="149" text-anchor="start">slower</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="114" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="140.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="114" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="140.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="114" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="140.1" text-anchor="middle">state</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,104 150,114"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,104 230,114"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,104 310,114"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="188" text-anchor="start">Network</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="203" text-anchor="start">monthly</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="168" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="194.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="168" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="194.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="168" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="194.1" text-anchor="middle">state</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,158 150,168"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,158 230,168"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,158 310,168"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="372,120 372,82 357,82"/>
+  <path fill="var(--accent)" d="M349,82L357,77.5L357,86.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="136" text-anchor="middle">one</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="151" text-anchor="middle">apply</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">Upper layers look up what lower layers publish.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">Every cell has its own lock and its own plan.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Shared modules keep the nine roots thin.</text>
+</svg>
+```
+
 **Key terms**
 
 - **State-per-component** — one state file per logical layer or service, not one monolith; the core scaling pattern.
@@ -6026,6 +6841,31 @@ The operational reality of running Terraform past day one: things break, version
 
 When Terraform misbehaves, reason in three layers. (1) **Config** — what you wrote. (2) **State** — Terraform's record of what it thinks exists. (3) **Real infrastructure** — what the provider API actually reports. Almost every error is a *mismatch between two of these layers*, and the fix is to figure out which two and reconcile them without touching the wrong one. "Resource already exists" = config wants to create something that reality already has, so state is missing it → **import**. "Provider produced inconsistent result" = state/plan disagrees with what the API returned → usually a provider bug or eventual consistency. Drift = state and reality diverged → refresh. State lock stuck = the lock outlived the process that held it → force-unlock. For upgrades, the mental model is **monotonic, one-step-at-a-time**: never jump versions, always read the upgrade guide, always keep the previous state backed up (a versioned backend does this for you). The cardinal rule underneath all of it: **never hand-edit `terraform.tfstate`** — use `import`, `state mv/rm`, `moved` blocks, and `-refresh-only` so Terraform stays the source of truth.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A triangle of config, state and reality; each side carries a symptom and the fix that brings those two back together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which two disagree?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="36" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.1" text-anchor="middle">Config</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="206" width="110" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="227.1" text-anchor="middle">State</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="206" width="110" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="227.1" text-anchor="middle">Reality</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="166,72 72,204"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="234,72 328,204"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,223 278,223"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="116" text-anchor="end">Rename plans</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="131" text-anchor="end">a rebuild</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="100" y="149" text-anchor="end">moved block</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="116" text-anchor="start">"Resource</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="131" text-anchor="start">already exists"</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="149" text-anchor="start">import</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">Drift</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="241" text-anchor="middle">-refresh-only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Reconcile the two that differ. Never fix a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">mismatch by hand-editing the state file.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`TF_LOG`** — env var enabling internal logs at TRACE/DEBUG/INFO/WARN/ERROR; `TF_LOG_PATH` sends them to a file.
@@ -6282,6 +7122,38 @@ The capstone: open-ended "design this / debug this / spot the anti-pattern" ques
 **Mental model**
 
 Approach every scenario from three anchors, in this order. (1) **Blast radius** — what's the worst this change/design could destroy, and how do I bound it? This drives state layout in design questions and caution in debug questions. (2) **State layout** — where does the truth live, who owns it, and is it split so this operation is isolated? (3) **The safe-change workflow** — `plan → review → apply`, never surprise prod. Every operational answer is some version of: look before you leap (`plan`, `-refresh-only`, or `console` to *see* the current reality), decide the intent (revert vs adopt, replace vs protect, unlock vs wait), then make the smallest reversible change, with a backup if state is involved. For design questions, the reflex is: layers + state-per-component + shared versioned modules + per-env thin roots + remote locked backend + CI-gated apply + policy-as-code. If you can articulate *why* each piece exists (and which anti-pattern it prevents), you're answering like a platform engineer, not a tutorial-follower.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A decision path when a plan wants to replace the production database: stop, find the forcing attribute, decide, then act" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The plan says -/+ on the prod database</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="34" width="200" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="49.6" text-anchor="middle">Stop. Do not apply.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="64.6" text-anchor="middle">-/+ is destroy, then create</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,74 200,86"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,94L195.5,86L204.5,86Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="96" width="280" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="111.6" text-anchor="middle">Which attribute forces replacement?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126.6" text-anchor="middle">the plan names it</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,136 200,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,156L195.5,148L204.5,148Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="158" width="200" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178.1" text-anchor="middle">Is a new database needed?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,192 104.5,217.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,222L101.9,213.7L107.1,221Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,192 295.5,217.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,222L292.9,221L298.1,213.7Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="206" text-anchor="end">no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="206" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="224" width="180" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="246.6" text-anchor="middle">Revert the change</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="261.6" text-anchor="middle">or find the in-place path</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="224" width="180" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="246.6" text-anchor="middle">Plan a migration</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="261.6" text-anchor="middle">snapshot, then cutover</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Either way, leave prevent_destroy = true behind,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="313" text-anchor="middle">so the next surprise is an error.</text>
+</svg>
+```
 
 **Key terms**
 

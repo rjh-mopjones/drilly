@@ -44,6 +44,50 @@ The bedrock every Kubernetes conversation stands on: what the system *is*, what 
 
 Think of Kubernetes as a **control system**, not a container launcher. You describe the world you want (in YAML, stored in etcd), and a swarm of controllers continuously works to make reality match that description. The **api-server** is the only front door — everything (kubectl, controllers, kubelets) talks to it, and it's the only thing that talks to etcd. **etcd** is the single source of truth: if it says you want 3 replicas, the system's whole job is to keep 3 running. Controllers run a **reconciliation loop**: observe actual state, compare to desired, take one step to close the gap, repeat forever. Crucially this is **level-triggered, not edge-triggered** — it doesn't react to events once and move on; it re-checks the desired level continuously, which is why Kubernetes self-heals after a missed event, a crash, or a restart. The scheduler places Pods on nodes; the kubelet on each node makes the Pods on *its* node real by driving the container runtime. Nothing is imperative under the hood — even `kubectl delete` just writes a new desired state ("this should not exist") that a controller then enforces.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="The api-server sits between etcd, the scheduler, the controllers, kubectl and the kubelet on each node" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Everything goes through the api-server</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="40" width="384" height="146" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="57" text-anchor="start">Control plane</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="98" width="100" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="117.6" text-anchor="middle">etcd</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="132.6" text-anchor="middle">source of truth</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="66" width="100" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="107.1" text-anchor="middle">api-server</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122.1" text-anchor="middle">the only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="137.1" text-anchor="middle">front door</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="66" width="98" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="85.6" text-anchor="middle">Controllers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="100.6" text-anchor="middle">keep N running</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="124" width="98" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="143.6" text-anchor="middle">Scheduler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="158.6" text-anchor="middle">picks a node</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,121 130,121"/>
+  <path fill="var(--accent)" d="M122,121L130,116.5L130,125.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="284,89 260,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,89L260,84.5L260,93.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="284,147 260,147"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,147L260,142.5L260,151.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="224" width="100" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="243.6" text-anchor="middle">kubectl</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="258.6" text-anchor="middle">desired state</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,247 170,247 170,180"/>
+  <path fill="var(--accent)" d="M170,172L174.5,180L165.5,180Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="196" y="206" width="196" height="74" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="382" y="222" text-anchor="end">Node</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="229" width="82" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="247" y="254.1" text-anchor="middle">kubelet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="229" width="74" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="246.6" text-anchor="middle">Runtime</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="261.6" text-anchor="middle">containerd</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,229 228,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M228,172L232.5,180L223.5,180Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="288,250 298,250"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,250L298,254.5L298,245.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">Only the api-server talks to etcd. Only the node runs Pods.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Control plane** — the brain: kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager. Decides *what* should run *where*.
@@ -267,6 +311,32 @@ The Pod — the atom of Kubernetes scheduling and the unit everything else wraps
 **Mental model**
 
 A Pod is a **shared execution context for one or more tightly-coupled containers** — think "a logical host" more than "a container." The containers in a Pod share a network namespace (same IP, they reach each other on `localhost`), can share IPC, and can share mounted volumes; but each still has its own filesystem and process space. What holds this together is a hidden **pause container** that owns the shared namespaces so app containers can come and go without tearing down the Pod's identity. The second, harder mental shift: **Pods are cattle, not pets** — ephemeral, mortal, disposable. They get an IP that dies with them; they don't survive their node; you rarely create one directly. Instead a controller (Deployment/ReplicaSet/StatefulSet/DaemonSet/Job) *manages* Pods for you, recreating them as needed. So a Pod is simultaneously the thing that runs your code *and* the thing you're not supposed to hold onto. You design for its death.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A Pod: two containers with their own filesystems sharing one network namespace held by the pause container, and a volume" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What the containers in a Pod share</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="40" width="360" height="192" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="58" text-anchor="start">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="58" text-anchor="end">one node, one IP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="70" width="132" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="91.6" text-anchor="middle">App container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="106.6" text-anchor="middle">own filesystem</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232" y="70" width="132" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="91.6" text-anchor="middle">Sidecar</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="106.6" text-anchor="middle">own filesystem</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,95 178,95"/>
+  <path fill="var(--accent)" d="M170,95L178,90.5L178,99.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,95 222,95"/>
+  <path fill="var(--accent)" d="M230,95L222,99.5L222,90.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="86" text-anchor="middle">localhost</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="134" width="328" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="150.6" text-anchor="middle">Shared network: one IP, one port space</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="165.6" text-anchor="middle">held by the pause container</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="36" y="184" width="328" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="207.1" text-anchor="middle">Shared volume, if both mount it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">A container can restart; the Pod keeps its IP.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -503,6 +573,54 @@ How Kubernetes turns mortal Pods into a durable, self-healing, safely-upgradable
 **Mental model**
 
 A **Deployment** is a controller that manages **ReplicaSets**, and a ReplicaSet is a controller that manages **Pods**. That's the whole spine. You edit the Deployment; it does the choreography. When you change the Pod template (say a new image), the Deployment doesn't mutate existing Pods — it creates a **new ReplicaSet** for the new template and then **gradually scales the new one up while scaling the old one down**, respecting maxSurge (how many *extra* Pods it may create) and maxUnavailable (how many it may take *below* desired). Old ReplicaSets aren't deleted — they're scaled to 0 and kept as **revision history**, which is what makes `rollout undo` instant. The safety comes from **readiness probes**: a new Pod only receives traffic once it reports ready, so the Service never routes to a half-started Pod, and the Deployment won't proceed if new Pods never become ready. Everything is still the reconciliation loop — the Deployment continuously drives actual ReplicaSet/Pod counts toward the desired rollout state.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Rolling update of three replicas with maxSurge 1 and maxUnavailable 0, shown as five snapshots of the old and new ReplicaSets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A rolling update, step by step</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="33" text-anchor="middle">3 replicas, maxSurge 1, maxUnavailable 0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="88" text-anchor="start">Old</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="103" text-anchor="start">ReplicaSet</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="162" text-anchor="start">New</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="177" text-anchor="start">ReplicaSet</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="101" y="62" width="30" height="15" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="101" y="82" width="30" height="15" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="101" y="102" width="30" height="15" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="170" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="212" text-anchor="middle">3 ready</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="161" y="62" width="30" height="15" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="161" y="82" width="30" height="15" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="161" y="102" width="30" height="15" rx="4"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="161" y="136" width="30" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="212" text-anchor="middle">3 ready</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="221" y="62" width="30" height="15" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="221" y="82" width="30" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="221" y="136" width="30" height="15" rx="4"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="221" y="156" width="30" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="212" text-anchor="middle">3 ready</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="281" y="62" width="30" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="281" y="136" width="30" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="281" y="156" width="30" height="15" rx="4"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="281" y="176" width="30" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="212" text-anchor="middle">3 ready</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356" y="96" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="341" y="136" width="30" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="341" y="156" width="30" height="15" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="341" y="176" width="30" height="15" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="212" text-anchor="middle">3 ready</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,127 390,127"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="136,228 148,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M156,228L148,232.5L148,223.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,228 208,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M216,228L208,232.5L208,223.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,228 268,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M276,228L268,232.5L268,223.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="316,228 328,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,228L328,232.5L328,223.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="22" y="241" width="22" height="13" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="252" text-anchor="start">starting: no traffic until its readiness probe passes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">The old ReplicaSet stays at 0, ready for rollout undo.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -807,6 +925,63 @@ Deployments are the right controller for stateless web apps, but Kubernetes ship
 **Mental model**
 
 Every workload controller is a reconciliation loop turning a desired-state spec in etcd into running pods. What differs is the *shape* of "desired". A Deployment says "N interchangeable pods, I don't care which is which" — pods get random name suffixes and can be replaced freely. A StatefulSet says "N pods with *identities*: pod-0, pod-1, pod-2, each with its own sticky storage and DNS name, created and destroyed in order." A DaemonSet says "one pod per matching node, and it's the scheduler-plus-node-lifecycle that decides count, not a replica number." A Job says "run pods until K of them succeed, then stop." A CronJob is a Job factory driven by a cron clock. The mental unlock: pick the controller by the *guarantee the app needs* — interchangeability (Deployment), stable identity + ordered lifecycle + sticky disk (StatefulSet), node-coverage (DaemonSet), or finite completion (Job/CronJob). Everything else follows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Four workload controllers and the shape of what each keeps true" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four shapes of desired state</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="64" text-anchor="start">Deployment</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="80" text-anchor="start">N the same</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="54" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="73.1" text-anchor="middle">web-x7f</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="54" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="73.1" text-anchor="middle">web-k2p</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="54" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="73.1" text-anchor="middle">web-q9d</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="134" text-anchor="start">StatefulSet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="150" text-anchor="start">N with identity</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,106 390,106"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="114" width="80" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="130.1" text-anchor="middle">web-0</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="162,138 162,147"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="147" width="64" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="161.1" text-anchor="middle">disk 0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="214" y="114" width="80" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="254" y="130.1" text-anchor="middle">web-1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="254,138 254,147"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="147" width="64" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="161.1" text-anchor="middle">disk 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="114" width="80" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="130.1" text-anchor="middle">web-2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="346,138 346,147"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="147" width="64" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="161.1" text-anchor="middle">disk 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="204" text-anchor="start">DaemonSet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="220" text-anchor="start">one per node</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,176 390,176"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="122" y="184" width="80" height="54" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="199" text-anchor="middle">node 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="206" width="52" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="222.1" text-anchor="middle">agent</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="214" y="184" width="80" height="54" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="199" text-anchor="middle">node 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="228" y="206" width="52" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="222.1" text-anchor="middle">agent</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="184" width="80" height="54" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="199" text-anchor="middle">node 3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="320" y="206" width="52" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="222.1" text-anchor="middle">agent</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="274" text-anchor="start">Job</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="290" text-anchor="start">until K succeed</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,246 390,246"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="264" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="283.1" text-anchor="middle">done</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="264" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="283.1" text-anchor="middle">done</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="306" y="264" width="80" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="283.1" text-anchor="middle">running</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="313" text-anchor="middle">A CronJob creates Jobs on a schedule.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1146,6 +1321,53 @@ Pods are ephemeral — they die, reschedule, and get new IPs constantly — so y
 
 Think of a Service as a *stable name with a load balancer behind it*, decoupled from the pods it points at by a label selector. The api-server watches pods matching the selector and writes their IPs into **EndpointSlice** objects; kube-proxy on every node watches those and programs the node's kernel (iptables/IPVS rules or eBPF maps) so that traffic to the Service's virtual IP is DNAT'd to a healthy backing pod. CoreDNS gives the Service a DNS name so clients use `my-svc` instead of an IP. The crucial insight: **the ClusterIP isn't a real interface anywhere** — it's a virtual address that exists only as forwarding rules in each node's kernel. Nothing listens on it; packets to it are rewritten to a pod IP by the dataplane. Once you internalise "Service = selector → EndpointSlices → kube-proxy rules → pod," every debugging question (no endpoints, wrong port, lost source IP) becomes a matter of asking which link in that chain broke.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="A Service selector produces an EndpointSlice, kube-proxy turns it into kernel rules, and the kernel rewrites the virtual IP to a ready Pod IP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A Service is a rule, not a machine</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Writing the rule</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="56" width="106" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="74.6" text-anchor="middle">Service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="89.6" text-anchor="middle">app=api</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="147" y="56" width="106" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="74.6" text-anchor="middle">EndpointSlice</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="89.6" text-anchor="middle">ready Pod IPs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="56" width="106" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="74.6" text-anchor="middle">kube-proxy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="89.6" text-anchor="middle">on every node</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,78 137,78"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,78L137,82.5L137,73.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="253,78 274,78"/>
+  <path fill="currentColor" fill-opacity=".8" d="M282,78L274,82.5L274,73.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,100 337,124 200,124 200,146"/>
+  <path fill="var(--accent)" d="M200,154L195.5,146L204.5,146Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="118" text-anchor="middle">programs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="142" text-anchor="start">Using it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="156" width="106" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="176.6" text-anchor="middle">Client Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="191.6" text-anchor="middle">to ClusterIP</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="147" y="156" width="106" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="176.6" text-anchor="middle">Kernel rule</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="191.6" text-anchor="middle">DNAT</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,180 137,180"/>
+  <path fill="var(--accent)" d="M145,180L137,184.5L137,175.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="140" width="98" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="155.6" text-anchor="middle">Pod 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="170.6" text-anchor="middle">ready</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="186" width="98" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="201.6" text-anchor="middle">Pod 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="216.6" text-anchor="middle">ready</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="292" y="232" width="98" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="247.6" text-anchor="middle">Pod 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="341" y="262.6" text-anchor="middle">not ready</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="253,180 272,180 272,159 282,159"/>
+  <path fill="var(--accent)" d="M290,159L282,163.5L282,154.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="272,180 272,205"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="272,205 291,205"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">Nothing listens on the ClusterIP. A Pod that is not</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="307" text-anchor="middle">ready leaves the slice, so the rule never picks it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Service** — stable virtual IP + DNS name fronting a set of pods chosen by a label selector.
@@ -1440,6 +1662,53 @@ A LoadBalancer Service gives you one external IP per service, which gets expensi
 **Mental model**
 
 Think in two halves: the **resource** (a piece of desired-state config) and the **controller** (the thing that reads it and does the work). An Ingress *resource* is inert YAML describing routing rules; nothing happens until an **Ingress controller** (nginx, Traefik, HAProxy, or a cloud one) is running to watch those resources and configure an actual proxy/load balancer to match. This is the single most common Ingress "why isn't it working" — the resource exists, but no controller is installed or the `ingressClassName` doesn't match one. The Gateway API keeps this controller-driven model but fixes Ingress's structural weaknesses: instead of one overloaded resource plus vendor annotations, it splits responsibilities into **GatewayClass** (the implementation), **Gateway** (the L4/L7 listener, owned by infra/platform teams), and **HTTPRoute/TCPRoute** (the routing rules, owned by app teams). The whole area is about **L7 traffic management** — get "resource describes intent, controller realises it" and the rest is detail.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="One load balancer feeds the ingress controller, which reads Ingress resources and routes by host and path to ClusterIP Services" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The resource is inert; the controller routes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="46" width="84" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="72.1" text-anchor="middle">Users</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="46" width="112" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="64.6" text-anchor="middle">Load balancer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="79.6" text-anchor="middle">one external IP</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,68 112,68"/>
+  <path fill="var(--accent)" d="M120,68L112,72.5L112,63.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="112" width="380" height="152" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="382" y="128" text-anchor="end">Cluster</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="134" width="112" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="152.1" text-anchor="middle">Ingress</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="167.1" text-anchor="middle">controller</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="182.1" text-anchor="middle">ends TLS</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="178,90 178,124"/>
+  <path fill="var(--accent)" d="M178,132L173.5,124L182.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="214" width="214" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="231.6" text-anchor="middle">Ingress resource</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="246.6" text-anchor="middle">host and path rules, just YAML</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="178,214 178,202"/>
+  <path fill="currentColor" fill-opacity=".8" d="M178,194L182.5,202L173.5,202Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="207" text-anchor="end">watches</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="136" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="156.1" text-anchor="middle">cart</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="234,163 248,163 248,152"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,152 292,152"/>
+  <path fill="var(--accent)" d="M300,152L292,156.5L292,147.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="147" text-anchor="middle">/cart</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="178" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="198.1" text-anchor="middle">search</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="234,163 248,163 248,194"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,194 292,194"/>
+  <path fill="var(--accent)" d="M300,194L292,198.5L292,189.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="189" text-anchor="middle">/search</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="220" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="240.1" text-anchor="middle">web</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="234,163 248,163 248,236"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248,236 292,236"/>
+  <path fill="var(--accent)" d="M300,236L292,240.5L292,231.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="231" text-anchor="middle">/</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">No controller installed: the resource does nothing.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">Routes end at ordinary ClusterIP Services.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1787,6 +2056,38 @@ How Kubernetes decouples configuration and sensitive data from container images,
 
 Think of ConfigMaps and Secrets as **externalised parts of your container image**. The Twelve-Factor rule is "store config in the environment" — Kubernetes gives you first-class objects for that so the *same* image runs in dev, staging and prod with different data injected at runtime. A ConfigMap is just a map of strings living in etcd; a Secret is the identical structure with a `type`, base64-encoded `data`, and a promise from the platform that it *can* be treated more carefully (kept off disk in tmpfs on the node, gated by RBAC, optionally encrypted in etcd). The second axis is **how the data reaches the process**: as env vars, the kubelet reads the object once when it starts the container and bakes the values into the process environment — nothing updates them short of a restart. As a mounted volume, the kubelet keeps the file tree in sync and refreshes it periodically, so a running process that re-reads the file sees new values. That single fork — env is a snapshot, volume is a subscription — drives most real-world config bugs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Timeline: the ConfigMap changes from v1 to v2; the mounted volume follows after a sync delay, the environment variable stays at v1 until restart" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Env is a snapshot, a volume is a subscription</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="68" text-anchor="start">ConfigMap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="83" text-anchor="start">in etcd</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="56" width="76" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="77.1" text-anchor="middle">v1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="56" width="198" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="289" y="77.1" text-anchor="middle">v2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="126" text-anchor="start">Volume</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="141" text-anchor="start">file on disk</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="114" width="122" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="135.1" text-anchor="middle">v1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="114" width="152" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="135.1" text-anchor="middle">v2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="184" text-anchor="start">Env var</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="199" text-anchor="start">in process</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="172" width="208" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="193.1" text-anchor="middle">v1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="172" width="66" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="193.1" text-anchor="middle">v2</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="190,40 190,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="48" text-anchor="start">you edit it</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="322,154 322,216"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="165" text-anchor="start">Pod restarts</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="107" text-anchor="start">after kubelet sync</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,220 380,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,220L380,224.5L380,215.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="238" text-anchor="middle">time</text>
+</svg>
+```
+
 **Key terms**
 
 - **ConfigMap** — API object holding non-confidential config as key/value pairs or embedded files; max ~1 MiB.
@@ -2081,6 +2382,61 @@ How Kubernetes gives ephemeral, mortal pods access to storage that can outlive t
 **Mental model**
 
 Storage in Kubernetes is a **claim-check system**. A pod doesn't ask for a specific disk; it presents a **PersistentVolumeClaim** — a request for "this much capacity, this access mode, this class" — and the platform hands back a bound **PersistentVolume**, the actual storage resource. The PVC is the coat-check ticket; the PV is the coat. In the old world an admin pre-created PVs by hand (static provisioning) and PVCs bound to whatever fit. In the modern world a **StorageClass** names a **provisioner** (a CSI driver) that **dynamically** creates a PV the moment a PVC appears — no admin in the loop. The second mental anchor is **the node boundary**: most block storage (EBS, PD, Azure Disk) is `ReadWriteOnce` — attachable to exactly one node at a time — because it's a block device, not a shared filesystem. So "share a volume across pods" only works if those pods land on the same node (RWO) or you use genuinely networked storage (NFS/EFS/Filestore, `ReadWriteMany`). Everything else — binding modes, topology, snapshots — is machinery to make that claim-check work safely across zones and failures.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A Pod mounts a claim, the claim names a StorageClass whose CSI driver creates a volume, and claim and volume bind one to one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A claim check for disks</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="46" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="65.6" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="80.6" text-anchor="middle">mounts the claim</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="46" width="110" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="65.1" text-anchor="middle">PVC: the ticket</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="80.1" text-anchor="middle">10 GiB, RWO,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="95.1" text-anchor="middle">class: fast</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,69 135,69"/>
+  <path fill="var(--accent)" d="M143,69L135,73.5L135,64.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="146" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="165.6" text-anchor="middle">StorageClass</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="180.6" text-anchor="middle">names a driver</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,106 200,136"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,144L195.5,136L204.5,136Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="129" text-anchor="end">asks for</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="146" width="106" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="165.6" text-anchor="middle">CSI driver</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="180.6" text-anchor="middle">makes the disk</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,169 274,169"/>
+  <path fill="currentColor" fill-opacity=".8" d="M282,169L274,173.5L274,164.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="53" width="106" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="72.6" text-anchor="middle">PV: the coat</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="87.6" text-anchor="middle">the real volume</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="337,146 337,109"/>
+  <path fill="currentColor" fill-opacity=".8" d="M337,101L341.5,109L332.5,109Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="129" text-anchor="end">creates</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="270,76 265,76"/>
+  <path fill="var(--accent)" d="M257,76L265,71.5L265,80.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="269,76 274,76"/>
+  <path fill="var(--accent)" d="M282,76L274,80.5L274,71.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="46" text-anchor="middle">1 to 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,210 390,210"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="230" text-anchor="start">RWO is about nodes, not Pods</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="240" width="170" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="267" text-anchor="start">node A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="248" width="48" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="267.1" text-anchor="middle">Pod</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="248" width="48" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="267.1" text-anchor="middle">Pod</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="262" y="240" width="128" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="267" text-anchor="start">node B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="330" y="248" width="48" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="354" y="267.1" text-anchor="middle">Pod</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="180,263 195,263"/>
+  <circle fill="var(--accent)" cx="200" cy="263" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="251" text-anchor="middle">disk</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="206,263 260,263"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="229,258 239,268"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="229,268 239,258"/>
+</svg>
+```
 
 **Key terms**
 
@@ -2415,6 +2771,44 @@ How Kubernetes decides **which node** each pod runs on, and every lever you have
 
 The scheduler is a **constraint solver that runs once per pod**. It watches for pods with no assigned node, and for each one runs a pipeline: **filter** the node list down to feasible nodes (enough CPU/mem, tolerates the taints, satisfies required affinity, has the right topology for the volume), then **score** the survivors (spread, least/most allocated, affinity preferences, image locality) and pick the winner, then **bind** by writing `nodeName` to the pod. After that the *kubelet* on that node takes over — the scheduler doesn't move running pods. Two framings matter. First, **attraction vs repulsion are opposite defaults**: affinity/`nodeSelector` are pod-side rules that *pull* a pod toward matching nodes; taints are node-side rules that *push away* pods that don't explicitly tolerate them. Second, **required vs preferred is hard vs soft**: `requiredDuringScheduling` is a filter (violate it and the pod won't schedule at all — it goes Pending), while `preferredDuringScheduling` is a score nudge (best-effort, never blocks). Most scheduling incidents are a "required" rule that can't be satisfied.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="Five nodes: two are filtered out, three are scored, the best scoring one is bound" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Filter, then score, then bind</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">1  Filter</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="48" text-anchor="middle">2  Score</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="48" text-anchor="middle">3  Bind</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="60" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="80" text-anchor="start">Node A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="80" text-anchor="end">not enough CPU</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="202,71 212,81"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="202,81 212,71"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="100" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="120" text-anchor="start">Node B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="120" text-anchor="end">taint, no toleration</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="202,111 212,121"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="202,121 212,111"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="140" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="160" text-anchor="start">Node C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="160" text-anchor="end">fits</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="149" width="42" height="14" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="180" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="200" text-anchor="start">Node D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="200" text-anchor="end">fits</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="189" width="92" height="14" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="220" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="240" text-anchor="start">Node E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="240" text-anchor="end">fits</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="229" width="64" height="14" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="294,196 298,196"/>
+  <path fill="var(--accent)" d="M306,196L298,200.5L298,191.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="308" y="174" width="82" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="192.6" text-anchor="middle">nodeName</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="207.6" text-anchor="middle">= Node D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">A required rule is a filter: no match means Pending.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">A preferred rule only adds to the score.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Predicates / filtering** — the phase that eliminates nodes a pod *cannot* run on (resources, taints, affinity, volume topology).
@@ -2721,6 +3115,43 @@ How Kubernetes rations CPU, memory, and other resources across pods sharing a no
 
 Think of a node as a fixed pool of CPU and memory, minus a slice reserved for the OS and the kubelet (that's the difference between **capacity** and **allocatable**). Every pod you schedule stakes a claim on that allocatable pool equal to its **requests** — the scheduler does bin-packing arithmetic against requests, never against actual usage or limits. So requests are a *scheduling and reservation* concept: guaranteed, reserved, and the thing that makes a pod schedulable or leaves it Pending. **Limits** are a different machine: they're enforced at runtime by the Linux kernel (cgroups) and only bite when a container tries to *use* more than allowed. The asymmetry is the thing to burn into memory: memory is incompressible, so exceeding a memory limit gets your process **OOMKilled** (exit 137); CPU is compressible, so exceeding a CPU limit just gets you **throttled** — slowed down, never killed. Overcommit is the norm: sum of limits can far exceed node capacity because most containers don't use their limit at once. That's efficient until it isn't — which is when eviction and QoS classes decide who pays.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Two usage curves hitting a limit: CPU is held at the limit, memory crosses it and the container is killed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Hitting the limit: CPU against memory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">CPU: throttled</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,212 10,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M10,58L14.5,66L5.5,66Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,212 182,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M190,212L182,216.5L182,207.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="10,96 186,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="10,162 186,162"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="90" text-anchor="start">limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="177" text-anchor="start">request</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="48" text-anchor="middle">Memory: OOMKilled</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,212 210,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M210,58L214.5,66L205.5,66Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,212 382,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,212L382,216.5L382,207.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="210,96 386,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="210,162 386,162"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="90" text-anchor="start">limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="177" text-anchor="start">request</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="12,194 40,186 60,150 84,112 94,97.5 150,97.5 164,120 184,150"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="94,96 108,78 122,70 138,78 150,96"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="64" text-anchor="middle">wanted</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212,200 240,186 262,150 290,126 318,97"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="312,91 324,103"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="312,103 324,91"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="84" text-anchor="start">exit 137</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="318,103 318,206"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="318,204 340,198 362,172 384,152"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="230" text-anchor="middle">slower, never killed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="230" text-anchor="middle">killed, then restarted</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">The scheduler reserves the request.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">The kernel enforces the limit.</text>
+</svg>
+```
+
 **Key terms**
 
 - **request** — amount of a resource the scheduler reserves for a container; guaranteed available, drives scheduling and QoS.
@@ -3022,6 +3453,48 @@ How a Kubernetes cluster grows and shrinks itself along two independent axes —
 
 Picture two nested feedback loops. The **inner loop** is the HPA: every ~15s it reads a metric (say, average CPU across the pods), compares it to your target, and computes a new replica count with a simple ratio. It edits the Deployment's `replicas`; the Deployment controller creates pods. The **outer loop** is the Cluster Autoscaler / Karpenter: if those new pods can't be scheduled (Pending, insufficient allocatable), it provisions nodes; when nodes sit underused, it drains and removes them. The two loops don't talk directly — they're coupled only through the scheduler and the Pending state. HPA scales pods until they don't fit; the node autoscaler notices they don't fit and adds capacity; the new node lets the pending pods schedule. Separately, the VPA works a *different* axis — it changes each pod's *size* (requests/limits) rather than the *count*, which is why running VPA and HPA on the same metric fights itself. Everything downstream depends on requests being sane, because both loops reason in terms of requests.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Two loops: the HPA changes replica count from metrics, the node autoscaler adds nodes when Pods are Pending" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two loops that meet at Pending</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="40" width="380" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="57" text-anchor="start">Inner loop: more Pods</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="72" width="84" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="91.6" text-anchor="middle">Metric</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="106.6" text-anchor="middle">vs target</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="72" width="84" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="184" y="91.6" text-anchor="middle">HPA</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="106.6" text-anchor="middle">every ~15s</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="264" y="72" width="116" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="322" y="91.6" text-anchor="middle">Deployment</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="106.6" text-anchor="middle">raises replicas</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,95 132,95"/>
+  <path fill="currentColor" fill-opacity=".8" d="M140,95L132,99.5L132,90.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,95 254,95"/>
+  <path fill="currentColor" fill-opacity=".8" d="M262,95L254,99.5L254,90.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="152" width="116" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="173.1" text-anchor="middle">Pending Pods</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="322,118 322,169 268,169"/>
+  <path fill="var(--accent)" d="M260,169L268,164.5L268,173.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="156" text-anchor="start">no room</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="212" width="380" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="236" text-anchor="start">Outer loop:</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="252" text-anchor="start">more nodes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="222" width="134" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="187" y="240.6" text-anchor="middle">Node autoscaler</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="255.6" text-anchor="middle">CA or Karpenter</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="222" width="90" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="248.1" text-anchor="middle">New node</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,186 174,212"/>
+  <path fill="var(--accent)" d="M174,220L169.5,212L178.5,212Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="254,244 280,244"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288,244L280,248.5L280,239.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="370,222 370,204 226,204 226,196"/>
+  <path fill="currentColor" fill-opacity=".8" d="M226,188L230.5,196L221.5,196Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="199" text-anchor="middle">now they fit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="294" text-anchor="middle">The loops never talk. Both reason in requests.</text>
+</svg>
+```
+
 **Key terms**
 
 - **HPA (HorizontalPodAutoscaler)** — controller that scales a workload's *replica count* based on observed metrics vs a target.
@@ -3271,6 +3744,43 @@ The organising and grouping primitives that turn a flat pile of Kubernetes objec
 **Mental model**
 
 Two orthogonal ideas. **Namespaces** slice the cluster into named compartments — think folders that scope object *names* (two `Deployments` named `api` can coexist in `dev` and `prod`) and act as the unit for RBAC, ResourceQuota, and LimitRange. But they're a *soft* boundary: pods in different namespaces can still reach each other over the flat pod network unless a NetworkPolicy says otherwise. **Labels** are a completely different mechanism — they don't scope, they *select*. A label is a key/value tag stuck on an object; a **selector** is a query over those tags. Kubernetes' core wiring is nothing but selectors matching labels: a Service's selector finds the pods to route to, a Deployment's selector claims the pods it owns, a ReplicaSet counts pods matching its selector. Nothing is hard-linked by name — everything is a loose, label-driven query, which is what makes the system so flexible (and what makes a mismatched selector silently break things). **Annotations** are the third thing: metadata you attach but never select on — ingress configs, checksums, "managed by" hints, tool state.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A Service in the prod namespace selects only Pods in prod whose label matches app=api" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A selector is a query over labels</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="40" width="238" height="190" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="57" text-anchor="start">namespace: prod</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="262" y="40" width="128" height="190" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="57" text-anchor="start">namespace: dev</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="104" width="92" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="122.1" text-anchor="middle">Service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="137.1" text-anchor="middle">selector</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="152.1" text-anchor="middle">app=api</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="68" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="82.6" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="97.6" text-anchor="middle">app=api</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="112" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="126.6" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="141.6" text-anchor="middle">app=api</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="156" y="172" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="186.6" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="201.6" text-anchor="middle">app=apl</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,133 134,133 134,86"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134,86 146,86"/>
+  <path fill="var(--accent)" d="M154,86L146,90.5L146,81.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,133 146,133"/>
+  <path fill="var(--accent)" d="M154,133L146,137.5L146,128.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="194" text-anchor="end">typo: no traffic</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="284" y="112" width="84" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="126.6" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="141.6" text-anchor="middle">app=api</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="170" text-anchor="middle">same label,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="185" text-anchor="middle">other namespace:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="200" text-anchor="middle">not selected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Nothing is linked by name. But by default Pods can</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="263" text-anchor="middle">still reach each other across namespaces.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3595,6 +4105,46 @@ How Kubernetes decides *who* can do *what* to the API. Every action against a cl
 
 Picture the api-server as the *only* door into the cluster — etcd sits behind it and nothing talks to etcd directly. Every request is stateless HTTPS. The api-server runs it through an ordered chain: first a stack of **authenticators** (it tries each until one succeeds and produces a username + groups; failure = 401), then a stack of **authorizers** (RBAC is the usual one; if any authorizer says "allow" the request proceeds; none allowing = 403), then **admission controllers** (mutating ones can rewrite the object, validating ones can reject it), and only then is the object validated and persisted to etcd. The key insight for RBAC: it is **purely additive and allow-only** — there are no deny rules. You start from zero and grant. A subject's effective permissions are the union of every binding that names it. So debugging access is always "which binding grants this?" not "which rule denies it?".
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="An API request passes authentication, authorization and admission before it is stored in etcd; each stage can refuse it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three gates in front of etcd</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="34" width="130" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="52.1" text-anchor="middle">API request</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,62 165,70"/>
+  <path fill="var(--accent)" d="M165,78L160.5,70L169.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="80" width="170" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="97.6" text-anchor="middle">Authentication</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="112.6" text-anchor="middle">who are you?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,101 268,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M276,101L268,105.5L268,96.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="97" text-anchor="start">401</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="112" text-anchor="start">no known identity</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,122 165,132"/>
+  <path fill="var(--accent)" d="M165,140L160.5,132L169.5,132Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="142" width="170" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="159.6" text-anchor="middle">Authorization</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="174.6" text-anchor="middle">may you do this?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,163 268,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M276,163L268,167.5L268,158.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="159" text-anchor="start">403</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="174" text-anchor="start">no binding grants it</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,184 165,194"/>
+  <path fill="var(--accent)" d="M165,202L160.5,194L169.5,194Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="204" width="170" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="221.6" text-anchor="middle">Admission</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="236.6" text-anchor="middle">is this object OK?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,225 268,225"/>
+  <path fill="currentColor" fill-opacity=".8" d="M276,225L268,229.5L268,220.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="221" text-anchor="start">Rejected</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="236" text-anchor="start">breaks a policy</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="74" y="162" text-anchor="end">RBAC</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,246 165,254"/>
+  <path fill="var(--accent)" d="M165,262L160.5,254L169.5,254Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="264" width="170" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="282.1" text-anchor="middle">Stored in etcd</text>
+</svg>
+```
+
 **Key terms**
 
 - **kube-apiserver** — the front door; the only component that reads/writes etcd. Enforces authn → authz → admission.
@@ -3903,6 +4453,24 @@ How to make a workload — and the cluster around it — hard to break out of. W
 **Mental model**
 
 Assume the container *will* be compromised and ask: what does the attacker get? Defense is layered — the **4Cs**: **Cloud** (or corporate datacenter — node/network/API-endpoint security), **Cluster** (RBAC, PodSecurity, NetworkPolicies, etcd encryption), **Container** (image provenance, scanning, non-root, minimal), **Code** (your app's own security). Each outer layer contains the blast radius of the inner one. Within a pod, the guiding rule is **minimize privilege at every layer**: run as an unprivileged user, drop every Linux capability then add back only what's needed, make the root filesystem read-only, forbid privilege escalation, and confine syscalls with seccomp. A container is *not* a security boundary the way a VM is — it shares the host kernel — so a privileged container, a host mount, or a host namespace is a direct path to the node, and from a node's kubelet credentials, often to the wider cluster. Networking follows the same posture: flat and open by default, so you impose **default-deny** and allow only intended flows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="The 4Cs as nested layers: cloud, cluster, container, code" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The 4Cs: each layer contains the next</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="40" width="380" height="218" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="58" text-anchor="start">Cloud</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="74" text-anchor="start">node, network, API endpoint</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="26" y="84" width="348" height="160" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="102" text-anchor="start">Cluster</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="118" text-anchor="start">RBAC, Pod Security, NetworkPolicy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="42" y="128" width="316" height="102" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="146" text-anchor="start">Container</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="162" text-anchor="start">non-root, drop ALL, scanned image</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="174" width="284" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="195.1" text-anchor="middle">Code: assume it is compromised</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Not a VM: containers share the host kernel.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4235,6 +4803,45 @@ How Kubernetes decides whether a container is healthy, ready for traffic, and ho
 
 Kubernetes is a control loop acting on **signals**, and probes are how your container *reports its own state* into that loop. Get the two questions separate in your head: **"should I kill and restart this?"** (liveness) and **"should I send it traffic?"** (readiness) are answered by different probes with different consequences. Conflating them is the single most common — and most damaging — health-check mistake, because a liveness probe that checks a downstream dependency turns a dependency blip into a cluster-wide restart storm. Then think about *time*: a pod is mortal, and both **coming up** (startup probe, init containers, readiness gating) and **going down** (endpoint removal, SIGTERM, grace period, preStop, SIGKILL) are multi-step sequences where ordering matters. The subtle race — traffic can still arrive for a moment *after* SIGTERM because endpoint removal is asynchronous — is exactly what a `preStop` sleep exists to paper over. Design health and lifecycle together, from the app's signal handling outward.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two termination timelines. Without a preStop sleep the app stops while traffic still arrives; with one, SIGTERM waits until the endpoint is removed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why shutdown needs a preStop sleep</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="50" text-anchor="start">Without preStop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="77" text-anchor="start">traffic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="103" text-anchor="start">app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="64" width="130" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="78.1" text-anchor="middle">still arriving</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="90" width="60" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="104.1" text-anchor="middle">draining</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="132" y="90" width="68" height="20" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="104" text-anchor="middle">502s</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="70,58 70,116"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="130" text-anchor="middle">SIGTERM</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,58 200,116"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="130" text-anchor="middle">endpoint gone</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,144 390,144"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="166" text-anchor="start">With preStop sleep</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="193" text-anchor="start">traffic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="219" text-anchor="start">app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="180" width="130" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="194.1" text-anchor="middle">still arriving</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="206" width="150" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="220.1" text-anchor="middle">sleep, still serving</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="206" width="86" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="220.1" text-anchor="middle">draining</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,174 200,232"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="246" text-anchor="middle">endpoint gone</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="221,174 221,232"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="226" y="184" text-anchor="start">SIGTERM</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="372,174 372,232"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="246" text-anchor="end">SIGKILL</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,258 364,258"/>
+  <path fill="currentColor" fill-opacity=".8" d="M372,258L364,262.5L364,253.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="221" y="273" text-anchor="middle">grace period, 30s by default</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">Endpoint removal is asynchronous, so it can lag.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Liveness probe** — "is the process healthy?" On failure the kubelet **restarts** the container.
@@ -4497,6 +5104,62 @@ How you find out what a cluster is actually doing — and how you dig a stuck wo
 **Mental model**
 
 Kubernetes is a control loop, so debugging is *comparing desired state to actual state and finding where the loop stalled.* Every object has a `.spec` (what you asked for) and a `.status` (what the controllers achieved). `kubectl describe` is your primary instrument because it prints both plus the **Events** stream — the running commentary of the scheduler, kubelet, and controllers explaining their decisions. Most "why won't this start" answers are sitting in `describe` events: `FailedScheduling`, `ImagePullBackOff`, `FailedMount`, `Unhealthy`. Above the single-object view sits the telemetry plane: containers write to stdout/stderr, the kubelet captures it, but that's node-local and mortal — so you ship it somewhere durable. Metrics are sampled counters and gauges scraped over time. Traces stitch a single request across services. The senior instinct is to reach for `describe`/events *first*, treat logs as second, and only shell into a container when the declarative layer has run out of things to tell you.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Decision tree choosing between describe, logs, logs --previous, exec and debug" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which command has the answer?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="40" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="56.6" text-anchor="middle">Did the container</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="71.6" text-anchor="middle">ever start?</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="170,60 230,60"/>
+  <path fill="var(--accent)" d="M238,60L230,64.5L230,55.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="54" text-anchor="middle">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="40" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="56.6" text-anchor="middle">kubectl describe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="71.6" text-anchor="middle">read the Events</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,80 95,86"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,94L90.5,86L99.5,86Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="92" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="96" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="112.6" text-anchor="middle">Did it crash</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="127.6" text-anchor="middle">and restart?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="170,116 230,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,116L230,120.5L230,111.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="110" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="96" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="112.6" text-anchor="middle">logs --previous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="127.6" text-anchor="middle">the one that died</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,136 95,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,150L90.5,142L99.5,142Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="148" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="152" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="168.6" text-anchor="middle">Do its logs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="183.6" text-anchor="middle">explain it?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="170,172 230,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,172L230,176.5L230,167.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="166" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="152" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="168.6" text-anchor="middle">logs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="183.6" text-anchor="middle">the running one</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,192 95,198"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,206L90.5,198L99.5,198Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="204" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="208" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="224.6" text-anchor="middle">Is there a shell</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="239.6" text-anchor="middle">in the image?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="170,228 230,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,228L230,232.5L230,223.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="208" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="224.6" text-anchor="middle">exec</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="239.6" text-anchor="middle">look inside</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,248 95,254"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,262L90.5,254L99.5,254Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="260" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="264" width="370" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="280.1" text-anchor="middle">kubectl debug: bring tools in a debug container</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4793,6 +5456,48 @@ How a packet actually gets from one pod to another, from the flat network model 
 
 Kubernetes deliberately mandates a **flat network**: every pod gets its own routable IP, and any pod can reach any other pod *without NAT*, as if they were VMs on one big L2/L3 network. Kubernetes itself doesn't implement this — it defines the contract and delegates to a **CNI plugin**. So the mental split is: the *model* is fixed and simple; the *implementation* (overlay vs native routing, iptables vs eBPF) is a pluggable choice with real performance and feature consequences. On top of that flat pod network sit two abstractions. **DNS** (CoreDNS) turns stable names into IPs, because pod IPs churn. A **Service** is a *virtual* IP — no process listens on it; it's a load-balancing rule installed on every node (by kube-proxy or eBPF) that DNATs to a real pod IP chosen from the Service's EndpointSlices. Once you internalize "Service IP is a rule, not a host," most networking questions unlock.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="The same Pod to Pod packet crossing nodes by overlay encapsulation and by native routing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One flat network, two ways to build it</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="50" text-anchor="start">Overlay: wrap the packet</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="60" width="92" height="64" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="76" text-anchor="middle">node 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="84" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="103.1" text-anchor="middle">Pod A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="60" width="92" height="64" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="76" text-anchor="middle">node 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="312" y="84" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="103.1" text-anchor="middle">Pod B</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="172" text-anchor="start">Native routing: send it as it is</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="182" width="92" height="64" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="198" text-anchor="middle">node 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="206" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="225.1" text-anchor="middle">Pod A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="182" width="92" height="64" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="198" text-anchor="middle">node 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="312" y="206" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="225.1" text-anchor="middle">Pod B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="128" y="64" width="144" height="54" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="79" text-anchor="middle">node 1 to node 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="86" width="112" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="103.1" text-anchor="middle">Pod A to Pod B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="88,99 118,99"/>
+  <path fill="var(--accent)" d="M126,99L118,103.5L118,94.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="272,99 302,99"/>
+  <path fill="var(--accent)" d="M310,99L302,103.5L302,94.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="208" width="112" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="225.1" text-anchor="middle">Pod A to Pod B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="88,221 134,221"/>
+  <path fill="var(--accent)" d="M142,221L134,225.5L134,216.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="256,221 302,221"/>
+  <path fill="var(--accent)" d="M310,221L302,225.5L302,216.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="142" text-anchor="middle">Works on any network; extra bytes, extra CPU</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">No wrapping; the network must know Pod routes</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,154 390,154"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="288" text-anchor="middle">Either way Pod B sees Pod A's real IP: no NAT.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Pod IP** — every pod gets one cluster-routable IP; containers in a pod share it (same netns).
@@ -5050,6 +5755,41 @@ How you take a wall of YAML and make it maintainable, environment-aware, and dep
 **Mental model**
 
 Start from the pain: a real app is dozens of manifests (Deployment, Service, Ingress, ConfigMap, HPA, RBAC), and you need slightly different versions per environment — more replicas in prod, a different image tag in staging, a different hostname. Copy-pasting YAML per environment is how drift and 3am mistakes happen. The two philosophies to fix this are **templating** and **overlays**. **Helm** treats manifests as **Go templates** filled from `values.yaml`, and packages the result as a versioned, redistributable **chart** with release history and rollback — powerful, but you're now templating whitespace-sensitive YAML, which is error-prone. **Kustomize** keeps manifests as **plain valid YAML** and layers environment-specific **patches** on top of a shared **base** — no templating language, but less power for complex parameterization and packaging. Layer **GitOps** over either: instead of pushing changes *to* the cluster, you commit desired state to Git and a controller *pulls* and reconciles continuously — so Git is the source of truth, the cluster self-heals toward it, and every change is a reviewable, revertable commit.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Git holds a Helm chart or a Kustomize base with overlays; a controller in the cluster pulls it, applies it and corrects drift" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">GitOps: the cluster pulls from Git</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="40" width="336" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="57" text-anchor="start">Git: the source of truth</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="68" width="152" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="86.1" text-anchor="middle">Helm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="101.1" text-anchor="middle">templates + values</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="116.1" text-anchor="middle">fills in the blanks</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="184" y="68" width="152" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="86.1" text-anchor="middle">Kustomize</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="101.1" text-anchor="middle">base + overlays</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="116.1" text-anchor="middle">patches plain YAML</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="170" width="380" height="92" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="380" y="187" text-anchor="end">Cluster</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="196" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="217.6" text-anchor="middle">Controller</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="232.6" text-anchor="middle">ArgoCD or FluxCD</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="196" width="118" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="217.6" text-anchor="middle">Live objects</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="232.6" text-anchor="middle">may drift</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,196 90,146"/>
+  <path fill="var(--accent)" d="M90,138L94.5,146L85.5,146Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="158" text-anchor="start">pulls, again and again</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,210 252,210"/>
+  <path fill="var(--accent)" d="M260,210L252,214.5L252,205.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="204" text-anchor="middle">apply</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,234 170,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,234L170,229.5L170,238.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="229" text-anchor="middle">compare</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">A rollback is a git revert.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">CI needs no cluster credentials.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5369,6 +6109,37 @@ The extension story: how Kubernetes lets you teach it about resources it has nev
 
 Kubernetes is not a system that *does* things once; it is a system that *keeps* things true. Every object in etcd is a statement of desired state. A controller is a program that runs a loop forever: read desired state (the spec), read observed state (the world), compute the difference, and take one step toward closing it — then do it again. This is **level-triggered**, not edge-triggered: the controller reacts to the *current level* of the system, not to the *event* that changed it. That is why Kubernetes self-heals — if it misses an event, the next resync still sees the discrepancy and fixes it. An operator is this same idea with domain knowledge baked in: instead of "make N replicas exist," it's "make a healthy 3-node database exist, take nightly backups, and fail over on primary loss." You are not scripting steps; you are declaring an invariant and writing the code that continuously enforces it. Reconcile must be idempotent, because it will run thousands of times.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Replica count over time after a missed event: an edge-triggered handler stays wrong, a level-triggered controller fixes it at the next resync" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What happens when an event is missed</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="52" text-anchor="start">Edge-triggered: reacts to the event</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="70,74 384,74"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="78" text-anchor="end">want 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="108" text-anchor="end">2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,124 380,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,124L380,128.5L380,119.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="162" text-anchor="start">Level-triggered: re-reads the state</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="70,184 384,184"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="188" text-anchor="end">want 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="218" text-anchor="end">2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,234 380,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,234L380,238.5L380,229.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,74 150,74 150,104 384,104"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="97" text-anchor="middle">stays at 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,184 150,184 150,214 270,214 270,184 384,184"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="150,60 150,124"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="69" text-anchor="start">Pod dies, event lost</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="150,170 150,234"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="179" text-anchor="start">Pod dies, event lost</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="270,186 270,234"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="206" text-anchor="start">resync: observe,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="221" text-anchor="start">diff, act</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="250" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Reconcile runs again and again, so it must be idempotent.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">An operator runs this same loop for your own kind.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Controller** — a control loop that watches one or more resource types and drives actual state toward desired state.
@@ -5682,6 +6453,52 @@ The day-2 job: running an existing cluster safely over time, not spinning one up
 
 Treat the cluster as a system with a **stateful brain** (etcd, behind the api-server) and a **fleet of cattle** (nodes). Almost every operation reduces to two rules. First, **protect the brain**: etcd holds all cluster state; back it up, keep quorum (odd member counts), upgrade it carefully, and never let it run out of disk. Second, **nodes are replaceable, workloads must stay available**: any node operation is cordon (stop new pods landing) → drain (evict existing pods *gracefully*, honoring PodDisruptionBudgets) → do the work → uncordon or replace. Upgrades flow **top-down**: control plane first (it must support the node versions), then nodes, one minor version at a time, within the skew policy. On managed clusters the cloud owns the brain and gives you node pools with auto-upgrade; you still own workload availability. The throughline: change the fleet continuously and safely, while the control plane and workloads never lose availability.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Upgrading one node: cordon, drain, upgrade, uncordon, with its Pods moving to other nodes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Upgrading a node without an outage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="176" y="50" text-anchor="middle">Node 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="50" text-anchor="middle">Other nodes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="80" text-anchor="start">1  Cordon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="96" text-anchor="start">no new Pods</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="122" y="60" width="108" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="60" width="128" height="46" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="73" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="73" width="20" height="20" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="73" width="20" height="20" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="73" width="20" height="20" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="136" text-anchor="start">2  Drain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="152" text-anchor="start">evict, obey PDBs</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="122" y="116" width="108" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="116" width="128" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="129" width="20" height="20" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="129" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="129" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="354" y="129" width="20" height="20" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="190,139 252,139"/>
+  <path fill="var(--accent)" d="M260,139L252,143.5L252,134.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="192" text-anchor="start">3  Upgrade</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="208" text-anchor="start">or replace</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="122" y="172" width="108" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="172" width="128" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="185" width="20" height="20" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="185" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="185" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="354" y="185" width="20" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="199" text-anchor="middle">new version</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="248" text-anchor="start">4  Uncordon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="264" text-anchor="start">open again</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="228" width="108" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="228" width="128" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="241" width="20" height="20" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="302" y="241" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="241" width="20" height="20" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="354" y="241" width="20" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="255" text-anchor="middle">ready</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Control plane first, then nodes, one minor at a time.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="313" text-anchor="middle">Dashed: the scheduler will not place Pods here.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Control plane** — kube-apiserver, etcd, scheduler, controller-manager; the cluster's brain.
@@ -5993,6 +6810,48 @@ The capstone: "here's a broken cluster, debug it." This is where every prior top
 **Mental model**
 
 Debugging Kubernetes is reading a state machine, not divining. Every workload flows through a pipeline: **admitted → scheduled → image pulled → container started → probes pass → endpoints added → traffic served.** A failure is always *stuck at one stage*, and Kubernetes tells you which stage in plain text. So the method is mechanical: **`kubectl describe` the object first** — its `Status`, `Conditions`, and especially the **Events** at the bottom explain the majority of failures (FailedScheduling, Failed pull, BackOff, Unhealthy probe). Only if events don't resolve it do you go to **logs** (`kubectl logs`, and `--previous` for a crashed container), then **the node** (kubelet, pressure), then **networking** (endpoints, DNS, policy). Always ask "which stage of the pipeline is this pod stuck at, and what did the controller responsible for that stage say?" You move *outward* from the object: pod → its controller → node → scheduler → network. Guessing skips stages; the discipline is to let each layer's events point you to the next.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="The Pod startup pipeline with the symptom seen when a Pod is stuck at each stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which stage is it stuck at?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="50" text-anchor="middle">Stage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="50" text-anchor="start">What you see</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="60" width="130" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="80.1" text-anchor="middle">Scheduled</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,92 75,96"/>
+  <path fill="var(--accent)" d="M75,104L70.5,96L79.5,96Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,76 172,76"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="73" text-anchor="start">Pending</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="88" text-anchor="start">resources, taints, affinity, PVC</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="105" width="130" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="125.1" text-anchor="middle">Image pulled</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,137 75,141"/>
+  <path fill="var(--accent)" d="M75,149L70.5,141L79.5,141Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,121 172,121"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="118" text-anchor="start">ImagePullBackOff</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="133" text-anchor="start">name, tag, auth, network</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="150" width="130" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="170.1" text-anchor="middle">Started</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,182 75,186"/>
+  <path fill="var(--accent)" d="M75,194L70.5,186L79.5,186Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,166 172,166"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="163" text-anchor="start">CrashLoopBackOff</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="178" text-anchor="start">exit code, logs --previous</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="195" width="130" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="215.1" text-anchor="middle">Probes pass</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,227 75,231"/>
+  <path fill="var(--accent)" d="M75,239L70.5,231L79.5,231Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,211 172,211"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="208" text-anchor="start">Running, not Ready</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="223" text-anchor="start">probe path, port, timeout</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="240" width="130" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="260.1" text-anchor="middle">Has endpoints</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,256 172,256"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="253" text-anchor="start">Service returns nothing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="268" text-anchor="start">selector or readiness</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296" text-anchor="middle">Start with kubectl describe: its Events name the stage.</text>
+</svg>
+```
 
 **Key terms**
 

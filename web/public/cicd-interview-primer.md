@@ -44,6 +44,39 @@ The conceptual bedrock every CI/CD interview stands on — what the letters actu
 
 Think of CI/CD as a machine for **shrinking the distance between a commit and a confident release**. CI attacks the *integration* problem: if ten developers work in isolation for two weeks and merge on Friday, they get merge hell and a pile of hidden integration bugs. So CI says: integrate constantly — merge to main at least daily, and prove each merge is sound with an automated build and test that runs in minutes. CD extends the same logic past the merge: once every green build is *provably releasable*, releasing stops being a scary event and becomes a routine. The core intuition is **"if it hurts, do it more often."** Painful, rare, big-bang releases get less risky when you make them small, frequent, and automated — batch size is the master variable. A good deploy is *boring*: no war room, no held breath, and a one-click rollback if the metrics wobble. If your releases still feel like surgery, you don't have CI/CD yet — you have a build server.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Continuous Integration leads to a green build; Continuous Delivery adds a human approval before production, Continuous Deployment ships straight to production" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delivery and deployment differ by one gate</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="34" width="260" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="54.1" text-anchor="middle">Small merge to main, at least daily</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,67 200,75"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,83L195.5,75L204.5,75Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="84" width="260" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="103.6" text-anchor="middle">Automated build and test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="118.6" text-anchor="middle">minutes, on every merge</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,131 200,139"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,147L195.5,139L204.5,139Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="148" width="260" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="168.1" text-anchor="middle">Green build: provably releasable</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,181 110,195"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,203L105.5,195L114.5,195Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="290,181 290,249"/>
+  <path fill="var(--accent)" d="M290,257L285.5,249L294.5,249Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="30" y="204" width="160" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="223.1" text-anchor="middle">A human approves</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,235 110,249"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,257L105.5,249L114.5,249Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="30" y="258" width="340" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="276.1" text-anchor="middle">Production</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="118" y="250" text-anchor="start">Continuous Delivery</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,34 54,34 54,130 62,130"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="86" text-anchor="end">CI</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="212" text-anchor="start">Continuous</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="227" text-anchor="start">Deployment</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="243" text-anchor="start">no gate</text>
+</svg>
+```
+
 **Key terms**
 
 - **Continuous Integration (CI)** — developers merge to a shared mainline frequently; every merge triggers an automated build + test to catch integration problems immediately.
@@ -274,6 +307,56 @@ The anatomy of a delivery pipeline — the shared vocabulary and structural prin
 **Mental model**
 
 A pipeline is a **directed graph of work triggered by an event, carrying artifacts from a commit toward production, with gates in between.** Read it in three zooms. Zoomed out: **stages** are the coarse phases (build, test, deploy) that give the pipeline its shape and its quality gates. Zoomed in: each stage contains **jobs** that can run in parallel on separate runners; jobs express order with `needs`/`depends_on`, turning a rigid sequence into a **DAG** so independent work happens concurrently and the pipeline finishes faster. Zoomed all the way in: each job runs **steps/tasks** — the actual commands and actions. Two invariants govern the whole graph: **build the artifact once** and promote that identical artifact downstream (never rebuild per environment), and **the pipeline definition lives in the repo as code** — versioned, reviewed, and rolled back like any other source. A good pipeline is fast (parallel where it can be), reproducible (same input, same output), and self-describing (its YAML is the documentation).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A pipeline is a graph of jobs: build fans out to parallel test jobs, fans in to package, then a gate, then deploy; each job is a list of steps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Zoom in: pipeline, job, steps</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="34" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="55.1" text-anchor="middle">Event: push</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,51 109,51"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,51L109,55.5L109,46.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="34" width="150" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="193" y="55.1" text-anchor="middle">build</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,68 193,80"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,80 55,80 55,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M55,97L50.5,89L59.5,89Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,80 193,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M193,97L188.5,89L197.5,89Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,80 331,80 331,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M331,97L326.5,89L335.5,89Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="98" width="90" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="117.1" text-anchor="middle">lint</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="98" width="90" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="193" y="117.1" text-anchor="middle">unit tests</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="98" width="90" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="117.1" text-anchor="middle">scan</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,128 55,140 193,140"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="331,128 331,140 193,140"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,128 193,149"/>
+  <path fill="currentColor" fill-opacity=".8" d="M193,157L188.5,149L197.5,149Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="158" width="150" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="193" y="177.1" text-anchor="middle">package</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="269,173 283,173"/>
+  <path fill="var(--accent)" d="M291,173L283,177.5L283,168.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="292" y="158" width="98" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="177.1" text-anchor="middle">gate</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="341,189 341,199"/>
+  <path fill="var(--accent)" d="M341,207L336.5,199L345.5,199Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="208" width="98" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="227.1" text-anchor="middle">deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="166" text-anchor="start">fan-in: waits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="181" text-anchor="start">for all three</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="280" y="204" text-anchor="end">same artifact</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="216" width="262" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="234" text-anchor="start">Inside one job: a runner</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="243" width="238" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="257.6" text-anchor="middle">step: check out code</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="268" width="238" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="282.6" text-anchor="middle">step: run a command</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="293" width="238" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="307.6" text-anchor="middle">step: upload the artifact</text>
+</svg>
+```
 
 **Key terms**
 
@@ -658,6 +741,60 @@ The team habits that make Continuous Integration actually work — the practices
 
 CI is a **team discipline of integrating small changes into a shared, always-green mainline, frequently.** Picture main as a production line that everyone's work flows onto. Two forces keep it healthy. First, **integrate small and often**: each developer works on a short-lived branch (a day or two, max) and merges back before it drifts — so conflicts stay tiny and integration bugs surface immediately, one change at a time. Second, **the line must never stop being releasable**: main is always green, a broken build is a stop-the-line event that the whole team helps fix, and nothing merges without passing checks. The enemy is the **long-lived branch** — the longer code lives apart from main, the more it diverges, the worse the eventual merge, and the later you discover integration problems. Everything in this topic — trunk-based development, branch protection, merge queues, feature flags, killing flaky tests — is a tactic for keeping integration frequent and the mainline green under real-world throughput.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Short-lived branches rejoin main within a day or two; a long-lived branch drifts for weeks and ends in merge hell" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Distance from main is the risk</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Short-lived branches</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="60" text-anchor="start">merge back within a day or two</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,112 384,112"/>
+  <path fill="var(--accent)" d="M392,112L384,116.5L384,107.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="132" text-anchor="start">main, always green</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,112 54,88 82,88 96,112"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="68" cy="88" r="4"/>
+  <circle fill="var(--accent)" cx="40" cy="112" r="4"/>
+  <circle fill="var(--accent)" cx="96" cy="112" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,112 144,88 172,88 186,112"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="158" cy="88" r="4"/>
+  <circle fill="var(--accent)" cx="130" cy="112" r="4"/>
+  <circle fill="var(--accent)" cx="186" cy="112" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="220,112 234,88 262,88 276,112"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="248" cy="88" r="4"/>
+  <circle fill="var(--accent)" cx="220" cy="112" r="4"/>
+  <circle fill="var(--accent)" cx="276" cy="112" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,112 314,88 342,88 356,112"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="328" cy="88" r="4"/>
+  <circle fill="var(--accent)" cx="300" cy="112" r="4"/>
+  <circle fill="var(--accent)" cx="356" cy="112" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="150" text-anchor="middle">tiny conflicts, one change at a time</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,164 390,164"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="184" text-anchor="start">Long-lived branch</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="200" text-anchor="start">weeks apart from main</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,270 384,270"/>
+  <path fill="var(--accent)" d="M392,270L384,274.5L384,265.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="290" text-anchor="start">main, always green</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,270 330,206 350,270"/>
+  <circle fill="var(--accent)" cx="30" cy="270" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="90" cy="257.2" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="150" cy="244.4" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="210" cy="231.6" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="270" cy="218.8" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="330" cy="206" r="4"/>
+  <circle fill="var(--accent)" cx="60" cy="270" r="4"/>
+  <circle fill="var(--accent)" cx="110" cy="270" r="4"/>
+  <circle fill="var(--accent)" cx="160" cy="270" r="4"/>
+  <circle fill="var(--accent)" cx="210" cy="270" r="4"/>
+  <circle fill="var(--accent)" cx="260" cy="270" r="4"/>
+  <circle fill="var(--accent)" cx="310" cy="270" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="343,263 357,277"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="343,277 357,263"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="210,238 210,264"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="270,225 270,264"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,212 330,264"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="246" text-anchor="middle">drift</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="392" y="290" text-anchor="end">merge hell</text>
+</svg>
+```
+
 **Key terms**
 
 - **Trunk-based development** — everyone commits to short-lived branches off `main` and merges within a day or two; no long-lived branches.
@@ -932,6 +1069,50 @@ GitHub Actions is the CI/CD system built into GitHub — the one most engineers 
 **Mental model**
 
 Think of a workflow as an **event-driven graph of isolated machines**. Something happens in the repo (a push, a PR opened, a cron tick, a manual click), GitHub matches it against every workflow's `on:` block, and starts the ones that match. Each job in that workflow is handed a **fresh, clean virtual machine** — no state from your last run, nothing checked out, not even your code until `actions/checkout` runs. Jobs are independent islands that run **in parallel** unless you wire them together with `needs:`; within a job, steps run **sequentially** and share the same filesystem and environment. Because the VM is ephemeral and thrown away at the end, anything you want to keep — build outputs, coverage reports, a compiled binary — must be explicitly uploaded as an **artifact** or written to a **cache**. The whole system is declarative: you describe what should happen on which event, and GitHub schedules the machines. Getting this "clean VM per job, parallel by default, nothing persists" model right is what separates people who fight the tool from people who use it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="An event starts a workflow; each job gets its own clean virtual machine with sequential steps; files cross between jobs only as artifacts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Every job gets its own clean machine</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="30" width="180" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="49.1" text-anchor="middle">Event matches on:</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,60 200,70"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,70 95,70 95,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M95,87L90.5,79L99.5,79Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="88" width="160" height="176" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="106" text-anchor="middle">Job: build</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="121" text-anchor="middle">fresh VM</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="130" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="146.1" text-anchor="middle">checkout</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="162" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="178.1" text-anchor="middle">install</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,154 90,162"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="194" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="210.1" text-anchor="middle">compile</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,186 90,194"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="226" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="242.1" text-anchor="middle">upload artifact</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,218 90,226"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="88" width="160" height="176" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="106" text-anchor="middle">Job: test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="121" text-anchor="middle">fresh VM</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="130" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="146.1" text-anchor="middle">checkout</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="162" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="178.1" text-anchor="middle">download artifact</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,154 310,162"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="194" width="132" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="210.1" text-anchor="middle">run tests</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,186 310,194"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="157,238 200,238 200,174 235,174"/>
+  <path fill="var(--accent)" d="M243,174L235,178.5L235,169.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="171,106 221,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M229,106L221,110.5L221,101.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="99" text-anchor="middle">needs:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="282" text-anchor="middle">VM thrown away</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="282" text-anchor="middle">VM thrown away</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="306" text-anchor="middle">Without needs: the jobs start in parallel.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1296,6 +1477,42 @@ This topic goes past "write a workflow that builds and tests" into the features 
 **Mental model**
 
 Two lenses. The first is **composition**: at scale you stop writing one long workflow and start assembling small reusable pieces — a matrix expands one job into N, a reusable workflow lets ten repos share one pipeline, a composite action packages a step sequence, environments and concurrency wrap deploy jobs in gates and locks. The second lens, and the one that separates senior engineers, is **trust boundaries**. Every workflow runs *something* with *some* privileges triggered by *some* actor — and the security of the whole system is about keeping untrusted input (fork PRs, third-party actions) away from high privilege (secrets, `contents: write`, a cloud role). OIDC exists to shrink the standing privilege (no long-lived keys to steal). `permissions:` exists to shrink the token's blast radius. `pull_request_target` is dangerous precisely because it *inverts* the usual boundary — it grants secrets to a context evaluating untrusted fork code. If you hold "compose small pieces, guard trust boundaries" in your head, the rest is detail.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="pull_request runs fork code without secrets; pull_request_target runs in the base repository with secrets, so checking out fork code hands them over" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same fork PR, two triggers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="49" text-anchor="middle">pull_request</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="56" width="186" height="186" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="74" text-anchor="middle">runs with</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="21" y="82" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="101.6" text-anchor="middle">Read-only token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="116.6" text-anchor="middle">no secrets</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101,144 101,137"/>
+  <path fill="currentColor" fill-opacity=".8" d="M101,129L105.5,137L96.5,137Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101,144 101,164"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="150" text-anchor="start">can reach</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="21" y="165" width="160" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="192.6" text-anchor="middle">Fork's code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="207.6" text-anchor="middle">written by anyone</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="299" y="49" text-anchor="middle">pull_request_target</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="206" y="56" width="186" height="186" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="74" text-anchor="middle">runs with</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="219" y="82" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="101.6" text-anchor="middle">Write token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="116.6" text-anchor="middle">and your secrets</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="299,164 299,137"/>
+  <path fill="var(--accent)" d="M299,129L303.5,137L294.5,137Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="150" text-anchor="start">can reach</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="219" y="165" width="160" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="185.1" text-anchor="middle">Fork's code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="200.1" text-anchor="middle">if the job checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="215.1" text-anchor="middle">it out and runs it</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="262" text-anchor="middle">Nothing worth stealing</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="299" y="262" text-anchor="middle">Secrets exfiltrated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Keep the second trigger for jobs that never</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">check out or run PR code, such as labelling.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1763,6 +1980,55 @@ GitLab CI/CD is the pipeline system built into GitLab — and the main alternati
 
 Think **stages as a timeline, jobs as parallel lanes, `needs` as shortcuts**. By default a pipeline is a sequence of stages (`build → test → deploy`); every job belongs to a stage; all jobs in a stage run in parallel and the next stage waits for the whole previous stage to go green. That's the simple mental model — and it's often too slow, because a job might only depend on one upstream job, not the entire previous stage. `needs:` turns the pipeline into a **DAG**: a job starts the moment its specific dependencies finish, ignoring stage boundaries, so unrelated work doesn't block each other. The second half of the model is **everything integrated**: the same file that defines your build also defines which runner executes it (by tags), where artifacts go, which environment a deploy targets, and whether GitLab spins up a **review app** for the merge request. You're not assembling third-party pieces; you're configuring one platform. Hold "stages sequence, jobs parallelise, `needs` optimises, and the platform owns the whole lifecycle" and GitLab CI clicks into place.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="With stages every job waits for the whole previous stage; with needs each job starts when its own dependency finishes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">needs: removes the stage barrier</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Stages only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="69" text-anchor="start">api</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="54" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="69.1" text-anchor="middle">build</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="54" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="260" y="69.1" text-anchor="middle">test</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="54" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="69.1" text-anchor="middle">deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="97" text-anchor="start">web</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="82" width="140" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="97.1" text-anchor="middle">build</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="82" width="70" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="97.1" text-anchor="middle">test</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="82" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="97.1" text-anchor="middle">deploy</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="225,48 225,110"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="305,48 305,110"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="142,65 223,65"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="60" text-anchor="middle">idle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126" text-anchor="middle">Each barrier waits for the slowest job in the stage.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,142 390,142"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="164" text-anchor="start">With needs:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="189" text-anchor="start">api</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="174" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="189.1" text-anchor="middle">build</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="174" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174" y="189.1" text-anchor="middle">test</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="174" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="189.1" text-anchor="middle">deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="217" text-anchor="start">web</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="202" width="140" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="217.1" text-anchor="middle">build</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="202" width="70" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="259" y="217.1" text-anchor="middle">test</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="202" width="60" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="217.1" text-anchor="middle">deploy</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="268,170 268,196"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="276" y="189" text-anchor="start">api done early</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="80,238 382,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,238L382,242.5L382,233.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="254" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">A job starts the moment its own dependencies finish.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">Stages still give the default order.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`.gitlab-ci.yml`** — the pipeline definition at the repo root (or split via `include`).
@@ -2171,6 +2437,46 @@ The CI/CD tool landscape beyond GitHub Actions and GitLab CI — the incumbents,
 
 Think of CI systems on two axes. The first is **where the control plane lives**: fully managed SaaS (CircleCI, Travis, GitHub Actions cloud) vs self-hosted (Jenkins, Tekton, GitLab self-managed) — with **hybrid** (Buildkite, self-hosted runners) as the middle ground where the vendor runs orchestration but *you* run the compute that touches your code and secrets. The second axis is **the execution substrate**: VM/host-based (classic Jenkins, Travis) vs container-native (most modern tools) vs **Kubernetes-native** (Tekton, Argo), where every step is a pod and the pipeline itself is a set of custom resources (CRDs) reconciled by the cluster. Layered on top is the **VCS-integration trend**: Actions and GitLab CI win because the pipeline lives next to the code, triggered by the same events, with one permission model. When you evaluate a tool, don't ask "which is best" — ask "managed or self-hosted? container-native or not? how deep is the ecosystem? what does compliance force? what's the total cost including the humans who maintain it?" Jenkins is powerful *and* a maintenance tax; that tension is the whole story.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Who runs the control plane and who runs the compute: managed SaaS, hybrid and self-hosted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who runs which half?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="54" text-anchor="middle">Managed</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="66" width="96" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="98.1" text-anchor="middle">Vendor</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="134" width="96" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="166.1" text-anchor="middle">Vendor</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="142,122 142,134"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="210" text-anchor="middle">CircleCI</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="225" text-anchor="middle">Travis CI</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="54" text-anchor="middle">Hybrid</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="66" width="96" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="242" y="98.1" text-anchor="middle">Vendor</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="134" width="96" height="56" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="242" y="166.1" text-anchor="middle">You</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="242,122 242,134"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="210" text-anchor="middle">Buildkite</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="54" text-anchor="middle">Self-hosted</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="66" width="96" height="56" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="342" y="98.1" text-anchor="middle">You</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="134" width="96" height="56" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="342" y="166.1" text-anchor="middle">You</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="342,122 342,134"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="210" text-anchor="middle">Jenkins</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="225" text-anchor="middle">Tekton</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="84" text-anchor="start">Control</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="99" text-anchor="start">plane</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="114" text-anchor="start">schedules</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="150" text-anchor="start">Compute</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="166" text-anchor="start">touches code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="181" text-anchor="start">and secrets</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,240 382,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,240L382,244.5L382,235.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="258" text-anchor="start">convenience</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="258" text-anchor="end">control, compliance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="280" text-anchor="middle">You run it: you patch it and you isolate it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Jenkins controller/agent** — the controller schedules and stores config/history; agents (formerly "slaves") execute builds. The controller is a single point of failure and a juicy attack target.
@@ -2459,6 +2765,33 @@ The heart of the CI pipeline: turning a commit into a validated, deployable arti
 
 A commit enters the pipeline and moves through stages ordered by **cost and speed**: cheap, fast checks first (lint, type-check, unit tests) so a broken build fails in seconds, not after a 30-minute e2e run. Picture the **test pyramid** running left-to-right in time — a wide base of fast unit tests gates the merge, a narrower band of integration tests runs next, and a thin cap of slow e2e/smoke tests runs last (often post-merge or pre-deploy). Two forces fight the clock: **parallelization** (split work across runners) and **caching** (don't redo work — reuse dependencies and build layers). The single most important discipline is **build the artifact once**: the build stage produces *the* deployable, and every downstream stage tests *that exact artifact*, not a fresh rebuild from source. And the silent killer is the **flaky test** — a test that passes and fails nondeterministically erodes trust until people rerun-until-green or ignore red, at which point the pipeline stops protecting you. Optimize for *feedback latency* and *signal trustworthiness*, in that order.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="The test pyramid in the pipeline: static checks and many unit tests first, integration next, few slow end to end tests last" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cheapest and fastest checks run first</text>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M141.3,48L158.7,48L186.0,92L114.0,92Z"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M110.3,98L189.7,98L217.0,142L83.0,142Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="125" text-anchor="middle">integration</text>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M79.3,148L220.7,148L248.0,192L52.0,192Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="175" text-anchor="middle">unit</text>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M48.3,198L251.7,198L279.0,242L21.0,242Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="225" text-anchor="middle">lint, types</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="74" text-anchor="end">e2e</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="112,70 138,70"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="62" text-anchor="start">few, slow</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="77" text-anchor="start">after merge or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="92" text-anchor="start">before deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="118" text-anchor="start">fewer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="162" text-anchor="start">many, fast</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="177" text-anchor="start">gate the merge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="218" text-anchor="start">fail in seconds</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="20,238 20,60"/>
+  <path fill="var(--accent)" d="M20,52L24.5,60L15.5,60Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="20" y="258" text-anchor="start">start here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="282" text-anchor="middle">A broken build should fail at the base,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">not after a 30-minute e2e run.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Build stage** — compile/bundle source into the deployable artifact (jar, binary, container image, bundle). Done once; the output feeds all downstream stages.
@@ -2742,6 +3075,56 @@ The **artifact** — the immutable output of the build and the actual unit of de
 
 Think of the artifact as a **sealed, labeled shipping container**. Once the build seals it, you never open and repack it — you move the *same* container from dev to staging to prod. Everything that varies per environment (database URLs, feature flags, secrets) is *not* packed inside; it's injected at the destination when the container is opened for deployment. This is the **build-once/promote-many** model, and its opposite — rebuilding per environment — is the cardinal sin, because a rebuild might produce a *different* container, so you'd be shipping something you never tested. The artifact needs three properties to be trustworthy: it's **immutable** (a given version's bytes never change), **uniquely identified** (versioned by semver and/or git-sha and/or a content **digest** that IS the bytes), and **traceable** (provenance says exactly which commit, which build, which inputs produced it — ideally signed so you can verify authenticity). Promotion is then either physically copying the artifact to a "release" repository or, better, just **referencing the same immutable digest** and changing which environment points at it. The artifact is the currency of the whole pipeline; guard its integrity.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Rebuilding per environment yields different artifacts; building once and promoting the same digest ships what was tested" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Ship the container you tested</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Rebuild per environment</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="54" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="70.1" text-anchor="middle">build</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,79 70,85"/>
+  <path fill="currentColor" fill-opacity=".8" d="M70,93L65.5,85L74.5,85Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="94" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="111.6" text-anchor="middle">dev</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="126.6" text-anchor="middle">digest a1f</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="54" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="70.1" text-anchor="middle">build</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,79 200,85"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,93L195.5,85L204.5,85Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="94" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="111.6" text-anchor="middle">staging</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126.6" text-anchor="middle">digest 7c2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="54" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="70.1" text-anchor="middle">build</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,79 330,85"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,93L325.5,85L334.5,85Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="94" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="111.6" text-anchor="middle">prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="126.6" text-anchor="middle">digest e90</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="154" text-anchor="middle">Prod runs bytes that nobody tested.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,168 390,168"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="190" text-anchor="start">Build once, promote many</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="200" width="120" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="216.1" text-anchor="middle">one build</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,224 200,234"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,234 70,234 70,239"/>
+  <path fill="var(--accent)" d="M70,247L65.5,239L74.5,239Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="248" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="265.6" text-anchor="middle">dev</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="280.6" text-anchor="middle">digest a1f</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,234 200,239"/>
+  <path fill="var(--accent)" d="M200,247L195.5,239L204.5,239Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="248" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="265.6" text-anchor="middle">staging</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280.6" text-anchor="middle">digest a1f</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,234 330,234 330,239"/>
+  <path fill="var(--accent)" d="M330,247L325.5,239L334.5,239Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="248" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="265.6" text-anchor="middle">prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="280.6" text-anchor="middle">digest a1f</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310" text-anchor="middle">Only the config injected at deploy differs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Build artifact** — the immutable output of the build you actually deploy: a jar, native binary, container image, npm/PyPI package, or zip.
@@ -3008,6 +3391,40 @@ In modern CI/CD the deliverable is almost never a jar, a tarball, or a set of fi
 **Mental model**
 
 Think of the image as a **content-addressed, immutable fact**. Once `docker build` finishes, the image is identified by a `sha256:` digest computed over its content — change one byte of one layer and the digest changes. Tags (`v1.2.3`, `latest`, a git-sha) are just *mutable pointers* at digests; the digest is the truth. The pipeline's job is to produce exactly one digest per commit, prove things about it (it scans clean, it is signed, it has an SBOM), and then *never rebuild it* — you promote the same digest from dev to staging to prod. The instant you rebuild per environment you have thrown away reproducibility: the "prod" image is now a different artifact than the one you tested. So the mental frame is: **build once, attest, promote the digest.** Everything downstream (deploy manifests, admission policy, rollback) references the digest, not a floating tag.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A tag is a pointer that can move from one digest to another, while a deployment pinned to a digest always gets the same bytes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A tag moves, a digest cannot</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="44" text-anchor="middle">Reference</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="44" text-anchor="middle">Image content</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="58" width="120" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="77.1" text-anchor="middle">:latest</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="58" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="77.6" text-anchor="middle">sha256:9b1...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="92.6" text-anchor="middle">last week's bytes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="128" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="147.6" text-anchor="middle">sha256:4e7...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="162.6" text-anchor="middle">today's bytes</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="131,68 201,75.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,76L200.6,79.7L201.5,70.7Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="62" text-anchor="middle">before</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="131,82 202.8,140.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M209,146L200,144.4L205.7,137.4Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="122" text-anchor="middle">now</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="106" text-anchor="middle">mutable pointer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,192 390,192"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="210" width="120" height="46" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="70" y="229.6" text-anchor="middle">image@</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="70" y="244.6" text-anchor="middle">sha256:9b1...</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="210" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="229.6" text-anchor="middle">sha256:9b1...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="244.6" text-anchor="middle">the bytes you tested</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="131,233 201,233"/>
+  <path fill="var(--accent)" d="M209,233L201,237.5L201,228.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="226" text-anchor="middle">always</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="280" text-anchor="middle">Scan, sign and promote the digest. Never rebuild it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3334,6 +3751,38 @@ How you get a new version of an artifact into production *without* taking the se
 
 Every strategy is answering one question: **during the window when old and new coexist, who sees what, and how fast can I undo it?** Order them by that. Recreate has no coexistence window but has *downtime*. Rolling has a coexistence window (mixed versions serving traffic) and cheap infra but slow, awkward rollback. Blue-green minimises the coexistence window to a single flip and gives *instant* rollback, at the cost of double infrastructure. Canary deliberately *extends* a controlled coexistence window so you can measure the new version on real traffic before committing — the safest for risk, but it needs traffic splitting and good metrics. Feature flags move the coexistence decision *out of deployment entirely* and into runtime: the code is already there, dark, and "release" is a config change. The senior insight running through all of it: **decouple deploy from release.** Deployment is moving bits onto machines; release is exposing behaviour to users. Once those are separate, most "deployment strategy" questions become "how do I control exposure and how do I revert it fast."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Share of traffic on old and new versions over time for recreate, rolling, blue-green and canary" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who sees the new version, over time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Recreate</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M10,122L10,52L74.6,52L74.6,122Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M115.4,122L115.4,52L180,52L180,122Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,122 180,122"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="139" text-anchor="start">undo: repeat the outage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="91" text-anchor="middle">down</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="44" text-anchor="start">Rolling</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M210,122L210,52L320.5,52L320.5,69.5L295,69.5L295,87L269.5,87L269.5,104.5L244,104.5L244,122Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M244,122L244,104.5L269.5,104.5L269.5,87L295,87L295,69.5L320.5,69.5L320.5,52L380,52L380,122Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="210,122 380,122"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="139" text-anchor="start">undo: roll again, slow</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="168" text-anchor="start">Blue-green</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M10,246L10,176L95,176L95,246Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M95,246L95,176L180,176L180,246Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,246 180,246"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="263" text-anchor="start">undo: flip back, instant</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="168" text-anchor="start">Canary</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M210,246L210,176L349.4,176L349.4,211L315.4,211L315.4,228.5L278,228.5L278,240.4L230.4,240.4L230.4,246Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M230.4,246L230.4,240.4L278,240.4L278,228.5L315.4,228.5L315.4,211L349.4,211L349.4,176L380,176L380,246Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="210,246 380,246"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="263" text-anchor="start">undo: send the slice back</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="282" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="293" text-anchor="start">old version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="282" width="14" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="293" text-anchor="start">new version</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="314" text-anchor="middle">Both colours at once: old and new must be compatible.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Recreate** — stop all old instances, start all new; simplest, but incurs downtime.
@@ -3645,6 +4094,53 @@ The evolution of continuous delivery from "ship it and watch a dashboard by hand
 
 Progressive delivery is **canary on autopilot with a control loop.** A plain canary (previous topic) needs a human to watch Grafana and decide whether to ramp or abort. Progressive delivery encodes that human judgement as **automated analysis**: at each traffic step, a controller queries your metrics backend (Prometheus/Datadog), compares the canary's error rate / latency / saturation against the stable baseline, and *decides* — proceed to the next weight, hold, or abort and roll back — with no human in the loop for the happy path. Think of it as a feedback controller: setpoint = your SLOs, measured variable = the canary's live metrics, actuator = the traffic weight. The release *drives itself* toward 100% only as long as the metrics stay healthy, and self-reverts the moment they don't. This is why observability is a hard dependency, not a nice-to-have: if you can't measure the canary accurately, the controller is flying blind and a naive percentage ramp is just a slow-motion outage.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="A control loop: set the canary weight, collect metrics, compare the canary with the stable baseline, then proceed, hold or abort" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The release drives itself</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="34" width="200" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="53.6" text-anchor="middle">Traffic weight</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="68.6" text-anchor="middle">the actuator</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,80 130,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,80 270,96"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="112" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="131.6" text-anchor="middle">Stable baseline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="146.6" text-anchor="middle">most of the traffic</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="220" y="112" width="160" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="131.6" text-anchor="middle">Canary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="146.6" text-anchor="middle">a small slice</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,96 130,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,111L125.5,103L134.5,103Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,96 270,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,111L265.5,103L274.5,103Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,159 130,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130,187L125.5,179L134.5,179Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,159 270,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,187L265.5,179L274.5,179Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="177" text-anchor="middle">metrics</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="188" width="280" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="207.6" text-anchor="middle">Analysis compares the two</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222.6" text-anchor="middle">error rate, latency, saturation</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="264" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="281.6" text-anchor="middle">Healthy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="296.6" text-anchor="middle">next weight</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="264" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="281.6" text-anchor="middle">Unclear</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296.6" text-anchor="middle">hold</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="264" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="281.6" text-anchor="middle">SLO breached</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="296.6" text-anchor="middle">abort, roll back</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,235 90,255"/>
+  <path fill="var(--accent)" d="M90,263L85.5,255L94.5,255Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,235 200,255"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,263L195.5,255L204.5,255Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,235 310,255"/>
+  <path fill="currentColor" fill-opacity=".8" d="M310,263L305.5,255L314.5,255Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,285 6,285 6,57 91,57"/>
+  <path fill="var(--accent)" d="M99,57L91,61.5L91,52.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="50" y="50" text-anchor="middle">repeat</text>
+</svg>
+```
+
 **Key terms**
 
 - **Progressive delivery** — gradually expose a release *plus* automate the promote/rollback decision from metrics.
@@ -3922,6 +4418,42 @@ How code travels from a developer's laptop to production through a ladder of env
 **Mental model**
 
 Think of environments as a series of increasingly production-like filters, each one cheaper to fail in than the next. A change earns its way up: it must pass CI in a throwaway environment, then survive staging (which should be a faithful mirror of prod), before a human — or an automated gate watching metrics — lets it into production. The single most important discipline is **build once, promote many**: CI produces one immutable artifact (a container digest, a versioned package), and every environment deploys *that exact artifact*, changing only the injected configuration. The moment you rebuild per environment, "works in staging" stops guaranteeing "works in prod" because the bits differ. The second discipline is **parity**: the closer staging is to prod in infrastructure, configuration mechanism, and data shape, the more bugs staging catches. Snowflake environments — hand-tuned, drifted, undocumented — are where "works on my machine" scales up into "works in staging, breaks in prod." Environments are cattle, configured from code, not pets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="The same artifact digest climbs from CI through staging to production, passing a gate at each step while only injected config changes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same digest climbs, config changes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="214" width="120" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="232.1" text-anchor="middle">digest a1f</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="242" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="258.1" text-anchor="middle">test config</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="266" width="120" height="0" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="206" text-anchor="middle">CI, throwaway</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="146" width="120" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="164.1" text-anchor="middle">digest a1f</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="174" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190.1" text-anchor="middle">staging config</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="198" width="120" height="68" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="138" text-anchor="middle">Staging</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="272" y="78" width="120" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="96.1" text-anchor="middle">digest a1f</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="106" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="122.1" text-anchor="middle">prod config</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="272" y="130" width="120" height="136" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="70" text-anchor="middle">Production</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="68,186 68,160 131,160"/>
+  <path fill="var(--accent)" d="M139,160L131,164.5L131,155.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="152" text-anchor="middle">tests pass</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,118 200,92 263,92"/>
+  <path fill="var(--accent)" d="M271,92L263,96.5L263,87.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="66" text-anchor="middle">approval or</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="81" text-anchor="middle">metrics gate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="160" text-anchor="middle">real users</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">mirrors prod:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">infra, data shape</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="288" text-anchor="middle">Each rung is cheaper to fail in than the next.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">Rebuild on the way up and the test results no longer apply.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4220,6 +4752,48 @@ The GitOps model of continuous delivery: declare the entire desired state of you
 **Mental model**
 
 GitOps inverts the direction of deployment. In the traditional model, your CI pipeline holds cluster credentials and *pushes* changes outward — `kubectl apply`, `helm upgrade` — from the outside in. In GitOps, an **agent living inside the cluster pulls** the desired state from Git and reconciles continuously: it watches a repo, notices the live state differs from the declared state, and converges them. Git becomes the single source of truth *and* the audit log — every change to production is a commit, reviewed via PR, revertable. The reconciliation loop is the heart of it: desired state (Git) and actual state (cluster) are continuously compared, and the agent closes the gap in *both* directions — a manual `kubectl edit` gets reverted back to Git (self-heal), because Git, not the cluster, is authoritative. Stop thinking "run a deploy command" and start thinking "change the declared state; the system converges." Deployment stops being an *event* the pipeline fires and becomes a *property* the agent maintains.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="In push delivery the pipeline holds cluster credentials; in GitOps an agent inside the cluster pulls desired state from Git and corrects drift" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Push reaches in, pull reaches out</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Push</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="54" width="130" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="73.6" text-anchor="middle">CI pipeline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="88.6" text-anchor="middle">holds cluster keys</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="141,77 231,77"/>
+  <path fill="currentColor" fill-opacity=".8" d="M239,77L231,81.5L231,72.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="70" text-anchor="middle">kubectl apply</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="240" y="50" width="150" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="81" text-anchor="middle">Cluster</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,120 390,120"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="142" text-anchor="start">Pull (GitOps)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="154" width="130" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="173.6" text-anchor="middle">Git</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="188.6" text-anchor="middle">desired state</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="224" y="146" width="168" height="130" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="164" text-anchor="middle">Cluster</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="172" width="140" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="193.1" text-anchor="middle">Agent</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="234" width="140" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="255.1" text-anchor="middle">Live state</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="237,184 149,184"/>
+  <path fill="var(--accent)" d="M141,184L149,179.5L149,188.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="184" y="177" text-anchor="middle">pulls</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="286,207 286,225"/>
+  <path fill="var(--accent)" d="M286,233L281.5,225L290.5,225Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,233 330,215"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,207L334.5,215L325.5,215Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="224" text-anchor="end">fix</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="224" text-anchor="start">compare</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="234" width="130" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="255.1" text-anchor="middle">Manual edit</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="141,251 229,251"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,251L229,255.5L229,246.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="244" text-anchor="middle">drift</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="298" text-anchor="middle">The loop puts drift back to what Git says.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="315" text-anchor="middle">CI never holds cluster credentials.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4575,6 +5149,44 @@ Turning a stream of merged changes into named, versioned, communicable *releases
 
 Separate three things that beginners fuse: **deploy** (the artifact is running in an environment), **release** (users can actually use the change), and **version** (the human-readable name for a set of changes). Mature teams decouple all three — you can deploy code that's dark behind a flag, release it later by flipping the flag, and version it independently. A version number is a *communication contract*, not a counter: under semver, bumping MAJOR promises "I broke something you depend on," MINOR promises "new stuff, nothing broken," PATCH promises "just fixes." Consumers make upgrade decisions on that promise, so the number must be *honest* — which is exactly why you automate it from Conventional Commits rather than trusting a human to remember. The other shift is that a release should be **reproducible and immutable**: `v2.3.1` is a specific tagged commit and a specific built artifact, forever — you never rebuild or re-tag it. Releasing is then a mechanical, auditable act on top of that immutable substrate, not a heroic manual event.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Each part of a semantic version is a promise, derived from the commit type; the highest impact commit decides the bump" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A version number is a promise</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="40" width="116" height="44" rx="8"/>
+  <text fill="currentColor" font-size="22" font-weight="700" x="72" y="70" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="104" text-anchor="middle">MAJOR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="121" text-anchor="middle">I broke something</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="136" text-anchor="middle">you depend on</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="72,182 72,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M72,146L76.5,154L67.5,154Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="183" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="199.1" text-anchor="middle">feat!:</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="40" width="116" height="44" rx="8"/>
+  <text fill="currentColor" font-size="22" font-weight="700" x="200" y="70" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="104" text-anchor="middle">MINOR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="121" text-anchor="middle">new features,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="136" text-anchor="middle">nothing broken</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,182 200,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,146L204.5,154L195.5,154Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="183" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="199.1" text-anchor="middle">feat:</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="40" width="116" height="44" rx="8"/>
+  <text fill="currentColor" font-size="22" font-weight="700" x="328" y="70" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="104" text-anchor="middle">PATCH</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="121" text-anchor="middle">just fixes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="328,182 328,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M328,146L332.5,154L323.5,154Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="183" width="80" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="199.1" text-anchor="middle">fix:</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="136" cy="80" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="264" cy="80" r="2.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Commit types drive the bump; the highest impact wins:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="250" text-anchor="middle">fix + fix + feat on 2.3.1 gives 2.4.0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="276" text-anchor="middle">v2.3.1 is one commit and one artifact, forever.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">Never re-tag it, never rebuild it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Semantic versioning (semver)** — MAJOR.MINOR.PATCH where bumps communicate breaking / feature / fix respectively.
@@ -4895,6 +5507,49 @@ The single most-asked platform interview question in disguise: *"walk me through
 **Mental model**
 
 Think of the path to prod as a **funnel of increasing confidence and blast radius**. Early stages are cheap, fast, and run on every change (build + unit tests on a PR); later stages are slower, more realistic, and touch real users (staging e2e, canary in prod). The golden rule threaded through the whole path: **build the artifact once, then promote that exact artifact through every environment** — never rebuild per stage, or "works in staging, breaks in prod" becomes unexplainable. What *changes* between environments is **configuration injected at deploy time** (env vars, secrets, endpoints), not the artifact. The second mental shift: **merge, release, and deploy are three separate events**. Merging code to main doesn't mean users see it — feature flags and progressive rollout decouple "the code is deployed" from "the feature is on." A mature path to prod is **boring**: small changes, frequent deploys, automated gates, fast rollback. Deploys are a non-event, not a Friday-night war room.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A change goes from pull request through the merge queue to one artifact, staging and production, with rollback to the previous artifact" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Laptop to production traffic</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="34" width="208" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="51.6" text-anchor="middle">Pull request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="66.6" text-anchor="middle">build, test, lint, scan, review</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="94" width="208" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="111.6" text-anchor="middle">Merge queue to main</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126.6" text-anchor="middle">re-tests against latest main</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="154" width="208" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="171.6" text-anchor="middle">One immutable artifact</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="186.6" text-anchor="middle">keyed by git sha, in a registry</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="214" width="208" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="231.6" text-anchor="middle">Staging</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246.6" text-anchor="middle">e2e and smoke tests</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="274" width="208" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="291.6" text-anchor="middle">Production</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306.6" text-anchor="middle">rolling, blue-green or canary</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,76 200,85"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,93L195.5,85L204.5,85Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,136 200,145"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,153L195.5,145L204.5,145Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,196 200,205"/>
+  <path fill="var(--accent)" d="M200,213L195.5,205L204.5,205Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,256 200,265"/>
+  <path fill="var(--accent)" d="M200,273L195.5,265L204.5,265Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="269" text-anchor="start">same artifact</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="209" text-anchor="start">promote</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="305,295 376,295 376,175 313,175"/>
+  <path fill="currentColor" fill-opacity=".8" d="M305,175L313,170.5L313,179.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="371" y="232" text-anchor="end">unhealthy:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="371" y="247" text-anchor="end">roll back</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,38 20,304"/>
+  <path fill="currentColor" fill-opacity=".8" d="M20,312L15.5,304L24.5,304Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="52" text-anchor="start">cheap,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="67" text-anchor="start">every</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="82" text-anchor="start">change</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="276" text-anchor="start">slower,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="291" text-anchor="start">real</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="306" text-anchor="start">users</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5235,6 +5890,41 @@ CI/CD is the softest, highest-value target in most infrastructures: it **holds t
 **Mental model**
 
 Treat your CI/CD system as a **production system with production-level blast radius**, because it is — a compromised pipeline is a compromised prod. Three sub-models: **(1) Identity over secrets.** The modern goal is to store *no* long-lived cloud credentials at all — the pipeline proves *who it is* to the cloud via OIDC and receives a short-lived token scoped to one repo/branch. A stolen log or artifact then contains no reusable key. **(2) Trust boundaries.** The critical line is trusted (base-repo, push, main) vs untrusted (a fork's PR running attacker-controlled code). Secrets must never cross into untrusted execution — this is the entire `pull_request_target` class of bugs. **(3) Least privilege + ephemerality.** Every identity (deploy role, `GITHUB_TOKEN`, runner) gets the minimum scope, for the minimum time, on a throwaway machine — so a compromise has the smallest possible blast radius and no persistence.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="With OIDC the job gets a signed identity token, the cloud trust policy checks repo and branch, and returns short-lived credentials" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">OIDC: identity instead of stored keys</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="6" y="34" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="53.1" text-anchor="middle">CI provider</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="34" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="53.1" text-anchor="middle">Deploy job</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="278" y="40" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="59.1" text-anchor="middle">Cloud IAM</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,64 64,272"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,64 200,272"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,70 336,178"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,224 336,272"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,92 74,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,92L74,87.5L74,96.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="85" text-anchor="middle">1 request token</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,130 190,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,130L190,134.5L190,125.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="123" text-anchor="middle">2 signed token</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="146" text-anchor="middle">repo, branch, run</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,166 326,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M334,166L326,170.5L326,161.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="159" text-anchor="middle">3 present token</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="178" width="182" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="197.6" text-anchor="middle">4 Trust policy checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="303" y="212.6" text-anchor="middle">issuer, repo and branch</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="336,250 210,250"/>
+  <path fill="var(--accent)" d="M202,250L210,245.5L210,254.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="268" y="243" text-anchor="middle">5 short-lived keys</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="266" text-anchor="middle">expire in minutes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="294" text-anchor="middle">No long-lived cloud key exists to steal.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="312" text-anchor="middle">A fork or another branch fails step 4.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5615,6 +6305,59 @@ The build pipeline and its dependencies *are* an attack surface — and one of t
 
 Shift your trust question from *"is my code secure?"* to *"can I trust every input to, and every output of, my build — and prove it?"* A modern app is mostly other people's code (dependencies, base images, actions) assembled by an automated system; the attacker's cheapest path is often *not* your code but something you pull in or the machine that assembles it. So supply-chain security is about **provable integrity end to end**: trusted, verified **inputs** (pinned, checksummed, proxied dependencies; SHA-pinned actions) → a **hardened, isolated build** that can't be tampered with (ephemeral least-privilege runners, no untrusted code in trusted context) → **signed, attested outputs** (provenance saying exactly how/where/from-what this artifact was built) → **verification at the deployment gate** (admission control that only runs artifacts that are signed and pass policy). SLSA is the ladder that formalizes this. The unifying idea: **don't trust, verify — cryptographically, at every hop — and refuse to run what you can't verify.**
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="Four hops of the supply chain, the attack on each and the control that answers it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Verify at every hop</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="58" text-anchor="middle">Attack</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="58" text-anchor="middle">Hop</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="328" y="58" text-anchor="middle">Control</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="86" text-anchor="middle">dependency</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="101" text-anchor="middle">confusion</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="112,90 133,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M141,90L133,94.5L133,85.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="70" width="110" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="94.1" text-anchor="middle">Inputs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="86" text-anchor="middle">pin, checksum,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="101" text-anchor="middle">proxy</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="253,90 268,90"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="197,111 197,119"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,127L192.5,119L201.5,119Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="144" text-anchor="middle">poisoned</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="159" text-anchor="middle">pipeline</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="112,148 133,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M141,148L133,152.5L133,143.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="128" width="110" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="152.1" text-anchor="middle">Build</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="144" text-anchor="middle">ephemeral,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="159" text-anchor="middle">isolated runner</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="253,148 268,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="197,169 197,177"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,185L192.5,177L201.5,177Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="202" text-anchor="middle">swapped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="217" text-anchor="middle">artifact</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="112,206 133,206"/>
+  <path fill="currentColor" fill-opacity=".8" d="M141,206L133,210.5L133,201.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="186" width="110" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="210.1" text-anchor="middle">Output</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="202" text-anchor="middle">sign, attest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="217" text-anchor="middle">provenance</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="253,206 268,206"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="197,227 197,235"/>
+  <path fill="currentColor" fill-opacity=".8" d="M197,243L192.5,235L201.5,235Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="260" text-anchor="middle">unknown image</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="275" text-anchor="middle">deployed</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="112,264 133,264"/>
+  <path fill="currentColor" fill-opacity=".8" d="M141,264L133,268.5L133,259.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="244" width="110" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="268.1" text-anchor="middle">Deploy gate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="260" text-anchor="middle">admit only signed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="275" text-anchor="middle">and scanned</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="253,264 268,264"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="305" text-anchor="middle">What cannot be verified is not run.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="322" text-anchor="middle">A signature proves origin and integrity, not safety.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Software supply chain** — everything that contributes to your artifact: source, dependencies, build tools, the CI system, base images, third-party actions.
@@ -5962,6 +6705,36 @@ Verification is the part of CI/CD that earns the "confidence" in "continuous del
 
 Think of the pipeline as a series of increasingly expensive, increasingly realistic filters, and put each check at the earliest stage where it can possibly run. A static-analysis or unit failure should cost seconds and block the push; an e2e failure costs minutes and blocks the deploy; a smoke-test failure costs a rollout and triggers rollback. The guiding principle is **fast feedback for the common case, high fidelity for the risky case**. Cheap checks run on every commit and gate the merge; expensive checks run less often (post-merge, nightly, or pre-prod) and gate the deploy. Crucially, verification does not stop at deploy: **post-deploy verification** (smoke tests, synthetic probes, canary metric analysis) is what actually proves the running system works against real infrastructure, because a green pre-merge suite only proves the code was correct in a test harness, not that *this deploy* is healthy in production.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Four filters from push to after deploy, each costlier to fail, with what each one blocks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Later filters cost more to fail</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="48" text-anchor="start">A failure costs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="76" text-anchor="start">On push</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="92" text-anchor="start">static, unit</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="62" width="28" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="76" text-anchor="start">seconds</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="98" text-anchor="start">blocks the push</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="130" text-anchor="start">After build</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="146" text-anchor="start">integration</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="116" width="64" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="130" text-anchor="start">longer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="152" text-anchor="start">blocks the merge</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="184" text-anchor="start">Before prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="200" text-anchor="start">e2e</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="170" width="130" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="184" text-anchor="start">minutes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="206" text-anchor="start">blocks the deploy</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="10,215 390,215"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="238" text-anchor="start">After deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="254" text-anchor="start">smoke, canary</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="224" width="236" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="238" text-anchor="middle">a rollout</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="150" y="260" text-anchor="start">triggers rollback</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Below the line: proof that this deploy is healthy,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">not only that the code was correct in a harness.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Test pyramid** — many fast unit tests, fewer integration, fewest e2e; the classic shape optimizing for speed.
@@ -6278,6 +7051,39 @@ This topic is about what happens *around* and *after* the moment of deploy: watc
 
 Deploying is not an event, it's a *supervised transition* with a defined success/failure signal and an undo button. Frame every deploy as: (1) a **hypothesis** — "this version is at least as healthy as the last one"; (2) an **observation window** — you watch error rate, latency, and saturation against a baseline; and (3) a **decision** — promote or roll back, ideally automated. The reliability goal isn't "never ship a bad deploy" (impossible) but "make bad deploys *cheap*": detect fast (observability), undo fast (immutable artifacts + a rollback strategy + feature flags), and learn (blameless postmortem). DORA is the scoreboard for this whole loop — it measures throughput (frequency, lead time) *and* stability (change failure rate, MTTR) together, precisely because you can trivially win one by sacrificing the other. Good CD improves all four at once because the same practices — small batches, automation, fast rollback — help both speed and stability.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="The four DORA metrics on one timeline: lead time from commit to deploy, deployment frequency, change failure rate and time to restore" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four DORA metrics on one timeline</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,122 384,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M392,122L384,126.5L384,117.5Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="70" cy="122" r="6"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="130" cy="122" r="6"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="190" cy="122" r="6"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="243,115 257,129"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="243,129 257,115"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="330" cy="122" r="6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="22" cy="122" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="142" text-anchor="start">commit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="142" text-anchor="middle">deploy</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,112 22,88 70,88 70,112"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="60" text-anchor="start">Lead time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="75" text-anchor="start">for changes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,108 250,88 330,88 330,108"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="78" text-anchor="middle">Time to restore</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="142" text-anchor="middle">bad deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="142" text-anchor="middle">rolled back</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,156 70,168 330,168 330,156"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="186" text-anchor="middle">Deployment frequency: how many land here</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="204" text-anchor="middle">Change failure rate: share that are bad</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,218 390,218"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="238" text-anchor="middle">Throughput</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="255" text-anchor="middle">frequency, lead time</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="238" text-anchor="middle">Stability</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="255" text-anchor="middle">failure rate, restore</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">Small batches and fast rollback improve both.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Automated rollback** — reverting a deploy automatically when predefined failure criteria (failing health checks, SLO/error-budget burn) are hit.
@@ -6525,6 +7331,52 @@ This is the capstone: the "design this / walk me through it / spot the anti-patt
 **Mental model**
 
 Every CI/CD design question can be answered with the same five-part spine, adapted to the artifact type: **(1) What's the artifact?** (container image, zip, npm package, mobile binary) — and build it *once*, immutably. **(2) How do you test it?** (the verification layers — gate the merge on fast checks). **(3) How does it reach prod safely?** (promote the same artifact through environments; choose a deploy strategy — rolling/blue-green/canary; push vs GitOps pull). **(4) How do you roll back?** (strategy-specific undo + feature flags). **(5) How do you secure it?** (OIDC not long-lived keys, least-privilege tokens, no secrets to forks, signed/scanned artifacts). Run any prompt through that spine and you'll produce a coherent design. For anti-pattern questions, the spine also tells you *which* principle is being violated — "rebuilds per env" breaks (1) build-once; "site goes down" breaks (3) safe strategy; "long-lived keys" breaks (5).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Five questions that shape any pipeline design, each paired with the anti-pattern that breaks it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One spine for any pipeline question</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="48" y="48" text-anchor="start">Design with it</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="390" y="62" text-anchor="end">Broken by</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="72" width="24" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="88.1" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="82" text-anchor="start">What is the artifact?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="98" text-anchor="start">build it once</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="82" text-anchor="end">rebuild per</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="97" text-anchor="end">environment</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,109 390,109"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,96 24,122"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="122" width="24" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="138.1" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="132" text-anchor="start">How is it tested?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="148" text-anchor="start">fast checks gate merge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="132" text-anchor="end">ignored</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="147" text-anchor="end">flaky tests</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,159 390,159"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,146 24,172"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="172" width="24" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="188.1" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="182" text-anchor="start">How does it reach prod?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="198" text-anchor="start">promote, with a strategy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="182" text-anchor="end">deploy takes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="197" text-anchor="end">the site down</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,209 390,209"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,196 24,222"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="222" width="24" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="238.1" text-anchor="middle">4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="232" text-anchor="start">How do you undo it?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="248" text-anchor="start">strategy undo, flags</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="232" text-anchor="end">no rollback</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="247" text-anchor="end">path</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,259 390,259"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,246 24,272"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="272" width="24" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="288.1" text-anchor="middle">5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="282" text-anchor="start">How is it secured?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="298" text-anchor="start">OIDC, least privilege</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="282" text-anchor="end">long-lived keys</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="297" text-anchor="end">in secrets</text>
+</svg>
+```
 
 **Key terms**
 

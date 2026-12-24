@@ -44,6 +44,49 @@ The framing layer for the whole primer: what MLOps actually is, why shipping ML 
 
 A traditional service is deterministic: same input, same code, same output, forever, until someone changes the code. An ML system breaks that in three ways. First, its behaviour is defined not just by code but by **data** (what it learned from) and a **model** (the frozen weights) — change either and behaviour changes with the code untouched. Second, it's **non-deterministic** to build: random seeds, data shuffling, GPU non-associativity mean "retrain the same thing" rarely gives byte-identical weights. Third, and worst, it fails **silently** — a broken web service throws a 500; a broken model happily returns `0.83` that is confidently wrong, and nobody notices until a business metric sags weeks later. So MLOps is DevOps plus two new axes (data and model) plus a monitoring problem where "up" and "correct" are different questions. The mental picture: you are not deploying an artifact once, you are operating a **continuously decaying** system whose inputs drift under you, which means versioning, validation, and monitoring must cover code, data, AND model — or you cannot reproduce, debug, or trust anything.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The ML lifecycle drawn as a loop of eight stages from data to retrain and back, around the three things that define behaviour: code, data and model" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A loop, not a line</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="42" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="61.1" text-anchor="middle">Data</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="42" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="61.1" text-anchor="middle">Features</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="42" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="61.1" text-anchor="middle">Train</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="102" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="121.1" text-anchor="middle">Validate</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="162" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="181.1" text-anchor="middle">Register</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="162" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="181.1" text-anchor="middle">Deploy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="162" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="181.1" text-anchor="middle">Monitor</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="102" width="108" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="121.1" text-anchor="middle">Retrain</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,57 137,57"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,57L137,61.5L137,52.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="254,57 275,57"/>
+  <path fill="currentColor" fill-opacity=".8" d="M283,57L275,61.5L275,52.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,72 338,93"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,101L333.5,93L342.5,93Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,132 338,153"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,161L333.5,153L342.5,153Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="284,177 263,177"/>
+  <path fill="currentColor" fill-opacity=".8" d="M255,177L263,172.5L263,181.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="146,177 125,177"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,177L125,172.5L125,181.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="62,162 62,141"/>
+  <path fill="var(--accent)" d="M62,133L66.5,141L57.5,141Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="62,102 62,81"/>
+  <path fill="var(--accent)" d="M62,73L66.5,81L57.5,81Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="99" text-anchor="middle">Behaviour is set by</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="117" text-anchor="middle">code + data + model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="134" text-anchor="middle">and all three change</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="213" text-anchor="middle">Accent: the way back, fired by drift or decay.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Without it this is just deployment.</text>
+</svg>
+```
+
 **Key terms**
 
 - **MLOps** — the practice of reliably building, shipping, serving, monitoring, and retraining ML models in production; DevOps extended to data and models.
@@ -428,6 +471,41 @@ The reproducibility axis that DevOps never had: versioning **data** as a first-c
 
 Think of the training dataset as source code you can't fit in Git. In normal software, `git checkout <sha>` gives you the exact code that produced a build; you can reproduce and bisect. ML breaks this because the "source" includes gigabytes-to-terabytes of data that (a) is too big for Git and (b) is often a live, mutating table ("the customers table" today is not the customers table from last month). Data versioning restores the `git checkout <sha>` guarantee for data: every training run pins an **immutable snapshot** you can retrieve exactly. The key mechanical trick is **content addressing** — you don't copy the data into version control, you hash it and store a small **pointer** (the hash + location) in Git, while the bytes live in object storage. So the repo stays small and Git-native, but a commit now pins *both* code and data. The mental upgrade from DevOps: a "version" of an ML system is a tuple (code SHA, data version, config, env) — and data is the axis people forget, which is exactly why their models are irreproducible.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 255" role="img" aria-label="Two Git commits hold small hash pointers. The file bytes live once each in object storage, and a file unchanged between commits is stored a single time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Pointer, not copy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="49" text-anchor="middle">Git: small</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="308" y="49" text-anchor="middle">Object storage: the bytes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="56" width="128" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="74" text-anchor="start">Commit 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="96" text-anchor="start">users: 9f2c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="116" text-anchor="start">orders: 41ab</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="144" width="128" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="162" text-anchor="start">Commit 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="184" text-anchor="start">users: 9f2c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="204" text-anchor="start">orders: c07d</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="58" width="148" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="75.6" text-anchor="middle">9f2c</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="90.6" text-anchor="middle">users, stored once</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="114" width="148" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="131.6" text-anchor="middle">41ab</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="146.6" text-anchor="middle">orders, before</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="170" width="148" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="187.6" text-anchor="middle">c07d</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="202.6" text-anchor="middle">orders, after</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,92 235.1,73.2"/>
+  <path fill="var(--accent)" d="M243,72L235.7,77.6L234.4,68.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,180 180,180 180,88 235,88"/>
+  <path fill="var(--accent)" d="M243,88L235,92.5L235,83.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,112 160,112 160,135 235,135"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,135L235,139.5L235,130.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,200 235,200"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,200L235,204.5L235,195.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">The name is the hash of the contents, so an unchanged file</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">is not stored again and any change gets a new name.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data versioning** — treating datasets as versioned, immutable artifacts so any past dataset state is retrievable exactly.
@@ -750,6 +828,71 @@ The discipline of making model development **reproducible and comparable**: logg
 **Mental model**
 
 Model development is a search: you try dozens or hundreds of combinations of data, features, architecture, and hyperparameters, and most are dead ends. Without tracking, that search happens in notebook cells and terminal scrollback — you get a good number, can't remember what produced it, and can't reproduce it next week. Experiment tracking is **version control for the search process**: every run is an immutable record of (inputs → outputs), so the search becomes queryable, comparable, and reproducible. The mental upgrade: a "run" is a function call you've memoized — inputs are `(code SHA, data version, config/hyperparams, environment)`, outputs are `(metrics, artifacts, model)`. Log both sides and any run is reproducible and comparable to any other. The tracker is the **lab notebook that never lies** — it captures what actually ran, not what you think ran. And it's the bridge between two worlds: the messy, exploratory experimentation phase and the disciplined production phase, because the **best run gets promoted to the registry** with all its lineage intact. Untracked experiments aren't experiments — they're anecdotes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A run logs its inputs and its outputs. Of many tracked runs, one is promoted to the model registry with its lineage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A run is a logged function call</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="46" text-anchor="middle">Inputs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="46" text-anchor="middle">Outputs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="54" width="120" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="69.1" text-anchor="middle">code SHA</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="81" width="120" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="96.1" text-anchor="middle">data version</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="108" width="120" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="123.1" text-anchor="middle">config</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="135" width="120" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="150.1" text-anchor="middle">environment</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="60" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="76.1" text-anchor="middle">metrics</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="92" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="108.1" text-anchor="middle">artifacts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="124" width="120" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="140.1" text-anchor="middle">model</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="80" width="80" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="109.1" text-anchor="middle">Run</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="128,105 151,105"/>
+  <path fill="currentColor" fill-opacity=".8" d="M159,105L151,109.5L151,100.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,105 263,105"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,105L263,109.5L263,100.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,172 392,172"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="192" text-anchor="start">Tracker: every run</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="392" y="192" text-anchor="end">Registry: the few</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="20" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="41" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="62" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="83" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="125" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="167" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="188" cy="208" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="20" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="41" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="62" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="83" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="125" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="167" cy="224" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="20" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="41" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="62" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="83" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="125" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="167" cy="240" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="188" cy="240" r="4.5"/>
+  <circle fill="var(--accent)" cx="188" cy="224" r="5.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197,224 277,224"/>
+  <path fill="var(--accent)" d="M285,224L277,228.5L277,219.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="216" text-anchor="middle">promote</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="286" y="204" width="106" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="339" y="220.6" text-anchor="middle">Model v8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="235.6" text-anchor="middle">with lineage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Leave out one input and the run cannot be reproduced.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1175,6 +1318,62 @@ The feature store is the piece of ML infrastructure that most directly attacks t
 
 Picture two clocks. At **training time** you replay history: for every labeled event you need the feature values *as they were at that moment*, never contaminated by data that arrived later. At **serving time** you need one row, right now, in single-digit milliseconds, keyed by an entity id (a user, a merchant, an account). A feature store is the thing that makes those two clocks agree. You write a feature definition **once** (e.g. "average transaction amount over the trailing 7 days for this account"); the store materializes it into an **offline store** (columnar, batch, holds full history for building training sets) and an **online store** (a key-value cache like Redis/DynamoDB, holds only the latest value per entity for fast lookups). Because both are computed from the same logic, the training distribution and the serving distribution match — that's **train/serve consistency**. The registry on top turns features from private notebook code into a shared, discoverable catalog: team A's "account_risk_score" is reusable by team B instead of being reinvented (and subtly re-defined) three times.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="One feature definition is materialized into an offline store holding every past value per account and an online store holding only the latest value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One definition, two clocks</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="38" width="180" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="54.6" text-anchor="middle">Feature definition</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="69.6" text-anchor="middle">average amount, 7 days</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,78 107.2,99.4"/>
+  <path fill="var(--accent)" d="M100,103L105.1,95.4L109.2,103.4Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,78 292.8,99.4"/>
+  <path fill="var(--accent)" d="M300,103L290.8,103.4L294.9,95.4Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="104" width="184" height="104" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="104" width="184" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="121" text-anchor="middle">Offline store: history</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="121" text-anchor="middle">Online store: latest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="145" text-anchor="start">acct A</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,141 182,141"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72" cy="141" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="141" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="112" cy="141" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="132" cy="141" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="152" cy="141" r="3.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="145" text-anchor="start">acct A</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="264,141 382,141"/>
+  <circle fill="var(--accent)" cx="352" cy="141" r="4.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="169" text-anchor="start">acct B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,165 182,165"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72" cy="165" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="165" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="112" cy="165" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="132" cy="165" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="152" cy="165" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="172" cy="165" r="3.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="169" text-anchor="start">acct B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="264,165 382,165"/>
+  <circle fill="var(--accent)" cx="372" cy="165" r="4.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="193" text-anchor="start">acct C</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,189 182,189"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72" cy="189" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="189" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="112" cy="189" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="132" cy="189" r="3.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="152" cy="189" r="3.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="193" text-anchor="start">acct C</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="264,189 382,189"/>
+  <circle fill="var(--accent)" cx="352" cy="189" r="4.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,208 100,219"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,227L95.5,219L104.5,219Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,208 300,219"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,227L295.5,219L304.5,219Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="241" text-anchor="middle">Training: each value</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="256" text-anchor="middle">as it was at the label</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="241" text-anchor="middle">Serving: one row by key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="256" text-anchor="middle">in single-digit ms</text>
+</svg>
+```
+
 **Key terms**
 
 - **Train/serve skew** — the model sees differently-computed features in production than in training, silently degrading accuracy. The problem feature stores exist to solve.
@@ -1464,6 +1663,45 @@ This topic is about turning "I trained a model in a notebook" into a **reproduci
 **Mental model**
 
 A notebook is a one-off; a training pipeline is a **function you can call**. Think of it as a directed acyclic graph where each node is a self-contained step with typed inputs and outputs (artifacts), and edges are data dependencies. You feed the whole graph **parameters** (date range, hyperparameters, data version) and it produces the same result every run given the same inputs — that reproducibility is the whole point. Two ideas drive the design. First, **componentization**: each step (validate data, featurize, train, evaluate) is an independently testable, reusable unit that reads its inputs and writes its outputs to a known artifact store, rather than a giant script sharing hidden global state. Second, **caching**: if a step's inputs and code haven't changed, the orchestrator reuses the previous output instead of recomputing — so re-running after a code tweak to the eval step doesn't rerun a six-hour training step. The orchestrator schedules the DAG, handles retries on transient failures, runs steps on Kubernetes pods (often with GPUs), and gives you lineage: which run, with which params and data, produced this model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A training pipeline as a graph of steps. After an edit to the evaluate step, ingest, validate, featurize and train are reused from cache and only evaluate and register run again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Step caching: edit one step, rerun two</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="42" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="59.6" text-anchor="middle">Ingest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="74.6" text-anchor="middle">cached</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="144" y="42" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="59.6" text-anchor="middle">Validate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74.6" text-anchor="middle">cached</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="280" y="42" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="59.6" text-anchor="middle">Featurize</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="74.6" text-anchor="middle">cached</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="280" y="110" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="127.6" text-anchor="middle">Train (6 h)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336" y="142.6" text-anchor="middle">cached</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="110" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="127.6" text-anchor="middle">Evaluate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="142.6" text-anchor="middle">code edited: runs</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="110" width="112" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="127.6" text-anchor="middle">Register</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="142.6" text-anchor="middle">input new: runs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,63 135,63"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,63L135,67.5L135,58.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,63 271,63"/>
+  <path fill="currentColor" fill-opacity=".8" d="M279,63L271,67.5L271,58.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="336,84 336,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,109L331.5,101L340.5,101Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="280,131 265,131"/>
+  <path fill="var(--accent)" d="M257,131L265,126.5L265,135.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,131 129,131"/>
+  <path fill="var(--accent)" d="M121,131L129,126.5L129,135.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="173" text-anchor="middle">saved model artifact</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="268,161 268,137"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="200" text-anchor="middle">Each step is keyed on its inputs and its code.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="215" text-anchor="middle">If neither changed, the stored output is reused,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">so the six-hour training step is not repeated.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1804,6 +2042,51 @@ Continuous Training is the automation layer that keeps models **fresh** by retra
 **Mental model**
 
 A deployed model is a photograph of a world that keeps moving. Fraud patterns evolve, user tastes shift, prices change — so P(x) and P(y|x) drift and yesterday's model slowly gets worse. Continuous Training closes the loop: you **monitor** the live system, a **trigger** fires when something says "time to refresh" (a schedule tick, detected drift, a metric dropping, or enough new data), the system **retrains** the pipeline (from the previous topic) on fresh data, **validates** the candidate against the current production model, rolls it out via **canary**, and **promotes** it if healthy — otherwise it stops. The crucial mental shift from CI/CD: in software, "the code passed tests, ship it" is enough; in ML, an automatically retrained model can be *worse* even though the pipeline ran fine (bad new data, a drift that hurt more than helped). So CT is defined less by the retraining and more by the **guardrails that make automation safe** — every automatic candidate must clear the same gates and canary a human-approved deploy would. Automation without guardrails isn't CT; it's an automated way to ship regressions.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="The continuous training loop: monitor, trigger, retrain, validate, canary, promote. Failing validation or the canary leaves the current model serving" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two exits before a retrain ships</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="38" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="56.1" text-anchor="middle">Monitor live system</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="80" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="98.1" text-anchor="middle">Trigger fires</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="122" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="140.1" text-anchor="middle">Retrain on fresh data</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="74" y="164" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="184.1" text-anchor="middle">Beats production model?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="74" y="214" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="234.1" text-anchor="middle">Healthy on canary traffic?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="264" width="176" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="284.1" text-anchor="middle">Promote</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="162,66 162,71"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,79L157.5,71L166.5,71Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="162,108 162,113"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,121L157.5,113L166.5,113Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="162,150 162,155"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162,163L157.5,155L166.5,155Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="162,196 162,205"/>
+  <path fill="var(--accent)" d="M162,213L157.5,205L166.5,205Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="162,246 162,255"/>
+  <path fill="var(--accent)" d="M162,263L157.5,255L166.5,255Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="209" text-anchor="start">yes</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="170" y="259" text-anchor="start">yes</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="180" width="96" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="202.6" text-anchor="middle">Current</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="217.6" text-anchor="middle">model stays</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,184 287.3,193.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M295,196L286.1,198.3L288.4,189.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,230 287.4,218.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M295,216L288.7,222.7L286,214.1Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="180" text-anchor="middle">no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="238" text-anchor="middle">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,280 34,280 34,52 65,52"/>
+  <path fill="currentColor" fill-opacity=".8" d="M73,52L65,56.5L65,47.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="102" text-anchor="middle">schedule, drift,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="117" text-anchor="middle">decay or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="132" text-anchor="middle">new data</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="252,94 288,98"/>
+</svg>
+```
 
 **Key terms**
 
@@ -2168,6 +2451,42 @@ The **model registry** — the system of record for trained models between the p
 
 Think of the registry as **Git tags for models plus an approval gate**. Experiment tracking is the messy lab notebook — hundreds of runs, most of them junk. The registry is the curated shelf: only runs worth shipping become **registered model versions**, and each version carries a **stage** label. Deployment never names a version number; it asks the registry "give me the Production version of `fraud-model`" and gets whatever is currently stamped. That indirection is the whole point — promoting v8 and archiving v7 is a metadata write, not a redeploy, and rollback is the same write in reverse. A useful analogy: a container registry stores images by digest and moves the `:prod` tag between them; a model registry stores model versions by number and moves the Production stage between them. The registry does not run the model — it stores a **pointer** to the artifact (in blob storage) plus everything you need to trust and reproduce it: the source run, the dataset version, the git SHA, the metrics, and who approved the promotion.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 253" role="img" aria-label="Three immutable model versions with a movable Production label. Promotion moves the label from version 7 to version 8 and rollback moves it back, while serving keeps asking for Production" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The label moves, the versions do not</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="54" text-anchor="start">Immutable versions of fraud-model</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="64" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="83.6" text-anchor="middle">v6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="98.6" text-anchor="middle">archived</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="64" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="83.6" text-anchor="middle">v7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="98.6" text-anchor="middle">last known good</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="64" width="108" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="83.6" text-anchor="middle">v8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="98.6" text-anchor="middle">new</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="284" y="142" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="160.1" text-anchor="middle">Production</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="146" y="142" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="160.1" text-anchor="middle">Production</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="338,142 338,119"/>
+  <path fill="var(--accent)" d="M338,111L342.5,119L333.5,119Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="200,142 200,114"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,150 275,150"/>
+  <path fill="currentColor" fill-opacity=".8" d="M283,150L275,154.5L275,145.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="283,163 263,163"/>
+  <path fill="var(--accent)" d="M255,163L263,158.5L263,167.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="137" text-anchor="middle">promote</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="269" y="186" text-anchor="middle">roll back</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="142" width="108" height="46" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="161.6" text-anchor="middle">Serving asks for</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="176.6" text-anchor="middle">"Production"</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,188 62,206 338,206 338,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,171L342.5,179L333.5,179Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Promote and roll back are the same metadata write.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="245" text-anchor="middle">Nothing is retrained and the old artifact still exists.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Registered model** — a named entity (`fraud-model`) that groups all versions of one logical model.
@@ -2480,6 +2799,35 @@ How you turn "a model that works in a notebook" into **one reproducible artifact
 **Mental model**
 
 Package the model the way you'd ship a binary, not a script. A trained model is **not** just the weights — it is weights **plus** the exact preprocessing that produced the features it was trained on **plus** the runtime that can execute it. If any of those three drift, the model gives wrong answers while still returning a number (the silent-failure trap). So the unit of deployment is a **sealed bundle**: transforms + weights + pinned dependencies, ideally inside a container so the OS-level libraries are frozen too. The reproducibility mindset is "assume the notebook will be gone." Everything needed to rebuild or re-run the model must be captured as durable, versioned config — not living in a data scientist's kernel state. Two distinct goals often get conflated: **reproducible training** (same code + data + seed -> same weights) and **reproducible inference** (same artifact + input -> same prediction). The second is more achievable and more important operationally; the first is genuinely hard because of hardware and library non-determinism. Separate the **training environment** (heavy, GPU, notebooks) from the **serving environment** (lean, pinned, no training deps) — they have different requirements and different risk profiles.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Nested boxes: a container image holds operating system libraries, inside it pinned Python packages, inside those the preprocessing and the weights. Raw input goes in and a prediction comes out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What the sealed bundle freezes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="56" y="38" width="288" height="170" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56" text-anchor="middle">Container: OS, CUDA and BLAS libraries</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="72" y="68" width="256" height="126" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="86" text-anchor="middle">Pinned Python packages</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="86" y="104" width="102" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="137" y="130.6" text-anchor="middle">Preprocessing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="137" y="145.6" text-anchor="middle">from training</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="104" width="102" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="130.6" text-anchor="middle">Weights</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="145.6" text-anchor="middle">the model file</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="188,134 203,134"/>
+  <path fill="var(--accent)" d="M211,134L203,138.5L203,129.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="182" text-anchor="middle">shipped together as one artifact</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,134 77,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M85,134L77,138.5L77,129.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="314,134 380,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,134L380,138.5L380,129.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="124" text-anchor="middle">raw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="153" text-anchor="middle">input</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="371" y="124" text-anchor="middle">score</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Ship only the weights and serving must rebuild the rest.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">Any difference gives a wrong number, not an error.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Pinning Python alone leaves the outer layer free to move.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2809,6 +3157,39 @@ How continuous integration and delivery extend when the thing you ship is **code
 **Mental model**
 
 In software CI/CD, the artifact is a deterministic function of code — same commit, same build, and tests are pass/fail. In ML, the artifact is a function of **code and data**, the data changes independently, and "correct" is a **statistical property measured against a threshold**, not a boolean. So ML CI/CD adds two axes of testing (data, model) and one new automated process (**CT** — retraining triggered by schedule or drift). The mental model is **three test surfaces stacked**: test the **code** like any software (fast, deterministic unit tests on transforms and pipeline steps); test the **data** as it flows in (does it match the expected schema and distribution?); and test the **model** you just trained (is it good enough in absolute terms **and** at least as good as what's live?). Only if all three pass — plus an integration test of the actual serving artifact — does the model earn promotion. And the **pipeline itself is code**: versioned in git, tested, and deployed via GitOps, because an automated retraining pipeline that can ship a model unsupervised is exactly the thing that most needs guardrails.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Four gates in order: code tests, data tests, model tests and an integration test of the serving artifact. Software delivery needs only the first and the last; data and model gates are added for machine learning" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three things to test, not one</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="50" text-anchor="middle">pass or fail is</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="58" width="290" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="83" text-anchor="start">Code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="76" text-anchor="start">unit tests on transforms</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="91" text-anchor="start">and pipeline steps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="83" text-anchor="middle">exact</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="153,100 153,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M153,111L148.5,103L157.5,103Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="112" width="290" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="137" text-anchor="start">Data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="130" text-anchor="start">schema and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="145" text-anchor="start">distribution checks</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="137" text-anchor="middle">statistical</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="153,154 153,157"/>
+  <path fill="currentColor" fill-opacity=".8" d="M153,165L148.5,157L157.5,157Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="166" width="290" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="191" text-anchor="start">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="184" text-anchor="start">threshold, no regression</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="199" text-anchor="start">vs live, slices, fairness</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="191" text-anchor="middle">statistical</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="153,208 153,211"/>
+  <path fill="currentColor" fill-opacity=".8" d="M153,219L148.5,211L157.5,211Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="220" width="290" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="245" text-anchor="start">Artifact</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="238" text-anchor="start">load it, check schema,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="253" text-anchor="start">latency, golden outputs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Accent: gates ML adds, because the data is not yours to control.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3149,6 +3530,40 @@ How a trained, registered model actually gets in front of traffic — and how yo
 
 A deployment is a *diff to a live system*, and ML makes the diff riskier than an ordinary code push because the model can be quietly wrong — it still returns a confident number when it is garbage. So treat every model change as a **progressive, reversible, measured** rollout. Progressive: never send 100% of traffic to an unproven model — start at 1%, shadow it, or split by cohort. Reversible: the old model version stays warm and one config flip re-points traffic to it; you never "roll back" by re-training. Measured: you decide promote-or-abort from live metrics (error rate, latency, and where possible a proxy for model quality), not from a hope that the offline AUC transfers. The unit you ship is not "the weights" — it is **weights + preprocessing + dependencies** as one reproducible artifact, because train/serve skew is born the moment serving-time feature code diverges from training-time code. The mode (batch vs online vs streaming) is chosen by the *consumer's* latency need, and the rollout strategy (blue-green vs canary vs shadow) is chosen by *how much you trust the model and how expensive a bad prediction is*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Share of users served by the new model over time. Blue-green jumps from zero to all at once, canary climbs in small steps, shadow stays at zero while the new model gets a mirrored copy of traffic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who gets the new model, and when</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="54" text-anchor="middle">Blue-green</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,68 14,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,170 122,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,76 122,76"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="14,169 62,169 62,76 122,76"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="204" text-anchor="middle">everyone at once,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="219" text-anchor="middle">instant way back</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="54" text-anchor="middle">Canary</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="146,68 146,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="146,170 254,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="146,76 254,76"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="146,169 162,169 162,166 182,166 182,160 206,160 206,145 230,145 230,76 254,76"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="204" text-anchor="middle">few users first,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="219" text-anchor="middle">slower to finish</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="54" text-anchor="middle">Shadow</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="278,68 278,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="278,170 386,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="278,76 386,76"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="278,169 386,169"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="292,168 292,80 386,80"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="204" text-anchor="middle">copy of traffic,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="219" text-anchor="middle">answers discarded</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="186" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="186" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="186" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">Height: share of traffic. Top line is 100%.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259" text-anchor="middle">Accent: users served by the new model.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">Dashed: requests mirrored to it, unseen by users.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Batch scoring** — run the model over a dataset on a schedule, write predictions to a table/store; consumers read the table. No live inference.
@@ -3400,6 +3815,45 @@ The runtime substrate that turns a packaged model into a **prediction service** 
 **Mental model**
 
 A model server is just a **stateful RPC service whose business logic is a tensor computation**, so most of your instincts from serving any high-QPS backend apply — load balancing, autoscaling, health checks, versioned endpoints, graceful drain — but three things are unusual. (1) The **compute is heavy and often GPU-bound**, so the bottleneck is rarely the web framework; it's how efficiently you feed the accelerator (batching, memory, model format). (2) The **artifact is large and slow to load** (hundreds of MB to many GB of weights), so cold starts are brutal and you warm models, pin them in memory, or accept that scale-to-zero has a first-request penalty. (3) **One box can host many models**, so multi-model serving and dynamic loading matter for cost. The core design choice is *placement*: in-app library (fastest, most coupled), sidecar (near-local, independently packaged), or central microservice (independently scaled and owned, at the cost of a network hop). Purpose-built servers (Triton, TF Serving, KServe) exist because rolling your own Flask wrapper leaves throughput — and money — on the table.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 303" role="img" aria-label="Three placements of a model: inside the application process, in a sidecar next to it, and in a central service that several applications call over the network" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the model runs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="54" text-anchor="start">In-app library</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="64" width="178" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="95" text-anchor="start">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="74" width="74" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="137" y="95.1" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="82" text-anchor="start">A function call, no network.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="97" text-anchor="start">Fastest and most coupled.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,130 392,130"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="150" text-anchor="start">Sidecar</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="160" width="178" height="50" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="168" width="60" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="189.1" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="104" y="168" width="74" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="189.1" text-anchor="middle">Model</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,185 95,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M103,185L95,189.5L95,180.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="174" text-anchor="start">Next to the app, but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="189" text-anchor="start">packaged on its own.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,222 392,222"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="242" text-anchor="start">Central service</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="250" width="52" height="21" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="264.6" text-anchor="middle">App</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="276" width="52" height="21" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="290.6" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="252" width="74" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="269.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="284.6" text-anchor="middle">service</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,261 103.1,266.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M111,267L102.5,270.5L103.6,261.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,286 103.1,280.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M111,280L103.6,285.4L102.5,276.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="262" text-anchor="start">Scaled and owned separately,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="277" text-anchor="start">at the cost of a network hop.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3666,6 +4120,49 @@ How to make a model serving path **fast, high-throughput, and cheap — all thre
 
 Serving performance is a **queueing-and-utilization problem** wearing an ML hat. Latency is what one request experiences; throughput is how many requests the system clears per second; and they trade against each other through **batching and load**. A GPU is a throughput machine — it's most efficient on big batches — but batching means *waiting to fill the batch*, which adds latency; so you tune the batch/wait window against your **p99 budget**, not your p50. Everything else is either (a) **doing less work per request** — caching repeats, using a smaller/quantized/distilled model, a faster runtime (TensorRT/ONNX) — or (b) **doing work on cheaper or better-suited hardware** — CPU for small models, GPU/accelerator for big ones, right-sized. Cost is the third axis: you're renting compute by the hour, so the real metric is **cost per 1k predictions = (instance $/hr) / (predictions/hr)** — which you drive down by raising utilization (batching, multi-model, autoscaling to load) and lowering per-prediction compute (optimization). The discipline is: pick an SLO, measure p50/p99 and cost, then apply the cheapest lever that meets the budget.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 253" role="img" aria-label="Timeline of dynamic batching. Five requests arrive at different times inside a short wait window, then run together in one GPU pass. The first request to arrive waits longest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Dynamic batching: wait a little, run once</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="40" width="126" height="140" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="137" y="54" text-anchor="middle">wait window</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="74" text-anchor="start">req 1</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="74" cy="70" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="79,70 200,70"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="97" text-anchor="start">req 2</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="104" cy="93" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="109,93 200,93"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="120" text-anchor="start">req 3</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="128" cy="116" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="133,116 200,116"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="143" text-anchor="start">req 4</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="166" cy="139" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="171,139 200,139"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="166" text-anchor="start">req 5</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="190" cy="162" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="195,162 200,162"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="200" y="58" width="112" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="115.6" text-anchor="middle">One GPU pass</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="130.6" text-anchor="middle">batch of 5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,70 330,70"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,70L330,74.5L330,65.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,93 330,93"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,93L330,97.5L330,88.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,116 330,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,116L330,120.5L330,111.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,139 330,139"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,139L330,143.5L330,134.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,162 330,162"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,162L330,166.5L330,157.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="122" text-anchor="middle">replies</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="66,192 380,192"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,192L380,196.5L380,187.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="208" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="208" text-anchor="start">Dashed: time spent waiting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">The GPU does far more per pass. The price is latency,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="245" text-anchor="middle">so set the window from the p99 budget, not the average.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Latency (p50/p99)** — per-request response time; p99 (tail) is what SLOs and users feel, not the average.
@@ -3906,6 +4403,49 @@ The **online request path** — the code path that runs when a live request need
 **Mental model**
 
 Picture the online path as a **latency budget you spend down**. Say the product SLA is p99 <= 50 ms end-to-end. That budget is divided among: network in, feature fetch (online store read), model forward pass, post-processing, network out. The feature fetch is usually the sneaky cost — a fan-out of key-value reads to Redis/DynamoDB, one per feature group. The model itself may be 2-5 ms; fetching 40 features across 6 tables can be 15 ms if done naively. So the design discipline is: **minimize round trips (batch the reads), cache what's stable, precompute what you can, and never do heavy computation on the hot path**. Contrast this with **batch scoring**, where there is no per-request budget at all — you score a billion rows overnight and write results to a table, optimizing throughput and cost, not tail latency. Online inference is a low-latency distributed system that happens to contain a model; batch inference is an ETL job that happens to contain a model. Same model, completely different engineering.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 245" role="img" aria-label="Two latency bars with the same stages. With one read per table the feature fetch dominates; with a single batched read it shrinks and the request finishes well inside the budget" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The feature fetch spends the budget</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="56" text-anchor="start">Six reads, one after another</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="64" width="34" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="29" y="85" text-anchor="middle">net</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="46" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62.5" y="85" text-anchor="middle">read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95.5" y="85" text-anchor="middle">read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128.5" y="85" text-anchor="middle">read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161.5" y="85" text-anchor="middle">read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194.5" y="85" text-anchor="middle">read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="211" y="64" width="33" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="227.5" y="85" text-anchor="middle">read</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="64" width="56" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="85" text-anchor="middle">model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="64" width="26" height="34" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="326" y="64" width="34" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="85" text-anchor="middle">net</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="136" text-anchor="start">One batched read</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="144" width="34" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="29" y="165" text-anchor="middle">net</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="46" y="144" width="46" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="165" text-anchor="middle">read</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="92" y="144" width="56" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="165" text-anchor="middle">model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="144" width="26" height="34" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="144" width="34" height="34" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="165" text-anchor="middle">net</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="384,40 384,186"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="380" y="200" text-anchor="end">budget: 50 ms p99</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,161 372,161"/>
+  <path fill="currentColor" fill-opacity=".8" d="M380,161L372,165.5L372,156.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="153" text-anchor="middle">slack for the p99 tail</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">Each separate read is another round trip to the online</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">store. Unlabelled block: post-processing. Not to scale.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4251,6 +4791,33 @@ How you know a production ML system is healthy — and the uncomfortable fact th
 **Mental model**
 
 Think of **two monitors on two clocks**. The **operational monitor** runs on a *fast clock* — latency, errors, and saturation change second to second and page you immediately when the service degrades; this is standard SRE and your existing observability stack covers it. The **ML monitor** runs on a *slow, sometimes stopped clock* — the thing you actually care about (is the model *correct*?) can only be measured when labels arrive, which might be days later (loan default) or never (did the user *really* want that recommendation?). Because the accuracy clock is slow or stopped, you monitor **leading indicators** you *can* see in real time — the distribution of inputs and the distribution of predictions — and treat a shift in them as an *early warning* that accuracy may be degrading, long before the labels confirm it. The core failure mode this guards against: an ML system fails **silently**. When a web service breaks it throws 500s; when a model breaks it keeps returning perfectly well-formed, confidently wrong numbers. Operational dashboards stay green. Only ML monitoring sees it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Three signals over time after a model starts being wrong. Error rate stays flat, the prediction distribution shifts early, and measured accuracy only shows the drop once labels arrive" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Up is not the same as right</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="72" text-anchor="start">Error rate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="88" text-anchor="start">ops monitor</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="124,102 392,102"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="138" text-anchor="start">Prediction shift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="154" text-anchor="start">proxy, no labels</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="124,168 392,168"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="204" text-anchor="start">Accuracy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="220" text-anchor="start">needs labels</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="124,234 392,234"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="180,42 180,234"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="124,96 392,96"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="88" text-anchor="end">stays green</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,162 180,162 180,161.4 184,161.1 188,160.6 192,159.9 196,158.8 200,157.3 204,155.1 208,152.2 212,148.8 216,145 220,141.2 224,137.8 228,134.9 232,132.7 236,131.2 240,130.1 244,129.4 248,128.9 252,128.6 256,128.4 260,128.2 264,128.1 268,128.1 272,128.1 276,128 280,128 284,128 288,128 292,128 296,128 300,128 304,128 308,128 312,128 316,128 320,128 324,128 328,128 332,128 336,128 340,128 344,128 348,128 352,128 356,128 360,128 364,128 368,128 372,128 376,128 380,128 384,128 388,128 392,128"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="121" text-anchor="end">early warning</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="124,192 180,192 180,192 184,196 188,199.5 192,202.5 196,205.1 200,207.3 204,209.3 208,211 212,212.4 216,213.7 220,214.8 224,215.8 228,216.6 232,217.3 236,217.9 240,218.5 244,218.9 248,219.4 252,219.7 256,220 260,220.3 264,220.5 268,220.7 272,220.9 276,221 280,221.2 284,221.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="288,221.5 392,221.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="212" text-anchor="start">labels arrive</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="288,184 288,234"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="196" text-anchor="middle">not yet known</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="250" text-anchor="middle">the model starts to be wrong</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">No error is ever thrown: only the lower two lanes see it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4660,6 +5227,72 @@ The statistical early-warning system for a silently-degrading model — detectin
 
 A model learns a mapping from a snapshot of the world; drift is the world moving away from that snapshot. Factor the joint distribution as **P(x, y) = P(y | x) * P(x)** and every drift type is a shift in one factor. **P(x)** moves -> **data/covariate drift**: the inputs look different (new user demographics, a new sensor, seasonality) though the underlying rule may be intact. **P(y | x)** moves -> **concept drift**: the *same inputs now map to different outcomes* because the world's rules changed (a new fraud tactic, post-pandemic spending) — the most dangerous kind, because your model is now simply wrong. **P(y)** moves -> **label/prior drift**: the base rate of the target shifts (fraud goes from 1% to 5%). The crucial catch: you can *see* P(x) and the prediction distribution in real time, but P(y | x) is only visible once labels arrive — which is late or never. So in practice you **watch the inputs and outputs as a proxy** and treat a shift as "the model *might* be degrading," confirmed later by labels. Drift detection is monitoring the *symptoms* you can observe to infer a disease (accuracy loss) you often can't measure directly.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Three small scatter panels. In data drift the points move and the boundary stays. In concept drift the points stay and the true boundary moves, so some points change class. In label drift one class becomes more common" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What moved: the inputs, the rule or the mix</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="72" width="116" height="112" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="50" text-anchor="middle">Data drift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="66" text-anchor="middle">P(x)</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="30,182 108,74"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="28" cy="102" r="3"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="38" cy="86" r="3"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="36" cy="120" r="3"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="54" cy="106" r="3"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="24" cy="134" r="3"/>
+  <circle fill="var(--accent)" cx="70" cy="86" r="4"/>
+  <circle fill="var(--accent)" cx="56" cy="96" r="4"/>
+  <circle fill="var(--accent)" cx="68" cy="102" r="4"/>
+  <circle fill="var(--accent)" cx="52" cy="114" r="4"/>
+  <circle fill="var(--accent)" cx="82" cy="86" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="128" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="106" cy="142" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="84" cy="150" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="110" cy="118" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="98" cy="162" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="202" text-anchor="middle">inputs move,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="217" text-anchor="middle">rule intact</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="72" width="116" height="112" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">Concept drift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="66" text-anchor="middle">P(y|x)</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="164,182 242,74"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,136 192,74"/>
+  <circle fill="var(--accent)" cx="162" cy="102" r="4"/>
+  <circle fill="var(--accent)" cx="172" cy="86" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="170" cy="120" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="188" cy="106" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="158" cy="134" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="226" cy="128" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="240" cy="142" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="218" cy="150" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="118" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="232" cy="162" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="202" text-anchor="middle">same inputs,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="217" text-anchor="middle">new outcomes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="72" width="116" height="112" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="50" text-anchor="middle">Label drift</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="66" text-anchor="middle">P(y)</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="298,182 376,74"/>
+  <circle fill="var(--accent)" cx="296" cy="102" r="4"/>
+  <circle fill="var(--accent)" cx="306" cy="86" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="360" cy="128" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="374" cy="142" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="352" cy="150" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="378" cy="118" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="366" cy="162" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="350" cy="168" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="380" cy="98" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="380" cy="170" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="362" cy="136" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="376" cy="106" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="344" cy="160" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="202" text-anchor="middle">one class is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="217" text-anchor="middle">now common</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">Dashed: the boundary the model learned. Accent line: the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">true rule now. You see P(x) at once; P(y|x) needs labels,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">so concept drift is the one you find out about late.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data / covariate drift** — P(x) shifts: the input feature distribution changes vs training. Detectable instantly, no labels needed.
@@ -5063,6 +5696,39 @@ tN: ground-truth label arrives --> join back on id --> compute real metric
 
 The engineering job is to **build the pipe from tN back to t0** — persist every prediction with a join key, then reconcile it against outcomes whenever they land. Two failure modes bracket this. If you *never* get labels, you fly on proxies and drift signals alone. If you *do* get labels but let the model's own outputs shape the training data, you build a **self-fulfilling loop**: a recommender only logs clicks on what it recommended, so tomorrow's training set is biased toward today's model, and the system converges on its own opinion regardless of reality. The senior instinct is to treat the feedback loop as a **control system that can go unstable**, and to deliberately inject unbiased signal (exploration traffic, held-out random slices, propensity weighting) so the loop stays anchored to the world.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 269" role="img" aria-label="A recommender loop: the model picks items, users click only on what was shown, clicks become training data, and that trains the next model. A small slice of random exploration adds unbiased signal" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A loop that agrees with itself</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="40" width="140" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.6" text-anchor="middle">Model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="71.6" text-anchor="middle">picks what to show</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="112" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="128.6" text-anchor="middle">Users</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="143.6" text-anchor="middle">see only those</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="184" width="140" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="200.6" text-anchor="middle">Clicks logged</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="215.6" text-anchor="middle">on shown items</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="112" width="124" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="128.6" text-anchor="middle">Training data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="143.6" text-anchor="middle">today's own picks</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,60 330,60 330,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,111L325.5,103L334.5,103Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,152 330,204 279,204"/>
+  <path fill="currentColor" fill-opacity=".8" d="M271,204L279,199.5L279,208.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,204 70,204 70,161"/>
+  <path fill="currentColor" fill-opacity=".8" d="M70,153L74.5,161L65.5,161Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,112 70,60 121,60"/>
+  <path fill="currentColor" fill-opacity=".8" d="M129,60L121,64.5L121,55.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="112" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="128.6" text-anchor="middle">Random</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="143.6" text-anchor="middle">slice</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,132 259,132"/>
+  <path fill="var(--accent)" d="M267,132L259,136.5L259,127.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Items never shown never get a label, so the bias compounds.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">Accent: exploration traffic keeps the loop tied to reality.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Ground-truth label** — the true outcome you're predicting; the thing model quality is measured against.
@@ -5433,6 +6099,36 @@ users --hash(userid)%100--> [ 0..49 control: champion ]  --> metric_c
 ```
 
 The subtlety is statistics: you're estimating a small true effect through a lot of noise, so you must decide **before** you start how big an effect you care about, how many samples that needs (power), and how long to run — then resist looking early and calling it (peeking). The mental discipline is: **fix the design, collect the data, then decide once.** Bandits relax the fixed split when you'd rather minimize regret than measure precisely; interleaving and shadow are specialized instruments for ranking and for zero-risk validation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 251" role="img" aria-label="A p-value wandering from day to day with no real effect. It dips under the 0.05 line once by chance early in the test and is well above it at the planned end" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Peeking: stop on the lucky day</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="44,46 44,190"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="44,190 388,190"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="60" text-anchor="start">p</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="44,158 388,158"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="10" y="162" text-anchor="start">0.05</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,72 92,112 124,136 156,152 188,170 220,138 252,120 284,96 316,110 348,84"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="60" cy="72" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92" cy="112" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="124" cy="136" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="156" cy="152" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="188" cy="170" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="220" cy="138" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="252" cy="120" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="284" cy="96" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="316" cy="110" r="3.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="348" cy="84" r="3.5"/>
+  <circle fill="var(--accent)" cx="188" cy="170" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="181" text-anchor="start">peeker declares a win</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="348,46 348,190"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="56" text-anchor="end">planned end</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="72" text-anchor="end">no effect found</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="206" text-anchor="middle">days</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">The true effect here is zero. Every extra look is another</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">chance for noise to cross the line, so decide once.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5832,6 +6528,40 @@ Picture two very different workloads sharing one fleet. **Training** is bursty, 
 ```
 
 The economic mental model dominates every decision: a GPU-hour costs real money, GPUs sit idle by default, and the entire discipline is squeezing utilization up and cost down — spot for interruptible training, autoscale and scale-to-zero for serving, right-sized instances, off-peak batch. The organizational mental model is **abstraction**: the platform turns "provision a GPU cluster, write distributed-training boilerplate, wire up storage" into a golden path so a data scientist ships without becoming an infra engineer — while the platform team owns the reliability and the bill.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 249" role="img" aria-label="Training progress over time on a spot instance that is reclaimed twice. With checkpoints, progress resumes from the last saved point; without them it falls back to zero each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why checkpoints make spot usable</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="50" text-anchor="middle">No checkpoints</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,62 14,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,186 192,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,74 192,74"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="74,62 74,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="134,62 134,186"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="50" text-anchor="middle">With checkpoints</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,62 214,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,186 392,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="214,74 392,74"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="274,62 274,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="334,62 334,186"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="70" text-anchor="end">done</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="70" text-anchor="end">done</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,186 74,134 74,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,186 134,134 134,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="134,186 188,139"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="214,186 274,134 274,143 334,91 334,100 364,74"/>
+  <circle fill="var(--accent)" cx="230" cy="172" r="3.8"/>
+  <circle fill="var(--accent)" cx="247" cy="157.5" r="3.8"/>
+  <circle fill="var(--accent)" cx="264" cy="143" r="3.8"/>
+  <circle fill="var(--accent)" cx="290" cy="129" r="3.8"/>
+  <circle fill="var(--accent)" cx="307" cy="114.5" r="3.8"/>
+  <circle fill="var(--accent)" cx="324" cy="100" r="3.8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="204" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="204" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Dashed: the cloud reclaims the node. Dots: saved state.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">A checkpoint limits the loss to the work since the last dot.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6264,6 +6994,29 @@ Governance is the answer to a single question asked in the past tense: **"recons
 - **Right to explanation** — a data subject's ability to get a meaningful explanation of an automated decision (GDPR-adjacent).
 - **Model-risk management (MRM)** — the finance discipline (e.g. SR 11-7) of independent validation, ongoing monitoring, and inventory of models.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Bars of favourable outcome rate for two groups. A dashed line marks 80 percent of group A's rate; group B falls below it, so the model is flagged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The 80% rule for disparate impact</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,46 70,192"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,192 388,192"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="92" y="66" width="72" height="126" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="112" width="72" height="80" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="70,91.2 388,91.2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="84" text-anchor="end">80% of A's rate</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="60" text-anchor="middle">Group A</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248" y="107" text-anchor="middle">Group B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="296,93 296,112"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="107" text-anchor="start">gap: flagged</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="112" text-anchor="start">share</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="127" text-anchor="start">given a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="142" text-anchor="start">good</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="157" text-anchor="start">outcome</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="214" text-anchor="middle">Compare outcomes per group, not the input columns.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="229" text-anchor="middle">Dropping the protected column does not help: proxies</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">such as zip code rebuild it. Recheck as people change.</text>
+</svg>
+```
+
 **Why interviewers ask this**
 
 Governance questions separate people who have shipped models into **regulated or high-stakes** environments from people who have only shipped to a dashboard. A junior answer treats fairness as "we removed the gender column" (which doesn't work — proxies leak) and security as "it's behind auth." A senior answer knows that lineage and reproducibility are the substrate of every audit, that fairness must be measured **per slice and continuously**, not once at training, that protected attributes leak through correlated features, and that the biggest privacy risk is often the training data and the logs, not the model weights. Interviewers in fintech, healthcare, and hiring will probe this hard because a governance failure is an existential legal risk, not a latency blip. The signal they want: you can name concrete artifacts (model card, audit log, validation report, per-slice dashboard) and gates, not just say "we take ethics seriously."
@@ -6585,6 +7338,42 @@ How the operational discipline of MLOps changes when the model is a large langua
 **Mental model**
 
 Take the classical MLOps loop — version, test, deploy, monitor, iterate — and ask, at each stage, "what is the artifact now?" In classical MLOps the artifact is a **trained weight file** produced by an expensive training run. In LLMOps, for most teams, the weights are **frozen and vendor-owned**; the artifacts you actually control and change are the **prompt, the retrieval index, the tool definitions, and the eval set.** So the whole discipline shifts left, away from training and toward **configuration + evaluation.** The second shift is that **evaluation is no longer a metric, it's a judgment.** There's no held-out AUC for "was this summary good"; you build golden datasets, use an LLM to judge outputs against a rubric, and run these as **regression tests in CI** so a prompt tweak can't silently break quality. The third shift is **economics as a first-class signal**: every request has a measurable dollar and latency cost that scales with tokens, so cost/latency monitoring sits next to quality monitoring, not below it. Same control loop, different artifacts, fuzzier scoreboard, explicit price tag.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="A request passes an input guardrail, a context you assemble from prompt, retrieved documents and tools, then a frozen vendor model and an output guardrail. An eval set gates every change to the parts you own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What you version around a frozen model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="38" width="160" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Input guardrail</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="82" width="384" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="99" text-anchor="middle">What you own and version</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="108" width="116" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="129.1" text-anchor="middle">Prompt</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="108" width="116" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="129.1" text-anchor="middle">RAG index</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="108" width="116" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="129.1" text-anchor="middle">Tool definitions</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="100" y="174" width="200" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="190.6" text-anchor="middle">Vendor model</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="205.6" text-anchor="middle">weights frozen, not yours</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="232" width="160" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="250.1" text-anchor="middle">Output guardrail</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,66 200,73"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,81L195.5,73L204.5,73Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,154 200,165"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,173L195.5,165L204.5,165Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,214 200,223"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,231L195.5,223L204.5,223Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="176" width="72" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="191.6" text-anchor="middle">Eval set</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="206.6" text-anchor="middle">in CI</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="44,176 44,163"/>
+  <path fill="var(--accent)" d="M44,155L48.5,163L39.5,163Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="184" text-anchor="middle">tokens in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="199" text-anchor="middle">+ tokens out</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="214" text-anchor="middle">= the bill</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Every change to an owned part reruns the evals first.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6950,6 +7739,58 @@ The synthesis topic — no new concepts, just the **system-design and incident-d
 **Mental model**
 
 An MLOps design answer has the same shape as any system-design answer, plus **three extra axes that classical system design ignores: data, model, and the offline-online split.** So run the standard loop — clarify requirements and constraints (QPS, latency budget, freshness, scale, cost), sketch the high-level flow, drill into each component, then discuss failure modes and tradeoffs — but at every box ask the ML-specific questions: *Where do features come from, and are they the same at train and serve time (skew)? What's the label delay, and how do we measure quality without live labels? How does this thing get retrained, and what stops a bad retrain from shipping? What's the rollback?* The diagnosis scenarios invert this: when a model degrades, you walk the **same pipeline backwards** — data in, features, model, serving, feedback — because the failure is somewhere on that path and the discipline is to localize it fast rather than guess "it's drift." The meta-move is to **always separate the training path from the serving path** in your diagram; most MLOps bugs and most interview points live at the seam between them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 295" role="img" aria-label="Two lanes. The training path runs from data through features and training to the registry. The serving path runs from request through online features and the model to a response. They meet at a shared feature definition, a model pointer and logged outcomes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Draw two paths, then check the seam</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="54" text-anchor="start">Training path</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="62" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51.5" y="83.1" text-anchor="middle">Data</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="107" y="62" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150.5" y="83.1" text-anchor="middle">Features</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="62" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249.5" y="83.1" text-anchor="middle">Train</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="305" y="62" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348.5" y="83.1" text-anchor="middle">Registry</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="250" text-anchor="start">Serving path</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="196" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51.5" y="217.1" text-anchor="middle">Request</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="107" y="196" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150.5" y="217.1" text-anchor="middle">Features</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="196" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249.5" y="217.1" text-anchor="middle">Model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="305" y="196" width="87" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348.5" y="217.1" text-anchor="middle">Response</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,79 98,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,79L98,83.5L98,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,79 197,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M205,79L197,83.5L197,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="293,79 296,79"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,79L296,83.5L296,74.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="95,213 98,213"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,213L98,217.5L98,208.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,213 197,213"/>
+  <path fill="currentColor" fill-opacity=".8" d="M205,213L197,217.5L197,208.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="293,213 296,213"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,213L296,217.5L296,208.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="30,196 30,105"/>
+  <path fill="var(--accent)" d="M30,97L34.5,105L25.5,105Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="142" text-anchor="start">logs, late</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="157" text-anchor="start">labels</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,146 150,105"/>
+  <path fill="var(--accent)" d="M150,97L154.5,105L145.5,105Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,146 150,187"/>
+  <path fill="var(--accent)" d="M150,195L145.5,187L154.5,187Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="142" text-anchor="start">one shared</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="157" text-anchor="start">definition</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="348,96 348,126 250,126 250,187"/>
+  <path fill="var(--accent)" d="M250,195L245.5,187L254.5,187Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="146" text-anchor="start">live version: roll</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="161" text-anchor="start">back by re-pointing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Most bugs live where the two paths meet. When accuracy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="287" text-anchor="middle">drops, walk the pipeline backwards before blaming drift.</text>
+</svg>
+```
 
 **Key terms**
 

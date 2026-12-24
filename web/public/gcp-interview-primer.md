@@ -44,6 +44,48 @@ The scaffolding every other GCP topic hangs off: how Google Cloud organises *who
 
 Think of GCP as a **tree of ownership** with a **map of geography** laid across it. The tree: an **organization** node (tied to a Cloud Identity or Workspace domain) at the root, optional **folders** for departments/teams/environments, then **projects**, then the actual resources (VMs, buckets, datasets). IAM allow policies set at any node are *inherited* by everything beneath — grant `roles/viewer` at a folder and every project in it inherits it. The project is the real workhorse: it's the trust boundary, the billing target, the quota bucket, and the unit where you *enable APIs*. Nothing works in a project until its API is turned on. The geography is orthogonal: a **region** (e.g. `europe-west2`) is a metro area; a **zone** (`europe-west2-a`) is a failure domain within it; a **multi-region** (`EU`, `US`) spans several regions for durability. Resources are **global** (VPC, IAM, images), **regional** (subnets, regional MIGs, regional disks), or **zonal** (a single VM, a zonal disk). Get an object's scope wrong and you'll design an outage in.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Ownership tree from organization to folders, projects and resources; a role granted on one folder is inherited by everything beneath it and nothing beside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A grant flows down the tree</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="30" width="160" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50.1" text-anchor="middle">Organization</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,62 200,80 103,80 103,94"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,80 297,80 297,94"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="94" width="182" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="112.6" text-anchor="middle">Folder: prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="127.6" text-anchor="middle">roles/viewer granted here</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="94" width="182" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="112.6" text-anchor="middle">Folder: nonprod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="127.6" text-anchor="middle">not affected</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="103,138 103,154 54.5,154 54.5,168"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="168" width="85" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54.5" y="187.1" text-anchor="middle">Project</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="54.5,198 54.5,212"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="212" width="85" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54.5" y="230.1" text-anchor="middle">VM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="103,138 103,154 151.5,154 151.5,168"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="109" y="168" width="85" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="151.5" y="187.1" text-anchor="middle">Project</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="151.5,198 151.5,212"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="109" y="212" width="85" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="151.5" y="230.1" text-anchor="middle">Bucket</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="297,138 297,154 248.5,154 248.5,168"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="168" width="85" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248.5" y="187.1" text-anchor="middle">Project</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="248.5,198 248.5,212"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="212" width="85" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248.5" y="230.1" text-anchor="middle">VM</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="297,138 297,154 345.5,154 345.5,168"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="303" y="168" width="85" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345.5" y="187.1" text-anchor="middle">Project</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="345.5,198 345.5,212"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="303" y="212" width="85" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345.5" y="230.1" text-anchor="middle">Dataset</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Highlighted: inherits the role. Each project is its own</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">boundary for billing, quota and enabled APIs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Organization** — root node of the hierarchy, one per Cloud Identity/Workspace domain; owns all folders and projects.
@@ -290,6 +332,44 @@ How GCP decides **who can do what to which resource** — the security spine of 
 **Mental model**
 
 An IAM **allow policy** is a list of **bindings**, each binding = one **role** granted to a set of **members** on a **resource**. Ask three questions for any access decision: *who* (member), *what* (role → permissions), *where* (resource, plus everything it inherits from). Permissions are fine-grained (`compute.instances.start`) and are **bundled into roles**; you never grant a raw permission to a user, you grant a role that contains it. Policies **inherit downward** and are **additive** — the effective access at a resource is the union of every allow binding from the resource up to the org. Deny is the exception: **IAM deny policies** are evaluated first and can veto access an allow would otherwise grant. The single most important operational idea: **service accounts are both an identity your workloads act as *and* a resource others get permissions on** — and their **keys are long-lived secrets you should avoid**, replacing them with impersonation or Workload Identity Federation. Least privilege is the north star: start from predefined roles, tighten with custom roles and conditions, and let the Recommender pull back what's unused.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Access decision: a matching deny rule ends in denied; otherwise any allow binding at any level grants access; otherwise denied by default" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How one request is decided</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="32" width="226" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="49.6" text-anchor="middle">Request</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121" y="64.6" text-anchor="middle">who, what permission, which resource</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="121,74 121,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M121,98L116.5,90L125.5,90Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="98" width="226" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="115.6" text-anchor="middle">Does a deny rule match?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121" y="130.6" text-anchor="middle">checked first</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="234,119 278,119"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,119L278,123.5L278,114.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="112" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="99" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="115.6" text-anchor="middle">Denied</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="130.6" text-anchor="middle">a veto</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="121,140 121,158"/>
+  <path fill="currentColor" fill-opacity=".8" d="M121,166L116.5,158L125.5,158Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="157" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="166" width="226" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="183.6" text-anchor="middle">Does any allow binding grant it?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121" y="198.6" text-anchor="middle">organization + folder +</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121" y="213.6" text-anchor="middle">project + resource,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121" y="228.6" text-anchor="middle">all added together</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="234,202 278,202"/>
+  <path fill="var(--accent)" d="M286,202L278,206.5L278,197.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="258" y="195" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="182" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="206.1" text-anchor="middle">Allowed</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="121,238 121,248"/>
+  <path fill="currentColor" fill-opacity=".8" d="M121,256L116.5,248L125.5,248Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="251" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="256" width="226" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="274.1" text-anchor="middle">Denied by default</text>
+</svg>
+```
 
 **Key terms**
 
@@ -581,6 +661,46 @@ GCP's **Infrastructure-as-a-Service** virtual machines — the most configurable
 
 Compute Engine is **rentable Linux/Windows boxes on Google's infrastructure**, and the whole game is choosing the right *shape*, the right *resilience*, and the right *price lever*. Shape = machine family (which balances vCPU:memory:accelerator) + size, with **custom machine types** when no predefined size fits. Resilience is almost never a single VM: you bake an **image**, describe the VM in an **instance template**, and let a **MIG** run N copies with **autohealing** (recreate unhealthy VMs) and **autoscaling** (add/remove on load), spread across zones with a **regional MIG**. Price has three big levers: run **Spot VMs** for interruptible work (deep discount, can be reclaimed), let **sustained-use discounts** apply automatically for steady VMs, and buy **committed-use discounts** for predictable baseline. The final mental check is *"should this even be a VM?"* — Compute Engine is the right answer when you need full OS control, GPUs, specific licensing, or lift-and-shift; **Cloud Run** or **GKE** are better when you have containers and want to stop managing machines.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="An image feeds an instance template, which a regional managed instance group uses to run VMs in three zones, recreating a failed VM and adding one under load" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A fleet from one template</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="34" width="96" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="50.6" text-anchor="middle">Image</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="65.6" text-anchor="middle">OS and config</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,54 126,54"/>
+  <path fill="currentColor" fill-opacity=".8" d="M134,54L126,58.5L126,49.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="136" y="34" width="140" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="50.6" text-anchor="middle">Instance template</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="65.6" text-anchor="middle">machine, disk, network</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="206,74 206,90"/>
+  <path fill="var(--accent)" d="M206,98L201.5,90L210.5,90Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="8" y="98" width="384" height="146" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="18" y="115" text-anchor="start">Regional managed instance group</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="124" width="118" height="110" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="77" y="140" text-anchor="middle">Zone a</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="28" y="148" width="98" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="166.1" text-anchor="middle">VM</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="124" width="118" height="110" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="140" text-anchor="middle">Zone b</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="151" y="148" width="98" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="166.1" text-anchor="middle">VM failed</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="124" width="118" height="110" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="140" text-anchor="middle">Zone c</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="148" width="98" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="323" y="166.1" text-anchor="middle">VM</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="28" y="196" width="98" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="77" y="214.1" text-anchor="middle">VM</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="151" y="196" width="98" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="214.1" text-anchor="middle">New VM</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="196" width="98" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="323" y="214.1" text-anchor="middle">Extra VM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,176 200,187"/>
+  <path fill="var(--accent)" d="M200,195L195.5,187L204.5,187Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="261" text-anchor="middle">Zone b: autohealing recreates what fails its check.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">Zone c: autoscaling adds a VM when load rises.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Machine family/type** — a shape (vCPU:memory ratio, accelerators). E2/N = general, C = compute-optimised, M = memory-optimised, A/G = accelerator.
@@ -816,6 +936,37 @@ GCP's serverless compute spectrum — the three products you reach for when you 
 **Mental model**
 
 Think of GCP serverless as one spectrum ordered by how much you hand over. App Engine hands over the most (you give it code, it decides almost everything) but is the most opinionated and legacy. Cloud Functions hands over a single function and an event source. Cloud Run hands over a **container that speaks HTTP** and nothing else — you keep full control of the runtime, base image, and binaries, but Google runs the fleet, autoscaler, and TLS. The key insight that trips up people coming from AWS Lambda: **Cloud Run instances handle many concurrent requests** (default 80, up to 1000), not one-at-a-time. So one warm instance serves a burst; you're billed for instance-time, not per-invocation-times-duration. This changes cost math, connection-pool sizing, and how you reason about cold starts entirely. Everything scales **to zero** by default (you pay nothing idle), and everything scales **up** by adding instances. Set **min-instances** to trade money for latency (no cold starts); set **max-instances** to protect downstream databases from a scale-out stampede.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Six simultaneous requests need six instances at one request each, but share a single Cloud Run instance" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Six requests arrive at once</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">One request per instance (AWS Lambda)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="40" cy="76" r="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="74" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="104" cy="76" r="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="168" cy="76" r="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="232" cy="76" r="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="296" cy="76" r="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="330" y="56" width="60" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="360" cy="76" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="114" text-anchor="start">6 instances: up to 6 cold starts, 6 sets of DB connections</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,130 392,130"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="154" text-anchor="start">Many per instance (Cloud Run)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="166" width="380" height="40" rx="8"/>
+  <circle fill="var(--accent)" cx="40" cy="186" r="6"/>
+  <circle fill="var(--accent)" cx="104" cy="186" r="6"/>
+  <circle fill="var(--accent)" cx="168" cy="186" r="6"/>
+  <circle fill="var(--accent)" cx="232" cy="186" r="6"/>
+  <circle fill="var(--accent)" cx="296" cy="186" r="6"/>
+  <circle fill="var(--accent)" cx="360" cy="186" r="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="224" text-anchor="start">1 instance: default limit 80 at a time, up to 1000</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="248" text-anchor="start">min-instances: warm floor.  max-instances: protects the DB.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1064,6 +1215,42 @@ Google Kubernetes Engine — Google's managed Kubernetes, and the "real Kubernet
 
 Kubernetes has a **control plane** (API server, scheduler, etcd, controllers) and **data plane** (worker nodes running your pods). GKE always manages the control plane for you. The Autopilot-vs-Standard choice is about the **data plane**: in **Standard** you own node pools — you pick machine types, count, autoscaling, and you pay per node (even for unused capacity). In **Autopilot** Google owns the nodes entirely — you just submit pods with resource requests, and you pay **per pod's requested resources**. Autopilot is "Kubernetes as an API without node ops"; Standard is "managed control plane, your nodes, your knobs." The second mental shift: GKE is **VPC-native** — pods and services get real VPC IPs from **alias IP ranges**, so they're first-class in your network (routable, firewall-able, load-balanceable via NEGs) rather than hidden behind node NAT. The third: authentication from pods to GCP APIs should go through **Workload Identity** (federating a Kubernetes service account to a GCP service account), never through mounted SA key files.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="In GKE Standard the node is billed including its empty space; in Autopilot only the pod requests are billed and Google owns the nodes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What you pay for</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="40" width="186" height="168" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="57" text-anchor="middle">Standard</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="40" width="186" height="168" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="57" text-anchor="middle">Autopilot</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="66" width="166" height="60" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="26" y="81" text-anchor="start">Node 1: yours</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="216" y="66" width="166" height="60" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="81" text-anchor="start">Node: Google's</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="90" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="107.1" text-anchor="middle">Pod</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="90" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="107.1" text-anchor="middle">Pod</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="76" y="90" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="107.1" text-anchor="middle">Pod</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="90" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="107.1" text-anchor="middle">Pod</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="134" width="166" height="60" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="26" y="149" text-anchor="start">Node 2: yours</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="216" y="134" width="166" height="60" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="149" text-anchor="start">Node: Google's</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="158" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="175.1" text-anchor="middle">Pod</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="158" width="44" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="175.1" text-anchor="middle">Pod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="175" text-anchor="middle">unused</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="226" text-anchor="middle">Billed per node,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="242" text-anchor="middle">empty space included</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="226" text-anchor="middle">Billed per pod request,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="242" text-anchor="middle">no nodes to manage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Highlighted: what appears on the bill.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Autopilot** — fully-managed nodes; pay per pod resource request; Google enforces security/best-practice defaults.
@@ -1304,6 +1491,35 @@ Cloud Storage — GCP's object store (≈ S3), and one of the highest-frequency 
 **Mental model**
 
 Cloud Storage is a **flat key-value store of immutable objects** grouped into **globally-unique-named buckets** — "folders" are just a UI convention over `/` in key names; there are no real directories. Two independent axes define a bucket: **where it lives** (location type — one region, two regions, or a continent-wide multi-region) and **how each object is priced for access** (storage class). Location trades durability-of-availability and latency against cost; storage class trades cheap at-rest storage against retrieval fees and minimum-duration commitments. Unlike S3's historical eventual consistency, **Cloud Storage is strongly consistent globally** — a successful write is immediately readable everywhere, list operations are consistent, no read-after-write surprises. Two more pillars: **lifecycle management** automates the storage-class-down-and-delete journey over an object's life, and **access control** should be **uniform bucket-level (IAM)**, not per-object ACLs. Think "durable bytes with policy attached," and most questions answer themselves.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="From Standard to Archive the storage price falls while the retrieval fee and minimum storage duration rise" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Colder: cheap to keep, dear to read</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="36" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="78" y="46" text-anchor="start">storage price</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="36" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="46" text-anchor="start">retrieval fee</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,174 392,174"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="68" width="30" height="106" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="168" text-anchor="middle">none</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="191" text-anchor="middle">Standard</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="207" text-anchor="middle">none</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="100" width="30" height="74" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="140" width="30" height="34" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="152" y="191" text-anchor="middle">Nearline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="207" text-anchor="middle">30 days</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="216" y="126" width="30" height="48" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="108" width="30" height="66" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248" y="191" text-anchor="middle">Coldline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="207" text-anchor="middle">90 days</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="312" y="148" width="30" height="26" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="68" width="30" height="106" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="191" text-anchor="middle">Archive</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="207" text-anchor="middle">365 days</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227" text-anchor="middle">Second line: minimum storage duration.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">Bars show the order only, not real prices.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1549,6 +1765,43 @@ The block and file storage that sits *underneath* your compute — the disks a C
 
 Think in three axes: **attachment**, **durability**, and **performance shape**. *Attachment*: Persistent Disk and Hyperdisk are **network-attached block storage** — they live on Google's storage fabric, not inside the physical server, so a VM can stop and its disk survives, and the disk can be re-attached elsewhere. Local SSD is **physically attached** to the host — blazing fast and ultra-low-latency, but it evaporates the moment the VM stops, is live-migrated, or terminates. *Durability*: zonal PD survives a VM but not a zone failure; **regional PD** synchronously replicates every write to a second zone so you can force-attach in a surviving zone. *Performance shape*: legacy PD ties performance to the size you provision (bigger disk = more IOPS), which wastes money when you need IOPS but not capacity — **Hyperdisk breaks that coupling**, letting you dial capacity, IOPS, and throughput independently. For a *shared* filesystem across many VMs or GKE pods, block storage is the wrong tool — reach for **Filestore** (managed NFS).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Local SSD sits inside the host with the VM; Persistent Disk is reached over the network and regional PD copies every write to a second zone" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the bytes live</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="40" width="232" height="196" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="56" text-anchor="start">Zone a</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="256" y="40" width="136" height="196" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="56" text-anchor="start">Zone b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="64" width="212" height="76" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="80" text-anchor="start">Physical host</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="28" y="88" width="86" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="113.1" text-anchor="middle">VM</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="88" width="86" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="177" y="105.6" text-anchor="middle">Local SSD</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177" y="120.6" text-anchor="middle">ephemeral</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="114,109 134,109"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="71,130 71,176"/>
+  <path fill="var(--accent)" d="M71,184L66.5,176L75.5,176Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="162" text-anchor="start">over the network</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="186" width="150" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="93" y="202.6" text-anchor="middle">Persistent Disk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="93" y="217.6" text-anchor="middle">survives the VM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="168,206 258,206"/>
+  <path fill="var(--accent)" d="M266,206L258,210.5L258,201.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="268" y="186" width="114" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="202.6" text-anchor="middle">Second copy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="217.6" text-anchor="middle">in sync</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="88" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="105.6" text-anchor="middle">Standby VM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="120.6" text-anchor="middle">attach on failure</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="325,186 325,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M325,132L329.5,140L320.5,140Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">VM stops: Local SSD data is gone, the disk stays.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Zone lost: regional PD still has every write.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">Neither is a backup; that is what snapshots are for.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Persistent Disk (PD)** — network-attached, durable block storage; types pd-standard (HDD), pd-balanced, pd-ssd, pd-extreme.
@@ -1764,6 +2017,48 @@ The virtual network that everything else runs on — the GCP **Virtual Private C
 **Mental model**
 
 Start from the single fact that reframes everything: **a VPC is global**. Unlike AWS where a VPC is region-scoped, a GCP VPC spans every region, and you carve out **regional subnets** inside it. Two VMs in different regions on the same VPC talk over Google's private backbone using internal IPs — no peering, no gateways. **Firewall rules are attached to the VPC** (not to subnets or instances directly) and are **stateful** — allow the inbound and the return traffic is automatically permitted. There's an **implied allow-egress** and **implied deny-ingress** at priority 65535 that your rules override by priority. Instances get private internal IPs by default; reaching the internet requires either an **external IP** or, for private VMs, **Cloud NAT** for egress. Reaching Google APIs privately is **Private Google Access**; reaching Google/third-party *services* privately is **Private Service Connect**. For connecting VPCs or on-prem, you're choosing among **peering**, **Shared VPC**, **VPN**, and **Interconnect** — each with different transitivity, scale, and cost.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="One global VPC spans two regions, each with its own subnet; VMs talk over internal IPs, and Cloud NAT gives a private VM outbound internet only" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The VPC is global, subnets are regional</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="8" y="40" width="384" height="154" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="18" y="57" text-anchor="start">One VPC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="66" width="140" height="118" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="82" text-anchor="middle">Region 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="90" width="120" height="84" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="106" text-anchor="middle">subnet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="116" width="80" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="132.6" text-anchor="middle">VM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="147.6" text-anchor="middle">internal IP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="66" width="140" height="118" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="82" text-anchor="middle">Region 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="90" width="120" height="84" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="106" text-anchor="middle">subnet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="116" width="80" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="132.6" text-anchor="middle">VM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="147.6" text-anchor="middle">internal IP</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,136 142,136"/>
+  <path fill="var(--accent)" d="M134,136L142,131.5L142,140.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,136 258,136"/>
+  <path fill="var(--accent)" d="M266,136L258,140.5L258,131.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="112" text-anchor="middle">private</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126" text-anchor="middle">backbone</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,156 90,206"/>
+  <path fill="currentColor" fill-opacity=".8" d="M90,214L85.5,206L94.5,206Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="216" width="120" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="230.6" text-anchor="middle">Cloud NAT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="245.6" text-anchor="middle">outbound only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,226 260,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,226L260,230.5L260,221.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="216" width="112" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="238.1" text-anchor="middle">Internet</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="268,243 230,243"/>
+  <path fill="currentColor" fill-opacity=".8" d="M222,243L230,238.5L230,247.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,237 216,249"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,249 216,237"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">No peering or gateway is needed between the regions.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2031,6 +2326,52 @@ The edge of your architecture — how users **find** your service (DNS), how con
 
 Think of a request's journey from the outside in. **(1) Name resolution** — the client asks DNS for your hostname; **Cloud DNS** is the authoritative server, and its **routing policies** can hand back different answers by weight, geography, or health (failover). **(2) Anycast front door** — the answer is a **global anycast IP** fronting Google's **global external Application Load Balancer**; every user hits the *nearest* Google POP for the *same* IP. **(3) Edge cache** — **Cloud CDN** is a feature you enable on an LB **backend**; cacheable responses are served straight from the POP (a cache hit never touches your origin). **(4) Security & TLS** — **Certificate Manager** provides the SSL cert the LB uses to terminate HTTPS, an **SSL policy** pins minimum TLS version/ciphers, and **Cloud Armor** filters at the edge before traffic proceeds. **(5) Origin** — on a cache miss, the LB routes to a **backend service** (VMs/GKE/Cloud Run) or a **backend bucket** (Cloud Storage for static assets). The key mental shift: **CDN, certs, and Armor are all attached to the load balancer**, not standalone products.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="User resolves a name with Cloud DNS to one anycast IP, reaches the load balancer at the nearest edge where certificates, CDN and Armor attach; a cache hit returns at once, a miss goes to a backend" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One request, outside in</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="34" width="130" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="56.1" text-anchor="middle">User</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="34" width="130" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="285" y="56.1" text-anchor="middle">Cloud DNS</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="138,44 210,44"/>
+  <path fill="currentColor" fill-opacity=".8" d="M218,44L210,48.5L210,39.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="39" text-anchor="middle">name?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="220,61 148,61"/>
+  <path fill="currentColor" fill-opacity=".8" d="M140,61L148,56.5L148,65.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="77" text-anchor="middle">one anycast IP</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,70 60,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,112L55.5,104L64.5,104Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="96" text-anchor="end">request</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,112 104,80"/>
+  <path fill="var(--accent)" d="M104,72L108.5,80L99.5,80Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="111" y="96" text-anchor="start">cache hit: served from the edge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="112" width="384" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="130" text-anchor="middle">Global load balancer, nearest edge location</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="140" width="112" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="157.1" text-anchor="middle">Certificate</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="172.1" text-anchor="middle">Manager</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="187.1" text-anchor="middle">cert for TLS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="140" width="112" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="164.6" text-anchor="middle">Cloud CDN</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="179.6" text-anchor="middle">cache</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="140" width="112" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="164.6" text-anchor="middle">Cloud Armor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="179.6" text-anchor="middle">filters attacks</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,196 200,228"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="222" text-anchor="start">cache miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,228 103,228 103,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M103,248L98.5,240L107.5,240Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,228 297,228 297,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M297,248L292.5,240L301.5,240Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="248" width="170" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="266.6" text-anchor="middle">Backend service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="281.6" text-anchor="middle">VMs, GKE, Cloud Run</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="248" width="170" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="266.6" text-anchor="middle">Backend bucket</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="281.6" text-anchor="middle">static files</text>
+</svg>
+```
+
 **Key terms**
 
 - **Cloud DNS** — managed, authoritative, 100%-SLA DNS with **public** and **private** zones; anycast name servers.
@@ -2264,6 +2605,48 @@ How Google Cloud fronts traffic — the Cloud Load Balancing family, how request
 
 Think of a Google Cloud load balancer as a **stack of decomposed resources**, not one appliance. A *forwarding rule* binds an IP + port to a *target proxy* (HTTP(S)/TCP/SSL) or directly to a *backend service* (for passthrough L4). The target proxy consults a *URL map* (L7 only) that host/path-routes to one of several *backend services*. Each backend service points at *backends* — managed instance groups or NEGs — and is guarded by a *health check*. The killer property of Google's external L7/L4 proxy load balancers is that the VIP is a **global anycast address** announced from every Google edge PoP: a user in Tokyo and a user in Frankfurt hit the *same IP* but land on the nearest healthy backend. The LB is software-defined and effectively infinitely scalable — there is **no pre-warming** (unlike AWS ELB), and you never manage LB instances. Regional and passthrough LBs are the exceptions to "global". Internally, a load balancer is where CDN, Cloud Armor (WAF/DDoS), TLS termination, and identity-aware proxy all attach.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="A load balancer as a chain: forwarding rule, target proxy, URL map, then one of several backend services, each with its backends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A load balancer is a chain of parts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="30" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="46.6" text-anchor="middle">Forwarding rule</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="61.6" text-anchor="middle">one IP and port</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,70 200,73"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,81L195.5,73L204.5,73Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="82" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="98.6" text-anchor="middle">Target proxy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="113.6" text-anchor="middle">ends the client connection, TLS</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,122 200,125"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,133L195.5,125L204.5,125Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="134" width="220" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="150.6" text-anchor="middle">URL map</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="165.6" text-anchor="middle">picks by host and path</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,174 200,184"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,184 100,184 100,198"/>
+  <path fill="var(--accent)" d="M100,206L95.5,198L104.5,198Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,184 300,184 300,198"/>
+  <path fill="var(--accent)" d="M300,206L295.5,198L304.5,198Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="199" text-anchor="end">/api</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="199" text-anchor="start">/shop</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="206" width="184" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="221.6" text-anchor="middle">Backend service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="236.6" text-anchor="middle">plus a health check</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,244 100,252"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,260L95.5,252L104.5,252Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="260" width="184" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="275.6" text-anchor="middle">Instance group</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="290.6" text-anchor="middle">autoscaled VMs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="208" y="206" width="184" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="221.6" text-anchor="middle">Backend service</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="236.6" text-anchor="middle">plus a health check</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,244 300,252"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,260L295.5,252L304.5,252Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="260" width="184" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="275.6" text-anchor="middle">Zonal NEG</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="290.6" text-anchor="middle">IP and port, such as pods</text>
+</svg>
+```
+
 **Key terms**
 
 - **Forwarding rule** — the IP+protocol+port entry point; maps traffic to a target proxy or backend service.
@@ -2492,6 +2875,53 @@ Google Cloud's three managed relational databases and, critically, **when to rea
 
 Picture a **capability ladder**. **Cloud SQL** is "a managed VM running MySQL/Postgres/SQL Server" — single primary, vertical scaling, HA via a hot standby, read replicas for read scaling. It's the default for OLTP that fits on one machine (up to ~64 TB) and speaks stock SQL wire protocols. **AlloyDB** is the next rung for PostgreSQL: it disaggregates compute from a distributed storage layer, adds an in-memory **columnar engine** so the *same* database serves fast transactions *and* analytical queries, and scales reads far past Cloud SQL — Google's answer to Amazon Aurora. **Cloud Spanner** is a different species: a horizontally scalable, globally distributed relational database that keeps **strong (external) consistency** across regions using **TrueTime** (GPS + atomic clocks bounding clock uncertainty). You add nodes/processing units and it re-shards ("splits") automatically; there's no single primary to outgrow. The tradeoff ladder is: pick the *lowest* rung that meets your scale/availability needs, because each rung up costs more and constrains schema/query flexibility.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Cloud SQL has one primary with a synchronous standby and asynchronous replica; AlloyDB puts a primary and read pool on shared storage; Spanner spreads splits across nodes that all take writes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three rungs, three shapes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="56" text-anchor="start">Cloud SQL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="71" text-anchor="start">one machine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="86" text-anchor="start">takes writes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="48" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="72.1" text-anchor="middle">Primary</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,60 230.3,53.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,51L231.5,57.5L229.1,48.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="206,76 230.3,82.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M238,85L229.1,87.2L231.5,78.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="38" width="152" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="55.1" text-anchor="middle">Standby: sync, failover</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="72" width="152" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="89.1" text-anchor="middle">Replica: async, reads</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,110 392,110"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="136" text-anchor="start">AlloyDB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="151" text-anchor="start">PostgreSQL,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="166" text-anchor="start">more read scale</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="122" width="124" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="184" y="140.1" text-anchor="middle">Primary</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="122" width="124" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="140.1" text-anchor="middle">Read pool</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="184,150 184,158"/>
+  <path fill="var(--accent)" d="M184,166L179.5,158L188.5,158Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,166 330,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,152L334.5,160L325.5,160Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="167" width="270" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="184.1" text-anchor="middle">shared storage layer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,206 392,206"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="232" text-anchor="start">Spanner</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="247" text-anchor="start">writes scale</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="262" text-anchor="start">out, globally</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="218" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="234.6" text-anchor="middle">Node 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="249.6" text-anchor="middle">splits</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="215" y="218" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="234.6" text-anchor="middle">Node 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="249.6" text-anchor="middle">splits</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="308" y="218" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="234.6" text-anchor="middle">Node 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="249.6" text-anchor="middle">splits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="275" text-anchor="middle">add nodes and the splits spread out</text>
+</svg>
+```
+
 **Key terms**
 
 - **Cloud SQL** — managed MySQL, PostgreSQL, SQL Server; regional HA, read replicas, up to ~64 TB.
@@ -2711,6 +3141,47 @@ Google Cloud's two flagship NoSQL databases and how to choose between them (and 
 **Mental model**
 
 Firestore and Bigtable solve opposite problems, so never treat "NoSQL" as one thing. **Firestore** is a **document database for application state and client apps** — think a JSON tree of collections and documents, with a serverless, pay-per-operation model, **strong consistency**, **real-time sync** to phones/browsers, offline support, and **security rules** so untrusted clients can talk to it directly. It's optimised for **many entities, modest per-entity size, and rich point/query access** — the backend for a mobile app, chat, or a SaaS document store. **Bigtable** is a **wide-column, sparse, sorted map** (`row key → column families → cells`) built for **massive scale and throughput**: petabytes, millions of reads/writes per second, single-digit-millisecond latency, driven almost entirely by a **carefully designed row key**. It has **no secondary indexes, no cross-row transactions, and no SQL** — you get fast lookups and range scans by row key and nothing else. Its home is time-series, IoT telemetry, AdTech, financial ticks, and serving features to analytics/ML. The design axis: Firestore optimises for **developer ergonomics and flexible queries at app scale**; Bigtable optimises for **raw scale and predictable latency at the cost of query flexibility and up-front key design**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="With a timestamp row key every new write lands on the last tablet; leading with the device ID spreads the writes over all tablets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The row key decides which node works</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Key: timestamp</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="88" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="105.6" text-anchor="middle">Node 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="120.6" text-anchor="middle">older rows</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="88" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="105.6" text-anchor="middle">Node 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="120.6" text-anchor="middle">older rows</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="272" y="88" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="105.6" text-anchor="middle">Node 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="120.6" text-anchor="middle">newest rows</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="301,54 301,78"/>
+  <path fill="var(--accent)" d="M301,86L296.5,78L305.5,78Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="331,54 331,78"/>
+  <path fill="var(--accent)" d="M331,86L326.5,78L335.5,78Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="361,54 361,78"/>
+  <path fill="var(--accent)" d="M361,86L356.5,78L365.5,78Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="74" text-anchor="end">every new write</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="146" text-anchor="middle">One node is the limit, however many you add.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,158 392,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="180" text-anchor="start">Key: device ID, then time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="224" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="241.6" text-anchor="middle">Node 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="256.6" text-anchor="middle">devices A to H</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="141" y="224" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="241.6" text-anchor="middle">Node 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256.6" text-anchor="middle">devices I to P</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="272" y="224" width="118" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="241.6" text-anchor="middle">Node 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="256.6" text-anchor="middle">devices Q to Z</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="69,192 69,214"/>
+  <path fill="var(--accent)" d="M69,222L64.5,214L73.5,214Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,192 200,214"/>
+  <path fill="var(--accent)" d="M200,222L195.5,214L204.5,214Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="331,192 331,214"/>
+  <path fill="var(--accent)" d="M331,222L326.5,214L335.5,214Z"/>
+</svg>
+```
 
 **Key terms**
 
@@ -2991,6 +3462,66 @@ GCP's analytics crown jewel and the services that feed it. BigQuery is a **serve
 
 Think of BigQuery as **"SQL over object storage with a giant elastic query engine bolted on."** Your table data lives as compressed columnar files in Colossus (Google's distributed filesystem), completely separate from the compute that queries it. When you run a query, Dremel shatters it into a tree of thousands of parallel workers ("slots") that each scan a slice of the relevant columns, and the Jupiter network shuffles intermediate results between them. Two consequences fall out of this: first, **you pay for columns scanned, not rows returned** — `SELECT one_col` from a billion-row table is cheap, `SELECT *` is expensive; second, **there is no index to tune** — you shape cost and speed by pruning what gets scanned (partitions and clusters), not by building B-trees. The other mental shift: BigQuery is an **OLAP / analytics** engine, not a database. It is built for scanning huge datasets in seconds, not for single-row lookups or high-frequency updates. If your access pattern is "fetch user 12345 by primary key in 5ms," BigQuery is the wrong tool — reach for Cloud SQL, Spanner, or Bigtable instead.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A query for every column with no filter scans the whole table; a query for one column on one day scans a single block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">You pay for what is scanned</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="49" text-anchor="middle">SELECT *</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61.5" y="64" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="44" y="70" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="44" y="97" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="44" y="124" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="44" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96.5" y="64" text-anchor="middle">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="70" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="97" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="124" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131.5" y="64" text-anchor="middle">c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="70" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="97" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="124" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166.5" y="64" text-anchor="middle">d</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="70" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="97" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="124" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="87" text-anchor="end">Mon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="114" text-anchor="end">Tue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="141" text-anchor="end">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="168" text-anchor="end">Thu</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="196" text-anchor="middle">whole table billed</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="49" text-anchor="middle">SELECT c, Wed only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263.5" y="64" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="70" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="97" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="124" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298.5" y="64" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="281" y="70" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="281" y="97" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="281" y="124" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="281" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333.5" y="64" text-anchor="middle">c</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="70" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="97" width="33" height="25" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="124" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="368.5" y="64" text-anchor="middle">d</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="351" y="70" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="351" y="97" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="351" y="124" width="33" height="25" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="351" y="151" width="33" height="25" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="87" text-anchor="end">Mon</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="114" text-anchor="end">Tue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="141" text-anchor="end">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="168" text-anchor="end">Thu</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="316" y="196" text-anchor="middle">one block billed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Columns: stored separately, so pick only what you need.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">Rows: partitioned by day, so other days are skipped.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Slot** — a unit of BigQuery compute (a virtual CPU); queries consume slots in parallel. On-demand gives you a large shared pool; capacity pricing lets you reserve them.
@@ -3253,6 +3784,57 @@ GCP's asynchronous messaging backbone — the services that decouple producers f
 
 Think of Pub/Sub as a **globally-distributed, infinitely-scalable buffer between systems that shouldn't know about each other.** Publishers send messages to a **topic** and immediately move on — they don't know or care who's listening. Each **subscription** attached to a topic gets its own independent copy of every message, and subscribers consume from subscriptions. That single design gives you two superpowers: **decoupling** (producer and consumer scale, deploy, and fail independently) and **fan-out** (add a new subscription and a whole new consumer starts getting every message without touching the publisher). The mental shift from a queue like SQS is that Pub/Sub combines pub-sub *topics* (SNS-style fan-out) and durable *subscriptions* (SQS-style buffered consumption) into one product — one topic, many subscriptions, each a durable independent stream. Two hard truths to internalize: delivery is **at-least-once** (so consumers must be **idempotent**), and messages are unordered by default (opt into ordering keys). Everything else — retention, replay, dead-letter, exactly-once — is a refinement on top of "durable, at-least-once, decoupled fan-out."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="One topic copies each message to three subscriptions; each keeps its own backlog, and an unacknowledged message is sent again, then goes to a dead-letter topic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One topic, a copy per subscription</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="44" width="92" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="66.1" text-anchor="middle">Publisher</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="54,80 54,102"/>
+  <path fill="var(--accent)" d="M54,110L49.5,102L58.5,102Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="112" width="92" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="136.1" text-anchor="middle">Topic</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,132 122,132 122,64 138,64"/>
+  <path fill="var(--accent)" d="M146,64L138,68.5L138,59.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="40" width="120" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="58" text-anchor="middle">Subscription</text>
+  <circle fill="var(--accent)" cx="199" cy="74" r="4.5"/>
+  <circle fill="var(--accent)" cx="217" cy="74" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="268,64 296,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,64L296,68.5L296,59.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="40" width="86" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="60.6" text-anchor="middle">Consumer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="75.6" text-anchor="middle">billing</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,132 138,132"/>
+  <path fill="var(--accent)" d="M146,132L138,136.5L138,127.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="108" width="120" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="126" text-anchor="middle">Subscription</text>
+  <circle fill="var(--accent)" cx="208" cy="142" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="268,132 296,132"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,132L296,136.5L296,127.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="108" width="86" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="128.6" text-anchor="middle">Consumer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="143.6" text-anchor="middle">email</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,132 122,132 122,200 138,200"/>
+  <path fill="var(--accent)" d="M146,200L138,204.5L138,195.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="176" width="120" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="194" text-anchor="middle">Subscription</text>
+  <circle fill="var(--accent)" cx="181" cy="210" r="4.5"/>
+  <circle fill="var(--accent)" cx="199" cy="210" r="4.5"/>
+  <circle fill="var(--accent)" cx="217" cy="210" r="4.5"/>
+  <circle fill="var(--accent)" cx="235" cy="210" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="268,194 296,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,194L296,198.5L296,189.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="176" width="86" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="196.6" text-anchor="middle">Consumer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="211.6" text-anchor="middle">audit</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="306,210 278,210"/>
+  <path fill="var(--accent)" d="M270,210L278,205.5L278,214.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="392" y="242" text-anchor="end">no ack in time: sent again, so be idempotent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="258" text-anchor="end">keeps failing: moved to a dead-letter topic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="274" text-anchor="end">Dots: each subscription has its own backlog.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Topic** — the named channel publishers send messages to.
@@ -3489,6 +4071,44 @@ GCP's managed in-memory data store — **Memorystore** — and the caching think
 **Mental model**
 
 A cache is a **bet that reads repeat**: you keep a small, hot slice of data in fast memory so most reads never touch the slow, expensive backing store. The economics are stark — a Redis lookup is sub-millisecond in RAM; a database query or cross-service call is milliseconds to tens of milliseconds and consumes precious DB connections/CPU. So caching does three things at once: **cuts latency**, **offloads the database** (fewer queries, so the DB scales further), and **reduces cost** (a cheap cache node absorbs load that would otherwise need a bigger, pricier database). The mental discipline is that a cache is **not a source of truth** — it's a disposable, best-effort copy. That reframes every hard problem: staleness (the copy drifts from truth), invalidation (when to throw the copy away), and durability (you must be able to lose the whole cache and still be correct, just slower). Design so that a cold or wiped cache degrades performance, never correctness. And know the two canonical caches: **Redis** (rich data structures, replication, persistence, HA — a "data structure server") vs **Memcached** (dead-simple, multi-threaded, sharded key-value — pure ephemeral cache).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Cache-aside sequence: the first read misses, goes to the database and stores the row with a TTL; the next read is served from the cache" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cache-aside: miss once, then hit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="56.1" text-anchor="middle">App</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,66 60,282"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Cache</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,66 200,282"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="38" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="56.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,66 340,282"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,92 190,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,92L190,96.5L190,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="86" text-anchor="middle">1  get key</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,116 70,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M62,116L70,111.5L70,120.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="110" text-anchor="middle">miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,142 330,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M338,142L330,146.5L330,137.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="136" text-anchor="middle">2  query</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,166 70,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M62,166L70,161.5L70,170.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="160" text-anchor="middle">row</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,192 190,192"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,192L190,196.5L190,187.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="186" text-anchor="middle">3  store with TTL</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="12,212 388,212"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="228" text-anchor="middle">next read</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,242 190,242"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,242L190,246.5L190,237.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="129" y="236" text-anchor="middle">get key</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,268 70,268"/>
+  <path fill="var(--accent)" d="M62,268L70,263.5L70,272.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="131" y="262" text-anchor="middle">hit: no database</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3731,6 +4351,38 @@ Google Cloud's built-in observability stack — formerly branded **Stackdriver**
 **Mental model**
 
 Think of it as **collect → route → analyze → alert**, with three parallel pipelines. Metrics are time-series (a metric type + labels + points) that Cloud Monitoring scrapes or receives; you query them with **MQL** or **PromQL** and watch them on dashboards, uptime checks, and alerting policies. Logs are structured JSON entries that flow into the **Log Router**, which evaluates **sinks** — every log first hits the `_Default` and `_Required` buckets, and you add sinks to export elsewhere (BigQuery for SQL analysis, Cloud Storage for cheap archive, Pub/Sub for streaming to third parties) or exclusion filters to drop noise before you pay to store it. Traces are spans stitched into a request timeline. The senior mental shift: these are not three separate tools you check in isolation — an incident is a *correlation* exercise. A metric alert ("p99 latency up") sends you to traces (which span got slow) and logs (what error that service logged at that trace ID). Design your telemetry so that pivot is one click: consistent labels, trace context propagated, log-based metrics bridging logs into the metrics world.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A latency metric crosses its alert threshold, the trace shows one slow span, and the log entry with the same trace ID gives the error" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One incident, three signals</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="38" width="384" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="56" text-anchor="start">Metric</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="72" text-anchor="start">something is slow</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="150,68 382,68"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="62" text-anchor="start">alert threshold</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,98 190,96 230,98 262,95 280,84 292,54 306,48 322,52 340,50 382,53"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,110 90,126"/>
+  <path fill="var(--accent)" d="M90,134L85.5,126L94.5,126Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="126" text-anchor="start">same time window</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="134" width="384" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="152" text-anchor="start">Trace</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="168" text-anchor="start">which span</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="142" width="232" height="15" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="153.5" text-anchor="start">request</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="161" width="40" height="15" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="172.5" text-anchor="start">auth</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="180" width="170" height="21" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="289" y="194.5" text-anchor="middle">database call</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,210 90,226"/>
+  <path fill="var(--accent)" d="M90,234L85.5,226L94.5,226Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="226" text-anchor="start">same trace ID</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="234" width="384" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="252" text-anchor="start">Log</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="268" text-anchor="start">why</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="256" text-anchor="start">ERROR  connection pool exhausted</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="271" text-anchor="start">trace: the same ID</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3991,6 +4643,39 @@ The dedicated security services that sit *alongside* IAM to give you encryption,
 **Mental model**
 
 Think in **layers of defense**, each a different service. **Data at rest** — everything on GCP is encrypted by default with Google-managed keys; you upgrade control with **CMEK** (your key in KMS) or **CSEK/EKM** (your key material, even off-platform). Under the hood it's **envelope encryption**: data is encrypted with a data key, and the data key is encrypted by a key-encryption key in KMS. **Secrets** (API keys, DB passwords) don't belong in code or env-var configs — they live in **Secret Manager**, versioned and IAM-controlled, fetched at runtime. **The network edge** — the external Application Load Balancer fronts your app, and **Cloud Armor** applies WAF rules, OWASP protection, rate limiting, and DDoS absorption before traffic reaches you. **Access** — instead of a VPN, **IAP** brokers per-request, identity-and-context-aware access (BeyondCorp: trust the identity + device, not the network location). **Blast-radius containment** — **VPC Service Controls** draw a perimeter so even a valid credential can't exfiltrate BigQuery/GCS data to a project outside the boundary. **Posture** — **Security Command Center** continuously scans for misconfigurations and threats. No single control is sufficient; you compose them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Nested layers around the data: Cloud Armor stops attack traffic, IAP stops unverified users, VPC Service Controls stop a stolen credential used from outside, and encryption guards the stored data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each layer stops something different</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="40" width="280" height="212" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="57" text-anchor="start">Cloud Armor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="382" y="57" text-anchor="end">edge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="128" y="68" width="254" height="174" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="138" y="85" text-anchor="start">IAP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="85" text-anchor="end">identity</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="96" width="228" height="136" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="113" text-anchor="start">VPC Service Controls</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="198" y="152" width="164" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="173.1" text-anchor="middle">Your data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="188.1" text-anchor="middle">encrypted; key in KMS,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="203.1" text-anchor="middle">secrets in Secret Manager</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,126 103,126"/>
+  <path fill="var(--accent)" d="M111,126L103,130.5L103,121.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="122" text-anchor="start">attack</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="137" text-anchor="start">traffic</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,166 119,166"/>
+  <path fill="var(--accent)" d="M127,166L119,170.5L119,161.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="162" text-anchor="start">unverified</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="177" text-anchor="start">user</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,214 135,214"/>
+  <path fill="var(--accent)" d="M143,214L135,218.5L135,209.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="202" text-anchor="start">stolen</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="217" text-anchor="start">credential</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="232" text-anchor="start">used outside</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">An arrow ends at the layer that stops it.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">Security Command Center watches all of them.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4284,6 +4969,64 @@ How you **provision GCP infrastructure declaratively** and how you **build, test
 
 Split it into two loops that meet at the artifact. The **infra loop**: describe desired state in **Terraform**, store state remotely in **GCS with locking**, `plan` to preview the diff, `apply` to converge reality — review it like code, modularize for reuse, separate environments by project/workspace. Terraform *provisions the platform*. The **app loop**: **Cloud Build** (or GitHub Actions) builds and tests on every commit, produces an immutable container **pushed to Artifact Registry**, and then **Cloud Deploy** *promotes* that one artifact through a **delivery pipeline** — dev → staging → prod — with approvals, canary rollouts, and one-click rollback. The two loops meet because CI produces an artifact and CD deploys it, while IaC created the targets it deploys to. The senior overlay: **no manual steps and no long-lived keys** — CI authenticates via **Workload Identity Federation** (keyless), secrets come from **Secret Manager** at runtime, and **Binary Authorization** ensures only attested artifacts run. Config that lives in Git can be reviewed, audited, rolled back, and reproduced; config that lives in someone's console session cannot.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="The app loop builds one image and promotes it through dev, staging and prod; the infrastructure loop uses Terraform to create those environments" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two loops meet at the environments</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="38" text-anchor="start">App loop</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="46" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="70.1" text-anchor="middle">Commit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,66 138,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M146,66L138,70.5L138,61.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="46" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="62.6" text-anchor="middle">Cloud Build</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="77.6" text-anchor="middle">build and test</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,66 278,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,66L278,70.5L278,61.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="46" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="62.6" text-anchor="middle">Registry</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="77.6" text-anchor="middle">one image</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,86 340,110 60,110 60,122"/>
+  <path fill="var(--accent)" d="M60,130L55.5,122L64.5,122Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="104" text-anchor="middle">Cloud Deploy promotes that same image</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="130" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="147.6" text-anchor="middle">dev</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="162.6" text-anchor="middle">tested</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,151 138,151"/>
+  <path fill="var(--accent)" d="M146,151L138,155.5L138,146.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,196 60,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,174L64.5,182L55.5,182Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="130" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="147.6" text-anchor="middle">staging</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="162.6" text-anchor="middle">tested</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="252,151 278,151"/>
+  <path fill="var(--accent)" d="M286,151L278,155.5L278,146.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,196 200,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,174L204.5,182L195.5,182Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="130" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="147.6" text-anchor="middle">prod</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="162.6" text-anchor="middle">after approval</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,196 340,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,174L344.5,182L335.5,182Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,196 340,196"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,196 340,222"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">creates all three</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="222" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="238.6" text-anchor="middle">Terraform</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="253.6" text-anchor="middle">in Git</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,242 138,242"/>
+  <path fill="currentColor" fill-opacity=".8" d="M146,242L138,246.5L138,237.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="222" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="238.6" text-anchor="middle">plan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="253.6" text-anchor="middle">shows the diff</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="252,242 278,242"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,242L278,246.5L278,237.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="222" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="238.6" text-anchor="middle">apply</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="253.6" text-anchor="middle">makes it real</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="277" text-anchor="start">Infrastructure loop</text>
+</svg>
+```
+
 **Key terms**
 
 - **Terraform** — HashiCorp's declarative IaC tool; the `google`/`google-beta` provider manages GCP; the de-facto standard over Deployment Manager.
@@ -4572,6 +5315,47 @@ How money actually flows on Google Cloud and how to keep the bill from surprisin
 
 Think of every GCP bill as three stacked layers. **Layer 1 — compute you asked for**: VMs, GKE nodes, Cloud Run instances. Here the discounts live (sustained-use is free and automatic; committed-use and Spot are opt-in). **Layer 2 — storage you accumulated**: Cloud Storage objects, persistent disks, snapshots, BigQuery active/long-term storage. This layer grows silently because nothing forces you to delete. **Layer 3 — data in motion**: egress to the internet, between regions, across zones, plus BigQuery query bytes and Pub/Sub throughput. Layer 3 is where engineers who "only provisioned a small VM" get a four-figure surprise. The FinOps discipline is: *make cost a first-class design constraint, not a month-end autopsy*. You attach **labels** to everything, **export billing to BigQuery**, set **budgets with alerts**, and let **Recommender** flag idle resources — so cost is observable the same way latency is.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Traffic into Google Cloud and within a zone is free; traffic between zones, between regions and out to the internet is charged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Data in motion: which hops cost money</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="34" width="140" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="54.1" text-anchor="middle">Internet</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,66 90,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M90,102L85.5,94L94.5,94Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="88" text-anchor="end">in: free</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="170,102 170,76"/>
+  <path fill="var(--accent)" d="M170,68L174.5,76L165.5,76Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="177" y="88" text-anchor="start">out: charged</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="102" width="236" height="128" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="118" text-anchor="start">Region 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="102" width="82" height="128" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="351" y="118" text-anchor="middle">Region 2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="126" width="86" height="96" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="217" text-anchor="middle">zone a</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="126" width="78" height="96" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="217" text-anchor="middle">zone b</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="132" width="70" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="59" y="148.1" text-anchor="middle">VM</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="178" width="70" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="59" y="194.1" text-anchor="middle">VM</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="44,156 44,169"/>
+  <path fill="currentColor" fill-opacity=".8" d="M44,177L39.5,169L48.5,169Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="171" text-anchor="start">free</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="166" y="132" width="62" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="148.1" text-anchor="middle">VM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,144 156,144"/>
+  <path fill="var(--accent)" d="M164,144L156,148.5L156,139.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="130" y="137" text-anchor="middle">charged</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="320" y="132" width="62" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="148.1" text-anchor="middle">VM</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="228,144 310,144"/>
+  <path fill="var(--accent)" d="M318,144L310,148.5L310,139.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="277" y="137" text-anchor="middle">charged</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Between regions costs more the further apart they are.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Ask where data crosses a line, not just what runs.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Sustained-use discount (SUD)** — automatic discount (up to ~30% on N-series) for running a VM a large fraction of the month; no commitment, no action.
@@ -4786,6 +5570,37 @@ How Google frames "good architecture" and how you engineer for failure. Two thre
 **Mental model**
 
 Reliability on GCP is about **choosing your failure domain deliberately**. A **zone** is Google's smallest failure domain — a single zone can fail, so anything zonal (a single VM, a zonal disk) is a single point of failure. A **region** is a set of isolated zones; a **regional** resource (regional MIG, regional PD, Cloud SQL HA) survives losing one zone automatically. A **multi-region** deployment survives losing an entire region — the domain of serious DR. Every reliability decision is: *what failure domain am I willing to lose, and what does surviving the next-larger one cost?* You climb that ladder only as far as your **RTO/RPO** and budget justify. The second half of the model is **SRE thinking**: you don't chase 100% uptime, you set an **SLO**, spend the resulting **error budget** on velocity, and reduce **toil** through automation. Reliability is a negotiated target with a cost, not an absolute.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Four disaster recovery patterns around a disaster line: data lost before it and downtime after it both shrink as cost rises, from backup and restore to active-active" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Paying to shrink both sides</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="110" y="42" text-anchor="middle">data lost (RPO)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="42" text-anchor="middle">time down (RTO)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="66" text-anchor="start">Backup and restore</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="66" text-anchor="end">hours</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="66" text-anchor="start">hours or more</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="73" width="160" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="73" width="165" height="16" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="113" text-anchor="start">Pilot light</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="113" text-anchor="end">minutes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="113" text-anchor="start">tens of minutes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="120" width="62" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="120" width="90" height="16" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="160" text-anchor="start">Warm standby</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="160" text-anchor="end">secs to mins</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="160" text-anchor="start">minutes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="180" y="167" width="30" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="167" width="42" height="16" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="207" text-anchor="start">Hot active-active</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="207" text-anchor="end">about 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="207" text-anchor="start">about 0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="214" width="4" height="16" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="214" width="4" height="16" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,50 210,238"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="254" text-anchor="middle">disaster strikes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Cost rises down the list. Bars show order, not scale.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5011,6 +5826,46 @@ A GCP design interview is not a service trivia quiz — it's a **structured conv
 - **Least privilege** — grant the narrowest role (predefined/custom) to the narrowest scope, never primitive **Owner/Editor** broadly.
 - **Workload Identity / Workload Identity Federation** — get short-lived credentials to workloads (GKE pods, CI) instead of downloadable **service-account keys**.
 - **Stateless service** — instance holds no durable state, so it's disposable and horizontally scalable (Cloud Run/GKE default assumption).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Image upload pipeline: the client uploads straight to Cloud Storage with a signed URL, Eventarc triggers Cloud Run, results are stored and repeated failures go to a dead-letter topic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A reference design: image upload</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="44" width="100" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="69.1" text-anchor="middle">Client</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,65 136,65"/>
+  <path fill="var(--accent)" d="M144,65L136,69.5L136,60.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="44" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="61.6" text-anchor="middle">Cloud Storage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="76.6" text-anchor="middle">originals</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="254,65 278,65"/>
+  <path fill="var(--accent)" d="M286,65L278,69.5L278,60.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="44" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="61.6" text-anchor="middle">Eventarc</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="76.6" text-anchor="middle">object created</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,86 340,116"/>
+  <path fill="var(--accent)" d="M340,124L335.5,116L344.5,116Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="126" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="143.6" text-anchor="middle">Cloud Run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="158.6" text-anchor="middle">stateless</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="288,147 264,147"/>
+  <path fill="currentColor" fill-opacity=".8" d="M256,147L264,142.5L264,151.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="126" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="143.6" text-anchor="middle">Results</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="158.6" text-anchor="middle">Storage, Firestore</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="340,168 340,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,202L335.5,194L344.5,194Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="190" text-anchor="end">keeps failing</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="288" y="204" width="104" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="221.6" text-anchor="middle">Dead-letter</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="236.6" text-anchor="middle">topic</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="106" text-anchor="start">Signed URL: the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="121" text-anchor="start">upload skips</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="136" text-anchor="start">your compute</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="192" text-anchor="start">The event decouples the two halves:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="207" text-anchor="start">a spike queues up, and a crash</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="222" text-anchor="start">does not lose the upload.</text>
+</svg>
+```
 
 **Why interviewers ask this**
 
