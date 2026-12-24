@@ -2084,51 +2084,79 @@ Kafka the broker is only half the story — the reason it dominates is the **eco
 Think of Kafka as a **dumb, fast log at the center** and everything else as **satellites that move data in, transform it, or copy it elsewhere**. Connect is the **ETL edge**: config-file connectors pull from databases and push to sinks with zero bespoke code, offsets tracked in Kafka itself so it survives restarts. Streams/ksqlDB is **compute that lives in your consumer**: no separate cluster, just a library that reads topics, keeps local state in RocksDB, and writes results back — scaling by consumer-group rebalance. Schema Registry is the **contract enforcer** beside the brokers, refusing incompatible schemas so producers can't break consumers. MirrorMaker/cluster linking is the **copy machine** between clusters. Operationally, the broker's whole promise rests on the **ISR (in-sync replica) set**: while replicas stay in sync you have durability and availability; the moment they fall behind you get under-replicated partitions — your earliest warning something is wrong.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The Kafka log in the centre with Connect, Schema Registry, Streams and MirrorMaker around it." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A plain log, with satellites</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="40" width="140" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.6" text-anchor="middle">Schema Registry</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="72.6" text-anchor="middle">refuses bad schemas</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,82 200,120"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="120" width="120" height="64" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="141.1" text-anchor="middle">Kafka</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="156.1" text-anchor="middle">brokers hold</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="171.1" text-anchor="middle">topics, offsets</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="120" width="86" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="138.1" text-anchor="middle">Database</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="53,150 53,160"/>
-  <path fill="var(--accent)" d="M53,168L48.5,160L57.5,160Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="172" width="86" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="189.6" text-anchor="middle">Connect</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="204.6" text-anchor="middle">source</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,193 118,193 118,170 130,170"/>
-  <path fill="var(--accent)" d="M138,170L130,174.5L130,165.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="120" width="86" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="347" y="137.6" text-anchor="middle">Connect</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347" y="152.6" text-anchor="middle">sink</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,141 294,141"/>
-  <path fill="var(--accent)" d="M302,141L294,145.5L294,136.5Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="347,164 347,174"/>
-  <path fill="var(--accent)" d="M347,182L342.5,174L351.5,174Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="186" width="86" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="347" y="204.1" text-anchor="middle">Sink system</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="176,186 176,220"/>
-  <path fill="currentColor" fill-opacity=".8" d="M176,228L171.5,220L180.5,220Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,228 224,194"/>
-  <path fill="currentColor" fill-opacity=".8" d="M224,186L228.5,194L219.5,194Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="212" text-anchor="end">reads</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="212" text-anchor="start">writes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="232" width="132" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="249.6" text-anchor="middle">Kafka Streams</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264.6" text-anchor="middle">inside your app</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="232" width="86" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="347" y="249.6" text-anchor="middle">MirrorMaker</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347" y="264.6" text-anchor="middle">copies</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="262,176 284,176 284,253 294,253"/>
-  <path fill="currentColor" fill-opacity=".8" d="M302,253L294,257.5L294,248.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347" y="290" text-anchor="middle">other cluster</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="250" text-anchor="start">Connect: config,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="265" text-anchor="start">not custom code</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Three moments of one partition: three copies in sync, then two, then only the leader, at which point losing the leader loses records" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Watch the in-sync set shrink</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="48" text-anchor="middle">All in sync</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="48" text-anchor="middle">One falls behind</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="48" text-anchor="middle">Two behind</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="73" text-anchor="start">Leader</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="103" text-anchor="start">Copy 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="133" text-anchor="start">Copy 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="82" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="82" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="82" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="180" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="180" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="90" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="90" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="180" y="120" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="196" y="120" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="228" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="244" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="260" y="120" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="294" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="310" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="326" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="342" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="358" y="60" width="14" height="18" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="374" y="60" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="90" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="90" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="326" y="90" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="342" y="90" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="358" y="90" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="374" y="90" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="120" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="120" width="14" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="326" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="342" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="358" y="120" width="14" height="18" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="374" y="120" width="14" height="18" rx="2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="114" y="166" text-anchor="middle">ISR = 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="182" text-anchor="middle">2 spare copies</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="228" y="166" text-anchor="middle">ISR = 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="182" text-anchor="middle">1 spare copy</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="342" y="166" text-anchor="middle">ISR = 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="182" text-anchor="middle">no spare copy</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="180,194 390,194"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="210" text-anchor="middle">under-replicated: the alarm fires here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">At ISR = 1, losing that one broker loses the records</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">the others never copied.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">Cells: the six newest records of one partition.</text>
 </svg>
 ```
 
@@ -4235,25 +4263,54 @@ This is the closing synthesis topic: it stitches every earlier subject — funda
 Every messaging design question is really a question about **where you put durability and where you put idempotency**, driven by two axes: *what does loss cost* and *what does a duplicate cost*. Everything else — broker choice, partition count, ack mode, DLQ, outbox — falls out of those two answers. So run every scenario through the same funnel: (1) **Requirements first** — throughput, ordering scope, latency budget, and the cost of loss vs the cost of duplication; do not name a broker yet. (2) **Delivery contract** — almost always at-least-once + idempotent consumer; say so and say why exactly-once *delivery* is a myth. (3) **Mechanism** — the specific knobs: `acks=all`, replication factor 3, manual ack, partition key, DLQ, outbox, consumer-group scaling. (4) **Failure walk** — narrate a broker crash, a consumer crash, a slow consumer, a poison message, and show the design survives each. Candidates who jump straight to "use Kafka" fail; candidates who derive Kafka (or RabbitMQ, or SQS) from the requirements pass. The broker is the *last* decision, not the first.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A funnel from requirements through delivery contract and mechanism to a failure walk, with the broker chosen last." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Run every scenario down one funnel</text>
-  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M8,42H392L370,86H30Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="60" text-anchor="middle">1  Requirements</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="76" text-anchor="middle">throughput, ordering, latency, cost of loss or repeats</text>
-  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M30,94H370L348,138H52Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="112" text-anchor="middle">2  Delivery contract</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="128" text-anchor="middle">at-least-once + idempotent consumer</text>
-  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M52,146H348L326,190H74Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="164" text-anchor="middle">3  Mechanism</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="180" text-anchor="middle">acks, replication, key, DLQ, outbox</text>
-  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M74,198H326L304,242H96Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="216" text-anchor="middle">4  Failure walk</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">broker, consumer, poison message</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,242 200,246"/>
-  <path fill="var(--accent)" d="M200,254L195.5,246L204.5,246Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="256" width="164" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="272.6" text-anchor="middle">The broker</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="287.6" text-anchor="middle">the last decision</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="With endless retries a poison message blocks everything behind it; with a retry budget it moves to a dead-letter queue and the rest flow" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One bad message at the head</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">Retry for ever: everything behind it waits</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="58" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="29.0" y="77.2" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="52" y="58" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71.0" y="77.2" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="94" y="58" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113.0" y="77.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="58" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155.0" y="77.2" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="58" width="38" height="30" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197.0" y="77.2" text-anchor="middle">3</text>
+  <path fill="var(--accent)" d="M276,73L268.0,77.3L268.0,68.7Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220,73 268,73"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="278" y="56" width="112" height="34" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334.0" y="77.2" text-anchor="middle">Consumer</text>
+  <path fill="var(--accent)" d="M197,91L201.3,99.0L192.7,99.0Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="334,92 334,110 197,110 197,99"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="125" text-anchor="middle">fails, redelivered, fails ...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="93" y="106" text-anchor="middle">4, 5, 6, 7 never run</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" points="8,140 392,140"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="162" text-anchor="start">Retry budget: then move it aside</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="176" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="29.0" y="195.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="52" y="176" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71.0" y="195.2" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="94" y="176" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113.0" y="195.2" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="176" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155.0" y="195.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="178" y="176" width="38" height="30" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197.0" y="195.2" text-anchor="middle">4</text>
+  <path fill="currentColor" fill-opacity=".75" d="M276,191L268.0,195.3L268.0,186.7Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="220,191 268,191"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="278" y="174" width="112" height="34" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334.0" y="195.2" text-anchor="middle">Consumer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="93" y="224" text-anchor="middle">the line moves again</text>
+  <path fill="var(--accent)" d="M334,236L329.7,228.0L338.3,228.0Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="334,210 334,228"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="227" text-anchor="end">after a few tries</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="238" width="112" height="30" rx="5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="284" y="241" width="34" height="24" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301.0" y="257.2" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="352" y="257" text-anchor="middle">DLQ</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="257" text-anchor="end">inspect, fix, replay</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Backoff cures a blip, not a bad message.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="302" text-anchor="middle">A DLQ nobody watches is silent loss: alert on it.</text>
 </svg>
 ```
 

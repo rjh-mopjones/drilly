@@ -772,43 +772,33 @@ Paper trading (forward testing): executing your strategy on real-time data with 
 You connect your strategy to a broker/exchange's paper endpoint (Alpaca paper, or ccxt against a testnet, or your own simulator fed by the live feed). It receives real-time prices and pretends to fill your orders, tracking a fake balance. The value is twofold: it's true out-of-sample data (the market has never seen your parameters against this future), and it surfaces execution problems a backtest can't — data feed hiccups, code bugs, orders that would never fill. You run it for weeks to months, comparing paper results to your backtest's expectation over the same period. If paper roughly matches backtest, your assumptions hold; if paper is much worse, your cost/fill model was optimistic.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="What backtest, paper and live trading each test: unseen data, code and feed faults, real fills, real emotions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each stage can actually teach you</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="50" text-anchor="middle">Backtest</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="65" text-anchor="middle">old prices</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="50" text-anchor="middle">Paper</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="65" text-anchor="middle">live prices</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="50" text-anchor="middle">Live</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="65" text-anchor="middle">live prices</text>
-  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="234" y="36" width="72" height="176" rx="8"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,73 388,73"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="90" text-anchor="start">Whether the rules work</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="189,86 194,91 204,80"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="263,86 268,91 278,80"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,86 342,91 352,80"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,100 388,100"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="117" text-anchor="start">The real future</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="191,113 201,113"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="263,113 268,118 278,107"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,113 342,118 352,107"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,127 388,127"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="144" text-anchor="start">Bugs, feeds, downtime</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="191,140 201,140"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="263,140 268,145 278,134"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,140 342,145 352,134"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,154 388,154"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="171" text-anchor="start">Fills you really get</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="191,167 201,167"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="265,167 275,167"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,167 342,172 352,161"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,181 388,181"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="198" text-anchor="start">Fear with real money</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="191,194 201,194"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="265,194 275,194"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="337,194 342,199 352,188"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">Paper usually fills your limit order at once. Live, it may</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">not fill, and the ones you miss are often the winners.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">So read paper results as an optimistic upper bound.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Two price paths against the same resting buy limit. When price only touches the limit and rises, paper fills and live does not. When price falls through, both fill and both lose" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The fill that only happens on paper</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">Touches, then rises</text>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="4 3" fill="none" points="14,115 192,115"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" stroke-linejoin="round" fill="none" points="14,70 22.6,76 31.2,72 39.8,84 48.4,80 57,93 65.6,90 74.2,103 82.8,100 91.4,112 100,115 108.6,106 117.2,110 125.8,97 134.4,101 143,88 151.6,92 160.2,78 168.8,82 177.4,68 186,62"/>
+  <circle fill="var(--accent)" cx="100" cy="115" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="44" text-anchor="start">Falls straight through</text>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="4 3" fill="none" points="208,115 386,115"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" stroke-linejoin="round" fill="none" points="208,70 216.6,75 225.2,71 233.8,82 242.4,79 251,90 259.6,86 268.2,99 276.8,95 285.4,107 294,115 302.6,122 311.2,117 319.8,127 328.4,123 337,134 345.6,128 354.2,139 362.8,136 371.4,146 380,150"/>
+  <circle fill="var(--accent)" cx="294" cy="115" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="132" text-anchor="start">your buy limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="132" text-anchor="start">your buy limit</text>
+  <polyline stroke="currentColor" stroke-opacity="0.3" stroke-width="1.1" fill="none" points="200,40 200,248"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="172" width="178" height="30" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="191.5" text-anchor="start">Paper</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="191.5" text-anchor="end">filled: a win</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="172" width="178" height="30" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="218" y="191.5" text-anchor="start">Paper</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="191.5" text-anchor="end">filled: a loss</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="210" width="178" height="30" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="229.5" text-anchor="start">Live</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="182" y="229.5" text-anchor="end">never filled</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="210" width="178" height="30" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="218" y="229.5" text-anchor="start">Live</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="229.5" text-anchor="end">filled: a loss</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Live, other orders at that price are ahead of yours. You miss</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="279" text-anchor="middle">the winner and keep the loser, so paper is an upper bound.</text>
 </svg>
 ```
 
@@ -1077,32 +1067,33 @@ Mean reversion is the mirror image of trend following: bet that price has stretc
 Pick a lookback (e.g. 20 bars), compute the rolling mean and sd, and form the z-score. A textbook rule: enter long when z < -2 (price two sd below mean, "oversold"), exit when z returns toward 0; enter short when z > +2. Bollinger Bands are the same idea visually — buy the lower band, sell the upper. RSI adds a bounded oscillator: buy oversold, sell overbought. Data needs are minimal (OHLC candles). The crucial extras are an *exit rule* (revert to mean, or a time stop) and a *stop-loss or regime filter*, because the strategy's fatal flaw is that "oversold" can get far more oversold. Holding periods are short — hours to a few days — so it trades frequently, which makes costs a first-order concern.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="In a ranging market price touches the lower band and snaps back; in a downtrend it keeps falling through the band and only a stop ends the loss" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Price with a rolling 20-bar mean and bands two standard deviations either side. In a range the dip below the lower band returns to the mean; in a trend the bands follow price down and the trade is stopped out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same signal in two markets</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="50" text-anchor="middle">Ranging: it snaps back</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="50" text-anchor="middle">Trending: it does not</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,56 200,196"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,78 186,78"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,118 186,118"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,158 186,158"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="14,118 18,111.9 22,106 26,100.3 30,95.1 34,90.6 38,86.7 42,83.6 46,81.5 50,80.3 54,80 58,80.8 62,82.5 66,85.1 70,88.6 74,92.9 78,97.8 82,103.2 86,109 90,115.1 94,118 98,124 102,129.8 106,135.5 110,140.7 114,145.5 118,149.8 122,153.3 126,156.2 130,158.3 134,159.6 138,160 142,159.6 146,158.3 150,156.2 154,153.3 158,149.7 162,145.5 166,140.7 170,135.4 174,129.8 178,123.9 182,117.9"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="72" text-anchor="start">+2</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="172" text-anchor="start">z = -2</text>
-  <circle fill="var(--accent)" cx="138" cy="160" r="5"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="138" y="180" text-anchor="middle">buy</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="182" cy="118" r="5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="178" y="110" text-anchor="end">exit</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="212,96 275,96 384,178"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="112" text-anchor="start">lower band</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212,73 216,70.8 220,68.2 224,66.4 228,66.1 232,67.5 236,70 240,74.7 244,78.8 248,81.9 252,83.9 256,85.5 260,87.3 264,89.9 268,93.6 272,98.1 276,102.9 280,107.4 284,110.9 288,113.3 292,115 296,116.6 300,118.8 304,122 308,126.3 312,131.1 316,135.7 320,139.7 324,142.6 328,144.5 332,146.1 336,148 340,150.7 344,154.5 348,159.1 352,164 356,168.3 360,171.6 364,173.9 368,175.6 372,177.2 376,179.6 380,182.9 384,187.3"/>
-  <circle fill="var(--accent)" cx="268" cy="97" r="5"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="276" y="88" text-anchor="start">buy</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="324" cy="142" r="5"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="134" text-anchor="start">stop</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="176" text-anchor="end">and it keeps going</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Many small wins, then one loss that can undo fifty.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="235" text-anchor="middle">A regime filter keeps you out of the right-hand picture.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">The stop caps the damage when the filter is wrong.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="46" text-anchor="start">Ranging: it snaps back</text>
+  <path fill="currentColor" fill-opacity=".06" d="M12.0,67.0L16.3,65.4L20.6,66.6L24.9,66.4L29.1,70.1L33.4,74.3L37.7,73.8L42.0,73.8L46.3,64.4L50.6,60.3L54.9,58.7L59.1,59.6L63.4,61.3L67.7,62.4L72.0,64.4L76.3,65.1L80.6,63.6L84.9,65.1L89.1,64.9L93.4,66.1L97.7,63.3L102.0,59.2L106.3,58.5L110.6,58.9L114.9,58.0L119.1,58.7L123.4,62.3L127.7,64.5L132.0,75.2L136.3,80.6L140.6,87.1L144.9,89.7L149.1,91.9L153.4,94.3L157.7,98.3L162.0,100.7L166.3,106.1L170.6,105.6L174.9,105.8L179.1,108.8L183.4,107.3L187.7,113.9L192.0,114.8L192.0,172.4L187.7,175.0L183.4,186.5L179.1,190.7L174.9,191.3L170.6,194.2L166.3,196.2L162.0,197.3L157.7,197.8L153.4,198.4L149.1,198.9L144.9,198.3L140.6,199.1L136.3,201.0L132.0,203.1L127.7,207.5L123.4,208.0L119.1,206.9L114.9,205.1L110.6,199.9L106.3,196.1L102.0,194.0L97.7,187.3L93.4,181.9L89.1,187.8L84.9,187.4L80.6,190.3L76.3,192.7L72.0,192.5L67.7,192.9L63.4,192.9L59.1,192.7L54.9,192.9L50.6,192.4L46.3,191.9L42.0,188.1L37.7,188.0L33.4,187.9L29.1,188.6L24.9,188.6L20.6,188.7L16.3,185.7L12.0,178.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="12,67 16.3,65.4 20.6,66.6 24.9,66.4 29.1,70.1 33.4,74.3 37.7,73.8 42,73.8 46.3,64.4 50.6,60.3 54.9,58.7 59.1,59.6 63.4,61.3 67.7,62.4 72,64.4 76.3,65.1 80.6,63.6 84.9,65.1 89.1,64.9 93.4,66.1 97.7,63.3 102,59.2 106.3,58.5 110.6,58.9 114.9,58 119.1,58.7 123.4,62.3 127.7,64.5 132,75.2 136.3,80.6 140.6,87.1 144.9,89.7 149.1,91.9 153.4,94.3 157.7,98.3 162,100.7 166.3,106.1 170.6,105.6 174.9,105.8 179.1,108.8 183.4,107.3 187.7,113.9 192,114.8"/>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="12,178.5 16.3,185.7 20.6,188.7 24.9,188.6 29.1,188.6 33.4,187.9 37.7,188 42,188.1 46.3,191.9 50.6,192.4 54.9,192.9 59.1,192.7 63.4,192.9 67.7,192.9 72,192.5 76.3,192.7 80.6,190.3 84.9,187.4 89.1,187.8 93.4,181.9 97.7,187.3 102,194 106.3,196.1 110.6,199.9 114.9,205.1 119.1,206.9 123.4,208 127.7,207.5 132,203.1 136.3,201 140.6,199.1 144.9,198.3 149.1,198.9 153.4,198.4 157.7,197.8 162,197.3 166.3,196.2 170.6,194.2 174.9,191.3 179.1,190.7 183.4,186.5 187.7,175 192,172.4"/>
+  <polyline stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" fill="none" points="12,122.7 16.3,125.5 20.6,127.6 24.9,127.5 29.1,129.4 33.4,131.1 37.7,130.9 42,130.9 46.3,128.2 50.6,126.4 54.9,125.8 59.1,126.2 63.4,127.1 67.7,127.7 72,128.5 76.3,128.9 80.6,126.9 84.9,126.3 89.1,126.4 93.4,124 97.7,125.3 102,126.6 106.3,127.3 110.6,129.4 114.9,131.6 119.1,132.8 123.4,135.2 127.7,136 132,139.2 136.3,140.8 140.6,143.1 144.9,144 149.1,145.4 153.4,146.3 157.7,148 162,149 166.3,151.2 170.6,149.9 174.9,148.6 179.1,149.8 183.4,146.9 187.7,144.4 192,143.6"/>
+  <polyline stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" fill="none" points="12,155.4 16.3,173.7 20.6,153.4 24.9,120.6 29.1,133.8 33.4,127 37.7,101.3 42,99.9 46.3,67.7 50.6,89.3 54.9,93.7 59.1,110.4 63.4,123.8 67.7,116.5 72,113.8 76.3,121.6 80.6,111.6 84.9,168.8 89.1,174.7 93.4,122.2 97.7,181.8 102,200.9 106.3,166.7 110.6,162.8 114.9,176.5 119.1,152.6 123.4,147.8 127.7,116.7 132,130.9 136.3,121.7 140.6,139.2 144.9,129.3 149.1,151.9 153.4,135.2 157.7,147.8 162,140.6 166.3,154.8 170.6,143.9 174.9,147.8 179.1,146.3 183.4,123.9 187.7,151.9 192,149.9"/>
+  <circle fill="var(--accent)" cx="102" cy="200.924" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="123.429" cy="147.754" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="208" y="46" text-anchor="start">Trending: it does not</text>
+  <path fill="currentColor" fill-opacity=".06" d="M208.0,71.4L212.3,72.3L216.6,71.8L220.9,70.2L225.1,70.0L229.4,70.0L233.7,70.0L238.0,69.9L242.3,69.9L246.6,68.7L250.9,68.9L255.1,68.4L259.4,68.3L263.7,68.3L268.0,68.2L272.3,68.3L276.6,68.3L280.9,70.2L285.1,69.0L289.4,68.5L293.7,65.7L298.0,63.7L302.3,62.3L306.6,62.4L310.9,61.1L315.1,59.1L319.4,58.8L323.7,58.0L328.0,58.7L332.3,62.2L336.6,64.9L340.9,66.2L345.1,68.2L349.4,71.2L353.7,77.6L358.0,82.5L362.3,87.2L366.6,92.0L370.9,95.9L375.1,99.9L379.4,101.9L383.7,104.8L388.0,106.9L388.0,208.0L383.7,201.2L379.4,195.7L375.1,189.4L370.9,185.2L366.6,181.3L362.3,177.5L358.0,173.2L353.7,169.3L349.4,167.5L345.1,163.8L340.9,159.5L336.6,155.9L332.3,152.9L328.0,149.2L323.7,144.4L319.4,138.8L315.1,133.2L310.9,126.0L306.6,120.0L302.3,115.3L298.0,110.1L293.7,105.8L289.4,100.8L285.1,97.7L280.9,94.8L276.6,94.5L272.3,94.3L268.0,94.3L263.7,94.3L259.4,94.2L255.1,93.9L250.9,92.2L246.6,93.1L242.3,94.2L238.0,94.7L233.7,94.1L229.4,94.5L225.1,95.1L220.9,95.2L216.6,95.2L212.3,95.3L208.0,94.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="208,71.4 212.3,72.3 216.6,71.8 220.9,70.2 225.1,70 229.4,70 233.7,70 238,69.9 242.3,69.9 246.6,68.7 250.9,68.9 255.1,68.4 259.4,68.3 263.7,68.3 268,68.2 272.3,68.3 276.6,68.3 280.9,70.2 285.1,69 289.4,68.5 293.7,65.7 298,63.7 302.3,62.3 306.6,62.4 310.9,61.1 315.1,59.1 319.4,58.8 323.7,58 328,58.7 332.3,62.2 336.6,64.9 340.9,66.2 345.1,68.2 349.4,71.2 353.7,77.6 358,82.5 362.3,87.2 366.6,92 370.9,95.9 375.1,99.9 379.4,101.9 383.7,104.8 388,106.9"/>
+  <polyline stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="208,94.8 212.3,95.3 216.6,95.2 220.9,95.2 225.1,95.1 229.4,94.5 233.7,94.1 238,94.7 242.3,94.2 246.6,93.1 250.9,92.2 255.1,93.9 259.4,94.2 263.7,94.3 268,94.3 272.3,94.3 276.6,94.5 280.9,94.8 285.1,97.7 289.4,100.8 293.7,105.8 298,110.1 302.3,115.3 306.6,120 310.9,126 315.1,133.2 319.4,138.8 323.7,144.4 328,149.2 332.3,152.9 336.6,155.9 340.9,159.5 345.1,163.8 349.4,167.5 353.7,169.3 358,173.2 362.3,177.5 366.6,181.3 370.9,185.2 375.1,189.4 379.4,195.7 383.7,201.2 388,208"/>
+  <polyline stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" fill="none" points="208,83.1 212.3,83.8 216.6,83.5 220.9,82.7 225.1,82.6 229.4,82.3 233.7,82 238,82.3 242.3,82.1 246.6,80.9 250.9,80.5 255.1,81.1 259.4,81.3 263.7,81.3 268,81.3 272.3,81.3 276.6,81.4 280.9,82.5 285.1,83.4 289.4,84.7 293.7,85.8 298,86.9 302.3,88.8 306.6,91.2 310.9,93.5 315.1,96.2 319.4,98.8 323.7,101.2 328,103.9 332.3,107.6 336.6,110.4 340.9,112.9 345.1,116 349.4,119.3 353.7,123.4 358,127.9 362.3,132.3 366.6,136.6 370.9,140.6 375.1,144.7 379.4,148.8 383.7,153 388,157.4"/>
+  <polyline stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" fill="none" points="208,89 212.3,89.9 216.6,78.8 220.9,72.6 225.1,80.1 229.4,82.9 233.7,81.8 238,88.6 242.3,83.2 246.6,70 250.9,80.9 255.1,92 259.4,87 263.7,85.9 268,74.2 272.3,79.8 276.6,84.9 280.9,90.6 285.1,99.1 289.4,101.7 293.7,111.4 298,112.2 302.3,117.1 306.6,120.3 310.9,127.2 315.1,135.5 319.4,134 323.7,137.3 328,137.9 332.3,142.2 336.6,137.7 340.9,141.4 345.1,150.1 349.4,152.3 353.7,155.7 358,169 362.3,174.4 366.6,175.9 370.9,177.9 375.1,184.1 379.4,193.5 383.7,196.7 388,205.8"/>
+  <circle fill="var(--accent)" cx="285.143" cy="99.1291" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="310.857" cy="127.218" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity="0.3" stroke-width="1.1" fill="none" points="200,40 200,212"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="219.924" text-anchor="middle">buy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="129.429" y="164.754" text-anchor="start">exit</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="276.143" y="113.129" text-anchor="end">buy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301.857" y="139.218" text-anchor="end">stop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">Dashed: 20-bar mean plus and minus 2 sd. Solid grey: the mean.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259" text-anchor="middle">On the right the bands follow price down, so cheap keeps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">getting cheaper. A regime filter keeps you out of it;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289" text-anchor="middle">the stop caps the loss when the filter is wrong.</text>
 </svg>
 ```
 

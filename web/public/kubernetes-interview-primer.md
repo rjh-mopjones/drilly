@@ -6812,44 +6812,45 @@ The capstone: "here's a broken cluster, debug it." This is where every prior top
 Debugging Kubernetes is reading a state machine, not divining. Every workload flows through a pipeline: **admitted → scheduled → image pulled → container started → probes pass → endpoints added → traffic served.** A failure is always *stuck at one stage*, and Kubernetes tells you which stage in plain text. So the method is mechanical: **`kubectl describe` the object first** — its `Status`, `Conditions`, and especially the **Events** at the bottom explain the majority of failures (FailedScheduling, Failed pull, BackOff, Unhealthy probe). Only if events don't resolve it do you go to **logs** (`kubectl logs`, and `--previous` for a crashed container), then **the node** (kubelet, pressure), then **networking** (endpoints, DNS, policy). Always ask "which stage of the pipeline is this pod stuck at, and what did the controller responsible for that stage say?" You move *outward* from the object: pod → its controller → node → scheduler → network. Guessing skips stages; the discipline is to let each layer's events point you to the next.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="The Pod startup pipeline with the symptom seen when a Pod is stuck at each stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which stage is it stuck at?</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="50" text-anchor="middle">Stage</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="50" text-anchor="start">What you see</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="60" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="80.1" text-anchor="middle">Scheduled</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,92 75,96"/>
-  <path fill="var(--accent)" d="M75,104L70.5,96L79.5,96Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,76 172,76"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="73" text-anchor="start">Pending</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="88" text-anchor="start">resources, taints, affinity, PVC</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="105" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="125.1" text-anchor="middle">Image pulled</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,137 75,141"/>
-  <path fill="var(--accent)" d="M75,149L70.5,141L79.5,141Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,121 172,121"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="118" text-anchor="start">ImagePullBackOff</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="133" text-anchor="start">name, tag, auth, network</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="150" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="170.1" text-anchor="middle">Started</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,182 75,186"/>
-  <path fill="var(--accent)" d="M75,194L70.5,186L79.5,186Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,166 172,166"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="163" text-anchor="start">CrashLoopBackOff</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="178" text-anchor="start">exit code, logs --previous</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="195" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="215.1" text-anchor="middle">Probes pass</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="75,227 75,231"/>
-  <path fill="var(--accent)" d="M75,239L70.5,231L79.5,231Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,211 172,211"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="208" text-anchor="start">Running, not Ready</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="223" text-anchor="start">probe path, port, timeout</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="240" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="260.1" text-anchor="middle">Has endpoints</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="140,256 172,256"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="253" text-anchor="start">Service returns nothing</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="268" text-anchor="start">selector or readiness</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296" text-anchor="middle">Start with kubectl describe: its Events name the stage.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A container that keeps exiting, restarted after waits of 10, 20 and 40 seconds. The logs of the current run are empty; the logs of the previous run name the missing variable" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">CrashLoopBackOff: ask the run that died</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="62" width="38" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="33" y="81" text-anchor="middle">run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="33" y="107" text-anchor="middle">exit 1</text>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3" fill="none" points="52,77 77,77"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64.5" y="56" text-anchor="middle">10s</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="77" y="62" width="38" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="81" text-anchor="middle">run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="107" text-anchor="middle">exit 1</text>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3" fill="none" points="115,77 161,77"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="56" text-anchor="middle">20s</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="161" y="62" width="38" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="81" text-anchor="middle">run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="107" text-anchor="middle">exit 1</text>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3" fill="none" points="199,77 287,77"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="56" text-anchor="middle">40s</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="287" y="62" width="38" height="30" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="81" text-anchor="middle">run</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="56" text-anchor="middle">now</text>
+  <path fill="currentColor" fill-opacity="0.5" d="M386.0,77.0L378.0,81.5L378.0,72.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.5" stroke-width="1.4" fill="none" points="325,77 378,77"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="107" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="40" text-anchor="start">the wait doubles, up to 5 minutes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="150" width="196" height="62" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="170" text-anchor="middle">logs --previous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="185" text-anchor="middle">error: DB_URL is not set</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="200" text-anchor="middle">the reason, in plain text</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="150" width="162" height="62" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="170" text-anchor="middle">logs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="185" text-anchor="middle">starting...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="200" text-anchor="middle">too early to say</text>
+  <path fill="var(--accent)" d="M180.0,148.0L175.5,140.0L184.5,140.0Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" fill="none" points="180,114 180,140"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M306.0,148.0L301.5,140.0L310.5,140.0Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="306,94 306,140"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="236" text-anchor="middle">Exit 1 and a missing variable: fix the config.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Restarting it again only buys a longer wait. Exit 137 would</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="271" text-anchor="middle">have pointed to memory, and a different fix.</text>
 </svg>
 ```
 

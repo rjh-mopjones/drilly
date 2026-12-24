@@ -6819,44 +6819,54 @@ This is the **pure-scenario** topic — no new browser theory, just structured w
 The meta-skill these questions test is **structured reasoning under ambiguity**, and every good answer follows the same shape: **clarify → measure/observe → hypothesize → act → verify → state tradeoffs.** Interviewers are not primarily checking whether you know the one right answer; they're watching *how you think* — do you jump to a fix, or do you first ask what "slow" means and where the evidence points? So the universal move is: **never optimize or design blind.** For a perf question that means "I'd measure first — which Core Web Vital, where's the time going in the waterfall / main thread" before naming a single technique. For a design question it means "what are the requirements, the data, the constraints" before drawing an API. Then **think out loud**: narrate your hypotheses and tradeoffs so the interviewer can follow (and nudge) your reasoning. The second mental model is **breadth-then-depth**: give the full map quickly ("DNS, TLS, request, HTML parse, CRP, JS, interactive"), then dive where they steer. Showing you know the whole landscape *and* can go deep on demand is exactly the senior signal.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 323" role="img" aria-label="A slow page is first measured, then split into slow to load or slow to respond, each with its own evidence and fixes, then verified" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">"This page is slow"</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="42" width="180" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="59.6" text-anchor="middle">Clarify, then measure</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74.6" text-anchor="middle">slow to load, or to respond?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,84 160,98 98,98 98,104"/>
-  <path fill="currentColor" fill-opacity=".8" d="M98,112L93.5,104L102.5,104Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,84 240,98 302,98 302,104"/>
-  <path fill="currentColor" fill-opacity=".8" d="M302,112L297.5,104L306.5,104Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="114" width="176" height="58" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="132.1" text-anchor="middle">Slow to load</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="147.1" text-anchor="middle">poor LCP</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="162.1" text-anchor="middle">read the network waterfall</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="114" width="176" height="58" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="132.1" text-anchor="middle">Slow to respond</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="147.1" text-anchor="middle">poor INP</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="162.1" text-anchor="middle">read the Performance panel</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,172 98,182"/>
-  <path fill="currentColor" fill-opacity=".8" d="M98,190L93.5,182L102.5,182Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,172 302,182"/>
-  <path fill="currentColor" fill-opacity=".8" d="M302,190L297.5,182L306.5,182Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="192" width="176" height="72" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="209.6" text-anchor="middle">Match the fix</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="224.6" text-anchor="middle">cache at the edge, defer</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="239.6" text-anchor="middle">JS, preload the LCP image,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="254.6" text-anchor="middle">split the bundle</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="192" width="176" height="72" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="209.6" text-anchor="middle">Match the fix</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="224.6" text-anchor="middle">break up long tasks, use a</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="239.6" text-anchor="middle">Web Worker, virtualize</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="254.6" text-anchor="middle">long lists</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,264 98,297 110,297"/>
-  <path fill="currentColor" fill-opacity=".8" d="M118,297L110,301.5L110,292.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,264 302,297 290,297"/>
-  <path fill="currentColor" fill-opacity=".8" d="M282,297L290,292.5L290,301.5Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="278" width="160" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="293.6" text-anchor="middle">Verify the number</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308.6" text-anchor="middle">then name the tradeoff</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="A list of ten thousand rows rendered in full, next to the same list where only the rows around the viewport exist and are reused while scrolling" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">10,000 rows, about 30 in the DOM</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="44" text-anchor="middle">Render every row</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="62" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="70" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="78" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="86" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="94" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="102" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="110" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="118" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="126" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="134" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="142" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="150" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="158" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="166" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="174" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="182" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="190" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="198" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="206" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="214" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="222" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="230" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="238" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="246" width="110" height="5" rx="1"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="265" y="44" text-anchor="middle">Render the visible rows</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="206" y="58" width="118" height="198" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="126" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="134" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="142" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="150" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="158" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="166" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="174" width="110" height="5" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="210" y="182" width="110" height="5" rx="1"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" x="12" y="132" width="126" height="48" rx="3"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" x="202" y="132" width="126" height="48" rx="3"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="146" y="154" text-anchor="start">screen</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="94" text-anchor="middle">empty spacer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="226" text-anchor="middle">empty spacer</text>
+  <path fill="var(--accent)" d="M334.0,184.0L342.0,179.5L342.0,188.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" fill="none" points="334,128 350,128 350,184 342,184"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="152" text-anchor="start">reuse</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="276" text-anchor="middle">10,000 nodes to lay out</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="265" y="276" text-anchor="middle">spacer keeps scroll height</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">A row that scrolls off one end is refilled at the other.</text>
 </svg>
 ```
 

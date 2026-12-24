@@ -7333,48 +7333,27 @@ This is the capstone: the "design this / walk me through it / spot the anti-patt
 Every CI/CD design question can be answered with the same five-part spine, adapted to the artifact type: **(1) What's the artifact?** (container image, zip, npm package, mobile binary) — and build it *once*, immutably. **(2) How do you test it?** (the verification layers — gate the merge on fast checks). **(3) How does it reach prod safely?** (promote the same artifact through environments; choose a deploy strategy — rolling/blue-green/canary; push vs GitOps pull). **(4) How do you roll back?** (strategy-specific undo + feature flags). **(5) How do you secure it?** (OIDC not long-lived keys, least-privilege tokens, no secrets to forks, signed/scanned artifacts). Run any prompt through that spine and you'll produce a coherent design. For anti-pattern questions, the spine also tells you *which* principle is being violated — "rebuilds per env" breaks (1) build-once; "site goes down" breaks (3) safe strategy; "long-lived keys" breaks (5).
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Five questions that shape any pipeline design, each paired with the anti-pattern that breaks it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One spine for any pipeline question</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="48" y="48" text-anchor="start">Design with it</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="390" y="62" text-anchor="end">Broken by</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="72" width="24" height="24" rx="8"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="88.1" text-anchor="middle">1</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="82" text-anchor="start">What is the artifact?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="98" text-anchor="start">build it once</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="82" text-anchor="end">rebuild per</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="97" text-anchor="end">environment</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,109 390,109"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,96 24,122"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="122" width="24" height="24" rx="8"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="138.1" text-anchor="middle">2</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="132" text-anchor="start">How is it tested?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="148" text-anchor="start">fast checks gate merge</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="132" text-anchor="end">ignored</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="147" text-anchor="end">flaky tests</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,159 390,159"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,146 24,172"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="172" width="24" height="24" rx="8"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="188.1" text-anchor="middle">3</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="182" text-anchor="start">How does it reach prod?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="198" text-anchor="start">promote, with a strategy</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="182" text-anchor="end">deploy takes</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="197" text-anchor="end">the site down</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,209 390,209"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,196 24,222"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="222" width="24" height="24" rx="8"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="238.1" text-anchor="middle">4</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="232" text-anchor="start">How do you undo it?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="248" text-anchor="start">strategy undo, flags</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="232" text-anchor="end">no rollback</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="247" text-anchor="end">path</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="48,259 390,259"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,246 24,272"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="272" width="24" height="24" rx="8"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="24" y="288.1" text-anchor="middle">5</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="48" y="282" text-anchor="start">How is it secured?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="298" text-anchor="start">OIDC, least privilege</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="282" text-anchor="end">long-lived keys</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="297" text-anchor="end">in secrets</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Users on a bad version over two hours, drawn to scale. A big-bang deploy exposes everyone until it is noticed; a canary exposes five percent for two minutes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same bad deploy, two ways to ship it</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="52,48 52,208 388,208"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="62" text-anchor="end">100%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="212" text-anchor="end">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="40" text-anchor="start">users on the bad version</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="52" y="58" width="300" height="150" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="212" y="92" text-anchor="middle">Big bang</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="108" text-anchor="middle">everyone is exposed until</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="123" text-anchor="middle">someone notices, two hours later</text>
+  <rect fill="var(--accent)" x="52" y="200.5" width="5" height="7.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,166 66.2,193"/>
+  <path fill="var(--accent)" d="M60,198L63.4,189.5L69.1,196.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="106" y="161" text-anchor="start">Canary with auto-rollback</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="177" text-anchor="start">5% of users for about two minutes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="225" text-anchor="middle">deploy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="225" text-anchor="middle">1 h</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="225" text-anchor="middle">2 h</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="250" text-anchor="middle">Drawn to scale: the area is the harm done.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Most of the two hours was detection, so let the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">error rate, not a person, stop the rollout.</text>
 </svg>
 ```
 

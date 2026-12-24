@@ -6537,40 +6537,47 @@ This is the capstone — the "walk me through debugging this" round that senior 
 An incident is a search problem, and your job is to prune the space fast without breaking things further. Three habits make the difference. **First, clarify before you act** — "slow" for whom, since when, one box or the fleet, what changed (a deploy, a cron, a traffic spike). The change that broke it is usually recent. **Second, check cheap and likely before expensive and exotic** — `df -h` before you theorise about filesystem corruption; `systemctl status` + `journalctl` before you `strace`. **Third, use the USE method as a net** so you don't tunnel on your first guess: sweep CPU, memory, disk, network, and locks, classify the bottleneck, *then* deep-dive. Throughout, **communicate**: say your hypothesis, run the command, read the result aloud, update the hypothesis. Interviewers are scoring the narration as much as the commands — a candidate who says "I'd check `df` first because a full disk causes a dozen unrelated symptoms" beats one who silently types the right thing. And always: **measure before you mutate**, change one thing at a time, and know how you'll verify the fix.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An incident loop: clarify, sweep, form a hypothesis, test it cheaply, change one thing, verify, and loop back when wrong" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An incident is a search</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="30" width="208" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="45.6" text-anchor="middle">Clarify</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="60.6" text-anchor="middle">scope, since when, what changed</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,70 200,72"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,80L195.5,72L204.5,72Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="82" width="208" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="97.6" text-anchor="middle">Sweep cheap checks</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="112.6" text-anchor="middle">df, dmesg, systemctl status</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,122 200,124"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,132L195.5,124L204.5,124Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="134" width="208" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="149.6" text-anchor="middle">Hypothesis</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="164.6" text-anchor="middle">test it with one command</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,174 200,188"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,196L195.5,188L204.5,188Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="188" text-anchor="start">confirmed</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="198" width="208" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="213.6" text-anchor="middle">Change one thing</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228.6" text-anchor="middle">measure before you mutate</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,238 200,240"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,248L195.5,240L204.5,240Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="250" width="208" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="265.6" text-anchor="middle">Verify</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280.6" text-anchor="middle">the symptom is gone</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="94,143 40,143 40,163 86,163"/>
-  <path fill="currentColor" fill-opacity=".8" d="M94,163L86,167.5L86,158.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="186" text-anchor="start">wrong:</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="201" text-anchor="start">next one</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="306,269 350,269 350,153 314,153"/>
-  <path fill="currentColor" fill-opacity=".8" d="M306,153L314,148.5L314,157.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="206" text-anchor="end">not</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="221" text-anchor="end">fixed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Removing a log that a process still holds open lowers du but not df; the space is freed only when the process closes the file" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">df is full, du disagrees</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">app.log fills the disk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="68" text-anchor="start">df</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="53" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="68.2" text-anchor="middle">other files</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="53" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="231.0" y="68.2" text-anchor="middle">app.log</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="68" text-anchor="start">100 GB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="94" text-anchor="start">du</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="79" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="94.2" text-anchor="middle">other files</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="79" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="231.0" y="94.2" text-anchor="middle">app.log</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="94" text-anchor="start">100 GB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="128" text-anchor="start">rm app.log, while the app has it open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="152" text-anchor="start">df</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="137" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="152.2" text-anchor="middle">other files</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="137" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="231.0" y="152.2" text-anchor="middle">no name, blocks still held</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="344" y="152" text-anchor="start">100 GB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="178" text-anchor="start">du</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="163" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="178.2" text-anchor="middle">other files</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="126" y="163" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="178" text-anchor="start">30 GB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="212" text-anchor="start">Restart the app: the last handle closes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="236" text-anchor="start">df</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="221" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="236.2" text-anchor="middle">other files</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="126" y="221" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="231.0" y="236.2" text-anchor="middle">free</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="236" text-anchor="start">30 GB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="262" text-anchor="start">du</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="36" y="247" width="90" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="81.0" y="262.2" text-anchor="middle">other files</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="126" y="247" width="210" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="262" text-anchor="start">30 GB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">du walks names. df counts allocated blocks.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">lsof +L1 lists files deleted but still open.</text>
 </svg>
 ```
 

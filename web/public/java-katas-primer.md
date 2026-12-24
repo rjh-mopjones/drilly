@@ -7328,35 +7328,40 @@ failure mode. `POWER` reflects the "favourite-longshot bias" — bookmakers load
 longshots — by raising every implied probability to a common exponent `k` solved so they sum to `1.0`.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Implied probabilities of 0.80 and 0.25 overshoot 1; three de-vig methods remove the excess from the two outcomes in different shares" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where did the margin go?</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="46" text-anchor="start">Prices 1.25 and 4.00</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="56" width="264" height="32" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="56" width="82.5" height="32" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="76" text-anchor="middle">favourite 0.80</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="76" text-anchor="middle">long 0.25</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="350,46 350,98"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="112" text-anchor="middle">1.00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="112" text-anchor="end">book sum 1.05</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="350" y="56" width="16.5" height="32" rx="0"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="144" text-anchor="start">Who gives back the extra 0.05?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="174" text-anchor="start">Proportional</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="156" width="205.7" height="26" rx="2"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="315.7" y="156" width="64.3" height="26" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212.9" y="173" text-anchor="middle">favourite</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347.9" y="173" text-anchor="middle">longshot</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="210" text-anchor="start">Additive</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="192" width="135" height="26" rx="2"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="245" y="192" width="135" height="26" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177.5" y="209" text-anchor="middle">favourite</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312.5" y="209" text-anchor="middle">longshot</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="246" text-anchor="start">Power</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="228" width="95.3" height="26" rx="2"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="205.3" y="228" width="174.7" height="26" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157.6" y="245" text-anchor="middle">favourite</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292.6" y="245" text-anchor="middle">longshot</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Power loads more margin onto the longshot.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">Additive can push a tiny longshot below zero.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="Implied probabilities 0.80 and 0.25 sum to 1.05. The 0.05 excess is magnified, then split between favourite and longshot by each de-vig method" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Where did the margin go?</text>
+  <text x="20" y="44" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Prices 1.25 and 4.00: 0.80 + 0.25 = 1.05</text>
+  <rect x="20" y="58" width="264" height="28" rx="0" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="284" y="58" width="66" height="28" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="350" y="58" width="16.5" height="28" rx="0" fill="var(--accent)" fill-opacity=".45" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="152" y="76" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">favourite</text>
+  <text x="317" y="76" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">longshot</text>
+  <text x="350" y="53" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">1.00</text>
+  <path d="M350 88L110 120" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <path d="M366.5 88L380 120" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="20" y="132" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Magnified</text>
+  <rect x="110" y="120" width="270" height="26" rx="0" fill="var(--accent)" fill-opacity=".45" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="245" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">the extra 0.05</text>
+  <text x="20" y="170" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Who gives it back?</text>
+  <text x="110" y="187" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">favourite</text>
+  <text x="380" y="187" text-anchor="end" fill="var(--accent)" font-size="11.5">longshot</text>
+  <text x="20" y="209" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Proportional</text>
+  <rect x="110" y="192" width="205.7" height="24" rx="0" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="315.7" y="192" width="64.3" height="24" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="212.85" y="208" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.038</text>
+  <text x="347.9" y="208" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.012</text>
+  <text x="20" y="239" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Additive</text>
+  <rect x="110" y="222" width="135.0" height="24" rx="0" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="245.0" y="222" width="135.0" height="24" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="177.5" y="238" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.025</text>
+  <text x="312.5" y="238" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.025</text>
+  <text x="20" y="269" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Power</text>
+  <rect x="110" y="252" width="95.3" height="24" rx="0" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="205.3" y="252" width="174.7" height="24" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="157.65" y="268" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.018</text>
+  <text x="292.6" y="268" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">0.032</text>
+  <text x="200" y="293" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Power takes most from the longshot.</text>
+  <text x="200" y="308" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Additive can push a tiny longshot below zero.</text>
 </svg>
 ```
 
@@ -8909,56 +8914,71 @@ This kata builds `DynamicArray<E>`, the index-based growable array behind `java.
 Two numbers matter and must never be conflated: **size** (how many logical elements are stored — what `size()` returns and what the API's bounds checks are relative to) and **capacity** (`elements.length` — how many *slots* the backing array currently has, always `>= size`, with the extra slots unused headroom). Every mutation that could exceed capacity calls `ensureCapacity` first, which reallocates a *bigger* array and copies the old contents in — the array itself never grows in place (Java arrays are fixed-length), so "growing" always means allocate-new + copy + swap the reference. Because reallocation is amortised across many appends (most appends just write into existing headroom), the average cost per `add` stays O(1) even though any single call might trigger an O(n) copy.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="A full array of four is copied into a new array of six before the fifth element is written; copies become rarer as the array grows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Growing means copy and swap</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="104" y="38" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="58" text-anchor="middle">a</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="38" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="58" text-anchor="middle">b</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="176" y="38" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="58" text-anchor="middle">c</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="38" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="58" text-anchor="middle">d</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="50" text-anchor="start">Full</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="65" text-anchor="start">size 4, cap 4</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="176,70 176,86"/>
-  <path fill="var(--accent)" d="M176,94L171.5,86L180.5,86Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="87" text-anchor="start">copy into a new array</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="104" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="118" text-anchor="middle">a</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="118" text-anchor="middle">b</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="176" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="118" text-anchor="middle">c</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="118" text-anchor="middle">d</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="266" y="118" text-anchor="middle">e</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="284" y="98" width="36" height="30" rx="2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="118" text-anchor="middle"> </text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="110" text-anchor="start">After add(e)</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="125" text-anchor="start">size 5, cap 6</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="145" text-anchor="middle">headroom</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="170" text-anchor="start">Work per add</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="42.6" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="65.2" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="87.8" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110.4" y="236" width="15" height="26" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="133" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="155.6" y="225.6" width="15" height="36.4" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="178.2" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200.8" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="223.4" y="210" width="15" height="52" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="246" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="268.6" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="291.2" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="313.8" y="189.2" width="15" height="72.8" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="336.4" y="256.8" width="15" height="5.2" rx="1"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="359" y="256.8" width="15" height="5.2" rx="1"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,262 388,262"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">Tall bars copy everything. They get rarer as the array</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">grows by half, so the average add stays O(1).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A full array of 4 is copied into one of 6. Over 16 adds, resizes copy 4, 6, 9 and 13 elements, yet the average is 3 slots written per add" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="dynarr-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Growing means copy and swap</text>
+  <text x="14" y="46" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Full</text>
+  <text x="14" y="61" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">size 4, capacity 4</text>
+  <text x="14" y="96" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">After add(e)</text>
+  <text x="14" y="111" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">size 5, capacity 6</text>
+  <rect x="128" y="38" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="145.0" y="55.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">a</text>
+  <rect x="128" y="88" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="145.0" y="105.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">a</text>
+  <rect x="162" y="38" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="179.0" y="55.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">b</text>
+  <rect x="162" y="88" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="179.0" y="105.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">b</text>
+  <rect x="196" y="38" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="213.0" y="55.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">c</text>
+  <rect x="196" y="88" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="213.0" y="105.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">c</text>
+  <rect x="230" y="38" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="247.0" y="55.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">d</text>
+  <rect x="230" y="88" width="34" height="26" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="247.0" y="105.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">d</text>
+  <rect x="264" y="88" width="34" height="26" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="281.0" y="105.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">e</text>
+  <rect x="298" y="88" width="34" height="26" rx="0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="338" y="105" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">spare</text>
+  <path d="M196 66V86" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#dynarr-a)"/>
+  <text x="205" y="80" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">copy into a new array</text>
+  <text x="14" y="142" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Slots written by each add</text>
+  <path d="M44 232H380" fill="none" stroke="currentColor" stroke-width="0.5" stroke-opacity=".75"/>
+  <text x="38" y="236" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">5</text>
+  <path d="M44 192H380" fill="none" stroke="currentColor" stroke-width="0.5" stroke-opacity=".75"/>
+  <text x="38" y="196" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">10</text>
+  <text x="38" y="275" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">0</text>
+  <rect x="52" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="59" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">1</text>
+  <rect x="72" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="92" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="112" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="132" y="232" width="14" height="40" rx="0" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="139" y="227" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">copy 4</text>
+  <text x="139" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">5</text>
+  <rect x="152" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="172" y="216" width="14" height="56" rx="0" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="179" y="211" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">copy 6</text>
+  <text x="179" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">7</text>
+  <rect x="192" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="212" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="232" y="192" width="14" height="80" rx="0" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="239" y="187" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">copy 9</text>
+  <text x="239" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">10</text>
+  <rect x="252" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="272" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="292" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="312" y="160" width="14" height="112" rx="0" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="319" y="155" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">copy 13</text>
+  <text x="319" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">14</text>
+  <rect x="332" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="352" y="264" width="14" height="8" rx="0" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="359" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">16</text>
+  <path d="M44 272H380" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/>
+  <path d="M44 248H380" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="358" y="243" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">mean 3</text>
+  <text x="200" y="307" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Copies get bigger but rarer: 48 writes over 16 adds.</text>
 </svg>
 ```
 

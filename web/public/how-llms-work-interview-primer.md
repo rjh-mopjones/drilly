@@ -2878,41 +2878,59 @@ How one transformer block becomes a whole language model. Everything so far — 
 A GPT is a sandwich. The **bread** is the vocabulary interface: an embedding matrix on the way in that turns token IDs into vectors, and an unembedding matrix (the LM head) on the way out that turns the final vector back into a score per vocabulary token. The **filling** is a tall stack of identical transformer blocks, each one reading the `(batch, seq, d_model)` residual stream, adding its refinement, and passing the same-shaped tensor to the next. Depth is literally how many blocks; width is `d_model`, the size of each token's vector. Every block does the same *kind* of work (mix across positions via attention, then process each position via the FFN), but learns different weights, so early layers tend to capture surface/syntactic structure and later layers more abstract/semantic structure. Nothing exotic happens at the top — the final block's output is normalized once and projected to `vocab` logits. Scaling the model means making the stack taller (more N), the vectors wider (bigger `d_model`), or both.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="The decoder-only stack from token IDs to logits, with the parameter count of each part" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The whole model, with its weights</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Parameters</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="48" text-anchor="middle">Token IDs</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,53 110,58"/>
-  <path fill="currentColor" fill-opacity=".8" d="M110,66L105.5,58L114.5,58Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="68" width="180" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="87.1" text-anchor="middle">Embedding + position</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="87" text-anchor="middle">vocab * d_model</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,101 110,108"/>
-  <path fill="currentColor" fill-opacity=".8" d="M110,116L105.5,108L114.5,108Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="26" y="118" width="180" height="90" rx="8"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="32" y="140" width="168" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="158.1" text-anchor="middle">Attention</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="32" y="174" width="168" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="192.1" text-anchor="middle">Feed-forward</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="133" text-anchor="start">Block</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="133" text-anchor="end">x N</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="158" text-anchor="middle">~4 * d_model^2</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="192" text-anchor="middle">~8 * d_model^2</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="352,140 360,140 360,202 352,202"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="379" y="175" text-anchor="middle">x N</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,211 110,218"/>
-  <path fill="currentColor" fill-opacity=".8" d="M110,226L105.5,218L114.5,218Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="228" width="180" height="26" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="245.1" text-anchor="middle">Final norm</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,257 110,260"/>
-  <path fill="currentColor" fill-opacity=".8" d="M110,268L105.5,260L114.5,260Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="270" width="180" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="288.1" text-anchor="middle">LM head</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="281" text-anchor="middle">d_model * vocab</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="296" text-anchor="middle">or 0 if tied to embedding</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,301 110,304"/>
-  <path fill="currentColor" fill-opacity=".8" d="M110,312L105.5,304L114.5,304Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="325" text-anchor="middle">Logits</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 317" role="img" aria-label="A model drawn with heights to scale: the embedding table is about 39 million weights, twelve identical blocks are about 7 million each, split one third attention and two thirds feed-forward, and the tied head adds none" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same block, stacked twelve times</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="34" text-anchor="middle">token IDs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,38 94,41"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,49L89.5,41L98.5,41Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="50" width="148" height="55.6" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="74.4" text-anchor="middle">Embedding</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="89.4" text-anchor="middle">vocab x d_model</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="110" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="110" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="120.2" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="120.2" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="130.4" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="130.4" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="140.6" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="140.6" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="150.8" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="150.8" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="161" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="161" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="171.2" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="171.2" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="181.4" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="181.4" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="191.6" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="191.6" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="201.8" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="201.8" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="212" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="212" width="98.7" height="8.6" rx="1"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="222.2" width="49.3" height="8.6" rx="1"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="69.3" y="222.2" width="98.7" height="8.6" rx="1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,231.8 94,237.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,245.8L89.5,237.8L98.5,237.8Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="247.8" width="148" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="261.8" text-anchor="middle">norm, then tied head</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,267.8 94,271.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M94,279.8L89.5,271.8L98.5,271.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="291.8" text-anchor="middle">logits</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="76" text-anchor="start">about 39M</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="91" text-anchor="start">one row per vocabulary token</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="176,110 182,110 182,230.8 176,230.8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="126" text-anchor="start">12 blocks, about 85M</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="141" text-anchor="start">each one 12 x d_model^2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="152" width="14" height="11" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="162" text-anchor="start">attention, one third</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="192" y="170" width="14" height="11" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="180" text-anchor="start">feed-forward, two thirds</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="204" text-anchor="start">Input and output shapes match,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="219" text-anchor="start">so blocks stack to any depth.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="255.8" text-anchor="start">head adds 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="270.8" text-anchor="start">same matrix as the embedding</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310.8" text-anchor="middle">Heights to scale: d_model 768, vocab 50,257, about 124M.</text>
 </svg>
 ```
 

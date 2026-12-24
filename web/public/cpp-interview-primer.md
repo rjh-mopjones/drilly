@@ -5312,33 +5312,68 @@ The arc of "Modern C++" — everything from C++11 onward that turned C++ from a 
 C++ ships a new standard every three years, and each is *strictly additive* — old code keeps compiling (with rare, carefully-managed removals). So "Modern C++" isn't a language you switch to; it's a set of idioms you layer on. The load-bearing shift is **value semantics + RAII + move**: instead of `new`/`delete` and raw owning pointers, you express ownership in the type system (`unique_ptr` = sole owner, `shared_ptr` = shared, value = copy) and let destructors run deterministically at scope exit. Move semantics (C++11) made returning and passing big objects cheap, which made value semantics the *default* rather than a performance compromise. On top of that, C++17 and C++20 pushed more work to **compile time** (`constexpr`, `if constexpr`, concepts) and made generic code *checkable* rather than duck-typed. The practical rule: reach for the highest standard your toolchain supports, adopt the features that remove a class of bug (smart pointers kill leaks, `optional` kills sentinel values, concepts kill unreadable template errors), and be cautious with the features that are powerful but sharp (coroutines, modules, `shared_ptr` overuse).
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Timeline of C++ standards 11, 14, 17, 20 and 23 with headline features, 11 and 20 being the two resets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two resets and the releases between</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="80,44 80,286"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="62" text-anchor="end">C++11</text>
-  <circle fill="var(--accent)" cx="80" cy="58" r="6"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="44" width="292" height="44" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="61" text-anchor="start">move, smart pointers, lambdas,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="77" text-anchor="start">auto, threads, constexpr</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="113" text-anchor="end">C++14</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="109" r="4"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="95" width="292" height="44" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="121" text-anchor="start">generic lambdas, make_unique</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="164" text-anchor="end">C++17</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="160" r="4"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="146" width="292" height="44" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="163" text-anchor="start">optional, variant, string_view,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="179" text-anchor="start">if constexpr, structured bindings</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="215" text-anchor="end">C++20</text>
-  <circle fill="var(--accent)" cx="80" cy="211" r="6"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="197" width="292" height="44" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="214" text-anchor="start">concepts, ranges, coroutines,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="230" text-anchor="start">modules, span, format</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="266" text-anchor="end">C++23</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="262" r="4"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="248" width="292" height="44" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="265" text-anchor="start">expected, print, mdspan,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="281" text-anchor="start">deducing this</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="Returning a vector by value copied the buffer before C++11 and moves it after" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why returning by value became cheap</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before C++11: copy the elements</text>
+  <rect x="14" y="56" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66" y="73" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <text x="66" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inside make()</text>
+  <rect x="226" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="248" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="270" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="292" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="336" y="64" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="368" y="80" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,76.0 217.0,76.0"/>
+  <path d="M224.0,76.0L217.0,72.0L217.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="118" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66" y="135" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <text x="66" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the caller</text>
+  <rect x="226" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="248" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="270" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="292" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="314" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="336" y="126" width="20" height="24" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="368" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,138.0 217.0,138.0"/>
+  <path d="M224.0,138.0L217.0,134.0L217.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="236.0,90.0 236.0,116.0"/>
+  <path d="M236.0,123.0L240.0,116.0L232.0,116.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="258.0,90.0 258.0,116.0"/>
+  <path d="M258.0,123.0L262.0,116.0L254.0,116.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="280.0,90.0 280.0,116.0"/>
+  <path d="M280.0,123.0L284.0,116.0L276.0,116.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="302.0,90.0 302.0,116.0"/>
+  <path d="M302.0,123.0L306.0,116.0L298.0,116.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="324.0,90.0 324.0,116.0"/>
+  <path d="M324.0,123.0L328.0,116.0L320.0,116.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="346.0,90.0 346.0,116.0"/>
+  <path d="M346.0,123.0L350.0,116.0L342.0,116.0Z" fill="var(--accent)"/>
+  <text x="170" y="110" text-anchor="middle" font-size="11.5" fill="var(--accent)">1,000,000 ints</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1" points="14.0,172.0 386.0,172.0"/>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">C++11: take the pointer</text>
+  <rect x="14" y="206" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="66" y="223" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <text x="66" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left empty</text>
+  <rect x="14" y="254" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66" y="271" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <text x="66" y="286" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the caller</text>
+  <rect x="226" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="248" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="270" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="292" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="336" y="238" width="20" height="24" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="368" y="254" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="4 3" points="118.0,226.0 170.0,226.0 170.0,244.0 224.0,244.0"/>
+  <path d="M165,229L175,239M175,229L165,239" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.8"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,274.0 196.0,274.0 196.0,256.0 217.0,256.0"/>
+  <path d="M224.0,256.0L217.0,252.0L217.0,260.0Z" fill="var(--accent)"/>
+  <text x="298" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buffer never moves</text>
+  <text x="298" y="284" text-anchor="middle" font-size="11.5" fill="var(--accent)">a few pointers copied</text>
+  <text x="200" y="312" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Either way, the compiler may skip the step (elision).</text>
 </svg>
 ```
 

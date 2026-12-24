@@ -2031,64 +2031,46 @@ How to choose a base image and keep the final image small, secure, and debuggabl
 Image size is a **tax you pay on every operation**: every `docker pull` and `docker push`, every node that cold-starts a pod, every CI job that builds or pulls the base. A 1GB image pulled onto 50 fresh nodes is 50GB of network transfer and slow autoscaling; a 20MB image is invisible. So the goal is: **ship only what the app needs to run at runtime — nothing to build it, nothing to debug it, nothing you forgot to delete.** The dominant lever is the **multi-stage build**: a fat "builder" stage with compilers, headers, and package managers, then a minimal final stage that `COPY --from=builder` only the compiled artifact. The base image you land that artifact on sits on a spectrum from `ubuntu` (familiar, glibc, ~70MB+) down through `debian-slim` and `alpine` (~5MB, but musl libc) to `distroless` (no shell/package manager) and `scratch` (literally empty). Smaller is better *until* it costs you more in debugging time or compatibility bugs than it saves. The senior move is picking the right point on that spectrum for your language and team.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="From ubuntu down to scratch each base drops something: extras, then glibc for musl, then the shell and package manager, then everything" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each base still contains</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="54" text-anchor="middle">C library</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="213" y="54" text-anchor="middle">Shell</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="54" text-anchor="middle">Pkg manager</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="346" y="54" text-anchor="middle">Extras</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="79" text-anchor="start">ubuntu</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="94" text-anchor="start">70 MB and up</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="68" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="86.1" text-anchor="middle">glibc</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="68" width="60" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="86.1" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="68" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="86.1" text-anchor="middle">apt</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="68" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="86.1" text-anchor="middle">docs</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="121" text-anchor="start">debian-slim</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="136" text-anchor="start">30 to 80 MB</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="110" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="128.1" text-anchor="middle">glibc</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="110" width="60" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="128.1" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="110" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="128.1" text-anchor="middle">apt</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="110" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="128.1" text-anchor="middle"></text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="163" text-anchor="start">alpine</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="178" text-anchor="start">about 5 MB</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="152" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="170.1" text-anchor="middle">musl</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="183" y="152" width="60" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="170.1" text-anchor="middle">BusyBox</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="152" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="170.1" text-anchor="middle">apk</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="152" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="170.1" text-anchor="middle"></text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="205" text-anchor="start">distroless</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="220" text-anchor="start">2 to 20 MB</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="194" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="212.1" text-anchor="middle">glibc</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="183" y="194" width="60" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="212.1" text-anchor="middle"></text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="194" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="212.1" text-anchor="middle"></text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="194" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="212.1" text-anchor="middle"></text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="247" text-anchor="start">scratch</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="262" text-anchor="start">0 MB</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="112" y="236" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="254.1" text-anchor="middle"></text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="183" y="236" width="60" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="254.1" text-anchor="middle"></text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="236" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="254.1" text-anchor="middle"></text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="318" y="236" width="56" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="254.1" text-anchor="middle"></text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">musl is the odd one out: glibc-only binaries break.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="299" text-anchor="middle">scratch runs only fully static binaries.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Stacked bars of image size. Deleting in a later layer saves nothing, deleting in the same layer saves the package lists, multi-stage drops the compilers, and scratch leaves only the app" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What actually makes the image smaller</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="48" text-anchor="start">Build and run in one image</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="55" width="92" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="71" text-anchor="middle">ubuntu</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="55" width="146" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="71" text-anchor="middle">compilers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="55" width="76" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="71" text-anchor="middle">apt lists</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="55" width="40" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="71" text-anchor="middle">app</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="98" text-anchor="start">Delete the lists in a later RUN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="105" width="92" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="121" text-anchor="middle">ubuntu</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="105" width="146" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="121" text-anchor="middle">compilers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="246" y="105" width="76" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="121" text-anchor="middle">apt lists</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="105" width="40" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="121" text-anchor="middle">app</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="390" y="95" text-anchor="end">no smaller</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="362" y="105" width="5" height="24" rx="1"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="148" text-anchor="start">Delete them in the same RUN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="155" width="92" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="171" text-anchor="middle">ubuntu</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="155" width="146" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="171" text-anchor="middle">compilers</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="246" y="155" width="40" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="266" y="171" text-anchor="middle">app</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="198" text-anchor="start">Multi-stage onto debian-slim</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="205" width="58" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="37" y="221" text-anchor="middle">slim</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="205" width="40" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="86" y="221" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="221" text-anchor="start">compilers stay in the builder stage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="248" text-anchor="start">Static binary on scratch</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="255" width="40" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="271" text-anchor="middle">app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="271" text-anchor="start">no libc and no shell, so it must be static</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296" text-anchor="middle">Schematic widths. An image is the sum of its layers.</text>
 </svg>
 ```
 

@@ -7123,50 +7123,53 @@ This topic is the decision layer: given a system to build, which API *style* do 
 Think of an API style as a *contract shape plus a delivery model*. Two questions settle 80% of the decision. First: **who is the client, and how much do you control it?** A public API consumed by thousands of unknown developers optimizes for stability, discoverability, and HTTP-native tooling — that pulls you toward REST. An internal service you own on both ends optimizes for latency, type safety, and codegen — that pulls you toward gRPC. Second: **is the interaction request-driven or event-driven?** If the client asks and waits, it is synchronous (REST/GraphQL/gRPC). If something happens and interested parties must be told, it is asynchronous (webhooks, pub/sub, queues) — and forcing that into polling is the classic mismatch. Layer on client diversity (do many screens need different field subsets? GraphQL earns its complexity) and performance envelope (high-throughput, low-latency, streaming? gRPC). Everything else — caching, tooling, org familiarity — breaks ties. Resist "we'll standardize on one style everywhere"; that is optimizing for uniformity over fit.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Asking whether it is an event, and then who the client is, leads to webhooks, gRPC, GraphQL or REST" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Event or request, then who is calling</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="40" width="190" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="56.6" text-anchor="middle">Does something happen</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="71.6" text-anchor="middle">that others must hear?</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="203,60 254,60"/>
-  <path fill="var(--accent)" d="M262,60L254,64.5L254,55.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="54" text-anchor="middle">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="40" width="124" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="56.6" text-anchor="middle">Webhooks</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="71.6" text-anchor="middle">or a message bus</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="102" width="190" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="118.6" text-anchor="middle">Do you own both</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="133.6" text-anchor="middle">ends of the call?</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="203,122 254,122"/>
-  <path fill="var(--accent)" d="M262,122L254,126.5L254,117.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="116" text-anchor="middle">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="102" width="124" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="118.6" text-anchor="middle">gRPC</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="133.6" text-anchor="middle">typed, fast, internal</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="164" width="190" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="180.6" text-anchor="middle">Do clients need very</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="195.6" text-anchor="middle">different fields?</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="203,184 254,184"/>
-  <path fill="var(--accent)" d="M262,184L254,188.5L254,179.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="178" text-anchor="middle">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="164" width="124" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="180.6" text-anchor="middle">GraphQL</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="195.6" text-anchor="middle">one flexible query</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="105,81 105,92"/>
-  <path fill="currentColor" fill-opacity=".8" d="M105,100L100.5,92L109.5,92Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113" y="95" text-anchor="start">no</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="105,143 105,154"/>
-  <path fill="currentColor" fill-opacity=".8" d="M105,162L100.5,154L109.5,154Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113" y="157" text-anchor="start">no</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="105,205 105,216"/>
-  <path fill="currentColor" fill-opacity=".8" d="M105,224L100.5,216L109.5,216Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="113" y="219" text-anchor="start">no</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="226" width="190" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="240.6" text-anchor="middle">REST</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="255.6" text-anchor="middle">public, cacheable, familiar</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="232" text-anchor="middle">Ask it per boundary:</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="247" text-anchor="middle">most real systems</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="262" text-anchor="middle">end up hybrid.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Polling asks repeatedly and learns of a settled payment late; a webhook registers once and is called the moment it settles" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Keep asking, or be told</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="42" text-anchor="start">Poll: the client asks on a timer</text>
+  <rect fill="var(--accent)" fill-opacity=".18" stroke="none" x="258" y="68" width="76" height="40" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="72" text-anchor="start">Client</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="112" text-anchor="start">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" points="56,68 392,68"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" points="56,108 392,108"/>
+  <path fill="currentColor" fill-opacity=".75" d="M82,107L75.5,100.6L83.8,98.1Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="70,68 79.6473,99.35"/>
+  <path fill="currentColor" fill-opacity=".75" d="M94,69L95.7,77.9L87.5,75.3Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="82,107 91.5909,76.63"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="61" text-anchor="middle">no</text>
+  <path fill="currentColor" fill-opacity=".75" d="M162,107L155.5,100.6L163.8,98.1Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="150,68 159.647,99.35"/>
+  <path fill="currentColor" fill-opacity=".75" d="M174,69L175.7,77.9L167.5,75.3Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="162,107 171.591,76.63"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="175" y="61" text-anchor="middle">no</text>
+  <path fill="currentColor" fill-opacity=".75" d="M242,107L235.5,100.6L243.8,98.1Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="230,68 239.647,99.35"/>
+  <path fill="currentColor" fill-opacity=".75" d="M254,69L255.7,77.9L247.5,75.3Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="242,107 251.591,76.63"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="61" text-anchor="middle">no</text>
+  <path fill="currentColor" fill-opacity=".75" d="M322,107L315.5,100.6L323.8,98.1Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="310,68 319.647,99.35"/>
+  <path fill="var(--accent)" d="M334,69L335.7,77.9L327.5,75.3Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="322,107 331.591,76.63"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="335" y="61" text-anchor="middle">yes</text>
+  <circle cx="258" cy="108" r="4" fill="var(--accent)"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="126" text-anchor="middle">payment settles</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="285" y="92" text-anchor="middle">lag</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" points="8,142 392,142"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="164" text-anchor="start">Webhook: the server calls when it happens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="190" text-anchor="start">Client</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="230" text-anchor="start">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" points="56,186 392,186"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" points="56,226 392,226"/>
+  <path fill="currentColor" fill-opacity=".75" d="M82,225L75.5,218.6L83.8,216.1Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="70,186 79.6473,217.4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="210" text-anchor="start">register a URL, once</text>
+  <circle cx="258" cy="226" r="4" fill="var(--accent)"/>
+  <path fill="var(--accent)" d="M270,188L271.7,196.9L263.5,194.3Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258,226 267.591,195.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="258" y="244" text-anchor="middle">payment settles</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="276" y="210" text-anchor="start">POST the event</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Caller wants an answer: REST, GraphQL or gRPC.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">Something happened that others must hear: push it.</text>
 </svg>
 ```
 

@@ -3750,39 +3750,49 @@ The conceptual core of continuous data processing, independent of any specific e
 A batch job sees a bounded, complete dataset and runs to termination. A stream job sees an **unbounded, never-complete** dataset and runs forever, emitting results incrementally. That single change breaks everything you assume from batch: there is no "end of data" that tells you an aggregation is final, records arrive out of order (a mobile event from 09:00 lands at 09:05 after the phone reconnects), and the job must survive failure without losing or double-counting. The organizing question is always **"which clock?"** — the time the event actually happened (event time, embedded in the record) or the time your engine processed it (processing time, wall clock). Correct analytics almost always need event time; processing time is only "correct" when latency is zero, which it never is. Once you commit to event time you need a **watermark**: the engine's assertion that "I believe I have now seen all events up to time T," which lets it close windows and emit results. Everything else — windowing, state, joins, exactly-once — is machinery built on top of that time model.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Events plotted by event time against arrival time, with a watermark that closes the window and a late event behind it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which clock, and when is it complete?</text>
-  <path fill="currentColor" fill-opacity=".09" d="M54,252L219,252L219,56.5L54,56.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,252 380,252"/>
-  <path fill="currentColor" fill-opacity=".8" d="M388,252L380,256.5L380,247.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,252 54,52"/>
-  <path fill="currentColor" fill-opacity=".8" d="M54,44L58.5,52L49.5,52Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="54,235.9 54,210.6 70.5,210.6 70.5,178.4 120,178.4 120,148.5 161.2,148.5 161.2,110.6 219,110.6 219,74.9 268.5,74.9 268.5,47.3 309.8,47.3"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="70.5" cy="235.9" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="103.5" cy="210.6" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="93.6" cy="194.5" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="153" cy="178.4" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="136.5" cy="160" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="194.2" cy="148.5" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="179.4" cy="132.4" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="252" cy="110.6" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="301.5" cy="74.9" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="342.8" cy="47.3" r="4"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197.5,97.5 207.5,107.5"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197.5,107.5 207.5,97.5"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192.5" y="81.5" text-anchor="end">late: 09:59 event</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192.5" y="96.5" text-anchor="end">arrives at 10:03</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="219,110.6 318,110.6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="126.6" text-anchor="middle">window fires</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="257.8" y="59.1" text-anchor="end">watermark</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="136.5" y="46" text-anchor="middle">window to 10:00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="219" y="268" text-anchor="middle">10:00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="268" text-anchor="middle">09:50</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="268" text-anchor="end">event time</text>
-  <g transform="rotate(-90 36 150)">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="150" text-anchor="middle">arrival time</text>
-  </g>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">The watermark asserts: no more events older than this.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Six events in arrival order and the watermark after each, rising until it reaches 10:00 and the window fires; the next 09:59 event is late" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">When is the 09:00 to 10:00 window done?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="58" text-anchor="start">Events, as</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="73" text-anchor="start">they arrive</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" stroke-dasharray="4 3" points="104,114 398,114"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="104" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126.0" y="63.2" text-anchor="middle">09:56</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="86" text-anchor="middle">counted</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="111" y="189" width="30" height="25" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="229" text-anchor="middle">09:54</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176.0" y="63.2" text-anchor="middle">09:59</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="86" text-anchor="middle">counted</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="161" y="152" width="30" height="62" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="229" text-anchor="middle">09:57</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="204" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="226.0" y="63.2" text-anchor="middle">09:58</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="226" y="86" text-anchor="middle">counted</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="211" y="152" width="30" height="62" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="226" y="229" text-anchor="middle">09:57</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276.0" y="63.2" text-anchor="middle">10:01</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="86" text-anchor="middle">next</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="261" y="127" width="30" height="87" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="229" text-anchor="middle">09:59</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="304" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326.0" y="63.2" text-anchor="middle">10:02</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="86" text-anchor="middle">next</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="311" y="114" width="30" height="100" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="229" text-anchor="middle">10:00</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" x="354" y="48" width="44" height="22" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376.0" y="63.2" text-anchor="middle">09:59</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="376" y="86" text-anchor="middle">late</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="361" y="114" width="30" height="100" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="229" text-anchor="middle">10:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" points="104,214 398,214"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="112" text-anchor="start">10:00, the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="127" text-anchor="start">window ends</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="326" y="107" text-anchor="middle">fires</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="229" text-anchor="start">Watermark</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="254" text-anchor="middle">Watermark = newest event time seen - 2 minutes.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">It never goes back. The late 09:59 is dropped,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">or sent to a side output.</text>
 </svg>
 ```
 
@@ -7701,48 +7711,60 @@ This is the **integration topic** — no new concepts, just the disciplined appl
 Every DE design question is the same shape: **data comes from somewhere, gets moved and transformed, gets stored, gets served — and must survive failure.** So drive every answer through the pipeline spine: **source → ingest → process → store → serve**, with **reliability** (idempotency, exactly-once, replay) threaded underneath. Concretely, four beats: **(1) Restate** the problem and confirm what "done" means. **(2) Assumptions** — pin the numbers that change the design: volume (GB or PB?), velocity (events/sec?), latency SLA (seconds or hours?), freshness, query patterns, team maturity. These are 80% of the decision; the interviewer often leaves them unstated to see if you'll ask. **(3) Data model & flow** — draw the pipeline, name the tools **and why**, model the tables (star schema, grain, SCD). **(4) Tradeoffs** — every choice costs something; say what, and land on batch-vs-streaming, cost-vs-latency, normalized-vs-denormalized. Interviewers hire the candidate who **reasons about tradeoffs**, not the one who name-drops the most tools.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A decision path where batch is the default and streaming needs three yes answers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Batch or streaming?</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="34" width="196" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="51.6" text-anchor="middle">Does anyone use</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="66.6" text-anchor="middle">sub-minute freshness?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,55 244,55"/>
-  <path fill="currentColor" fill-opacity=".8" d="M252,55L244,59.5L244,50.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="48" text-anchor="middle">no</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="38" width="132" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="53.6" text-anchor="middle">Batch</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="68.6" text-anchor="middle">daily reports</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,76 112,91"/>
-  <path fill="var(--accent)" d="M112,99L107.5,91L116.5,91Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="92" text-anchor="start">yes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="100" width="196" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="117.6" text-anchor="middle">Does the logic work per</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="132.6" text-anchor="middle">event or per window?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,121 244,121"/>
-  <path fill="currentColor" fill-opacity=".8" d="M252,121L244,125.5L244,116.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="114" text-anchor="middle">no</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="100" width="132" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="117.6" text-anchor="middle">Batch</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="132.6" text-anchor="middle">full sort, retrain</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,142 112,157"/>
-  <path fill="var(--accent)" d="M112,165L107.5,157L116.5,157Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="158" text-anchor="start">yes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="166" width="196" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="183.6" text-anchor="middle">Can the team run state,</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="198.6" text-anchor="middle">late data and on-call?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,187 244,187"/>
-  <path fill="currentColor" fill-opacity=".8" d="M252,187L244,191.5L244,182.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="180" text-anchor="middle">no</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="166" width="132" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="183.6" text-anchor="middle">Micro-batch</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="198.6" text-anchor="middle">the middle ground</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,208 112,223"/>
-  <path fill="var(--accent)" d="M112,231L107.5,223L116.5,223Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="224" text-anchor="start">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="232" width="196" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="246.6" text-anchor="middle">Streaming</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="261.6" text-anchor="middle">fraud, alerts, personalization</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="288" text-anchor="middle">Batch is the default. Streaming has to earn its cost.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Lag by partition. Three partitions keep up and one with a hot key falls behind. An added fifth consumer sits idle because there are only four partitions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Lag is rising. On which partition?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="50" text-anchor="start">messages waiting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="50" text-anchor="middle">consumer group</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="80" text-anchor="start">P0</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="66" width="9.5" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="245.5" y="66" width="9.5" height="20" rx="2"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M296.0,76.0L288.0,80.5L288.0,71.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="272,76 288,76"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="62" width="66" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="80" text-anchor="middle">C1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="116" text-anchor="start">P1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="102" width="9.5" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="245.5" y="102" width="9.5" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="233" y="102" width="9.5" height="20" rx="2"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M296.0,112.0L288.0,116.5L288.0,107.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="272,112 288,112"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="98" width="66" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="116" text-anchor="middle">C2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="152" text-anchor="start">P2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="258" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="245.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="233" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="195.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="183" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="133" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="108" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="95.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="83" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70.5" y="138" width="9.5" height="20" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="138" width="9.5" height="20" rx="2"/>
+  <path fill="var(--accent)" d="M296.0,148.0L288.0,152.5L288.0,143.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" fill="none" points="272,148 288,148"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="134" width="66" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="152" text-anchor="middle">C3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="188" text-anchor="start">P3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="174" width="9.5" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="245.5" y="174" width="9.5" height="20" rx="2"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M296.0,184.0L288.0,188.5L288.0,179.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="272,184 288,184"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="170" width="66" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="188" text-anchor="middle">C4</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="44" y="130" text-anchor="start">one hot key</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="206" width="66" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="224" text-anchor="middle">C5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="224" text-anchor="end">just added, nothing to read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">In a group, each partition feeds one consumer, so C5 has no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269" text-anchor="middle">work. Spread the hot key; more consumers cannot help P2.</text>
 </svg>
 ```
 

@@ -2555,46 +2555,40 @@ Terraform's world has **three things that can drift apart**: your **config** (`.
 The senior instinct: prefer the **declarative, version-controlled** forms (`import`/`moved`/`removed` blocks) over the imperative CLI (`state mv`, `import ADDRESS ID`), because the blocks live in code, survive across a team, and are visible in `plan`. And treat `state pull`/`push` as surgery of last resort. Above all: **state is the source of truth Terraform diffs against — corrupt it and Terraform will happily destroy or duplicate real infrastructure to "fix" the discrepancy.**
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Four mismatches between state and reality and the operation that fixes each: import, state rm, a moved block, and replace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which record is wrong picks the tool</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="166" y="50" text-anchor="middle">State</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="50" text-anchor="middle">Reality</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="50" text-anchor="middle">Use</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,60 392,60"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="82" text-anchor="start">Exists, but</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="97" text-anchor="start">untracked</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="138" y="70" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="89" text-anchor="middle">none</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="70" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="89" text-anchor="middle">yes</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="89" text-anchor="middle">import block</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,112 392,112"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="134" text-anchor="start">Tracked, but</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="149" text-anchor="start">it is gone</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="122" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="141" text-anchor="middle">yes</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="122" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="141" text-anchor="middle">none</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="141" text-anchor="middle">state rm</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,164 392,164"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="186" text-anchor="start">Right thing,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="201" text-anchor="start">new address</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138" y="174" width="56" height="30" rx="6"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="193" text-anchor="middle">rename</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="174" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="193" text-anchor="middle">yes</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,189 212,189"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="193" text-anchor="middle">moved block</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,216 392,216"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="238" text-anchor="start">Must be</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="253" text-anchor="start">rebuilt</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="226" width="56" height="30" rx="6"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="245" text-anchor="middle">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="226" width="56" height="30" rx="6"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="245" text-anchor="middle">redo</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="194,241 212,241"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="245" text-anchor="middle">-replace</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Then run plan: it should show nothing you did not intend.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Renaming a resource only in config plans a destroy and a create. Adding a moved block re-points the same state entry, so the running server is untouched" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Rename web to app: same server, or a new one?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="48" text-anchor="start">Config renamed, nothing else</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="69" text-anchor="middle">address in state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="69" text-anchor="middle">real server</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="76" width="152" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="94" text-anchor="middle">aws_instance.web</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="160,90 250,90"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="250" y="76" width="132" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="94" text-anchor="middle">i-0abc123</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="84" text-anchor="middle">destroy</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="112" width="152" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="130.3" text-anchor="middle">aws_instance.app</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,126 240,126"/>
+  <path fill="currentColor" fill-opacity=".8" d="M248,126L240,130.5L240,121.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="112" width="132" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="130.3" text-anchor="middle">a new server</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="205" y="120" text-anchor="middle">create</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="159" text-anchor="middle">To Terraform the address is the identity.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,172 392,172"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="195" text-anchor="start">Config renamed, plus a moved block</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="208" width="152" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="226" text-anchor="middle">aws_instance.web</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="84,236 84,248"/>
+  <path fill="var(--accent)" d="M84,256L79.5,248L88.5,248Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="94" y="250" text-anchor="start">moved</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="258" width="152" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="276.3" text-anchor="middle">aws_instance.app</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="233" width="132" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="251.3" text-anchor="middle">i-0abc123</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,272 204,272 204,247 240,247"/>
+  <path fill="var(--accent)" d="M248,247L240,251.5L240,242.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="279" text-anchor="middle">same server,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="294" text-anchor="middle">nothing destroyed</text>
 </svg>
 ```
 
@@ -6842,27 +6836,34 @@ The operational reality of running Terraform past day one: things break, version
 When Terraform misbehaves, reason in three layers. (1) **Config** — what you wrote. (2) **State** — Terraform's record of what it thinks exists. (3) **Real infrastructure** — what the provider API actually reports. Almost every error is a *mismatch between two of these layers*, and the fix is to figure out which two and reconcile them without touching the wrong one. "Resource already exists" = config wants to create something that reality already has, so state is missing it → **import**. "Provider produced inconsistent result" = state/plan disagrees with what the API returned → usually a provider bug or eventual consistency. Drift = state and reality diverged → refresh. State lock stuck = the lock outlived the process that held it → force-unlock. For upgrades, the mental model is **monotonic, one-step-at-a-time**: never jump versions, always read the upgrade guide, always keep the previous state backed up (a versioned backend does this for you). The cardinal rule underneath all of it: **never hand-edit `terraform.tfstate`** — use `import`, `state mv/rm`, `moved` blocks, and `-refresh-only` so Terraform stays the source of truth.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A triangle of config, state and reality; each side carries a symptom and the fix that brings those two back together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which two disagree?</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="36" width="120" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.1" text-anchor="middle">Config</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="206" width="110" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="227.1" text-anchor="middle">State</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="206" width="110" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="227.1" text-anchor="middle">Reality</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="166,72 72,204"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="234,72 328,204"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,223 278,223"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="116" text-anchor="end">Rename plans</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="131" text-anchor="end">a rebuild</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="100" y="149" text-anchor="end">moved block</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="116" text-anchor="start">"Resource</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="131" text-anchor="start">already exists"</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="149" text-anchor="start">import</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">Drift</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="241" text-anchor="middle">-refresh-only</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Reconcile the two that differ. Never fix a</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">mismatch by hand-editing the state file.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Running servers carry on while state version four is corrupt. Restoring version three writes a good record again, and an empty plan confirms it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Broken state: restore the record, not the servers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="57" text-anchor="start">Real servers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="66" width="384" height="26" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="83" text-anchor="middle">keep running the whole time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="122" text-anchor="start">State versions kept by the backend</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="132" width="56" height="34" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="153.3" text-anchor="middle">v1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="76" y="132" width="56" height="34" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="153.3" text-anchor="middle">v2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="132" width="56" height="34" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="153.3" text-anchor="middle">v3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="132" width="76" height="34" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="146" text-anchor="middle">v4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="160" text-anchor="middle">corrupt</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="132" width="86" height="34" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="145.6" text-anchor="middle">v5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="160.6" text-anchor="middle">copy of v3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,149 76,149"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="132,149 144,149"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,149 212,149"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="288,149 306,149"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,166 172,190 349,190 349,176"/>
+  <path fill="var(--accent)" d="M349,168L353.5,176L344.5,176Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="260" y="206" text-anchor="middle">restore the last good one</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="231" text-anchor="middle">Then run plan. No changes means the record is right.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">No good version left? The servers still exist,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">so import each one into a fresh state.</text>
 </svg>
 ```
 
@@ -7124,34 +7125,50 @@ The capstone: open-ended "design this / debug this / spot the anti-pattern" ques
 Approach every scenario from three anchors, in this order. (1) **Blast radius** — what's the worst this change/design could destroy, and how do I bound it? This drives state layout in design questions and caution in debug questions. (2) **State layout** — where does the truth live, who owns it, and is it split so this operation is isolated? (3) **The safe-change workflow** — `plan → review → apply`, never surprise prod. Every operational answer is some version of: look before you leap (`plan`, `-refresh-only`, or `console` to *see* the current reality), decide the intent (revert vs adopt, replace vs protect, unlock vs wait), then make the smallest reversible change, with a backup if state is involved. For design questions, the reflex is: layers + state-per-component + shared versioned modules + per-env thin roots + remote locked backend + CI-gated apply + policy-as-code. If you can articulate *why* each piece exists (and which anti-pattern it prevents), you're answering like a platform engineer, not a tutorial-follower.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A decision path when a plan wants to replace the production database: stop, find the forcing attribute, decide, then act" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The plan says -/+ on the prod database</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="34" width="200" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="49.6" text-anchor="middle">Stop. Do not apply.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="64.6" text-anchor="middle">-/+ is destroy, then create</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,74 200,86"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,94L195.5,86L204.5,86Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="96" width="280" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="111.6" text-anchor="middle">Which attribute forces replacement?</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="126.6" text-anchor="middle">the plan names it</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,136 200,148"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,156L195.5,148L204.5,148Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="158" width="200" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178.1" text-anchor="middle">Is a new database needed?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,192 104.5,217.4"/>
-  <path fill="currentColor" fill-opacity=".8" d="M98,222L101.9,213.7L107.1,221Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,192 295.5,217.4"/>
-  <path fill="currentColor" fill-opacity=".8" d="M302,222L292.9,221L298.1,213.7Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="206" text-anchor="end">no</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="206" text-anchor="start">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="224" width="180" height="52" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="246.6" text-anchor="middle">Revert the change</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="261.6" text-anchor="middle">or find the in-place path</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="224" width="180" height="52" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="246.6" text-anchor="middle">Plan a migration</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="261.6" text-anchor="middle">snapshot, then cutover</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Either way, leave prevent_destroy = true behind,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="313" text-anchor="middle">so the next surprise is an error.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="Applying a replace destroys the full database and creates an empty one. A planned migration restores a snapshot into the new database before cutover. prevent_destroy turns the replace into an error" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What -/+ does to a database</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="46" text-anchor="start">Approve the plan</text>
+  <path fill="currentColor" fill-opacity=".18" d="M24,78V112A26,6 0 0 0 76,112V78A26,6 0 0 1 24,78Z"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" d="M24,64V112A26,6 0 0 0 76,112V64"/>
+  <ellipse fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" cx="50" cy="64" rx="26" ry="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="93" text-anchor="middle">rows</text>
+  <path fill="currentColor" fill-opacity="0.8" d="M166.0,88.0L158.0,92.5L158.0,83.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="82,88 158,88"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="80" text-anchor="middle">destroy</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3" d="M174,64V112A26,6 0 0 0 226,112V64"/>
+  <ellipse fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3" cx="200" cy="64" rx="26" ry="6"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" fill="none" points="193,83 207,97"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" fill="none" points="193,97 207,83"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M316.0,88.0L308.0,92.5L308.0,83.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="232,88 308,88"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="80" text-anchor="middle">create</text>
+  <path fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.4" d="M324,64V112A26,6 0 0 0 376,112V64"/>
+  <ellipse fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.4" cx="350" cy="64" rx="26" ry="6"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="350" y="94" text-anchor="middle">empty</text>
+  <polyline stroke="currentColor" stroke-opacity="0.35" stroke-width="1" fill="none" points="12,136 388,136"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="158" text-anchor="start">Plan a migration</text>
+  <path fill="currentColor" fill-opacity=".18" d="M24,190V224A26,6 0 0 0 76,224V190A26,6 0 0 1 24,190Z"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" d="M24,176V224A26,6 0 0 0 76,224V176"/>
+  <ellipse fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" cx="50" cy="176" rx="26" ry="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="205" text-anchor="middle">rows</text>
+  <path fill="currentColor" fill-opacity="0.8" d="M166.0,200.0L158.0,204.5L158.0,195.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="82,200 158,200"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="192" text-anchor="middle">snapshot</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="180" width="60" height="40" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="204" text-anchor="middle">copy</text>
+  <path fill="currentColor" fill-opacity="0.8" d="M316.0,200.0L308.0,204.5L308.0,195.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="232,200 308,200"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="192" text-anchor="middle">restore</text>
+  <path fill="var(--accent)" fill-opacity=".28" d="M324,190V224A26,6 0 0 0 376,224V190A26,6 0 0 1 324,190Z"/>
+  <path fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.4" d="M324,176V224A26,6 0 0 0 376,224V176"/>
+  <ellipse fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.4" cx="350" cy="176" rx="26" ry="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="205" text-anchor="middle">rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="246" text-anchor="middle">kept until</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="260" text-anchor="middle">cutover works</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" x="120" y="240" width="268" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="258.5" text-anchor="middle">prevent_destroy = true: -/+ is an error</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="286" text-anchor="middle">First find the attribute that forces replacement.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="301" text-anchor="middle">Often you can revert that change and need neither.</text>
 </svg>
 ```
 

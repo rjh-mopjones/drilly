@@ -1090,51 +1090,50 @@ err := g.Wait()                     // first error; ctx already cancelled
 **Mental model** — Carry three letters: `G`, `M`, `P`. A `G` is a goroutine (its stack, instruction pointer, and bookkeeping). An `M` is a machine — a real OS thread. A `P` is a processor, a *scheduling context* that holds a run queue of runnable `G`s and the resources needed to execute Go code. The invariant: to run Go code, an `M` must hold a `P`. The number of `P`s is fixed at `GOMAXPROCS` (defaults to logical CPU count), so that's your ceiling on goroutines executing Go code *simultaneously*. `M`s are created on demand and can outnumber `P`s — many are parked or blocked in syscalls. The scheduler's job is to keep every `P` busy: when a `P`'s local queue empties, its `M` steals work from another `P` or the global queue. Blocking syscalls detach the `M` so the `P` can be handed to another thread. Network I/O doesn't block an `M` at all — it parks the `G` on the netpoller. Internalize "P is the permit to run, and there are exactly GOMAXPROCS permits."
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 321" role="img" aria-label="Goroutines queue on processors, each processor is held by one thread, and an idle processor steals work" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">P is the permit to run Go code</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="40" width="260" height="32" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="60" text-anchor="start">Global run queue</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="215" cy="56" r="8"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="240" cy="56" r="8"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="265" cy="56" r="8"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="96" width="160" height="62" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="114" text-anchor="start">P0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="114" text-anchor="end">local queue</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="138" r="9"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="72" cy="138" r="9"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="104" cy="138" r="9"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="136" cy="138" r="9"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230" y="96" width="160" height="62" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="114" text-anchor="start">P1</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="114" text-anchor="end">local queue</text>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="260" cy="138" r="9"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="292" cy="138" r="9"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="324" cy="138" r="9"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="356" cy="138" r="9"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,138 220,138"/>
-  <path fill="var(--accent)" d="M228,138L220,142.5L220,133.5Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="174" text-anchor="middle">steals half</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="90,72 90,94"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="310,72 310,94"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,186 60,168"/>
-  <path fill="currentColor" fill-opacity=".8" d="M60,160L64.5,168L55.5,168Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="340,186 340,168"/>
-  <path fill="currentColor" fill-opacity=".8" d="M340,160L344.5,168L335.5,168Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="188" width="130" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="207.6" text-anchor="middle">M holds P0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="222.6" text-anchor="middle">a thread, running a G</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="260" y="188" width="130" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="207.6" text-anchor="middle">M holds P1</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="222.6" text-anchor="middle">a thread, needs a G</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">G: small circles</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="252" width="185" height="62" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="102.5" y="272.1" text-anchor="middle">Blocking syscall</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="287.1" text-anchor="middle">M is stuck, so its P is</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102.5" y="302.1" text-anchor="middle">handed to another M</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="205" y="252" width="185" height="62" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="297.5" y="272.1" text-anchor="middle">Network wait</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="287.1" text-anchor="middle">only the G parks, on the</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297.5" y="302.1" text-anchor="middle">netpoller; M carries on</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="When a syscall blocks a thread, its P moves to another thread" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P is the permit, and it moves</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">G1 starts a blocking read</text>
+  <rect x="14" y="54" width="160" height="44" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="73" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread M1</text>
+  <text x="26" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <circle cx="152" cy="76" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="152" y="80" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G1</text>
+  <rect x="14" y="102" width="160" height="40" rx="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="26" y="126.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <text x="44" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">queue</text>
+  <circle cx="96" cy="122" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="96" y="126" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G2</text>
+  <circle cx="124" cy="122" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="124" y="126" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G3</text>
+  <circle cx="152" cy="122" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="152" y="126" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G4</text>
+  <rect x="226" y="54" width="160" height="44" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="238" y="73" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread M2</text>
+  <text x="238" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">idle, no P</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1" points="14.0,158.0 386.0,158.0"/>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The thread blocks, so P is handed over</text>
+  <rect x="14" y="190" width="160" height="44" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="209" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread M1</text>
+  <text x="26" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stuck in the kernel</text>
+  <circle cx="152" cy="212" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="152" y="216" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G1</text>
+  <rect x="14" y="238" width="160" height="40" rx="8" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="94" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no P</text>
+  <rect x="226" y="190" width="160" height="44" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238" y="209" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread M2</text>
+  <text x="238" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <circle cx="364" cy="212" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="364" y="216" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G2</text>
+  <rect x="226" y="238" width="160" height="40" rx="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="238" y="262.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <text x="256" y="262" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">queue</text>
+  <circle cx="308" cy="258" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="308" y="262" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G3</text>
+  <circle cx="336" cy="258" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="336" y="262" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">G4</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,258.0 217.0,258.0"/>
+  <path d="M224.0,258.0L217.0,254.0L217.0,262.0Z" fill="var(--accent)"/>
+  <text x="200" y="302" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On a network wait only the G parks; the thread keeps its P.</text>
 </svg>
 ```
 
@@ -1291,45 +1290,86 @@ Fixes are opposite, which is why the distinction matters: a leak is fixed by giv
 **Mental model** — Hold two pictures. First, the compiler's escape analysis runs at build time and answers one question per value: "can this outlive the function that created it?" If no, it goes on the stack and costs nothing to free (the stack just unwinds). If yes — it's returned by pointer, stored in an interface, captured by a closure that outlives the frame, or its size isn't known at compile time — it escapes to the heap and becomes the GC's problem. Second, the GC itself: a concurrent, non-generational, non-compacting mark-sweep collector that runs mostly while your goroutines keep executing. It trades a little CPU and a little extra memory for very short stop-the-world pauses (sub-millisecond, typically). You don't free memory; you produce less garbage and tune how aggressively the collector runs. The single most useful instinct: *allocation is the cost, not collection*. Cut allocations and GC pressure drops automatically.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Tri-colour marking spreads from the roots through grey objects; what stays white is swept" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Marking, halfway through</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="80" width="62" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="104.1" text-anchor="middle">Roots</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="72,92 108.9,72.7"/>
-  <path fill="currentColor" fill-opacity=".8" d="M116,69L111,76.7L106.8,68.7Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="72,108 108.9,127.3"/>
-  <path fill="currentColor" fill-opacity=".8" d="M116,131L106.8,131.3L111,123.3Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="144,62 188,62"/>
-  <path fill="currentColor" fill-opacity=".8" d="M196,62L188,66.5L188,57.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="144,138 188,138"/>
-  <path fill="currentColor" fill-opacity=".8" d="M196,138L188,142.5L188,133.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,62 258,62"/>
-  <path fill="currentColor" fill-opacity=".8" d="M266,62L258,66.5L258,57.5Z"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="62" r="14"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="130" cy="138" r="14"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="210" cy="62" r="14"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="210" cy="138" r="14"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="280" cy="62" r="14"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,138 258,138"/>
-  <path fill="currentColor" fill-opacity=".8" d="M266,138L258,142.5L258,133.5Z"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="280" cy="138" r="14"/>
-  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="318" y="66" width="72" height="92" rx="8"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="354" cy="86" r="14"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="354" cy="138" r="14"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="354,100 354,114"/>
-  <path fill="currentColor" fill-opacity=".8" d="M354,122L349.5,114L358.5,114Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="354" y="174" text-anchor="middle">garbage</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="24" cy="196" r="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="200" text-anchor="start">Black</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="200" text-anchor="start">solid here: reached, children all scanned</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="24" cy="222" r="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="226" text-anchor="start">Grey</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="226" text-anchor="start">coloured here: reached, children still to scan</text>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="24" cy="248" r="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="252" text-anchor="start">White</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="252" text-anchor="start">outline here: not reached yet</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">When no grey is left, everything still white</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">is swept, while your goroutines keep running.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Tri-colour marking in three steps; what is still white at the end is swept" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Marking: fill in what you can reach</text>
+  <rect x="10" y="52" width="120" height="146" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1 Start</text>
+  <rect x="20" y="60" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Roots</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,82.0 34.0,94.0"/>
+  <path d="M34.0,101.0L38.0,94.0L30.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,82.0 70.0,94.0"/>
+  <path d="M70.0,101.0L74.0,94.0L66.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,125.0 34.0,144.0"/>
+  <path d="M34.0,151.0L38.0,144.0L30.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,125.0 70.0,144.0"/>
+  <path d="M70.0,151.0L74.0,144.0L66.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,125.0 108.0,144.0"/>
+  <path d="M108.0,151.0L112.0,144.0L104.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="34" cy="114" r="11" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M23,114A11,11 0 0 0 45,114Z" fill="var(--accent)"/>
+  <circle cx="70" cy="114" r="11" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M59,114A11,11 0 0 0 81,114Z" fill="var(--accent)"/>
+  <circle cx="34" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="70" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="108" cy="114" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="108" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <rect x="140" y="52" width="120" height="146" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2 Halfway</text>
+  <rect x="150" y="60" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Roots</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,82.0 164.0,94.0"/>
+  <path d="M164.0,101.0L168.0,94.0L160.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,82.0 200.0,94.0"/>
+  <path d="M200.0,101.0L204.0,94.0L196.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,125.0 164.0,144.0"/>
+  <path d="M164.0,151.0L168.0,144.0L160.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,125.0 200.0,144.0"/>
+  <path d="M200.0,151.0L204.0,144.0L196.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,125.0 238.0,144.0"/>
+  <path d="M238.0,151.0L242.0,144.0L234.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="164" cy="114" r="11" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="200" cy="114" r="11" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M189,114A11,11 0 0 0 211,114Z" fill="var(--accent)"/>
+  <circle cx="164" cy="164" r="11" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M153,164A11,11 0 0 0 175,164Z" fill="var(--accent)"/>
+  <circle cx="200" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="238" cy="114" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="238" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <rect x="270" y="52" width="120" height="146" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3 No grey left</text>
+  <rect x="280" y="60" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Roots</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,82.0 294.0,94.0"/>
+  <path d="M294.0,101.0L298.0,94.0L290.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,82.0 330.0,94.0"/>
+  <path d="M330.0,101.0L334.0,94.0L326.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,125.0 294.0,144.0"/>
+  <path d="M294.0,151.0L298.0,144.0L290.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,125.0 330.0,144.0"/>
+  <path d="M330.0,151.0L334.0,144.0L326.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="368.0,125.0 368.0,144.0"/>
+  <path d="M368.0,151.0L372.0,144.0L364.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="294" cy="114" r="11" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="330" cy="114" r="11" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="294" cy="164" r="11" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="330" cy="164" r="11" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="368" cy="114" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <circle cx="368" cy="164" r="11" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <path d="M363,109L373,119M373,109L363,119" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.8"/>
+  <path d="M363,159L373,169M373,159L363,169" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.8"/>
+  <text x="368" y="190" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">swept</text>
+  <circle cx="74" cy="217" r="8" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>
+  <text x="92" y="221" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">White</text>
+  <text x="140" y="221" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not reached yet</text>
+  <circle cx="74" cy="240" r="8" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M66,240A8,8 0 0 0 82,240Z" fill="var(--accent)"/>
+  <text x="92" y="244" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Grey</text>
+  <text x="140" y="244" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reached, children still to scan</text>
+  <circle cx="74" cy="263" r="8" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
+  <text x="92" y="267" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Black</text>
+  <text x="140" y="267" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reached, children all scanned</text>
+  <text x="200" y="294" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your goroutines keep running throughout.</text>
 </svg>
 ```
 

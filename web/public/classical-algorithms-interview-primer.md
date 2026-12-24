@@ -965,116 +965,23 @@ k-Nearest Neighbors (kNN) is the purest **instance-based, lazy learner** — it 
 kNN's entire philosophy is "**similar inputs have similar outputs**, so to predict a new point, look at the training points nearest to it and copy their answer." There is no model, no weights, no learned boundary — the training set *is* the model. To classify, you compute the distance from the query to every stored point, take the k closest, and return their **majority class**; to regress, return their **mean**. The decision boundary is implicit and can be arbitrarily wiggly — it's a Voronoi-like partition induced by the data. The single knob k controls how many neighbors get a vote: k=1 memorizes the training set exactly (a jagged boundary, zero training error, high variance); large k averages over a wide neighborhood (a smooth boundary, more bias). Because distance is the whole game, the geometry of your feature space — its scale and its dimensionality — determines whether "nearest" means anything at all.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Decision regions for the same points with one neighbour, which are jagged with an island, and with fifteen neighbours, which are smooth." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Decision regions for the same points with one neighbour, which are jagged with an island, and with nine neighbours, which give one smooth boundary." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same points, two values of k</text>
-  <path fill="var(--accent)" fill-opacity=".16" d="M21 48h60v3h-60zM24 51h60v3h-60zM189 51h3v3h-3zM27 54h57v3h-57zM186 54h6v3h-6zM30 57h54v3h-54zM183 57h9v3h-9zM33 60h51v3h-51zM180 60h12v3h-12zM39 63h48v3h-48zM177 63h15v3h-15zM42 66h45v3h-45zM177 66h15v3h-15zM45 69h42v3h-42zM174 69h18v3h-18zM51 72h39v3h-39zM174 72h18v3h-18zM54 75h36v3h-36zM171 75h21v3h-21zM60 78h36v3h-36zM102 78h6v3h-6zM147 78h6v3h-6zM171 78h21v3h-21zM66 81h45v3h-45zM141 81h9v3h-9zM168 81h24v3h-24zM72 84h45v3h-45zM135 84h15v3h-15zM168 84h24v3h-24zM75 87h45v3h-45zM126 87h21v3h-21zM165 87h27v3h-27zM81 90h12v3h-12zM102 90h42v3h-42zM165 90h27v3h-27zM84 93h6v3h-6zM105 93h36v3h-36zM162 93h30v3h-30zM87 96h3v3h-3zM108 96h30v3h-30zM159 96h33v3h-33zM114 99h24v3h-24zM156 99h36v3h-36zM90 102h9v3h-9zM114 102h21v3h-21zM153 102h39v3h-39zM90 105h42v3h-42zM150 105h42v3h-42zM93 108h36v3h-36zM144 108h48v3h-48zM93 111h39v3h-39zM141 111h51v3h-51zM93 114h42v3h-42zM138 114h54v3h-54zM93 117h99v3h-99zM93 120h99v3h-99zM93 123h99v3h-99zM93 126h99v3h-99zM105 129h15v3h-15zM126 129h66v3h-66zM108 132h3v3h-3zM129 132h63v3h-63zM105 135h6v3h-6zM126 135h66v3h-66zM102 138h18v3h-18zM126 138h66v3h-66zM96 141h96v3h-96zM87 144h3v3h-3zM93 144h99v3h-99zM84 147h108v3h-108zM84 150h108v3h-108zM84 153h108v3h-108zM87 156h105v3h-105zM87 159h105v3h-105zM87 162h105v3h-105zM84 165h108v3h-108zM84 168h108v3h-108zM81 171h111v3h-111zM81 174h111v3h-111zM78 177h114v3h-114zM78 180h114v3h-114zM75 183h117v3h-117zM75 186h117v3h-117zM72 189h120v3h-120z"/>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="12" y="48" width="180" height="144" rx="0"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="54.4" cy="115.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="123.9" cy="135.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="24.8" cy="119.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="55.3" cy="123.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="25.8" cy="125.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="81.1" cy="157.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="83.5" cy="132.3" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="29.2" cy="174.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="64.1" cy="98.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="54.3" cy="103.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="85.4" cy="117.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="118.5" cy="76.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="73.9" cy="98.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="97.3" cy="69.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="63.7" cy="125" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="29.5" cy="143.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="79.4" cy="144.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="102.8" cy="96.5" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="50.1" cy="115.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="96.4" cy="140.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="52.7" cy="105.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="50.1" cy="106" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="66.9" cy="116.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="135.7" cy="107.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="65.3" cy="131" r="3.2"/>
-  <circle fill="var(--accent)" cx="101.4" cy="111.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="130.4" cy="138.6" r="3.2"/>
-  <circle fill="var(--accent)" cx="90.5" cy="152.9" r="3.2"/>
-  <circle fill="var(--accent)" cx="119.4" cy="124.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="155.4" cy="135.9" r="3.2"/>
-  <circle fill="var(--accent)" cx="161.8" cy="124.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="129.4" cy="127.6" r="3.2"/>
-  <circle fill="var(--accent)" cx="100.1" cy="149.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="106.7" cy="89.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="94.6" cy="164.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="120.1" cy="145.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="105.1" cy="114" r="3.2"/>
-  <circle fill="var(--accent)" cx="79.3" cy="74.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="100.7" cy="118.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="153.9" cy="178.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="99" cy="144.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="111.9" cy="116.3" r="3.2"/>
-  <circle fill="var(--accent)" cx="85.6" cy="84.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="106.6" cy="91.4" r="3.2"/>
-  <circle fill="var(--accent)" cx="129.9" cy="103.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="167.5" cy="123.7" r="3.2"/>
-  <circle fill="var(--accent)" cx="135" cy="147.3" r="3.2"/>
-  <circle fill="var(--accent)" cx="145.5" cy="119.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="127.3" cy="117.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="162.3" cy="138.8" r="3.2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="40" text-anchor="middle">k = 1</text>
-  <path fill="var(--accent)" fill-opacity=".16" d="M289 48h99v3h-99zM289 51h99v3h-99zM289 54h99v3h-99zM286 57h102v3h-102zM286 60h102v3h-102zM286 63h102v3h-102zM286 66h102v3h-102zM286 69h102v3h-102zM286 72h102v3h-102zM286 75h102v3h-102zM286 78h102v3h-102zM286 81h102v3h-102zM283 84h105v3h-105zM283 87h105v3h-105zM283 90h105v3h-105zM280 93h108v3h-108zM280 96h108v3h-108zM280 99h108v3h-108zM280 102h108v3h-108zM283 105h105v3h-105zM286 108h102v3h-102zM286 111h102v3h-102zM286 114h102v3h-102zM289 117h99v3h-99zM292 120h96v3h-96zM286 123h102v3h-102zM283 126h105v3h-105zM286 129h102v3h-102zM286 132h102v3h-102zM286 135h102v3h-102zM286 138h102v3h-102zM286 141h102v3h-102zM289 144h99v3h-99zM289 147h99v3h-99zM289 150h99v3h-99zM289 153h99v3h-99zM289 156h99v3h-99zM289 159h99v3h-99zM286 162h102v3h-102zM286 165h102v3h-102zM286 168h102v3h-102zM286 171h102v3h-102zM286 174h102v3h-102zM286 177h102v3h-102zM286 180h102v3h-102zM286 183h102v3h-102zM283 186h105v3h-105zM283 189h105v3h-105z"/>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="208" y="48" width="180" height="144" rx="0"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="250.4" cy="115.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="319.9" cy="135.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="220.8" cy="119.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="251.3" cy="123.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="221.8" cy="125.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="277.1" cy="157.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="279.5" cy="132.3" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="225.2" cy="174.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="260.1" cy="98.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="250.3" cy="103.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="281.4" cy="117.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="314.5" cy="76.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="269.9" cy="98.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="293.3" cy="69.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="259.7" cy="125" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="225.5" cy="143.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="275.4" cy="144.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="298.8" cy="96.5" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="246.1" cy="115.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="292.4" cy="140.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="248.7" cy="105.4" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="246.1" cy="106" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="262.9" cy="116.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="331.7" cy="107.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="261.3" cy="131" r="3.2"/>
-  <circle fill="var(--accent)" cx="297.4" cy="111.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="326.4" cy="138.6" r="3.2"/>
-  <circle fill="var(--accent)" cx="286.5" cy="152.9" r="3.2"/>
-  <circle fill="var(--accent)" cx="315.4" cy="124.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="351.4" cy="135.9" r="3.2"/>
-  <circle fill="var(--accent)" cx="357.8" cy="124.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="325.4" cy="127.6" r="3.2"/>
-  <circle fill="var(--accent)" cx="296.1" cy="149.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="302.7" cy="89.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="290.6" cy="164.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="316.1" cy="145.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="301.1" cy="114" r="3.2"/>
-  <circle fill="var(--accent)" cx="275.3" cy="74.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="296.7" cy="118.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="349.9" cy="178.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="295" cy="144.2" r="3.2"/>
-  <circle fill="var(--accent)" cx="307.9" cy="116.3" r="3.2"/>
-  <circle fill="var(--accent)" cx="281.6" cy="84.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="302.6" cy="91.4" r="3.2"/>
-  <circle fill="var(--accent)" cx="325.9" cy="103.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="363.5" cy="123.7" r="3.2"/>
-  <circle fill="var(--accent)" cx="331" cy="147.3" r="3.2"/>
-  <circle fill="var(--accent)" cx="341.5" cy="119.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="323.3" cy="117.1" r="3.2"/>
-  <circle fill="var(--accent)" cx="358.3" cy="138.8" r="3.2"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="40" text-anchor="middle">k = 15</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="209" text-anchor="middle">jagged: high variance</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="209" text-anchor="middle">smooth: more bias</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="42" text-anchor="middle">k = 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="50" width="180" height="140" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="207" text-anchor="middle">jagged: high variance</text>
+  <path fill="var(--accent)" fill-opacity=".16" d="M172.3 190L139.4 190L105.8 190L56.5 190L65.4 174.6L64.3 150.9L70.3 150L94.2 160.6L99.7 151.4L104.4 148.9L116.7 147.6L120.6 137.2L106.5 117.2L107.2 113.8L112.7 110.6L114.5 103.7L129.5 90.1L128.8 79L131.5 73.1L125.1 50L192 50L192 62.8L192 109.9L192 115.1L192 166.2L192 190ZM105 84.3L87.4 90.9L83.1 85.5L85.5 71.2L104 71.4Z"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M56.5 190L65.4 174.6L64.3 150.9L70.3 150L94.2 160.6L99.7 151.4L104.4 148.9L116.7 147.6L120.6 137.2L106.5 117.2L107.2 113.8L112.7 110.6L114.5 103.7L129.5 90.1L128.8 79L131.5 73.1L125.1 50M105 84.3L87.4 90.9L83.1 85.5L85.5 71.2L104 71.4L105 84.3"/>
+  <path stroke="currentColor" stroke-opacity="0.7" stroke-width="6.4" stroke-linecap="round" fill="none" d="M71.2 135.8h0M56.2 132h0M97.8 134h0M116.9 89.9h0M72 96h0M46.5 113.7h0M95.9 65.8h0M54.5 164.4h0M79.3 110.1h0M34.8 88.7h0M102.9 96h0M113 75.5h0M44.1 99h0M83.5 144.6h0M110.3 133.7h0M43 125.6h0M89.8 119.6h0M39.3 164.4h0M73.9 73.2h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="6.4" stroke-linecap="round" fill="none" d="M138.1 150.4h0M150.6 153.8h0M180.7 134h0M160.6 123.2h0M75.2 163.5h0M95.8 76.9h0M130.7 141.3h0M120.7 126.3h0M79.6 178.8h0M134 124.1h0M142 88.4h0M128.4 102.7h0M169.7 130h0M162.5 149h0M170.1 117h0M153.2 85.1h0M170.8 100.8h0M148.6 65.7h0M113.3 162.6h0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="42" text-anchor="middle">k = 9</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="50" width="180" height="140" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="207" text-anchor="middle">smooth: more bias</text>
+  <path fill="var(--accent)" fill-opacity=".16" d="M317.5 50C316.5 53.3 312.4 63.3 311.2 70C310 76.7 309.4 83.3 310.3 90C311.2 96.7 317.5 103.3 316.7 110C316 116.7 308.9 123.3 305.8 130C302.8 136.7 300.5 143.3 298.5 150C296.4 156.7 294.3 163.3 293.5 170C292.7 176.7 293.5 186.7 293.5 190L388 190L388 50Z"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M317.5 50C316.5 53.3 312.4 63.3 311.2 70C310 76.7 309.4 83.3 310.3 90C311.2 96.7 317.5 103.3 316.7 110C316 116.7 308.9 123.3 305.8 130C302.8 136.7 300.5 143.3 298.5 150C296.4 156.7 294.3 163.3 293.5 170C292.7 176.7 293.5 186.7 293.5 190"/>
+  <path stroke="currentColor" stroke-opacity="0.7" stroke-width="6.4" stroke-linecap="round" fill="none" d="M267.2 135.8h0M252.2 132h0M293.8 134h0M312.9 89.9h0M268 96h0M242.5 113.7h0M291.9 65.8h0M250.5 164.4h0M275.3 110.1h0M230.8 88.7h0M298.9 96h0M309 75.5h0M240.1 99h0M279.5 144.6h0M306.3 133.7h0M239 125.6h0M285.8 119.6h0M235.3 164.4h0M269.9 73.2h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="6.4" stroke-linecap="round" fill="none" d="M334.1 150.4h0M346.6 153.8h0M376.7 134h0M356.6 123.2h0M271.2 163.5h0M291.8 76.9h0M326.7 141.3h0M316.7 126.3h0M275.6 178.8h0M330 124.1h0M338 88.4h0M324.4 102.7h0M365.7 130h0M358.5 149h0M366.1 117h0M349.2 85.1h0M366.8 100.8h0M344.6 65.7h0M309.3 162.6h0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Shaded: where a new point is called blue.</text>
 </svg>
 ```
 
@@ -3439,104 +3346,42 @@ The default unsupervised clustering algorithm and the one every interview reache
 k-means answers one question: "put every point into one of k groups so that points in a group are as close as possible to their group's centre." A cluster is defined entirely by its **centroid** — the mean of its members. The algorithm alternates two cheap steps until nothing moves: (1) **assign** each point to the nearest centroid, (2) **move** each centroid to the mean of the points now assigned to it. Each step can only decrease (or hold) the total within-cluster squared distance — the **inertia** — so the process is guaranteed to converge. But it converges to a **local** minimum determined by where the centroids started, which is why initialization matters and why you run it multiple times. Geometrically, k-means carves the space into a **Voronoi diagram**: straight-line boundaries equidistant between centroids. That single fact explains its greatest weakness — it can only draw **convex, roughly spherical** cluster boundaries, so it fails the moment the true clusters are elongated, nested, or crescent-shaped.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="Three frames: points assigned to the nearest centroid, centroids moved to the mean of their points, and the settled result." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Three frames of k-means: points join the nearest centre, each centre moves to the mean of its points, and points near the boundary switch sides until nothing moves." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Assign, move, repeat</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="52" width="116" height="112" rx="4"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="48" text-anchor="middle">1. Assign</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="181" text-anchor="middle">to nearest centre</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="52,52.1 94,164"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="46" cy="124.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="42.7" cy="107.5" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="40.5" cy="106.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="46.7" cy="138.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="40.1" cy="111.3" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="51.9" cy="125" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="47.3" cy="107" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="45.6" cy="129.7" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="29.9" cy="113.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="23.2" cy="101.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="23.9" cy="116.7" r="3.2"/>
-  <circle fill="var(--accent)" cx="78.8" cy="95.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="95.9" cy="89.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="63.8" cy="85" r="3.2"/>
-  <circle fill="var(--accent)" cx="93.4" cy="93.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="75.6" cy="85.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="82.3" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="106.7" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="93.6" cy="103.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="87" cy="90.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="95.3" cy="92.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="79.3" cy="93" r="3.2"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36,68 48,80"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="36,80 48,68"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="68,56 80,68"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="68,68 80,56"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="52" width="116" height="112" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="67" y="48" text-anchor="middle">1. Assign</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="54" width="118" height="124" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="194" text-anchor="middle">to the nearest centre</text>
+  <path stroke="currentColor" stroke-opacity="0.7" stroke-width="6.4" stroke-linecap="round" fill="none" d="M22.8 132h0M42.8 154.1h0M38.1 169.5h0M20.3 151h0M18.3 102.8h0M69.6 73.5h0M69.1 94.3h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="6.4" stroke-linecap="round" fill="none" d="M67.2 154.1h0M80 115.6h0M112.1 79.3h0M106.4 102.2h0M99.4 82.6h0M87.1 127.9h0M113.5 117.3h0"/>
+  <polyline stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4" fill="none" points="105.2,54 42.8,178"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M32.7 97.6L43.7 108.6M32.7 108.6L43.7 97.6"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M100.2 131.6L111.2 142.6M100.2 142.6L111.2 131.6"/>
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48" text-anchor="middle">2. Move</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="181" text-anchor="middle">centre to its mean</text>
-  <circle fill="currentColor" fill-opacity=".7" cx="176" cy="124.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="172.7" cy="107.5" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="170.5" cy="106.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="176.7" cy="138.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="170.1" cy="111.3" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="181.9" cy="125" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="177.3" cy="107" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="175.6" cy="129.7" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="159.9" cy="113.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="153.2" cy="101.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="153.9" cy="116.7" r="3.2"/>
-  <circle fill="var(--accent)" cx="208.8" cy="95.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="225.9" cy="89.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="193.8" cy="85" r="3.2"/>
-  <circle fill="var(--accent)" cx="223.4" cy="93.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="205.6" cy="85.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="212.3" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="236.7" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="223.6" cy="103.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="217" cy="90.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="225.3" cy="92.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="209.3" cy="93" r="3.2"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.5" cx="172" cy="74" r="2.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="172,74 171.9,98.9"/>
-  <path fill="currentColor" fill-opacity=".8" d="M171.8,106.9L167.4,98.9L176.4,98.9Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="165.8,107.9 177.8,119.9"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="165.8,119.9 177.8,107.9"/>
-  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="204" cy="62" r="2.5"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,62 211.9,77.4"/>
-  <path fill="var(--accent)" d="M215.6,84.5L207.9,79.4L215.9,75.3Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212.8,84.7 224.8,96.7"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212.8,96.7 224.8,84.7"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="52" width="116" height="112" rx="4"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="48" text-anchor="middle">3. Repeat</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="181" text-anchor="middle">until nothing moves</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="294.2,52.1 357.3,164"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="306" cy="124.2" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="302.7" cy="107.5" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="300.5" cy="106.1" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="306.7" cy="138.8" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="300.1" cy="111.3" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="311.9" cy="125" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="307.3" cy="107" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="305.6" cy="129.7" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="289.9" cy="113.6" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="283.2" cy="101.9" r="3.2"/>
-  <circle fill="currentColor" fill-opacity=".7" cx="283.9" cy="116.7" r="3.2"/>
-  <circle fill="var(--accent)" cx="338.8" cy="95.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="355.9" cy="89.6" r="3.2"/>
-  <circle fill="var(--accent)" cx="323.8" cy="85" r="3.2"/>
-  <circle fill="var(--accent)" cx="353.4" cy="93.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="335.6" cy="85.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="342.3" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="366.7" cy="81.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="353.6" cy="103.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="347" cy="90.5" r="3.2"/>
-  <circle fill="var(--accent)" cx="355.3" cy="92.8" r="3.2"/>
-  <circle fill="var(--accent)" cx="339.3" cy="93" r="3.2"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="293.8,110.5 305.8,122.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="293.8,122.5 305.8,110.5"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340.5,84.2 352.5,96.2"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340.5,96.2 352.5,84.2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="200" text-anchor="middle">Crosses: centres. The dashed boundary is always straight.</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="54" width="118" height="124" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="194" text-anchor="middle">centre to its mean</text>
+  <path stroke="currentColor" stroke-opacity="0.7" stroke-width="6.4" stroke-linecap="round" fill="none" d="M155.8 132h0M175.8 154.1h0M171.1 169.5h0M153.3 151h0M151.3 102.8h0M202.6 73.5h0M202.1 94.3h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="6.4" stroke-linecap="round" fill="none" d="M200.2 154.1h0M213 115.6h0M245.1 79.3h0M239.4 102.2h0M232.4 82.6h0M220.1 127.9h0M246.5 117.3h0"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="171.2" cy="103.1" r="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="171.5,106.1 171.7,108.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M172.4,116.4L167.2,108.8L176.2,108Z"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M167.6 119.8L178.6 130.8M167.6 130.8L178.6 119.8"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="238.7" cy="137.1" r="3"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="237.6,134.3 234.6,127"/>
+  <path fill="var(--accent)" d="M231.5,119.6L238.8,125.3L230.4,128.7Z"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M222.6 105.8L233.6 116.8M222.6 116.8L233.6 105.8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="48" text-anchor="middle">3. Assign again</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="54" width="118" height="124" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="194" text-anchor="middle">ringed points switch</text>
+  <path stroke="currentColor" stroke-opacity="0.7" stroke-width="6.4" stroke-linecap="round" fill="none" d="M333.2 154.1h0M288.8 132h0M308.8 154.1h0M304.1 169.5h0M286.3 151h0M284.3 102.8h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="6.4" stroke-linecap="round" fill="none" d="M346 115.6h0M378.1 79.3h0M335.6 73.5h0M335.1 94.3h0M372.4 102.2h0M365.4 82.6h0M353.1 127.9h0M379.5 117.3h0"/>
+  <polyline stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4" fill="none" points="317.2,54 348.8,178"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="333.2" cy="154.1" r="5.6"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="335.6" cy="73.5" r="5.6"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="335.1" cy="94.3" r="5.6"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M300.6 119.8L311.6 130.8M300.6 130.8L311.6 119.8"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M355.6 105.8L366.6 116.8M355.6 116.8L366.6 105.8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">Crosses are centres; the boundary between them is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="231" text-anchor="middle">always straight. Stop when no point switches.</text>
 </svg>
 ```
 

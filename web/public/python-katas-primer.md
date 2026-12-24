@@ -19,63 +19,59 @@ Python gives you an unusually rich toolbox, and picking the right tool *is* the 
 Modern Python is also **typed** — full hints (`X | None`, `list[str]`, `Protocol`, dataclasses) are part of a senior answer, not decoration. And it's **immutable-by-preference** where it helps: frozen dataclasses + `replace` for state transitions.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Six problem shapes and the idiom each calls for: grid to data model, stream to generator, bracket to context manager, wrapper to decorator, overlapping waits to asyncio, states to Enum and match" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Recognise the shape, then the idiom</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="40" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="130" text-anchor="middle">data model</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="146" text-anchor="middle">looks like a grid</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="34" y="54" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="58" y="54" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="82" y="54" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="34" y="73" width="24" height="19" rx="2"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="73" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="82" y="73" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="34" y="92" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="58" y="92" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="82" y="92" width="24" height="19" rx="2"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="40" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="130" text-anchor="middle">generator</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="146" text-anchor="middle">a stream, lazily</text>
-  <circle fill="currentColor" fill-opacity=".8" cx="158" cy="82" r="5"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="179" cy="82" r="5"/>
-  <circle fill="var(--accent)" cx="200" cy="82" r="5"/>
-  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="221" cy="82" r="5"/>
-  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="242" cy="82" r="5"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,58 200,66"/>
-  <path fill="var(--accent)" d="M200,74L195.5,66L204.5,66Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="66" text-anchor="start">next()</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="40" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="130" text-anchor="middle">context manager</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="146" text-anchor="middle">enter, always exit</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="292,58 292,106"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="292,58 302,58"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="292,106 302,106"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="62" text-anchor="start">acquire</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="86" text-anchor="start">work</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="110" text-anchor="start">release</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="166" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="256" text-anchor="middle">decorator</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="272" text-anchor="middle">wrap a handler</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="26" y="178" width="88" height="60" rx="8"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="39" y="188" width="62" height="40" rx="8"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="197" width="40" height="22" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="212.1" text-anchor="middle">f</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="166" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="256" text-anchor="middle">asyncio</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">overlapping waits</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="182" width="60" height="12" rx="3"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="168" y="200" width="74" height="12" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162" y="218" width="40" height="12" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="166" width="124" height="118" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="256" text-anchor="middle">Enum + match</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="272" text-anchor="middle">states and events</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="196" width="30" height="20" rx="8"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="180" width="30" height="20" rx="8"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="348" y="218" width="30" height="20" rx="8"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,202 340.3,193.3"/>
-  <path fill="currentColor" fill-opacity=".8" d="M348,191L341.7,197.6L339,189Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,210 340.8,224.4"/>
-  <path fill="currentColor" fill-opacity=".8" d="M348,228L338.8,228.4L342.9,220.4Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Indexing syntax calls the dunder methods, and formulas are computed on read" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A grid prompt, so make it act like a dict</text>
+  <text x="76" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You write</text>
+  <text x="184" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Python calls</text>
+  <text x="318" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cells stored</text>
+  <rect x="10" y="58" width="124" height="32" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s["A1"] = 10</text>
+  <text x="194" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">__setitem__</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,76.0 239.0,76.0"/>
+  <path d="M246.0,76.0L239.0,72.0L239.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="58" width="58" height="32" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A1: 10</text>
+  <rect x="312" y="58" width="80" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="352" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A2</text>
+  <rect x="10" y="100" width="124" height="32" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s["A2"] = "=A1*2"</text>
+  <text x="194" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">__setitem__</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,118.0 239.0,118.0"/>
+  <path d="M246.0,118.0L239.0,114.0L239.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="100" width="58" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A1: 10</text>
+  <rect x="312" y="100" width="80" height="32" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A2: =A1*2</text>
+  <rect x="10" y="142" width="124" height="32" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s["A2"]</text>
+  <text x="194" y="153" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">__getitem__</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,160.0 145.0,160.0"/>
+  <path d="M138.0,160.0L145.0,164.0L145.0,156.0Z" fill="var(--accent)"/>
+  <text x="194" y="175" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">returns 20</text>
+  <rect x="252" y="142" width="58" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A1: 10</text>
+  <rect x="312" y="142" width="80" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A2: =A1*2</text>
+  <rect x="10" y="184" width="124" height="32" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s["A1"] = 100</text>
+  <text x="194" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">__setitem__</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,202.0 239.0,202.0"/>
+  <path d="M246.0,202.0L239.0,198.0L239.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="184" width="58" height="32" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A1: 100</text>
+  <rect x="312" y="184" width="80" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A2: =A1*2</text>
+  <rect x="10" y="226" width="124" height="32" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="246" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s["A2"]</text>
+  <text x="194" y="237" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">__getitem__</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,244.0 145.0,244.0"/>
+  <path d="M138.0,244.0L145.0,248.0L145.0,240.0Z" fill="var(--accent)"/>
+  <text x="194" y="259" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">returns 200</text>
+  <rect x="252" y="226" width="58" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A1: 100</text>
+  <rect x="312" y="226" width="80" height="32" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A2: =A1*2</text>
+  <text x="200" y="288" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The formula runs on read, so changing A1 updates A2 for free.</text>
 </svg>
 ```
 
@@ -1748,51 +1744,69 @@ You build the transition function for a trading order's lifecycle: an order is `
 A finite state machine is a table: rows are states, columns are events, each cell is either a next state or "illegal". The junior instinct is to encode that table as nested `if`/`elif` over boolean flags (`is_accepted`, `is_filled`, …) — a soup that drifts out of sync and hides which combinations are unhandled. The senior move is to make the *state* a first-class value (an `Enum`), make the *order* an immutable value (a frozen dataclass), and express the *whole table* as one `match (order.state, event):`. Each `case` is one row of the truth table; **class patterns** destructure the event to bind its payload (`Fill(qty=q)`), **OR-patterns** collapse states that share a rule (`ACCEPTED | PARTIALLY_FILLED`), and a final `case _` is the "illegal" cell for everything you didn't name. `apply` reads like the spec because it *is* the spec — and because it returns a *new* `Order` rather than mutating, there is no hidden state to get wrong.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="NEW goes to ACCEPTED, REJECTED or CANCELLED; ACCEPTED and PARTIALLY_FILLED go to PARTIALLY_FILLED or FILLED on a fill and to CANCELLED on a cancel; the last three states are terminal" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The lifecycle apply() encodes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="42" width="132" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="60.1" text-anchor="middle">NEW</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="104" width="132" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="122.1" text-anchor="middle">ACCEPTED</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="166" width="132" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="184.1" text-anchor="middle">PARTIALLY_FILLED</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="164" y="228" width="132" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="246.1" text-anchor="middle">FILLED</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="42" width="88" height="152" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="122.1" text-anchor="middle">CANCELLED</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304" y="72" width="86" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="347" y="90.1" text-anchor="middle">REJECTED</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,70 230,96"/>
-  <path fill="currentColor" fill-opacity=".8" d="M230,104L225.5,96L234.5,96Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="91" text-anchor="end">accept</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,132 230,158"/>
-  <path fill="currentColor" fill-opacity=".8" d="M230,166L225.5,158L234.5,158Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="153" text-anchor="end">part fill</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="230,194 230,220"/>
-  <path fill="currentColor" fill-opacity=".8" d="M230,228L225.5,220L234.5,220Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="215" text-anchor="end">last fill</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="164,56 104,56"/>
-  <path fill="currentColor" fill-opacity=".8" d="M96,56L104,51.5L104,60.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="51" text-anchor="middle">cancel</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="164,118 104,118"/>
-  <path fill="currentColor" fill-opacity=".8" d="M96,118L104,113.5L104,122.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="113" text-anchor="middle">cancel</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="164,180 104,180"/>
-  <path fill="currentColor" fill-opacity=".8" d="M96,180L104,175.5L104,184.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="175" text-anchor="middle">cancel</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="296,56 347,56 347,64"/>
-  <path fill="currentColor" fill-opacity=".8" d="M347,72L342.5,64L351.5,64Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="50" text-anchor="middle">reject</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="296,118 376,118 376,242 304,242"/>
-  <path fill="currentColor" fill-opacity=".8" d="M296,242L304,237.5L304,246.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="136" text-anchor="end">one full fill</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="296,174 322,174 322,188 304,188"/>
-  <path fill="currentColor" fill-opacity=".8" d="M296,188L304,183.5L304,192.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="178" text-anchor="start">part</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="192" text-anchor="start">fill</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="214" text-anchor="middle">Highlighted:</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="229" text-anchor="middle">terminal states</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">Any other pair hits case _ and raises IllegalTransition.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="One order of 10 units: Accept, then Fill(4), then three possible next events. Fill(6) completes it, Cancel ends it at 4, Fill(7) raises Overfill" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="pyosm-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">One order for 10, event by event</text>
+  <rect x="14" y="34" width="136" height="30" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="82.0" y="53.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">NEW</text>
+  <rect x="168" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="185" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="202" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="219" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="236" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="253" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="270" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="287" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="304" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="321" y="40" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="346" y="53" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">0 of 10</text>
+  <rect x="14" y="90" width="136" height="30" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="82.0" y="109.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">ACCEPTED</text>
+  <rect x="168" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="185" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="202" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="219" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="236" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="253" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="270" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="287" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="304" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="321" y="96" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="346" y="109" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">0 of 10</text>
+  <rect x="14" y="146" width="136" height="30" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="82.0" y="165.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">PARTIALLY_FILLED</text>
+  <rect x="168" y="152" width="17" height="18" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="185" y="152" width="17" height="18" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="202" y="152" width="17" height="18" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="219" y="152" width="17" height="18" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="236" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="253" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="270" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="287" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="304" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="321" y="152" width="17" height="18" rx="0" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="346" y="165" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">4 of 10</text>
+  <path d="M82 64V88" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pyosm-n)"/>
+  <text x="91" y="81" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Accept()</text>
+  <path d="M82 120V144" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pyosm-n)"/>
+  <text x="91" y="137" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill(4)</text>
+  <path d="M82 176V194H72V228" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pyosm-n)"/>
+  <path d="M82 194H200V228" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pyosm-n)"/>
+  <path d="M200 194H328V228" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pyosm-n)"/>
+  <text x="80" y="216" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill(6)</text>
+  <text x="208" y="216" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Cancel()</text>
+  <text x="336" y="216" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill(7)</text>
+  <rect x="14" y="230" width="116" height="42" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="72.0" y="247.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">FILLED</text>
+  <text x="72.0" y="262.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">10 of 10</text>
+  <rect x="142" y="230" width="116" height="42" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200.0" y="247.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">CANCELLED</text>
+  <text x="200.0" y="262.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">4 of 10</text>
+  <rect x="270" y="230" width="116" height="42" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="328.0" y="247.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">raises Overfill</text>
+  <text x="328.0" y="262.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">4 + 7 &gt; 10</text>
+  <text x="200" y="292" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Each legal event returns a new Order value.</text>
+  <text x="200" y="308" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted boxes are terminal: nothing leaves them.</text>
 </svg>
 ```
 

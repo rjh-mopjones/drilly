@@ -4897,62 +4897,77 @@ Attention as a **neural-network layer** and the transformer architecture built o
 An RNN reads a sequence one step at a time, squeezing everything it has seen into a single hidden state — a bottleneck, and a sequential dependency that forbids parallelism. Attention throws that away. Every position emits a **query** ("what am I looking for?"), and every position offers a **key** ("what do I contain?") and a **value** ("here is my content"). Each position's output is a **weighted average of all values**, where the weights come from how well its query matches each key. So position 5 can pull directly from position 500 in one step — no information has to survive 495 recurrent multiplications. Because every output depends only on Q, K, V matmuls (not on the previous output), the whole sequence computes **in parallel**. A transformer is just: stack many of these attention layers, interleave position-wise feed-forward networks, wrap each in a residual connection and layer norm, and add positional information because attention alone has no notion of order.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The query of position five is compared with the keys of all positions. Softmax turns the matches into weights and the output is the weighted sum of the values." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="The query of position five is compared with the keys of all five positions. Softmax turns the scores into weights, each weight scales its value, and the sum is the output" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Every position is one step away</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="42" text-anchor="start">Output for position 5: match q5 with every key</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="88" y="52" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="70.1" text-anchor="middle">k1</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="113,80 113,88"/>
-  <path fill="currentColor" fill-opacity=".8" d="M113,96L108.5,88L117.5,88Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="101" y="100" width="24" height="52" rx="0"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="88" y="164" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="182.1" text-anchor="middle">v1</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="113,192 113,206"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="52" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="175" y="70.1" text-anchor="middle">k2</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="175,80 175,88"/>
-  <path fill="currentColor" fill-opacity=".8" d="M175,96L170.5,88L179.5,88Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="163" y="146" width="24" height="6" rx="0"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="164" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="175" y="182.1" text-anchor="middle">v2</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="175,192 175,206"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="52" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="237" y="70.1" text-anchor="middle">k3</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="237,80 237,88"/>
-  <path fill="currentColor" fill-opacity=".8" d="M237,96L232.5,88L241.5,88Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="225" y="144" width="24" height="8" rx="0"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="164" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="237" y="182.1" text-anchor="middle">v3</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="237,192 237,206"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="52" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="70.1" text-anchor="middle">k4</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,80 299,88"/>
-  <path fill="currentColor" fill-opacity=".8" d="M299,96L294.5,88L303.5,88Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="287" y="130" width="24" height="22" rx="0"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="164" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="182.1" text-anchor="middle">v4</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,192 299,206"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="336" y="52" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="361" y="70.1" text-anchor="middle">k5</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="361,80 361,88"/>
-  <path fill="currentColor" fill-opacity=".8" d="M361,96L356.5,88L365.5,88Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="349" y="140" width="24" height="12" rx="0"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="336" y="164" width="50" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="361" y="182.1" text-anchor="middle">v5</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="361,192 361,206"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="84,152 390,152"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="52" width="46" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="35" y="70.1" text-anchor="middle">q5</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="58,66 78,66"/>
-  <path fill="var(--accent)" d="M86,66L78,70.5L78,61.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="116" text-anchor="start">softmax</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="131" text-anchor="start">weights</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="182" text-anchor="start">values</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="113,206 361,206"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="237,206 237,210"/>
-  <path fill="currentColor" fill-opacity=".8" d="M237,218L232.5,210L241.5,210Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="237" y="232" text-anchor="middle">output 5 = weighted sum of values</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="249" text-anchor="middle">All positions do this at once, in parallel.</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="4" y="42" width="62" height="30" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="35" y="61.3" text-anchor="middle">q5</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,57 364,57"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,57 108,70"/>
+  <path fill="var(--accent)" d="M108,78L103.5,70L112.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="80" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="97.3" text-anchor="middle">k1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,106 108,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,122L103.5,114L112.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="145.2" width="24" height="46.8" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="141.2" text-anchor="middle">0.52</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="200" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="217.3" text-anchor="middle">v1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,226 108,240"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,57 172,70"/>
+  <path fill="var(--accent)" d="M172,78L167.5,70L176.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="80" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="97.3" text-anchor="middle">k2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="172,106 172,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M172,122L167.5,114L176.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="186.6" width="24" height="5.4" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="172" y="182.6" text-anchor="middle">0.06</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="148" y="200" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="217.3" text-anchor="middle">v2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="172,226 172,240"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="236,57 236,70"/>
+  <path fill="var(--accent)" d="M236,78L231.5,70L240.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="80" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="97.3" text-anchor="middle">k3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="236,106 236,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,122L231.5,114L240.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="224" y="184.8" width="24" height="7.2" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="180.8" text-anchor="middle">0.08</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="200" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="217.3" text-anchor="middle">v3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="236,226 236,240"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,57 300,70"/>
+  <path fill="var(--accent)" d="M300,78L295.5,70L304.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="80" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="97.3" text-anchor="middle">k4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,106 300,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,122L295.5,114L304.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="172.2" width="24" height="19.8" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="168.2" text-anchor="middle">0.22</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="200" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="217.3" text-anchor="middle">v4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,226 300,240"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="364,57 364,70"/>
+  <path fill="var(--accent)" d="M364,78L359.5,70L368.5,70Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="340" y="80" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="364" y="97.3" text-anchor="middle">k5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="364,106 364,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M364,122L359.5,114L368.5,114Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="181.2" width="24" height="10.8" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="177.2" text-anchor="middle">0.12</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="340" y="200" width="48" height="26" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="364" y="217.3" text-anchor="middle">v5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="364,226 364,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="84,192 388,192"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="51" text-anchor="middle">match against every key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="97" text-anchor="start">scores</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="160" text-anchor="start">softmax</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="175" text-anchor="start">weights</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="217" text-anchor="start">values</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,240 364,240"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="236,240 236,246"/>
+  <path fill="currentColor" fill-opacity=".8" d="M236,254L231.5,246L240.5,246Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="236" y="268" text-anchor="middle">output 5 = weighted sum of values</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="284" text-anchor="middle">All five outputs are computed at once.</text>
 </svg>
 ```
 

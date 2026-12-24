@@ -292,41 +292,58 @@ Zooming out from YugabyteDB to the *category* it lives in, so you can situate it
 Databases have swung on a pendulum. **Traditional RDBMS** (Oracle, Postgres, MySQL) gave us SQL + ACID but scale by getting a bigger single box, with the primary as a single point of failure. When web-scale outgrew the biggest box, **NoSQL** (Dynamo, Cassandra, MongoDB) scaled *out* across commodity nodes — but paid for it by dropping SQL, joins, multi-row ACID, and often strong consistency, pushing that complexity into every application. **NewSQL / distributed SQL** is the pendulum swinging back with new engineering: keep the SQL + ACID + strong consistency of the RDBMS, but get the horizontal scale-out and fault tolerance of NoSQL, by **sharding data and replicating each shard with a consensus protocol**. The mental anchor: distributed SQL is "have your cake and eat it" made real by two ideas — automatic sharding and per-shard consensus (Raft/Paxos) — plus distributed transactions to glue shards together. Everything in the landscape is a variation on *how* a given product does those three things and *which* SQL dialect it speaks.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="What each generation keeps. A traditional RDBMS keeps SQL, ACID and strong consistency. NoSQL keeps scale-out and fault tolerance. Distributed SQL keeps all five and pays in latency." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each generation kept</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="48" text-anchor="middle">RDBMS</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="278" y="48" text-anchor="middle">NoSQL</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="48" text-anchor="middle">Distrib.</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="63" text-anchor="middle">SQL</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="68" width="64" height="146" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="88" text-anchor="start">SQL and joins</text>
-  <circle fill="var(--accent)" cx="206" cy="84" r="6.5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="84" r="6.5"/>
-  <circle fill="var(--accent)" cx="350" cy="84" r="6.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,98 382,98"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="116" text-anchor="start">Multi-row ACID</text>
-  <circle fill="var(--accent)" cx="206" cy="112" r="6.5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="112" r="6.5"/>
-  <circle fill="var(--accent)" cx="350" cy="112" r="6.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,126 382,126"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="144" text-anchor="start">Strong consistency</text>
-  <circle fill="var(--accent)" cx="206" cy="140" r="6.5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="278" cy="140" r="6.5"/>
-  <circle fill="var(--accent)" cx="350" cy="140" r="6.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,154 382,154"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="172" text-anchor="start">Scales out</text>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="206" cy="168" r="6.5"/>
-  <circle fill="var(--accent)" cx="278" cy="168" r="6.5"/>
-  <circle fill="var(--accent)" cx="350" cy="168" r="6.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,182 382,182"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="200" text-anchor="start">Survives node loss</text>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="206" cy="196" r="6.5"/>
-  <circle fill="var(--accent)" cx="278" cy="196" r="6.5"/>
-  <circle fill="var(--accent)" cx="350" cy="196" r="6.5"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="232" text-anchor="start">What you pay</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="232" text-anchor="middle">latency</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">Hollow: dropped, or often dropped. Latency: each</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">write waits for a majority of its copies.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Aurora has one writer and read-only nodes over shared storage. Distributed SQL has three nodes that each lead one shard and hold copies of the others, so all take writes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="ybland-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Both are distributed. Who takes the writes?</text>
+  <text x="14" y="42" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Aurora: one writer, shared storage</text>
+  <rect x="14" y="66" width="116" height="38" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="72.0" y="81.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Writer</text>
+  <text x="72.0" y="96.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">all writes</text>
+  <path d="M72 106V120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/>
+  <rect x="142" y="66" width="116" height="38" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200.0" y="81.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Reader</text>
+  <text x="200.0" y="96.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">reads only</text>
+  <path d="M200 106V120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/>
+  <rect x="270" y="66" width="116" height="38" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="328.0" y="81.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Reader</text>
+  <text x="328.0" y="96.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">reads only</text>
+  <path d="M328 106V120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/>
+  <path d="M42 48V64" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <path d="M72 48V64" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <path d="M102 48V64" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <rect x="14" y="120" width="372" height="26" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200.0" y="137.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">one storage layer, copied six ways</text>
+  <path d="M14 162H386" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity=".75"/>
+  <text x="14" y="182" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Distributed SQL: every node leads some shards</text>
+  <path d="M72 188V204" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <rect x="14" y="206" width="116" height="60" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="72" y="222" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Node 1</text>
+  <rect x="22" y="230" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="44" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">lead 1</text>
+  <rect x="72" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="83.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">2</text>
+  <rect x="99" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="110.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">3</text>
+  <path d="M200 188V204" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <rect x="142" y="206" width="116" height="60" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200" y="222" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Node 2</text>
+  <rect x="150" y="230" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="172" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">lead 2</text>
+  <rect x="200" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="211.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">1</text>
+  <rect x="227" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="238.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">3</text>
+  <path d="M328 188V204" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ybland-a)"/>
+  <rect x="270" y="206" width="116" height="60" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="328" y="222" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Node 3</text>
+  <rect x="278" y="230" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">lead 3</text>
+  <rect x="328" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="339.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">1</text>
+  <rect x="355" y="230" width="23" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="366.5" y="247" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">2</text>
+  <text x="200" y="286" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Dashed: follower copies, kept in step by consensus.</text>
+  <text x="200" y="302" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Adding nodes scales writes here, only reads in Aurora.</text>
 </svg>
 ```
 
@@ -1012,71 +1029,54 @@ This is the topic that decides whether your YugabyteDB cluster scales linearly o
 Picture the primary key as a coordinate that decides *which tablet* a row lives in. With **hash sharding**, YugabyteDB hashes the partition columns and scatters rows uniformly across tablets — so 1000 users land evenly on all nodes, and a lookup by key goes straight to one tablet. The cost: keys that are "close" (e.g. consecutive timestamps) land on *different* tablets, so you can't scan a range efficiently. With **range sharding**, rows are stored in **sorted key order**, so `WHERE ts BETWEEN …` and `ORDER BY` hit a contiguous set of tablets — but if your key monotonically increases (timestamp, `serial` id), **every new write targets the last tablet**, pinning all write load to one node: a hotspot. The whole art of data modelling in YugabyteDB is choosing, per table, between "even distribution, no ordered scans" and "ordered scans, watch for hotspots." Tablets aren't static — they **auto-split** as they grow, and you can **presplit** a known-large table at creation.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="New rows with increasing timestamps. Hash sharding scatters them over all tablets. Range sharding sends every one to the last tablet." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the next five rows land</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="48" text-anchor="start">Hash</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="48" text-anchor="end">PRIMARY KEY ((ts) HASH)</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="58" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="73.1" text-anchor="middle">09:01</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="58" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="73.1" text-anchor="middle">09:02</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="58" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="73.1" text-anchor="middle">09:03</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="58" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="73.1" text-anchor="middle">09:04</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="58" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="73.1" text-anchor="middle">09:05</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,82 237.1,108.7"/>
-  <path fill="var(--accent)" d="M245,110L236.4,113.1L237.8,104.3Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="138,82 54.6,107.6"/>
-  <path fill="var(--accent)" d="M47,110L53.3,103.3L56,111.9Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,82 329.2,108.4"/>
-  <path fill="var(--accent)" d="M337,110L328.3,112.8L330.1,104Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,82 160.7,108"/>
-  <path fill="var(--accent)" d="M153,110L159.6,103.7L161.9,112.4Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="324,82 82.9,109.1"/>
-  <path fill="var(--accent)" d="M75,110L82.4,104.6L83.5,113.6Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="113" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="132.1" text-anchor="middle">tablet 1</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="113" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="132.1" text-anchor="middle">tablet 2</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="113" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="132.1" text-anchor="middle">tablet 3</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="113" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="132.1" text-anchor="middle">tablet 4</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160" text-anchor="middle">Load is even, but a time range is scattered.</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,172 384,172"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="16" y="194" text-anchor="start">Range</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="194" text-anchor="end">PRIMARY KEY (ts ASC)</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="204" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="219.1" text-anchor="middle">09:01</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="204" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="138" y="219.1" text-anchor="middle">09:02</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="204" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="219.1" text-anchor="middle">09:03</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="204" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="219.1" text-anchor="middle">09:04</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="204" width="52" height="22" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="219.1" text-anchor="middle">09:05</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,228 303.1,255.1"/>
-  <path fill="var(--accent)" d="M311,256L302.5,259.5L303.6,250.6Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="138,228 316.1,254.8"/>
-  <path fill="var(--accent)" d="M324,256L315.4,259.3L316.8,250.4Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,228 329.2,254.4"/>
-  <path fill="var(--accent)" d="M337,256L328.3,258.8L330.1,250Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,228 342.4,253.6"/>
-  <path fill="var(--accent)" d="M350,256L341,257.9L343.7,249.3Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="324,228 356.5,251.3"/>
-  <path fill="var(--accent)" d="M363,256L353.9,255L359.1,247.7Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="259" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="278.1" text-anchor="middle">..to 06:00</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="259" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="278.1" text-anchor="middle">..to 07:00</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="259" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="278.1" text-anchor="middle">..to 08:00</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="259" width="84" height="30" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="278.1" text-anchor="middle">08:00 on</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">Time ranges are contiguous, but one leader is hot.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Six rows with rising timestamps. Hash sharding puts two on each of three tablets, so a time range scan asks all three. Range sharding puts all six on the last tablet, so the scan asks one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Six new rows, 09:01 to 09:06</text>
+  <text x="14" y="50" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Hash</text>
+  <text x="386" y="50" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">PRIMARY KEY ((ts) HASH)</text>
+  <rect x="14" y="58" width="116" height="46" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="72" y="73" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">tablet 1</text>
+  <rect x="20" y="79" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="45" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:02</text>
+  <rect x="74" y="79" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="99" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:05</text>
+  <rect x="142" y="58" width="116" height="46" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200" y="73" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">tablet 2</text>
+  <rect x="148" y="79" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="173" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:01</text>
+  <rect x="202" y="79" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="227" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:04</text>
+  <rect x="270" y="58" width="116" height="46" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="328" y="73" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">tablet 3</text>
+  <rect x="276" y="79" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="301" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:03</text>
+  <rect x="330" y="79" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="355" y="92.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:06</text>
+  <text x="200" y="122" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Writes spread evenly. The scan asks all 3 tablets.</text>
+  <path d="M14 134H386" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity=".75"/>
+  <text x="14" y="154" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Range</text>
+  <text x="386" y="154" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">PRIMARY KEY (ts ASC)</text>
+  <rect x="14" y="162" width="116" height="88" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="72" y="177" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">up to 07:00</text>
+  <text x="72" y="215" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">no new rows</text>
+  <rect x="142" y="162" width="116" height="88" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200" y="177" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">07:00 to 08:00</text>
+  <text x="200" y="215" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">no new rows</text>
+  <rect x="270" y="162" width="116" height="88" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="328" y="177" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">08:00 on: hot</text>
+  <rect x="276" y="183" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="301" y="196.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:01</text>
+  <rect x="330" y="183" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="355" y="196.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:02</text>
+  <rect x="276" y="205" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="301" y="218.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:03</text>
+  <rect x="330" y="205" width="50" height="19" rx="4" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="355" y="218.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:04</text>
+  <rect x="276" y="227" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="301" y="240.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:05</text>
+  <rect x="330" y="227" width="50" height="19" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="355" y="240.5" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">09:06</text>
+  <text x="200" y="268" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">One leader takes every write. The scan asks 1 tablet.</text>
+  <text x="200" y="294" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted: rows matched by a scan of 09:02 to 09:04.</text>
 </svg>
 ```
 

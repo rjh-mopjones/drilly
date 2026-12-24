@@ -3936,26 +3936,101 @@ The final consolidation — a quick-reference cheat list of every SQL pattern re
 The senior SQL interview isn't about knowing more syntax — it's about **recognising the pattern faster** and **articulating the tradeoff cleanly**. The 26 topics in this primer cover the recognition; the tradeoff vocabulary is what separates senior from staff. The vocabulary: **`DISTINCT ON` vs `ROW_NUMBER`** — Postgres concision vs portability. **`LATERAL` vs window function** — index-aligned per-group vs full-partition sort. **`UNION` vs `UNION ALL`** — dedup cost vs no-dedup speed. **`NOT IN` vs `NOT EXISTS`** — NULL hazard vs NULL-safe. **`FILTER` vs `CASE WHEN`** — modern syntax vs legacy. **`ON CONFLICT` vs `MERGE`** — simple upsert vs multi-action. **`tstzrange` + `&&` vs explicit boundary predicates** — index-friendly range types vs portable verbosity. **`COUNT(*)` vs `COUNT(col)`** — total vs non-NULL. **`PERCENTILE_CONT` vs `PERCENTILE_DISC`** — interpolated vs exact. **BTREE vs GIN vs GiST vs BRIN** — equality/range vs containment vs overlap vs huge-sorted. The drill discipline is daily: read five SQL prompts, name the pattern in 30 seconds, name the alternative and the tradeoff. Over weeks, recognition becomes reflex; over months, you can name the pattern from the first sentence and articulate the tradeoff before any code is written.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" role="img" aria-label="A 45 minute round split into 10, 25 and 10 minutes, against one where recognition takes 20" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where 45 minutes go</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="44" text-anchor="start">Pattern named early</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="52" width="77" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="58.5" y="69.6" text-anchor="middle">read</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58.5" y="84.6" text-anchor="middle">10 min</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="52" width="197" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="198.5" y="69.6" text-anchor="middle">build the query</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198.5" y="84.6" text-anchor="middle">25 min</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="52" width="77" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="338.5" y="69.6" text-anchor="middle">test</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338.5" y="84.6" text-anchor="middle">10 min</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="120" text-anchor="start">Pattern hunted for</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="128" width="157" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98.5" y="145.6" text-anchor="middle">recognition</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98.5" y="160.6" text-anchor="middle">20 min</text>
-  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="180" y="128" width="197" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="278.5" y="145.6" text-anchor="middle">build and test</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278.5" y="160.6" text-anchor="middle">25 min for both</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190" text-anchor="middle">Speed comes from skipping the hunt, not from typing.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="Finding one day in a table stored in time order. A B-tree has an entry per row and reads exactly those rows; BRIN has one min and max per block range and reads the whole range" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="sqltrade-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Two right answers, one tradeoff</text>
+  <text x="200" y="38" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">WHERE ts = 12 May, rows stored in time order</text>
+  <text x="14" y="64" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">B-tree: one entry per row</text>
+  <text x="14" y="87" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Index</text>
+  <rect x="80.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="86.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="92.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="98.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="105.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="111.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="117.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="123.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="130.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="136.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="142.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="148.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="155.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="161.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="167.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="173.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="180.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="186.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="192.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="198.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="205.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="211.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="217.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="223.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="230.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="236.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="242.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="248.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="255.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="261.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="267.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="273.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="280.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="286.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="292.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="298.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="305.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="311.25" y="74" width="6.25" height="18" rx="0" fill="var(--accent)" fill-opacity=".7" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="317.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="323.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="330.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="336.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="342.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="348.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="355.0" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="361.25" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="367.5" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="373.75" y="74" width="6.25" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <path d="M314.4 94V112" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#sqltrade-a)"/>
+  <rect x="80" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="105" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Jan</text>
+  <rect x="130" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="155" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Feb</text>
+  <rect x="180" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="205" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Mar</text>
+  <rect x="230" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="255" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Apr</text>
+  <rect x="280" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="295.5" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">May</text>
+  <rect x="330" y="114" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="355" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Jun</text>
+  <rect x="310" y="114" width="7" height="28" rx="0" fill="var(--accent)" fill-opacity=".5" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="14" y="132" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Table</text>
+  <text x="200" y="160" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Big index, reads only the rows it needs.</text>
+  <path d="M14 174H386" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity=".75"/>
+  <text x="14" y="196" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">BRIN: one min and max per block range</text>
+  <text x="14" y="219" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Index</text>
+  <rect x="97" y="206" width="16" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="147" y="206" width="16" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="197" y="206" width="16" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="247" y="206" width="16" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="297" y="206" width="16" height="18" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="347" y="206" width="16" height="18" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <path d="M305 226V242" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#sqltrade-a)"/>
+  <rect x="80" y="244" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="105" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Jan</text>
+  <rect x="130" y="244" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="155" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Feb</text>
+  <rect x="180" y="244" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="205" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Mar</text>
+  <rect x="230" y="244" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="255" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Apr</text>
+  <rect x="280" y="244" width="50" height="28" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="305" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">May</text>
+  <rect x="330" y="244" width="50" height="28" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="355" y="262" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Jun</text>
+  <text x="14" y="262" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Table</text>
+  <text x="200" y="290" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Tiny index, reads and rechecks the whole range.</text>
+  <text x="200" y="305" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Useless if rows are not stored in time order.</text>
 </svg>
 ```
 

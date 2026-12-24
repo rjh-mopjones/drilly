@@ -2155,30 +2155,59 @@ When you genuinely can't avoid it — analytics across all customers — that's 
 **Mental model** — Picture a single logical register replicated across three datacenters. Every consistency model answers one question: given a write `W` and a later read `R`, must `R` reflect `W`? Linearizability says yes the instant `W` returns — the system behaves as if there is one copy and operations happen at a single point in time on a global timeline. Weaker models relax that timeline: maybe `R` sees a stale value, maybe different readers see writes in different orders. The deep insight is the CAP/PACELC tradeoff: to confirm a write everywhere before acknowledging it, you must talk to a quorum across the network, which costs latency and forces you to reject writes during a partition. So consistency is bought with latency and availability. A senior engineer reads "strong consistency" as "synchronous cross-replica coordination on the write path" and immediately asks what that costs in p99 and what happens during a network split. The model you pick is a business decision about whether stale or conflicting reads are tolerable.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Consistency models from strict serializable down to eventual, with a line below which a system can stay available in a partition" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From strongest to weakest</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="36" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="54.5" text-anchor="start">Strict serializable</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="54.5" text-anchor="end">transactions, in real-time order</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="68" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="86.5" text-anchor="start">Linearizable</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="86.5" text-anchor="end">one object, in real-time order</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="100" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="118.5" text-anchor="start">Sequential</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="118.5" text-anchor="end">one agreed order, not real time</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="164" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="182.5" text-anchor="start">Causal</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="182.5" text-anchor="end">effects never seen before causes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="196" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="214.5" text-anchor="start">Session</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="214.5" text-anchor="end">you see your own writes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="228" width="372" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="246.5" text-anchor="start">Eventual</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="246.5" text-anchor="end">converges once writes stop</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,148 48,148"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="352,148 386,148"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="152" text-anchor="middle">below: can stay available when split</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Each step up needs more agreement, so more latency.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Client A writes x = 1, then A reads once and B reads twice. Linearizable returns 1, 1, 1. Session guarantees allow 1, 0, 1. Eventual allows 0, 1, 0" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="consist-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">x was 0. Who sees the 1, and when?</text>
+  <text x="190" y="51" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">A reads</text>
+  <text x="262" y="51" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">B reads</text>
+  <text x="334" y="51" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">B reads again</text>
+  <text x="14" y="72" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Linearizable</text>
+  <text x="98" y="72" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">acknowledged means visible to all</text>
+  <path d="M14 98H22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <rect x="22" y="84" width="104" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="74" y="102" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">A writes x = 1</text>
+  <path d="M126 98H177" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="190" cy="98" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="190" y="102.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M203 98H249" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="262" cy="98" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="262" y="102.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M275 98H321" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="334" cy="98" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="334" y="102.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M347 98H384" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75" marker-end="url(#consist-n)"/>
+  <text x="14" y="142" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Session</text>
+  <text x="72" y="142" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">A sees its own write; B never goes back</text>
+  <path d="M14 168H22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <rect x="22" y="154" width="104" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="74" y="172" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">A writes x = 1</text>
+  <path d="M126 168H177" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="190" cy="168" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="190" y="172.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M203 168H249" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="262" cy="168" r="13" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="262" y="172.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">0</text>
+  <path d="M275 168H321" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="334" cy="168" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="334" y="172.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M347 168H384" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75" marker-end="url(#consist-n)"/>
+  <text x="14" y="212" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Eventual</text>
+  <text x="76" y="212" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">replicas agree once writes stop</text>
+  <path d="M14 238H22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <rect x="22" y="224" width="104" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="74" y="242" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">A writes x = 1</text>
+  <path d="M126 238H177" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="190" cy="238" r="13" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="190" y="242.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">0</text>
+  <path d="M203 238H249" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="262" cy="238" r="13" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+  <text x="262" y="242.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">1</text>
+  <path d="M275 238H321" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/>
+  <circle cx="334" cy="238" r="13" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="334" y="242.5" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">0</text>
+  <path d="M347 238H384" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75" marker-end="url(#consist-n)"/>
+  <text x="200" y="276" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted reads are stale. Each row is one</text>
+  <text x="200" y="292" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">history that the model allows.</text>
 </svg>
 ```
 

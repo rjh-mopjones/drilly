@@ -5678,37 +5678,36 @@ Running Redis as a production service rather than a laptop toy: how to observe i
 Treat Redis as a single-threaded, memory-bound process whose worst enemy is *anything that stalls the event loop or exhausts RAM*. So monitoring is really about answering three questions fast: **Am I about to run out of memory?** (`used_memory` vs `maxmemory`, `evicted_keys`, fragmentation), **Is something blocking the loop?** (`SLOWLOG`, `LATENCY`, big-key/O(N) commands, fork pauses), and **Is my topology healthy?** (`role`, `master_link_status`, replication lag, `rejected_connections`). Security has an equally simple model: Redis was designed to run on a trusted network with no auth by default, so *you* are responsible for the perimeter. Anyone who can send commands can run `CONFIG SET dir`, `SET`, `SAVE` and write a file anywhere the process can write — cron jobs, SSH keys, webshells. The whole security posture reduces to "no untrusted party can reach the port, and even trusted parties authenticate."
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Five layers of protection in front of the data, from the network inward, with what each one stops." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Redis trusts whoever reaches it</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="34" width="320" height="26" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="51.1" text-anchor="middle">Traffic trying to reach the port</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,62 200,65"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,73L195.5,65L204.5,65Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="74" width="368" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="92.5" text-anchor="start">Network</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="92.5" text-anchor="start">firewall, bind, protected-mode</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,104 200,107"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,115L195.5,107L204.5,107Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="116" width="368" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="134.5" text-anchor="start">TLS</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="134.5" text-anchor="start">client and replica traffic</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,146 200,149"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,157L195.5,149L204.5,149Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="158" width="368" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="176.5" text-anchor="start">Login</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="176.5" text-anchor="start">requirepass or ACL users</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,188 200,191"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,199L195.5,191L204.5,191Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="200" width="368" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="218.5" text-anchor="start">Permissions</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="218.5" text-anchor="start">ACL rules, rename-command</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,230 200,233"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,241L195.5,233L204.5,233Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="242" width="368" height="28" rx="6"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="260.5" text-anchor="start">Process</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="260.5" text-anchor="start">run as non-root</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Skip the outer layers and anyone can use CONFIG SET</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">and SAVE to write files as the Redis user.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="How an exposed Redis is taken over: connect without a password, change the save directory, save a file the host then runs. Each step is labelled with the control that stops it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="redisop-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">An open port becomes a shell</text>
+  <rect x="14" y="38" width="96" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="62.0" y="56.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Attacker</text>
+  <path d="M62 66V248" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".75"/>
+  <rect x="152" y="38" width="96" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200.0" y="56.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Redis</text>
+  <path d="M200 66V248" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".75"/>
+  <rect x="290" y="38" width="96" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="338.0" y="56.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Host</text>
+  <path d="M338 66V222" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".75"/>
+  <path d="M62 96H198" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#redisop-n)"/>
+  <text x="131.0" y="90" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">connect, no login</text>
+  <path d="M62 138H198" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#redisop-n)"/>
+  <text x="131.0" y="132" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">CONFIG SET dir</text>
+  <path d="M62 180H198" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#redisop-n)"/>
+  <text x="131.0" y="174" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">SET, then SAVE</text>
+  <path d="M200 200H336" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#redisop-n)"/>
+  <text x="269.0" y="194" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">writes a cron file</text>
+  <text x="210" y="90" text-anchor="start" fill="var(--accent)" font-size="11.5">firewall, bind,</text>
+  <text x="210" y="104" text-anchor="start" fill="var(--accent)" font-size="11.5">AUTH</text>
+  <text x="210" y="132" text-anchor="start" fill="var(--accent)" font-size="11.5">ACL user,</text>
+  <text x="210" y="146" text-anchor="start" fill="var(--accent)" font-size="11.5">rename-command</text>
+  <text x="269" y="217" text-anchor="middle" fill="var(--accent)" font-size="11.5">run as non-root</text>
+  <rect x="290" y="222" width="96" height="26" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="338.0" y="239.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">cron runs it</text>
+  <text x="200" y="272" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted: the control that stops or limits each step.</text>
+  <text x="200" y="292" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Redis trusts whoever can send commands, so the</text>
+  <text x="200" y="308" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">first line of defence is that nobody can reach it.</text>
 </svg>
 ```
 
@@ -6249,57 +6248,58 @@ Every Redis scenario answer is assembled from six recurring principles, and inte
 Run any scenario through those six and the answer writes itself. Diagnosis is the same six in reverse: a symptom almost always violates one of them.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="A map of a typical Redis deployment with five numbered places where the common incidents happen." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where each incident happens</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="62" width="84" height="44" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="80.6" text-anchor="middle">App</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="95.6" text-anchor="middle">workers</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="42" width="122" height="88" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="58" text-anchor="middle">Redis primary</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="66" width="106" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="82.1" text-anchor="start">one thread</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="98" width="106" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="114.1" text-anchor="start">RAM</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="318" y="62" width="74" height="44" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="88.1" text-anchor="middle">Replica</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="154" width="84" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="173.1" text-anchor="middle">Database</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,84 135,84"/>
-  <path fill="currentColor" fill-opacity=".8" d="M143,84L135,88.5L135,79.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="270,84 307,84"/>
-  <path fill="currentColor" fill-opacity=".8" d="M315,84L307,88.5L307,79.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,108 54,143"/>
-  <path fill="currentColor" fill-opacity=".8" d="M54,151L49.5,143L58.5,143Z"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="24" cy="48" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="52" text-anchor="middle">1</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="76" cy="130" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="134" text-anchor="middle">2</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="247" cy="78" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="247" y="82" text-anchor="middle">3</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="247" cy="110" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="247" y="114" text-anchor="middle">4</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="292" cy="66" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="70" text-anchor="middle">5</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="208" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="212" text-anchor="middle">1</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="212" text-anchor="start">Lock expires mid-work</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="212" text-anchor="end">two workers run at once</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="232" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="236" text-anchor="middle">2</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="236" text-anchor="start">Hot key expires</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="236" text-anchor="end">a stampede hits the database</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="256" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="260" text-anchor="middle">3</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="260" text-anchor="start">KEYS *, big key, hot key</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="260" text-anchor="end">everyone waits</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="280" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="284" text-anchor="middle">4</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="284" text-anchor="start">Out of memory</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="284" text-anchor="end">eviction storm or refused writes</text>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="26" cy="304" r="9"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="308" text-anchor="middle">5</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="308" text-anchor="start">Failover before the copy</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="308" text-anchor="end">recent writes are lost</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A hot key expires. Without a lock every request queries the database at once. With a lock the first request rebuilds the value and the others wait, then hit the cache" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One hot key expires</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="46" text-anchor="start">No protection</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="388" y="46" text-anchor="end">4 queries</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="68" text-anchor="start">key</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="56" width="62" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="93" y="67.5" text-anchor="middle">cached</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="124" y="56" width="136" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="192" y="67.5" text-anchor="middle">gone</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="260" y="56" width="126" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="323" y="67.5" text-anchor="middle">cached again</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="87" text-anchor="start">req 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="75" width="130" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="195" y="86.5" text-anchor="middle">database query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="106" text-anchor="start">req 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="141" y="94" width="130" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="206" y="105.5" text-anchor="middle">database query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="125" text-anchor="start">req 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="113" width="130" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="217" y="124.5" text-anchor="middle">database query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="144" text-anchor="start">req 4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="163" y="132" width="130" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="228" y="143.5" text-anchor="middle">database query</text>
+  <polyline stroke="currentColor" stroke-opacity="0.35" stroke-width="1" fill="none" points="12,158 388,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="178" text-anchor="start">First miss takes a lock</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="388" y="178" text-anchor="end">1 query</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="200" text-anchor="start">key</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="188" width="62" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="93" y="199.5" text-anchor="middle">cached</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="124" y="188" width="136" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="192" y="199.5" text-anchor="middle">gone</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="260" y="188" width="126" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="323" y="199.5" text-anchor="middle">cached again</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="219" text-anchor="start">req 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="207" width="130" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="195" y="218.5" text-anchor="middle">database query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="238" text-anchor="start">req 2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="141" y="226" width="121" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="201.5" y="237.5" text-anchor="middle">waits</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="272" cy="233.5" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="282" y="237.5" text-anchor="start">cache hit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="257" text-anchor="start">req 3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="152" y="245" width="110" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="207" y="256.5" text-anchor="middle">waits</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="272" cy="252.5" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="282" y="256.5" text-anchor="start">cache hit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="276" text-anchor="start">req 4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="163" y="264" width="99" height="15" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="212.5" y="275.5" text-anchor="middle">waits</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="272" cy="271.5" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="282" y="275.5" text-anchor="start">cache hit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="300" text-anchor="middle">Picture thousands of requests, not four. Jitter the TTLs too.</text>
 </svg>
 ```
 

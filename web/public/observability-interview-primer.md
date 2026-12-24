@@ -680,56 +680,45 @@ How Prometheus is actually built and operated: the pull/scrape model and why it'
 Picture Prometheus as **one binary that pulls, stores locally, and answers queries** — deliberately simple and self-contained. On a timer, its *retrieval* component fetches `/metrics` from every configured target (an HTTP GET returning a text exposition of current values), appends the samples to a local *TSDB*, and serves PromQL through an *HTTP API*. That's the whole loop. Two design choices define everything else. First, **pull**: Prometheus decides who to scrape and when, so it gets target health for free (a failed scrape = target down) and controls its own load. Second, **local storage, no clustering**: each Prometheus is an island that owns its data on local disk; there's no built-in replication or sharding. That single fact explains HA (you don't cluster — you run two identical replicas scraping the same targets and dedupe downstream), the scaling ceiling (one node's RAM and disk bound how many active series you can hold), and why "we outgrew Prometheus" leads to federation, sharding, or a remote-write long-term-storage system (Thanos/Mimir/Cortex). Alerting is deliberately split out: Prometheus *evaluates* alert rules; a separate **Alertmanager** dedupes, groups, silences, and routes them.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Prometheus pulls metrics from targets into a local TSDB, serves PromQL, evaluates alert rules and hands firing alerts to Alertmanager" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One binary: pull, store, answer</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="92" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="74.6" text-anchor="middle">App</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="89.6" text-anchor="middle">/metrics</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="110" width="92" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="126.6" text-anchor="middle">Exporter</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="141.6" text-anchor="middle">/metrics</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="176" width="92" height="52" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="191.1" text-anchor="middle">Service</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="206.1" text-anchor="middle">discovery</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="221.1" text-anchor="middle">who to scrape</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="136" y="40" width="162" height="216" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="57" text-anchor="start">Prometheus</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="68" width="142" height="44" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="86.6" text-anchor="middle">Retrieval</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="101.6" text-anchor="middle">on a timer</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="146,80 112,80"/>
-  <path fill="var(--accent)" d="M104,80L112,75.5L112,84.5Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="146,96 114,96 114,130 112,130"/>
-  <path fill="var(--accent)" d="M104,130L112,125.5L112,134.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,202 127,202 127,106 136,106"/>
-  <path fill="currentColor" fill-opacity=".8" d="M144,106L136,110.5L136,101.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="130" width="142" height="72" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="147" text-anchor="middle">Local TSDB</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="163" text-anchor="middle">head: last ~2h, in RAM</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="178" text-anchor="middle">then blocks on disk</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="193" text-anchor="middle">WAL: crash recovery</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="217,112 217,120"/>
-  <path fill="var(--accent)" d="M217,128L212.5,120L221.5,120Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="216" width="66" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="235.1" text-anchor="middle">Rules</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="216" width="66" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="235.1" text-anchor="middle">API</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="179,202 179,206"/>
-  <path fill="currentColor" fill-opacity=".8" d="M179,214L174.5,206L183.5,206Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,202 255,206"/>
-  <path fill="currentColor" fill-opacity=".8" d="M255,214L250.5,206L259.5,206Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="211" width="76" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="227.6" text-anchor="middle">Grafana</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="354" y="242.6" text-anchor="middle">PromQL</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="316,231 298,231"/>
-  <path fill="currentColor" fill-opacity=".8" d="M290,231L298,226.5L298,235.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="272" width="118" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="286.6" text-anchor="middle">Alertmanager</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="179" y="301.6" text-anchor="middle">sends the page</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="179,246 179,262"/>
-  <path fill="currentColor" fill-opacity=".8" d="M179,270L174.5,262L183.5,262Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="286" text-anchor="start">No clustering: for HA,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="301" text-anchor="start">run two the same</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="Prometheus scrapes targets over HTTP, stores samples in its local TSDB, and serves rules and queries from it. A target that does not answer is recorded as up = 0" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="promarch-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker><marker id="promarch-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">One process: pull, store, answer</text>
+  <rect x="14" y="38" width="116" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="72.0" y="51.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">App</text>
+  <text x="72.0" y="66.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">/metrics</text>
+  <rect x="142" y="38" width="116" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200.0" y="51.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Exporter</text>
+  <text x="200.0" y="66.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">/metrics</text>
+  <rect x="270" y="38" width="116" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="328.0" y="59.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Crashed app</text>
+  <rect x="10" y="100" width="380" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <path d="M72 108V74" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#promarch-a)"/>
+  <path d="M200 108V74" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#promarch-a)"/>
+  <path d="M328 108V74" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#promarch-a)"/>
+  <text x="80" y="92" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">HTTP GET</text>
+  <text x="320" y="92" text-anchor="end" fill="var(--accent)" font-size="11.5">no reply: up = 0</text>
+  <rect x="26" y="110" width="348" height="34" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200.0" y="123.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Retrieval</text>
+  <text x="200.0" y="138.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">scrapes every discovered target on a timer</text>
+  <path d="M200 146V158" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#promarch-a)"/>
+  <rect x="26" y="160" width="348" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200.0" y="173.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Local TSDB</text>
+  <text x="200.0" y="188.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">last ~2h in memory plus WAL, then blocks on disk</text>
+  <path d="M104 196V210" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#promarch-n)"/>
+  <path d="M296 196V210" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#promarch-n)"/>
+  <rect x="26" y="212" width="156" height="26" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="104.0" y="229.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Rule evaluation</text>
+  <rect x="218" y="212" width="156" height="26" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="296.0" y="229.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">PromQL API</text>
+  <text x="200" y="253" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Prometheus</text>
+  <path d="M104 240V278" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#promarch-n)"/>
+  <path d="M296 278V240" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#promarch-n)"/>
+  <rect x="26" y="280" width="156" height="36" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="104.0" y="294.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Alertmanager</text>
+  <text x="104.0" y="309.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">groups, routes, silences</text>
+  <rect x="218" y="280" width="156" height="36" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="296.0" y="294.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Grafana</text>
+  <text x="296.0" y="309.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">sends queries</text>
 </svg>
 ```
 
@@ -6167,56 +6156,34 @@ This is the capstone: the "**design this**" and "**debug this**" questions that 
 For **design**, work outside-in: *what does the user experience, what are the SLIs/SLOs, what must I alert on (symptoms), then what instrumentation produces those signals* — three pillars via **OpenTelemetry** so you're vendor-neutral, metrics for alerting/trends, traces for request flow, logs for detail, all feeding dashboards and symptom-based alerts. Name tools and justify each. For **debug**, follow the funnel: **alert/SLO → dashboard (which service/endpoint) → narrow the dimension (RED/USE) → exemplar trace of a bad request → logs of that request → profile/deploy-diff for root cause.** Metrics tell you *what and where*, traces tell you *which hop*, logs tell you *why*. The senior tell is refusing to random-walk: you always know which pillar answers the current question and you move deliberately from symptom (user impact) to cause, checking the cheap high-signal things first (recent deploys, error rate, saturation) before deep dives.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Reference architecture: services send OTLP to a Collector, which feeds Mimir, Loki and Tempo, viewed in Grafana, with Alertmanager paging on symptoms" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A reference stack to design from</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="150" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="58.6" text-anchor="middle">Services</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="73.6" text-anchor="middle">OTel SDKs</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="196" y="42" width="150" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="271" y="58.6" text-anchor="middle">Collector</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="271" y="73.6" text-anchor="middle">sample, relabel, route</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,62 186,62"/>
-  <path fill="var(--accent)" d="M194,62L186,66.5L186,57.5Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="271,82 271,98"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="68,98 332,98"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="68,98 68,108"/>
-  <path fill="var(--accent)" d="M68,116L63.5,108L72.5,108Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="118" width="116" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="134.6" text-anchor="middle">Mimir</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="149.6" text-anchor="middle">metrics: what</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,98 200,108"/>
-  <path fill="var(--accent)" d="M200,116L195.5,108L204.5,108Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="118" width="116" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="134.6" text-anchor="middle">Tempo</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="149.6" text-anchor="middle">traces: which hop</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="332,98 332,108"/>
-  <path fill="var(--accent)" d="M332,116L327.5,108L336.5,108Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="274" y="118" width="116" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="134.6" text-anchor="middle">Loki</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="149.6" text-anchor="middle">logs: why</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="178" text-anchor="middle">all three on cheap object storage</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="4" y="108" width="392" height="80" rx="8"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="214" width="150" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="230.6" text-anchor="middle">Alertmanager</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="85" y="245.6" text-anchor="middle">pages on symptoms</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="214" width="180" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="230.6" text-anchor="middle">Grafana</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="245.6" text-anchor="middle">joins all three</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="68,158 68,204"/>
-  <path fill="currentColor" fill-opacity=".8" d="M68,212L63.5,204L72.5,204Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,214 300,198"/>
-  <path fill="currentColor" fill-opacity=".8" d="M300,190L304.5,198L295.5,198Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="276" text-anchor="middle">Decide it from the outside in:</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="284" width="106" height="26" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="301.1" text-anchor="middle">user journey</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="284" width="116" height="26" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="301.1" text-anchor="middle">SLO, then alert</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="284" y="284" width="106" height="26" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="301.1" text-anchor="middle">signals, tools</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,297 132,297"/>
-  <path fill="currentColor" fill-opacity=".8" d="M140,297L132,301.5L132,292.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="258,297 274,297"/>
-  <path fill="currentColor" fill-opacity=".8" d="M282,297L274,301.5L274,292.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="When the service dies its metric stops too. A threshold rule has nothing to evaluate and stays silent, while an absent rule fires because the data stopped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The alert that could not fire</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="40" text-anchor="middle">checkout goes down</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="236,46 236,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="69" text-anchor="start">Users</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="54" width="124" height="24" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174" y="70" text-anchor="middle">served</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="54" width="154" height="24" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="70" text-anchor="middle">failing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="122" text-anchor="start">Error rate</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="112,96 390,96"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="390" y="91" text-anchor="end">threshold</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,121 128,118 142,122 158,117 174,121 190,118 206,122 220,118 236,120"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="121" text-anchor="middle">no data: it died too</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="153" text-anchor="start">Threshold</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="168" text-anchor="start">rule</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="144" width="124" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174" y="162" text-anchor="middle">below: quiet</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="236" y="144" width="154" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="162" text-anchor="middle">nothing to test: silent</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="201" text-anchor="start">absent()</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="216" text-anchor="start">rule</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="192" width="124" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174" y="210" text-anchor="middle">data seen: quiet</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="192" width="128" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="210.3" text-anchor="middle">pages on-call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">A rule that needs the thing that broke cannot fire.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">Alert on missing data as well as on bad data.</text>
 </svg>
 ```
 

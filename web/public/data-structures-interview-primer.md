@@ -303,44 +303,57 @@ Strings look like a primitive but are a data structure: a sequence of characters
 A string is typically a length plus a contiguous block of code units — so indexing a *code unit* is O(1), just like an array. Immutable strings (Java, C#, Python, JavaScript) can never change in place, which makes them safely shareable, hashable, and interbable but means every "modification" allocates a new string and copies. Mutable buffers (`StringBuilder`, Go's `strings.Builder`, a `char[]`) grow like a dynamic array, giving amortized O(1) append and turning O(n^2) concatenation into O(n). Encoding sits underneath: in UTF-8 a code point is 1-4 bytes, so byte-length, code-point-count, and grapheme-count are three different numbers.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 291" role="img" aria-label="The text a plus an emoji measured four ways: 2 graphemes, 2 code points, 3 UTF-16 units, 5 UTF-8 bytes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One string, several lengths</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="64" text-anchor="start">What you see</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="44" width="53" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124.5" y="64" text-anchor="middle">a</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="44" width="197" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252.5" y="64" text-anchor="middle">😀</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="65" text-anchor="middle">2</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="108" text-anchor="start">Code points</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="88" width="53" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124.5" y="108" text-anchor="middle">U+0061</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="88" width="197" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252.5" y="108" text-anchor="middle">U+1F600</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="109" text-anchor="middle">2</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="152" text-anchor="start">UTF-16 units</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="132" width="53" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124.5" y="152" text-anchor="middle">0061</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="132" width="97" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202.5" y="152" text-anchor="middle">D83D</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="254" y="132" width="97" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302.5" y="152" text-anchor="middle">DE00</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="153" text-anchor="middle">3</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="196" text-anchor="start">UTF-8 bytes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="176" width="53" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124.5" y="196" text-anchor="middle">61</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="154" y="176" width="47" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177.5" y="196" text-anchor="middle">F0</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="176" width="47" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="227.5" y="196" text-anchor="middle">9F</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="254" y="176" width="47" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277.5" y="196" text-anchor="middle">98</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304" y="176" width="47" height="32" rx="4"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327.5" y="196" text-anchor="middle">80</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="374" y="197" text-anchor="middle">5</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="224" text-anchor="middle">length</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">length in JavaScript and Java counts UTF-16 units.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">Reversing the units splits D83D from DE00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">and destroys the emoji.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="One short string has length 2, 3, 5 or 9 depending on what is counted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The letter a, then one emoji: how long?</text>
+  <text x="376" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">length</text>
+  <text x="10" y="73" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">You see</text>
+  <rect x="113" y="54" width="25" height="30" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.5" y="73" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">a</text>
+  <rect x="140" y="54" width="214" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="247.0" y="73" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thumbs up, medium skin</text>
+  <text x="376" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="var(--accent)">2</text>
+  <text x="10" y="111" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Code points</text>
+  <rect x="113" y="92" width="25" height="30" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.5" y="111" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">61</text>
+  <rect x="140" y="92" width="106" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="193.0" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1F44D: thumb</text>
+  <rect x="248" y="92" width="106" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1F3FD: skin</text>
+  <text x="376" y="112" text-anchor="middle" font-size="14" font-weight="600" fill="var(--accent)">3</text>
+  <text x="10" y="149" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">UTF-16 units</text>
+  <rect x="113" y="130" width="25" height="30" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.5" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">61</text>
+  <rect x="140" y="130" width="52" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="166.0" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D83D</text>
+  <rect x="194" y="130" width="52" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="220.0" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DC4D</text>
+  <rect x="248" y="130" width="52" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="274.0" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D83C</text>
+  <rect x="302" y="130" width="52" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DFFD</text>
+  <text x="376" y="150" text-anchor="middle" font-size="14" font-weight="600" fill="var(--accent)">5</text>
+  <text x="10" y="187" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">UTF-8 bytes</text>
+  <rect x="113" y="168" width="25" height="30" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">61</text>
+  <rect x="140" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">F0</text>
+  <rect x="167" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="179.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">9F</text>
+  <rect x="194" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">91</text>
+  <rect x="221" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">8D</text>
+  <rect x="248" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="260.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">F0</text>
+  <rect x="275" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="287.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">9F</text>
+  <rect x="302" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="314.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">8F</text>
+  <rect x="329" y="168" width="25" height="30" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.5" y="187" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">BD</text>
+  <text x="376" y="188" text-anchor="middle" font-size="14" font-weight="600" fill="var(--accent)">9</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">length in JavaScript and Java counts UTF-16 units: 5.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reversing the units flips each pair and ruins the emoji.</text>
 </svg>
 ```
 
@@ -1758,108 +1771,156 @@ A graph is a set of *vertices* (nodes) connected by *edges* (relationships). Unl
 Three representations. An *adjacency list* stores, per vertex, a list of its neighbours — total space O(V + E), "is u adjacent to v?" costs O(degree(u)), and iterating a vertex's neighbours is optimal (you touch only real edges). An *adjacency matrix* is a V-by-V grid where cell [u][v] marks an edge (or holds its weight) — space O(V^2), edge existence and weight lookup are O(1), but iterating neighbours costs O(V) even for a vertex with one edge. An *edge list* is just an array of (u, v, weight) triples — space O(E), trivial to store and sort, but answering "are u and v adjacent?" means scanning all edges O(E). The invariant to remember: your representation fixes the cost of the two questions algorithms ask most — "who are u's neighbours?" and "is there an edge u-v?".
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 345" role="img" aria-label="A four vertex undirected graph shown as a drawing, adjacency list, adjacency matrix and edge list with edge C-D highlighted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One graph, three ways to store it</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="48" text-anchor="middle">Undirected graph</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="48" text-anchor="middle">Adjacency list</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="54,74 126,74"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="51.1,82.5 78.9,103.5"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="128.9,82.5 101.1,103.5"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,126 90,142"/>
-  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="40" cy="74" r="14"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="78" text-anchor="middle">A</text>
-  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="140" cy="74" r="14"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="78" text-anchor="middle">B</text>
-  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="90" cy="112" r="14"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="116" text-anchor="middle">C</text>
-  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="90" cy="156" r="14"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="160" text-anchor="middle">D</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="56" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="71" text-anchor="middle">A</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,66.5 260,66.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,66.5L260,71L260,62Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="56" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="71" text-anchor="middle">B</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="56" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="71" text-anchor="middle">C</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="81" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="96" text-anchor="middle">B</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,91.5 260,91.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,91.5L260,96L260,87Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="81" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="96" text-anchor="middle">A</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="81" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="96" text-anchor="middle">C</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="106" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="121" text-anchor="middle">C</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,116.5 260,116.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,116.5L260,121L260,112Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="106" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="121" text-anchor="middle">A</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="106" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="313" y="121" text-anchor="middle">B</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="330" y="106" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="121" text-anchor="middle">D</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="131" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="146" text-anchor="middle">D</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="248,141.5 260,141.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,141.5L260,146L260,137Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="131" width="26" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="146" text-anchor="middle">C</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="169" text-anchor="middle">O(V + E) space</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="194" text-anchor="middle">Adjacency matrix</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="194" text-anchor="middle">Edge list</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="210" text-anchor="middle">A</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="230" text-anchor="end">A</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="37" y="215" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="230" text-anchor="middle">0</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="63" y="215" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="230" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="89" y="215" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="230" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="115" y="215" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="230" text-anchor="middle">0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="210" text-anchor="middle">B</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="251" text-anchor="end">B</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="37" y="236" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="251" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="63" y="236" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="251" text-anchor="middle">0</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="89" y="236" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="251" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="115" y="236" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="251" text-anchor="middle">0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="210" text-anchor="middle">C</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="272" text-anchor="end">C</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="37" y="257" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="272" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="63" y="257" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="272" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="89" y="257" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="272" text-anchor="middle">0</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="115" y="257" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="272" text-anchor="middle">1</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="210" text-anchor="middle">D</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="293" text-anchor="end">D</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="37" y="278" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="293" text-anchor="middle">0</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="63" y="278" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="293" text-anchor="middle">0</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="89" y="278" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="293" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="115" y="278" width="26" height="21" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="293" text-anchor="middle">0</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="255" y="203" width="70" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="218" text-anchor="middle">A, B</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="255" y="227.5" width="70" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="242.5" text-anchor="middle">A, C</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="255" y="252" width="70" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="267" text-anchor="middle">B, C</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="255" y="276.5" width="70" height="21" rx="2"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="291.5" text-anchor="middle">C, D</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="314" text-anchor="middle">O(V^2) space</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="314" text-anchor="middle">O(E) space</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="334" text-anchor="middle">C, D: twice in list and matrix, once in the edge list</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Finding the neighbours of D in an adjacency list and in a matrix" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who are D's neighbours?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,58.0 90.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="101.2,50.2 148.8,67.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="101.2,93.8 148.8,76.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="171.3,68.1 223.7,49.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="247.0,46.0 298.0,46.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.6,77.6 224.4,106.4"/>
+  <circle cx="90" cy="46" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="90" cy="98" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="160" cy="72" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="160" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="235" cy="112" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="235" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <circle cx="235" cy="46" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="235" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <circle cx="310" cy="46" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="310" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <text x="92" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Adjacency list</text>
+  <text x="302" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Adjacency matrix</text>
+  <text x="20" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,178.0 45.0,178.0"/>
+  <path d="M52.0,178.0L45.0,174.0L45.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="169" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="80" y="169" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="226" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="252" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="242" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="262" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="282" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="302" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="322" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="342" y="169" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="20" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,198.0 45.0,198.0"/>
+  <path d="M52.0,198.0L45.0,194.0L45.0,202.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="189" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="80" y="189" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="226" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="272" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="242" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="262" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="282" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="302" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="322" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="342" y="189" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="20" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,218.0 45.0,218.0"/>
+  <path d="M52.0,218.0L45.0,214.0L45.0,222.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="209" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="80" y="209" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="104" y="209" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="128" y="209" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <text x="226" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="292" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="242" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="262" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="282" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="302" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="322" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="342" y="209" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="20" y="242.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,238.0 45.0,238.0"/>
+  <path d="M52.0,238.0L45.0,234.0L45.0,242.0Z" fill="var(--accent)"/>
+  <rect x="56" y="229" width="22" height="18" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="67" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="226" y="242.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">D</text>
+  <text x="312" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="242" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="262" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="271" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="282" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="291" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="302" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="322" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="342" y="229" width="18" height="18" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="351" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="20" y="262.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,258.0 45.0,258.0"/>
+  <path d="M52.0,258.0L45.0,254.0L45.0,262.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="249" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="80" y="249" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="226" y="262.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="332" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="242" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="262" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="282" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="302" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="322" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="342" y="249" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351" y="262.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="20" y="282.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,278.0 45.0,278.0"/>
+  <path d="M52.0,278.0L45.0,274.0L45.0,282.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="269" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <text x="226" y="282.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <text x="352" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="242" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="262" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="282" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="302" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="322" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="342" y="269" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351" y="282.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="92" y="305" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">reads 1 entry: O(degree)</text>
+  <text x="302" y="305" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">reads all 6 cells: O(V)</text>
 </svg>
 ```
 

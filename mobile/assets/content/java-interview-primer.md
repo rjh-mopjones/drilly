@@ -1148,62 +1148,68 @@ The Java Collections Framework — the day-to-day data structures every backend 
 Think of collections as a two-axis matrix. One axis is **shape**: ordered list, unordered set, key-value map, FIFO queue, LIFO stack, double-ended deque, priority queue. The other axis is **implementation tradeoff**: hash-based (O(1) average, no order) vs tree-based (O(log n), sorted) vs array-backed (O(1) indexed, O(n) insert mid) vs linked-node (O(1) insert at ends, O(n) indexed). Then a third dimension overlays: **concurrency model** — unsynchronised (`ArrayList`, `HashMap`), externally-synchronised wrappers (`Collections.synchronizedList`), or built-for-concurrency (`ConcurrentHashMap`, `CopyOnWriteArrayList`, `ConcurrentLinkedQueue`). Default choices in 2026: `ArrayList` for lists, `HashMap` for maps, `HashSet` for sets, `ArrayDeque` for stacks and queues. Reach for the alternatives when you have a specific reason — predictable iteration order (`LinkedHashMap`), sorted iteration (`TreeMap`), thread safety (`ConcurrentHashMap`), bounded blocking queue (`LinkedBlockingQueue`). Knowing the matrix lets you justify every choice; not knowing it leads to `LinkedList` ending up in production where `ArrayList` belonged.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="HashMap: hash picks a bucket; collisions chain, long chains become a tree" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Inside a HashMap</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="34" width="70" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="53.1" text-anchor="middle">key</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,49 100,49"/>
-  <path fill="currentColor" fill-opacity=".8" d="M108,49L100,53.5L100,44.5Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="34" width="120" height="30" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="53.1" text-anchor="middle">hash &amp; (n - 1)</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="168,64 168,76"/>
-  <path fill="var(--accent)" d="M168,84L163.5,76L172.5,76Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="86" width="56" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="108.1" text-anchor="middle">0</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="122" width="56" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="144.1" text-anchor="middle">1</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="158" width="56" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="180.1" text-anchor="middle">2</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="194" width="56" height="78" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="237.1" text-anchor="middle">3</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="108" text-anchor="start">Empty</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="144" text-anchor="start">One entry</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="180" text-anchor="start">Collision</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="230" text-anchor="start">Long list</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="246" text-anchor="start">8+: becomes a tree</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,140 210,140"/>
-  <path fill="currentColor" fill-opacity=".8" d="M218,140L210,144.5L210,135.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="128" width="44" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="144.1" text-anchor="middle">k v</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,176 210,176"/>
-  <path fill="currentColor" fill-opacity=".8" d="M218,176L210,180.5L210,171.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="220" y="164" width="44" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="180.1" text-anchor="middle">k v</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="264,176 270,176"/>
-  <path fill="currentColor" fill-opacity=".8" d="M278,176L270,180.5L270,171.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="164" width="44" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="180.1" text-anchor="middle">k v</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="324,176 330,176"/>
-  <path fill="currentColor" fill-opacity=".8" d="M338,176L330,180.5L330,171.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="340" y="164" width="44" height="24" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="180.1" text-anchor="middle">k v</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="300,208 262,232"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="262,232 244,256"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="244" cy="256" r="6"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="262,232 280,256"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="280" cy="256" r="6"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="300,208 338,232"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,232 320,256"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="320" cy="256" r="6"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,232 356,256"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="356" cy="256" r="6"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="262" cy="232" r="6"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="338" cy="232" r="6"/>
-  <circle fill="var(--accent)" cx="300" cy="208" r="6"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="196,208 283,208"/>
-  <path fill="currentColor" fill-opacity=".8" d="M291,208L283,212.5L283,203.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">equals() finds the match inside the bucket.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="307" text-anchor="middle">Treeifying also needs a table of 64 or more.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="HashMap buckets hold a chain, and a long chain becomes a tree" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HashMap: one bucket, a chain, then a tree</text>
+  <rect x="14" y="34" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,48.0 81.0,48.0"/>
+  <path d="M88.0,48.0L81.0,44.0L81.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="34" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash &amp; (n - 1)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,62.0 118.0,69.0"/>
+  <path d="M118.0,76.0L122.0,69.0L114.0,69.0Z" fill="var(--accent)"/>
+  <rect x="96" y="78" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="96" y="108" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="96" y="138" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="96" y="168" width="44" height="96" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="220.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="14" y="97" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Empty</text>
+  <text x="14" y="127" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One entry</text>
+  <text x="14" y="157" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Collision</text>
+  <text x="14" y="206" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">9 entries</text>
+  <text x="14" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">in one bucket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,123.0 153.0,123.0"/>
+  <path d="M160.0,123.0L153.0,119.0L153.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="162" y="112" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183" y="127" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k v</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,153.0 153.0,153.0"/>
+  <path d="M160.0,153.0L153.0,149.0L153.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="162" y="142" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k v</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,153.0 213.0,153.0"/>
+  <path d="M220.0,153.0L213.0,149.0L213.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="142" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="243" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k v</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="264.0,153.0 273.0,153.0"/>
+  <path d="M280.0,153.0L273.0,149.0L273.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="142" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="303" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k v</text>
+  <text x="348" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">O(n)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,184.0 232.0,184.0"/>
+  <path d="M239.0,184.0L232.0,180.0L232.0,188.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.8,187.5 207.2,204.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="257.2,187.5 292.8,204.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="193.9,213.2 178.1,226.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="205.9,213.4 220.1,226.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.3,213.7 281.7,226.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.1,213.2 321.9,226.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="323.8,238.8 316.2,251.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="332.6,238.6 341.4,251.4"/>
+  <circle cx="250" cy="184" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="200" cy="208" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="300" cy="208" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="172" cy="232" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="226" cy="232" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="276" cy="232" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="328" cy="232" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="312" cy="258" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="346" cy="258" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="268" y="188" text-anchor="start" font-size="11.5" fill="var(--accent)">red-black tree: O(log n)</text>
+  <text x="200" y="290" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">equals() finds the match inside the bucket.</text>
+  <text x="200" y="307" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A tree needs a chain of 8 and a table of 64 or more.</text>
 </svg>
 ```
 
@@ -6147,38 +6153,41 @@ How senior Java engineers think about correctness and confidence. Three concern 
 Tests exist to give you the confidence to change code. Every test costs to write, maintain, and run; the return is the cost it saves you in production bugs or fearful changes. Senior engineers think about that ROI explicitly. The classic **testing pyramid** (many fast unit tests, fewer integration tests, fewer still E2E) was the 2010s consensus; Kent C. Dodds' **testing trophy** rebalanced it toward integration tests, arguing that unit tests are cheap but give little confidence about *systems*. The 2026 Java equivalent: unit tests for pure domain logic, **`@SpringBootTest` + Testcontainers** for the integration surface (real DB, real broker, no mocks of your own code), and a thin end-to-end smoke layer. Mocks belong at *I/O boundaries* (HTTP clients, brokers) — not at your service-to-service boundaries inside the app, where they bind tests to implementation. Test doubles have a precise taxonomy (dummy, stub, fake, spy, mock); using "mock" for all of them is sloppy. The discipline questions — TDD, mutation testing, property-based testing, contract testing — are about whether you've actually shipped under those disciplines or merely heard the words.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Real code inside the app, real containers for database and broker, mocks only for external HTTP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Mock at the I/O boundary, not inside the app</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="44" width="170" height="186" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="62" text-anchor="middle">Your app: all real</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34" y="74" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="94.1" text-anchor="middle">Controller</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34" y="126" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="146.1" text-anchor="middle">Service</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="99,106 99,116"/>
-  <path fill="currentColor" fill-opacity=".8" d="M99,124L94.5,116L103.5,116Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="34" y="178" width="130" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="198.1" text-anchor="middle">Repository</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="99,158 99,168"/>
-  <path fill="currentColor" fill-opacity=".8" d="M99,176L94.5,168L103.5,168Z"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="208,44 208,230"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="247" text-anchor="middle">I/O boundary</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="50" width="150" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="69.6" text-anchor="middle">Database</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="84.6" text-anchor="middle">real, Testcontainers</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="236" y="112" width="150" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="131.6" text-anchor="middle">Broker</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="146.6" text-anchor="middle">real, Testcontainers</text>
-  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="236" y="174" width="150" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="311" y="193.6" text-anchor="middle">External HTTP API</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="208.6" text-anchor="middle">mock or stub</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,73 226,73"/>
-  <path fill="currentColor" fill-opacity=".8" d="M234,73L226,77.5L226,68.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,135 226,135"/>
-  <path fill="currentColor" fill-opacity=".8" d="M234,135L226,139.5L226,130.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,197 226,197"/>
-  <path fill="currentColor" fill-opacity=".8" d="M234,197L226,201.5L226,192.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Mocks between your own layers pin the implementation.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="An integration test runs your code, database and broker for real and stubs only the outside API" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One integration test: what is real?</text>
+  <rect x="14" y="60" width="152" height="190" rx="10" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your app: all real</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,38.0 90.0,53.0"/>
+  <path d="M90.0,60.0L94.0,53.0L86.0,53.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">test request</text>
+  <rect x="28" y="88" width="124" height="36" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Controller</text>
+  <rect x="28" y="144" width="124" height="36" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <rect x="28" y="200" width="124" height="36" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Repository</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,124.0 90.0,135.0"/>
+  <path d="M90.0,142.0L94.0,135.0L86.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,180.0 90.0,191.0"/>
+  <path d="M90.0,198.0L94.0,191.0L86.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="82" width="150" height="48" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="311.0" y="103.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">External API</text>
+  <text x="311.0" y="118.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stub, e.g. WireMock</text>
+  <rect x="226" y="138" width="170" height="112" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="311" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Testcontainers</text>
+  <rect x="236" y="160" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="176.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Broker</text>
+  <text x="311.0" y="191.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real Kafka</text>
+  <rect x="236" y="204" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="220.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <text x="311.0" y="235.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real Postgres</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" points="152.0,154.0 196.0,154.0 196.0,106.0 227.0,106.0"/>
+  <path d="M234.0,106.0L227.0,102.0L227.0,110.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,170.0 200.0,170.0 200.0,179.0 227.0,179.0"/>
+  <path d="M234.0,179.0L227.0,175.0L227.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,221.0 227.0,221.0"/>
+  <path d="M234.0,221.0L227.0,217.0L227.0,225.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stub what you cannot run. Never mock your own layers.</text>
 </svg>
 ```
 

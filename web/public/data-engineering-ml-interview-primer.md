@@ -3816,31 +3816,47 @@ The unglamorous data-hygiene work that decides whether a feature pipeline produc
 Picture every feature value as an assertion: "for entity user_id=42, as of time T, this feature equals V." Missing, late, duplicate, and out-of-order data are all attacks on that assertion. Missing data means you *can't* compute V honestly, so you must decide-and-record a policy. Late data means an event that belonged inside the window used to compute V arrived after you'd already frozen V — so V was wrong the moment you published it. Duplicates mean you counted the same event twice, so V is inflated. Out-of-order means your "latest value" logic picked the wrong event. The unifying discipline is **event time, not processing time**: reason about when things *happened*, not when your system *saw* them. Watermarks let you bound your patience for late data ("I'll wait 10 minutes, then close the window"). Idempotency keys let a replayed event be a no-op. And every correction you apply must be reproducible and applied the same way offline (training) and online (serving) — otherwise you fix the data and break the model.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Events plotted by event time against arrival time for the window 12:00 to 12:05. One arrives at 12:08, within ten minutes of allowed lateness, and updates the window. One arrives at 12:20 and is dropped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Late, and too late</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,226 380,226"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,226 84,54"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="48" text-anchor="start">Arrives at</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="380" y="256" text-anchor="end">Happened at</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="55.8" width="56" height="170.2" rx="0"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="230" text-anchor="end">12:00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="193" text-anchor="end">12:05</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="119" text-anchor="end">12:15</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="242" text-anchor="middle">12:00</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="242" text-anchor="middle">12:05</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="242" text-anchor="middle">12:15</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="84,189 380,189"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="84,115 380,115"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="95.2" cy="214.2" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="106.4" cy="208.2" r="4"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="128.8" cy="192.7" r="4"/>
-  <circle fill="var(--accent)" cx="117.6" cy="166.8" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="117.6" cy="78" r="4.5"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="150" y="168.8" text-anchor="start">arrives 12:08: count is updated</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="82" text-anchor="start">arrives 12:20: dropped</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="203" text-anchor="end">watermark 12:05: first result</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="109" text-anchor="end">allowed lateness ends</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Shaded: the window that every dot here belongs to.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Event time against arrival time. A watermark trails the newest event time by two minutes. An event from 12:03 arriving at 12:08 updates the window; one arriving at 12:20 is dropped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">When it happened, when it arrived</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="none" x="58" y="204" width="321.2" height="42" rx="0"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.4" fill="none" points="58,61.2 58,246 379.2,246"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="53" y="250" text-anchor="end">12:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="58" y="261" text-anchor="middle">12:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="53" y="208" text-anchor="end">12:05</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="131" y="261" text-anchor="middle">12:05</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="53" y="166" text-anchor="end">12:10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="204" y="261" text-anchor="middle">12:10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="53" y="124" text-anchor="end">12:15</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="277" y="261" text-anchor="middle">12:15</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="53" y="82" text-anchor="end">12:20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="350" y="261" text-anchor="middle">12:20</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="48" text-anchor="start">happened</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="383.2" y="276" text-anchor="end">arrived</text>
+  <polyline stroke="var(--accent)" stroke-width="2.2" fill="none" points="72.6,246 93,246 113.5,246 113.5,236.8 136.8,236.8 136.8,224.2 167.5,224.2 167.5,204 204,204 204,183.8 239,183.8 239,165.4 274.1,165.4 274.1,144.4 315,144.4 315,120 350,120 350,101.5 379.2,101.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72.6" cy="240.96" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="93.04" cy="231.72" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="113.48" cy="219.96" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="136.84" cy="207.36" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="167.5" cy="187.2" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="204" cy="167.04" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="239.04" cy="148.56" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="274.08" cy="127.56" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="314.96" cy="103.2" r="3.8"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="350" cy="84.72" r="3.8"/>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="167.5,62 167.5,246"/>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="315,62 315,246"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112.75" y="58" text-anchor="middle">window open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241.23" y="58" text-anchor="middle">late is accepted</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347.08" y="58" text-anchor="middle">closed</text>
+  <circle fill="var(--accent)" cx="174.8" cy="220.8" r="5"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="184.8" y="224.8" text-anchor="start">12:03, counted</text>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" fill="none" points="345.5,211.3 354.5,220.3"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.8" fill="none" points="345.5,220.3 354.5,211.3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="347.81" y="238.8" text-anchor="middle">dropped</text>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="307.96" y="185.4" text-anchor="end">watermark</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154.36" y="166.2" text-anchor="end">on-time events</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">Shaded: the 12:00 to 12:05 window. It reports when the watermark</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">(newest event minus 2 min) passes 12:05, and closes at 12:15.</text>
 </svg>
 ```
 
@@ -7446,49 +7462,52 @@ The synthesis topic — pure systems-design and scenario drills that combine eve
 Every DE-for-ML system-design question is really asking: can you move data from raw events to a model — for both training and serving — while guaranteeing four properties: **correctness** (right values), **consistency** (training and serving see the *same* feature), **point-in-time integrity** (no future leaks into the past), and **reproducibility** (you can rebuild any training set and trace any prediction). Approach every prompt like a system-design interview: clarify requirements (latency, freshness, scale, labels available?), sketch the dataflow DAG (ingest → validate → transform → store → serve, plus label and version tracks), then defend the hard parts — skew, leakage, bad data, and staleness — because that is where the interview lives. The recurring shape is a lambda-ish diagram: one shared feature *definition* feeding both an offline/training path and an online/serving path, with a validation gate in front and versioning underneath. If you can draw that and defend the four properties, you can answer any variant they throw at you.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="Events pass a validation gate into one shared feature definition, which feeds an offline path that joins labels as of their time, snapshots and trains, and an online path that serves. Served features are logged back for training" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The whiteboard shape: one definition, two paths</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="42" width="96" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="63.1" text-anchor="middle">Events</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="136" y="42" width="128" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="63.1" text-anchor="middle">Validation gate</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,59 127,59"/>
-  <path fill="currentColor" fill-opacity=".8" d="M135,59L127,63.5L127,54.5Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="96" width="200" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="116.1" text-anchor="middle">Shared feature definition</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,76 200,87"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,95L195.5,87L204.5,87Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,128 107.3,147.7"/>
-  <path fill="var(--accent)" d="M100,151L105.4,143.6L109.1,151.7Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,128 292.7,147.7"/>
-  <path fill="var(--accent)" d="M300,151L290.9,151.7L294.6,143.6Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="152" width="168" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="172.1" text-anchor="middle">Offline store</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="152" width="168" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="172.1" text-anchor="middle">Online store</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="204" width="168" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="219.6" text-anchor="middle">As-of join with labels</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="234.6" text-anchor="middle">no future leaks in</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="204" width="168" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="219.6" text-anchor="middle">Serving</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="234.6" text-anchor="middle">one row per request</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="262" width="168" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="282.1" text-anchor="middle">Versioned snapshot</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="262" width="168" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="282.1" text-anchor="middle">Model</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,184 100,195"/>
-  <path fill="currentColor" fill-opacity=".8" d="M100,203L95.5,195L104.5,195Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,184 300,195"/>
-  <path fill="currentColor" fill-opacity=".8" d="M300,203L295.5,195L304.5,195Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,242 100,253"/>
-  <path fill="currentColor" fill-opacity=".8" d="M100,261L95.5,253L104.5,253Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,242 300,253"/>
-  <path fill="currentColor" fill-opacity=".8" d="M300,261L295.5,253L304.5,253Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,278 207,278"/>
-  <path fill="currentColor" fill-opacity=".8" d="M215,278L207,282.5L207,273.5Z"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="216,223 193,223"/>
-  <path fill="var(--accent)" d="M185,223L193,218.5L193,227.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="312" text-anchor="middle">Dashed: log what was served and train on exactly that.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A count served as 7 while two events were still in transit is 9 when recomputed later. Training on the logged 7 matches what the model saw live" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Train on the value you served</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="36" text-anchor="middle">feature: card transactions in the last hour</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="66" text-anchor="start">Live, at 10:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="66" text-anchor="end">2 events still in transit</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="18" cy="88" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="38" cy="88" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="88" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="78" cy="88" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="98" cy="88" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="18" cy="108" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="38" cy="108" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" stroke-dasharray="2.5 2" cx="58" cy="108" r="5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" stroke-dasharray="2.5 2" cx="78" cy="108" r="5"/>
+  <path fill="var(--accent)" d="M134.0,98.0L126.0,102.5L126.0,93.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" fill="none" points="110,98 126,98"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="78" width="74" height="40" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="102" text-anchor="middle">count 7</text>
+  <path fill="var(--accent)" d="M240.0,98.0L232.0,102.5L232.0,93.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" fill="none" points="210,98 232,98"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="242" y="76" width="146" height="44" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="94.5" text-anchor="middle">Log it: 7 + label</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="109.5" text-anchor="middle">what the model saw</text>
+  <polyline stroke="currentColor" stroke-opacity="0.35" stroke-width="1" fill="none" points="12,138 388,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="162" text-anchor="start">Recomputed a week later</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="162" text-anchor="end">all 9 have landed</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="18" cy="184" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="38" cy="184" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="184" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="78" cy="184" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="98" cy="184" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="18" cy="204" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="38" cy="204" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="204" r="5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="78" cy="204" r="5"/>
+  <path fill="currentColor" fill-opacity="0.8" d="M134.0,194.0L126.0,198.5L126.0,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="110,194 126,194"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="174" width="74" height="40" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="198" text-anchor="middle">count 9</text>
+  <path fill="currentColor" fill-opacity="0.8" d="M240.0,194.0L232.0,198.5L232.0,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="210,194 232,194"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="242" y="172" width="146" height="44" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="190.5" text-anchor="middle">Rebuild it: 9 + label</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="205.5" text-anchor="middle">the model never saw 9</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">Same definition, same card, same moment, yet 7 is not 9.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Logged features cannot skew: they are the served ones.</text>
 </svg>
 ```
 

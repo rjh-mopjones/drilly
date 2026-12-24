@@ -3472,60 +3472,44 @@ When a market settles, every bet on it flows through four stages — **validate 
 A pipeline is producers and consumers joined by channels. Each `Stage` is a fan-out (N workers over one `in`) feeding a fan-in (all workers into one `out`). The two load-bearing rules are **WaitGroup-then-close** and **select-on-`ctx.Done()` on every op**. Only the sole producer of a channel may close it, exactly once, and only after every producer has finished — so each worker `wg.Done()`s on exit and one closer goroutine does `wg.Wait(); close(out)`. Separately, one derived `context` is shared by the feeder and all four stages; cancelling it (caller gave up, *or* first error) unblocks every parked send and receive at once, tearing the graph down through the mechanism every stage already watches. The subtlety: you must select on `ctx.Done()` on the **send** too, not just the receive — a full output buffer with a departed consumer parks a worker forever, its closer's `wg.Wait()` never returns, and the goroutine leaks. Cancel + WaitGroup-then-close together give a prompt, leak-free teardown.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Four stages joined by bounded channels all watch one derived context, which the first error cancels." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One cancel stops all four stages</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="186" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="63" text-anchor="start">Validate</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="59" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="59" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="59" r="5"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,59 206,59"/>
-  <path fill="var(--accent)" d="M198,59L206,54.5L206,63.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="102" width="186" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="123" text-anchor="start">Reserve funds</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="119" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="119" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="119" r="5"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,78 40,92"/>
-  <path fill="currentColor" fill-opacity=".8" d="M40,100L35.5,92L44.5,92Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="81" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="81" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="81" width="22" height="16" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="132" y="94" text-anchor="start">bounded</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,119 206,119"/>
-  <path fill="var(--accent)" d="M198,119L206,114.5L206,123.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="162" width="186" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="183" text-anchor="start">Settle</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="179" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="179" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="179" r="5"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,138 40,152"/>
-  <path fill="currentColor" fill-opacity=".8" d="M40,160L35.5,152L44.5,152Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="141" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="141" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="141" width="22" height="16" rx="3"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,187 206,187"/>
-  <path fill="var(--accent)" d="M198,187L206,182.5L206,191.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="222" width="186" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="243" text-anchor="start">Notify</text>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="146" cy="239" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="162" cy="239" r="5"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="178" cy="239" r="5"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,198 40,212"/>
-  <path fill="currentColor" fill-opacity=".8" d="M40,220L35.5,212L44.5,212Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="201" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="201" width="22" height="16" rx="3"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="201" width="22" height="16" rx="3"/>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="288,239 206,239"/>
-  <path fill="var(--accent)" d="M198,239L206,234.5L206,243.5Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="42" width="100" height="214" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="140" text-anchor="middle">One derived</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="155" text-anchor="middle">ctx</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="176" text-anchor="middle">shared by all</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="198,171 280,171"/>
-  <path fill="var(--accent)" d="M288,171L280,175.5L280,166.5Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="243" y="164" text-anchor="middle">first error</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Circles are workers. Parked sends must watch ctx too.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="A worker is parked sending into a full channel whose reader has gone. A bare send leaks the worker; a select on ctx.Done lets cancel wake it so the channel closes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="gopipe-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker><marker id="gopipe-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">A parked send: leak or clean exit</text>
+  <rect x="14" y="46" width="104" height="40" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="66.0" y="62.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Worker</text>
+  <text x="66.0" y="77.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">has a result</text>
+  <rect x="282" y="46" width="104" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="334.0" y="62.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Next stage</text>
+  <text x="334.0" y="77.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">has stopped</text>
+  <rect x="162" y="54" width="26" height="24" rx="0" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="188" y="54" width="26" height="24" rx="0" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="214" y="54" width="26" height="24" rx="0" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="201" y="46" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">out is full</text>
+  <path d="M120 66H158" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#gopipe-a)"/>
+  <path d="M132 60L144 72M144 60L132 72" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <path d="M242 66H280" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" stroke-dasharray="4 3" marker-end="url(#gopipe-n)"/>
+  <path d="M66 88V108" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#gopipe-n)"/>
+  <path d="M66 97H296V108" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#gopipe-n)"/>
+  <text x="104" y="124" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Bare send: out &lt;- v</text>
+  <text x="296" y="124" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">select with ctx.Done()</text>
+  <rect x="14" y="134" width="180" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="104" y="152" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">nothing can wake it</text>
+  <path d="M104 164V176" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#gopipe-n)"/>
+  <rect x="206" y="134" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="296" y="152" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">cancel() wakes it</text>
+  <path d="M296 164V176" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#gopipe-a)"/>
+  <rect x="14" y="178" width="180" height="28" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="104" y="196" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">wg.Wait() never returns</text>
+  <path d="M104 208V220" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#gopipe-n)"/>
+  <rect x="206" y="178" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="296" y="196" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">worker returns: wg.Done()</text>
+  <path d="M296 208V220" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#gopipe-a)"/>
+  <rect x="14" y="222" width="180" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="104" y="240" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">goroutines leak</text>
+  <rect x="206" y="222" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="296" y="240" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">closer runs close(out)</text>
+  <text x="200" y="274" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">All four stages and the feeder share one ctx,</text>
+  <text x="200" y="290" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">so the first error or the caller stops everything.</text>
 </svg>
 ```
 

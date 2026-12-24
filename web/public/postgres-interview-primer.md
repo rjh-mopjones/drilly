@@ -2014,36 +2014,39 @@ The features that matter operationally in PG 17 (Sept 2024) and PG 18 (Sept 2025
 The 2024-2025 Postgres releases represent **the biggest operational improvement cycle the project has shipped in years**. The vacuum bottleneck — the thing that's caused half of all production Postgres outages for a decade — has been substantially eased in PG 17. The old playbook of "set scale factor to 0.02, raise max workers to 8, hope" is replaced with "tune `autovacuum_naptime` to 10s, raise `maintenance_work_mem` to 1-2 GB so the new TID store doesn't spill, watch vacuum complete in minutes". The connection-pooling friction with prepared statements is finally fixed via protocol-level handling. PG 18 fixes UUID PK locality at the language level with `uuidv7()`, removes the post-upgrade ANALYZE storm by preserving statistics, and turns on data checksums for new clusters. The upgrade-path story is also new: `pg_createsubscriber` (PG 17) converts a physical replica to a logical subscriber in one command, replacing the "build fresh cluster + `pg_dump` for hours" path with a near-instant flip. PG 18 added `--swap` and `--jobs N` to `pg_upgrade`, dropping a 1 TB in-place upgrade from hours to minutes. The senior signal in 2026: knowing which excuses are dead. "We can't afford the downtime to upgrade" is dead. "Our UUID PKs make writes slow" is dead. "Autovacuum can't keep up on this 2 TB table" is mostly dead. "PgBouncer breaks prepared statements" is dead.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Major version upgrade: physical replica, converted to a logical subscriber, then traffic flips" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Upgrading by flipping, not dumping</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="50" text-anchor="start">1  Start with a physical replica</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="58" width="130" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="75.6" text-anchor="middle">Primary</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="90.6" text-anchor="middle">old version</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="58" width="158" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="75.6" text-anchor="middle">Physical replica</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="90.6" text-anchor="middle">exact copy, same version</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,84 219,84"/>
-  <path fill="var(--accent)" d="M227,84L219,88.5L219,79.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="77" text-anchor="middle">raw WAL</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="128" text-anchor="start">2  Convert it with pg_createsubscriber</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="136" width="130" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="153.6" text-anchor="middle">Primary</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="168.6" text-anchor="middle">old version</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="136" width="158" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="153.6" text-anchor="middle">Logical subscriber</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="168.6" text-anchor="middle">may run a newer version</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="144,162 219,162"/>
-  <path fill="var(--accent)" d="M227,162L219,166.5L219,157.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="155" text-anchor="middle">row changes</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="206" text-anchor="start">3  Flip traffic, drop the old version</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="214" width="130" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="79" y="231.6" text-anchor="middle">Old primary</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="246.6" text-anchor="middle">retired</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="214" width="158" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="231.6" text-anchor="middle">New primary</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="246.6" text-anchor="middle">newer version</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="239" text-anchor="middle">no link</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Vacuum memory for dead rows over time. Before version 17 it fills three times and forces three index passes; from 17 the compact store stays below the limit and needs one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="pgvac-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Why vacuum got faster in 17</text>
+  <text x="20" y="44" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">Before: fills up, so index passes repeat</text>
+  <path d="M20 64H380" fill="none" stroke="currentColor" stroke-width="1.1" stroke-opacity=".75" stroke-dasharray="4 3"/>
+  <text x="380" y="59" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">memory limit</text>
+  <rect x="20" y="122" width="64" height="22" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="52.0" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">heap</text>
+  <rect x="84" y="122" width="56" height="22" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">indexes</text>
+  <rect x="140" y="122" width="64" height="22" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="172.0" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">heap</text>
+  <rect x="204" y="122" width="56" height="22" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="232" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">indexes</text>
+  <rect x="260" y="122" width="64" height="22" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="292.0" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">heap</text>
+  <rect x="324" y="122" width="56" height="22" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="352" y="137" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">indexes</text>
+  <path d="M20 118H380" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity=".75"/>
+  <path d="M20 118L84 64H140V118L204 64H260V118L324 64H380V118" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="20" y="170" text-anchor="start" fill="currentColor" font-size="12.5" font-weight="600">17 on: compact store, one index pass</text>
+  <path d="M20 190H380" fill="none" stroke="currentColor" stroke-width="1.1" stroke-opacity=".75" stroke-dasharray="4 3"/>
+  <text x="380" y="185" text-anchor="end" fill="currentColor" font-size="11.5" fill-opacity=".85">memory limit</text>
+  <rect x="20" y="248" width="192" height="22" rx="0" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="116.0" y="263" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">heap</text>
+  <rect x="212" y="248" width="56" height="22" rx="0" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="263" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">indexes</text>
+  <path d="M20 244H380" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity=".75"/>
+  <path d="M20 244L212 224H268V244" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <path d="M272 259H290" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#pgvac-n)"/>
+  <text x="296" y="263" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">done early</text>
+  <text x="200" y="292" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Line: memory holding dead row ids. Strip: what vacuum</text>
+  <text x="200" y="308" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">is reading. Large table, not to scale.</text>
 </svg>
 ```
 

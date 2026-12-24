@@ -1650,44 +1650,44 @@ An order on a matching engine walks a fixed lifecycle: `New` → `Accepted` → 
 A state machine is a function from `(state, event)` to `state-or-error`. In Rust the states are not strings or `int` constants — they are variants of an `enum`, and each can hold exactly the fields that stage needs. The transition table is `match (self, event) { … }`. The key insight: Rust `match` is **exhaustive** — the compiler refuses to build until every reachable `(state, event)` combination is covered. So the illegal-transition table isn't a comment you hope stays in sync; it's code the compiler audits. Add a seventh state tomorrow (`Suspended`) and the crate won't compile until you decide what every event does to it. Second insight: `apply` takes `self` **by value**, so transitioning *moves the old state out of existence*. You physically cannot feed a stale `Accepted` handle a second fill after it reached `Filled` — the borrow checker consumed it. "A state, once left, is gone" becomes a compile-time fact, not a convention.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="New to Accepted to PartiallyFilled to Filled, with Rejected and Cancelled as the other terminal states." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Legal moves only; the rest is an Err</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="80" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="79.1" text-anchor="middle">New</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="58" width="90" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="195" y="79.1" text-anchor="middle">Accepted</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="58" width="84" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="79.1" text-anchor="middle">Filled</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,75 140,75"/>
-  <path fill="currentColor" fill-opacity=".8" d="M148,75L140,79.5L140,70.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="68" text-anchor="middle">Accept</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="242,75 296,75"/>
-  <path fill="currentColor" fill-opacity=".8" d="M304,75L296,79.5L296,70.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="68" text-anchor="middle">Fill, all</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="136" y="132" width="118" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="195" y="153.1" text-anchor="middle">PartiallyFilled</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="195,94 195,122"/>
-  <path fill="currentColor" fill-opacity=".8" d="M195,130L190.5,122L199.5,122Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="116" text-anchor="start">Fill, some</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,149 348,149 348,102"/>
-  <path fill="currentColor" fill-opacity=".8" d="M348,94L352.5,102L343.5,102Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="142" text-anchor="middle">Fill, rest</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="134,140 118,140 118,158 126,158"/>
-  <path fill="currentColor" fill-opacity=".8" d="M134,158L126,162.5L126,153.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="153" text-anchor="end">Fill, some</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="206" width="80" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="227.1" text-anchor="middle">Rejected</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="34,94 34,196"/>
-  <path fill="currentColor" fill-opacity=".8" d="M34,204L29.5,196L38.5,196Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="186" text-anchor="start">Reject</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="206" width="90" height="34" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="195" y="227.1" text-anchor="middle">Cancelled</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="195,168 195,196"/>
-  <path fill="currentColor" fill-opacity=".8" d="M195,204L190.5,196L199.5,196Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="182" text-anchor="start">Cancel (also from New</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="197" text-anchor="start">and Accepted)</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Highlighted states are terminal: no event leaves them.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="279" text-anchor="middle">apply takes self by value, so the old state is gone.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="All nine legal moves of the order state machine. Cancel leaves New, Accepted and PartiallyFilled; Reject leaves New; fills lead to PartiallyFilled or Filled" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs><marker id="rsosm-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Every legal move; the rest is an Err</text>
+  <rect x="10" y="42" width="78" height="204" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="49.0" y="148.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Cancelled</text>
+  <rect x="318" y="42" width="74" height="42" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="355.0" y="67.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Rejected</text>
+  <rect x="318" y="122" width="74" height="124" rx="6" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="355.0" y="188.2" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Filled</text>
+  <rect x="144" y="42" width="118" height="44" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="203.0" y="60.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">New</text>
+  <text x="203.0" y="75.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">{ total }</text>
+  <path d="M142 64H90" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="117" y="58" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Cancel</text>
+  <rect x="144" y="122" width="118" height="44" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="203.0" y="140.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Accepted</text>
+  <text x="203.0" y="155.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">{ total }</text>
+  <path d="M142 144H90" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="117" y="138" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Cancel</text>
+  <rect x="144" y="202" width="118" height="44" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="203.0" y="220.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">PartiallyFilled</text>
+  <text x="203.0" y="235.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">{ filled, total }</text>
+  <path d="M142 224H90" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="117" y="218" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Cancel</text>
+  <path d="M264 64H316" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="289" y="58" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Reject</text>
+  <path d="M264 144H316" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="289" y="138" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill, all</text>
+  <path d="M264 224H316" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="289" y="218" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill, rest</text>
+  <path d="M203 88V120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="212" y="108" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Accept</text>
+  <path d="M203 168V200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="212" y="188" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill, some</text>
+  <path d="M226 248V264H180V248" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75" marker-end="url(#rsosm-n)"/>
+  <text x="236" y="264" text-anchor="start" fill="currentColor" font-size="11.5" fill-opacity=".85">Fill, some</text>
+  <text x="200" y="287" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted states are terminal: no event leaves them.</text>
+  <text x="200" y="303" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">apply takes self by value, so the old state is gone.</text>
 </svg>
 ```
 

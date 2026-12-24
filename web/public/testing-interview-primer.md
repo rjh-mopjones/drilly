@@ -7275,32 +7275,43 @@ The testing types that fall outside the "does the feature work" mainstream but a
 Functional tests answer "does it do what we intended?" These types answer the questions functional tests structurally *can't*: "can an attacker make it do something we didn't intend?" (security), "can everyone actually use it?" (a11y), "did the pixels/DOM change unexpectedly?" (visual/snapshot), "what did we not think to test?" (exploratory), "does it work on their browser / in their language / against the other team's service?" (compatibility/contract/localization). The organizing principle is **risk-to-technique matching**: each specialized type is a lens tuned to a failure mode automated functional tests miss. Two lenses dominate the trade-off conversation. First, **security = shifting left vs testing right**: SAST/SCA run cheaply and early in CI on every commit; DAST/pentest run later against a deployed app and catch what only appears at runtime; you layer them because each has blind spots. Second, **snapshot/visual tests trade authoring cost for maintenance cost** — they're trivial to *write* and infamous to *maintain*, so their value hinges entirely on discipline. The senior instinct is not "run all of them" but "which risks in *this* system justify which lenses, at what cost."
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="SAST and SCA read code early; DAST and pentests attack the running app later; IAST instruments it from inside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Layer them: each is blind somewhere</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="46" text-anchor="start">commit</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="58,42 282,42"/>
-  <path fill="var(--accent)" d="M290,42L282,46.5L282,37.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="46" text-anchor="start">live app</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="70" text-anchor="middle">Early: read the code</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="70" text-anchor="middle">Late: attack the app</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="80" width="176" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="96.6" text-anchor="middle">SAST</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="111.6" text-anchor="middle">your own source</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="126" width="176" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="142.6" text-anchor="middle">SCA</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="157.6" text-anchor="middle">known CVEs in dependencies</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="80" width="176" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="96.6" text-anchor="middle">DAST</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="111.6" text-anchor="middle">from outside, automated</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="126" width="176" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="142.6" text-anchor="middle">Pentest</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="157.6" text-anchor="middle">skilled humans</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="184" text-anchor="middle">blind to runtime</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="184" text-anchor="middle">blind to unreached paths</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="198" width="260" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="215.6" text-anchor="middle">IAST</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230.6" text-anchor="middle">an agent inside the running app</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">No clean result proves there is nothing to find.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Static and dynamic scanners each miss a bug the other finds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two scanners, opposite blind spots</text>
+  <text x="56" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DAST</text>
+  <text x="56" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attacks it running</text>
+  <text x="200" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your app</text>
+  <text x="200" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">three code paths</text>
+  <text x="344" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SAST</text>
+  <text x="344" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads the source</text>
+  <rect x="118" y="74" width="164" height="164" rx="10" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="126" y="82" width="148" height="42" rx="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="100.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Login</text>
+  <text x="200.0" y="115.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bad redirect, live only</text>
+  <text x="56" y="96" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">found</text>
+  <text x="344" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looks fine</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="12.0,107.0 115.0,107.0"/>
+  <path d="M122.0,107.0L115.0,103.0L115.0,111.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="388.0,107.0 285.0,107.0"/>
+  <path d="M278.0,107.0L285.0,111.0L285.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="134" width="148" height="42" rx="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="152.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Search</text>
+  <text x="200.0" y="167.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">query is safe</text>
+  <text x="56" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no exploit</text>
+  <text x="344" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false alarm</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="12.0,159.0 115.0,159.0"/>
+  <path d="M122.0,159.0L115.0,155.0L115.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="388.0,159.0 285.0,159.0"/>
+  <path d="M278.0,159.0L285.0,163.0L285.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="186" width="148" height="42" rx="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="204.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Export</text>
+  <text x="200.0" y="219.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SQL built by hand</text>
+  <text x="56" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never reached</text>
+  <text x="344" y="200" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">found</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="4 3" points="12.0,211.0 78.0,211.0"/>
+  <path d="M83,206L93,216M93,206L83,216" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.8"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="388.0,211.0 285.0,211.0"/>
+  <path d="M278.0,211.0L285.0,215.0L285.0,207.0Z" fill="var(--accent)"/>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Run both: each finds the bug the other cannot see.</text>
 </svg>
 ```
 

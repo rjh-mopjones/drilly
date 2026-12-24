@@ -2606,44 +2606,56 @@ How Google Cloud fronts traffic — the Cloud Load Balancing family, how request
 Think of a Google Cloud load balancer as a **stack of decomposed resources**, not one appliance. A *forwarding rule* binds an IP + port to a *target proxy* (HTTP(S)/TCP/SSL) or directly to a *backend service* (for passthrough L4). The target proxy consults a *URL map* (L7 only) that host/path-routes to one of several *backend services*. Each backend service points at *backends* — managed instance groups or NEGs — and is guarded by a *health check*. The killer property of Google's external L7/L4 proxy load balancers is that the VIP is a **global anycast address** announced from every Google edge PoP: a user in Tokyo and a user in Frankfurt hit the *same IP* but land on the nearest healthy backend. The LB is software-defined and effectively infinitely scalable — there is **no pre-warming** (unlike AWS ELB), and you never manage LB instances. Regional and passthrough LBs are the exceptions to "global". Internally, a load balancer is where CDN, Cloud Armor (WAF/DDoS), TLS termination, and identity-aware proxy all attach.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="A load balancer as a chain: forwarding rule, target proxy, URL map, then one of several backend services, each with its backends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A load balancer is a chain of parts</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="30" width="220" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="46.6" text-anchor="middle">Forwarding rule</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="61.6" text-anchor="middle">one IP and port</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,70 200,73"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,81L195.5,73L204.5,73Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="82" width="220" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="98.6" text-anchor="middle">Target proxy</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="113.6" text-anchor="middle">ends the client connection, TLS</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,122 200,125"/>
-  <path fill="currentColor" fill-opacity=".8" d="M200,133L195.5,125L204.5,125Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="134" width="220" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="150.6" text-anchor="middle">URL map</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="165.6" text-anchor="middle">picks by host and path</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,174 200,184"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,184 100,184 100,198"/>
-  <path fill="var(--accent)" d="M100,206L95.5,198L104.5,198Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,184 300,184 300,198"/>
-  <path fill="var(--accent)" d="M300,206L295.5,198L304.5,198Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="199" text-anchor="end">/api</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="199" text-anchor="start">/shop</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="206" width="184" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="221.6" text-anchor="middle">Backend service</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="236.6" text-anchor="middle">plus a health check</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,244 100,252"/>
-  <path fill="currentColor" fill-opacity=".8" d="M100,260L95.5,252L104.5,252Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="260" width="184" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="275.6" text-anchor="middle">Instance group</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="290.6" text-anchor="middle">autoscaled VMs</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="208" y="206" width="184" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="221.6" text-anchor="middle">Backend service</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="236.6" text-anchor="middle">plus a health check</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,244 300,252"/>
-  <path fill="currentColor" fill-opacity=".8" d="M300,260L295.5,252L304.5,252Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="260" width="184" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="275.6" text-anchor="middle">Zonal NEG</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="290.6" text-anchor="middle">IP and port, such as pods</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="Two users share one anycast IP. Normally each reaches the nearest region; when Asia fails its health checks the load balancer sends Tokyo traffic to Europe" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One IP everywhere, failover inside</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="48" text-anchor="middle">Both regions healthy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="58" width="86" height="26" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="51" y="75" text-anchor="middle">Tokyo user</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="51,84 51,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M51,106L46.5,98L55.5,98Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="102" y="58" width="86" height="26" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="75" text-anchor="middle">Berlin user</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="145,84 145,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,106L140.5,98L149.5,98Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="108" width="180" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="125.6" text-anchor="middle">One anycast IP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="140.6" text-anchor="middle">nearest Google edge</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="145,150 145,198"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,206L140.5,198L149.5,198Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="51,150 51,198"/>
+  <path fill="var(--accent)" d="M51,206L46.5,198L55.5,198Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="208" width="86" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51" y="225.6" text-anchor="middle">Asia</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="51" y="240.6" text-anchor="middle">backends</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="208" width="86" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="225.6" text-anchor="middle">Europe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="240.6" text-anchor="middle">backends</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="48" text-anchor="middle">Asia fails its checks</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="58" width="86" height="26" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="75" text-anchor="middle">Tokyo user</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,84 255,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M255,106L250.5,98L259.5,98Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="58" width="86" height="26" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="75" text-anchor="middle">Berlin user</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="349,84 349,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M349,106L344.5,98L353.5,98Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="108" width="180" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="125.6" text-anchor="middle">One anycast IP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="140.6" text-anchor="middle">nearest Google edge</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="349,150 349,198"/>
+  <path fill="currentColor" fill-opacity=".8" d="M349,206L344.5,198L353.5,198Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="255,150 255,206"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,150 318.1,200.6"/>
+  <path fill="var(--accent)" d="M324,206L315,204L321.1,197.3Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="212" y="208" width="86" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="225.6" text-anchor="middle">Asia</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="240.6" text-anchor="middle">unhealthy</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="208" width="86" height="42" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="225.6" text-anchor="middle">Europe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="349" y="240.6" text-anchor="middle">backends</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,252"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">No DNS change: the load balancer reroutes over</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Google's network to the next closest healthy region.</text>
 </svg>
 ```
 
@@ -4645,35 +4657,54 @@ The dedicated security services that sit *alongside* IAM to give you encryption,
 Think in **layers of defense**, each a different service. **Data at rest** — everything on GCP is encrypted by default with Google-managed keys; you upgrade control with **CMEK** (your key in KMS) or **CSEK/EKM** (your key material, even off-platform). Under the hood it's **envelope encryption**: data is encrypted with a data key, and the data key is encrypted by a key-encryption key in KMS. **Secrets** (API keys, DB passwords) don't belong in code or env-var configs — they live in **Secret Manager**, versioned and IAM-controlled, fetched at runtime. **The network edge** — the external Application Load Balancer fronts your app, and **Cloud Armor** applies WAF rules, OWASP protection, rate limiting, and DDoS absorption before traffic reaches you. **Access** — instead of a VPN, **IAP** brokers per-request, identity-and-context-aware access (BeyondCorp: trust the identity + device, not the network location). **Blast-radius containment** — **VPC Service Controls** draw a perimeter so even a valid credential can't exfiltrate BigQuery/GCS data to a project outside the boundary. **Posture** — **Security Command Center** continuously scans for misconfigurations and threats. No single control is sufficient; you compose them.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Nested layers around the data: Cloud Armor stops attack traffic, IAP stops unverified users, VPC Service Controls stop a stolen credential used from outside, and encryption guards the stored data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each layer stops something different</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="40" width="280" height="212" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="57" text-anchor="start">Cloud Armor</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="382" y="57" text-anchor="end">edge</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="128" y="68" width="254" height="174" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="138" y="85" text-anchor="start">IAP</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="85" text-anchor="end">identity</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="96" width="228" height="136" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="113" text-anchor="start">VPC Service Controls</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="198" y="152" width="164" height="64" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="173.1" text-anchor="middle">Your data</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="188.1" text-anchor="middle">encrypted; key in KMS,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="203.1" text-anchor="middle">secrets in Secret Manager</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,126 103,126"/>
-  <path fill="var(--accent)" d="M111,126L103,130.5L103,121.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="122" text-anchor="start">attack</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="137" text-anchor="start">traffic</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,166 119,166"/>
-  <path fill="var(--accent)" d="M127,166L119,170.5L119,161.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="162" text-anchor="start">unverified</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="177" text-anchor="start">user</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,214 135,214"/>
-  <path fill="var(--accent)" d="M143,214L135,218.5L135,209.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="202" text-anchor="start">stolen</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="217" text-anchor="start">credential</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="232" text-anchor="start">used outside</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">An arrow ends at the layer that stops it.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="285" text-anchor="middle">Security Command Center watches all of them.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="Three separate paths, each with its own guard: web traffic meets Cloud Armor at the load balancer, staff meet IAP, and a stolen credential calling a Google API directly meets the VPC Service Controls perimeter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three ways in, each with its own guard</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="204" y="48" text-anchor="middle">Cloud Armor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="70" text-anchor="start">customer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="94" text-anchor="start">SQL injection</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="199" y="55" width="10" height="46" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,66 191,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M199,66L191,70.5L191,61.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="209,66 284,66"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,66L284,70.5L284,61.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,90 182,90"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M183.5 85.5L192.5 94.5M183.5 94.5L192.5 85.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="94" text-anchor="start">WAF rules</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="55" width="100" height="46" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="74.6" text-anchor="middle">Web app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="89.6" text-anchor="middle">behind the LB</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="6,109 394,109"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="204" y="124" text-anchor="middle">IAP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="146" text-anchor="start">verified staff</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="170" text-anchor="start">unverified user</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="199" y="131" width="10" height="46" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,142 191,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M199,142L191,146.5L191,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="209,142 284,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,142L284,146.5L284,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,166 182,166"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M183.5 161.5L192.5 170.5M183.5 170.5L192.5 161.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="170" text-anchor="start">identity</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="131" width="100" height="46" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="150.6" text-anchor="middle">Admin app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="165.6" text-anchor="middle">no VPN needed</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="6,185 394,185"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="204" y="200" text-anchor="middle">VPC Service Controls</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="222" text-anchor="start">allowed caller</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="246" text-anchor="start">stolen credential</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="199" y="207" width="10" height="46" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,218 191,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M199,218L191,222.5L191,213.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="209,218 284,218"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,218L284,222.5L284,213.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,242 182,242"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M183.5 237.5L192.5 246.5M183.5 246.5L192.5 237.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="246" text-anchor="start">origin</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="207" width="100" height="46" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="226.6" text-anchor="middle">Your data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="241.6" text-anchor="middle">GCS, BigQuery</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">IAM accepts the stolen credential, and its API call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289" text-anchor="middle">never meets the first two guards. The third one stops it.</text>
 </svg>
 ```
 

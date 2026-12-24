@@ -768,48 +768,44 @@ The data structures every .NET engineer uses daily, and the specialised ones tha
 Pick a collection by access pattern, not by familiarity. (1) **Mutable, growing, random-access by key** — `Dictionary<TKey, TValue>`. Internally an array of buckets prime-sized for hash distribution; each bucket chains entries storing `(hashCode, key, value, next)`. Strings hash via Marvin (since .NET Core 2.1) to prevent hash-flood attacks. Grow at load factor 1.0, doubling capacity. The senior trick: `CollectionsMarshal.GetValueRefOrAddDefault` gives you a `ref` to the slot in one lookup — replaces "TryGetValue then Add". (2) **Read-only after build, accessed millions of times** — `FrozenDictionary` / `FrozenSet`. The `.ToFrozenDictionary()` call is slow (it picks an optimal internal layout — perfect hash for small key sets, integer-keyed specialisations), but reads are the fastest in .NET. Config tables, lookup tables, route maps loaded at startup. (3) **Immutable with versioning** — `ImmutableArray<T>` for small collections you read often (thin wrapper around `T[]`, O(1) reads, O(n) on "modify"), `ImmutableList<T>` for large collections with frequent versioning (AVL tree with structural sharing — the new list shares most of its tree with the old, O(log n) for both reads and "mutations"). (4) **Niche** — `PriorityQueue` for Dijkstra and scheduled events (no priority-update; workaround is the "stale entry" pattern). `ConcurrentBag` only when producers consume what they pushed on the same thread.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Changing one item in an ImmutableList copies only the path from the root to that node; the new version shares every other subtree with the old one." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">ImmutableList: a new version, mostly shared</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137.7,74.2 99.3,106"/>
-  <path fill="currentColor" fill-opacity=".8" d="M93.1,111.2L96.4,102.6L102.1,109.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160.4,76.1 183.7,103.1"/>
-  <path fill="currentColor" fill-opacity=".8" d="M188.9,109.1L180.3,106L187.1,100.1Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71.3,135.4 53.6,163"/>
-  <path fill="currentColor" fill-opacity=".8" d="M49.2,169.7L49.8,160.6L57.3,165.4Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="87,136.4 99.1,161.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M102.6,168.7L95.1,163.5L103.2,159.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="191.3,135.4 173.6,163"/>
-  <path fill="currentColor" fill-opacity=".8" d="M169.2,169.7L169.8,160.6L177.3,165.4Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="208.7,135.4 226.4,163"/>
-  <path fill="currentColor" fill-opacity=".8" d="M230.8,169.7L222.7,165.4L230.2,160.6Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="298.7,77.4 306.3,89.1"/>
-  <path fill="var(--accent)" d="M310.7,95.8L302.6,91.5L310.1,86.6Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="326,124.8 340.6,160.8"/>
-  <path fill="var(--accent)" d="M343.6,168.2L336.4,162.5L344.8,159.1Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="274.6,68.3 104.1,115.3"/>
-  <path fill="var(--accent)" d="M96.4,117.5L102.9,111L105.3,119.7Z"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="305.5,116.7 182.7,173.5"/>
-  <path fill="var(--accent)" d="M175.4,176.9L180.8,169.4L184.6,177.6Z"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="150" cy="64" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="80" cy="122" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="200" cy="122" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="184" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="110" cy="184" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="160" cy="184" r="15"/>
-  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="240" cy="184" r="15"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="290" cy="64" r="15"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="320" cy="110" r="15"/>
-  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="350" cy="184" r="15"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="42" text-anchor="middle">old version</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="42" text-anchor="middle">new version</text>
-  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="240" y="188" text-anchor="middle">x</text>
-  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" x="350" y="188" text-anchor="middle">y</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="12" y="214" width="20" height="14" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="226" text-anchor="start">copied: 3 nodes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="214" width="20" height="14" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="226" text-anchor="start">old nodes, left as they were</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Replacing x with y copies one path, O(log n).</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">ImmutableArray would copy every element, O(n).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Adding to an ImmutableList copies one path and shares the rest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ImmutableList: Add copies one path</text>
+  <path d="M249,51C170,46 78,66 75,142" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="75.0,141.0 75.1,144.0"/>
+  <path d="M75.3,151.0L79.1,143.9L71.1,144.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="139.8,116.0 93.3,152.4"/>
+  <path d="M87.8,156.7L95.8,155.6L90.8,149.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="159.2,117.2 192.4,150.4"/>
+  <path d="M197.4,155.4L195.3,147.6L189.6,153.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="202.2,177.6 187.8,206.3"/>
+  <path d="M184.7,212.6L191.4,208.1L184.3,204.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.2,177.6 55.8,206.3"/>
+  <path d="M52.7,212.6L59.4,208.1L52.3,204.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="81.8,177.6 96.2,206.3"/>
+  <path d="M99.3,212.6L99.7,204.5L92.6,208.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="271.3,61.0 310.2,98.7"/>
+  <path d="M315.2,103.6L313.0,95.8L307.4,101.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="315.6,121.8 195.5,212.7"/>
+  <path d="M190.0,216.9L198.0,215.9L193.1,209.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="332.5,125.2 351.0,157.0"/>
+  <path d="M354.5,163.0L354.4,155.0L347.5,159.0Z" fill="var(--accent)"/>
+  <circle cx="150" cy="108" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="76" cy="166" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="208" cy="166" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="178" cy="226" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="46" cy="226" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="106" cy="226" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="262" cy="52" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="326" cy="114" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="362" cy="176" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="362" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <text x="170" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">old list</text>
+  <text x="282" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">new list</text>
+  <rect x="52" y="254" width="18" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="76" y="265" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3 new nodes</text>
+  <rect x="168" y="254" width="18" height="14" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192" y="265" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">6 old nodes, 4 of them shared</text>
+  <text x="200" y="290" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One path copied, O(log n). ImmutableArray copies all, O(n).</text>
 </svg>
 ```
 
@@ -2014,58 +2010,52 @@ The big-picture design choices senior .NET interviews probe — and the 2025-202
 Three principles frame modern .NET architecture. (1) **Pick complexity that matches the domain**. Clean architecture, CQRS, event sourcing, microservices — all costly. Each pays off only when the domain has the corresponding pressure: clean architecture for genuinely rich domain logic; CQRS when reads dominate writes 10×+ *and* the models diverge; event sourcing when audit history is a real requirement; microservices when team-independence pressure justifies the operational cost. The seasoned answer to "monolith vs microservices" is **start with a modular monolith with clear bounded contexts; extract services when team/scale/independence pain justifies the cost.** Extracting early "to future-proof" without the deployment/observability/team structure to support distributed systems is the canonical mistake. (2) **Vertical slices beat layered architecture for greenfield APIs**. Each endpoint is a folder with its own request, handler, validator, response — self-contained, easy to add/remove, low cognitive load. Clean architecture's layered model (Domain / Application / Infrastructure / Presentation) wins on enforcing dependency direction but costs ceremony — every feature touches every layer. Reach for clean only when domain logic is rich enough to warrant the separation. (3) **Watch the ecosystem licensing**. MediatR moved to commercial in 2025; replacements are **Mediator** (source-generated, near-zero overhead, free), **Wolverine** (mediator + messaging + sagas + outbox, broader scope), or hand-rolled handlers (~30 lines for a single service). The senior signal is knowing the licensing situation and picking based on team scale — for a single-service API, hand-rolled handlers beat any framework. **MassTransit** is the abstraction layer when you want broker portability + sagas + outbox + OTel observability across services. The fourth shift: **DDD tactical patterns map cleanly to C#** — Value Objects are `readonly record struct`, Entities are classes with identity, Aggregates are entity clusters with one root enforcing invariants, Domain Events are `record` types published via a mediator, Specifications are composable `Expression<Func<T, bool>>` predicates. Knowing the mapping is the senior tell.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="In clean architecture one feature cuts through every layer. In vertical slices each feature is a self-contained column." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What one new feature touches</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">Clean: layers</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">Vertical slices</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="58" width="176" height="32" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="78" text-anchor="start">Presentation</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="63" width="44" height="22" rx="4"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,85 152,101"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="96" width="176" height="32" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="116" text-anchor="start">Application</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="101" width="44" height="22" rx="4"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,123 152,139"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="134" width="176" height="32" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="154" text-anchor="start">Domain</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="139" width="44" height="22" rx="4"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="152,161 152,177"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="172" width="176" height="32" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="192" text-anchor="start">Infrastructure</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="177" width="44" height="22" rx="4"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="58" width="54" height="146" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="76" text-anchor="middle">Create</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="84" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="100" text-anchor="middle">request</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="113" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="129" text-anchor="middle">validate</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="142" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="158" text-anchor="middle">handler</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="171" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="241" y="187" text-anchor="middle">reply</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="58" width="54" height="146" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="76" text-anchor="middle">Cancel</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="84" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="100" text-anchor="middle">request</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="113" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="129" text-anchor="middle">validate</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="142" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="158" text-anchor="middle">handler</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="277" y="171" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="187" text-anchor="middle">reply</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="334" y="58" width="54" height="146" rx="8"/>
-  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="361" y="76" text-anchor="middle">Refund</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="84" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="100" text-anchor="middle">request</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="113" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="129" text-anchor="middle">validate</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="142" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="158" text-anchor="middle">handler</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="337" y="171" width="48" height="24" rx="3"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="187" text-anchor="middle">reply</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="224" text-anchor="middle">a piece in every layer</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="224" text-anchor="middle">one folder</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Layers earn their ceremony when the domain logic is rich.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The same three features grouped by layer and by feature" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Adding Refund: how many folders?</text>
+  <text x="172" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Create</text>
+  <text x="256" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cancel</text>
+  <text x="340" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Refund</text>
+  <rect x="14" y="54" width="372" height="22" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Presentation</text>
+  <rect x="136" y="58" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="58" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="58" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="14" y="79" width="372" height="22" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Application</text>
+  <rect x="136" y="83" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="83" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="83" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="14" y="104" width="372" height="22" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Domain</text>
+  <rect x="136" y="108" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="108" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="108" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="14" y="129" width="372" height="22" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Infrastructure</text>
+  <rect x="136" y="133" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="133" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="133" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clean architecture: a folder per layer, so 4</text>
+  <rect x="130" y="190" width="84" height="84" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="214" y="190" width="84" height="84" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="298" y="190" width="84" height="84" rx="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="22" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Request</text>
+  <rect x="136" y="196" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="196" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="196" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="22" y="226" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Validator</text>
+  <rect x="136" y="215" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="215" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="215" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="22" y="245" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Handler</text>
+  <rect x="136" y="234" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="234" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="234" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="22" y="264" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Response</text>
+  <rect x="136" y="253" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="253" width="72" height="14" rx="3" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="253" width="72" height="14" rx="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="291" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Vertical slices: a folder per feature, so 1</text>
 </svg>
 ```
 

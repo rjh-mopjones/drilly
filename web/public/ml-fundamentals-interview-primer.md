@@ -2892,28 +2892,53 @@ How to score a model whose output is a **number** (regression) or an **ordered l
 Every regression metric is a choice about **how much a big miss should hurt relative to a small one**. Square the errors (MSE/RMSE) and a single 10-unit miss counts as much as a hundred 1-unit misses — large errors and outliers dominate, and the model bends to appease them. Take absolute values (MAE) and every unit of error counts the same — the model chases the **median**, shrugs at outliers. That one dial — the loss's curvature — explains most of the family. R^2 rescales error against a dumb baseline (always predict the mean), so it answers "am I better than guessing the average, and by how much?" on a 0-to-1-ish scale that transfers across datasets. Ranking metrics throw away absolute values entirely and ask only: **did the good stuff end up near the top?** Position matters (a right answer at rank 1 beats the same answer at rank 9), so they discount by position. Pick the metric by imagining the *decision* the number drives and the *cost* of each kind of mistake.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Penalty against size of error. Absolute error grows in a straight line, squared error curves up sharply, so one big miss dominates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much should a big miss hurt?</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="30,196 370,196"/>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,196 200,58"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="55.1,67 60,75.6 64.9,83.9 69.8,91.9 74.7,99.6 79.7,107 84.6,114.1 89.5,121 94.4,127.5 99.3,133.7 104.2,139.6 109.1,145.3 114,150.6 119,155.6 123.9,160.4 128.8,164.8 133.7,169 138.6,172.8 143.5,176.4 148.4,179.7 153.3,182.6 158.2,185.3 163.2,187.7 168.1,189.7 173,191.5 177.9,193 182.8,194.2 187.7,195.1 192.6,195.7 197.5,196 202.5,196 207.4,195.7 212.3,195.1 217.2,194.2 222.1,193 227,191.5 231.9,189.7 236.8,187.7 241.8,185.3 246.7,182.6 251.6,179.7 256.5,176.4 261.4,172.8 266.3,169 271.2,164.8 276.1,160.4 281,155.6 286,150.6 290.9,145.3 295.8,139.6 300.7,133.7 305.6,127.5 310.5,121 315.4,114.1 320.3,107 325.3,99.6 330.2,91.9 335.1,83.9 340,75.6 344.9,67"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="48.2,153.1 200,196 351.8,153.1"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="246,196 246,183"/>
-  <circle fill="var(--accent)" cx="246" cy="183" r="5"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="246" cy="183" r="5"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="338,196 338,79"/>
-  <circle fill="var(--accent)" cx="338" cy="79" r="5"/>
-  <circle fill="currentColor" fill-opacity=".8" cx="338" cy="157" r="5"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="326" y="82" text-anchor="end">squared</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="97" text-anchor="end">9 times</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="146" text-anchor="middle">absolute</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="176" text-anchor="start">3 times</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="212" text-anchor="middle">1</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="212" text-anchor="middle">3</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="212" text-anchor="middle">error</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="234" text-anchor="start">RMSE: big misses dominate</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="234" text-anchor="end">MAE: each unit is equal</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Two models with four errors each: steady misses of three, or three perfect and one miss of ten. MAE prefers the second and RMSE the first. Below, one relevant result scores less the lower it is ranked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each metric punishes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="42" text-anchor="start">Regression: which model is better?</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,126 104,126"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="106.8" width="14" height="19.2" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="102.8" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="44" y="106.8" width="14" height="19.2" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="51" y="102.8" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="106.8" width="14" height="19.2" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="102.8" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="106.8" width="14" height="19.2" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="91" y="102.8" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="142" text-anchor="middle">A: always off by 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="96" text-anchor="start">MAE 3</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="112" y="114" text-anchor="start">RMSE 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="212,126 296,126"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="122" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="243" y="122" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="122" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="62" width="14" height="64" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="283" y="58" text-anchor="middle">10</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="254" y="142" text-anchor="middle">B: one big miss</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="304" y="96" text-anchor="start">MAE 2.5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="114" text-anchor="start">RMSE 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160" text-anchor="middle">MAE picks B. RMSE squares first, so it picks A.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,172 392,172"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="193" text-anchor="start">Ranking: how high is the one good result?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="216" text-anchor="start">credit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="231" text-anchor="start">by rank</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,270 262,270"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="216" width="32" height="54" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="212" text-anchor="middle">1.00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="285" text-anchor="middle">rank 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="235.9" width="32" height="34.1" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="231.9" text-anchor="middle">0.63</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="285" text-anchor="middle">rank 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="174" y="243" width="32" height="27" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="239" text-anchor="middle">0.50</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="285" text-anchor="middle">rank 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="246.7" width="32" height="23.3" rx="1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="242.7" text-anchor="middle">0.43</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="285" text-anchor="middle">rank 4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="276" y="222" text-anchor="start">Precision@4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="237" text-anchor="start">0.25 at any rank</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="276" y="257" text-anchor="start">NDCG</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="272" text-anchor="start">1.00 down to 0.43</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310" text-anchor="middle">Precision ignores order; NDCG discounts by position.</text>
 </svg>
 ```
 
@@ -4828,51 +4853,44 @@ The three "geometry-and-probability" classifiers that every ML interview eventua
 Picture three different ways to answer "what class is this point?". **kNN** is the honest lazy student: it stores everything, and at test time asks "who are my k closest neighbours, and what were they?" — no model, no training, just a distance metric and a majority vote. **SVM** is the geometer: it ignores the easy interior points and obsesses over the few points near the boundary (the **support vectors**), positioning a hyperplane to leave the widest possible **margin** between classes; if the data is not linearly separable, it implicitly bends space via a **kernel** so a straight cut in the new space is a curve in the old one. **Naive Bayes** is the fast probabilist: it uses Bayes' rule to compute P(class | features), and to make that tractable it pretends every feature is independent given the class — a lie that still ranks the classes correctly often enough to be useful. Two of the three (kNN, SVM) live and die by distance, so scaling is not optional; the third lives by counting, so it barely trains at all.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="kNN lets the five nearest points vote. SVM places the boundary with the widest margin, touching only the support vectors" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Neighbours vote, margins hold</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="46" text-anchor="middle">kNN, k = 5</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="46" text-anchor="middle">SVM</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,42 200,206"/>
-  <circle fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" cx="98" cy="118" r="40"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,112 104,124"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,124 104,112"/>
-  <circle fill="var(--accent)" cx="84" cy="96" r="5"/>
-  <circle fill="var(--accent)" cx="120" cy="106" r="5"/>
-  <circle fill="var(--accent)" cx="112" cy="140" r="5"/>
-  <circle fill="var(--accent)" cx="150" cy="82" r="5"/>
-  <circle fill="var(--accent)" cx="164" cy="112" r="5"/>
-  <circle fill="var(--accent)" cx="142" cy="64" r="5"/>
-  <circle fill="var(--accent)" cx="156" cy="152" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="74" cy="124" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="92" cy="146" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="44" cy="96" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="34" cy="136" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="50" cy="164" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="66" cy="72" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="30" cy="76" r="5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="188" text-anchor="middle">3 of 5 are filled,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="203" text-anchor="middle">so the X is filled</text>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="220,170 320,62"/>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,170 346,62"/>
-  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="272,170 372,62"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="255" cy="132.2" r="5"/>
-  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="255" cy="132.2" r="9"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="300" cy="83.6" r="5"/>
-  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="300" cy="83.6" r="9"/>
-  <circle fill="var(--accent)" cx="322" cy="116" r="5"/>
-  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" cx="322" cy="116" r="9"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="224" cy="96" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="236" cy="70" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="262" cy="64" r="5"/>
-  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="222" cy="126" r="5"/>
-  <circle fill="var(--accent)" cx="352" cy="122" r="5"/>
-  <circle fill="var(--accent)" cx="372" cy="98" r="5"/>
-  <circle fill="var(--accent)" cx="340" cy="152" r="5"/>
-  <circle fill="var(--accent)" cx="376" cy="146" r="5"/>
-  <circle fill="var(--accent)" cx="308" cy="162" r="5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="188" text-anchor="middle">ringed: support vectors,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="203" text-anchor="middle">the only points that matter</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="234" text-anchor="middle">Both measure distance, so scale the features first.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The same points and the same query in three panels. kNN uses only the five nearest points, SVM only the support vectors on the margin, and Naive Bayes the average and spread of every point in each class" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same points: which ones decide?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="48" text-anchor="middle">kNN</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="54" width="120" height="120" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="191" text-anchor="middle">the 5 nearest vote:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="206" text-anchor="middle">3 to 2 for blue</text>
+  <path stroke="currentColor" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round" fill="none" d="M37.9 128.7h0M56.7 163.4h0M17.1 126.7h0M20.8 98.5h0M63.7 143.5h0M34.5 163.4h0"/>
+  <path stroke="currentColor" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" fill="none" d="M46.3 107.9h0M52 117.6h0"/>
+  <path stroke="var(--accent)" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round" fill="none" d="M90.8 81.5h0M97.5 102.9h0M112.4 118.2h0M103.9 90.9h0M115.3 90.7h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="7" stroke-linecap="round" fill="none" d="M79.9 121.5h0M73.4 86.3h0M84.4 100h0"/>
+  <circle fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" cx="67.7" cy="107.1" r="25.9"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M63.2 102.6L72.2 111.6M63.2 111.6L72.2 102.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48" text-anchor="middle">SVM</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="54" width="120" height="120" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="191" text-anchor="middle">only the points on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="206" text-anchor="middle">the margin edges</text>
+  <path stroke="currentColor" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round" fill="none" d="M169.9 128.7h0M188.7 163.4h0M178.3 107.9h0M149.1 126.7h0M152.8 98.5h0M166.5 163.4h0"/>
+  <path stroke="currentColor" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" fill="none" d="M184 117.6h0M195.7 143.5h0"/>
+  <path stroke="var(--accent)" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round" fill="none" d="M222.8 81.5h0M229.5 102.9h0M205.4 86.3h0M216.4 100h0M244.4 118.2h0M235.9 90.9h0M247.3 90.7h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="7" stroke-linecap="round" fill="none" d="M211.9 121.5h0"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="168.4,54 222.5,174"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="181.5,54 235.5,174"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="155.4,54 209.4,174"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="211.9" cy="121.5" r="7.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="184" cy="117.6" r="7.5"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" cx="195.7" cy="143.5" r="7.5"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M195.2 102.6L204.2 111.6M195.2 111.6L204.2 102.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="48" text-anchor="middle">Naive Bayes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="54" width="120" height="120" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="191" text-anchor="middle">every point, through</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="206" text-anchor="middle">class mean and spread</text>
+  <path stroke="currentColor" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" fill="none" d="M301.9 128.7h0M320.7 163.4h0M310.3 107.9h0M316 117.6h0M281.1 126.7h0M284.8 98.5h0M327.7 143.5h0M298.5 163.4h0"/>
+  <path stroke="var(--accent)" stroke-opacity="1" stroke-width="7" stroke-linecap="round" fill="none" d="M343.9 121.5h0M354.8 81.5h0M361.5 102.9h0M337.4 86.3h0M348.4 100h0M376.4 118.2h0M367.9 90.9h0M379.3 90.7h0"/>
+  <ellipse fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" cx="305.1" cy="131.2" rx="24.9" ry="36"/>
+  <ellipse fill="none" stroke="var(--accent)" stroke-width="1.8" cx="358.7" cy="99" rx="22.8" ry="21.9"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M327.2 102.6L336.2 111.6M327.2 111.6L336.2 102.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="230" text-anchor="middle">X is the new point. Faded points have no say.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">Distance drives the first two, so scale features first.</text>
 </svg>
 ```
 

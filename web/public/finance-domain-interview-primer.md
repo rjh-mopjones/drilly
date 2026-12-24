@@ -5991,31 +5991,41 @@ Finance reuses ordinary English words — order, execution, fill, trade, positio
 Treat every finance word as a **candidate entity or field, and interrogate whether it's an event, a derived quantity, or a point-in-time value** before you put it in a schema. The classic three: a **trade is an event** (immutable, append-only), a **position is derived** (a fold over trade events), a **balance is a point-in-time aggregate** (a snapshot at instant `t`). Engineers conflate these constantly and end up with a mutable `position` column that drifts from the truth. The second habit: when two words *sound* like synonyms, assume they are **not**, and find the distinction — order vs execution vs fill vs trade are four different entities in a one-to-many chain, not four names for one row. The third habit: many terms are **directional or relative** — nostro/vostro, bid/ask, base/quote — where the meaning depends on *whose* perspective or *which* side, so the field needs the perspective encoded, not assumed. If you model the words precisely, the schema tells the truth; if you smear them together, every downstream report inherits the lie.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One currency account at Bank B is called nostro by Bank A and vostro by Bank B" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Some words depend on whose books</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="6" y="42" width="120" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="61.6" text-anchor="middle">Bank A</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="76.6" text-anchor="middle">the account owner</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="42" width="120" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="61.6" text-anchor="middle">Bank B</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="76.6" text-anchor="middle">holds the account</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="126" width="176" height="46" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="145.6" text-anchor="middle">One USD account</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160.6" text-anchor="middle">money of A, kept at B</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="66,89 66,149 103,149"/>
-  <path fill="currentColor" fill-opacity=".8" d="M111,149L103,153.5L103,144.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="334,89 334,149 297,149"/>
-  <path fill="currentColor" fill-opacity=".8" d="M289,149L297,144.5L297,153.5Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="112" text-anchor="end">nostro</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="112" text-anchor="start">vostro</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="170" text-anchor="middle">"our account</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="185" text-anchor="middle">at your bank"</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="170" text-anchor="middle">"your account</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="185" text-anchor="middle">at our bank"</text>
-  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="6,200 394,200"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Same balance, two names. Store whose view it is.</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="235" text-anchor="middle">Bid and ask, or base and quote, work the same way:</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">the field must record the side, not assume it.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Three trades as separate events, a position drawn as the running total of those trades, and a balance as one reading of that total at time t" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three words, three kinds of data</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="54" text-anchor="start">trade</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="69" text-anchor="start">an event: stored,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="84" text-anchor="start">never edited</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="130" text-anchor="start">position</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="145" text-anchor="start">derived: a fold</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="160" text-anchor="start">over the trades</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="206" text-anchor="start">balance</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="221" text-anchor="start">a reading, and it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="236" text-anchor="start">must carry its t</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="143" y="46" width="54" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170" y="64" text-anchor="middle">+100</text>
+  <path fill="currentColor" fill-opacity="0.55" d="M170.0,140.0L165.5,132.0L174.5,132.0Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="170,76 170,132"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="223" y="46" width="54" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="64" text-anchor="middle">-30</text>
+  <path fill="currentColor" fill-opacity="0.55" d="M250.0,140.0L245.5,132.0L254.5,132.0Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="250,76 250,132"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="303" y="46" width="54" height="28" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="64" text-anchor="middle">+50</text>
+  <path fill="currentColor" fill-opacity="0.55" d="M330.0,127.6L325.5,119.6L334.5,119.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" fill="none" points="330,76 330,119.6"/>
+  <path fill="currentColor" fill-opacity=".08" d="M132,206L170,206L170,144L250,144L250,162.6L330,162.6L330,131.6L384,131.6L384,206Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="2.2" fill="none" points="132,206 170,206 170,144 250,144 250,162.6 330,162.6 330,131.6 384,131.6"/>
+  <polyline stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" fill="none" points="132,206 384,206"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="161" text-anchor="middle">100</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="148.6" text-anchor="middle">120</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="290,162.6 290,226"/>
+  <circle fill="var(--accent)" cx="290" cy="162.6" r="5"/>
+  <text fill="var(--accent)" font-size="11.5" font-weight="600" x="290" y="152.6" text-anchor="middle">70</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="240" text-anchor="middle">70 as of t</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="384" y="222" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">Overwrite one shared quantity column and the +100 and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">the -30 are gone: nothing is left to rebuild the 70 from.</text>
 </svg>
 ```
 

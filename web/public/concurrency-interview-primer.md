@@ -6501,38 +6501,52 @@ This topic compares how mainstream languages actually let you write concurrent c
 Put each language on two axes. **Axis 1 — what's the unit of concurrency and who schedules it?** OS-scheduled kernel threads (Java pre-Loom, C++ `std::thread`), or *runtime*-scheduled lightweight tasks multiplexed onto a small pool of OS threads (Go goroutines, Java virtual threads, Rust async tasks, JS/Python event-loop coroutines). Runtime scheduling is cheap (millions of goroutines, blocking is fine) but needs cooperative yield points. **Axis 2 — how is shared mutable state disciplined?** Java/C++ trust you with locks and a memory model (powerful, footgun-heavy). Go says "don't communicate by sharing memory; share memory by communicating" (channels), but still *allows* shared memory with `sync`. Rust encodes the discipline in the *type system* — `Send`/`Sync` and ownership make data races a *compile error*. Python and JS mostly *sidestep* sharing: Python's GIL serializes bytecode (so use processes for CPU work), and JS runs one thread with an event loop (workers don't share memory, they message). The whole topic is: pick the language whose model matches your workload's sharing and CPU needs.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Grid of languages by who schedules the unit of work and how sharing is disciplined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who schedules it, and who guards sharing</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="54" text-anchor="middle">OS schedules</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="323" y="54" text-anchor="middle">Runtime schedules</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="85" text-anchor="start">Locks are</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="100" text-anchor="start">your job</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="124" y="64" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="84.6" text-anchor="middle">C++ threads, Java</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="99.6" text-anchor="middle">platform threads</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="64" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="84.6" text-anchor="middle">Java virtual</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="99.6" text-anchor="middle">threads</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="139" text-anchor="start">Channels first,</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="154" text-anchor="start">locks allowed</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="124" y="118" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="146.1" text-anchor="middle">none of these six</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="118" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="146.1" text-anchor="middle">Go goroutines</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="193" text-anchor="start">Checked by</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="208" text-anchor="start">the compiler</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124" y="172" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="200.1" text-anchor="middle">Rust threads</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="258" y="172" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="200.1" text-anchor="middle">Rust async tasks</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="247" text-anchor="start">Mostly avoid</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="262" text-anchor="start">sharing</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="124" y="226" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="246.6" text-anchor="middle">Python threads</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="261.6" text-anchor="middle">GIL: one at a time</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="226" width="130" height="48" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="246.6" text-anchor="middle">Python asyncio, JS</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="261.6" text-anchor="middle">event loop</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Go, Java, Rust and C++ threads finish four tasks together; Python threads take turns on one lock and take four times as long; Python processes run in parallel again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four CPU-bound tasks, four cores</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">Threads in Go, Java, Rust or C++</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="81" text-anchor="start">4 tasks</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="53" width="80" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="66" width="80" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="79" width="80" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="92" width="80" height="10" rx="1.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="81" text-anchor="start">all done, all four cores busy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="126" text-anchor="start">Python threads: one GIL, so they take turns</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="163" text-anchor="start">4 tasks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" points="66,140 386,140"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="135" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="135" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="135" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="135" width="20" height="10" rx="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" points="66,153 386,153"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="86" y="148" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="148" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="246" y="148" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="326" y="148" width="20" height="10" rx="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" points="66,166 386,166"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="161" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="186" y="161" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="161" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="161" width="20" height="10" rx="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" points="66,179 386,179"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="174" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="174" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="286" y="174" width="20" height="10" rx="1.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="366" y="174" width="20" height="10" rx="1.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="208" text-anchor="start">Python processes: a GIL each</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="245" text-anchor="start">4 tasks</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="66" y="217" width="14" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="217" width="80" height="10" rx="1.5"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="66" y="230" width="14" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="230" width="80" height="10" rx="1.5"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="66" y="243" width="14" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="243" width="80" height="10" rx="1.5"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="66" y="256" width="14" height="10" rx="1.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="256" width="80" height="10" rx="1.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="245" text-anchor="start">all done, plus start-up and copying</text>
+  <path fill="currentColor" fill-opacity=".75" d="M392,276L384.0,280.3L384.0,271.7Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" points="66,276 384,276"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="290" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="290" text-anchor="start">Waiting on I/O frees the GIL, so I/O does overlap.</text>
 </svg>
 ```
 
@@ -8248,60 +8262,47 @@ This is the applied, no-new-theory topic: given a broken snippet, **spot the dat
 Every concurrency problem reduces to the same four-step reflex, and interviews reward *visibly running that reflex*. (1) **Find the shared mutable state** — the only thing that can race is memory that is both written and shared; circle it. (2) **Name what can break on it** — *atomicity* (a compound operation like `x++` or check-then-act interleaving), *visibility* (one thread's write not seen by another without a happens-before edge), and *ordering* (reordered reads/writes). (3) **Pick the cheapest primitive that covers exactly those concerns** — immutability or confinement if you can avoid sharing at all; an atomic/CAS for a single variable; a lock for a multi-variable invariant; a concurrent collection for a container; a condition variable for waiting. (4) **Prove it by adversarial interleaving** — draw a T1/T2 step table and try to break your own solution. Most "spot the bug" answers fall straight out of steps 1–2; most "design X" answers fall out of steps 3–4. Say all four steps aloud and you look senior even on a problem you haven't seen.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="Decision ladder from avoiding sharing to atomics, locks, concurrent collections and condition variables" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The cheapest primitive that fits</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="42" width="196" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="65.1" text-anchor="middle">Can you avoid sharing?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,61 242,61"/>
-  <path fill="currentColor" fill-opacity=".8" d="M250,61L242,65.5L242,56.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="55" text-anchor="middle">yes</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="250" y="42" width="140" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="57.6" text-anchor="middle">Confine it, or</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="72.6" text-anchor="middle">make it immutable</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,80 108,90"/>
-  <path fill="currentColor" fill-opacity=".8" d="M108,98L103.5,90L112.5,90Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="92" text-anchor="start">no</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="98" width="196" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="121.1" text-anchor="middle">Just one variable?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,117 242,117"/>
-  <path fill="currentColor" fill-opacity=".8" d="M250,117L242,121.5L242,112.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="111" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="98" width="140" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="121.1" text-anchor="middle">Atomic</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,136 108,146"/>
-  <path fill="currentColor" fill-opacity=".8" d="M108,154L103.5,146L112.5,146Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="148" text-anchor="start">no</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="154" width="196" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="169.6" text-anchor="middle">Several fields,</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="184.6" text-anchor="middle">one invariant?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,173 242,173"/>
-  <path fill="currentColor" fill-opacity=".8" d="M250,173L242,177.5L242,168.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="167" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="154" width="140" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="177.1" text-anchor="middle">Lock</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,192 108,202"/>
-  <path fill="currentColor" fill-opacity=".8" d="M108,210L103.5,202L112.5,202Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="204" text-anchor="start">no</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="210" width="196" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="233.1" text-anchor="middle">A shared container?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,229 242,229"/>
-  <path fill="currentColor" fill-opacity=".8" d="M250,229L242,233.5L242,224.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="223" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="210" width="140" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="225.6" text-anchor="middle">Concurrent</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="240.6" text-anchor="middle">collection</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,248 108,258"/>
-  <path fill="currentColor" fill-opacity=".8" d="M108,266L103.5,258L112.5,258Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="260" text-anchor="start">no</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="266" width="196" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="281.6" text-anchor="middle">Waiting for something</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="108" y="296.6" text-anchor="middle">to become true?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="206,285 242,285"/>
-  <path fill="currentColor" fill-opacity=".8" d="M250,285L242,289.5L242,280.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="279" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="266" width="140" height="38" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="289.1" text-anchor="middle">Condition variable</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="324" text-anchor="middle">Then try to break your choice with a T1 / T2 step table.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="Two threads both see the key absent, both load, and the second put overwrites the first; computeIfAbsent makes the whole sequence one step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A thread-safe map, still a race</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">containsKey, then put</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="70" text-anchor="start">T1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="100" text-anchor="start">T2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="130" text-anchor="start">Map</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="54" width="58" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69.0" y="70.2" text-anchor="middle">absent?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="54" width="66" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135.0" y="70.2" text-anchor="middle">loadUser</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="172" y="54" width="54" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="199.0" y="70.2" text-anchor="middle">put U1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="84" width="58" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="121.0" y="100.2" text-anchor="middle">absent?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="154" y="84" width="120" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214.0" y="100.2" text-anchor="middle">loadUser again</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="84" width="54" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305.0" y="100.2" text-anchor="middle">put U2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="40" y="114" width="159" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119.5" y="130.2" text-anchor="middle">no entry</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="199" y="114" width="106" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252.0" y="130.2" text-anchor="middle">U1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="305" y="114" width="87" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348.5" y="130.2" text-anchor="middle">U2 instead</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="156" text-anchor="middle">T2 checked before T1 put, so both load.</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" points="8,170 392,170"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="192" text-anchor="start">computeIfAbsent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="218" text-anchor="start">T1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="248" text-anchor="start">T2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="278" text-anchor="start">Map</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="202" width="186" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133.0" y="218.2" text-anchor="middle">check, load, store U1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="92" y="232" width="134" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="159.0" y="248.2" text-anchor="middle">waits</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="232" width="62" height="24" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261.0" y="248.2" text-anchor="middle">gets U1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="40" y="262" width="186" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133.0" y="278.2" text-anchor="middle">no entry</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="226" y="262" width="166" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309.0" y="278.2" text-anchor="middle">U1, loaded once</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="306" text-anchor="middle">Safe steps do not add up to a safe sequence.</text>
 </svg>
 ```
 

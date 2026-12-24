@@ -25,24 +25,53 @@ The mental decision tree a senior candidate walks the moment a coding problem is
 Think of it as four lenses applied in sequence, each one halving the search space. The **constraint lens** tells you the target complexity: N ≤ 20 means backtracking or bitmask DP is fine; N ≤ 10⁵ means you're forced into O(N log N); N ≤ 10⁶ means O(N) only; N ≤ 10⁸ means math, bit tricks, or binary search on the answer. The **shape lens** narrows by data structure: sorted arrays scream two pointers or binary search; linked lists scream fast/slow; graphs scream BFS/DFS/Dijkstra; grids are just graphs with a directions array; streams scream heap or running aggregate. The **objective lens** narrows by what's being asked: "shortest in unweighted graph" is BFS, "longest contiguous" is sliding window, "all subsets" is backtracking, "Kth" is heap or quickselect. The **clue lens** then drops the final hint — "palindrome" means two pointers or expand-from-center, "prerequisites" means topological sort, "O(1) space with values in 1..N" means cyclic sort, "XOR / single number / power of 2" means bit manipulation. Most senior candidates can name the pattern from the problem statement alone, without even reading the constraints — the tree is what makes that reflex possible.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four lenses applied in turn, constraints, shape, objective and clues, narrow every pattern down to a shortlist" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four lenses, one shortlist</text>
-  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M20,40L380,40L354,76L46,76Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="55" text-anchor="middle">Constraints</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="70" text-anchor="middle">N ≤ 10⁵: O(N log N)</text>
-  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M50,81L350,81L324,117L76,117Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="96" text-anchor="middle">Input shape</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="111" text-anchor="middle">a string</text>
-  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M80,122L320,122L294,158L106,158Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="137" text-anchor="middle">Objective</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="152" text-anchor="middle">longest contiguous</text>
-  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M110,163L290,163L264,199L136,199Z"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178" text-anchor="middle">Clues</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="193" text-anchor="middle">at most K distinct</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,204 200,210"/>
-  <path fill="var(--accent)" d="M200,218L195.5,210L204.5,210Z"/>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="220" width="140" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="238.1" text-anchor="middle">Sliding window</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Subarray and subsequence lead to different patterns on the same input" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One word changes the pattern</text>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">"longest increasing subarray"</text>
+  <rect x="33" y="74" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="92.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="75" y="74" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="92.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <rect x="117" y="74" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="137.0" y="92.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="159" y="74" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="92.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="201" y="74" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="221.0" y="92.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="243" y="74" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="263.0" y="92.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="285" y="74" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305.0" y="92.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101</text>
+  <rect x="327" y="74" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="92.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">18</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="201.0,70.0 201.0,64.0 325.0,64.0 325.0,70.0"/>
+  <text x="263.0" y="59" text-anchor="middle" font-size="11.5" fill="var(--accent)">no gaps: length 3</text>
+  <text x="14" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">One block, two edges that only move right.</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Sliding window, O(n)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1" points="14.0,158.0 386.0,158.0"/>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">"longest increasing subsequence"</text>
+  <rect x="33" y="212" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="230.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="75" y="212" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="230.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <rect x="117" y="212" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="137.0" y="230.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="159" y="212" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="179.0" y="230.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="201" y="212" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="230.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="243" y="212" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="263.0" y="230.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="285" y="212" width="40" height="28" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305.0" y="230.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101</text>
+  <rect x="327" y="212" width="40" height="28" rx="4" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="230.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">18</text>
+  <path d="M140.0,210C145.0,198.3 171.0,198.3 176.0,210" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <path d="M182.0,210C187.0,189.2 255.0,189.2 260.0,210" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <path d="M266.0,210C271.0,198.3 297.0,198.3 302.0,210" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="296.0" y="188" text-anchor="start" font-size="11.5" fill="var(--accent)">may skip: length 4</text>
+  <text x="14" y="262" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Skipping breaks the window, so take or leave each item.</text>
+  <text x="14" y="280" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">DP, O(n²): fine for n ≤ 2500</text>
 </svg>
 ```
 
@@ -6076,28 +6105,35 @@ The senior coding interview isn't about knowing more algorithms — it's about *
 Three signals come together in every coding round. (1) **Recognition speed** — the interviewer is watching the clock. Forty-five minutes total; ten for problem reading and clarifying; thirty for coding; five for testing. Spend twenty on recognition and you'll be coding under time pressure. (2) **Process visibility** — narrating constraints, complexity, pattern, edge cases earns credit even if you don't finish. The interviewer's notes capture *what you said*, not just *what you wrote*. (3) **Senior signals at every step** — the cumulative effect of "stated brute force, stated target complexity, named the pattern in 30 seconds, enumerated edge cases, narrated the algorithm before coding, named the amortised analysis, named the alternative algorithm with tradeoffs". Each one is a small upgrade signal; together they're decisive.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="A 45 minute round split 10 reading, 30 coding, 5 testing, against one where 20 minutes go on recognition" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">45 minutes, spent two ways</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="48" text-anchor="start">Pattern named in 30 seconds</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="56" width="80" height="40" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="72.6" text-anchor="middle">read,</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="87.6" text-anchor="middle">clarify</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="56" width="240" height="40" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="220" y="80.1" text-anchor="middle">code</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="340" y="56" width="40" height="40" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="80.1" text-anchor="middle">test</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="111" text-anchor="middle">0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="111" text-anchor="middle">10</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="111" text-anchor="middle">40</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="111" text-anchor="middle">45</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="142" text-anchor="start">20 minutes spent recognising it</text>
-  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="150" width="160" height="40" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="174.1" text-anchor="middle">which pattern is it?</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="180" y="150" width="200" height="40" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="174.1" text-anchor="middle">25 left for everything else</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="205" text-anchor="middle">0</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="205" text-anchor="middle">20</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="205" text-anchor="middle">45</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Time to name a pattern falls over four weeks of daily drills" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four weeks of drills: time to name it</text>
+  <text x="42" y="214.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <path d="M50,210.0H384" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="42" y="160.66666666666666" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1 min</text>
+  <path d="M50,156.7H384" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+  <text x="42" y="107.33333333333333" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">2 min</text>
+  <path d="M50,103.3H384" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+  <text x="42" y="54.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">3 min</text>
+  <path d="M50,50.0H384" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+  <rect x="62" y="50.0" width="64" height="53.33333333333333" rx="4" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94" y="80.66666666666666" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 to 3 min</text>
+  <text x="94" y="228" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Week 1</text>
+  <text x="94" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">often wrong</text>
+  <rect x="144" y="103.33333333333333" width="64" height="53.33333333333333" rx="4" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176" y="134.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 to 2 min</text>
+  <text x="176" y="228" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Week 2</text>
+  <text x="176" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">~70% right</text>
+  <rect x="226" y="156.66666666666666" width="64" height="26.666666666666686" rx="4" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258" y="149.66666666666666" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30 to 60 s</text>
+  <text x="258" y="228" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Week 3</text>
+  <text x="258" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">~90% right</text>
+  <rect x="308" y="183.33333333333334" width="64" height="26.666666666666657" rx="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340" y="176.33333333333334" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">reflex</text>
+  <text x="340" y="228" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Week 4</text>
+  <text x="340" y="244" text-anchor="middle" font-size="11.5" fill="var(--accent)">~95% right</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" points="50.0,183.3 306.0,183.3"/>
+  <text x="56" y="177.33333333333334" text-anchor="start" font-size="11.5" fill="var(--accent)">30 second target</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read five prompts a day. Name the pattern, then check.</text>
 </svg>
 ```
 

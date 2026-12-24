@@ -2273,44 +2273,38 @@ The meta-skill that separates senior from staff in system design interviews — 
 Every senior system design answer is **a sequence of explicit tradeoffs**. The phrasing "we trade Y for Z by using X" alone moves you a level — "we trade strong consistency for low latency by serving reads from local replicas with up to 100ms staleness". The opposite ("we'll use Redis") is the junior tell. The second mental shift: **the cheat sheet is internalised pattern recognition**, not a lookup table. When the prompt mentions "real-time updates", the senior reflex is "WebSocket / SSE + pub/sub fanout + CRDTs if collaborative". When it mentions "rate limit", the reflex is "token bucket in Redis with a Lua script for atomicity". When it mentions "long-running workflow", the reflex is "orchestrated saga via Temporal / Step Functions". This recognition is what makes a 45-minute interview tractable — you compose familiar patterns rather than inventing from scratch. The third mental shift: **the polyglot pendulum has swung back**. Pramod Sadalage's 2012 polyglot persistence argument made sense when Postgres was relational-only; modern Postgres handles JSON + FTS + vectors + geo + analytics-via-Citus in one engine. The 2026 senior default is "start with just Postgres; reach for specialist engines only when a specific workload genuinely outgrows it". This is the cost-aware-adoption discipline applied to data infrastructure.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Five tradeoff axes, each with both ends named and a design choice placed at each end" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Name the axis, then your end of it</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="51" text-anchor="start">Low latency</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="51" text-anchor="end">Consistency</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,62 388,62"/>
-  <circle fill="var(--accent)" cx="62" cy="62" r="5.5"/>
-  <circle fill="var(--accent)" cx="338" cy="62" r="5.5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="79" text-anchor="start">local replica read</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="79" text-anchor="end">global agreement</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="101" text-anchor="start">Fast reads</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="101" text-anchor="end">Cheap writes</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,112 388,112"/>
-  <circle fill="var(--accent)" cx="62" cy="112" r="5.5"/>
-  <circle fill="var(--accent)" cx="338" cy="112" r="5.5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="129" text-anchor="start">fanout on write</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="129" text-anchor="end">fanout on read</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="151" text-anchor="start">Low cost</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="151" text-anchor="end">Performance</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,162 388,162"/>
-  <circle fill="var(--accent)" cx="62" cy="162" r="5.5"/>
-  <circle fill="var(--accent)" cx="338" cy="162" r="5.5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="179" text-anchor="middle">S3 Glacier</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="179" text-anchor="middle">Redis</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="201" text-anchor="start">Simplicity</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="201" text-anchor="end">Scale</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,212 388,212"/>
-  <circle fill="var(--accent)" cx="62" cy="212" r="5.5"/>
-  <circle fill="var(--accent)" cx="338" cy="212" r="5.5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="229" text-anchor="middle">one Postgres</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="229" text-anchor="middle">sharded</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="251" text-anchor="start">Choreography</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="251" text-anchor="end">Orchestration</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,262 388,262"/>
-  <circle fill="var(--accent)" cx="62" cy="262" r="5.5"/>
-  <circle fill="var(--accent)" cx="338" cy="262" r="5.5"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="279" text-anchor="middle">events</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="279" text-anchor="end">workflow engine</text>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="306" text-anchor="middle">"We trade consistency for latency by using X."</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A read just after a write: the far leader returns the new value after 50 to 150 ms, the local replica returns the old value at once because it is up to 100 ms behind" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One read, two ends of the axis</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="4 3" points="120,58 120,238"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="50" text-anchor="middle">v2 is written</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="77" text-anchor="start">Leader</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="91" text-anchor="start">far region</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="62" width="30" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105.0" y="78.2" text-anchor="middle">v1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="62" width="272" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256.0" y="78.2" text-anchor="middle">v2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="148" text-anchor="start">Reader</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" points="90,144 392,144"/>
+  <path fill="currentColor" fill-opacity=".75" d="M260,88L256.4,96.4L251.1,89.6Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="190,144 253.753,93"/>
+  <path fill="currentColor" fill-opacity=".75" d="M330,142L321.0,140.5L326.3,133.7Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.6" points="260,88 323.666,137.1"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="163" text-anchor="middle">gets v2: correct</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="178" text-anchor="middle">after 50 to 150 ms</text>
+  <path fill="var(--accent)" d="M190,200L185.7,192.0L194.3,192.0Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="190,144 190,192"/>
+  <circle cx="190" cy="144" r="4" fill="var(--accent)"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="176" text-anchor="start">gets v1:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="191" text-anchor="start">stale, at once</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="212" text-anchor="start">Local</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="226" text-anchor="start">replica</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="202" width="170" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="175.0" y="218.2" text-anchor="middle">v1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="202" width="132" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326.0" y="218.2" text-anchor="middle">v2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" points="120,232 120,238 260,238 260,232"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="252" text-anchor="middle">up to 100 ms behind</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">"We trade consistency for latency by reading locally."</text>
 </svg>
 ```
 

@@ -5810,45 +5810,28 @@ The map of the modern Cassandra world and, just as importantly, how to decide wh
 Think in three concentric rings. The **core** is Apache Cassandra the database — 4.x made it boringly reliable, 5.0 made it more capable (real indexes with SAI, real multi-partition transactions with Accord, vectors for AI). Around it is the **application ring**: your app never touches the ring directly, it goes through a **driver**, and most of your latency and correctness wins live there — prepared statements, token-aware routing, idempotent retries. Around *that* is the **ecosystem ring**: operational tools (Reaper for repair, Medusa for backups, `nodetool`), API gateways (Stargate), analytics (Spark connector, CDC), and managed platforms (Astra, Keyspaces) that trade control for no-ops. Sitting outside all three are the **alternatives** — DynamoDB, Scylla, Mongo, HBase, Redis, Postgres — each occupying a different point on the managed-vs-control, model, and consistency axes. Choosing well means knowing which ring your problem actually lives in.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Decision flow between Postgres, DynamoDB and Cassandra" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Try to talk yourself out of it</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="36" width="198" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="53.6" text-anchor="middle">Joins, ad-hoc queries</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="68.6" text-anchor="middle">or ACID across entities?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,57 260,57"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,57L260,61.5L260,52.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="50" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="41" width="116" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="61.1" text-anchor="middle">Postgres</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,79 113,89"/>
-  <path fill="var(--accent)" d="M113,97L108.5,89L117.5,89Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="92" text-anchor="start">no</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="98" width="198" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="115.6" text-anchor="middle">Huge writes or always-on</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="130.6" text-anchor="middle">regions, known queries?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,119 260,119"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,119L260,123.5L260,114.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="112" text-anchor="middle">no</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="103" width="116" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="123.1" text-anchor="middle">Postgres</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,141 113,151"/>
-  <path fill="var(--accent)" d="M113,159L108.5,151L117.5,151Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="154" text-anchor="start">yes</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="160" width="198" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="177.6" text-anchor="middle">All-in on AWS and</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="192.6" text-anchor="middle">want zero ops?</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,181 260,181"/>
-  <path fill="currentColor" fill-opacity=".8" d="M268,181L260,185.5L260,176.5Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="174" text-anchor="middle">yes</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="165" width="116" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="185.1" text-anchor="middle">DynamoDB</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,203 113,213"/>
-  <path fill="var(--accent)" d="M113,221L108.5,213L117.5,213Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="216" text-anchor="start">no</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="222" width="198" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="242.1" text-anchor="middle">Cassandra</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="235" text-anchor="start">or a managed form</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="250" text-anchor="start">such as Astra</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Three nested rings: Cassandra core, the driver around it, the operational ecosystem around that. Postgres, DynamoDB and ScyllaDB sit outside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Which ring is your problem in?</text>
+  <rect x="12" y="40" width="376" height="164" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <rect x="34" y="84" width="332" height="110" rx="6" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="56" y="128" width="288" height="56" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/>
+  <text x="200" y="58" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Ecosystem: running it</text>
+  <text x="200" y="74" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Repair never runs? Reaper. No backups? Medusa.</text>
+  <text x="200" y="102" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Driver: how your app reaches it</text>
+  <text x="200" y="118" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Slow calls? Prepared statements, token-aware.</text>
+  <text x="200" y="148" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Core: the database itself</text>
+  <text x="200" y="166" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">5.0 adds SAI indexes, Accord, vectors.</text>
+  <text x="200" y="226" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Outside every ring: you need a different tool</text>
+  <rect x="12" y="236" width="116" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="70.0" y="252.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">Postgres</text>
+  <text x="70.0" y="267.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">joins, ad-hoc</text>
+  <rect x="142" y="236" width="116" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="200.0" y="252.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">DynamoDB</text>
+  <text x="200.0" y="267.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">all-in on AWS</text>
+  <rect x="272" y="236" width="116" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55" stroke-dasharray="4 3"/>
+  <text x="330.0" y="252.7" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">ScyllaDB</text>
+  <text x="330.0" y="267.7" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">CQL, no JVM</text>
+  <text x="200" y="293" text-anchor="middle" fill="currentColor" font-size="11.5" fill-opacity=".85">Highlighted: most latency wins live in the driver.</text>
 </svg>
 ```
 
@@ -6091,56 +6074,49 @@ Cassandra modeling is a fixed pipeline, and interviews reward running it out lou
 Diagnosis is the same pipeline run backwards: a symptom (hot node, timeout, latency spike, resurrected row) points to exactly one broken step.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Six modeling steps read downwards to design; each has the symptom that points back to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Design downwards, diagnose leftwards</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="46" text-anchor="middle">Modeling step</text>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="46" text-anchor="middle">Symptom</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="54" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="72.1" text-anchor="middle">1 Access patterns</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="54" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="72.1" text-anchor="middle">needs ALLOW FILTERING</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,68 174,68"/>
-  <path fill="var(--accent)" d="M166,68L174,63.5L174,72.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,83 89,84.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M89,92.5L84.5,84.5L93.5,84.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="93" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="111.1" text-anchor="middle">2 Partition key</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="93" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="111.1" text-anchor="middle">one node overloaded</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,107 174,107"/>
-  <path fill="var(--accent)" d="M166,107L174,102.5L174,111.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,122 89,123.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M89,131.5L84.5,123.5L93.5,123.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="132" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="150.1" text-anchor="middle">3 Clustering order</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="132" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="150.1" text-anchor="middle">latest N reads it all</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,146 174,146"/>
-  <path fill="var(--accent)" d="M166,146L174,141.5L174,150.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,161 89,162.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M89,170.5L84.5,162.5L93.5,162.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="171" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="189.1" text-anchor="middle">4 Partition size</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="171" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="189.1" text-anchor="middle">a partition reaches 5GB</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,185 174,185"/>
-  <path fill="var(--accent)" d="M166,185L174,180.5L174,189.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,200 89,201.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M89,209.5L84.5,201.5L93.5,201.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="210" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="228.1" text-anchor="middle">5 Consistency level</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="210" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="228.1" text-anchor="middle">stale reads</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,224 174,224"/>
-  <path fill="var(--accent)" d="M166,224L174,219.5L174,228.5Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,239 89,240.5"/>
-  <path fill="currentColor" fill-opacity=".8" d="M89,248.5L84.5,240.5L93.5,240.5Z"/>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="249" width="150" height="28" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="267.1" text-anchor="middle">6 Tombstones</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="249" width="162" height="28" rx="8"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="267.1" text-anchor="middle">reads time out</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,263 174,263"/>
-  <path fill="var(--accent)" d="M166,263L174,258.5L174,267.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="A conversation split into one partition per month, newest message first. Reading takes the top of July and pages down, crossing into June only when July runs out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A chat, one partition per month</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="36" text-anchor="middle">PRIMARY KEY ((conversation_id, bucket), message_id)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="62" text-anchor="middle">bucket 2026-07</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="72" width="110" height="160" rx="6"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="146" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="69" y="158.5" text-anchor="middle">page 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="166" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="69" y="178.5" text-anchor="middle">page 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="186" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="69" y="198.5" text-anchor="middle">page 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="206" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="69" y="218.5" text-anchor="middle">page 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="62" text-anchor="middle">bucket 2026-06</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="145" y="72" width="110" height="160" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="86" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="200" y="98.5" text-anchor="middle">page 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="106" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11" x="200" y="118.5" text-anchor="middle">page 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="126" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="146" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="166" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="186" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="151" y="206" width="98" height="17" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="62" text-anchor="middle">bucket 2026-05</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3" x="276" y="72" width="110" height="160" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="86" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="106" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="126" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="146" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="166" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="186" width="98" height="17" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="206" width="98" height="17" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="107" text-anchor="middle">new messages</text>
+  <path fill="currentColor" fill-opacity="0.8" d="M69.0,143.0L64.5,135.0L73.5,135.0Z"/>
+  <polyline stroke="currentColor" stroke-opacity="0.8" stroke-width="1.6" fill="none" points="69,112 69,135"/>
+  <path fill="var(--accent)" d="M149.0,95.0L141.0,99.5L141.0,90.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2" fill="none" points="118,215 134,215 134,95 141,95"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="248" text-anchor="middle">still growing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">full size, done</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="248" text-anchor="middle">full size, done</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">Newest first, so LIMIT 50 reads only the top of July.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Without the bucket this is one partition that grows forever.</text>
 </svg>
 ```
 

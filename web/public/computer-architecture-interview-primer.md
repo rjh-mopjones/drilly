@@ -3452,40 +3452,35 @@ This is the closing synthesis topic: it stitches every earlier idea — caches, 
 Almost every performance answer follows one arc: **is the code compute-bound or memory-bound, and where is the machine stalling?** Modern cores execute several instructions per cycle at ~3 GHz, so raw arithmetic is nearly free — a fused-multiply-add costs a few cycles and the core issues 4–6 of them per cycle. What is *not* free is feeding the core: a main-memory access is ~100 ns (~200–300 cycles), during which a naive design does nothing. So the default senior instinct is "assume it's memory, prove otherwise." You reason in a fixed order: (1) **arithmetic intensity** — flops per byte touched — tells you which wall you're near; (2) **access pattern** — sequential vs strided vs pointer-chasing — tells you whether the prefetcher and caches can hide latency; (3) **the stall sources** — cache misses, branch mispredicts, TLB/page-walk, coherence traffic, dependency chains; (4) **a number** — multiply the count of expensive events by their known latency and compare to the observed time. If the arithmetic matches, you've found it. The whole game is knowing the latency table cold and applying it.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Diagnosis path: check IPC and misses to split compute-bound from memory-bound, then read the access pattern" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From "it is slow" to a cause</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="42" width="240" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="59.6" text-anchor="middle">Measure IPC and cache misses</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74.6" text-anchor="middle">100% CPU does not tell you which</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="140,84 140,104"/>
-  <path fill="var(--accent)" d="M140,112L135.5,104L144.5,104Z"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,84 300,104"/>
-  <path fill="currentColor" fill-opacity=".8" d="M300,112L295.5,104L304.5,104Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="102" text-anchor="end">low IPC, many misses</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="102" text-anchor="start">high IPC</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="112" width="226" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="129.6" text-anchor="middle">Memory-bound</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="144.6" text-anchor="middle">where is it stalling?</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="256" y="112" width="130" height="42" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="129.6" text-anchor="middle">Compute-bound</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="144.6" text-anchor="middle">SIMD, FMA, fewer ops</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="28,154 28,257"/>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="28,181 42,181"/>
-  <path fill="currentColor" fill-opacity=".8" d="M50,181L42,185.5L42,176.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="164" width="336" height="33" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="185" text-anchor="start">Large stride</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="185" text-anchor="end">swap loops, or block</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="28,219 42,219"/>
-  <path fill="currentColor" fill-opacity=".8" d="M50,219L42,223.5L42,214.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="202" width="336" height="33" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="223" text-anchor="start">Pointer chasing</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="223" text-anchor="end">flatten into an array</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="28,257 42,257"/>
-  <path fill="currentColor" fill-opacity=".8" d="M50,257L42,261.5L42,252.5Z"/>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="240" width="336" height="33" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="261" text-anchor="start">Shared line bouncing</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="261" text-anchor="end">pad to 64 bytes</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="298" text-anchor="middle">Then check: event count x known latency = the time you saw?</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="Linked-list loads must run one after another because each address comes from the load before; array loads overlap because the addresses are known" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A million items: 100 ms or 1 ms?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">Linked list: each load reveals the next address</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="54" width="90" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55.0" y="67.2" text-anchor="middle">miss, 100 ns</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="100,72 100,85 102,85"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="76" width="90" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147.0" y="89.2" text-anchor="middle">miss, 100 ns</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="192,94 192,107 194,107"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="194" y="98" width="90" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239.0" y="111.2" text-anchor="middle">miss, 100 ns</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="284,116 284,129 286,129"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="120" width="90" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331.0" y="133.2" text-anchor="middle">miss, 100 ns</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="130" text-anchor="start">1M hops x 100 ns</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="8" y="146" text-anchor="start">= about 100 ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" points="8,164 392,164"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="186" text-anchor="start">Array: addresses known, so fetch ahead</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="196" width="90" height="12" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="211" width="90" height="12" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="38" y="226" width="90" height="12" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="52" y="241" width="90" height="12" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="214" text-anchor="start">loads overlap, and each</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="166" y="229" text-anchor="start">line brings 16 ints</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="248" text-anchor="start">about 1 ms or less</text>
+  <path fill="currentColor" fill-opacity=".75" d="M392,266L384.0,270.3L384.0,261.7Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" points="8,266 384,266"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="280" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="284" text-anchor="start">Same count, about 100x apart: it is layout.</text>
 </svg>
 ```
 

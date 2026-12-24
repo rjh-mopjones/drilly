@@ -406,36 +406,53 @@ working directory  --(git add)-->  index / staging area  --(git commit)-->  HEAD
 The **working directory** is your actual files on disk — what your editor sees. The **index** (a.k.a. staging area or cache) is a *proposed next commit*: a listing of blobs and paths that `commit` will freeze. **HEAD** is the last commit — the snapshot you started from. Editing a file changes only the working directory. `git add` copies that version into the index. `git commit` turns the index into a new commit and moves HEAD (and the branch) to it. The genius — and the initial confusion — is that middle tree: staging lets you commit *some* of your changes and hold back the rest. Every `git status` line is just describing how these three trees differ: index vs HEAD = "changes to be committed"; working dir vs index = "changes not staged."
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Working directory, index and HEAD with add and commit moving content right, restore moving it back, and each git diff variant comparing a pair" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which pair does each diff compare?</text>
-  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="62" width="116" height="50" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="83.6" text-anchor="middle">Working dir</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="98.6" text-anchor="middle">files on disk</text>
-  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="62" width="116" height="50" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="83.6" text-anchor="middle">Index</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="98.6" text-anchor="middle">next commit</text>
-  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="62" width="116" height="50" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="83.6" text-anchor="middle">HEAD</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="98.6" text-anchor="middle">last commit</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,60 66,48 184,48 184,52"/>
-  <path fill="var(--accent)" d="M184,60L179.5,52L188.5,52Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="125" y="42" text-anchor="middle">git add</text>
-  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="216,60 216,48 334,48 334,52"/>
-  <path fill="var(--accent)" d="M334,60L329.5,52L338.5,52Z"/>
-  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="275" y="42" text-anchor="middle">git commit</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="184,114 184,130 66,130 66,122"/>
-  <path fill="currentColor" fill-opacity=".8" d="M66,114L70.5,122L61.5,122Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="146" text-anchor="middle">restore</text>
-  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="334,114 334,130 216,130 216,122"/>
-  <path fill="currentColor" fill-opacity=".8" d="M216,114L220.5,122L211.5,122Z"/>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="275" y="146" text-anchor="middle">restore --staged</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="66,166 66,172 192,172 192,166"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="129" y="188" text-anchor="middle">git diff</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="208,166 208,172 334,172 334,166"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="271" y="188" text-anchor="middle">git diff --staged</text>
-  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="66,206 66,212 334,212 334,206"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="228" text-anchor="middle">git diff HEAD</text>
-  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">git status describes the same two gaps in words.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="A table of one file across working directory, index and HEAD after each step: the second edit is never staged, so the commit holds version 2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One file, edited twice, added once</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="144" y="46" text-anchor="middle">Working dir</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="234" y="46" text-anchor="middle">Index</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="46" text-anchor="middle">HEAD</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="74.5" text-anchor="start">start</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="56" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144.0" y="74.2" text-anchor="middle">v1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="56" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234.0" y="74.2" text-anchor="middle">v1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="56" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320.0" y="74.2" text-anchor="middle">v1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="114.5" text-anchor="start">edit</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="96" width="60" height="28" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="144.0" y="114.2" text-anchor="middle">v2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="96" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234.0" y="114.2" text-anchor="middle">v1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="96" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320.0" y="114.2" text-anchor="middle">v1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="154.5" text-anchor="start">git add</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="136" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144.0" y="154.2" text-anchor="middle">v2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="136" width="60" height="28" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="234.0" y="154.2" text-anchor="middle">v2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="136" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320.0" y="154.2" text-anchor="middle">v1</text>
+  <path fill="var(--accent)" d="M203,150L195.0,154.3L195.0,145.7Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="175,150 195,150"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="194.5" text-anchor="start">edit again</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="114" y="176" width="60" height="28" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="144.0" y="194.2" text-anchor="middle">v3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="176" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234.0" y="194.2" text-anchor="middle">v2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="176" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320.0" y="194.2" text-anchor="middle">v1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="234.5" text-anchor="start">git commit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="114" y="216" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144.0" y="234.2" text-anchor="middle">v3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="216" width="60" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234.0" y="234.2" text-anchor="middle">v2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="216" width="60" height="28" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320.0" y="234.2" text-anchor="middle">v2</text>
+  <path fill="var(--accent)" d="M289,230L281.0,234.3L281.0,225.7Z"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="265,230 281,230"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">The commit took v2 from the index. v3 is still unstaged.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Before it: git diff shows v2 to v3,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="305" text-anchor="middle">git diff --staged shows v1 to v2.</text>
 </svg>
 ```
 
