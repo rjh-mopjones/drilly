@@ -44,6 +44,45 @@ This topic frames the whole discipline before any tool shows up. It answers: wha
 
 Think of data engineering as **plumbing between two worlds that must never share a database**. World one is *operational*: the app's Postgres/MySQL, order services, event streams — optimised for many tiny concurrent reads/writes with strict consistency (OLTP). World two is *analytical*: "what was revenue by region last quarter", scanning billions of rows across a handful of columns (OLAP). You cannot run the analytics on the OLTP database — it would either fall over or lock out the app, and its row-oriented storage is the wrong shape for wide scans anyway. So the data engineer's job is to reliably **copy, reshape, and serve** operational data (and event data, and third-party APIs) into an analytical store where it can be queried cheaply and safely. Everything else — Spark, Kafka, Airflow, dbt, Iceberg — is machinery for doing that copy-and-reshape at scale, on time, correctly, and re-runnably. Keep the `ingest → store → process → serve` spine in your head; when an interviewer describes any system, you should be able to point at which box each component is.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="Operational sources feed an ingest, store, process, serve pipeline on the analytical side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two worlds, one pipeline between them</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="42" text-anchor="start">Operational world (OLTP)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="50" width="120" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="70.1" text-anchor="middle">App database</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="50" width="120" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="70.1" text-anchor="middle">Event streams</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="266" y="50" width="120" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="70.1" text-anchor="middle">Third-party APIs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,82 74,98 326,98 326,82"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,82 200,98"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,98 120,138"/>
+  <path fill="var(--accent)" d="M120,146L115.5,138L124.5,138Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,118 108,118"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="132,118 386,118"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="386" y="136" text-anchor="end">Analytical world (OLAP)</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="148" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="166.1" text-anchor="middle">Ingest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="166" text-anchor="start">copy it, in batches or as a stream</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,176 120,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,189L115.5,181L124.5,181Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="190" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="208.1" text-anchor="middle">Store</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="208" text-anchor="start">columnar, built for wide scans</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,218 120,223"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,231L115.5,223L124.5,223Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="232" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="250.1" text-anchor="middle">Process</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="250" text-anchor="start">reshape into clean, modelled tables</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,260 120,265"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,273L115.5,265L124.5,265Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="274" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="292.1" text-anchor="middle">Serve</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="292" text-anchor="start">dashboards, analysts, ML models</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="322" text-anchor="middle">Analytics never runs on the app's own database.</text>
+</svg>
+```
+
 **Key terms**
 
 - **OLTP** — Online Transaction Processing; row-store, indexed, ACID, many small reads/writes; runs the app (Postgres, MySQL).
@@ -381,6 +420,39 @@ How to structure data *inside* the analytical store so it's fast to query, easy 
 **Mental model**
 
 Analytical modeling optimises for a different god than transactional modeling. OLTP schemas are **normalized** to eliminate update anomalies — one fact stored in one place, so an update touches one row. But analytics is **read-mostly and join-averse**: you rarely update, you constantly aggregate across huge tables, and every join is a shuffle. So the analytical instinct is to **denormalize** — pre-join context so queries are simple scans, not join webs. Kimball formalises this as the **star schema**: a central **fact** table of numeric measurements (one row per business event — an order line, a payment, a page view) surrounded by **dimension** tables of descriptive context (who, what, where, when — customer, product, store, date). Facts are long and thin (billions of rows, mostly foreign keys + numbers); dimensions are short and wide (thousands of rows, many descriptive columns). Every analytical question becomes "aggregate a fact, sliced by dimensions" — `SUM(amount) FROM fact_orders JOIN dim_date JOIN dim_region GROUP BY ...`. Nail the **grain** ("one row represents exactly one ___") first; everything else follows from it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A fact table of order lines joined directly to four dimension tables" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A star schema</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="60" width="128" height="132" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="85.1" text-anchor="middle">fact_orders</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="100.1" text-anchor="middle">date_key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="115.1" text-anchor="middle">customer_key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="130.1" text-anchor="middle">product_key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="145.1" text-anchor="middle">store_key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160.1" text-anchor="middle">quantity</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="175.1" text-anchor="middle">amount</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="146,89.5 254,89.5"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="66" width="102" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="85.6" text-anchor="middle">dim_date</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="100.6" text-anchor="middle">day, month, year</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="114,89 136,89"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="140" width="102" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="159.6" text-anchor="middle">dim_product</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="174.6" text-anchor="middle">category, brand</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="114,163 136,163"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="66" width="102" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="85.6" text-anchor="middle">dim_customer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="100.6" text-anchor="middle">name, segment</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="264,89 286,89"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="140" width="102" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="159.6" text-anchor="middle">dim_store</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="174.6" text-anchor="middle">city, region</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="264,163 286,163"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="212" text-anchor="middle">Grain: one fact row is one order line.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Fact: long and thin. Dimensions: short and wide.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -787,6 +859,53 @@ The craft of building batch pipelines that are **correct when they run once and 
 **Mental model**
 
 Assume **every batch job will be re-run** — because of a failure retry, a bug fix, a backfill, or an orchestrator quirk — and design so that re-running produces the *same* end state, never duplicates or drift. That single assumption reorganises everything. It's why you **never blindly `INSERT`/append**: append is non-idempotent (run twice → double the rows). Instead you make each run **replace a well-defined slice** of the output — overwrite a partition, or `MERGE`/upsert on a key — so re-running is a no-op-shaped operation. It's why raw data is landed **immutably** (bronze) and never mutated: raw is the replay source, so if downstream logic is wrong you fix the code and *reprocess from bronze* rather than re-pulling from the source. It's why incrementals track a **high-water mark** (the max timestamp/id processed) so each run picks up only new data — but with an overlap window and dedup, because late and duplicate data are the norm, not the exception. The whole discipline is: *bounded, replaceable units of work + immutable raw + idempotent writes = a pipeline you can re-run without fear.* Get that and batch is a solved, calm problem; miss it and you get double-counted revenue and 3am backfill panics.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="After a retry, append holds Wednesday twice while partition overwrite holds it once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same job, run twice</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="52" text-anchor="middle">Append</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="52" text-anchor="middle">Overwrite the partition</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,38 200,216"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="162" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="179.1" text-anchor="middle">Mon</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="134" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="151.1" text-anchor="middle">Tue</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="106" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="123.1" text-anchor="middle">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="206" text-anchor="middle">first run</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="162" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="179.1" text-anchor="middle">Mon</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="134" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="151.1" text-anchor="middle">Tue</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="106" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="123.1" text-anchor="middle">Wed</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="78" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="95.1" text-anchor="middle">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="206" text-anchor="middle">after a retry</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="162" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="179.1" text-anchor="middle">Mon</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="134" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="151.1" text-anchor="middle">Tue</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="106" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="123.1" text-anchor="middle">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="251" y="206" text-anchor="middle">first run</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="162" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="179.1" text-anchor="middle">Mon</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="134" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="151.1" text-anchor="middle">Tue</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304" y="106" width="78" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="123.1" text-anchor="middle">Wed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="206" text-anchor="middle">after a retry</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="97,176 101,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M109,176L101,180.5L101,171.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="291,176 295,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M303,176L295,180.5L295,171.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,190 192,190"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="208,190 386,190"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="225" text-anchor="middle">Wednesday counts twice</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="297" y="225" text-anchor="middle">Same result</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1261,6 +1380,53 @@ Apache Spark is the default distributed engine for batch data processing, and in
 
 Think of Spark as **a query planner bolted onto a distributed task scheduler**. You describe a computation as a lazy chain of transformations on partitioned data; nothing runs until an *action* forces a result. At that moment Spark walks your logical plan backward, cuts it into **stages** at every **shuffle boundary** (a wide transformation), and within each stage launches one **task per partition** onto **executors**. The **driver** is the brain — it holds the `SparkSession`, builds the DAG, schedules tasks, and collects results; the **executors** are the muscle — JVM processes on worker nodes that actually run tasks on their slice of the data and cache blocks in memory. The **cluster manager** (YARN, Kubernetes, or Spark standalone) just hands Spark the containers. The single most important habit: whenever you write a Spark line, ask *"does this run on the driver or the executors, and does it force a shuffle?"* Almost every performance and correctness bug traces back to getting that wrong.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A driver launches tasks; stage one runs one task per partition, then a shuffle feeds stage two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One job, cut into stages at the shuffle</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="28" width="270" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="195" y="43.6" text-anchor="middle">Driver</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="195" y="58.6" text-anchor="middle">plans the stages, schedules the tasks</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="107,66 107,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M107,84L102.5,76L111.5,76Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="318,66 318,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M318,84L313.5,76L322.5,76Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="86" width="186" height="142" rx="8"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="256" y="86" width="130" height="142" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="107" y="103" text-anchor="middle">Stage 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="103" text-anchor="middle">Stage 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="112" width="76" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="131.1" text-anchor="middle">Partition 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="112" width="74" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="131.1" text-anchor="middle">read, filter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,127 109,127"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,127L109,131.5L109,122.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="150" width="76" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="169.1" text-anchor="middle">Partition 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="150" width="74" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="169.1" text-anchor="middle">read, filter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,165 109,165"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,165L109,169.5L109,160.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="188" width="76" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="207.1" text-anchor="middle">Partition 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="188" width="74" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="207.1" text-anchor="middle">read, filter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,203 109,203"/>
+  <path fill="currentColor" fill-opacity=".8" d="M117,203L109,207.5L109,198.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,127 266,142"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,165 266,142"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,203 266,142"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,127 266,192"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,165 266,192"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="192,203 266,192"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="126" width="110" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="146.1" text-anchor="middle">groupBy, part 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="176" width="110" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="196.1" text-anchor="middle">groupBy, part 2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="228" y="112" text-anchor="middle">shuffle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Each row is one task, on an executor. Nothing runs before an action.</text>
+</svg>
+```
+
 **Key terms**
 
 - **RDD** — Resilient Distributed Dataset; the low-level immutable partitioned collection. Type-safe, no schema, no automatic optimization.
@@ -1562,6 +1728,59 @@ This is where you prove you can make Spark *fast*, not just run it. The 16 quest
 **Mental model**
 
 Optimizing Spark is almost always about **the shuffle**. Narrow transformations are nearly free; the moment your job needs to regroup data by a key — a join, a `groupBy`, a `distinct`, a `repartition` — Spark must write every partition to disk and move it across the network to be re-read by downstream tasks. That's serialization + disk I/O + network, the three slowest things a computer does, all at once. So the optimization playbook is a hierarchy: (1) **avoid the shuffle** (broadcast the small side of a join, pre-partition/bucket data, filter early); (2) if you can't avoid it, **make it cheaper** (right-size shuffle partitions, prune columns so less data moves); (3) **fix skew** so one fat partition doesn't stall the stage; (4) **avoid spill** by giving executors enough memory or more partitions; and (5) **cache** only when you re-use a result across multiple actions. Catalyst and AQE automate a lot of this, but you still have to feed them broadcast hints, enable AQE, and read the UI to see where the time actually went.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="Sort-merge join sends both tables across the network; broadcast join copies only the small table" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What has to cross the network?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="42" text-anchor="start">Sort-merge join: both tables shuffle</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="50" width="82" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="55" y="67.1" text-anchor="middle">big, part 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="104" y="50" width="82" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="145" y="67.1" text-anchor="middle">big, part 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="50" width="82" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="67.1" text-anchor="middle">big, part 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="50" width="80" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="67.1" text-anchor="middle">other table</text>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="55,76 69,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="55,76 200,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="55,76 331,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="145,76 69,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="145,76 200,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="145,76 331,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="235,76 69,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="235,76 200,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="235,76 331,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="346,76 69,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="346,76 200,120"/>
+  <polyline stroke="var(--accent)" stroke-width="1.3" stroke-opacity=".75" fill="none" points="346,76 331,120"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="120" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="138.1" text-anchor="middle">sort, merge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="120" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="138.1" text-anchor="middle">sort, merge</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="120" width="110" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="138.1" text-anchor="middle">sort, merge</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,164 386,164"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="184" text-anchor="start">Broadcast join: only the small table moves</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="145" y="192" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="210.1" text-anchor="middle">small table</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,220 76.9,241.6"/>
+  <path fill="var(--accent)" d="M69,243L76.1,237.2L77.7,246Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="245" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="263" text-anchor="middle">big, part 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="281" text-anchor="middle">+ small copy</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,220 200,235"/>
+  <path fill="var(--accent)" d="M200,243L195.5,235L204.5,235Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="245" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="263" text-anchor="middle">big, part 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="281" text-anchor="middle">+ small copy</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,220 323.1,241.6"/>
+  <path fill="var(--accent)" d="M331,243L322.3,246L323.9,237.2Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="245" width="110" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="263" text-anchor="middle">big, part 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="281" text-anchor="middle">+ small copy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">The big table is joined where it already sits.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1867,6 +2086,60 @@ Structured Streaming is Spark's answer to "run my batch DataFrame code continuou
 **Mental model**
 
 The core idea is the **unbounded table**: think of a stream as a table that grows forever, with new rows appended as events arrive. Your streaming query is the *same* DataFrame transformation you'd write for a static table, and Spark runs it incrementally — each **micro-batch** processes the newly arrived rows and updates the result. This "batch code, run continuously" design is Structured Streaming's whole pitch: one API, one engine, for both. The second pillar is **event time vs processing time**: events carry a timestamp of *when they happened* (event time), which is not when Spark *sees* them (processing time) — networks delay, mobile devices go offline, partitions lag. A **watermark** is your declared bound on lateness: "I'll wait N minutes for stragglers, then finalize the window and drop later arrivals." Watermarks are what let a streaming aggregation ever emit a result and ever free old state. The third pillar is **exactly-once**, which is really *replayable source offsets + checkpointed state + idempotent/transactional sink* — at-least-once delivery made effectively-once by dedup at the write. Get these three — unbounded table, event-time/watermark, exactly-once-via-checkpoint+idempotent-sink — and streaming falls into place.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="New rows append to an unbounded table; each micro-batch runs the same query and updates the result" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A stream is a table that keeps growing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="46" text-anchor="middle">Unbounded table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="54" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="32" y="54" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="54" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="75" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="32" y="75" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="75" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="96" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="32" y="96" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="96" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="117" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="32" y="117" width="18" height="21" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="117" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="138" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="32" y="138" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="138" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="159" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="32" y="159" width="18" height="21" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="159" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="180" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="32" y="180" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="50" y="180" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="201" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="32" y="201" width="18" height="21" rx="0"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="50" y="201" width="18" height="21" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="79" text-anchor="start">batch 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="121" text-anchor="start">batch 2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="76" y="163" text-anchor="start">batch 3, new</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="205" text-anchor="start">not here yet</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,159 188,159"/>
+  <path fill="var(--accent)" d="M196,159L188,163.5L188,154.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="198" y="134" width="188" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="155.6" text-anchor="middle">Same query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="170.6" text-anchor="middle">runs on the new rows only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,134 300,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,106L304.5,114L295.5,114Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="60" width="172" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="78.6" text-anchor="middle">Result table</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="93.6" text-anchor="middle">updated, then written out</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="280,184 280,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M280,209L275.5,201L284.5,201Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,209 312,192"/>
+  <path fill="currentColor" fill-opacity=".8" d="M312,184L316.5,192L307.5,192Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="211" width="188" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="229.6" text-anchor="middle">Checkpoint</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="244.6" text-anchor="middle">source offsets + state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="240" text-anchor="middle">New rows only ever</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="255" text-anchor="middle">join at the end.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2221,6 +2494,84 @@ Apache Kafka is the default backbone for streaming data in the modern data stack
 
 Do not think of Kafka as a message queue that deletes on read. Think of it as a **distributed append-only log file** that many readers can scan independently at their own position. A topic is a logical stream; physically it is sharded into **partitions**, and each partition is a strictly ordered, immutable sequence of records on disk. Writes only ever append to the end; a record's position is its **offset** (0, 1, 2, …). Consumers do not "take" messages — they *track an offset* and read forward, so ten consumer groups can replay the same partition without interfering. Kafka's speed comes from doing the dumbest possible thing extremely well: sequential disk writes (fast even on spinning disks), zero-copy transfer from page cache to socket, and batching. Durability comes from replicating each partition to N brokers; scalability comes from spreading partitions of one topic across the cluster so producers and consumers parallelise. Everything else in Kafka is a consequence of "it's a partitioned, replicated log."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Three partitions as numbered append-only sequences, with two consumer groups at different offsets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A topic is a set of append-only logs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="111" text-anchor="start">P0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="111" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="111" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="111" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="111" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="111" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="111" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="196" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="111" text-anchor="middle">6</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="111" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="111" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="94" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="287" y="111" text-anchor="middle">9</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="334,106.5 311,106.5"/>
+  <path fill="var(--accent)" d="M303,106.5L311,102L311,111Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="157" text-anchor="start">P1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="157" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="157" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="157" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="157" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="157" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="157" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="196" y="140" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="157" text-anchor="middle">6</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="256,152.5 233,152.5"/>
+  <path fill="var(--accent)" d="M225,152.5L233,148L233,157Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="203" text-anchor="start">P2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="53" y="203" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="66" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="79" y="203" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="105" y="203" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="203" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="203" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="203" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="196" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="203" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="203" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="248" y="186" width="26" height="25" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="203" text-anchor="middle">8</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="308,198.5 285,198.5"/>
+  <path fill="var(--accent)" d="M277,198.5L285,194L285,203Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="262" y="157" text-anchor="start">append at the end</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="131" y="54" text-anchor="middle">Group B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="69" text-anchor="middle">reads 3 next</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="131,74 131,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M131,92L126.5,84L135.5,84Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="235" y="54" text-anchor="middle">Group A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="235" y="69" text-anchor="middle">reads 7 next</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="235,74 235,84"/>
+  <path fill="currentColor" fill-opacity=".8" d="M235,92L230.5,84L239.5,84Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Reading moves a group's offset. The records stay.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Order holds inside a partition, not across the topic.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Commit log** — an append-only, ordered, immutable record sequence; Kafka's fundamental abstraction.
@@ -2560,6 +2911,45 @@ This is the topic that separates people who've *operated* Kafka from people who'
 **Mental model**
 
 Hold two ideas simultaneously. First, **consumption is parallelised by partition assignment**: a consumer group is a set of cooperating consumers among which Kafka distributes the partitions, so each partition is processed by exactly one member at a time. Add members up to the partition count and throughput rises; add more and they sit idle. Second, **delivery semantics are an emergent property of where you commit the offset relative to when you do the work**. Commit *before* processing and a crash loses the record (at-most-once). Commit *after* processing and a crash reprocesses it (at-least-once). "Exactly-once" is not magic — it's either Kafka's transactional EOS (atomic read-process-write within Kafka) or, more commonly across system boundaries, at-least-once delivery made safe by **idempotent writes keyed on a business identifier**. So the design question is never "how do I get exactly-once?" but "can my sink absorb a duplicate harmlessly?" If yes, at-least-once + idempotency wins on simplicity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Committing before processing loses a record on a crash; committing after repeats it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same crash, two outcomes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">Commit first: at-most-once</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="52" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="72.1" text-anchor="middle">Read</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,68 107,68"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,68L107,72.5L107,63.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="117" y="52" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="72.1" text-anchor="middle">Commit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="201,68 210,68"/>
+  <path fill="currentColor" fill-opacity=".8" d="M218,68L210,72.5L210,63.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="225,61 239,75"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="225,75 239,61"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="232" y="96" text-anchor="middle">crash</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="52" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="72.1" text-anchor="middle">Process</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="115" text-anchor="start">Restart: Kafka thinks it is done.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="386" y="115" text-anchor="end">The record is lost.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="162" text-anchor="start">Process first: at-least-once</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="170" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="190.1" text-anchor="middle">Read</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,186 107,186"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,186L107,190.5L107,181.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="117" y="170" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="190.1" text-anchor="middle">Process</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="201,186 210,186"/>
+  <path fill="currentColor" fill-opacity=".8" d="M218,186L210,190.5L210,181.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="225,179 239,193"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="225,193 239,179"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="232" y="214" text-anchor="middle">crash</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="170" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="190.1" text-anchor="middle">Commit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="233" text-anchor="start">Restart: it is read again.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="386" y="233" text-anchor="end">The record is processed twice.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,134 386,134"/>
+</svg>
+```
 
 **Key terms**
 
@@ -2928,6 +3318,55 @@ Kafka the log is rarely used bare; the ecosystem around it is what turns it into
 **Mental model**
 
 Picture Kafka as the central nervous system and the ecosystem as the organs that connect it to the rest of the body. **Connect** is the standardised plumbing at the edges — instead of hand-writing producers/consumers for every database and object store, you configure a connector; **Debezium** on the source side taps the database's write-ahead log so the warehouse mirrors OLTP without polling. The **Schema Registry** is the contract enforcer sitting beside the log: producers and consumers deploy independently, so a shared, versioned schema with compatibility rules is what stops a producer's field rename from silently breaking every downstream consumer. **Stream processing** (Streams/ksqlDB/Flink) is the compute that reads partitions, does keyed joins/aggregations/windowing, and writes back. And crucially, Kafka is a **log, not a database** — brilliant at "many consumers reading an ordered, replayable stream," wrong for "look up one key," "run an ad-hoc GROUP BY," or "be my system of record forever." Knowing the boundary is the senior skill.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Debezium feeds Kafka from a database, a sink connector feeds the warehouse, with a schema registry and stream processing alongside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The log in the middle, tools around it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="38" width="122" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="56.6" text-anchor="middle">Database</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="71.6" text-anchor="middle">write-ahead log</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="136,60 160,60"/>
+  <path fill="currentColor" fill-opacity=".8" d="M168,60L160,64.5L160,55.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="38" width="160" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="56.6" text-anchor="middle">Debezium</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="71.6" text-anchor="middle">Connect source, CDC</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="250,82 250,98"/>
+  <path fill="var(--accent)" d="M250,106L245.5,98L254.5,98Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="108" width="372" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="134" text-anchor="start">Kafka topics</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="157" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="184" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="211" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="265" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="319" y="117" width="27" height="24" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="346" y="117" width="27" height="24" rx="0"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="50,150 50,168"/>
+  <path fill="currentColor" fill-opacity=".8" d="M50,176L45.5,168L54.5,168Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,176 90,158"/>
+  <path fill="currentColor" fill-opacity=".8" d="M90,150L94.5,158L85.5,158Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,150 200,178"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="327,150 327,168"/>
+  <path fill="var(--accent)" d="M327,176L322.5,168L331.5,168Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="178" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="197.6" text-anchor="middle">Kafka Streams</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="212.6" text-anchor="middle">read, write back</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="142" y="178" width="116" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="197.6" text-anchor="middle">Schema Registry</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212.6" text-anchor="middle">versions, rules</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="178" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="197.6" text-anchor="middle">Sink connector</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="212.6" text-anchor="middle">config, no code</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="327,224 327,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M327,246L322.5,238L331.5,238Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="248" width="118" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="268.1" text-anchor="middle">Warehouse</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="258" text-anchor="start">Records carry a schema ID;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="273" text-anchor="start">the schema stays in the registry.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3310,6 +3749,43 @@ The conceptual core of continuous data processing, independent of any specific e
 
 A batch job sees a bounded, complete dataset and runs to termination. A stream job sees an **unbounded, never-complete** dataset and runs forever, emitting results incrementally. That single change breaks everything you assume from batch: there is no "end of data" that tells you an aggregation is final, records arrive out of order (a mobile event from 09:00 lands at 09:05 after the phone reconnects), and the job must survive failure without losing or double-counting. The organizing question is always **"which clock?"** — the time the event actually happened (event time, embedded in the record) or the time your engine processed it (processing time, wall clock). Correct analytics almost always need event time; processing time is only "correct" when latency is zero, which it never is. Once you commit to event time you need a **watermark**: the engine's assertion that "I believe I have now seen all events up to time T," which lets it close windows and emit results. Everything else — windowing, state, joins, exactly-once — is machinery built on top of that time model.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Events plotted by event time against arrival time, with a watermark that closes the window and a late event behind it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which clock, and when is it complete?</text>
+  <path fill="currentColor" fill-opacity=".09" d="M54,252L219,252L219,56.5L54,56.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,252 380,252"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,252L380,256.5L380,247.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,252 54,52"/>
+  <path fill="currentColor" fill-opacity=".8" d="M54,44L58.5,52L49.5,52Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="54,235.9 54,210.6 70.5,210.6 70.5,178.4 120,178.4 120,148.5 161.2,148.5 161.2,110.6 219,110.6 219,74.9 268.5,74.9 268.5,47.3 309.8,47.3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="70.5" cy="235.9" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="103.5" cy="210.6" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="93.6" cy="194.5" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="153" cy="178.4" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="136.5" cy="160" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="194.2" cy="148.5" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="179.4" cy="132.4" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="252" cy="110.6" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="301.5" cy="74.9" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="342.8" cy="47.3" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197.5,97.5 207.5,107.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197.5,107.5 207.5,97.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192.5" y="81.5" text-anchor="end">late: 09:59 event</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192.5" y="96.5" text-anchor="end">arrives at 10:03</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="219,110.6 318,110.6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="126.6" text-anchor="middle">window fires</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="257.8" y="59.1" text-anchor="end">watermark</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="136.5" y="46" text-anchor="middle">window to 10:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="219" y="268" text-anchor="middle">10:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="268" text-anchor="middle">09:50</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="268" text-anchor="end">event time</text>
+  <g transform="rotate(-90 36 150)">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="150" text-anchor="middle">arrival time</text>
+  </g>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">The watermark asserts: no more events older than this.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Event time** — when the event actually occurred, carried inside the record as a timestamp. The "correct" clock for analytics.
@@ -3603,6 +4079,64 @@ The concrete engines that implement the streaming concepts, and how to choose be
 
 There are two architectural families. **True streaming** (Flink, Storm, Samza) processes each record as it arrives — an operator receives an event, updates state, emits output, record by record, giving millisecond latency. **Micro-batch** (Spark Structured Streaming, classically) chunks the stream into tiny batches processed by a batch engine — simpler, higher throughput per core, but latency floored by the batch interval (hundreds of ms to seconds). Orthogonal to that is **deployment model**: **Kafka Streams** is a *library* you embed in your own JVM app (no separate cluster — it scales by running more instances of your app and rebalancing Kafka partitions among them), whereas **Flink/Spark** are *clusters/frameworks* you submit jobs to (a JobManager/driver coordinating TaskManagers/executors). The third axis is **state**: how much, where it lives (heap vs RocksDB-on-disk), and how it's snapshotted. Picking an engine is picking a point in (latency × throughput × state size × operational model) space. There is no universally best engine — there's the right fit for your latency budget, existing infrastructure, and team's operational appetite.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="True streaming emits a result per event; micro-batch emits only at the end of each batch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Per event, or per batch</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">Events arrive</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,60 386,60"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="34" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="96" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="118" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="152" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="188" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="222" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="262" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="60" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="326" cy="60" r="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="92" text-anchor="start">True streaming: Flink, Storm, Samza</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="100" width="372" height="22" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="39,104 39,128"/>
+  <path fill="var(--accent)" d="M39,136L34.5,128L43.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="63,104 63,128"/>
+  <path fill="var(--accent)" d="M63,136L58.5,128L67.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="101,104 101,128"/>
+  <path fill="var(--accent)" d="M101,136L96.5,128L105.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="123,104 123,128"/>
+  <path fill="var(--accent)" d="M123,136L118.5,128L127.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="157,104 157,128"/>
+  <path fill="var(--accent)" d="M157,136L152.5,128L161.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,104 193,128"/>
+  <path fill="var(--accent)" d="M193,136L188.5,128L197.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="227,104 227,128"/>
+  <path fill="var(--accent)" d="M227,136L222.5,128L231.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="267,104 267,128"/>
+  <path fill="var(--accent)" d="M267,136L262.5,128L271.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="295,104 295,128"/>
+  <path fill="var(--accent)" d="M295,136L290.5,128L299.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="331,104 331,128"/>
+  <path fill="var(--accent)" d="M331,136L326.5,128L335.5,128Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="154" text-anchor="end">a result per event, milliseconds</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="180" text-anchor="start">Micro-batch: Spark Structured Streaming</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="188" width="124" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="204.1" text-anchor="middle">batch 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="137,200 137,222"/>
+  <path fill="var(--accent)" d="M137,230L132.5,222L141.5,222Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="188" width="124" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="204.1" text-anchor="middle">batch 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="261,200 261,222"/>
+  <path fill="var(--accent)" d="M261,230L256.5,222L265.5,222Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="188" width="124" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="204.1" text-anchor="middle">batch 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="385,200 385,222"/>
+  <path fill="var(--accent)" d="M385,230L380.5,222L389.5,222Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="34,220 136,220"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="34,215 34,225"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="240" text-anchor="start">first event waits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="254" text-anchor="end">results at batch ends: the batch interval is the floor</text>
+</svg>
+```
+
 **Key terms**
 
 - **True/native streaming** — record-at-a-time processing; lowest latency (Flink, Storm).
@@ -3867,6 +4401,45 @@ The analytics data platform: where cleaned, modeled data lives to be queried at 
 **Mental model**
 
 A transactional database (OLTP) is optimized to read and write **individual rows** fast — order 12345, user alice's profile — with row-oriented storage and B-tree indexes for point lookups. A warehouse (OLAP) is optimized to **scan and aggregate huge column ranges** — "sum revenue by region over 2 years" — touching billions of rows but only a few columns. That inversion drives everything: warehouses store data **columnar** (all values of one column together) so a query reads only the columns it needs and compresses them heavily; they run **MPP** (massively parallel processing), sharding the scan across many nodes that each crunch a slice and combine results; and modern cloud warehouses **separate storage from compute** so data sits cheaply in object storage while elastic compute clusters spin up to query it and spin down when idle. The dominant cost model becomes **bytes scanned** (BigQuery) or **compute-hours** (Snowflake/Redshift), so every performance lever — partitioning, clustering, sort/distribution keys, columnar pruning, predicate/projection pushdown — is really a lever to **read fewer bytes**. Think "how do I make this query touch less data," not "how do I add an index."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Independent compute clusters of different sizes read one shared columnar storage layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Compute and storage, scaled apart</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Compute: a cluster per workload</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="56" width="140" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="76.1" text-anchor="middle">ETL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="91.1" text-anchor="middle">large cluster</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="106.1" text-anchor="middle">running</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="76" width="100" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="93.6" text-anchor="middle">BI</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="108.6" text-anchor="middle">small, running</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="76" width="108" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="93.6" text-anchor="middle">Data science</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="108.6" text-anchor="middle">idle, switched off</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="84,150 84,129"/>
+  <path fill="var(--accent)" d="M84,121L88.5,129L79.5,129Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="216,150 216,129"/>
+  <path fill="var(--accent)" d="M216,121L220.5,129L211.5,129Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="332,150 332,120"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="142" text-anchor="start">read</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="152" width="372" height="78" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="170" text-anchor="middle">Shared object storage, one copy, stored by column</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="55.2" y="180" width="26" height="42" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84.4" y="180" width="26" height="42" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="113.6" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142.8" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="201.2" y="180" width="26" height="42" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="230.4" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="259.6" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288.8" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="180" width="26" height="42" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="347.2" y="180" width="26" height="42" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Add data without buying compute. Idle compute costs nothing.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="263" text-anchor="middle">A query reads only the columns it names.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4224,6 +4797,44 @@ How the storage layer of the modern data platform evolved from the rigid, expens
 
 Think of storage as **three generations**. Gen 1, the **warehouse**: data is loaded into a proprietary, tightly-coupled storage+compute system (Teradata, early Redshift). Great SQL, ACID, fast — but expensive, closed, and bad at unstructured data and ML. Gen 2, the **data lake**: just put files (Parquet, JSON, images) on object storage; storage is nearly free and decoupled from compute, any engine can read it. But raw files have **no transactions** — a failed Spark job leaves half-written files, two writers corrupt each other, and there's no atomic "replace this partition." That's the swamp. Gen 3, the **lakehouse**: keep the cheap object-store files, but add a **metadata/transaction layer** (a log of which files make up the table right now). Readers consult the log, not a directory listing, so they see a **consistent snapshot**; writers append a new log entry atomically. Suddenly plain Parquet gets ACID, `MERGE`, time travel, and schema evolution — warehouse semantics on lake economics. The key insight: **the table is no longer "the files in this directory" — it's "the files the metadata log currently points to."**
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Log versions point at Parquet files; an orphan file from a crashed write is ignored" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The table is what the log points to</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="46" text-anchor="middle">Transaction log</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="46" text-anchor="middle">Parquet files</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="56" width="120" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="75.6" text-anchor="middle">Version 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="90.6" text-anchor="middle">time travel</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="124" width="120" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="143.6" text-anchor="middle">Version 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="158.6" text-anchor="middle">current table</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,102 74,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M74,122L69.5,114L78.5,114Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="232" y="56" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="70.6" text-anchor="middle">part 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="85.6" text-anchor="middle">removed in version 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="100" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="122.1" text-anchor="middle">part 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="144" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="166.1" text-anchor="middle">part 3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="232" y="188" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="202.6" text-anchor="middle">part 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="307" y="217.6" text-anchor="middle">crashed write</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="134,70 222,70"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230,70L222,74.5L222,65.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="134,86 222.3,109.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230,112L221.1,114.3L223.5,105.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134,140 222.1,125.3"/>
+  <path fill="var(--accent)" d="M230,124L222.8,129.8L221.4,120.9Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134,156 222,161.5"/>
+  <path fill="var(--accent)" d="M230,162L221.7,166L222.3,157Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="198" text-anchor="middle">No version adds</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="213" text-anchor="middle">part 4, so readers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="228" text-anchor="middle">never see it.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="254" text-anchor="middle">Commit = write the next log entry, all or nothing.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data lake** — raw/curated files (any format) on cheap object storage; schema-on-read; decoupled storage & compute.
@@ -4544,6 +5155,74 @@ The bytes on disk — how analytical data is physically laid out and why the lay
 **Mental model**
 
 Analytics queries touch **few columns of many rows** (`SELECT country, SUM(amount) FROM orders GROUP BY country` reads 2 of 40 columns across millions of rows). A **row-oriented** file stores all columns of row 1, then all columns of row 2, … — so reading 2 columns still drags every other column off disk. A **columnar** file stores all values of `country`, then all values of `amount`, … — so you read *only the two columns you need*, and because a column holds homogeneous values, it **compresses far better** (dictionary + run-length encoding on similar data). That's the whole game: **columnar = read less + compress more = cheaper scans.** The second layer of the mental model is that Parquet isn't one blob — it's a hierarchy (**file → row groups → column chunks → pages**) with **statistics** (min/max/null-count) at each level, so an engine can **skip** entire row groups whose min/max can't match your `WHERE` clause without decoding them. Storage layout, compression, and metadata together let the engine read kilobytes where a naive scan reads gigabytes. Row formats (Avro) still win when you write and read *whole records* — event streams, Kafka messages — where columnar's per-column overhead doesn't pay off.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The same four rows laid out on disk by row and by column, with the amount values highlighted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One table on disk, two layouts</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Row file (Avro)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="84" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="48" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="84" text-anchor="middle">UK</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="76" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="84" text-anchor="middle">20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="60" text-anchor="middle">row 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124" y="84" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="84" text-anchor="middle">UK</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="84" text-anchor="middle">35</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="60" text-anchor="middle">row 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="200" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="84" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="84" text-anchor="middle">FR</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="84" text-anchor="middle">50</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="60" text-anchor="middle">row 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="84" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="318" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="84" text-anchor="middle">FR</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="66" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="84" text-anchor="middle">15</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="60" text-anchor="middle">row 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="114" text-anchor="start">SUM(amount) drags every column off disk.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,130 386,130"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="152" text-anchor="start">Columnar file (Parquet, ORC)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="192" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="48" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="192" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="76" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="192" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="104" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="192" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="168" text-anchor="middle">id</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="192" text-anchor="middle">UK</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="169" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="192" text-anchor="middle">UK</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="197" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="192" text-anchor="middle">FR</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="225" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="192" text-anchor="middle">FR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="168" text-anchor="middle">country</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="192" text-anchor="middle">20</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="192" text-anchor="middle">35</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="192" text-anchor="middle">50</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="174" width="28" height="28" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="192" text-anchor="middle">15</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="318" y="168" text-anchor="middle">amount</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="222" text-anchor="start">SUM(amount) reads one run and skips the rest.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="240" text-anchor="start">Like values sit together (UK UK FR FR), so they</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="255" text-anchor="start">also compress better.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4868,6 +5547,42 @@ The front door of the data platform: getting data *out* of source systems (opera
 **Mental model**
 
 Ingestion is fundamentally a **replication problem with a reliability contract**. You're copying state from a system you don't control (a production database, a vendor's API) into your platform, and the two questions that decide everything are: **how do I detect what changed** (so I don't recopy everything), and **how do I make re-running safe** (so a retry or a crash doesn't duplicate or lose data). The best mental frame is **"prefer the source's own change log."** An OLTP database already maintains a durable, ordered log of every change (the WAL/binlog) for its own replication/recovery — **log-based CDC** taps that log, so you get every insert/update/**delete** in order, with near-zero load on the source. The inferior alternative, **query-based CDC**, polls `WHERE updated_at > last_seen` — simpler, but it **misses hard deletes**, misses intermediate updates between polls, and loads the source with scans. The second half of the mental model is **idempotency**: ingestion must be safe to replay. You achieve that with a **high-water mark** to resume from and **upsert-by-key** (MERGE) so re-processing the same records converges to the same state rather than duplicating. Land raw first (bronze), so you can always **replay** downstream logic without re-hitting the source.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Four changes to one row: log-based capture sees all four, polling sees only two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each kind of CDC sees</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Changes to one source row</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,62 386,62"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="48" cy="62" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="82" text-anchor="middle">insert</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="140" cy="62" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="82" text-anchor="middle">update</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="200" cy="62" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="82" text-anchor="middle">update</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="292" cy="62" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="82" text-anchor="middle">delete</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="112" text-anchor="start">Log-based: reads the WAL or binlog</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,130 386,130"/>
+  <circle fill="var(--accent)" cx="48" cy="130" r="5.5"/>
+  <circle fill="var(--accent)" cx="140" cy="130" r="5.5"/>
+  <circle fill="var(--accent)" cx="200" cy="130" r="5.5"/>
+  <circle fill="var(--accent)" cx="292" cy="130" r="5.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="152" text-anchor="end">all four, in order, delete included</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="182" text-anchor="start">Query-based: polls updated_at</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,208 386,208"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="94,196 94,220"/>
+  <circle fill="var(--accent)" cx="94" cy="208" r="5.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="246,196 246,220"/>
+  <circle fill="var(--accent)" cx="246" cy="208" r="5.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="346,196 346,220"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="235" text-anchor="middle">poll 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="250" text-anchor="middle">sees the insert</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="235" text-anchor="middle">poll 2: sees only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="250" text-anchor="middle">the last update</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="235" text-anchor="middle">poll 3: sees</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="250" text-anchor="middle">no delete</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5260,6 +5975,34 @@ Orchestration is the layer that decides **what runs, in what order, when, and wh
 
 Think of an orchestrator as a **reliable, observable `cron` that understands dependencies and failure**. Plain `cron` fires a script on wall-clock time with no memory of whether it succeeded, no dependency graph, no retry, no backfill. An orchestrator replaces that with a **directed acyclic graph** of tasks: edges are dependencies, the scheduler walks the graph, runs tasks whose upstreams succeeded, retries failures, and records state per run. The crucial mental shift for Airflow specifically: a DAG run is tied to a **data interval**, not the moment it executes. The run "for" 2026-07-01 processes *that day's* data and typically fires *after* the interval closes. Get that and backfills, catchup, and `execution_date` all click. The orchestrator should hold **orchestration logic only** (ordering, scheduling, retries) — the heavy transformation belongs in Spark, the warehouse, or dbt. The orchestrator's job is to be the dumb, dependable conductor, not the band.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="The run for 1 July fires after the 1 July interval closes; a later re-run reads the same interval" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A run belongs to a data interval</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,64 386,64"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="40,58 40,104"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="50" text-anchor="middle">1 Jul 00:00</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="158,58 158,150"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="50" text-anchor="middle">2 Jul 00:00</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="276,58 276,150"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="50" text-anchor="middle">3 Jul 00:00</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="76" width="118" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="99" y="95.1" text-anchor="middle">data of 1 July</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="164" y="76" width="106" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="95.1" text-anchor="middle">run for 1 July</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="118" width="118" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="137.1" text-anchor="middle">data of 2 July</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="118" width="104" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="137.1" text-anchor="middle">run for 2 July</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="226" y="168" width="158" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="185.6" text-anchor="middle">Re-run for 1 July</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="200.6" text-anchor="middle">retry or backfill</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="226,189 93,189 93,117"/>
+  <path fill="var(--accent)" d="M93,109L97.5,117L88.5,117Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="160" y="183" text-anchor="middle">same interval</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">The run fires once its interval has closed.</text>
+</svg>
+```
+
 **Key terms**
 
 - **DAG** — directed acyclic graph of tasks; the unit of a pipeline. Acyclic = no loops, so the scheduler can topologically order it.
@@ -5593,6 +6336,38 @@ This topic is about making pipelines produce **correct, trustworthy, governed** 
 
 Borrow **SRE thinking and point it at data**. In services you monitor uptime, latency, and error rate. In data you monitor the equivalents: **freshness** (is the data recent enough?), **volume** (did roughly the expected number of rows arrive?), **schema** (did the shape change under us?), and **distribution** (do the values still look like they used to — nulls, ranges, category mix?). Quality has two layers. **Testing** is *pre-flight, deterministic* assertions you write ("`order_id` is unique", "`amount >= 0`") that fail the pipeline when violated. **Observability** is *runtime, statistical* monitoring that catches the things you *didn't* think to assert ("row count dropped 40% vs the 7-day baseline"). Tests catch known-bad; observability catches unknown-bad. Above both sits **governance**: contracts that stop bad data at the source, lineage that tells you blast radius, and access/masking that keeps PII safe. The mental shift from junior to senior is treating data quality as a **first-class pipeline concern with SLAs**, not a spreadsheet someone eyeballs monthly.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Eight daily runs all succeed, but the last day has 40 percent fewer rows than the baseline" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Every run green, one day wrong</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="52" text-anchor="start">Job</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="140" text-anchor="start">Rows</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="96" width="26" height="100" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,48 75,53 83,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="100" width="26" height="96" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="109,48 113,53 121,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="93" width="26" height="103" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="147,48 151,53 159,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="178" y="98" width="26" height="98" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="185,48 189,53 197,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="216" y="95" width="26" height="101" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="223,48 227,53 235,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="99" width="26" height="97" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="261,48 265,53 273,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="94" width="26" height="102" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,48 303,53 311,43"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="330" y="136" width="26" height="60" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="337,48 341,53 349,43"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="56,96 370,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="56,196 370,196"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="343,99 343,126"/>
+  <path fill="var(--accent)" d="M343,134L338.5,126L347.5,126Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="84" text-anchor="start">7-day baseline</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="181" y="213" text-anchor="middle">the last seven days</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="343" y="213" text-anchor="middle">today</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="237" text-anchor="middle">The job exits zero. Volume is 40% below baseline.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Data-quality test** — a deterministic assertion on data (uniqueness, not-null, allowed values, referential integrity) that fails the run when violated.
@@ -5861,6 +6636,38 @@ This is the *why* under Spark, MapReduce, and MPP warehouses — the mechanics t
 **Mental model**
 
 Distributed processing is **cheap parallel work interrupted by expensive data movement**. Reading and transforming data *within* a partition is embarrassingly parallel and fast — every node works on its local slice independently (a **narrow** dependency: map, filter). The pain starts when a computation needs to bring related records **together across nodes** — every join key's rows, every group's rows must land on the same node. That's the **shuffle**: partition by key, write to disk, send across the network, sort/merge on the receiver (a **wide** dependency). It hammers all three scarce resources — network, disk I/O, and serialization CPU — and it's a **barrier** (downstream can't start until it finishes). So the master skill is **minimizing and de-skewing shuffles**: filter and aggregate *before* shuffling (combiners/pushdown), **broadcast** small tables to avoid shuffling the big one, partition data so joins are co-located, and break up hot keys. Everything else — locality, spill, stragglers, speculation — is a consequence of, or a defense against, moving data between machines. Internalize "the shuffle is the cost" and distributed performance stops being mysterious.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="One hot-key task holds up the whole stage; splitting the hot key lets the stage finish early" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The slowest task sets the finish time</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">Skewed: one key holds most of the rows</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="58" width="42" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="69" text-anchor="end">task 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="77" width="36" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="88" text-anchor="end">task 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="96" width="46" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="107" text-anchor="end">task 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="115" width="290" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="126" text-anchor="end">hot key</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="378,52 378,136"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="370" y="76" text-anchor="end">the other tasks sit idle</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="370" y="148" text-anchor="end">stage ends</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,162 386,162"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="182" text-anchor="start">Hot key split across tasks (salting, AQE)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="196" width="42" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="207" text-anchor="end">task 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="215" width="36" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="226" text-anchor="end">task 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="234" width="98" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="245" text-anchor="end">hot, part 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="253" width="94" height="14" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="264" text-anchor="end">hot, part 2</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="188,190 188,274"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="212" text-anchor="start">stage ends</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="234" text-anchor="start">More machines alone do not</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="249" text-anchor="start">help: one key goes to one task.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6198,6 +7005,50 @@ The last mile of the analytics stack: how you **serve** queries fast, on **fresh
 
 Think in three questions: **how fresh, how fast, how concurrent.** A batch warehouse is the right tool when freshness in tens of minutes is fine, per-query latency of seconds is fine, and concurrency is modest (analysts, scheduled reports). You move to a real-time OLAP store when you need **all three at once**: data fresh to the last few seconds, queries answered in **sub-second** time, and **high concurrency** (a user-facing analytics UI, an ops dashboard 500 people are watching during an incident). These systems win by doing work **ahead of query time** — they ingest from Kafka continuously, store data **columnar** and heavily indexed (Druid/Pinot keep **inverted indexes** and bitmap indexes so filters are near-instant), and **pre-aggregate** into rollups so a "count by hour" reads a few thousand pre-summed rows instead of scanning a billion raw ones. The architectural layer above that — Lambda vs Kappa — is about **how you reconcile a fast-but-approximate live view with an accurate historical one**. Lambda runs two code paths; Kappa runs one stream path and gets historical correctness by **replaying** the log.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Lambda runs batch and speed layers merged in serving; Kappa runs one stream path and replays the log" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two paths, or one path and replay</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Lambda: two codebases to keep in step</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="82" width="70" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="104.1" text-anchor="middle">Events</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="56" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="73.6" text-anchor="middle">Batch layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="88.6" text-anchor="middle">all history, accurate</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="106" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="123.6" text-anchor="middle">Speed layer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="138.6" text-anchor="middle">recent, low latency</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="76" width="76" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="96.6" text-anchor="middle">Serving</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="111.6" text-anchor="middle">merges</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,94 112.7,81.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,78L114.5,85.4L110.9,77.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,106 113,122.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,126L110.8,126L115.2,118.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,78 300.6,89.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,93L298.9,94.1L302.3,85.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,126 300.9,110.7"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,107L303,114.7L298.8,106.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,166 386,166"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="188" text-anchor="start">Kappa: one codebase</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="200" width="76" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="217.6" text-anchor="middle">Kafka</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="232.6" text-anchor="middle">kept log</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="128" y="200" width="144" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="217.6" text-anchor="middle">Stream processor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232.6" text-anchor="middle">live and history</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="200" width="76" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="225.1" text-anchor="middle">Serving</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="90,221 118,221"/>
+  <path fill="currentColor" fill-opacity=".8" d="M126,221L118,225.5L118,216.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,221 300,221"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,221L300,225.5L300,216.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="52,242 52,264 200,264 200,252"/>
+  <path fill="var(--accent)" d="M200,244L204.5,252L195.5,252Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="126" y="258" text-anchor="middle">replay from offset 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Bug fix in Kappa: deploy new code, replay the log.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Real-time OLAP store** — a columnar analytics DB (Druid, Pinot, ClickHouse) built for sub-second aggregation queries on continuously-ingested data at high concurrency.
@@ -6491,6 +7342,44 @@ The cross-cutting discipline that separates a demo pipeline from a production on
 **Mental model**
 
 Assume **everything fails and everything retries.** Networks drop, workers die mid-write, consumers rebalance, upstream replays. Given that, the only pipelines that survive are ones where **running a step twice produces the same result as running it once** — idempotency — and where you can **reprocess from a durable source** when something was wrong. So design backwards from failure: for every write, ask "what happens if this runs twice?" For every input, ask "what if it arrives twice, or late, or malformed?" For every deploy, ask "can I replay history through the new code?" Exactly-once is not magic delivery — the network can't guarantee a message is delivered exactly once — it's **at-least-once delivery made to look exactly-once** by making the write idempotent or transactional (dedup on a key, upsert by primary key, transactional sink with committed offsets). Reliability is mostly this one move applied everywhere: **idempotent, replayable, keyed.** The rest — DLQs, backpressure, schema compatibility, partitioning — are the supporting machinery that keeps a bad record, a traffic spike, or a schema change from taking the whole pipeline down.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="An event is delivered twice after a crash, but upserting by event id leaves one row" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delivered twice, counted once</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="56.1" text-anchor="middle">Kafka</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="64,66 64,234"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="56.1" text-anchor="middle">Consumer</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,66 200,234"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="38" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="56.1" text-anchor="middle">Warehouse</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="336,66 336,234"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,92 190,92"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,92L190,96.5L190,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="86" text-anchor="middle">event 7</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,116 326,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M334,116L326,120.5L326,111.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="110" text-anchor="middle">upsert 7</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,135 207,149"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,149 207,135"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="146" text-anchor="start">crash, no commit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,176 190,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,176L190,180.5L190,171.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="170" text-anchor="middle">event 7 again</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,200 326,200"/>
+  <path fill="currentColor" fill-opacity=".8" d="M334,200L326,204.5L326,195.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="194" text-anchor="middle">upsert 7 again</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,224 74,224"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,224L74,219.5L74,228.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="218" text-anchor="middle">commit offset</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="240" width="146" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="313" y="258.1" text-anchor="middle">one row for event 7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="254" text-anchor="start">Delivery: at least once.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="271" text-anchor="start">Effect: exactly once.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">It works because the write is keyed on the event id.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6810,6 +7699,52 @@ This is the **integration topic** — no new concepts, just the disciplined appl
 **Mental model**
 
 Every DE design question is the same shape: **data comes from somewhere, gets moved and transformed, gets stored, gets served — and must survive failure.** So drive every answer through the pipeline spine: **source → ingest → process → store → serve**, with **reliability** (idempotency, exactly-once, replay) threaded underneath. Concretely, four beats: **(1) Restate** the problem and confirm what "done" means. **(2) Assumptions** — pin the numbers that change the design: volume (GB or PB?), velocity (events/sec?), latency SLA (seconds or hours?), freshness, query patterns, team maturity. These are 80% of the decision; the interviewer often leaves them unstated to see if you'll ask. **(3) Data model & flow** — draw the pipeline, name the tools **and why**, model the tables (star schema, grain, SCD). **(4) Tradeoffs** — every choice costs something; say what, and land on batch-vs-streaming, cost-vs-latency, normalized-vs-denormalized. Interviewers hire the candidate who **reasons about tradeoffs**, not the one who name-drops the most tools.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A decision path where batch is the default and streaming needs three yes answers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Batch or streaming?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="34" width="196" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="51.6" text-anchor="middle">Does anyone use</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="66.6" text-anchor="middle">sub-minute freshness?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,55 244,55"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,55L244,59.5L244,50.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="48" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="38" width="132" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="53.6" text-anchor="middle">Batch</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="68.6" text-anchor="middle">daily reports</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,76 112,91"/>
+  <path fill="var(--accent)" d="M112,99L107.5,91L116.5,91Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="92" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="100" width="196" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="117.6" text-anchor="middle">Does the logic work per</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="132.6" text-anchor="middle">event or per window?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,121 244,121"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,121L244,125.5L244,116.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="114" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="100" width="132" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="117.6" text-anchor="middle">Batch</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="132.6" text-anchor="middle">full sort, retrain</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,142 112,157"/>
+  <path fill="var(--accent)" d="M112,165L107.5,157L116.5,157Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="158" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="166" width="196" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="183.6" text-anchor="middle">Can the team run state,</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="198.6" text-anchor="middle">late data and on-call?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,187 244,187"/>
+  <path fill="currentColor" fill-opacity=".8" d="M252,187L244,191.5L244,182.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="180" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="166" width="132" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="183.6" text-anchor="middle">Micro-batch</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="198.6" text-anchor="middle">the middle ground</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="112,208 112,223"/>
+  <path fill="var(--accent)" d="M112,231L107.5,223L116.5,223Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="224" text-anchor="start">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="232" width="196" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="246.6" text-anchor="middle">Streaming</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="261.6" text-anchor="middle">fraud, alerts, personalization</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="288" text-anchor="middle">Batch is the default. Streaming has to earn its cost.</text>
+</svg>
+```
 
 **Key terms**
 

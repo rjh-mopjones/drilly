@@ -42,6 +42,37 @@ The bedrock of object-oriented design: the four pillars (encapsulation, abstract
 
 Stop thinking of an object as "a bag of data." Think of it as **a small machine that hides its wiring and exposes buttons**. The data (state) is private; the buttons (methods) are the public contract. You send a message ("do this") and the object decides how — that decision, resolved at runtime against the object's *actual* type, is polymorphism. Encapsulation draws the boundary of the machine; abstraction decides which buttons are worth exposing; inheritance and composition are two ways to build a bigger machine from smaller ones. The single most important senior instinct is: **model behaviour and responsibility, not data structure.** A `BankAccount` is not "a number called balance" — it is a thing that can `deposit`, `withdraw`, and *refuse* an overdraft. When you design classes around what they *do* and what they *protect*, the SOLID principles and half the GoF patterns fall out naturally. When you design around data fields with getters and setters bolted on, you get an anemic model and every pattern feels like bureaucracy.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A caller presses the buttons of a BankAccount object; its private balance cannot be reached directly" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An object: buttons outside, wiring inside</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="72" width="82" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="98.1" text-anchor="middle">Caller</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="40" width="252" height="150" rx="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="60" text-anchor="middle">BankAccount</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="128" y="74" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="92.1" text-anchor="middle">deposit</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="128" y="110" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="178" y="128.1" text-anchor="middle">withdraw</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,88 118,88"/>
+  <path fill="var(--accent)" d="M126,88L118,92.5L118,83.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,104 108,104 108,124 118,124"/>
+  <path fill="var(--accent)" d="M126,124L118,128.5L118,119.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="262" y="74" width="114" height="64" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="92" text-anchor="middle">private state</text>
+  <text fill="currentColor" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" x="319" y="110" text-anchor="middle">balance</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="319" y="128" text-anchor="middle">rules it protects</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,88 252,88"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,88L252,92.5L252,83.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,124 252,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,124L252,128.5L252,119.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="49,116 49,168 130,168"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134,162 146,174"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134,174 146,162"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="172" text-anchor="start">no way in: state is hidden</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="208" text-anchor="middle">The object decides how to answer, and can refuse an overdraft.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Class** — a blueprint: fields + methods + a construction contract. Compile-time concept.
@@ -397,6 +428,53 @@ How objects connect, and how to draw it. The relationship taxonomy every design 
 
 Every relationship answers two questions: **"who knows about whom?"** (the arrow direction, coupling) and **"who owns whose lifetime?"** (the diamond, memory/deletion semantics). Picture the arrows as *dependencies pointing toward what you depend on* — if `Order` points to `Customer`, `Order` breaks when `Customer` changes, not vice versa. Picture the diamonds as *destructors*: composition (filled diamond) means "when I die, my parts die with me" — a `House` owns its `Room`s, delete the house and the rooms are gone. Aggregation (hollow diamond) means "I hold these but I didn't create them and they outlive me" — a `Team` holds `Player`s, disband the team and the players persist. The whole art of reading a class diagram is turning these glyphs back into sentences: "an Order *has* one Customer, *owns* many LineItems, and *uses* a PaymentGateway." If you can narrate a diagram in plain English and redraw a described system in boxes, you have this topic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Deleting a House deletes its Rooms; disbanding a Team leaves its Players" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delete the whole: what happens to the parts?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Composition: owns</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Aggregation: holds</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,34 200,218"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="55" y="54" width="90" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="71.1" text-anchor="middle">House</text>
+  <polygon fill="var(--accent)" stroke="var(--accent)" stroke-width="1.4" points="100,80 106,88 100,96 94,88"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,96 100,104"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,114 55,104 145,104 145,114"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="114" width="78" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="132.1" text-anchor="middle">Room</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="106" y="114" width="78" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="132.1" text-anchor="middle">Room</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="100" y="162" text-anchor="middle">delete the House</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="55" y="172" width="90" height="24" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,178 106,190"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="94,190 106,178"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="204" width="78" height="24" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="49,210 61,222"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="49,222 61,210"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="204" width="78" height="24" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="139,210 151,222"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="139,222 151,210"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="255" y="54" width="90" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="71.1" text-anchor="middle">Team</text>
+  <polygon fill="none" stroke="var(--accent)" stroke-width="1.8" points="300,80 306,88 300,96 294,88"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,96 300,104"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,114 255,104 345,104 345,114"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="216" y="114" width="78" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="132.1" text-anchor="middle">Player</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="114" width="78" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="132.1" text-anchor="middle">Player</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="162" text-anchor="middle">disband the Team</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="255" y="172" width="90" height="24" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="294,178 306,190"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="294,190 306,178"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="204" width="78" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="220.1" text-anchor="middle">Player</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="204" width="78" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="220.1" text-anchor="middle">Player</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="245" text-anchor="middle">parts die with it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="245" text-anchor="middle">parts live on</text>
+</svg>
+```
+
 **Key terms**
 
 - **Association** — a structural "knows-a" link; one object holds a reference to another (a plain line/arrow). "A `Teacher` teaches `Student`s."
@@ -738,6 +816,43 @@ The five object-oriented design principles that Robert C. Martin grouped under t
 **Mental model**
 
 SOLID is five answers to one question: **"how do I make code that survives change?"** Requirements churn; the enemy is a change that forces edits to scatter across many classes, or that breaks callers you didn't touch. Each principle attacks one flavour of that pain. **SRP** keeps unrelated reasons-to-change in separate classes so one change touches one place. **OCP** lets you add behaviour by adding a class, not editing a switch statement. **LSP** guarantees polymorphism actually works — that a subtype won't surprise code written against the base. **ISP** stops a change to one capability from forcing recompiles/reimplementations of clients that don't use it. **DIP** points dependencies at stable abstractions so volatile details can change underneath. Read them together and they describe a single style: **small classes with single responsibilities, depending on interfaces, extended by adding new implementations rather than editing old ones.** The trap is treating them as a checklist to maximise — over-applied, they produce a fog of one-method interfaces and factories. The mature reading: apply them where change actually hurts.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="One design annotated with where each SOLID principle acts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where each letter acts in one design</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="62" width="112" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="88.1" text-anchor="middle">Policy class</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="62" width="124" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="222" y="80.6" text-anchor="middle">Small interface</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="95.6" text-anchor="middle">only what is used</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,84 150,84"/>
+  <path fill="var(--accent)" d="M158,84L150,88.5L150,79.5Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="20" cy="50" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="54.5" text-anchor="middle">S</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="139" cy="68" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="72.5" text-anchor="middle">D</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="272" cy="50" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="272" y="54.5" text-anchor="middle">I</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="166" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="187.1" text-anchor="middle">Version A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="166" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="187.1" text-anchor="middle">Version B</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="272" y="166" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="187.1" text-anchor="middle">New version</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="68,166 68,140 332,140 332,166"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,166 200,140"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="222,140 222,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M222,108L226.5,116L217.5,116Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="238" cy="124" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="238" y="128.5" text-anchor="middle">L</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="128" text-anchor="start">each one can stand in</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="382" cy="156" r="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="382" y="160.5" text-anchor="middle">O</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="216" text-anchor="middle">added, nothing edited</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">S one reason to change. O add, do not edit. L no surprises.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">I narrow interfaces. D depend on the abstraction.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1082,6 +1197,43 @@ The heuristics that sit above SOLID and beneath the GoF patterns — the working
 **Mental model**
 
 Principles are not rules — they are *forces* you balance. Every one of them can be over-applied into its own pathology: DRY taken too far couples unrelated code through a false abstraction; KISS taken too far ships a rigid design that can't flex; composition over inheritance taken too far produces a fog of tiny delegating classes. The senior move is to name the force, name the counter-force, and say where the line is *for this change*. The deeper unifying idea is **encapsulate what varies**: find the thing that changes, wrap it behind a stable interface, and let the rest of the system depend on the interface rather than the variation. Almost every principle here — and almost every GoF pattern — is a special case of that one sentence. Strategy encapsulates a varying algorithm; Factory encapsulates a varying construction; program-to-an-interface encapsulates a varying implementation. When you internalise "identify what changes and isolate it," the individual principles stop being a list to memorise and become one idea applied in different places.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Each principle sits between too little and too much; every extreme has its own failure" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Principles are forces to balance</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="48" text-anchor="start">Too little</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="392" y="48" text-anchor="end">Too far</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="62" text-anchor="middle">DRY</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,76 278,76"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="69" width="32" height="14" rx="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,71 122,81"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="278,71 278,81"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="73" text-anchor="start">one fact kept</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="88" text-anchor="start">in many places</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="73" text-anchor="end">couples code that</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="88" text-anchor="end">is unrelated</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="120" text-anchor="middle">KISS</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,134 278,134"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="127" width="32" height="14" rx="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,129 122,139"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="278,129 278,139"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="131" text-anchor="start">complexity that</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="146" text-anchor="start">earns nothing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="131" text-anchor="end">rigid design that</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="146" text-anchor="end">cannot flex</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="178" text-anchor="middle">Composition</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,192 278,192"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="185" width="32" height="14" rx="7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,187 122,197"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="278,187 278,197"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="189" text-anchor="start">fragile</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="204" text-anchor="start">base class</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="189" text-anchor="end">fog of tiny</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="204" text-anchor="end">delegating classes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">The balance point moves with the change in front of you:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">find what varies, and put a stable interface around that.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1494,6 +1646,37 @@ The two properties that most predict whether a codebase is a pleasure or a night
 **Mental model**
 
 Picture your system as a graph: nodes are modules, edges are dependencies. **Coupling** is about the *edges* — how many, how thick, and in which direction. **Cohesion** is about what's *inside each node* — does everything in this box belong together? The goal isn't zero coupling (that's isolated islands that can't collaborate) but *loose, deliberate, one-directional* coupling on *stable* abstractions. The single most powerful idea is **dependency inversion**: high-level policy shouldn't depend on low-level detail; both should depend on an abstraction, and you arrange for the abstraction to be *owned by the high-level side*. This flips the naive dependency arrow — instead of `BusinessLogic -> Database`, you get `BusinessLogic -> IRepository <- Database`. The database now depends on the business layer's contract, not vice versa. DI and IoC are just the *mechanics* of achieving that flip: something other than the object itself decides which concrete collaborator it gets. Master the graph view and code review becomes "trace the arrows and ask which point the wrong way."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Before inversion the business logic depends on the database; after, both depend on an interface the business side owns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Inverting the dependency arrow</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Before</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">After</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,36 200,226"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="56" width="130" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="77.1" text-anchor="middle">Business logic</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="35" y="184" width="130" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="205.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,90 100,174"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,182L95.5,174L104.5,174Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="134" text-anchor="start">depends on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108" y="149" text-anchor="start">a detail</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="212" y="56" width="180" height="104" rx="10"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="235" y="64" width="130" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="83.1" text-anchor="middle">Business logic</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="235" y="112" width="130" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="131.1" text-anchor="middle">IRepository</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,94 300,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,110L295.5,102L304.5,102Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="235" y="184" width="130" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="205.1" text-anchor="middle">Database</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,184 300,152"/>
+  <path fill="var(--accent)" d="M300,144L304.5,152L295.5,152Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="310" y="177" text-anchor="start">arrow flipped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">Dashed area: owned by the high-level side.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">The database now depends on its contract.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1970,6 +2153,73 @@ The GoF creational patterns that answer "how should this object get *made*?" —
 **Mental model**
 
 Every creational pattern is one move: **take the decision of what to construct, and where/how, and put it behind a stable seam so callers don't hard-code concrete classes.** They differ only in *what* they abstract. Simple Factory abstracts *a single choice* ("give me a shape for this string") behind one method. Factory Method abstracts *which subclass instantiates the product*, deferring it via inheritance/polymorphism (the base defines the workflow, subclasses decide the concrete product). Abstract Factory abstracts *a whole family* of products that must be used together and stay consistent (all-Windows widgets or all-Mac widgets, never mixed). Builder abstracts *the assembly process* of one complex object — many optional parts, step-by-step, validated at `build()`. When you feel construction pain, ask: *what varies?* One product by a tag → Simple Factory. Which subclass → Factory Method. A consistent family → Abstract Factory. A complex single object with many knobs → Builder. Same meta-principle as everywhere: encapsulate what varies — here, the varying thing is *creation itself*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="What each creational pattern hides: one choice, which subclass, a matching family, or the assembly steps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What varies when you create an object?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="61" text-anchor="start">Simple Factory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="77" text-anchor="start">one choice, by a tag</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="123" text-anchor="start">Factory Method</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="139" text-anchor="start">which subclass creates</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,95 392,95"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="185" text-anchor="start">Abstract Factory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="201" text-anchor="start">a matching family</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,157 392,157"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="247" text-anchor="start">Builder</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="263" text-anchor="start">the assembly steps</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,219 392,219"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="50" width="50" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="195" y="68.1" text-anchor="middle">"box"</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="220,64 238,64"/>
+  <path fill="currentColor" fill-opacity=".8" d="M246,64L238,68.5L238,59.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="50" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="68.1" text-anchor="middle">create</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="312,64 332,64"/>
+  <path fill="var(--accent)" d="M340,64L332,68.5L332,59.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="345" y="55" width="18" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="112" width="70" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="130.1" text-anchor="middle">Base flow</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,126 250,126 250,113 258,113"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="102" width="72" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="117.1" text-anchor="middle">Subclass</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="330,113 336,113"/>
+  <path fill="var(--accent)" d="M344,113L336,117.5L336,108.5Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="356" cy="113" r="8"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,126 250,126 250,139 258,139"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="128" width="72" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="143.1" text-anchor="middle">Subclass</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="330,139 336,139"/>
+  <path fill="var(--accent)" d="M344,139L336,143.5L336,134.5Z"/>
+  <polygon fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" points="356,130 365,146 347,146"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="164" width="76" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="179.1" text-anchor="middle">Windows</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,175 264,175"/>
+  <path fill="var(--accent)" d="M272,175L264,179.5L264,170.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="167" width="16" height="16" rx="2"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="314" cy="175" r="8"/>
+  <polygon fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" points="342,166 351,182 333,182"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="190" width="76" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="205.1" text-anchor="middle">Mac</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="246,201 264,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,201L264,205.5L264,196.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="278" y="193" width="16" height="16" rx="2"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="314" cy="201" r="8"/>
+  <polygon fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" points="342,192 351,208 333,208"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="171" y="241" width="18" height="18" rx="2"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="212" cy="250" r="9"/>
+  <polygon fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" points="244,240 254,258 234,258"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="254" text-anchor="middle">+</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="254" text-anchor="middle">+</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,250 322,250"/>
+  <path fill="var(--accent)" d="M330,250L322,254.5L322,245.5Z"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" x="293" y="244" text-anchor="middle">build()</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="336" y="230" width="44" height="40" rx="6"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="342" y="236" width="12" height="12" rx="2"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="367" cy="242" r="6"/>
+  <polygon fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" points="358,252 365,264 351,264"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="294" text-anchor="middle">Creation is the varying part; callers see only the seam.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2547,6 +2797,44 @@ The creational patterns that are less about *hiding a constructor behind a facto
 
 These patterns answer *"how many, and where do they come from?"* — not *"which concrete class?"* (that is Factory Method / Abstract Factory). Singleton says **one, forever, reachable globally** — powerful and dangerous because global reachability is the same thing as global coupling. Prototype says **copy a live object rather than reconstruct it** — useful when construction is expensive or the object's configuration is easier to *copy* than to *specify*. Object Pool says **borrow, use, return** — the object outlives any single use; the client leases it. The unifying senior insight: all three trade the simplicity of "just `new` it" for control over instance count or cost, and each trade has a real price. Singleton trades testability. Prototype trades the risk of aliased shared mutable state through a botched shallow copy. Object Pool trades the risk of stale state leaking between borrowers and lifecycle bugs (double-return, use-after-return). Reach for them when the pressure they relieve is real and measured — not reflexively.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A shallow copy shares the nested list with the original; a deep copy owns its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cloning a prototype: shallow or deep?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Shallow copy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Deep copy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,36 200,232"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="56" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="77.1" text-anchor="middle">Original</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="56" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="77.1" text-anchor="middle">Clone</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="56" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="77.1" text-anchor="middle">Original</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="56" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="77.1" text-anchor="middle">Clone</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="50,90 50,112 84,112 84,126"/>
+  <path fill="var(--accent)" d="M84,134L79.5,126L88.5,126Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,90 150,112 116,112 116,126"/>
+  <path fill="var(--accent)" d="M116,134L111.5,126L120.5,126Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="136" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="157.1" text-anchor="middle">items list</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="190" text-anchor="middle">one list, two owners</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="212" text-anchor="middle">a write through the clone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="227" text-anchor="middle">corrupts the original</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,90 250,126"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,134L245.5,126L254.5,126Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="350,90 350,126"/>
+  <path fill="currentColor" fill-opacity=".8" d="M350,134L345.5,126L354.5,126Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="136" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="157.1" text-anchor="middle">items list</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="136" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="157.1" text-anchor="middle">items list</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="190" text-anchor="middle">nothing mutable shared</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="212" text-anchor="middle">a write through the clone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="227" text-anchor="middle">stays in the clone</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="258" text-anchor="middle">Java's default clone() is the one on the left.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Singleton** — one instance, one global access point (`getInstance()`), constructor made private.
@@ -2905,6 +3193,74 @@ Structural patterns are about **composition over inheritance made concrete**: in
 - **Facade** invents a **new, simpler interface** in front of many objects — it doesn't wrap one object, it orchestrates several and hides them.
 Ask, for any wrapper: *does it change the interface (Adapter), enhance behavior on the same interface (Decorator), or simplify a whole subsystem (Facade)?* That question resolves 90% of the confusion.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Adapter changes the interface, decorators stack behind the same interface, facade fronts many objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three wrappers, three intents</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="46" text-anchor="start">Adapter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="78.2" y="46" text-anchor="start">changes the interface</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="56" width="70" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="76.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,72 128,72"/>
+  <path fill="currentColor" fill-opacity=".8" d="M136,72L128,76.5L128,67.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="106" y="66" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138" y="56" width="90" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="183" y="76.1" text-anchor="middle">Adapter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,72 278,72"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,72L278,76.5L278,67.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="256" y="66" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="56" width="104" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="76.1" text-anchor="middle">Existing class</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,102 392,102"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="122" text-anchor="start">Decorator</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95.4" y="122" text-anchor="start">same interface, more behaviour, so it stacks</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="150" width="70" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="170.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,166 110,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M118,166L110,170.5L110,161.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="97" y="160" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="132" width="272" height="70" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="140" width="184" height="54" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="148" width="88" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="171.1" text-anchor="middle">File</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="178,166 190,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,166L190,170.5L190,161.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,166 278,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M286,166L278,170.5L278,161.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="170" text-anchor="middle">Buffer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="231" y="170" text-anchor="middle">Unzip</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,214 392,214"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="234" text-anchor="start">Facade</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69.6" y="234" text-anchor="start">one simple front for a whole subsystem</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="254" width="70" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="274.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,270 108,270"/>
+  <path fill="currentColor" fill-opacity=".8" d="M116,270L108,274.5L108,265.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="254" width="76" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="274.1" text-anchor="middle">Facade</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="226" y="242" width="166" height="56" rx="8"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="246,256 262,284"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="290,254 262,284"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="290,254 312,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="334,258 312,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="334,258 358,283"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="374,254 358,283"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="246,256 290,254"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="262,284 312,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="334,258 374,254"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="246" cy="256" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="290" cy="254" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="334" cy="258" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="374" cy="254" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="262" cy="284" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="312" cy="286" r="6"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="358" cy="283" r="6"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194,264 226.1,259.2"/>
+  <path fill="var(--accent)" d="M234,258L226.8,263.6L225.4,254.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="194,276 242.1,282"/>
+  <path fill="var(--accent)" d="M250,283L241.5,286.5L242.6,277.5Z"/>
+</svg>
+```
+
 **Key terms**
 
 - **Adapter (a.k.a. Wrapper)** — converts a class's interface into another interface clients expect.
@@ -3257,6 +3613,51 @@ The remaining four structural patterns — the ones about *trees, indirection, d
 **Mental model**
 
 Group these four by the problem each attacks. **Composite** is about *part-whole hierarchies*: when your data is a tree and you want to stop writing `if (leaf) ... else (loop over children)` everywhere, you give leaves and containers a common interface and recurse. **Proxy** is about *inserting a gatekeeper*: same interface as the real object, but the proxy decides *when and whether* the real work happens (lazily create it, check a permission, marshal a remote call, cache). **Bridge** is about *two independent axes of change*: when you feel a `M x N` subclass explosion coming (`RedCircle, BlueCircle, RedSquare, BlueSquare...`), you split the two dimensions into separate hierarchies joined by a reference — abstraction *has-a* implementor — so you write `M + N` classes instead of `M x N`. **Flyweight** is about *memory pressure from many similar objects*: separate the state that's *shared* (intrinsic — the same for many objects) from the state that's *unique* (extrinsic — passed in per use), and cache/share the intrinsic part. The senior framing: Composite = uniformity over trees; Proxy = controlled indirection; Bridge = decouple two dimensions; Flyweight = share to shrink.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Three shapes times three colours need nine subclasses; bridging the two dimensions needs six classes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Bridge: multiply or add?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">One hierarchy: M x N</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Bridge: M + N</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,36 200,214"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="66" text-anchor="middle">Red</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="66" text-anchor="middle">Blue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="66" text-anchor="middle">Green</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="92" text-anchor="start">Circle</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="74" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="74" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="74" width="40" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="130" text-anchor="start">Square</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="112" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="112" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="112" width="40" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="168" text-anchor="start">Triangle</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="150" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="150" width="40" height="28" rx="5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="150" width="40" height="28" rx="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="206" text-anchor="middle">9 subclasses</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="66" text-anchor="middle">Shape</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="66" text-anchor="middle">Colour</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="74" width="72" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="92.1" text-anchor="middle">Circle</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="74" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="92.1" text-anchor="middle">Red</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="112" width="72" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="130.1" text-anchor="middle">Square</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="112" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="130.1" text-anchor="middle">Blue</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="150" width="72" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="168.1" text-anchor="middle">Triangle</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="150" width="64" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="352" y="168.1" text-anchor="middle">Green</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="286,126 310,126"/>
+  <path fill="var(--accent)" d="M318,126L310,130.5L310,121.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="118" text-anchor="middle">has</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="206" text-anchor="middle">6 classes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Split the two dimensions and join them with a reference.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="245" text-anchor="middle">A new colour is one class, not one per shape.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3702,6 +4103,61 @@ Behavioral patterns are about how objects *interact* and *distribute responsibil
 
 Behavioral patterns answer the question "who does what, and who talks to whom?" Think of them as ways to *decouple the trigger from the reaction*. In **Strategy** you decouple *what to do* from *when to do it*: the context knows *when* it needs an algorithm but delegates *which* algorithm to a plug-in object — swap the object, change the behavior, no `if/else`. In **Observer** you decouple *the event source* from *the reactors*: the subject fires "something changed" into the void and any number of subscribers pick it up — the subject never imports the subscriber. In **Command** you decouple *the invoker* from *the receiver* by reifying the request itself: instead of calling `receiver.doIt()` directly, you hand the invoker a `Command` object it can run later, log, or reverse. The common thread: each replaces a hard-wired method call with an *object you can pass around*, and that indirection buys you extensibility (add a strategy), scalability (add a listener), and time-shifting (queue a command).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="Strategy swaps an algorithm, Observer broadcasts to subscribers, Command queues requests as objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A call becomes an object you can pass around</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="46" text-anchor="start">Strategy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="86.8" y="46" text-anchor="start">swap which algorithm runs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="58" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="79.1" text-anchor="middle">Shipping</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="92,75 126,75"/>
+  <path fill="var(--accent)" d="M134,75L126,79.5L126,70.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="136" y="54" width="92" height="42" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="60" width="80" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="182" y="79.1" text-anchor="middle">Express</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="60" width="134" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="79.1" text-anchor="middle">Standard</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="258,75 230,75"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,110 392,110"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="130" text-anchor="start">Observer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="86.8" y="130" text-anchor="start">the source never knows who reacts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="160" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="181.1" text-anchor="middle">Subject</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="142" width="130" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="156.6" text-anchor="middle">Chart</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,177 222,177 222,152.5 252,152.5"/>
+  <path fill="var(--accent)" d="M260,152.5L252,157L252,148Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="167" width="130" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="181.6" text-anchor="middle">Audit log</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,177 252,177"/>
+  <path fill="var(--accent)" d="M260,177L252,181.5L252,172.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="192" width="130" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="206.6" text-anchor="middle">Email</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,177 222,177 222,202.5 252,202.5"/>
+  <path fill="var(--accent)" d="M260,202.5L252,207L252,198Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="92,177 174,177"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="170" text-anchor="middle">"changed"</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,222 392,222"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="242" text-anchor="start">Command</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="78.2" y="242" text-anchor="start">the request can wait, be logged or be undone</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="260" width="70" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="43" y="281.1" text-anchor="middle">Invoker</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,277 98,277"/>
+  <path fill="currentColor" fill-opacity=".8" d="M106,277L98,281.5L98,272.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="108" y="262" width="50" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="281.1" text-anchor="middle">cmd 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="164" y="262" width="50" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="281.1" text-anchor="middle">cmd 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="220" y="262" width="50" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="281.1" text-anchor="middle">cmd 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="272,277 300,277"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,277L300,281.5L300,272.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="260" width="82" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="281.1" text-anchor="middle">Receiver</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="308" text-anchor="middle">queue or history</text>
+</svg>
+```
+
 **Key terms**
 
 - **Strategy** — a family of interchangeable algorithms behind a common interface, selected at runtime.
@@ -4117,6 +4573,67 @@ This topic covers three behavioral patterns about *controlling flow and behavior
 
 Think of these as three answers to "how do I vary behavior without a giant conditional?" **State** answers "my behavior depends on *what mode I'm in*, and modes have *transitions*" — model each mode as a class, put the mode-specific behavior in it, and let each state know which state comes next. The `if (status == ...)` scattered across every method collapses into polymorphic dispatch on a `State` object. **Template Method** answers "the *overall algorithm* is fixed but a few *steps* differ" — write the sequence once in a base method (`final`, so subclasses can't reorder it) and declare the varying steps as abstract hooks. Control lives in the base; subclasses only supply pieces. **Chain of Responsibility** answers "a request should be offered to a *series* of handlers, and I don't know in advance which one handles it" — link handlers so each either processes the request or passes it along. The sender is decoupled from the receiver, and you can reorder, insert, or remove handlers freely.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="State objects hand over to each other, a template fixes the order of steps, a chain passes the request on" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who decides what happens next?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="46" text-anchor="start">State</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61" y="46" text-anchor="start">the current state picks the next one</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="58" width="90" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="78.1" text-anchor="middle">Draft</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="58" width="104" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="78.1" text-anchor="middle">Moderation</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="58" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="78.1" text-anchor="middle">Published</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,74 130,74"/>
+  <path fill="var(--accent)" d="M138,74L130,78.5L130,69.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="244,74 282,74"/>
+  <path fill="var(--accent)" d="M290,74L282,78.5L282,69.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="267" y="102" text-anchor="middle">admin only</text>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" x="118" y="102" text-anchor="middle">publish()</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,114 392,114"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="134" text-anchor="start">Template Method</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127.5" y="134" text-anchor="start">the base class fixes the order</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="144" width="384" height="46" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="18" y="152" width="80" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="171.1" text-anchor="middle">open</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,167 103,167"/>
+  <path fill="currentColor" fill-opacity=".8" d="M111,167L103,171.5L103,162.5Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="112" y="152" width="80" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="152" y="171.1" text-anchor="middle">parse</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="192,167 197,167"/>
+  <path fill="currentColor" fill-opacity=".8" d="M205,167L197,171.5L197,162.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="152" width="80" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="171.1" text-anchor="middle">save</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="286,167 291,167"/>
+  <path fill="currentColor" fill-opacity=".8" d="M299,167L291,171.5L291,162.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="152" width="80" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="171.1" text-anchor="middle">close</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="152" y="206" text-anchor="middle">subclass fills this step</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,218 392,218"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="238" text-anchor="start">Chain of Responsibility</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="185.9" y="238" text-anchor="start">each handler acts or passes on</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="252" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="272.1" text-anchor="middle">Handler 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,268 137,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,268L137,272.5L137,263.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="252" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="272.1" text-anchor="middle">Handler 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="226,268 243,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M251,268L243,272.5L243,263.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="252" width="80" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="272.1" text-anchor="middle">Handler 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="332,268 349,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M357,268L349,272.5L349,263.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="8,268 30,268"/>
+  <path fill="currentColor" fill-opacity=".8" d="M38,268L30,272.5L30,263.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="186,284 186,294"/>
+  <path fill="var(--accent)" d="M186,302L181.5,294L190.5,294Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="196" y="304" text-anchor="start">handled here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="266" text-anchor="middle">falls</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="281" text-anchor="middle">off</text>
+</svg>
+```
+
 **Key terms**
 
 - **State pattern** — encapsulate state-specific behavior in separate objects; the context delegates to its current state.
@@ -4530,6 +5047,44 @@ The final behavioral group: **Iterator** (traverse a collection's elements seque
 
 These four are about *decoupling a concern from the objects it touches*. **Iterator** decouples *traversal* from the collection: the collection exposes an iterator object that knows how to walk it, so clients loop uniformly over arrays, trees, and hash tables without knowing the internals — and multiple independent traversals can run at once. **Mediator** decouples *object-to-object communication*: instead of N objects each holding references to the others (N² coupling), they all reference one mediator that coordinates them, turning a mesh into a star. **Visitor** decouples *operations* from *the object structure they run on*: rather than adding a method to every class in a hierarchy for each new operation, you write one Visitor holding all the per-type logic and "visit" the structure — letting you add operations without touching the classes. **Memento** decouples *state capture* from the object's public interface: the object hands out an opaque snapshot only it can read, so a caretaker can save/restore state without the object exposing its internals. The unifying theme: pull a cross-cutting concern (traversal, communication, operations, snapshots) *out* of the objects.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Five objects wired directly need ten links; through a mediator they need five" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Mediator: from mesh to star</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Everyone knows everyone</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Everyone knows the hub</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,54 200,210"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="145.5,105 109.7,79.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130.4,165.5 103.7,83.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137.8,165.5 151.5,123.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="69.6,165.5 96.3,83.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="75.6,169.9 145.5,119.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="77.9,176.9 122.1,176.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54.5,105 90.3,79.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="56.8,112.1 143.2,112.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54.5,119.1 124.4,169.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="48.5,123.5 62.2,165.5"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="100" cy="72" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="155.2" cy="112.1" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="134.1" cy="176.9" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="65.9" cy="176.9" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="44.8" cy="112.1" r="12"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,130 300,84"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,130 343.7,115.8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,130 327,167.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,130 273,167.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,130 256.3,115.8"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="300" cy="72" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="355.2" cy="112.1" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="334.1" cy="176.9" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="265.9" cy="176.9" r="12"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="244.8" cy="112.1" r="12"/>
+  <circle fill="var(--accent)" stroke="var(--accent)" stroke-width="1.4" cx="300" cy="130" r="20"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="208" text-anchor="middle">5 objects, 10 links</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="208" text-anchor="middle">5 objects, 5 links</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Add a sixth: five new links on the left, one on the right.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Iterator** — an object that provides sequential access to a collection's elements without revealing its representation.
@@ -4925,6 +5480,46 @@ How to actually *use* the pattern catalog in practice — and, just as important
 
 Think of patterns as **named solutions to recurring design tensions**, not as building blocks you assemble a system from. Every pattern exists to resolve a specific *force*: Strategy resolves "this algorithm varies at runtime"; Observer resolves "N objects must react to one object's change without it knowing them"; Decorator resolves "I need to add responsibilities to individual objects, not a whole class." The correct workflow is **problem → force → pattern**, never **pattern → let me find somewhere to use it**. When you feel a design pain (a `switch` that keeps growing, a class that changes for six unrelated reasons, duplicated conditional logic), *that pain names the pattern*. Absent the pain, adding the pattern is pure cost: more indirection, more classes, more cognitive load, and a reader who now has to understand machinery that buys nothing. The senior instinct is subtractive — the best design is often the one with the fewest moving parts that still absorbs the change you can *actually see coming*, not the change you're imagining.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Start from a design pain, name the force, then pick the pattern; no pain means plain code" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Problem first, pattern last</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="90" y="36" width="190" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="185" y="57.1" text-anchor="middle">Is there a real pain now?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="280,53 300,53"/>
+  <path fill="currentColor" fill-opacity=".8" d="M308,53L300,57.5L300,48.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="293" y="46" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="37" width="82" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="57.1" text-anchor="middle">Plain code</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,70 200,84"/>
+  <path fill="var(--accent)" d="M200,92L195.5,84L204.5,84Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="208" y="86" text-anchor="start">yes: name the force</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,98 392,98"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="108" width="252" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="128.1" text-anchor="middle">Algorithm varies at runtime</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,124 282,124"/>
+  <path fill="var(--accent)" d="M290,124L282,128.5L282,119.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="108" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="128.1" text-anchor="middle">Strategy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="150" width="252" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="170.1" text-anchor="middle">Many must react, unknown to the source</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,166 282,166"/>
+  <path fill="var(--accent)" d="M290,166L282,170.5L282,161.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="150" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="170.1" text-anchor="middle">Observer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="192" width="252" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="212.1" text-anchor="middle">Add duties to single objects</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,208 282,208"/>
+  <path fill="var(--accent)" d="M290,208L282,212.5L282,203.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="192" width="100" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="212.1" text-anchor="middle">Decorator</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="342,232 342,246 60,246"/>
+  <path fill="currentColor" fill-opacity=".8" d="M56,246L64,241.5L64,250.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,239 207,253"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="193,253 207,239"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Never backwards: holding a pattern, looking for a use.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Design force** — a constraint or pressure in the problem (varying algorithm, unknown number of subclasses, cross-cutting concern) that a pattern is built to resolve.
@@ -5180,6 +5775,40 @@ The practical craft of improving a design without changing its behavior. This to
 **Mental model**
 
 Refactoring is **changing the structure of code without changing its observable behavior** — same inputs, same outputs, better shape. The two words that make it safe are *behavior-preserving*: if a change alters what the program does, it's not a refactor, it's a feature or a bug. Think of smells as a **doctor's symptoms**: a long method is a fever, not the disease — it *points* at a problem (this method does too many things, or names a missing abstraction) that a specific refactoring cures. Crucially, a smell is a *hint, not a law*: sometimes the 40-line method really is clearest as one piece. The engine underneath is **small, safe, reversible steps** (Beck's "Tidy First"): make one tiny structural change, run the tests, commit, repeat. This is what lets you improve a scary codebase — you never take a leap you can't undo, and the tests catch you the instant behavior drifts. Separate the two hats: *either* you're refactoring (structure, tests stay green) *or* you're adding behavior (new tests) — never both in the same step.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The refactoring loop: one small structural change, run the tests, commit if green, undo if red" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The refactoring loop</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="60" width="116" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="78.6" text-anchor="middle">One small</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="93.6" text-anchor="middle">structural change</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="172" y="60" width="90" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="78.6" text-anchor="middle">Run</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="93.6" text-anchor="middle">the tests</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="60" width="82" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="86.1" text-anchor="middle">Commit</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,82 162,82"/>
+  <path fill="var(--accent)" d="M170,82L162,86.5L162,77.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="262,82 300,82"/>
+  <path fill="var(--accent)" d="M308,82L300,86.5L300,77.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="285" y="75" text-anchor="middle">green</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="351,60 351,46 66,46 66,50"/>
+  <path fill="var(--accent)" d="M66,59L61.5,51L70.5,51Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="40" text-anchor="middle">next step</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="217,104 217,134 66,134 66,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,106L70.5,114L61.5,114Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="126" text-anchor="start">red: behaviour drifted</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="150" text-anchor="middle">undo the step</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,166 392,166"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="178" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="194.6" text-anchor="middle">Refactoring hat</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="209.6" text-anchor="middle">structure moves, tests hold</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="178" width="184" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="194.6" text-anchor="middle">Feature hat</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="209.6" text-anchor="middle">behaviour moves, new tests</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="240" text-anchor="middle">One hat at a time, never both in the same step.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5530,6 +6159,39 @@ How to turn a tangle of requirements into a clean object model — the design sk
 **Mental model**
 
 A domain model is a **set of objects that mirror the concepts and rules of the problem**, arranged so that the software's structure matches how a domain expert talks. The core move is: *behavior goes with the data it needs* (Information Expert / Tell-Don't-Ask), and *each concept becomes an object that enforces its own rules* (invariants). The most load-bearing decision is **identity vs value**: an **entity** is defined by a continuous identity you track through changes (this specific `Customer`, this `Order` — it has an ID and a lifecycle); a **value object** is defined *entirely by its attributes* and is interchangeable and immutable (a `Money`, a `DateRange`, an `Address` — two with the same fields are the same thing). Get that split right and much of the model falls into place. The second instinct is **altitude**: model at the level the problem actually needs — introduce a concept when it has *behavior or rules*, not because it exists in the world. A perfect model of reality is the *wrong* model; the right one captures exactly the distinctions the software must act on and no more.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="An entity keeps its identity while attributes change; a value object is its attributes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same thing, or same value?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="46" text-anchor="start">Entity: followed by its ID</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="56" width="116" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="76.6" text-anchor="middle">ID 42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="91.6" text-anchor="middle">old address</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,80 132,80"/>
+  <path fill="var(--accent)" d="M140,80L132,84.5L132,75.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="56" width="116" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="76.6" text-anchor="middle">ID 42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="91.6" text-anchor="middle">new address</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="258,80 266,80"/>
+  <path fill="var(--accent)" d="M274,80L266,84.5L266,75.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="56" width="116" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="76.6" text-anchor="middle">ID 42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="91.6" text-anchor="middle">new name</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="124" text-anchor="middle">Attributes change; it is still the same Customer.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="8,138 392,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="160" text-anchor="start">Value object: it is its attributes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="8" y="170" width="116" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="194.1" text-anchor="middle">Money 10</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="133" y="195" text-anchor="middle">=</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="142" y="170" width="116" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="194.1" text-anchor="middle">Money 10</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="267" y="195" text-anchor="middle">≠</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="170" width="116" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="194.1" text-anchor="middle">Money 12</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Two with equal fields are interchangeable.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="245" text-anchor="middle">To change one, make another: it never mutates.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5919,6 +6581,46 @@ This is where the textbook slogan "favour composition over inheritance" gets for
 
 Think of reuse as answering two orthogonal questions: *"is this an X?"* (substitutability) and *"does this use an X?"* (collaboration). Inheritance answers the first and *forces* the second; composition answers only the second and leaves you free. Inheritance is a compile-time, permanent, whitebox coupling — the subclass sees protected internals and is welded to the superclass's implementation. Composition is a runtime, swappable, blackbox coupling — the outer object holds a reference and talks through an interface. The senior instinct: reach for inheritance **only** when there's a true *is-a* relationship *and* you want subtype polymorphism *and* the base is stable and designed for extension. Everywhere else, hold an object and delegate. Polymorphism itself has three flavours — **subtype** (override + dynamic dispatch), **parametric** (generics), and **ad-hoc** (overloading) — and "program to an interface" is really "depend on the subtype-polymorphism boundary, not the concrete class behind it." Get comfortable saying "I'd model that with a strategy field, not a subclass."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Inheritance welds the subclass to base internals; composition holds a swappable part behind an interface" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Welded in, or plugged in</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Inheritance: is-a</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Composition: has-a</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,36 200,222"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="54" width="180" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="72" text-anchor="middle">Base class</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="84" width="74" height="34" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" x="57" y="105.1" text-anchor="middle">helper()</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="84" width="74" height="34" rx="8"/>
+  <text fill="currentColor" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" x="143" y="105.1" text-anchor="middle">state</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="166" width="140" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="187.1" text-anchor="middle">Subclass</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="57,166 57,128"/>
+  <path fill="var(--accent)" d="M57,120L61.5,128L52.5,128Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="143,166 143,128"/>
+  <path fill="var(--accent)" d="M143,120L147.5,128L138.5,128Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="216" text-anchor="middle">sees the internals,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="231" text-anchor="middle">fixed at compile time</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="54" width="140" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="75.1" text-anchor="middle">Outer object</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,88 300,104"/>
+  <path fill="var(--accent)" d="M300,112L295.5,104L304.5,104Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="240" y="114" width="120" height="24" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="130.1" text-anchor="middle">interface</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="166" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="254" y="187.1" text-anchor="middle">Part A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="166" width="84" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="187.1" text-anchor="middle">Part B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="254,166 254,146"/>
+  <path fill="var(--accent)" d="M254,139L258.5,147L249.5,147Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="348,166 348,148"/>
+  <path fill="currentColor" fill-opacity=".8" d="M348,140L352.5,148L343.5,148Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="216" text-anchor="middle">sees only the interface,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="231" text-anchor="middle">swappable at runtime</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Default to the right; use the left for a stable, true is-a.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Inheritance (is-a)** — a subclass extends a superclass, inheriting state + behaviour and gaining substitutability. Whitebox, compile-time, single (in most languages).
@@ -6252,6 +6954,41 @@ Software's one certainty is that requirements change, and good OO design is larg
 **Mental model**
 
 Design for change by identifying the **axis of variation** — the thing most likely to differ or grow — and putting a **stable abstraction** across it, so new variants plug in behind the interface without the core noticing. The mental picture is a stable core surrounded by a ring of pluggable adapters: the core depends *inward* on abstractions it owns; volatile details (databases, APIs, UI, third-party SDKs) live at the edge and depend inward toward the core. This is the Dependency Inversion Principle scaled up to architecture, and it's exactly what hexagonal architecture draws. The discipline is knowing *which* changes to design for — you can't anticipate everything, and trying to (speculative generality) is as costly as anticipating nothing. The heuristic: don't build the abstraction on the first case, build it on the *second* (the "rule of three"), when the axis of variation is proven rather than guessed. Stable interfaces are a promise; treat every published interface as a contract you'll have to honour or version.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A stable core owns ports; adapters at the edge depend inward" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Ports and adapters: arrows point inward</text>
+  <polygon fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" points="292,142 246,221.7 154,221.7 108,142 154,62.3 246,62.3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="130" text-anchor="middle">Application core</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="147" text-anchor="middle">domain rules,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="162" text-anchor="middle">owns its ports</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="70" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="92.1" text-anchor="middle">REST</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="178" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="200.1" text-anchor="middle">Tests</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="70" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="92.1" text-anchor="middle">Postgres</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="310" y="178" width="82" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="200.1" text-anchor="middle">E-mail</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,88 125,88"/>
+  <path fill="var(--accent)" d="M133,88L125,92.5L125,83.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="90,196 125,196"/>
+  <path fill="var(--accent)" d="M133,196L125,200.5L125,191.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="310,88 275,88"/>
+  <path fill="var(--accent)" d="M267,88L275,83.5L275,92.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="310,196 275,196"/>
+  <path fill="var(--accent)" d="M267,196L275,191.5L275,200.5Z"/>
+  <circle fill="var(--accent)" cx="139" cy="88" r="5"/>
+  <circle fill="var(--accent)" cx="139" cy="196" r="5"/>
+  <circle fill="var(--accent)" cx="261" cy="88" r="5"/>
+  <circle fill="var(--accent)" cx="261" cy="196" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="60" text-anchor="middle">Driving adapters</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="345" y="60" text-anchor="middle">Driven adapters</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="250" text-anchor="middle">Dots: ports, the interfaces the core defines.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269" text-anchor="middle">Swap Postgres for DynamoDB and only that box changes;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">the core never imports a database driver.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6590,6 +7327,62 @@ This topic is the *design* angle on concurrency — how to shape a class so it's
 
 Think of every mutable field as *shared state that needs a guardian*, and think of thread-safety as a property you either *design in* or *delegate*. Three strategies, in order of preference: (1) **don't share mutable state at all** — make the object immutable, and the whole problem evaporates (no writes, no races, free sharing); (2) **confine** the state — keep it thread-local or owned by a single thread so it's never shared; (3) if you must share mutable state, **encapsulate and guard it** — make the fields private, and let every path that touches them go through synchronization the class controls (the Monitor Object). The senior instinct is to reach for (1) first: immutable value objects are the cheapest correct concurrency design, and most "thread-safety bugs" are really "we shared a mutable object we shouldn't have." The second instinct is to be *explicit*: thread-safety is an invisible property, so a class must *state* whether it's safe, under what conditions, and which invariants the lock protects — otherwise callers guess, and guessing is where the data races live.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Three designs in order of preference: immutable, confined, guarded by a lock" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three safe designs, best first</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="48" text-anchor="middle">1. Immutable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="212" text-anchor="middle">no writes, so</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="227" text-anchor="middle">nothing to race</text>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="26" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="66" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="106" cy="66" r="9"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48" text-anchor="middle">2. Confined</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="212" text-anchor="middle">each thread has</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227" text-anchor="middle">its own state</text>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="160" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="200" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="240" cy="66" r="9"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="133,54 133,226"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="48" text-anchor="middle">3. Guarded</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="212" text-anchor="middle">every path goes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="227" text-anchor="middle">through one lock</text>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="294" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="334" cy="66" r="9"/>
+  <circle fill="currentColor" fill-opacity=".75" stroke="currentColor" stroke-width="1.2" cx="374" cy="66" r="9"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="267,54 267,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="26,76 43.5,130.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M46,138L39.3,131.8L47.8,129Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="66,76 66,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,138L61.5,130L70.5,130Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="106,76 88.5,130.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M86,138L84.2,129L92.7,131.8Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="140" width="84" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="164" text-anchor="middle">read only</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,76 160,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M160,138L155.5,130L164.5,130Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="144" y="140" width="32" height="40" rx="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,76 200,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,138L195.5,130L204.5,130Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="184" y="140" width="32" height="40" rx="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,76 240,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,138L235.5,130L244.5,130Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="224" y="140" width="32" height="40" rx="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,76 314.8,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M320,106L311.4,102.9L318.2,97Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="334,76 334,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M334,106L329.5,98L338.5,98Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="374,76 353.2,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M348,106L349.8,97L356.6,102.9Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="300" y="108" width="68" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="124.1" text-anchor="middle">lock</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="334,132 334,138"/>
+  <path fill="var(--accent)" d="M334,146L329.5,138L338.5,138Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="148" width="84" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="168" text-anchor="middle">mutable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Dots: threads. Reach for the leftmost one that fits.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Thread-safe class** — behaves correctly under concurrent access with no external synchronization, preserving its invariants.
@@ -6920,6 +7713,49 @@ The *meta-skill* of low-level design interviews: not any single pattern, but the
 
 Think of an LLD interview as *progressive refinement*, not a single leap to the answer. You move down a ladder of abstraction: **requirements → nouns → responsibilities → relationships → interfaces → classes → code → edges**. Each rung constrains the next, and each is a checkpoint where you sync with the interviewer before descending. The most reliable framing is "nouns become classes, verbs become methods, adjectives become attributes or state" — a first-pass heuristic from CRC-card practice, not a law. The second framing: *design for the change the interviewer will ask for*. They will almost always follow up with "now add a second payment type / a third floor / a new vehicle size," so your job is to locate the axis of variation early and put a polymorphic seam there (Strategy, State, Factory). A design that absorbs the follow-up with a new subclass instead of an `if`-branch is the whole game. You are being watched for *how you think*, not whether you memorized a canonical parking-lot solution.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Eight steps descend from requirements to edge cases, each constraining the next" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A ladder of refinement, one rung at a time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="8" y="36" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="51.6" text-anchor="middle">Requirements</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="124,47.5 142,47.5 142,54.5"/>
+  <path fill="var(--accent)" d="M142,62.5L137.5,54.5L146.5,54.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="45" y="64" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="79.6" text-anchor="middle">Nouns</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="161,75.5 179,75.5 179,82.5"/>
+  <path fill="var(--accent)" d="M179,90.5L174.5,82.5L183.5,82.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="82" y="92" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="107.6" text-anchor="middle">Responsibilities</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="198,103.5 216,103.5 216,110.5"/>
+  <path fill="var(--accent)" d="M216,118.5L211.5,110.5L220.5,110.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="119" y="120" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="177" y="135.6" text-anchor="middle">Relationships</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="235,131.5 253,131.5 253,138.5"/>
+  <path fill="var(--accent)" d="M253,146.5L248.5,138.5L257.5,138.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="148" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="214" y="163.6" text-anchor="middle">Interfaces</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="272,159.5 290,159.5 290,166.5"/>
+  <path fill="var(--accent)" d="M290,174.5L285.5,166.5L294.5,166.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="193" y="176" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="191.6" text-anchor="middle">Classes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="309,187.5 327,187.5 327,194.5"/>
+  <path fill="var(--accent)" d="M327,202.5L322.5,194.5L331.5,194.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="204" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="288" y="219.6" text-anchor="middle">Code</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="346,215.5 364,215.5 364,222.5"/>
+  <path fill="var(--accent)" d="M364,230.5L359.5,222.5L368.5,222.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="267" y="232" width="116" height="23" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="247.6" text-anchor="middle">Edges</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="180" text-anchor="start">Each step down:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="195" text-anchor="start">agree with the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="210" text-anchor="start">interviewer first</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="92" text-anchor="end">Coding before</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="107" text-anchor="end">the top rungs is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="122" text-anchor="end">the top failure mode</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Put a seam where the follow-up will land: a new subclass, not a new if.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Requirement clarification** — the 3-5 minutes up front where you turn an open prompt into a bounded, in-scope problem with explicit assumptions.
@@ -7229,6 +8065,36 @@ Five fully-worked object designs — the ones that come up most in real LLD roun
 **Mental model**
 
 Read each case study as "find the varying dimension, then name the pattern that isolates it." In a **vending machine**, behavior changes with the machine's status (idle → collecting money → dispensing) — that's a lifecycle, so **State**. In an **elevator**, the *scheduling decision* (which request to serve next) is the thing that varies and that you'd want to swap — that's an algorithm, so **Strategy**, while the car's moving/idle/maintenance behavior is **State**. Across **all** of them, *how you charge* (cash, card, coins) and *how you price* vary independently of the core flow — **Strategy** again, sometimes behind a **Factory**. The second mental habit: distinguish the *entities* (things with identity and state — `Account`, `Book`, `ParkingSpot`) from the *services/controllers* (things that orchestrate — `ATM`, `ParkingLot`, `LibraryManager`) from the *value objects* (immutable descriptors — `Money`, `Ticket`, `Address`). Getting that three-way split right prevents the god-class failure mode more than any single pattern does.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Vending machine states: idle, has money, dispensing, with transitions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Vending machine: each status is a class</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="70" width="100" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="88.6" text-anchor="middle">Idle</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="103.6" text-anchor="middle">select: refused</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="70" width="104" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="202" y="88.6" text-anchor="middle">HasMoney</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="103.6" text-anchor="middle">coin: adds more</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="70" width="96" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="88.6" text-anchor="middle">Dispensing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="103.6" text-anchor="middle">all else refused</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,92 140,92"/>
+  <path fill="var(--accent)" d="M148,92L140,96.5L140,87.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="254,92 286,92"/>
+  <path fill="var(--accent)" d="M294,92L286,96.5L286,87.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="62" text-anchor="middle">coin in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="275" y="62" text-anchor="middle">select</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="344,114 344,166 40,166 40,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,116L44.5,124L35.5,124Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="160" text-anchor="middle">item delivered</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="202,114 202,138 76,138 76,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M76,116L80.5,124L71.5,124Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="132" text-anchor="middle">refund</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="8" y="184" width="384" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="205" text-anchor="middle">New status? Add SoldOut as a class; no switch to edit.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">State: what mode am I in. Strategy: which way to pay or price.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -7702,6 +8568,70 @@ The second batch of worked object designs plus a strategy wrap-up. This topic ha
 **Mental model**
 
 Two mental shifts distinguish this set. First, **not every LLD prompt is a GoF-pattern hunt** — the LRU cache and the KV store are *data-structure* designs where the skill is choosing the right structures (hash map + intrusive doubly-linked list for O(1) LRU) and getting the pointer manipulation right, not naming a pattern. Recognizing "this one is about data structures, not patterns" is itself senior judgment. Second, several of these are fundamentally about **decoupling producers from consumers**: pub/sub, the logger, and notifications all separate "something happened" from "who reacts," which is the **Observer** family. The reusable move is: model the *event* as an object, keep a registry of subscribers/handlers, and iterate. For the board games, the recurring insight is separating *rules* (what moves are legal — Strategy per piece) from *state* (whose turn, board contents, game status — often State), so chess and tic-tac-toe share a skeleton. The playbook then generalizes: whatever the nouns, the process and the trade-off narration are the transferable skill.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="LRU cache: a hash map points at nodes in a doubly linked list ordered by recency" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">LRU cache: hash map plus linked list</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="8" y="44" text-anchor="start">Hash map: key to node, O(1)</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="54" width="68" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="71.1" text-anchor="middle">key A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="166" y="54" width="68" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="71.1" text-anchor="middle">key B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="54" width="68" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="71.1" text-anchor="middle">key C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,80 96,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,104L91.5,96L100.5,96Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,80 200,96"/>
+  <path fill="var(--accent)" d="M200,104L195.5,96L204.5,96Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="304,80 304,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,104L299.5,96L308.5,96Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="125" text-anchor="start">head</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="125" text-anchor="end">tail</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="106" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="125.1" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="106" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="125.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="106" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="125.1" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="43,121 55,121"/>
+  <path fill="currentColor" fill-opacity=".8" d="M61,121L53,125.5L53,116.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M37,121L45,116.5L45,125.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,121 159,121"/>
+  <path fill="currentColor" fill-opacity=".8" d="M165,121L157,125.5L157,116.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M131,121L139,116.5L139,125.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,121 263,121"/>
+  <path fill="currentColor" fill-opacity=".8" d="M269,121L261,125.5L261,116.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M235,121L243,116.5L243,125.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="345,121 361,121"/>
+  <path fill="currentColor" fill-opacity=".8" d="M367,121L359,125.5L359,116.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M339,121L347,116.5L347,125.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="158" text-anchor="middle">get(B): unlink it, move it to the head</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="189" text-anchor="start">head</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="392" y="189" text-anchor="end">tail</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="62" y="170" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="189.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="166" y="170" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="189.1" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="170" width="68" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="304" y="189.1" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="43,185 55,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M61,185L53,189.5L53,180.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M37,185L45,180.5L45,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,185 159,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M165,185L157,189.5L157,180.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M131,185L139,180.5L139,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="241,185 263,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M269,185L261,189.5L261,180.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M235,185L243,180.5L243,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="345,185 361,185"/>
+  <path fill="currentColor" fill-opacity=".8" d="M367,185L359,189.5L359,180.5Z"/>
+  <path fill="currentColor" fill-opacity=".8" d="M339,185L347,180.5L347,189.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="96" y="218" text-anchor="middle">most recent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="304" y="218" text-anchor="middle">evicted when full</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">Prev and next pointers let any node leave in O(1).</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="259" text-anchor="middle">The skill here is the data structure, not a GoF pattern.</text>
+</svg>
+```
 
 **Key terms**
 

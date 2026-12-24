@@ -55,6 +55,32 @@ A test suite is a **machine for producing confidence**. You are not trying to pr
 - **Cost-of-a-bug curve** — the cost of a defect rises the later it's caught (dev → CI → staging → prod).
 - **Confidence** — the actual product of testing; the freedom to ship and change without fear.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Test pyramid with a wide unit base beside a testing trophy whose widest layer is integration tests" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two shapes for a test suite</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="40" text-anchor="middle">Test pyramid</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="40" text-anchor="middle">Testing trophy</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M100,50L100,50L127.2,98L72.8,98Z"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M72.8,98L127.2,98L155.5,148L44.5,148Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M44.5,148L155.5,148L185,200L15,200Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="92" text-anchor="middle">E2E</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="129" text-anchor="middle">Integration</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="173" text-anchor="middle">Unit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="189" text-anchor="middle">many, fast</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="52" width="66" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="70.1" text-anchor="middle">E2E</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="82" width="170" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="105.6" text-anchor="middle">Integration</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="295" y="120.6" text-anchor="middle">most of the effort</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="240" y="138" width="110" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="156.1" text-anchor="middle">Unit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="225" y="168" width="140" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="188.1" text-anchor="middle">Static analysis</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="222" text-anchor="middle">For speed and isolation</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="295" y="222" text-anchor="middle">For confidence per effort</text>
+</svg>
+```
+
 **Why interviewers ask this**
 
 This topic separates people who *write tests because they're told to* from people who *reason about testing as design*. A junior says "we test to make sure the code works." A senior says "we test to buy the confidence to change code quickly, and we spend our test budget where the risk is." The pyramid-vs-trophy debate is a favorite because there's no dogmatic right answer — interviewers want to see you weigh speed, confidence, and maintenance cost rather than recite a shape you read in a blog. The "test behavior not implementation" principle is the single strongest signal: candidates who've been burned by brittle, mock-heavy suites articulate it instinctively; candidates who haven't will proudly describe tests that assert on private methods. Expect follow-ups that probe whether you understand testing's *limits* — that green tests don't mean bug-free, that coverage is a floor, that some things (concurrency, UX) resist automated testing.
@@ -354,6 +380,33 @@ The vocabulary and structure of testing — the different **levels** at which yo
 **Mental model**
 
 Think of test levels as a **zoom lens on your system**, and test types as **what you're looking for** through that lens. Zoom all the way in and you see one function in isolation — that's a **unit** test: fast, precise, but blind to how pieces fit. Zoom out and you see a few components talking to each other, maybe a real database — that's **integration**: slower, less precise about *where* a failure is, but it catches the wiring bugs unit tests miss. Zoom all the way out and you drive the whole system like a user would, through the real UI — that's **end-to-end**: maximum realism, maximum confidence that it actually works, but slow, flaky, and vague about root cause. Independently, *what* you check is the type: **functional** (does it do the right thing?) vs **non-functional** (is it fast/secure/usable enough?), and *how much you can see inside* is your box color: **black** (only the interface), **white** (the code), **gray** (some of both). A good suite deliberately picks a level *and* a type for each risk, rather than defaulting everything to one.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Nested frames: a unit test covers one function, an integration test adds the real database, an end-to-end test covers the whole system from the UI" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Three zoom levels on one system</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="40" width="380" height="182" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="59" text-anchor="start">End-to-end: everything, as a user would</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="72" width="272" height="138" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="91" text-anchor="start">Integration: a real boundary</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="102" width="150" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="134" y="121" text-anchor="start">Unit: one piece</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="132" width="62" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="158.1" text-anchor="middle">UI</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="132" width="114" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="158.1" text-anchor="middle">Function</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="302" y="132" width="68" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="150.6" text-anchor="middle">Real</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="165.6" text-anchor="middle">database</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,154 132,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M140,154L132,158.5L132,149.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="254,154 294,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,154L294,158.5L294,149.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="252" text-anchor="start">Unit: fast, precise</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="252" text-anchor="end">E2E: slow, realistic</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="140,248 250,248"/>
+  <path fill="var(--accent)" d="M258,248L250,252.5L250,243.5Z"/>
+</svg>
+```
 
 **Key terms**
 
@@ -692,6 +745,34 @@ The craft of writing good unit tests — the base of the pyramid and the tests y
 **Mental model**
 
 A unit test is a **tiny, fast experiment on one behavior**: put the system in a known state, do one thing, check one outcome. The whole art is keeping each test *focused* (so a failure names its cause), *isolated* (so it can't be broken by other tests or the outside world), and *coupled to behavior rather than mechanism* (so it survives refactoring). The mental trap to avoid is thinking of unit tests as "testing the code" — you're testing the *contract*, the promise the unit makes to its callers. If you find yourself reaching into private methods, asserting on internal state, or verifying "it called this helper," you've stopped testing the contract and started testing the mechanism — and mechanism is exactly what you want to be free to change. The best unit tests read like *specifications*: "given an empty cart, the total is zero"; "given a GOLD customer, they get 20% off." Someone should be able to read your test names and understand what the unit *does*, without ever opening the implementation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A behavior test touches only the public contract and survives refactoring; an internals test reaches a private helper and breaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Test the contract, not the mechanism</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="42" width="200" height="176" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="42" width="66" height="176" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="223" y="126" text-anchor="middle">Public</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="223" y="141" text-anchor="middle">contract</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="268" y="64" width="112" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="87.1" text-anchor="middle">Private helper</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="128" text-anchor="middle">mechanism:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="143" text-anchor="middle">free to change</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="268" y="162" width="112" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="324" y="185.1" text-anchor="middle">Internal state</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="132" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="79.6" text-anchor="middle">Behavior test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="94.6" text-anchor="middle">checks the outcome</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="142,83 182,83"/>
+  <path fill="var(--accent)" d="M190,83L182,87.5L182,78.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="76" y="126" text-anchor="middle">survives a refactor</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="156" width="132" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="177.6" text-anchor="middle">Internals test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="192.6" text-anchor="middle">checks how it works</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="142,181 260,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,181L260,185.5L260,176.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="224" text-anchor="middle">breaks on a refactor</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1144,6 +1225,46 @@ Test doubles are the stand-in objects you swap in for a system's real collaborat
 
 A test double replaces a real dependency. The five types differ along one axis: **how much behaviour they carry, and whether the test asserts against them**. A **dummy** carries nothing — it just fills a parameter slot. A **stub** carries canned answers — it feeds inputs *into* the system under test (SUT). A **spy** is a stub that also records how it was called, so you can inspect calls after the fact. A **mock** is pre-programmed with expectations and *fails the test itself* if those calls don't happen as specified — it verifies interactions. A **fake** carries a real, working, lightweight implementation (an in-memory database, a hash-map repository) — it behaves correctly but isn't production-grade. The deeper split: stubs/fakes support **state verification** (run the SUT, then assert on the resulting state or return value), while mocks support **interaction verification** (assert that the SUT *called* its collaborators in a particular way). Reach for state verification by default; interaction verification only when the interaction *is* the behaviour (an email was sent, a payment was charged).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="A stub feeds inputs into the system under test and a mock checks the calls coming out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Stubs feed in, mocks check what comes out</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="36" width="110" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="55.1" text-anchor="middle">Test</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,66 200,86"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,94L195.5,86L204.5,86Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="84" text-anchor="start">act</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="94" width="98" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="119.6" text-anchor="middle">Stub</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="134.6" text-anchor="middle">canned answers</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="145" y="94" width="110" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="119.6" text-anchor="middle">System</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="134.6" text-anchor="middle">under test</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="94" width="96" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="119.6" text-anchor="middle">Mock</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="134.6" text-anchor="middle">expects calls</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="106,130 137,130"/>
+  <path fill="currentColor" fill-opacity=".8" d="M145,130L137,134.5L137,125.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="121" text-anchor="middle">inputs</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="255,130 288,130"/>
+  <path fill="var(--accent)" d="M296,130L288,134.5L288,125.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="275" y="121" text-anchor="middle">calls</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="180,152 180,174 98,174 98,188"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,196L93.5,188L102.5,188Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="344,152 344,188"/>
+  <path fill="var(--accent)" d="M344,196L339.5,188L348.5,188Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="8" y="196" width="180" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="213.1" text-anchor="middle">State verification</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="228.1" text-anchor="middle">assert on the result</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="243.1" text-anchor="middle">the default</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="196" width="188" height="56" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="213.1" text-anchor="middle">Interaction verification</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="228.1" text-anchor="middle">assert on the calls made</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="243.1" text-anchor="middle">when the call is the point</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="274" text-anchor="middle">Dummy: fills a slot. Spy: a stub that records calls.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="289" text-anchor="middle">Fake: a light version that really works.</text>
+</svg>
+```
+
 **Key terms**
 
 - **SUT** — system under test; the unit whose behaviour you're actually asserting on.
@@ -1551,6 +1672,43 @@ Integration tests verify that *units work correctly together* — that your code
 
 An integration test replaces *fewer* things with doubles than a unit test does. On a spectrum from "everything doubled" (pure unit) to "nothing doubled" (full e2e), integration tests sit in the middle: exercise a real slice — your code plus a real database, or two services plus the network between them — while still doubling the things that are genuinely external or out of scope. The key insight is that **the seams between components are where integration bugs hide**, and doubling those seams (as unit tests do) hides the bug by definition. A repository unit-tested against a mock ORM proves nothing about whether the SQL is valid; only running it against a real Postgres does. So integration tests deliberately un-mock the interesting boundary. The design tension is **fidelity vs cost**: the more real dependencies you include, the more real bugs you catch, but the slower and flakier the test becomes. You buy exactly as much reality as the risk warrants.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A repository with invalid SQL passes against a mock and fails against a real database" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The bug hides in the seam</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="42" text-anchor="start">Seam doubled: unit test</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="52" width="106" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="72.6" text-anchor="middle">Repository</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="87.6" text-anchor="middle">invalid SQL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="146" y="52" width="120" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="72.6" text-anchor="middle">Mock ORM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="87.6" text-anchor="middle">accepts anything</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="52" width="94" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="72.6" text-anchor="middle">Passes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="87.6" text-anchor="middle">bug ships</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="116,76 138,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M146,76L138,80.5L138,71.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="266,76 288,76"/>
+  <path fill="currentColor" fill-opacity=".8" d="M296,76L288,80.5L288,71.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="138" text-anchor="start">Seam real: integration test</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="148" width="106" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="63" y="168.6" text-anchor="middle">Repository</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="63" y="183.6" text-anchor="middle">invalid SQL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="148" width="120" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="168.6" text-anchor="middle">Real Postgres</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="183.6" text-anchor="middle">rejects the SQL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="148" width="94" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="343" y="168.6" text-anchor="middle">Fails</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="343" y="183.6" text-anchor="middle">bug caught</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,172 138,172"/>
+  <path fill="var(--accent)" d="M146,172L138,176.5L138,167.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="266,172 288,172"/>
+  <path fill="var(--accent)" d="M296,172L288,176.5L288,167.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,116 390,116"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222" text-anchor="middle">More real parts catch more real bugs,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">but the test gets slower and flakier.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Integration test** — verifies two or more components working together against real (or realistic) dependencies.
@@ -1879,6 +2037,37 @@ End-to-end (e2e) tests exercise the *entire system the way a real user does* —
 **Mental model**
 
 An e2e test is a robot user. It launches a real browser, navigates your real app, clicks and types like a person, and asserts on what a person would see. Because it goes through every layer — UI, network, backend, DB — it's the only test that proves the *whole thing actually works together* for a user, which is uniquely valuable confidence. But that same breadth is its curse: it depends on every layer being up, fast, and deterministic, so it inherits the flakiness of all of them combined — a slow network, an animation, an async render, a leftover DB row, any of these can make it fail without a real bug. The governing principle is therefore **scarcity**: e2e tests are so expensive per unit of confidence that you write as *few* as possible, reserving them for the handful of journeys that would be catastrophic if broken (login, checkout, signup). Everything you *can* verify at a lower level, you *should* — e2e is the thin, precious cap on the pyramid, not its body. The inverted anti-pattern — an "ice-cream cone" of mostly e2e tests — produces a slow, flaky suite nobody trusts.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An end-to-end test passes through UI, network, backend and database, and each layer adds a way to flake" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One test, every layer's flakiness</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="238" y="42" text-anchor="start">What can break it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="52" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="73.1" text-anchor="middle">Test</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="82,69 100,69"/>
+  <path fill="var(--accent)" d="M108,69L100,73.5L100,64.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="52" width="112" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="73.1" text-anchor="middle">UI</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="73" text-anchor="start">animation, async render</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,86 164,96"/>
+  <path fill="var(--accent)" d="M164,104L159.5,96L168.5,96Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="104" width="112" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="125.1" text-anchor="middle">Network</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="125" text-anchor="start">slow response</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,138 164,148"/>
+  <path fill="var(--accent)" d="M164,156L159.5,148L168.5,148Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="156" width="112" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="177.1" text-anchor="middle">Backend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="177" text-anchor="start">service slow or down</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,190 164,200"/>
+  <path fill="var(--accent)" d="M164,208L159.5,200L168.5,200Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="108" y="208" width="112" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="229.1" text-anchor="middle">Database</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="229" text-anchor="start">leftover row</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Green only when every layer behaves, so keep</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">E2E for the few critical journeys.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2269,6 +2458,36 @@ TDD is a design discipline disguised as a testing practice: you write a failing 
 
 TDD is not primarily about tests — it's about **feedback on your design, one tiny decision at a time**. Each cycle you make one claim about behavior ("`add(2,3)` returns 5"), watch it fail for the *right reason* (proving the test can fail), write the least code that passes, then improve the structure while the green bar guards you. The failing test is a *specification you can execute*; the passing test is a *regression net*; the refactor step is where the design actually emerges. The reason you write the test first is that it forces you to consume your own API before it exists — you feel the awkwardness of a bad interface immediately, when it costs nothing to change. Think of it as a ratchet: green means "safe to change", red means "stop, something regressed". You never hold more than one broken thing in your head. The tests are a *pleasant side effect* of designing this way; if you only wanted tests, you'd write them after. The discipline is the small steps.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="The red, green, refactor cycle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Red, green, refactor</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="125" y="38" width="150" height="48" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="58.6" text-anchor="middle">Red</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="73.6" text-anchor="middle">write a failing test</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="150" width="140" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="170.1" text-anchor="middle">Green</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="185.1" text-anchor="middle">least code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="200.1" text-anchor="middle">that passes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="150" width="140" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="170.1" text-anchor="middle">Refactor</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="185.1" text-anchor="middle">improve structure</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="200.1" text-anchor="middle">under the green bar</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="275,62 330,62 330,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,150L325.5,142L334.5,142Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,181 158,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,181L158,176.5L158,185.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="80,150 80,62 117,62"/>
+  <path fill="var(--accent)" d="M125,62L117,66.5L117,57.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="108" text-anchor="end">fails for the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="123" text-anchor="end">right reason</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="108" text-anchor="start">next small</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="123" text-anchor="start">claim</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="173" text-anchor="middle">now safe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">The design emerges in the refactor step. Skip it and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">the tests pass over a growing mess.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Red-green-refactor** — the TDD cycle: write a failing test (red), make it pass minimally (green), improve structure (refactor).
@@ -2590,6 +2809,42 @@ BDD is TDD with the conversation moved to the front and the vocabulary shared wi
 **Mental model**
 
 BDD's core insight: most software defects are *misunderstandings*, not coding errors — the code correctly does the wrong thing because "done" was never pinned down. BDD attacks that by having the three roles agree on **concrete examples of behavior** *before* code is written, in a language everyone reads. The Gherkin scenario is the artifact of that conversation, and it happens to be executable, so it doubles as a test and as always-current documentation. The mental shift from TDD is one of *altitude and audience*: TDD tests are for developers and describe units; BDD scenarios are for the whole team and describe features in the user's terms. You write the scenario in the language of the domain ("Given a premium member", not "given `user.tier == 2`"), and a thin **step-definition** layer translates it into automation. Critically, the value is 80% in the *conversation* that produces the examples and 20% in the automation — a team that writes Gherkin without the three-amigos conversation has bought the ceremony and skipped the substance.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Business, development and testing agree a scenario, which step definitions translate into calls on the system" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From conversation to running check</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="122" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="57.1" text-anchor="middle">Business</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,68 71,82"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="139" y="38" width="122" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="57.1" text-anchor="middle">Development</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,68 200,82"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="38" width="122" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="57.1" text-anchor="middle">Testing</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="329,68 329,82"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,82 329,82"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="115,82 115,96"/>
+  <path fill="var(--accent)" d="M115,104L110.5,96L119.5,96Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="236" y="98" text-anchor="start">agree an example</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="104" width="212" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="125.6" text-anchor="middle">Scenario</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="140.6" text-anchor="middle">Given a premium member ...</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="120" text-anchor="start">domain language;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="135" text-anchor="start">runs as a test and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="150" text-anchor="start">serves as the docs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="115,154 115,170"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,178L110.5,170L119.5,170Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="178" width="212" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="197.6" text-anchor="middle">Step definitions</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="212.6" text-anchor="middle">user.tier == 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="198" text-anchor="start">developers' code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="213" text-anchor="start">binds each line</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="115,224 115,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,248L110.5,240L119.5,240Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="248" width="212" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="116" y="268.1" text-anchor="middle">System</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2917,6 +3172,39 @@ This is the craft of choosing *which* inputs to test when you obviously can't te
 **Mental model**
 
 The input space of almost any function is effectively infinite — a 32-bit int alone has four billion values, a string is unbounded. You cannot test them all, so testing is fundamentally a **sampling** problem: pick the few inputs most likely to reveal a bug. These techniques are *principled sampling strategies*. The core realization behind all of them is that inputs cluster into **classes that the code treats identically** — every "age between 18 and 65" flows through the same branch, so testing age 30 and age 42 is nearly redundant, while testing 17, 18, 65, and 66 (the boundaries) is where the value is, because that's where the `<` versus `<=` bugs live. So the workflow is: *partition* the input space into equivalence classes, then *attack the boundaries* of each class, then use *decision tables* when multiple conditions combine, *state-transition* when behavior depends on history, and *pairwise* when you have many parameters. The goal is never "more tests" — it's the *smallest* set of tests that would still catch a realistic bug. A hundred random cases can have worse behavioral coverage than eight designed ones.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Age line split into three partitions with test points at 17, 18, 65 and 66" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Partition, then attack the edges</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="12" y="44" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="63.6" text-anchor="middle">Under 18</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="78.6" text-anchor="middle">another class</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="44" width="132" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="63.6" text-anchor="middle">18 to 65</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="78.6" text-anchor="middle">one class</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="44" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="63.6" text-anchor="middle">Over 65</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="78.6" text-anchor="middle">another class</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="12,130 388,130"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="132,92 132,130"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="268,92 268,130"/>
+  <circle fill="var(--accent)" cx="116" cy="130" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="116" y="153" text-anchor="middle">17</text>
+  <circle fill="var(--accent)" cx="148" cy="130" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="148" y="153" text-anchor="middle">18</text>
+  <circle fill="var(--accent)" cx="252" cy="130" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="252" y="153" text-anchor="middle">65</text>
+  <circle fill="var(--accent)" cx="284" cy="130" r="6"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="284" y="153" text-anchor="middle">66</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="186" cy="130" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="153" text-anchor="middle">30</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="214" cy="130" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="153" text-anchor="middle">42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="182" text-anchor="middle">Filled points: where a wrong &lt; or &lt;= shows up.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="197" text-anchor="middle">Hollow points: same path, so nearly redundant.</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="226" text-anchor="middle">Few chosen cases beat many random ones.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3316,6 +3604,26 @@ How to measure a test suite — and how those measurements mislead you. Two conc
 
 Coverage answers exactly one question: *which lines of production code ran while the tests executed?* That is all. It does **not** tell you whether those lines were **asserted on**, whether the right **inputs** were exercised, or whether the **behaviour** was correct. A test that calls `parse(input)` and asserts nothing gives you 100% coverage of `parse` and catches zero bugs. So treat coverage as a **subtractive** tool: low coverage is a reliable signal that code is *untested* and therefore risky; high coverage is a *weak* signal that code is *well*-tested. The gap between "executed" and "verified" is exactly what **mutation testing** (its own topic) measures. The metrics that actually correlate with shipping quality software are outcome-based — how often do defects escape to production, how fast do you detect and recover, how often does a deploy break — not activity-based (how many tests, what % coverage). Goodhart's Law governs this whole area: the moment a metric becomes a target, people optimise the metric instead of the thing it was a proxy for.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Nested boxes: all code, code executed by tests, code asserted on, with a bug in each" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Executed is not the same as verified</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="380" height="204" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="57" text-anchor="start">All code</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="28" cy="73" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="77" text-anchor="start">bug here: coverage shows the gap</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="90" width="352" height="142" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="109" text-anchor="start">Executed: what coverage counts</text>
+  <circle fill="var(--accent)" cx="46" cy="126" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="58" y="130" text-anchor="start">bug here: line ran, nothing checked it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="42" y="146" width="324" height="74" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="170" text-anchor="start">Asserted on: what catches bugs</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="62" cy="192" r="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="196" text-anchor="start">bug here: a test goes red</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">Mutation testing measures the gap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">between the two inner boxes.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Statement/line coverage** — % of executable statements (or source lines) run by the suite. The most common, weakest metric.
@@ -3597,6 +3905,58 @@ Two related techniques that attack the fundamental weakness of example-based tes
 **Mental model**
 
 Example-based tests encode *specific* input→output pairs you chose by hand; they're only as good as your imagination, and bugs live in the inputs you *didn't* imagine (empty lists, huge numbers, unicode, negative zero, off-by-one boundaries). Property-based testing inverts the burden: **you describe the *rule*, the machine hunts for the counterexample.** The mental shift is from "what should `f(2, 3)` return?" to "what must be true of `f(a, b)` for *every* `a` and `b`?" — a claim about the whole input space. When the framework finds a failing case, **shrinking** automatically reduces it (a 500-element list that fails becomes `[0, 0]`; a huge string becomes `""`), so you debug the *essence* of the bug, not a random mess. Fuzzing is the same philosophy pointed at robustness rather than correctness: don't ask "is the output right," ask "does *any* input make this crash, hang, leak, or corrupt memory." Coverage-guided fuzzers close the loop by mutating inputs toward *new code paths*, so they systematically explore the branches your examples never reached.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Generated inputs land in a failing region that hand-picked examples miss, and the failure shrinks to a minimal case" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Hunt for a counterexample, then shrink it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="40" width="176" height="150" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="58" text-anchor="start">All inputs</text>
+  <ellipse fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="134" cy="140" rx="36" ry="28"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="30" cy="80" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="58" cy="72" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="88" cy="88" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="120" cy="66" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="150" cy="84" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="168" cy="60" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="26" cy="118" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="52" cy="104" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="76" cy="128" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="40" cy="148" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="66" cy="166" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="28" cy="176" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="94" cy="152" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="96" cy="176" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="120" cy="132" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="140" cy="150" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="134" cy="122" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="170" cy="178" r="2.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="104" cy="110" r="2.6"/>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="44" cy="92" r="5.5"/>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="74" cy="108" r="5.5"/>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="56" cy="132" r="5.5"/>
+  <circle fill="var(--accent)" cx="152" cy="136" r="4.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,133 206.6,77.9"/>
+  <path fill="var(--accent)" d="M212,72L209.9,80.9L203.3,74.9Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="212" y="46" width="178" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="64.6" text-anchor="middle">[847, -2, 0, 991, ...]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="79.6" text-anchor="middle">fails, but why?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="301,90 301,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M301,112L296.5,104L305.5,104Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="126" text-anchor="middle">drop elements, still fails</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="301,132 301,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M301,152L296.5,144L305.5,144Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="241" y="152" width="120" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="169.6" text-anchor="middle">[0, 0]</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="184.6" text-anchor="middle">duplicates!</text>
+  <circle stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" cx="20" cy="212" r="5.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="216" text-anchor="start">chosen by hand</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="140" cy="212" r="2.6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="216" text-anchor="start">generated</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="205" width="16" height="13" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="216" text-anchor="start">inputs that fail</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="246" text-anchor="middle">You state the rule; the machine finds the input.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3963,6 +4323,34 @@ The technique that tests your tests. Coverage tells you which code *ran*; mutati
 
 Coverage measures your tests from the *test's* side ("did my test touch this line?"). Mutation testing measures them from the *bug's* side ("if I put a bug here, would any test notice?"). That reframing is the whole point. Think of each mutant as a **synthetic bug**: mutation testing carpet-bombs your code with thousands of plausible small bugs and asks, for each one, "did the safety net catch it?" A **surviving mutant** is a hole in the net — a place where the code could be *wrong in a specific way* and every test would still be green. Crucially, survivors usually point at **missing or weak assertions**, not missing coverage: the line ran, but nothing checked its result, so changing the line changed nothing observable. This is the direct, mechanical proof of "executed ≠ verified." The catch is cost: naively, testing M mutants means running your whole suite M times, which is why mutation testing is applied surgically (critical modules, changed files) rather than continuously across a whole repo.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Three test inputs against original code and a mutant; only the boundary input 100 tells them apart" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Would any test notice this bug?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="54" text-anchor="middle">Test input</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="128" y="38" width="120" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="188" y="56.6" text-anchor="middle">Your code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="71.6" text-anchor="middle">total &gt;= 100</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="38" width="128" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="56.6" text-anchor="middle">Mutant</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="71.6" text-anchor="middle">total &gt; 100</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="92" width="380" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="113" text-anchor="middle">150</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="113" text-anchor="middle">true</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="113" text-anchor="middle">true</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="128" width="380" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="149" text-anchor="middle">50</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="149" text-anchor="middle">false</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="149" text-anchor="middle">false</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="164" width="380" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="185" text-anchor="middle">100</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="185" text-anchor="middle">true</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="326" y="185" text-anchor="middle">false</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Without the last row every result matches:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="235" text-anchor="middle">100% coverage, yet the mutant survives.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">The boundary test kills it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Mutant** — a version of the code with one small deliberate change (a synthetic bug).
@@ -4317,6 +4705,29 @@ Performance testing is non-functional testing: not "is the answer correct?" but 
 
 Think of performance testing as *characterising a curve*, not producing a single number. As you push concurrency up, throughput rises, plateaus, and then the system's latency explodes — the **knee** of that curve is your capacity limit. Every performance test is a probe at some point on that curve: a load test parks you at expected traffic and asks "do we meet SLOs here?"; a stress test walks you past the knee to find *where and how* the system breaks; a soak test parks you at moderate load for hours to expose leaks and slow degradation that a 5-minute run never sees. The second mental shift is **distributions over averages**: a service can have a 40 ms average and a 4-second p99, and it's the p99 that your angriest users feel. You reason in percentiles, at a stated throughput, or you're not reasoning about performance at all. Third: a benchmark measures *your test harness and environment as much as the system under test* — until you've handled warmup, isolated the box, and driven load open-loop, your numbers describe noise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Throughput rises then flattens at the knee, where latency climbs steeply" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One curve, probed at different points</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,44 36,206 386,206"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M36,204C100,140 170,100 240,98L372,98"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M36,190C190,188 238,182 268,156C300,126 320,86 330,48"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="120" text-anchor="start">throughput</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="318" y="58" text-anchor="end">latency</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="248,76 248,206"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="248" y="70" text-anchor="middle">knee</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="128" cy="206" r="4.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="128" y="226" text-anchor="middle">Load, soak</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="241" text-anchor="middle">below the knee</text>
+  <circle fill="var(--accent)" cx="248" cy="206" r="4.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248" y="226" text-anchor="middle">Limit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="241" text-anchor="middle">stops scaling</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="340" cy="206" r="4.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="226" text-anchor="middle">Stress</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="241" text-anchor="middle">past it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="264" text-anchor="middle">offered load rises left to right</text>
+</svg>
+```
+
 **Key terms**
 
 - **Load testing** — drive expected/peak traffic, verify SLOs (latency, throughput, error rate) are met. "Does it cope with Black Friday?"
@@ -4613,6 +5024,29 @@ Async and concurrent code is where good test suites go to become flaky. This top
 **Mental model**
 
 The core problem is **nondeterminism**: with concurrency, the *same* code can execute in many valid orderings, and your test only ever observes one of them per run. A test that passes is telling you "this ordering worked," not "all orderings work." Two failure modes follow. First, tests become **flaky** — they encode a *timing assumption* ("the background task will be done in 100 ms") that's true on your laptop and false on a loaded CI box. Second, tests **miss races** — the buggy interleaving is rare, so a single run almost never hits it. The whole discipline is therefore about *removing timing from the equation* and *forcing the interleavings you care about*. You replace "wait and hope" (`sleep`) with "wait for the actual thing to happen" (await a promise, block on a latch, poll a condition with a timeout). You replace real time with a **fake clock** you advance deliberately. And to hunt races you don't rely on luck — you run under a **race detector** and hammer the code thousands of times. Determinism is the goal; `sleep` is the enemy.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Three timelines: a fixed sleep passes on a laptop, asserts too early on a loaded CI box, and awaiting the signal always works" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A sleep is a guess about timing</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="42" text-anchor="start">sleep, on a laptop</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="52" width="118" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="66" text-anchor="start">work</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,48 210,76"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="66" text-anchor="start">assert: passes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="106" text-anchor="start">sleep, on a loaded CI box</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="116" width="278" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="130" text-anchor="start">work</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,112 210,140"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="151" text-anchor="start">assert: fails, too early</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="12" y="170" text-anchor="start">await the signal, on either machine</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="12" y="180" width="278" height="20" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="18" y="194" text-anchor="start">work</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="294,176 294,204"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="194" text-anchor="start">assert: passes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Waiting for the event itself removes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">the timing assumption.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5012,6 +5446,32 @@ This topic is about where tests actually earn their keep: running automatically,
 
 Think of CI as a **funnel of increasing cost and confidence**, optimised for *how fast it says no*. Cheap, fast checks run first (lint, type-check, unit tests) so 90% of mistakes fail in seconds; expensive, slow checks (integration, e2e) run later and less often, because they cost minutes and infrastructure. The governing metric is **feedback latency** — how long from "I pushed" to "I know if it's broken." Every design choice (ordering, parallelism, sharding, selection, caching) is in service of keeping that latency low *without* sacrificing the confidence to gate merges. The second mental shift is that a pipeline is a **social contract, not just a script**: its job is to let the team merge to `main` fearlessly. That only works if the pipeline is *fast* (so people wait for it), *reliable* (so a red result means something — flakiness is poison here), and *required* (so nobody bypasses it). A slow or flaky pipeline doesn't just waste minutes; it changes behaviour — people batch changes, merge on red, and stop reading failures — which is far more expensive than the compute.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="CI funnel from cheap fast checks to slow end-to-end tests, then a required gate to main" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Say no as early and cheaply as possible</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M12,40L248,40L232,76L28,76Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="63" text-anchor="middle">Lint, type check</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M28,82L232,82L214,118L46,118Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="105" text-anchor="middle">Unit</text>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M46,124L214,124L196,160L64,160Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="147" text-anchor="middle">Integration</text>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M64,166L196,166L180,202L80,202Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="189" text-anchor="middle">E2E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="60" text-anchor="start">most mistakes stop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="75" text-anchor="start">here, in seconds</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="146" text-anchor="start">minutes and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="161" text-anchor="start">infrastructure, so</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="176" text-anchor="start">run later</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,204 130,216"/>
+  <path fill="var(--accent)" d="M130,224L125.5,216L134.5,216Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="224" width="140" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="244.1" text-anchor="middle">main</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="237" text-anchor="start">guarded by a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="212" y="252" text-anchor="start">required check</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Only the changes that survive reach the costly stages.</text>
+</svg>
+```
+
 **Key terms**
 
 - **CI (Continuous Integration)** — automatically build and test every change (ideally every push) so integration problems surface immediately, not at a big merge.
@@ -5291,6 +5751,37 @@ The uncomfortable truth that most testing pain is a *design* problem wearing a *
 **Mental model**
 
 Testability is an *output* of good design, not a separate activity you bolt on. The single most useful reframe: **when a test is hard to write, the code — not the test — is usually telling you something**. Hard to instantiate the class? Too many dependencies — it does too much. Have to mock five things? Too much coupling. Need to sleep or hit a real clock? You've hard-wired an uncontrollable input. The fix is almost always to introduce a **seam** — a place where you can change behavior without editing the code at that spot — most often by **injecting** the dependency instead of constructing or reaching for it. Picture your system as a thin shell of I/O (HTTP, DB, clock, network, randomness) wrapped around a **functional core** of pure decision-making logic. Pure functions are the easiest thing in the world to test: same input, same output, no setup, no mocks, no teardown. So push every decision inward until it's pure, and make the outer shell so dumb (a "humble object") that it barely needs testing. Design-for-test and good design are the same discipline; testability is just the early warning system.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A pure functional core surrounded by a thin shell of HTTP, clock, database and randomness" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Pure core, thin shell</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="380" height="176" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="60" text-anchor="middle">Imperative shell: thin, no decisions</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="86" width="176" height="92" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="113.6" text-anchor="middle">Functional core</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="128.6" text-anchor="middle">all the decisions</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="143.6" text-anchor="middle">same input, same output</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="158.6" text-anchor="middle">no mocks needed</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="86" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="107.1" text-anchor="middle">HTTP</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,103 104,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,103L104,107.5L104,98.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="144" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="165.1" text-anchor="middle">Clock</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="92,161 104,161"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,161L104,165.5L104,156.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="86" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="107.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="308,103 296,103"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288,103L296,98.5L296,107.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="144" width="72" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="165.1" text-anchor="middle">Random</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="308,161 296,161"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288,161L296,156.5L296,165.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="202" text-anchor="middle">each arrow is a seam: injected, not built inside</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">Swap the shell for doubles; test the core directly.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5676,6 +6167,60 @@ The unglamorous machinery that decides whether a test suite is trustworthy or a 
 
 Test data is **part of the test's specification**, not a prerequisite you shove offscreen. The best test data setup makes the test read like a sentence: "given a *user with an expired subscription*, when they check out, then they're prompted to renew." Everything the outcome depends on should be *visible in the test*; everything it doesn't depend on should be a sensible default you never have to think about. That's the whole philosophy behind builders and factories — **explicit about what matters, silent about what doesn't.** The second pillar is **isolation as a hard invariant**: a test must produce the same result whether it runs alone, in a suite, first, last, or in parallel with a thousand others. The way you buy that guarantee is by making each test own its data end-to-end — create what you need, clean up after (or roll back), never rely on data another test left behind. Picture the ideal: every test starts from a known, minimal state and returns the world to that state. Shared fixtures, giant seed files, and "run the suite in this order" are all violations of that invariant, and every one of them eventually shows up as a flaky, order-dependent failure.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Two tests sharing one mutable row interfere; tests that create and roll back their own data do not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Shared data couples tests</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="44" text-anchor="start">Shared fixture</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="74" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="47" y="81.1" text-anchor="middle">Test A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="58" width="88" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="81.1" text-anchor="middle">One row</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="58" width="74" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="353" y="81.1" text-anchor="middle">Test B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="84,77 148,77"/>
+  <path fill="var(--accent)" d="M156,77L148,81.5L148,72.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="69" text-anchor="middle">changes it</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="244,77 308,77"/>
+  <path fill="currentColor" fill-opacity=".8" d="M316,77L308,81.5L308,72.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="69" text-anchor="middle">wrong data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="116" text-anchor="middle">B passes alone and fails after A.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,132 390,132"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="154" text-anchor="start">Each test owns its data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="187" text-anchor="start">Test A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="168" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="187.1" text-anchor="middle">Begin</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,183 135,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,183L135,187.5L135,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="168" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="187.1" text-anchor="middle">Create</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,183 220,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M228,183L220,187.5L220,178.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="168" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="264" y="187.1" text-anchor="middle">Act</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,183 305,183"/>
+  <path fill="currentColor" fill-opacity=".8" d="M313,183L305,187.5L305,178.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="313" y="168" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="187.1" text-anchor="middle">Roll back</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="227" text-anchor="start">Test B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="58" y="208" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="227.1" text-anchor="middle">Begin</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,223 135,223"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,223L135,227.5L135,218.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="208" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="227.1" text-anchor="middle">Create</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="215,223 220,223"/>
+  <path fill="currentColor" fill-opacity=".8" d="M228,223L220,227.5L220,218.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="208" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="264" y="227.1" text-anchor="middle">Act</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,223 305,223"/>
+  <path fill="currentColor" fill-opacity=".8" d="M313,223L305,227.5L305,218.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="313" y="208" width="72" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="349" y="227.1" text-anchor="middle">Roll back</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Every test leaves the world as it found it, so any</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">order, or parallel, gives the same result.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Fixture** — the fixed baseline state/data a test runs against (also: the setup/teardown code that builds it).
@@ -6055,6 +6600,40 @@ The slow-motion catastrophe of a test suite people stop trusting — and how to 
 
 The core reframe: **a flaky test is a bug — in the test, or in the code, but a real bug — not noise to be retried away.** Every flake has a deterministic cause; "flaky" just means you haven't found it yet. The mechanism of harm is *trust erosion*: tests exist to give a binary, reliable signal ("safe to ship / not safe"). Flakiness turns that signal into noise, and a noisy signal is worse than no signal because it trains the team to ignore it — the "cry wolf" effect. So the real cost of a flake isn't the one red build; it's that after enough flakes, a *genuine* regression gets waved through as "probably just flaky, re-run it." That's why the industry response is aggressive: detect flakes automatically, **quarantine** them out of the blocking path immediately (so they stop eroding trust), but then *actually fix them* — because a permanently-quarantined test is a deleted test that's still costing CI minutes. The second half of the mental model is that flakiness usually traces to the same handful of nondeterminism sources, and each has a *known deterministic fix* (inject the clock, wait for a condition not a duration, isolate the state, seed the RNG). Treat every flake as a diagnosis with a named cause and a named remedy.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A flaky test leaves the blocking suite for quarantine, is diagnosed, fixed deterministically and returned" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Quarantine is a stop, not a home</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="63.6" text-anchor="middle">Blocking suite</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="78.6" text-anchor="middle">red means broken</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="42" width="140" height="50" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="63.6" text-anchor="middle">Quarantine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="78.6" text-anchor="middle">runs, never blocks</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="148" width="140" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="169.1" text-anchor="middle">Name the cause</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="184.1" text-anchor="middle">timing, order, state,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="199.1" text-anchor="middle">clock, randomness</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="148" width="140" height="64" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="169.1" text-anchor="middle">Fix the cause</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="184.1" text-anchor="middle">await, isolate data,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="199.1" text-anchor="middle">inject clock, seed</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,67 242,67"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,67L242,71.5L242,62.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="59" text-anchor="middle">flake found</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="320,92 320,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M320,148L315.5,140L324.5,140Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="124" text-anchor="end">owner, deadline</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,180 158,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,180L158,175.5L158,184.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="172" text-anchor="middle">diagnose</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="80,148 80,100"/>
+  <path fill="var(--accent)" d="M80,92L84.5,100L75.5,100Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="90" y="124" text-anchor="start">back in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">Retrying until green skips the whole loop, and one</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="253" text-anchor="middle">day waves through a real regression.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Flaky test** — passes/fails nondeterministically with no code change; result depends on timing, order, or environment.
@@ -6379,6 +6958,36 @@ The tests you cannot run before you ship — and the discipline of shipping safe
 
 Think of it as a control loop, not a phase. Pre-production testing tries to *prevent* defects; production testing accepts that some defects escape and focuses on **detecting fast, limiting blast radius, and reverting fast**. The governing quantity is **MTTR (mean time to recovery)**, not just defect count — if you can detect a bad change in 60 seconds and roll back in 60 more, a bug that reaches 1% of traffic is a non-event. Every technique here optimises one of three levers: **exposure** (how many users see the change — flags, canaries, rings), **observation** (can you tell it's broken — metrics/logs/traces/synthetics/RUM), and **reversal** (how fast can you undo — flag flip, rollback, automated abort). "Deploy" and "release" become *separate* events: you deploy code dark behind a flag, then release it to users gradually while watching signals. Observability is the sensory system that makes the loop closable — without it you are shipping blind, and every production technique degrades into gambling.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Traffic to a new version steps from 1 to 5 to 25 to 100 percent with a check between steps and a rollback path" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Widen exposure only while it stays healthy</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="32" y="176" width="56" height="10" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="170" text-anchor="middle">1%</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="91,180 121,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M129,180L121,184.5L121,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="171" text-anchor="middle">check</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="132" y="160" width="56" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="154" text-anchor="middle">5%</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="191,180 221,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M229,180L221,184.5L221,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="171" text-anchor="middle">check</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="120" width="56" height="66" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="114" text-anchor="middle">25%</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="291,180 321,180"/>
+  <path fill="currentColor" fill-opacity=".8" d="M329,180L321,184.5L321,175.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="171" text-anchor="middle">check</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="332" y="60" width="56" height="126" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="360" y="54" text-anchor="middle">100%</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,186 390,186"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="360,190 360,212 17,212 17,198"/>
+  <path fill="var(--accent)" d="M17,190L21.5,198L12.5,198Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="18" y="180" text-anchor="middle">0%</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="182" y="230" text-anchor="middle">worse than baseline at any step: roll back</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">Deployed is not released: code can sit on</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="267" text-anchor="middle">servers, dark, before the first 1%.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Deploy vs release** — deploy = code is on servers; release = code is serving users. Feature flags decouple them.
@@ -6664,6 +7273,36 @@ The testing types that fall outside the "does the feature work" mainstream but a
 **Mental model**
 
 Functional tests answer "does it do what we intended?" These types answer the questions functional tests structurally *can't*: "can an attacker make it do something we didn't intend?" (security), "can everyone actually use it?" (a11y), "did the pixels/DOM change unexpectedly?" (visual/snapshot), "what did we not think to test?" (exploratory), "does it work on their browser / in their language / against the other team's service?" (compatibility/contract/localization). The organizing principle is **risk-to-technique matching**: each specialized type is a lens tuned to a failure mode automated functional tests miss. Two lenses dominate the trade-off conversation. First, **security = shifting left vs testing right**: SAST/SCA run cheaply and early in CI on every commit; DAST/pentest run later against a deployed app and catch what only appears at runtime; you layer them because each has blind spots. Second, **snapshot/visual tests trade authoring cost for maintenance cost** — they're trivial to *write* and infamous to *maintain*, so their value hinges entirely on discipline. The senior instinct is not "run all of them" but "which risks in *this* system justify which lenses, at what cost."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="SAST and SCA read code early; DAST and pentests attack the running app later; IAST instruments it from inside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Layer them: each is blind somewhere</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="46" text-anchor="start">commit</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="58,42 282,42"/>
+  <path fill="var(--accent)" d="M290,42L282,46.5L282,37.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="46" text-anchor="start">live app</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="70" text-anchor="middle">Early: read the code</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="70" text-anchor="middle">Late: attack the app</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="80" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="96.6" text-anchor="middle">SAST</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="111.6" text-anchor="middle">your own source</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="126" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="142.6" text-anchor="middle">SCA</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="157.6" text-anchor="middle">known CVEs in dependencies</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="80" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="96.6" text-anchor="middle">DAST</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="111.6" text-anchor="middle">from outside, automated</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="126" width="176" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="142.6" text-anchor="middle">Pentest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="157.6" text-anchor="middle">skilled humans</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="184" text-anchor="middle">blind to runtime</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="184" text-anchor="middle">blind to unreached paths</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="198" width="260" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="215.6" text-anchor="middle">IAST</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230.6" text-anchor="middle">an agent inside the running app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">No clean result proves there is nothing to find.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6974,6 +7613,32 @@ The synthesis topic — no new test *type*, but the **judgement** that decides w
 **Mental model**
 
 Testing is **risk management under a budget**, not a quest for certainty. You will never test everything — inputs are effectively infinite — so every strategy is really an allocation: given finite time, where does a test buy the most *reduced risk per unit cost*? Two axes drive every decision. First, **risk = likelihood × impact**: a bug in the payment path (high impact) or a gnarly concurrent algorithm (high likelihood) earns deep, multi-level testing; a static marketing footer earns a smoke check. Second, **cost/confidence per level**: unit tests are cheap, fast, and precise but low-realism; E2E tests are slow, flaky, and expensive but high-realism — so you push each behaviour to the *lowest* level that can meaningfully verify it, and reserve the expensive levels for the few journeys that genuinely need end-to-end confidence. For the interview playbooks, the mental model is a **checklist reflex**: for any "how would you test X," walk happy path → edge/boundary values → error/failure modes → security/auth → concurrency → non-functional (performance/scale) → and decide the *level* for each. Systematic beats clever: interviewers are testing whether you *think in categories of failure*, not whether you recall one exotic case.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Risk grid of likelihood against impact" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Spend tests where the risk is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="80" text-anchor="middle">High</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="95" text-anchor="middle">impact</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="164" text-anchor="middle">Low</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="179" text-anchor="middle">impact</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="42" width="158" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="76.6" text-anchor="middle">Solid tests</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="91.6" text-anchor="middle">rare but critical</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="228" y="42" width="162" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="69.1" text-anchor="middle">Test hardest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="84.1" text-anchor="middle">payments, auth</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="99.1" text-anchor="middle">every level</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="62" y="126" width="158" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="160.6" text-anchor="middle">Smoke check</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="175.6" text-anchor="middle">static footer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="228" y="126" width="162" height="76" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="160.6" text-anchor="middle">Light checks</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="175.6" text-anchor="middle">cosmetic UI</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="220" text-anchor="middle">Failure unlikely</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="220" text-anchor="middle">Failure likely</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Then push each check to the lowest level that can do it.</text>
+</svg>
+```
 
 **Key terms**
 

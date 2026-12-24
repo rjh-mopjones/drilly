@@ -38,6 +38,28 @@ How to answer one question about any algorithm: *"as the input gets big, how fas
 **Mental model**
 Big-O is a way of comparing algorithms that ignores everything machine-specific (CPU speed, language, constant factors) and keeps only how the work scales with input size `n`. Think of it as sorting algorithms into a few buckets: constant `O(1)`, logarithmic `O(log n)`, linear `O(n)`, `O(n log n)`, quadratic `O(n²)`, exponential `O(2ⁿ)`. Moving up a bucket eventually dominates any constant-factor advantage — an `O(n)` algorithm beats an `O(n²)` one once `n` is large enough, even if the `O(n²)` one is written in tight C and the `O(n)` one in Python. The whole game is: figure out which bucket your algorithm falls in, and whether that bucket is fast enough for the `n` you'll face.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Growth curves for log n, n, n log n, n squared and 2 to the n" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each bucket overtakes the one below</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,215 40,38"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,30L44.5,38L35.5,38Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,215 292,215"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,215L292,219.5L292,210.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,215 65.2,214.8 66.4,214.6 67.6,214.4 68.8,214.3 70,214.1 71.2,213.9 72.4,213.8 73.6,213.6 74.8,213.5 76,213.3 77.2,213.2 78.4,213.1 79.6,213 80.8,212.8 82,212.7 83.2,212.6 84.4,212.5 85.6,212.4 86.8,212.3 88,212.2 89.2,212.1 90.4,212 91.6,211.9 92.8,211.8 94,211.7 95.2,211.6 96.4,211.5 97.6,211.4 98.8,211.3 100,211.3 101.2,211.2 102.4,211.1 103.6,211 104.8,210.9 106,210.9 107.2,210.8 108.4,210.7 109.6,210.6 110.8,210.6 112,210.5 113.2,210.4 114.4,210.4 115.6,210.3 116.8,210.2 118,210.2 119.2,210.1 120.4,210.1 121.6,210 122.8,209.9 124,209.9 125.2,209.8 126.4,209.8 127.6,209.7 128.8,209.7 130,209.6 131.2,209.5 132.4,209.5 133.6,209.4 134.8,209.4 136,209.3 137.2,209.3 138.4,209.2 139.6,209.2 140.8,209.1 142,209.1 143.2,209 144.4,209 145.6,208.9 146.8,208.9 148,208.9 149.2,208.8 150.4,208.8 151.6,208.7 152.8,208.7 154,208.6 155.2,208.6 156.4,208.5 157.6,208.5 158.8,208.5 160,208.4 161.2,208.4 162.4,208.3 163.6,208.3 164.8,208.3 166,208.2 167.2,208.2 168.4,208.1 169.6,208.1 170.8,208.1 172,208 173.2,208 174.4,208 175.6,207.9 176.8,207.9 178,207.8 179.2,207.8 180.4,207.8 181.6,207.7 182.8,207.7 184,207.7 185.2,207.6 186.4,207.6 187.6,207.6 188.8,207.5 190,207.5 191.2,207.5 192.4,207.4 193.6,207.4 194.8,207.4 196,207.3 197.2,207.3 198.4,207.3 199.6,207.3 200.8,207.2 202,207.2 203.2,207.2 204.4,207.1 205.6,207.1 206.8,207.1 208,207 209.2,207 210.4,207 211.6,207 212.8,206.9 214,206.9 215.2,206.9 216.4,206.8 217.6,206.8 218.8,206.8 220,206.8 221.2,206.7 222.4,206.7 223.6,206.7 224.8,206.7 226,206.6 227.2,206.6 228.4,206.6 229.6,206.6 230.8,206.5 232,206.5 233.2,206.5 234.4,206.4 235.6,206.4 236.8,206.4 238,206.4 239.2,206.3 240.4,206.3 241.6,206.3 242.8,206.3 244,206.3 245.2,206.2 246.4,206.2 247.6,206.2 248.8,206.2 250,206.1 251.2,206.1 252.4,206.1 253.6,206.1 254.8,206 256,206 257.2,206 258.4,206 259.6,206 260.8,205.9 262,205.9 263.2,205.9 264.4,205.9 265.6,205.8 266.8,205.8 268,205.8 269.2,205.8 270.4,205.8 271.6,205.7 272.8,205.7 274,205.7 275.2,205.7 276.4,205.6 277.6,205.6 278.8,205.6 280,205.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,212.2 65.2,212 66.4,211.9 67.6,211.7 68.8,211.6 70,211.5 71.2,211.3 72.4,211.2 73.6,211 74.8,210.9 76,210.8 77.2,210.6 78.4,210.5 79.6,210.3 80.8,210.2 82,210 83.2,209.9 84.4,209.8 85.6,209.6 86.8,209.5 88,209.3 89.2,209.2 90.4,209.1 91.6,208.9 92.8,208.8 94,208.6 95.2,208.5 96.4,208.3 97.6,208.2 98.8,208.1 100,207.9 101.2,207.8 102.4,207.6 103.6,207.5 104.8,207.3 106,207.2 107.2,207.1 108.4,206.9 109.6,206.8 110.8,206.6 112,206.5 113.2,206.4 114.4,206.2 115.6,206.1 116.8,205.9 118,205.8 119.2,205.7 120.4,205.5 121.6,205.4 122.8,205.2 124,205.1 125.2,204.9 126.4,204.8 127.6,204.7 128.8,204.5 130,204.4 131.2,204.2 132.4,204.1 133.6,203.9 134.8,203.8 136,203.7 137.2,203.5 138.4,203.4 139.6,203.2 140.8,203.1 142,203 143.2,202.8 144.4,202.7 145.6,202.5 146.8,202.4 148,202.2 149.2,202.1 150.4,202 151.6,201.8 152.8,201.7 154,201.5 155.2,201.4 156.4,201.3 157.6,201.1 158.8,201 160,200.8 161.2,200.7 162.4,200.6 163.6,200.4 164.8,200.3 166,200.1 167.2,200 168.4,199.8 169.6,199.7 170.8,199.6 172,199.4 173.2,199.3 174.4,199.1 175.6,199 176.8,198.8 178,198.7 179.2,198.6 180.4,198.4 181.6,198.3 182.8,198.1 184,198 185.2,197.9 186.4,197.7 187.6,197.6 188.8,197.4 190,197.3 191.2,197.2 192.4,197 193.6,196.9 194.8,196.7 196,196.6 197.2,196.4 198.4,196.3 199.6,196.2 200.8,196 202,195.9 203.2,195.7 204.4,195.6 205.6,195.4 206.8,195.3 208,195.2 209.2,195 210.4,194.9 211.6,194.7 212.8,194.6 214,194.5 215.2,194.3 216.4,194.2 217.6,194 218.8,193.9 220,193.8 221.2,193.6 222.4,193.5 223.6,193.3 224.8,193.2 226,193 227.2,192.9 228.4,192.8 229.6,192.6 230.8,192.5 232,192.3 233.2,192.2 234.4,192.1 235.6,191.9 236.8,191.8 238,191.6 239.2,191.5 240.4,191.3 241.6,191.2 242.8,191.1 244,190.9 245.2,190.8 246.4,190.6 247.6,190.5 248.8,190.3 250,190.2 251.2,190.1 252.4,189.9 253.6,189.8 254.8,189.6 256,189.5 257.2,189.4 258.4,189.2 259.6,189.1 260.8,188.9 262,188.8 263.2,188.7 264.4,188.5 265.6,188.4 266.8,188.2 268,188.1 269.2,187.9 270.4,187.8 271.6,187.7 272.8,187.5 274,187.4 275.2,187.2 276.4,187.1 277.6,186.9 278.8,186.8 280,186.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="64,215 65.2,214.8 66.4,214.6 67.6,214.3 68.8,214.1 70,213.9 71.2,213.6 72.4,213.3 73.6,213.1 74.8,212.8 76,212.5 77.2,212.2 78.4,211.9 79.6,211.6 80.8,211.3 82,211 83.2,210.7 84.4,210.3 85.6,210 86.8,209.7 88,209.3 89.2,209 90.4,208.6 91.6,208.3 92.8,207.9 94,207.5 95.2,207.2 96.4,206.8 97.6,206.4 98.8,206 100,205.6 101.2,205.2 102.4,204.8 103.6,204.4 104.8,204 106,203.6 107.2,203.2 108.4,202.8 109.6,202.4 110.8,202 112,201.5 113.2,201.1 114.4,200.7 115.6,200.2 116.8,199.8 118,199.3 119.2,198.9 120.4,198.4 121.6,198 122.8,197.5 124,197.1 125.2,196.6 126.4,196.2 127.6,195.7 128.8,195.2 130,194.7 131.2,194.3 132.4,193.8 133.6,193.3 134.8,192.8 136,192.3 137.2,191.8 138.4,191.4 139.6,190.9 140.8,190.4 142,189.9 143.2,189.4 144.4,188.9 145.6,188.4 146.8,187.8 148,187.3 149.2,186.8 150.4,186.3 151.6,185.8 152.8,185.3 154,184.7 155.2,184.2 156.4,183.7 157.6,183.2 158.8,182.6 160,182.1 161.2,181.6 162.4,181 163.6,180.5 164.8,180 166,179.4 167.2,178.9 168.4,178.3 169.6,177.8 170.8,177.2 172,176.7 173.2,176.1 174.4,175.6 175.6,175 176.8,174.4 178,173.9 179.2,173.3 180.4,172.8 181.6,172.2 182.8,171.6 184,171.1 185.2,170.5 186.4,169.9 187.6,169.3 188.8,168.8 190,168.2 191.2,167.6 192.4,167 193.6,166.4 194.8,165.9 196,165.3 197.2,164.7 198.4,164.1 199.6,163.5 200.8,162.9 202,162.3 203.2,161.7 204.4,161.1 205.6,160.5 206.8,159.9 208,159.3 209.2,158.7 210.4,158.1 211.6,157.5 212.8,156.9 214,156.3 215.2,155.7 216.4,155.1 217.6,154.5 218.8,153.8 220,153.2 221.2,152.6 222.4,152 223.6,151.4 224.8,150.8 226,150.1 227.2,149.5 228.4,148.9 229.6,148.3 230.8,147.6 232,147 233.2,146.4 234.4,145.7 235.6,145.1 236.8,144.5 238,143.8 239.2,143.2 240.4,142.6 241.6,141.9 242.8,141.3 244,140.6 245.2,140 246.4,139.4 247.6,138.7 248.8,138.1 250,137.4 251.2,136.8 252.4,136.1 253.6,135.5 254.8,134.8 256,134.2 257.2,133.5 258.4,132.9 259.6,132.2 260.8,131.5 262,130.9 263.2,130.2 264.4,129.6 265.6,128.9 266.8,128.2 268,127.6 269.2,126.9 270.4,126.2 271.6,125.6 272.8,124.9 274,124.2 275.2,123.6 276.4,122.9 277.6,122.2 278.8,121.6 280,120.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,212.2 65.2,211.9 66.4,211.6 67.6,211.3 68.8,210.9 70,210.6 71.2,210.2 72.4,209.8 73.6,209.4 74.8,209 76,208.6 77.2,208.2 78.4,207.7 79.6,207.3 80.8,206.8 82,206.3 83.2,205.8 84.4,205.3 85.6,204.8 86.8,204.2 88,203.7 89.2,203.1 90.4,202.5 91.6,201.9 92.8,201.3 94,200.7 95.2,200 96.4,199.4 97.6,198.7 98.8,198 100,197.3 101.2,196.6 102.4,195.8 103.6,195.1 104.8,194.3 106,193.6 107.2,192.8 108.4,192 109.6,191.2 110.8,190.3 112,189.5 113.2,188.6 114.4,187.8 115.6,186.9 116.8,186 118,185.1 119.2,184.1 120.4,183.2 121.6,182.2 122.8,181.3 124,180.3 125.2,179.3 126.4,178.3 127.6,177.3 128.8,176.2 130,175.2 131.2,174.1 132.4,173 133.6,171.9 134.8,170.8 136,169.7 137.2,168.5 138.4,167.4 139.6,166.2 140.8,165 142,163.8 143.2,162.6 144.4,161.4 145.6,160.1 146.8,158.9 148,157.6 149.2,156.3 150.4,155 151.6,153.7 152.8,152.4 154,151.1 155.2,149.7 156.4,148.4 157.6,147 158.8,145.6 160,144.2 161.2,142.7 162.4,141.3 163.6,139.9 164.8,138.4 166,136.9 167.2,135.4 168.4,133.9 169.6,132.4 170.8,130.8 172,129.3 173.2,127.7 174.4,126.1 175.6,124.6 176.8,122.9 178,121.3 179.2,119.7 180.4,118 181.6,116.4 182.8,114.7 184,113 185.2,111.3 186.4,109.6 187.6,107.8 188.8,106.1 190,104.3 191.2,102.5 192.4,100.8 193.6,98.9 194.8,97.1 196,95.3 197.2,93.4 198.4,91.6 199.6,89.7 200.8,87.8 202,85.9 203.2,84 204.4,82.1 205.6,80.1 206.8,78.1 208,76.2 209.2,74.2 210.4,72.2 211.6,70.2 212.8,68.1 214,66.1 215.2,64 216.4,61.9 217.6,59.8 218.8,57.7 220,55.6 221.2,53.5 222.4,51.3 223.6,49.2 224.8,47"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="64,209.3 65.2,209.1 66.4,208.9 67.6,208.7 68.8,208.5 70,208.3 71.2,208 72.4,207.8 73.6,207.5 74.8,207.3 76,207 77.2,206.7 78.4,206.4 79.6,206.1 80.8,205.8 82,205.5 83.2,205.1 84.4,204.8 85.6,204.4 86.8,204.1 88,203.7 89.2,203.3 90.4,202.9 91.6,202.4 92.8,202 94,201.5 95.2,201 96.4,200.6 97.6,200 98.8,199.5 100,199 101.2,198.4 102.4,197.8 103.6,197.2 104.8,196.6 106,195.9 107.2,195.3 108.4,194.6 109.6,193.9 110.8,193.1 112,192.3 113.2,191.5 114.4,190.7 115.6,189.8 116.8,189 118,188 119.2,187.1 120.4,186.1 121.6,185.1 122.8,184 124,182.9 125.2,181.8 126.4,180.6 127.6,179.4 128.8,178.2 130,176.9 131.2,175.5 132.4,174.1 133.6,172.7 134.8,171.2 136,169.7 137.2,168.1 138.4,166.4 139.6,164.7 140.8,162.9 142,161.1 143.2,159.2 144.4,157.2 145.6,155.2 146.8,153.1 148,150.9 149.2,148.6 150.4,146.3 151.6,143.9 152.8,141.4 154,138.8 155.2,136.1 156.4,133.3 157.6,130.4 158.8,127.4 160,124.3 161.2,121.1 162.4,117.8 163.6,114.4 164.8,110.9 166,107.2 167.2,103.4 168.4,99.4 169.6,95.4 170.8,91.1 172,86.8 173.2,82.3 174.4,77.6 175.6,72.7 176.8,67.7 178,62.5 179.2,57.1 180.4,51.6 181.6,45.8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="175.6" y="59.8" text-anchor="end">O(2ⁿ)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230.8" y="55" text-anchor="start">O(n²)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="286" y="124.5" text-anchor="start">O(n log n)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="286" y="188.7" text-anchor="start">O(n)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="286" y="207.7" text-anchor="start">O(log n)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="125" text-anchor="middle">work</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="234" text-anchor="middle">input size n</text>
+</svg>
+```
+
 **Key terms**
 - **Big-O `O(...)`** — an *upper bound* on growth: "grows no faster than". The one you'll use 95% of the time.
 - **Big-Theta `Θ(...)`** — a *tight* bound: upper and lower match, "grows exactly like".
@@ -225,6 +247,82 @@ Recursion is a function that solves a problem by calling itself on a smaller ver
 
 **Mental model**
 Every recursion has two parts: a **base case** (a problem small enough to answer directly, no recursion) and a **recursive case** (break the problem into smaller instances of itself, call yourself, combine). The mental trick that makes recursion feel easy: **assume the recursive call already works.** Don't trace it in your head — trust that `solve(smaller)` returns the right answer, and just write the code that turns those sub-answers into the full answer. Divide and conquer is this idea applied to *balanced* splits: cut the input into (usually two) equal halves, recurse on each, and spend some work combining. The cost is captured by a recurrence like `T(n) = 2·T(n/2) + (combine work)`, which tells you the Big-O.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Merge sort splitting four numbers to single items and merging them back in order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Split down, combine on the way up</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="109" y="32" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="49.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="137" y="32" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="151" y="49.3" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="165" y="32" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="49.3" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="193" y="32" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="49.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="67" y="82" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="81" y="99.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="95" y="82" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="109" y="99.3" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="207" y="82" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="221" y="99.3" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="235" y="82" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249" y="99.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="132" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="149.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="132" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="149.3" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="132" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="149.3" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="256" y="132" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="149.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="67" y="182" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="81" y="199.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="95" y="182" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="109" y="199.3" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="207" y="182" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="221" y="199.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="235" y="182" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="249" y="199.3" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="109" y="232" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="249.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="137" y="232" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="151" y="249.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="165" y="232" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="249.3" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="193" y="232" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="249.3" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="145,60 107.3,76.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M100,80L105.5,72.6L109.1,80.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="185,60 222.7,76.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M230,80L220.9,80.9L224.5,72.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,110 68.3,125.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M62,130L65.6,121.6L71.1,128.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,110 121.7,125.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M128,130L118.9,128.7L124.4,121.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="228,110 208.3,125.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M202,130L205.6,121.6L211.1,128.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="242,110 261.7,125.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,130L258.9,128.7L264.4,121.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="62,160 81.7,175.1"/>
+  <path fill="var(--accent)" d="M88,180L78.9,178.7L84.4,171.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="128,160 108.3,175.1"/>
+  <path fill="var(--accent)" d="M102,180L105.6,171.6L111.1,178.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="202,160 221.7,175.1"/>
+  <path fill="var(--accent)" d="M228,180L218.9,178.7L224.4,171.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="268,160 248.3,175.1"/>
+  <path fill="var(--accent)" d="M242,180L245.6,171.6L251.1,178.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="100,210 137.7,226.8"/>
+  <path fill="var(--accent)" d="M145,230L135.9,230.9L139.5,222.6Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="230,210 192.3,226.8"/>
+  <path fill="var(--accent)" d="M185,230L190.5,222.6L194.1,230.9Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="74" text-anchor="start">split</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="142" text-anchor="start">base case:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="157" text-anchor="start">already sorted</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="197" text-anchor="start">combine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="214" text-anchor="start">O(n) merging</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="229" text-anchor="start">per level</text>
+</svg>
+```
 
 **Key terms**
 - **Base case** — the smallest input you answer without recursing; without one you loop forever.
@@ -437,6 +535,65 @@ The sorts that order elements using only **comparisons** ("is a < b?") — bubbl
 **Mental model**
 Sorting is putting elements in order, and a *comparison* sort is only allowed to ask "which of these two is smaller?" — it never looks at the actual values (that restriction is what caps it at `O(n log n)`). Picture two families: the **quadratic** family (bubble, insertion, selection) does a nested double-loop, placing one element per pass — dead simple, great for tiny inputs, hopeless for large ones. The **`n log n`** family (merge, quick, heap) uses divide-and-conquer or a heap to avoid the wasted comparisons. The three properties you always reason about: **stable** (equal elements keep their order), **in-place** (`O(1)` extra memory), and **adaptive** (faster on nearly-sorted input). No single sort wins all three, which is why libraries *hybridise*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Decision tree that sorts three items a, b and c; each comparison has two outcomes and the six leaves are the six possible orders" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Sorting a, b, c by asking "smaller?"</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,62 117.5,91.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M110,94L116,87.1L119,95.6Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="79" text-anchor="end">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,62 282.5,91.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M290,94L281,95.6L284,87.1Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="79" text-anchor="start">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,122 66.7,150.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,155L64.2,146.8L69.2,154.3Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="139" text-anchor="end">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110,122 143.8,149"/>
+  <path fill="currentColor" fill-opacity=".8" d="M150,154L140.9,152.5L146.6,145.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="139" text-anchor="start">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="290,122 246.7,150.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,155L244.2,146.8L249.2,154.3Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="139" text-anchor="end">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="290,122 323.8,149"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,154L320.9,152.5L326.6,145.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="139" text-anchor="start">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,182 111.7,207.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M105,212L109.2,203.8L114.2,211.3Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115.5" y="197.5" text-anchor="end">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,182 174.3,206.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,212L171.2,209.5L177.5,203.2Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="177" y="197.5" text-anchor="start">no</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,182 277.2,208.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,212L275.1,204.4L279.2,212.4Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="288" y="197.5" text-anchor="end">yes</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,182 349.9,205.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M355,212L346.4,208.7L353.3,203Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="354.5" y="197.5" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="168" y="34" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52.1" text-anchor="middle">a &lt; b?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="94" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="112.1" text-anchor="middle">b &lt; c?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="94" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="112.1" text-anchor="middle">a &lt; c?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="118" y="154" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="172.1" text-anchor="middle">a &lt; c?</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="298" y="154" width="64" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="172.1" text-anchor="middle">b &lt; c?</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="155" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="172.1" text-anchor="middle">a b c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="155" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="172.1" text-anchor="middle">b a c</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="75" y="212" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="229.1" text-anchor="middle">a c b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="212" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="180" y="229.1" text-anchor="middle">c a b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="212" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="229.1" text-anchor="middle">b c a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="325" y="212" width="60" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="229.1" text-anchor="middle">c b a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">n! orders need n! leaves, so depth is at least log₂(n!)</text>
+</svg>
+```
+
 **Key terms**
 - **Comparison sort** — orders using only "a < b?" checks; bounded below by `O(n log n)`.
 - **Stable** — equal elements keep their original relative order (matters when sorting by a second key).
@@ -598,6 +755,56 @@ The sorts that beat the `O(n log n)` comparison barrier — **counting sort**, *
 **Mental model**
 Comparison sorts are stuck at `O(n log n)` because "is a < b?" only gives one bit of information per comparison. Non-comparison sorts cheat by using the key's *value* as an address. Counting sort: "if I know keys are integers 0–9, I can just tally how many of each and reconstruct the order — no comparisons." Radix sort: "I can't tally 32-bit integers (4 billion buckets), but I can counting-sort one digit at a time, least-significant first, and stability glues the passes together." Bucket sort: "if values are spread uniformly over a range, scatter them into buckets, sort each small bucket, concatenate." All three trade the generality of comparison sorts (which sort *anything* orderable) for speed on *structured* keys.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Least significant digit radix sort of four two digit numbers in two stable passes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Radix sort: one digit per pass</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="48" text-anchor="middle">Input</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="58" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="75.1" text-anchor="middle">32</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="36" y="92" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="109.1" text-anchor="middle">21</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="126" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="143.1" text-anchor="middle">31</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="36" y="160" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="177.1" text-anchor="middle">22</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="48" text-anchor="middle">By ones digit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="58" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="75.1" text-anchor="middle">21</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="92" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="109.1" text-anchor="middle">31</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="126" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="143.1" text-anchor="middle">32</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="160" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="177.1" text-anchor="middle">22</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="48" text-anchor="middle">By tens digit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="58" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="75.1" text-anchor="middle">21</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="92" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="109.1" text-anchor="middle">22</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="126" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="143.1" text-anchor="middle">31</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="160" width="48" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="177.1" text-anchor="middle">32</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,71 167.7,134.1"/>
+  <path fill="var(--accent)" d="M174,139L164.9,137.7L170.4,130.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="86,105 166.5,73.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M174,71L168.2,78.1L164.9,69.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,139 166.5,107.9"/>
+  <path fill="var(--accent)" d="M174,105L168.2,112.1L164.9,103.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="86,173 166,173"/>
+  <path fill="currentColor" fill-opacity=".8" d="M174,173L166,177.5L166,168.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="226,71 306,71"/>
+  <path fill="currentColor" fill-opacity=".8" d="M314,71L306,75.5L306,66.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="226,105 306.5,136.1"/>
+  <path fill="var(--accent)" d="M314,139L304.9,140.3L308.2,131.9Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="226,139 306.5,170.1"/>
+  <path fill="var(--accent)" d="M314,173L304.9,174.3L308.2,165.9Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="226,173 307.7,109.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M314,105L310.4,113.5L304.9,106.3Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="207" text-anchor="middle">31 and 32 tie on tens. A stable pass keeps their ones order.</text>
+</svg>
+```
+
 **Key terms**
 - **Non-comparison sort** — orders using key values (as indices/digits), not pairwise comparisons; can be `O(n)`.
 - **Counting sort** — tally occurrences of each key in a range `[0, k)`, then rebuild; `O(n + k)`.
@@ -736,6 +943,69 @@ Finding an element — or a *boundary* — in a sorted structure in `O(log n)` i
 
 **Mental model**
 Think of guessing a number between 1 and 100 where each guess is answered "higher" or "lower". Guessing 50 halves the possibilities no matter what the answer is; seven guesses is enough. That's binary search: **every comparison must eliminate half the remaining candidates**. The deeper idea is that the array isn't the point — the *sortedness* is. Any structure where you can ask a yes/no question whose answer is `no no no yes yes yes` along a line is searchable this way. A sorted array is just the most familiar such line; "is capacity `C` enough to ship everything in 5 days?" is another, and it lives on the number line of capacities, not on any array.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Sorted array 1 3 5 5 5 8 9 with yes or no rows for at least 5 and greater than 5, whose first yes is the lower and upper bound" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A boundary is the first "yes"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="111" y="46" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="46" text-anchor="middle">1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="46" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="46" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="46" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="46" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="46" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="46" text-anchor="end">index</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="71" text-anchor="end">value</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="111" y="70.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="149" y="70.3" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="187" y="70.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="70.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="244" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="263" y="70.3" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="282" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="301" y="70.3" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="320" y="52" width="38" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="339" y="70.3" text-anchor="middle">9</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="123" text-anchor="end">≥ 5 ?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="111" y="122.5" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="122.5" text-anchor="middle">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="168" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="122.5" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="122.5" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="122.5" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="282" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="122.5" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="104" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="122.5" text-anchor="middle">yes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="168,98 168,138"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="174" y="150" text-anchor="start">lower bound = 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="187" text-anchor="end">&gt; 5 ?</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="111" y="186.5" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149" y="186.5" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="186.5" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="186.5" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="244" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="263" y="186.5" text-anchor="middle">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="282" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="301" y="186.5" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="320" y="168" width="38" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="186.5" text-anchor="middle">yes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="282,162 282,202"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="276" y="214" text-anchor="end">upper bound = 5</text>
+</svg>
+```
 
 **Key terms**
 - **Loop invariant** — a property true before and after every iteration; here: "if the target exists, it is inside the current interval."
@@ -998,6 +1268,25 @@ Algorithms that build a solution one step at a time, always taking the locally b
 
 **Mental model**
 Think of a hiker reaching for the highest peak by always walking uphill. On a single smooth hill, "always go up" reaches the top. On a bumpy range it strands you on a foothill, with the real summit across a valley you refused to descend into. Greedy algorithms are "always walk uphill": no memory, no lookahead, no backtracking. Dynamic programming is the hiker who surveys every route before committing — slower, never stranded. So the question is never "does greedy run fast?" (it always does) but "can I *prove* this landscape has no foothills?"
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Always walking uphill reaches the top of a single smooth hill but stops on a foothill of a bumpy range" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Always walk uphill</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,165.7 16.1,165.2 18.1,164.7 20.2,164 22.3,163.3 24.4,162.4 26.4,161.4 28.5,160.2 30.6,158.9 32.7,157.5 34.8,155.9 36.8,154.1 38.9,152 41,149.8 43,147.4 45.1,144.8 47.2,142 49.3,139 51.4,135.7 53.4,132.3 55.5,128.8 57.6,125.1 59.6,121.2 61.7,117.3 63.8,113.3 65.9,109.3 68,105.3 70,101.3 72.1,97.4 74.2,93.7 76.2,90.2 78.3,86.9 80.4,83.8 82.5,81.1 84.5,78.7 86.6,76.7 88.7,75.1 90.8,74 92.8,73.2 94.9,73 97,73.2 99.1,73.9 101.2,75 103.2,76.6 105.3,78.5 107.4,80.9 109.5,83.6 111.5,86.6 113.6,89.9 115.7,93.4 117.8,97.2 119.8,101 121.9,105 124,109 126,113 128.1,117 130.2,120.9 132.3,124.8 134.3,128.5 136.4,132.1 138.5,135.5 140.6,138.7 142.7,141.8 144.7,144.6 146.8,147.2 148.9,149.7 150.9,151.9 153,153.9 155.1,155.7 157.2,157.4 159.2,158.9 161.3,160.2 163.4,161.3 165.5,162.3 167.6,163.2 169.6,164 171.7,164.6 173.8,165.2 175.8,165.7 177.9,166.1 180,166.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="205,166.6 207.3,166 209.6,165.2 211.9,164.1 214.2,162.8 216.6,161.1 218.9,159.1 221.2,156.6 223.5,153.8 225.8,150.6 228.1,147.1 230.4,143.3 232.8,139.4 235.1,135.4 237.4,131.6 239.7,128.1 242,125 244.3,122.6 246.6,120.9 248.9,120.1 251.2,120.1 253.6,121 255.9,122.8 258.2,125.3 260.5,128.4 262.8,131.9 265.1,135.7 267.4,139.7 269.8,143.6 272.1,147.3 274.4,150.8 276.7,153.9 279,156.6 281.3,158.8 283.6,160.6 285.9,161.9 288.2,162.8 290.6,163.2 292.9,163.1 295.2,162.5 297.5,161.5 299.8,159.9 302.1,157.7 304.4,154.8 306.8,151.3 309.1,147 311.4,142 313.7,136.2 316,129.7 318.3,122.6 320.6,115.1 322.9,107.2 325.2,99.3 327.6,91.6 329.9,84.3 332.2,77.8 334.5,72.3 336.8,68.1 339.1,65.3 341.4,64 343.8,64.5 346.1,66.5 348.4,70.1 350.7,75 353,81 355.3,88 357.6,95.5 359.9,103.4 362.2,111.3 364.6,119 366.9,126.4 369.2,133.2 371.5,139.3 373.8,144.7 376.1,149.4 378.4,153.4 380.8,156.7 383.1,159.4 385.4,161.6 387.7,163.3 390,164.6"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="32,153 32.8,152.4 33.5,151.8 34.3,151.2 35,150.6 35.8,150 36.6,149.3 37.3,148.6 38.1,147.8 38.9,147.1 39.6,146.3 40.4,145.5 41.1,144.6 41.9,143.8 42.7,142.9 43.4,142 44.2,141 45,140 45.7,139 46.5,138 47.2,136.9 48,135.8 48.8,134.7 49.5,133.6 50.3,132.4 51.1,131.2 51.8,130 52.6,128.7 53.4,127.5 54.1,126.2 54.9,124.9 55.6,123.5 56.4,122.2 57.2,120.8 57.9,119.4 58.7,118 59.5,116.6 60.2,115.2 61,113.7 61.7,112.3 62.5,110.8 63.3,109.3 64,107.9 64.8,106.4 65.5,104.9 66.3,103.4 67.1,101.9 67.8,100.5 68.6,99 69.4,97.6 70.1,96.1 70.9,94.7 71.7,93.3 72.4,91.9 73.2,90.5 73.9,89.1 74.7,87.8 75.5,86.5 76.2,85.2 77,84 77.8,82.7 78.5,81.6 79.3,80.4 80,79.3 80.8,78.3 81.6,77.2 82.3,76.3 83.1,75.3 83.8,74.5 84.6,73.6 85.4,72.9 86.1,72.1 86.9,71.5 87.7,70.9 88.4,70.3 89.2,69.8 90,69.4 90.7,69 91.5,68.7 92.2,68.4 93,68.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="212,159.1 212.5,158.8 212.9,158.6 213.4,158.3 213.8,158 214.3,157.7 214.8,157.4 215.2,157.1 215.7,156.8 216.2,156.4 216.6,156.1 217.1,155.7 217.6,155.3 218,154.9 218.5,154.5 218.9,154 219.4,153.6 219.9,153.1 220.3,152.6 220.8,152.1 221.2,151.6 221.7,151 222.2,150.5 222.6,149.9 223.1,149.3 223.6,148.7 224,148.1 224.5,147.5 224.9,146.9 225.4,146.2 225.9,145.5 226.3,144.8 226.8,144.1 227.3,143.4 227.7,142.7 228.2,142 228.7,141.2 229.1,140.5 229.6,139.7 230,139 230.5,138.2 231,137.4 231.4,136.6 231.9,135.8 232.3,135.1 232.8,134.3 233.3,133.5 233.7,132.7 234.2,131.9 234.7,131.1 235.1,130.3 235.6,129.5 236.1,128.8 236.5,128 237,127.2 237.4,126.5 237.9,125.8 238.4,125.1 238.8,124.4 239.3,123.7 239.8,123 240.2,122.4 240.7,121.7 241.1,121.1 241.6,120.5 242.1,120 242.5,119.4 243,118.9 243.4,118.4 243.9,118 244.4,117.6 244.8,117.2 245.3,116.8 245.8,116.5 246.2,116.2 246.7,115.9 247.2,115.7 247.6,115.5 248.1,115.3 248.5,115.2 249,115.1"/>
+  <circle fill="var(--accent)" cx="95" cy="68" r="5"/>
+  <circle fill="var(--accent)" cx="250" cy="115" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="95" y="58" text-anchor="middle">reaches the top</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="243" y="103" text-anchor="middle">stranded</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="54" text-anchor="middle">real summit</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="188" text-anchor="middle">One hill: greedy works</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="188" text-anchor="middle">Foothills: greedy fails</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="210" text-anchor="middle">Coins 1, 3, 4 making 6: greedy takes 4 + 1 + 1.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="225" text-anchor="middle">The best is 3 + 3.</text>
+</svg>
+```
 
 **Key terms**
 - **Greedy choice** — commit to the best immediate option, with no lookahead and no backtracking.
@@ -1274,6 +1563,77 @@ Dynamic programming (DP) is **recursion plus remembering answers you have alread
 
 **Mental model**
 Imagine computing `fib(50)` by hand. The naive recursion asks "what is `fib(49)`?" and "what is `fib(48)`?", and each of those re-asks the same questions again, forever, down a tree with billions of nodes — even though there are only 51 distinct questions in the whole problem. DP is nothing more cunning than keeping a notebook: before answering a question, check whether you already wrote the answer down; if so, read it off. That single change collapses an exponential tree into a linear walk. Everything else in DP — tables, loops, rolling arrays — is bookkeeping about *where the notebook lives* and *what order you fill it in*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Recursion tree for fib of 5 in which most calls repeat, above the six stored answers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">fib(5): 15 calls, 6 distinct questions</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="50.2,183.3 39.3,202.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="62.8,183.3 73.7,202.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="83.4,140 64.9,162"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="100.1,140 118.6,162"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="191.2,141.3 180.3,160.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="203.8,141.3 214.7,160.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="134.4,96.1 101.9,121.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="154.8,96.1 187.3,121.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="285.2,141.3 274.3,160.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="297.8,141.3 308.7,160.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="318.4,98 299.9,120"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="335.1,98 353.6,120"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="223.9,51.4 156.4,82.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="247.5,51.4 314.9,82.6"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="33" cy="214" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="33" y="218.3" text-anchor="middle">1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="80" cy="214" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="218.3" text-anchor="middle">0</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="56.5" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56.5" y="176.3" text-anchor="middle">2</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="127" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="176.3" text-anchor="middle">1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="91.8" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="91.8" y="134.3" text-anchor="middle">3</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="174" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="174" y="176.3" text-anchor="middle">1</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="221" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="221" y="176.3" text-anchor="middle">0</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="197.5" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197.5" y="134.3" text-anchor="middle">2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="144.6" cy="88" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="144.6" y="92.3" text-anchor="middle">4</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="268" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268" y="176.3" text-anchor="middle">1</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="315" cy="172" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="176.3" text-anchor="middle">0</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="291.5" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="291.5" y="134.3" text-anchor="middle">2</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="362" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="362" y="134.3" text-anchor="middle">1</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="326.8" cy="88" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326.8" y="92.3" text-anchor="middle">3</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="235.7" cy="46" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="235.7" y="50.3" text-anchor="middle">5</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="60" y="60" text-anchor="middle">solid: computed</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="76" text-anchor="middle">dashed: repeat</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="30" y="262" text-anchor="start">notebook</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="127" y="262.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="169" y="262.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="211" y="262.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="253" y="262.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="295" y="262.3" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="244" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="262.3" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="127" y="288" text-anchor="middle">fib(0)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="288" text-anchor="middle">fib(1)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="211" y="288" text-anchor="middle">fib(2)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="288" text-anchor="middle">fib(3)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="295" y="288" text-anchor="middle">fib(4)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="288" text-anchor="middle">fib(5)</text>
+</svg>
+```
 
 **Key terms**
 - **State** — the minimal set of parameters that uniquely identifies one subproblem. `dp[i]` = "best answer considering the first `i` items."
@@ -1576,6 +1936,84 @@ The recurring DP *archetypes* an interviewer expects you to recognize on sight: 
 
 **Mental model**
 There are only about eight DP problems in interviews, wearing different costumes. Strip the story away and ask *what am I choosing?* If you're choosing a **subset** under a budget, that's knapsack. If you're **aligning two sequences**, that's the LCS grid. If you're **extending a chain**, that's LIS. If you're **walking a grid**, that's path counting. If you're **splitting a range into two ranges**, that's interval DP. If you must remember **which of a tiny set you've used**, that's a bitmask. If the input is a **tree**, it's post-order aggregation. Recognizing the costume takes seconds; inventing a bespoke recurrence takes twenty minutes and is usually buggy.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Longest common subsequence table for ABCB and BDCB; matches step diagonally and the answer 3 is the bottom right cell" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Longest common subsequence as a grid</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="50" text-anchor="middle"></text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="50" text-anchor="middle">B</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="50" text-anchor="middle">D</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="50" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="50" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="58" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="81.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="58" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="81.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="58" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="81.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="58" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="81.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="58" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="81.3" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="119" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="96" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="119.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="96" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="119.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="96" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="119.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="96" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="119.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="96" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="119.3" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="157" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="134" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="157.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="134" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="165" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="134" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="157.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="134" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="157.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="134" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="157.3" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="195" text-anchor="middle">C</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="172" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="195.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="172" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="195.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="172" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="195.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="172" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="203" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="198" y="172" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="195.3" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="233" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="46" y="210" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="233.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="210" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="233.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="210" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="233.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="210" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179" y="233.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="198" y="210" width="38" height="38" rx="2"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="224" y="241" text-anchor="middle">3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="191,203 207.3,219.3"/>
+  <path fill="var(--accent)" d="M213,225L204.2,222.5L210.5,216.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="153,165 169.3,181.3"/>
+  <path fill="var(--accent)" d="M175,187L166.2,184.5L172.5,178.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="77,127 93.3,143.3"/>
+  <path fill="var(--accent)" d="M99,149L90.2,146.5L96.5,140.2Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="252" y="84" text-anchor="start">Letters match:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="252" y="99" text-anchor="start">diagonal + 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="130" text-anchor="start">No match:</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="145" text-anchor="start">larger of up, left</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="196" text-anchor="start">Answer: 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="211" text-anchor="start">bottom-right cell</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="226" text-anchor="start">B, C, B</text>
+</svg>
+```
 
 **Key terms**
 - **0/1 knapsack** — pick a subset under a capacity to maximize value, each item usable **at most once**.
@@ -2025,6 +2463,55 @@ Systematic ways to visit every vertex and edge of a graph, and the structural fa
 **Mental model**
 A graph is a maze and you're an explorer with a to-do list of rooms. **BFS is a flood**: pour water in at the source and it spreads outward one ring at a time, so every room is first reached by the shortest route. The to-do list is a **queue** — it always holds rooms at distance `d` followed by rooms at distance `d + 1`, which is why BFS hands you shortest hop counts for free. **DFS is one explorer with a ball of string**: walk down a corridor as far as it goes, and only when stuck back up to the last junction and try the next one. The to-do list is a **stack**, usually the language's own call stack. Because DFS *finishes* a room only after everything downstream of it is finished, it produces a natural "I'm done and so is everything I depend on" ordering — exactly what topological sort needs. The `visited` set is identical in both, and it's the entire reason the cost is linear rather than exponential.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The same six node graph numbered in breadth first order and in depth first order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same graph, two visiting orders</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="44" text-anchor="middle">BFS: queue</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="91.1,86.8 63.9,120.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108.9,86.8 136.1,120.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="48.7,143.5 31.3,178.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="61.3,143.5 78.7,178.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="148.4,144.6 156.6,177.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="99,191 146,191"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="100" cy="76" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="80.3" text-anchor="middle">1</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="55" cy="131" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="55" y="135.3" text-anchor="middle">2</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="145" cy="131" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="135.3" text-anchor="middle">3</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="25" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="25" y="195.3" text-anchor="middle">4</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="85" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="85" y="195.3" text-anchor="middle">5</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="160" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="195.3" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="226" text-anchor="middle">ring by ring, so the first</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="241" text-anchor="middle">arrival uses fewest hops</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="44" text-anchor="middle">DFS: stack</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="291.1,86.8 263.9,120.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="308.9,86.8 336.1,120.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="248.7,143.5 231.3,178.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="261.3,143.5 278.7,178.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="348.4,144.6 356.6,177.4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="299,191 346,191"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="300" cy="76" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="80.3" text-anchor="middle">1</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="255" cy="131" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="135.3" text-anchor="middle">2</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="345" cy="131" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="135.3" text-anchor="middle">6</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="225" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="195.3" text-anchor="middle">3</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="285" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="285" y="195.3" text-anchor="middle">4</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="360" cy="191" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="360" y="195.3" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="226" text-anchor="middle">one corridor to its end,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="241" text-anchor="middle">then back up a junction</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,238"/>
+</svg>
+```
+
 **Key terms**
 - **BFS** — level-order traversal using a queue; gives shortest paths in *unweighted* graphs.
 - **DFS** — go-deep traversal using recursion or an explicit stack; backtracks when stuck.
@@ -2365,6 +2852,49 @@ The algorithms that find cheapest routes through a graph: **BFS** for unweighted
 **Mental model**
 Picture `dist[v]` as "the cheapest route to `v` I have found *so far*" — a pessimistic guess starting at `∞` that only ever goes down. Relaxing edge `(u, v, w)` asks one question: *is going to `u` and then taking this edge cheaper than what I already had for `v`?* If yes, lower the guess. That is the whole toolbox. Correctness of every algorithm here reduces to one claim: **by the time you declare `dist[v]` final, every edge that could still have lowered it has already been relaxed.** BFS earns that by exploring in layers; Dijkstra by always finalising the currently-cheapest vertex; Bellman-Ford by brute force (relax everything `V-1` times, so a path of any length gets its chance); DAG relaxation by topological order (all predecessors finalised first); Floyd-Warshall by widening the set of allowed intermediate vertices one at a time.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Relaxing an edge: the guess for v drops from 8 to 5 when going through u is cheaper, and stays when it is not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Relaxing one edge (u, v)</text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="36" cy="102" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="106.3" text-anchor="middle">s</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="150" cy="66" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="70.3" text-anchor="middle">u</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="264" cy="102" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="264" y="106.3" text-anchor="middle">v</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="52.2,96.9 126.2,73.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M133.8,71.1L127.5,77.8L124.8,69.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="166.2,71.1 240.2,94.5"/>
+  <path fill="var(--accent)" d="M247.8,96.9L238.8,98.8L241.5,90.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="53,102 239,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M247,102L239,106.5L239,97.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="72" text-anchor="middle">3</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="220" y="74" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="120" text-anchor="middle">best so far: 8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="90" text-anchor="start">3 + 2 = 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="105" text-anchor="start">beats 8</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="122" text-anchor="start">dist: 8 → 5</text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="36" cy="208" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="36" y="212.3" text-anchor="middle">s</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="150" cy="172" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="176.3" text-anchor="middle">u</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="264" cy="208" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="264" y="212.3" text-anchor="middle">v</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="52.2,202.9 126.2,179.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M133.8,177.1L127.5,183.8L124.8,175.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="166.2,177.1 240.2,200.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M247.8,202.9L238.8,204.8L241.5,196.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="53,208 239,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M247,208L239,212.5L239,203.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="178" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="220" y="180" text-anchor="middle">7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="226" text-anchor="middle">best so far: 8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="196" text-anchor="start">3 + 7 = 10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="211" text-anchor="start">worse than 8</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="228" text-anchor="start">dist stays 8</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,146 380,146"/>
+</svg>
+```
+
 **Key terms**
 - **Edge relaxation** — the update `if dist[u] + w < dist[v]: dist[v] = dist[u] + w`; the primitive all these algorithms share.
 - **Non-negative weights** — no edge below 0; the precondition Dijkstra's greedy choice depends on.
@@ -2683,6 +3213,42 @@ A minimum spanning tree (MST) is the cheapest set of edges that connects every v
 Laying cable to connect every office at the least cost. You don't care how long the route between any *two specific* offices is — only about the **total metres of cable**. That one sentence separates MST from shortest paths, and it's the trap interviewers set.
 
 Both algorithms are one greedy idea seen from two angles. Kruskal is **edge-centric**: "keep a pile of islands; repeatedly throw down the cheapest bridge in the world that joins two *different* islands." Prim is **vertex-centric**: "keep one growing blob; repeatedly grab the cheapest edge that escapes it." Neither ever backtracks, and the licence for that recklessness is the cut property: the cheapest edge crossing any split of the vertices is always safe. Every step of both algorithms is secretly picking the light edge of some cut.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Vertices split into two groups by a cut; of the three crossing edges the lightest, weight 4, is safe to take" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The cheapest edge across a cut is safe</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="69.2,79.2 110.8,120.8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="96" text-anchor="middle">2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="110.4,138.8 69.6,176.2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="171.5" text-anchor="middle">3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="289.2,79.2 330.8,120.8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="96" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330.4,138.8 289.6,176.2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="171.5" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="73,70 267,70"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="132.3,134.2 267.7,180.8"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="73,185 267,185"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="64" text-anchor="middle">7</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="165" y="139" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="201" text-anchor="middle">9</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="60" cy="70" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="74.3" text-anchor="middle"></text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="120" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="134.3" text-anchor="middle"></text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="60" cy="185" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="189.3" text-anchor="middle"></text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="280" cy="70" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="74.3" text-anchor="middle"></text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="340" cy="130" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="134.3" text-anchor="middle"></text>
+  <circle fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="280" cy="185" r="13"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="280" y="189.3" text-anchor="middle"></text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="200,40 200,212"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="34" text-anchor="middle">cut</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="228" text-anchor="middle">Kruskal and Prim both take the light edge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">of some cut at every step.</text>
+</svg>
+```
 
 **Key terms**
 - **Spanning tree** — exactly `V-1` edges connecting all `V` vertices with no cycle.
@@ -3019,6 +3585,48 @@ The "deeper" graph algorithms interviewers reach for once BFS/DFS and shortest p
 
 **Mental model**
 Two big ideas carry the whole topic. The first is **DFS timestamps**. Run a DFS and write down, for each vertex, when you first arrived (`disc`) and the earliest arrival time your subtree can climb back to using at most one non-tree edge (`low`). That one extra number answers "is there a second route around this vertex or edge?" — and *that* question is simultaneously SCCs, bridges, and articulation points. Nothing exotic is happening: it is DFS plus one running minimum. The second idea is **flow as water in pipes**. Push as much as you can from source to sink, but keep a "receipt" of everything you pushed so a later path can take it back and reroute — the residual graph. When no route with spare capacity remains, the pipes you couldn't get past *are* the bottleneck, and that bottleneck is the min cut. Learn those two ideas and a dozen algorithm names collapse into two techniques.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Two triangles joined by one edge, with discovery time and low-link on each vertex; the joining edge is a bridge because low of D is 4 and disc of C is 3" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Low-link finds the bridge</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,91 40,141"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,149L35.5,141L44.5,141Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54.5,158.2 113.3,130.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120.5,126.8L115.2,134.3L111.4,126.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="269.5,113.2 328.3,85.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335.5,81.8L330.2,89.3L326.4,81.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="350,91 350,141"/>
+  <path fill="currentColor" fill-opacity=".8" d="M350,149L345.5,141L354.5,141Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="151,120 231,120"/>
+  <path fill="var(--accent)" d="M239,120L231,124.5L231,115.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="120.5,113.2 61.7,85.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M54.5,81.8L63.6,81.2L59.8,89.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="335.5,158.2 276.7,130.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M269.5,126.8L278.6,126.2L274.8,134.3Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="75" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="79.3" text-anchor="middle">A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="53" text-anchor="middle">1 / 1</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="40" cy="165" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="169.3" text-anchor="middle">B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="196" text-anchor="middle">2 / 1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="135" cy="120" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="135" y="124.3" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="135" y="98" text-anchor="middle">3 / 1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="255" cy="120" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255" y="124.3" text-anchor="middle">D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="98" text-anchor="middle">4 / 4</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="350" cy="75" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="79.3" text-anchor="middle">E</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="53" text-anchor="middle">5 / 4</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="350" cy="165" r="15"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="169.3" text-anchor="middle">F</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="196" text-anchor="middle">6 / 4</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="195" y="110" text-anchor="middle">bridge</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="195" y="60" text-anchor="middle">disc / low</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="214" text-anchor="middle">low[D] = 4 &gt; disc[C] = 3: no way back round</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="231" text-anchor="middle">Dashed: back edges, which pull low down.</text>
+</svg>
+```
 
 **Key terms**
 - **Strongly connected component (SCC)** — a maximal group of vertices in a *directed* graph where everyone can reach everyone else, following arrow directions.
@@ -3387,6 +3995,70 @@ Backtracking is systematic exhaustive search that builds a solution one decision
 **Mental model**
 Picture a decision tree. The root is "nothing decided yet." Each level is one decision (which element goes in position 3? which column for the queen in row 5?), each edge is one choice, and each leaf is a complete candidate. Backtracking is a depth-first walk of that tree: go as deep as you can, and when a branch turns out to be a dead end, **walk back up one edge, undo the choice you made there, and try the next sibling**. That "undo" is the whole trick — it's how a single mutable board or `used[]` array can be reused for the entire search instead of copying state at every node. Pruning is the second trick: if you can tell at a node that *no* leaf below it is valid, you skip the entire subtree. Brute force builds every leaf then checks it; backtracking checks on the way down and never builds most of the leaves at all.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Search tree for four queens: placing row 1 in column 1 leads to dead ends, column 2 leads to a full solution" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">4 queens: abandon dead branches early</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="124.5,53.2 90.5,82.8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="146.3,52.3 188.7,83.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74.6,104.9 65.4,127.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="87.8,103.6 104.2,128.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,154 112,174"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,106 200,126"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,154 200,174"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,202 200,222"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="135" cy="44" r="5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="80" cy="92" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="96.3" text-anchor="middle">1</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="60" cy="140" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="144.3" text-anchor="middle">3</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="112" cy="140" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="144.3" text-anchor="middle">4</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="112" cy="188" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="112" y="192.3" text-anchor="middle">2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="92" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="96.3" text-anchor="middle">2</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="140" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="144.3" text-anchor="middle">4</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="188" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="192.3" text-anchor="middle">1</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="236" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="240.3" text-anchor="middle">3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,158 65,168"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="55,168 65,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="107,206 117,216"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="107,216 117,206"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="96" text-anchor="start">row 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="144" text-anchor="start">row 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="192" text-anchor="start">row 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="4" y="240" text-anchor="start">row 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="229" text-anchor="middle">no safe column</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="84" y="244" text-anchor="middle">in the next row</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="322" y="72" text-anchor="middle">solution</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="88" width="30" height="30" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="292" y="88" width="30" height="30" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="107.5" text-anchor="middle">Q</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="322" y="88" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="352" y="88" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="118" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="118" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="118" width="30" height="30" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="352" y="118" width="30" height="30" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="367" y="137.5" text-anchor="middle">Q</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="148" width="30" height="30" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="167.5" text-anchor="middle">Q</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="148" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="322" y="148" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="352" y="148" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="178" width="30" height="30" rx="0"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="178" width="30" height="30" rx="0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="178" width="30" height="30" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="337" y="197.5" text-anchor="middle">Q</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="352" y="178" width="30" height="30" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="226" text-anchor="middle">Numbers in the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="241" text-anchor="middle">tree are columns.</text>
+</svg>
+```
+
 **Key terms**
 - **Partial candidate / state** — the choices made so far, i.e. the path from the root to the current node.
 - **Candidate set** — the options available at the current step (the node's children).
@@ -3754,6 +4426,72 @@ How to do things with strings faster than the obvious quadratic approach. Two fa
 **Mental model**
 Naive matching is a person who, on every mismatch, forgets everything they just read and starts again one character to the right. Every fast algorithm here is a different way of *not forgetting*. KMP remembers the pattern's self-similarity: "I've matched five characters and the sixth failed — how much of what I matched is still usable as a fresh head start?" Rabin-Karp remembers a *fingerprint* of the window, updating it in constant time as the window slides, and only reads real characters when the fingerprint matches. Boyer-Moore looks at the *end* of the alignment first, so a single bad character can prove the whole alignment impossible and let it jump `m` positions at once. Suffix arrays flip the economics entirely: pay a big one-off preprocessing cost on the text, then answer unlimited pattern queries cheaply.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="KMP on a mismatch: the matched text ABAB has border AB, so the pattern slides by two and the text pointer stays" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">KMP: reuse what already matched</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="63" text-anchor="end">text</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="88" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="62.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="62.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="156" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="62.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="190" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="62.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="241" y="62.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="275" y="62.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="44" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="62.3" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="101" text-anchor="end">pattern</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="88" y="82" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="100.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="82" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="100.3" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="82" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="100.3" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="82" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="100.3" text-anchor="middle">B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="224" y="82" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="241" y="100.3" text-anchor="middle">C</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="236,117 246,127"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="236,127 246,117"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="254" y="126" text-anchor="start">A is not C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="88" y="142" text-anchor="start">matched ABAB: its border AB has length 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="171" text-anchor="end">text</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="88" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="105" y="170.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="170.3" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="170.3" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="170.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="241" y="170.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="275" y="170.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="152" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="170.3" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="209" text-anchor="end">pattern</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="190" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="208.3" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="190" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="208.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="190" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="241" y="208.3" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="190" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="275" y="208.3" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="292" y="190" width="34" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="208.3" text-anchor="middle">C</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="91,204 145,204"/>
+  <path fill="var(--accent)" d="M153,204L145,208.5L145,199.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="120" y="222" text-anchor="middle">slide 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">The text pointer never moves backwards.</text>
+</svg>
+```
+
 **Key terms**
 - **Pattern `P`, text `T`** — the needle (length `m`) and the haystack (length `n`).
 - **Prefix / suffix** — a start-anchored substring / an end-anchored substring.
@@ -4104,6 +4842,121 @@ Treating an integer as a fixed-width **row of switches** and flipping those swit
 **Mental model**
 Picture an 8-bit integer as eight light switches in a row, numbered right to left from 0: `12` is `00001100`, meaning switches 2 and 3 are on. Every operation in this topic is "flip some switches". `AND` is a stencil — it lets through only where the mask has a hole. `OR` paints bits on. `XOR` is a light switch — applying it twice returns you to where you started, which is why XOR both toggles bits and cancels duplicates. `NOT` inverts the whole row. Shifting slides the row left or right, which is multiplying or dividing by powers of two. Once you see a set as a row of switches, "try every subset of these 15 cities" stops being a nested-loop nightmare and becomes "count from `0` to `32767`".
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Bit rows for 12: x and x minus 1 clears the lowest set bit, x and minus x keeps only it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">x = 12 and its lowest set bit</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="52" text-anchor="end">x</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="51.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="51.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="51.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="51.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="51.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="51.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="51.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="34" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="51.3" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="80" text-anchor="end">x - 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="79.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="79.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="79.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="79.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="79.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="79.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="79.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="62" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="79.3" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,93 316,93"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="116" text-anchor="end">x &amp; (x - 1)</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="115.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="115.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="115.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="115.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="115.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="115.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="115.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="98" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="115.3" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="108" text-anchor="start">clears it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="123" text-anchor="start">leaves 8</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="166" text-anchor="end">x</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="165.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="165.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="165.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="165.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="165.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="165.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="165.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="148" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="165.3" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="194" text-anchor="end">-x</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="193.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="193.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="193.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="193.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="193.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="238" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="193.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="193.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="176" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="193.3" text-anchor="middle">0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="108,207 316,207"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="230" text-anchor="end">x &amp; -x</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="121" y="229.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="229.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="160" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="229.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="186" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="229.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="225" y="229.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="238" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="251" y="229.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="264" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="229.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="212" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="303" y="229.3" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="222" text-anchor="start">isolates it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="237" text-anchor="start">value 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="260" text-anchor="middle">-x is "invert, then add 1" (8-bit view)</text>
+</svg>
+```
+
 **Key terms**
 - **Bit / mask** — a bit is one binary digit; a mask is an integer whose set bits select the positions you care about.
 - **`&` `|` `^` `~`** — AND, OR, XOR, NOT. AND tests and clears, OR sets, XOR toggles, NOT inverts.
@@ -4377,6 +5230,57 @@ The small toolbox of number-theoretic algorithms interviewers actually reach for
 
 **Mental model**
 Two ideas do almost all the work. The first is **halve the problem every step**: Euclid replaces `(a, b)` with `(b, a mod b)` and the numbers collapse geometrically; binary exponentiation squares the base and consumes one bit of the exponent per iteration. Anything that shrinks by a constant factor per step finishes in `O(log n)`, which is why these algorithms are effectively free even on astronomically large inputs. The second is **stay inside the modulus**: because `(x·y) mod m = ((x mod m)·(y mod m)) mod m`, you can reduce after every single operation, so intermediate values never exceed `m²` and the final answer is unchanged. You are not computing a huge number and then shrinking it — you never let it grow. The one operation that does *not* survive the move into modular arithmetic is division, and its replacement (the modular inverse) is where most of the subtlety lives.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Computing a to the 13 by halving the exponent and squaring the base in four steps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">a¹³: halve the exponent, square the base</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="62" text-anchor="end">exponent</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="100" text-anchor="end">odd?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="138" text-anchor="end">base</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="176" text-anchor="end">result</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="96" y="44" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="62.1" text-anchor="middle">13</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="123" y="100" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="96" y="120" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="138.1" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="158" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="123" y="176.1" text-anchor="middle">a</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="151,58 161,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M169,58L161,62.5L161,53.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="151,134 161,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M169,134L161,138.5L161,129.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="170" y="44" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="62.1" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="100" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="120" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="138.1" text-anchor="middle">a²</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="158" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="176.1" text-anchor="middle">a</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="225,58 235,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,58L235,62.5L235,53.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="225,134 235,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,134L235,138.5L235,129.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="44" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="271" y="62.1" text-anchor="middle">3</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="271" y="100" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="244" y="120" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="271" y="138.1" text-anchor="middle">a⁴</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="244" y="158" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="271" y="176.1" text-anchor="middle">a⁵</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,58 309,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M317,58L309,62.5L309,53.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,134 309,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M317,134L309,138.5L309,129.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="318" y="44" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="62.1" text-anchor="middle">1</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="345" y="100" text-anchor="middle">yes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="318" y="120" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="138.1" text-anchor="middle">a⁸</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="318" y="158" width="54" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="176.1" text-anchor="middle">a¹³</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="206" text-anchor="middle">Odd step: multiply the base in. Reduce mod m every time.</text>
+</svg>
+```
 
 **Key terms**
 - **`gcd(a, b)`** — the largest integer dividing both `a` and `b`.
@@ -4749,6 +5653,49 @@ Algorithms that deliberately flip coins to get simple, fast, robust behaviour: *
 
 **Mental model**
 Think of a deterministic algorithm as a fixed strategy an adversary can study and defeat: "you always pick the first element as pivot? Then I'll hand you a sorted array and you'll take `O(n²)`." Randomness moves the badness out of the *input* and into the *dice*. The adversary can still get unlucky outcomes, but they can no longer *cause* them — every input now looks like a random input. The second big idea is **throwing work away**: quicksort recurses into both halves, so it pays `O(n)` per level across `log n` levels; quickselect recurses into only the half that can contain the answer, so its costs shrink geometrically (`n + n/2 + n/4 + … = 2n`) and collapse to linear. Sorting orders everything; selection only orders what it must.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Work per level: quicksort does n on every level, quickselect halves the work each level and sums to 2n" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Recurse into both sides, or only one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">Quicksort</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="46" text-anchor="middle">Quickselect</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="58" width="160" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="58" width="136" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="73" text-anchor="middle">n</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="286" y="73" text-anchor="middle">n</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="90" width="80" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="90" width="80" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="90" width="68" height="22" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="286" y="90" width="68" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="105" text-anchor="middle">n</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="360" y="105" text-anchor="start">n/2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="122" width="40" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="122" width="40" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="122" width="40" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="122" width="40" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="122" width="34" height="22" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="122" width="34" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="137" text-anchor="middle">n</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="137" text-anchor="start">n/4</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="40" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="140" y="154" width="20" height="22" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="160" y="154" width="20" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="218" y="154" width="17" height="22" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="235" y="154" width="17" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="169" text-anchor="middle">n</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="258" y="169" text-anchor="start">n/8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="204" text-anchor="middle">n per level, log n levels</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="221" text-anchor="middle">O(n log n)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="204" text-anchor="middle">n + n/2 + n/4 + … = 2n</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="221" text-anchor="middle">O(n) expected</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="203,40 203,226"/>
+</svg>
+```
 
 **Key terms**
 - **Order statistic** — the k-th smallest element of a collection; the median is the `n/2`-th.
@@ -5132,6 +6079,68 @@ Precomputation techniques that turn repeated range *queries* and range *updates*
 
 **Mental model**
 One sentence: *spend `O(n)` once so that each of your many queries costs almost nothing.* Every structure here is a different point on the "how much do I pay to build vs how much per query vs can I update?" curve. Prefix sums and difference arrays are **duals** — a prefix sum turns a per-element array into cumulative totals so a *query* becomes one subtraction; a difference array turns it into deltas so an *update* becomes two writes. Fenwick and segment trees are what you reach for when the array stops being static: they give up `O(1)` queries to buy `O(log n)` updates. Sqrt decomposition sits between "scan it" and "build a tree": chunk the array so both halves of the work are `√n`-sized.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Prefix sums answer a range query with one subtraction; a difference array records a range update with two writes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two duals: cheap query, cheap update</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="44" text-anchor="start">Prefix sum: one subtraction per query</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="71" text-anchor="end">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="52" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="70.3" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="52" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="70.3" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="52" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="70.3" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="52" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="70.3" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="320" y="52" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="70.3" text-anchor="middle">5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="105" text-anchor="end">pre</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="131" y="104.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="104.3" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="104.3" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="104.3" text-anchor="middle">8</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="104.3" text-anchor="middle">9</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="320" y="86" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="341" y="104.3" text-anchor="middle">14</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="173,130 173,125"/>
+  <path fill="var(--accent)" d="M173,117L177.5,125L168.5,125Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="299,130 299,125"/>
+  <path fill="var(--accent)" d="M299,117L303.5,125L294.5,125Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="230" y="143" text-anchor="middle">sum of 1, 4, 1 = 9 - 3 = 6</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,158 380,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="178" text-anchor="start">Difference array: two writes per update</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="205" text-anchor="end">diff</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="186" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="131" y="204.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="186" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="204.3" text-anchor="middle">+2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="186" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="204.3" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="236" y="186" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="204.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="186" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="204.3" text-anchor="middle">-2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="230" y="232" text-anchor="middle">add 2 to indices 1 to 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="261" text-anchor="end">running sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="242" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="131" y="260.3" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="152" y="242" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="260.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="242" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="260.3" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="242" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="257" y="260.3" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="278" y="242" width="42" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="260.3" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">One final pass turns diff into the values.</text>
+</svg>
+```
 
 **Key terms**
 - **Prefix sum** — `pre[i]` is the total of the first `i` elements, so `sum(l, r) = pre[r+1] - pre[l]`.
@@ -5524,6 +6533,60 @@ The small toolkit of plane-geometry primitives that actually show up in intervie
 **Mental model**
 Forget school geometry. There is one primitive: given three points `A`, `B`, `C`, the cross product is **a single number whose sign tells you whether the path `A → B → C` turns left, turns right, or goes straight**. Positive = left (counter-clockwise), negative = right (clockwise), zero = the three points are collinear. That's it. A convex hull is "walk the points and pop anything that makes a right turn." A segment-intersection test is "do the endpoints of each segment fall on opposite sides of the other?" — four sign checks. Polygon area is a sum of cross products. Point-in-polygon is "count how many edges a ray crosses." You are never doing trigonometry; you are multiplying and subtracting integers and looking at a sign. The second habit that separates people who get geometry right from people who fight it all interview: **stay in integers**. No division, no square roots, no angles — because those are where the floating-point bugs live.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Three points turning left, right or going straight, and a convex hull that drops the point making a right turn" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The sign of one number</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="33.9,118.9 68.4,109.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M76.1,107.1L69.7,113.6L67.2,104.9Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="79.7,102 77,70"/>
+  <path fill="var(--accent)" d="M76.3,62L81.5,69.6L72.5,70.3Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="30" cy="120" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="125" text-anchor="middle">A</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="106" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="111" text-anchor="middle">B</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="76" cy="58" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="86" y="63" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="146" text-anchor="middle">left turn</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="72" y="162" text-anchor="middle">cross &gt; 0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="161.3,117.7 188.2,98.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M194.7,94.3L190.7,102.6L185.6,95.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="201.8,93.3 232.7,104.1"/>
+  <path fill="var(--accent)" d="M240.2,106.7L231.2,108.3L234.1,99.8Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="158" cy="120" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="125" text-anchor="middle">A</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="198" cy="92" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="84" text-anchor="middle">B</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="108" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="113" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="146" text-anchor="middle">right turn</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="162" text-anchor="middle">cross &lt; 0</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="293.3,117.7 320.2,98.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M326.7,94.3L322.7,102.6L317.6,95.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="333.3,89.7 360.2,70.9"/>
+  <path fill="var(--accent)" d="M366.7,66.3L362.7,74.6L357.6,67.2Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="290" cy="120" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="125" text-anchor="middle">A</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="330" cy="92" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="97" text-anchor="middle">B</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="370" cy="64" r="3.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="69" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="146" text-anchor="middle">straight</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="332" y="162" text-anchor="middle">cross = 0</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,174 380,174"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="80,246 135,226 190,250"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="30,206 80,246 190,250 236,200"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="30" cy="206" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80" cy="246" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="190" cy="250" r="4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="236" cy="200" r="4"/>
+  <circle fill="var(--accent)" cx="135" cy="226" r="4"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="135" y="214" text-anchor="middle">popped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="212" text-anchor="start">Hull: pop any point</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="227" text-anchor="start">that fails to make</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="242" text-anchor="start">a left turn</text>
+</svg>
+```
+
 **Key terms**
 - **Point / vector** — an ordered pair `(x, y)`. A *vector* is the difference of two points: `B - A = (B.x - A.x, B.y - A.y)`.
 - **Cross product (2-D)** — `cross(u, v) = u.x·v.y - u.y·v.x`. A single scalar, equal to the **signed area of the parallelogram** spanned by `u` and `v`.
@@ -5837,6 +6900,27 @@ The theory of which problems are *efficiently solvable*, and — more usefully f
 **Mental model**
 Forget the Greek for a moment. **P** = "I can *find* the answer fast." **NP** = "if someone hands me an answer, I can *check* it fast." Sudoku is the canonical picture: solving a hard 25×25 grid may take you all afternoon, but checking a completed grid takes a minute — that gap between finding and checking is the entire subject. **NP-complete** = the hardest problems in the "easy to check" club: crack one in polynomial time and you crack all of them. **NP-hard** = "at least as hard as those", possibly harder, possibly not even checkable. A **reduction** is just a translator: a function that rewrites an instance of problem A as an instance of problem B so that B's answer *is* A's answer. If you own a fast solver for B and a fast translator A→B, you own a fast solver for A — which is why translating a known-hard problem *into* your problem proves your problem is hard too.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="P sits inside NP; NP-complete is the overlap of NP and NP-hard; the halting problem is NP-hard but outside NP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the classes sit</text>
+  <ellipse fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="145" cy="128" rx="130" ry="82"/>
+  <ellipse fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" cx="280" cy="128" rx="108" ry="82"/>
+  <polygon fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" points="218.7,60.5 208.6,66.5 200.5,72.5 193.9,78.5 188.4,84.5 184,90.5 180.3,96.5 177.4,102.5 175.1,108.5 173.5,114.5 172.5,120.5 172,126.5 172.2,132.5 172.9,138.5 174.2,144.5 176.1,150.5 178.7,156.5 182,162.5 186.1,168.5 191,174.5 197,180.5 204.3,186.5 213.3,192.5 218.7,195.5 218.8,195.5 225.3,192.5 236.1,186.5 244.9,180.5 252.1,174.5 258,168.5 262.9,162.5 266.9,156.5 270,150.5 272.3,144.5 273.9,138.5 274.8,132.5 275,126.5 274.5,120.5 273.2,114.5 271.3,108.5 268.6,102.5 265,96.5 260.6,90.5 255.2,84.5 248.6,78.5 240.7,72.5 231,66.5 218.8,60.5"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="82" cy="136" r="42"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="82" y="133" text-anchor="middle">P</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="149" text-anchor="middle">find fast</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="70" text-anchor="middle">NP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="85" text-anchor="middle">check fast</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="223" y="112" text-anchor="middle">NP-</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="223" y="127" text-anchor="middle">complete</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="146" text-anchor="middle">SAT</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="106" text-anchor="middle">NP-hard</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="130" text-anchor="middle">halting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="145" text-anchor="middle">problem</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="230" text-anchor="middle">Drawn assuming P ≠ NP, which is believed but open.</text>
+</svg>
+```
+
 **Key terms**
 - **P** — decision problems solvable in polynomial time, `O(nᵏ)` for a fixed `k`. The proxy for "tractable".
 - **NP** — decision problems whose *yes* answers have a short certificate checkable in polynomial time. "N" is *nondeterministic*, **not** "non-polynomial".
@@ -6045,6 +7129,31 @@ The meta-skill every other topic feeds into: given a problem you have never seen
 
 **Mental model**
 Think of it as a funnel with a budget attached. At the top sits brute force — always correct, usually too slow, and *always the right first thing to say*. The constraints tell you how much running time you can afford, which tells you how far down the funnel you have to travel. Then you look at the brute force and ask one question: **what work is it repeating?** Almost every optimisation in this primer is an answer to that question. Repeating a linear scan to find a complement → hash map. Recomputing overlapping sums → prefix sums. Recomputing overlapping subproblems → memoisation. Repeatedly finding a minimum → heap. Scanning a sorted array pairwise → two pointers or binary search. You are not "recalling the trick"; you are naming the wasted work and deleting it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The larger the input, the smaller the running time you can afford, from 2 to the n at 20 down to log n at a billion" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Bigger n, narrower budget</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="57" text-anchor="start">n ≤ 20</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="125" y="38" width="250" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="56.5" text-anchor="middle">2ⁿ or n! search</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="93" text-anchor="start">n ≤ 500</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="143" y="74" width="214" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="92.5" text-anchor="middle">O(n³)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="129" text-anchor="start">n ≤ 5000</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="161" y="110" width="178" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="128.5" text-anchor="middle">O(n²)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="165" text-anchor="start">n ≤ 10⁶</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="179" y="146" width="142" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="164.5" text-anchor="middle">O(n log n), O(n)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="201" text-anchor="start">n ≤ 10⁹</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="188" y="182" width="124" height="28" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="200.5" text-anchor="middle">O(log n), O(√n)</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,42 102,200"/>
+  <path fill="currentColor" fill-opacity=".8" d="M102,208L97.5,200L106.5,200Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="236" text-anchor="middle">Then ask: what work does brute force repeat?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="253" text-anchor="middle">Name the wasted work and delete it.</text>
+</svg>
+```
 
 **Key terms**
 - **Paradigm** — a family of approaches: brute force, greedy, divide and conquer, dynamic programming, graph algorithms, backtracking.

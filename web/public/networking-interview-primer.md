@@ -44,6 +44,50 @@ The conceptual scaffolding every networking interview rests on: what a network *
 
 Think of layering as **separation of concerns for the wire**. Each layer solves one problem and hands a clean abstraction to the layer above, exactly like a well-factored codebase. The application (HTTP) doesn't care whether bits travel over fibre, copper, or Wi-Fi; the transport layer (TCP) turns an unreliable packet channel into a reliable byte stream; the network layer (IP) figures out how to get a packet across the planet; the link layer moves a frame to the next hop. Because the interfaces between layers are stable, you can swap Wi-Fi for Ethernet without rewriting your web server, and you can run HTTP, SSH, and email over the same IP substrate. The single most useful consequence for an engineer is **debugging by layer**: when something breaks, you isolate *which* layer failed — cable/NIC (L1/L2), IP reachability (L3, `ping`), port/connection (L4, `ss`/`telnet`), or the application/TLS (L7, `curl -v`). That discipline turns "the site is down" into a bisection instead of a guessing game.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Application data is wrapped by a TCP header, then an IP header, then an Ethernet header and trailer." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each layer wraps the one above</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="55" text-anchor="start">Application</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="70" text-anchor="start">data: HTTP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="42" width="100" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="62" text-anchor="middle">HTTP data</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,76 300,86"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,94L295.5,86L304.5,86Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="109" text-anchor="start">Transport</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="124" text-anchor="start">segment: ports</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="96" width="44" height="32" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="116" text-anchor="middle">TCP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="96" width="100" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="116" text-anchor="middle">HTTP data</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,130 300,140"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,148L295.5,140L304.5,140Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="163" text-anchor="start">Internet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="178" text-anchor="start">packet: IP</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="162" y="150" width="44" height="32" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="184" y="170" text-anchor="middle">IP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="150" width="44" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="170" text-anchor="middle">TCP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="150" width="100" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="170" text-anchor="middle">HTTP data</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="300,184 300,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,202L295.5,194L304.5,194Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="217" text-anchor="start">Link</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="232" text-anchor="start">frame: MAC</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="118" y="204" width="44" height="32" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="140" y="224" text-anchor="middle">Eth</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162" y="204" width="44" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="224" text-anchor="middle">IP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="204" width="44" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="224" text-anchor="middle">TCP</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="250" y="204" width="100" height="32" rx="0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="224" text-anchor="middle">HTTP data</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="350" y="204" width="40" height="32" rx="0"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="370" y="224" text-anchor="middle">FCS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Down the stack each layer adds the highlighted part.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="275" text-anchor="middle">The receiver strips them in the opposite order.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Protocol** — an agreed set of rules for format and exchange (TCP, IP, HTTP). Interoperability comes from shared protocols, not shared vendors.
@@ -291,6 +335,43 @@ How hosts are addressed at layer 3 and how networks are carved up. The 17 questi
 **Mental model**
 
 An IPv4 address is **32 bits split into a network part and a host part**, and the *only* thing that tells you where the split is is the **prefix length** (the `/24`). Internalise that a subnet is just "all addresses that share the same network bits." Given a prefix, everything follows mechanically: the number of host bits is `32 − prefix`, the number of addresses is `2^(32−prefix)`, the first address is the **network address** (all host bits 0), the last is the **broadcast** (all host bits 1), and usable hosts are the ones in between — hence the famous **−2**. A `/24` has 8 host bits → 256 addresses → 254 usable. The second mental tool is the **same-subnet test**: a host ANDs its own IP and the destination IP with its subnet mask; if the network portions match, the destination is *local* (send the frame directly, resolve its MAC via ARP); if they differ, it's *remote* (send the frame to the **default gateway's** MAC and let the router handle it). Almost every "why can't this host reach that host" bug is a subnet-mask or gateway misconfiguration, so this test is the workhorse of the whole topic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A /24 address split into 24 network bits and 8 host bits, then the same-subnet test." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The prefix splits the 32 bits</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="40" width="285" height="34" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="295" y="40" width="95" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="152" y="61" text-anchor="middle">192 . 168 . 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="342" y="61" text-anchor="middle">. 10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="90" text-anchor="middle">network: 24 bits (/24)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="90" text-anchor="middle">host: 8 bits</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="104" width="66" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="43" y="121" text-anchor="middle">.0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="80" y="104" width="240" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="121" text-anchor="middle">.1 to .254: 254 usable hosts</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="324" y="104" width="66" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="121" text-anchor="middle">.255</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="43" y="146" text-anchor="middle">network</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357" y="146" text-anchor="middle">broadcast</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,158 390,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="178" text-anchor="middle">Sending: are the network bits the same?</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,184 106.7,199.6"/>
+  <path fill="var(--accent)" d="M100,204L104.2,195.8L109.2,203.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,184 293.3,199.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,204L290.8,203.3L295.8,195.8Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="98" y="194" text-anchor="end">yes</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="194" text-anchor="start">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="208" width="182" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="226.1" text-anchor="middle">192.168.1.77: local</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="241.1" text-anchor="middle">ARP for its own MAC,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="256.1" text-anchor="middle">send straight to it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="208" y="208" width="182" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="226.1" text-anchor="middle">192.168.2.77: remote</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="241.1" text-anchor="middle">ARP for the gateway MAC,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="256.1" text-anchor="middle">let the router forward it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Wrong mask, wrong answer, host unreachable.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -600,6 +681,74 @@ Layer 2 — how frames actually move between devices on the same local network, 
 
 Layer 2 is **"how do I hand this frame to the next device on this physical segment?"** — purely local, one hop. IP (L3) decides the *end-to-end path* and the *next-hop IP*; L2 does the actual handoff to that next hop using **MAC addresses**, which are only meaningful within a single broadcast domain and are *rewritten at every router hop*. The engine that makes a LAN work is the pair **ARP + switch learning**: ARP answers "what MAC owns this IP?" by broadcasting a question the whole segment hears, and a switch quietly learns "MAC X lives on port 3" by watching the *source* address of every frame, building a table so it can forward future frames only out the correct port instead of flooding. Hold two scopes in your head: a **collision domain** (shared medium where frames can collide — basically obsolete now that every switch port is its own full-duplex domain) and a **broadcast domain** (how far a broadcast like ARP reaches — one VLAN, bounded by routers). VLANs let you slice one physical switch into several independent broadcast domains, and routers are the *only* thing that separates broadcast domains. Almost every weird LAN bug — duplicate IPs, a host unreachable, "large downloads stall" — traces to ARP, MTU, or a VLAN/trunk misconfiguration.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A switch floods the first frame and learns the sender port, then forwards the reply to that one port." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A switch learns from source addresses</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="52" text-anchor="start">1  A sends to B: port of B unknown</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="64" width="76" height="92" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="114.1" text-anchor="middle">Switch</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="64" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="80.1" text-anchor="middle">A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="80" text-anchor="middle">1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,76 100,76"/>
+  <path fill="var(--accent)" d="M108,76L100,80.5L100,71.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="98" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="114.1" text-anchor="middle">B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="114" text-anchor="middle">2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,110 68,110"/>
+  <path fill="var(--accent)" d="M60,110L68,105.5L68,114.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="132" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="148.1" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="148" text-anchor="middle">3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,144 68,144"/>
+  <path fill="var(--accent)" d="M60,144L68,139.5L68,148.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="78" text-anchor="start">MAC table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="86" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="101" text-anchor="middle">MAC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="266" y="86" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="101" text-anchor="middle">port</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="108" width="60" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="123" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="108" width="60" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="123" text-anchor="middle">1</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="334" y="123" text-anchor="start">learned</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="178" text-anchor="start">2  B replies: port of A is known</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="190" width="76" height="92" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="240.1" text-anchor="middle">Switch</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="190" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="206.1" text-anchor="middle">A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="206" text-anchor="middle">1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="108,202 68,202"/>
+  <path fill="var(--accent)" d="M60,202L68,197.5L68,206.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="224" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="240.1" text-anchor="middle">B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="240" text-anchor="middle">2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60,236 100,236"/>
+  <path fill="var(--accent)" d="M108,236L100,240.5L100,231.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="258" width="48" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="274.1" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="118" y="274" text-anchor="middle">3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,270 108,270"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="206" y="204" text-anchor="start">MAC table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="212" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="227" text-anchor="middle">MAC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="266" y="212" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="227" text-anchor="middle">port</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="234" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="249" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="234" width="60" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="296" y="249" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="206" y="256" width="60" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="271" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="256" width="60" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="271" text-anchor="middle">2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="334" y="271" text-anchor="start">learned</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="146" text-anchor="start">Flood every other port</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,161 390,161"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="293" text-anchor="start">Out port 1 only; C sees nothing</text>
+</svg>
+```
+
 **Key terms**
 
 - **MAC address** — a 48-bit hardware address (`00:1a:2b:3c:4d:5e`) identifying a NIC on the local link; not routable.
@@ -881,6 +1030,52 @@ The network layer (OSI layer 3, the "Internet" layer in the TCP/IP model) and it
 
 Think of routing as a relay race where **no runner knows the whole course** — each only knows who to hand the baton to next. A packet carries a fixed destination IP the whole way. At every hop, a router looks only at that destination, consults its routing table, picks the single best-matching route, and forwards the packet out one interface toward the next router. It does **not** know or care about the rest of the path — routing is hop-by-hop and each decision is local and independent. This is why the internet scales: no device holds a map of everything, just "for these prefixes, send that way; for everything else, use the default route." A **TTL** field counts down by one at each hop so a misconfigured loop eventually kills the packet instead of circulating forever. Layer this over the physical reality — the internet is a **network of networks**: tens of thousands of autonomous systems (ASes) glued together by BGP peering and transit relationships. Your packet crosses several ASes, and within each, an interior protocol steers it hop to hop.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="A packet crosses two routers: destination IP stays, next-hop MAC is rewritten, TTL counts down." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each hop knows only the next one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="52" text-anchor="middle">Dest IP</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="52" text-anchor="middle">Dest MAC</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="52" text-anchor="middle">TTL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="60" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="78.1" text-anchor="middle">Host</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="52,90 52,108"/>
+  <path fill="var(--accent)" d="M52,116L47.5,108L56.5,108Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="90" width="100" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="106" text-anchor="middle">of server</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="90" width="92" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="106" text-anchor="middle">of R1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="90" width="84" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="106" text-anchor="middle">64</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="78" text-anchor="start">default gateway: R1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="118" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="136.1" text-anchor="middle">Router R1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="52,148 52,166"/>
+  <path fill="var(--accent)" d="M52,174L47.5,166L56.5,166Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="148" width="100" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="164" text-anchor="middle">of server</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="148" width="92" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="164" text-anchor="middle">of R2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="148" width="84" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="164" text-anchor="middle">63</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="136" text-anchor="start">best match: R2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="176" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="194.1" text-anchor="middle">Router R2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="52,206 52,224"/>
+  <path fill="var(--accent)" d="M52,232L47.5,224L56.5,224Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="206" width="100" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="156" y="222" text-anchor="middle">of server</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="206" width="92" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="256" y="222" text-anchor="middle">of server</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="206" width="84" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="222" text-anchor="middle">62</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="194" text-anchor="start">directly connected</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="234" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="252.1" text-anchor="middle">Server</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">The destination never changes. The MAC is rewritten and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">the TTL drops at every router; at 0 the packet is dropped.</text>
+</svg>
+```
+
 **Key terms**
 
 - **IP address** — the layer-3 logical address identifying a host's network attachment; routable, unlike a MAC.
@@ -1118,6 +1313,49 @@ TCP — the transport protocol that turns IP's best-effort, drop-anything packet
 **Mental model**
 
 TCP is a **contract layered over an unreliable postal service**. IP will drop, duplicate, delay, and reorder packets; TCP hides all of it behind a stream abstraction so the application just reads bytes in order. It does this with two counters and a feedback loop: every byte has a **sequence number**, the receiver **ACKs** what it has contiguously received, and anything unacknowledged after a timeout (or 3 duplicate ACKs) is **retransmitted**. Two *separate* control loops govern how fast you send. **Flow control** protects the *receiver* — it advertises a receive window (rwnd) saying "I have this much buffer left." **Congestion control** protects the *network* — the sender maintains its own congestion window (cwnd) and treats packet loss as a signal to slow down. The actual send rate is `min(rwnd, cwnd)`. Internalise those as two different problems solving two different overload scenarios and most TCP questions unlock. And remember every connection is a **state machine** — the socket states you see in `ss` are literally its nodes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="The send window over a stream of numbered bytes, set by the smaller of rwnd and cwnd." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much may the sender send now?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="48" text-anchor="start">Stream, by sequence number</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="27" y="75" text-anchor="middle">1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="48.2" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65.2" y="75" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="86.4" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103.4" y="75" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="124.6" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141.6" y="75" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="162.8" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="179.8" y="75" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="201" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="75" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="239.2" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256.2" y="75" text-anchor="middle">7</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="277.4" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294.4" y="75" text-anchor="middle">8</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="315.6" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332.6" y="75" text-anchor="middle">9</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="353.8" y="56" width="34" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="370.8" y="75" text-anchor="middle">10</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46.2" y="106" text-anchor="middle">acked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46.2" y="121" text-anchor="middle">and done</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="141.7" y="106" text-anchor="middle">in flight:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="141.7" y="121" text-anchor="middle">no ACK yet</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="237.2" y="106" text-anchor="middle">may be</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="237.2" y="121" text-anchor="middle">sent now</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332.7" y="106" text-anchor="middle">must</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332.7" y="121" text-anchor="middle">wait</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86.4,136 86.4,142 273.4,142 273.4,136"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="181.9" y="158" text-anchor="middle">cwnd: what the network can take</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="86.4,170 86.4,176 349.8,176 349.8,170"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="220.1" y="192" text-anchor="middle">rwnd: what the receiver can buffer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="220" text-anchor="middle">The smaller one wins: min(rwnd, cwnd).</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">An ACK slides the window right. Loss shrinks cwnd,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">and the lost bytes are sent again.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Two limits, two different overloads.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1388,6 +1626,53 @@ UDP — the transport protocol that is almost the *absence* of a transport proto
 
 Think of UDP as **"IP with ports"** and TCP as **"a reliable stream service."** UDP hands your datagram to IP and walks away — fire-and-forget. It makes **zero promises**: the datagram may be lost, duplicated, or arrive out of order, and you'll get no notification either way. That sounds useless until you flip the framing: UDP gives you a **blank slate**. You pay for none of TCP's machinery (no handshake RTT, no head-of-line blocking, no congestion-control ramp), and in exchange you either (a) genuinely don't care about loss because stale data is worthless anyway (a video frame from 200 ms ago is useless — don't retransmit it, send the next one), or (b) you build your *own* reliability, ordering, and congestion control tuned to your application — which is exactly what QUIC does. The right question is never "is UDP reliable?" but "do I want the transport's opinions, or do I want to supply my own?" TCP has strong opinions; UDP has none.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="With packet 2 lost, TCP holds 3 and 4 until 2 is resent; UDP hands over 3 and 4 at once." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Packet 2 is lost. When do you get 3?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="50" text-anchor="start">Arrives</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="38" width="28" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124" y="53" text-anchor="middle">1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,43 176,55"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="164,55 176,43"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="202" y="38" width="28" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="216" y="53" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="248" y="38" width="28" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="53" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="38" width="28" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="53" text-anchor="middle">2</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="284" y="76" text-anchor="start">2, sent again</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="76" text-anchor="middle">lost</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,90 390,90"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="114" text-anchor="start">TCP app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="129" text-anchor="start">ordered stream</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="104" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="121" text-anchor="middle">1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="202" y="104" width="102" height="26" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="121" text-anchor="middle">3, 4 held back</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="104" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="121" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="338" y="104" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="121" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="364" y="104" width="26" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="377" y="121" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="148" text-anchor="start">Complete and in order, but late.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,162 390,162"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="186" text-anchor="start">UDP app</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="201" text-anchor="start">lone datagrams</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="176" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="193" text-anchor="middle">1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="156" y="176" width="28" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="176" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="216" y="193" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="248" y="176" width="28" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="262" y="193" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="220" text-anchor="start">2 never comes, and nobody tells you.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="110,240 382,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,240L382,244.5L382,235.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="244" text-anchor="start">time</text>
+</svg>
+```
+
 **Key terms**
 
 - **Connectionless** — no handshake, no per-connection state established before sending; just address and fire.
@@ -1595,6 +1880,54 @@ DNS — the Domain Name System — is the distributed database that turns human-
 **Mental model**
 
 Think of DNS as a **hierarchical, cached, delegated lookup**. The namespace is a tree read right-to-left: the root (`.`) delegates `.com` to the TLD nameservers, which delegate `acme.com` to Acme's authoritative nameservers, which hold the actual records. Nobody stores the whole tree — each level only knows how to point you one step down (a delegation via NS records). Your machine doesn't do this walk itself; it hands the whole job to a **recursive resolver** (your ISP's, or 8.8.8.8/1.1.1.1), which chases the referrals iteratively on your behalf and caches every answer for its TTL. So most lookups never leave the resolver's cache. The two words that trip people up: **recursive** describes a resolver that does the full walk and returns a final answer; **authoritative** describes a nameserver that owns a zone and answers from its own records. Caching is the whole reason DNS scales — and the whole reason changes are slow.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An app asks a recursive resolver, which walks root, .com and the authoritative server, then caches." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The resolver walks; your app waits</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="124" width="72" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="141.6" text-anchor="middle">App</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="156.6" text-anchor="middle">stub</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="110" width="92" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="134.1" text-anchor="middle">Recursive</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="149.1" text-anchor="middle">resolver</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="168" y="164.1" text-anchor="middle">caches by TTL</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="84,136 112,136"/>
+  <path fill="currentColor" fill-opacity=".8" d="M120,136L112,140.5L112,131.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="120,156 92,156"/>
+  <path fill="var(--accent)" d="M84,156L92,151.5L92,160.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="130" text-anchor="middle">1</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="101" y="172" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="44" width="128" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="63.6" text-anchor="middle">Root</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="78.6" text-anchor="middle">"ask .com"</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="120" width="128" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="139.6" text-anchor="middle">.com servers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="154.6" text-anchor="middle">"ask acme.com"</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="196" width="128" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="215.6" text-anchor="middle">acme.com servers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="230.6" text-anchor="middle">"here is the address"</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,108 150,58 252,58"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,58L252,62.5L252,53.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,76 180,76 180,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M180,108L175.5,100L184.5,100Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="52" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="92" text-anchor="middle">3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="216,134 252,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,134L252,138.5L252,129.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="260,154 224,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M216,154L224,149.5L224,158.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="128" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="170" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,182 150,232 252,232"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,232L252,236.5L252,227.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,210 180,210 180,190"/>
+  <path fill="var(--accent)" d="M180,182L184.5,190L175.5,190Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="205" y="248" text-anchor="middle">6</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="205" y="204" text-anchor="middle">7</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">Each server points one step down the tree.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="287" text-anchor="middle">A cached answer skips steps 2 to 7.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1809,6 +2142,66 @@ HTTP is the request/response application protocol the web runs on — a stateles
 **Mental model**
 
 Think of HTTP as **a stateless exchange of self-describing messages**. Every request stands alone: a method (verb) + a target (URL path) + headers (metadata) + an optional body; the server replies with a status code + headers + optional body. "Stateless" means the server keeps no memory of you between requests — so any continuity (login, cart) must be carried *in* each request, via cookies or tokens. That single fact explains sessions, auth headers, and why HTTP scales horizontally (any server can handle any request). The second mental shift is that HTTP is layered on **TCP**: h1 and h2 ride TCP, so they inherit TCP's ordering guarantee — and its head-of-line blocking. Each protocol version is an attempt to move more data over fewer, better-used connections: h1 reuses a connection serially, h2 multiplexes streams over one, h3 swaps TCP for QUIC to kill the last HOL bottleneck. Everything else — methods, status codes, headers — is stable vocabulary layered on top.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="One lost packet stalls everything on HTTP/1.1 and HTTP/2 but only one stream on HTTP/3." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One lost packet: who has to wait?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="54" text-anchor="start">HTTP/1.1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="70" text-anchor="start">one at a time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="85" text-anchor="start">on TCP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="46" width="278" height="30" rx="15"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="50" width="62" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="151" y="65.1" text-anchor="middle">A</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="188,55 200,67"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="188,67 200,55"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="206" y="50" width="84" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248" y="65.1" text-anchor="middle">B waits</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="50" width="84" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="65.1" text-anchor="middle">C waits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="94" text-anchor="start">B and C queue behind A anyway</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,108 390,108"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="134" text-anchor="start">HTTP/2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="150" text-anchor="start">many streams,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="165" text-anchor="start">one TCP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="126" width="278" height="30" rx="15"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="130" width="22" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="131" y="145.1" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="146" y="130" width="22" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="157" y="145.1" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="172" y="130" width="22" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="183" y="145.1" text-anchor="middle">C</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,135 216,147"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="204,147 216,135"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="224" y="130" width="27" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="237.5" y="145.1" text-anchor="middle">B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="255" y="130" width="27" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="268.5" y="145.1" text-anchor="middle">C</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="286" y="130" width="27" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299.5" y="145.1" text-anchor="middle">A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="317" y="130" width="27" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330.5" y="145.1" text-anchor="middle">B</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="348" y="130" width="27" height="22" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="361.5" y="145.1" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="174" text-anchor="start">TCP keeps order: all three streams stall</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,188 390,188"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="214" text-anchor="start">HTTP/3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="230" text-anchor="start">many streams,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="245" text-anchor="start">on QUIC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="202" width="278" height="21" rx="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="217" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="206" width="60" height="13" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="203,207.5 213,217.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="203,217.5 213,207.5"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="222" y="206" width="156" height="13" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="226" width="278" height="21" rx="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="241" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="230" width="242" height="13" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="250" width="278" height="21" rx="10"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="265" text-anchor="middle">C</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="254" width="242" height="13" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="290" text-anchor="start">Order is kept per stream: only A waits</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2046,6 +2439,38 @@ TLS (Transport Layer Security — SSL's successor) is the protocol that turns pl
 
 Think of TLS as a **hybrid crypto system bootstrapped by certificates**. The problem: symmetric encryption is fast but needs both sides to share a secret key, and you can't send a key over a wire an attacker is watching. Asymmetric (public-key) crypto solves the bootstrap — anyone can encrypt to your public key, only your private key decrypts — but it's slow. So TLS uses **asymmetric crypto during the handshake** to authenticate the server and agree on a shared secret, then switches to a **fast symmetric session key** for the actual data. The certificate is what makes the asymmetric half trustworthy: it binds a public key to a domain name and is signed by a Certificate Authority your browser already trusts, forming a **chain of trust** from a root CA down to the site's leaf certificate. Once you internalise "asymmetric to establish trust and a key, symmetric to move bytes," the whole handshake — and why 1.3 is faster — falls into place.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="TLS 1.3 handshake: asymmetric crypto establishes trust and a key, then a symmetric key moves the data." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Asymmetric for trust, symmetric for data</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="88" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="55.1" text-anchor="middle">Client</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="38" width="88" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="55.1" text-anchor="middle">Server</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="72" width="380" height="152" rx="8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="232" width="380" height="56" rx="8"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="54,64 54,288"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="312,64 312,288"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="183" y="90" text-anchor="middle">Handshake: slow asymmetric crypto</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="54,116 301,116"/>
+  <path fill="currentColor" fill-opacity=".8" d="M309,116L301,120.5L301,111.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="110" text-anchor="middle">hello + my key share</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,142 65,142"/>
+  <path fill="currentColor" fill-opacity=".8" d="M57,142L65,137.5L65,146.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="183" y="136" text-anchor="middle">hello + server key share</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="312,170 65,170"/>
+  <path fill="var(--accent)" d="M57,170L65,165.5L65,174.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="183" y="164" text-anchor="middle">certificate + signature</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="194" text-anchor="start">checks the chain to a CA it trusts</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="64" y="212" text-anchor="start">both sides derive the same session key</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="183" y="250" text-anchor="middle">Data: fast symmetric key</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="54,270 301,270"/>
+  <path fill="var(--accent)" d="M309,270L301,274.5L301,265.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="312,280 65,280"/>
+  <path fill="var(--accent)" d="M57,280L65,275.5L65,284.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">TLS 1.3: one round trip before the first request.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Confidentiality / integrity / authentication** — the three properties TLS provides.
@@ -2255,6 +2680,66 @@ Everything that rides *above* TCP and UDP — the protocols a backend engineer a
 **Mental model**
 
 Think of the application layer as a menu, not a stack — you pick the protocol that matches the *interaction shape*, and it almost always sits on TCP (reliability) or, increasingly, UDP/QUIC (latency). Four interaction shapes cover most of it. (1) **Request/response** — client asks, server answers, connection can close: HTTP, gRPC-unary, DNS. (2) **Server push** — server sends unprompted updates: SSE (one-way), WebSocket (two-way), MQTT (pub/sub fan-out). (3) **Streaming** — a long-lived flow of many messages: gRPC streaming, WebSocket, video. (4) **Fire-and-forget / telemetry** — NTP, SNMP, syslog. The second axis is **text vs binary**: human-readable line protocols (HTTP/1.1, SMTP, FTP control) are debuggable with `telnet`/`nc` but verbose; binary protocols (gRPC/protobuf, HTTP/2 frames, DNS) are compact and fast but need tooling. When someone asks "which protocol?", answer by naming the interaction shape first, then the constraints (latency, payload size, browser support, existing infra), then the protocol.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Four interaction shapes between a client and a server: request/response, server push, two-way and fire-and-forget." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Name the shape, then the protocol</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="38" width="186" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="56" text-anchor="middle">Request / response</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="71" text-anchor="middle">HTTP, gRPC unary, DNS</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="92" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="174" y="92" text-anchor="middle">S</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,98 32,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="174,98 174,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="32,106 163,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M171,106L163,110.5L163,101.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,119 43,119"/>
+  <path fill="var(--accent)" d="M35,119L43,114.5L43,123.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="38" width="186" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="56" text-anchor="middle">Server push</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="71" text-anchor="middle">SSE</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="226" y="92" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="368" y="92" text-anchor="middle">S</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="226,98 226,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="368,98 368,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,106 357,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M365,106L357,110.5L357,101.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="368,119 237,119"/>
+  <path fill="var(--accent)" d="M229,119L237,114.5L237,123.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="368,132 237,132"/>
+  <path fill="var(--accent)" d="M229,132L237,127.5L237,136.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="368,145 237,145"/>
+  <path fill="var(--accent)" d="M229,145L237,140.5L237,149.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="166" width="186" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="184" text-anchor="middle">Two-way stream</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="103" y="199" text-anchor="middle">WebSocket, gRPC streaming</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="32" y="220" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="174" y="220" text-anchor="middle">S</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="32,226 32,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="174,226 174,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="32,234 163,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M171,234L163,238.5L163,229.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,247 43,247"/>
+  <path fill="var(--accent)" d="M35,247L43,242.5L43,251.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="174,260 43,260"/>
+  <path fill="var(--accent)" d="M35,260L43,255.5L43,264.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="32,273 163,273"/>
+  <path fill="currentColor" fill-opacity=".8" d="M171,273L163,277.5L163,268.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="204" y="166" width="186" height="122" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="297" y="184" text-anchor="middle">Fire and forget</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="199" text-anchor="middle">syslog, telemetry</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="226" y="220" text-anchor="middle">C</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="368" y="220" text-anchor="middle">S</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="226,226 226,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="368,226 368,280"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,234 357,234"/>
+  <path fill="currentColor" fill-opacity=".8" d="M365,234L357,238.5L357,229.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,247 357,247"/>
+  <path fill="currentColor" fill-opacity=".8" d="M365,247L357,251.5L357,242.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,260 357,260"/>
+  <path fill="currentColor" fill-opacity=".8" d="M365,260L357,264.5L357,255.5Z"/>
+</svg>
+```
 
 **Key terms**
 
@@ -2530,6 +3015,56 @@ How you take one logical service and spread its traffic across many backend serv
 
 A load balancer is a **level of indirection**: clients talk to one stable address (a VIP or DNS name); the LB picks a healthy backend and forwards. Everything else is a consequence of *how much the LB understands* about the traffic. At **Layer 4** it only sees TCP/UDP — IPs, ports, connections — so it's fast, protocol-agnostic, and dumb: it forwards a connection and stays out of the way. At **Layer 7** it terminates the connection, parses HTTP, and can route on path/host/header/cookie, terminate TLS, retry, and rewrite — richer, but it does more work and must understand the protocol. The second core idea is **the LB must know which backends are alive** — that's health checking — and it must **not create new single points of failure**, so the LB itself is deployed in pairs or clusters with a floating IP or anycast. The third idea: **stickiness is a tax**. Any time you pin a user to a backend you've traded even distribution and clean failover for the convenience of local state — usually a sign the service should be stateless with an external store.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="An L4 balancer sees only addresses and ports; an L7 balancer opens the request and routes on its content." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much does the balancer read?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Layer 4: the envelope</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="72" width="62" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="97.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,93 90,93"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,93L90,97.5L90,88.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="58" width="142" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="76" text-anchor="middle">IP and port</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="114" y="84" width="118" height="34" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="105" text-anchor="middle">contents unread</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="51" width="90" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="67.1" text-anchor="middle">Backend 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,93 272,93 272,63 290,63"/>
+  <path fill="var(--accent)" d="M298,63L290,67.5L290,58.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="81" width="90" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="97.1" text-anchor="middle">Backend 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,93 290,93"/>
+  <path fill="var(--accent)" d="M298,93L290,97.5L290,88.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="111" width="90" height="24" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="127.1" text-anchor="middle">Backend 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,93 272,93 272,123 290,123"/>
+  <path fill="var(--accent)" d="M298,123L290,127.5L290,118.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="150" text-anchor="middle">Picks a backend per connection. Fast, any protocol.</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,162 390,162"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="184" text-anchor="start">Layer 7: the letter</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="208" width="62" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="233.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,229 90,229"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,229L90,233.5L90,224.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="102" y="194" width="142" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="173" y="212" text-anchor="middle">opens the HTTP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="230" text-anchor="middle">path, host, header,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="173" y="245" text-anchor="middle">cookie</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="192" width="90" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="211.1" text-anchor="middle">API pool</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="300" y="238" width="90" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="345" y="257.1" text-anchor="middle">Image pool</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,207 290,207"/>
+  <path fill="var(--accent)" d="M298,207L290,211.5L290,202.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,253 290,253"/>
+  <path fill="var(--accent)" d="M298,253L290,257.5L290,248.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="271" y="201" text-anchor="middle">/api</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="271" y="247" text-anchor="middle">/img</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Picks per request, but must terminate TLS first.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="305" text-anchor="middle">Either way, only healthy backends get traffic.</text>
+</svg>
+```
+
 **Key terms**
 
 - **VIP (virtual IP)** — the single front-facing address clients hit; the LB owns it and fans out behind it.
@@ -2771,6 +3306,44 @@ The family of *intermediaries* that sit between clients and servers and forward 
 **Mental model**
 
 Every proxy is a **man-in-the-middle you *want*** — an intermediary that terminates one connection and originates another, giving it a place to add value (cache, encrypt, route, filter, authorize). The single most important axis is **which side it serves**: a **forward** proxy acts on behalf of *clients* (the client is configured to use it; it controls/observes outbound traffic), while a **reverse** proxy acts on behalf of *servers* (clients have no idea it exists; it fronts a fleet and shapes inbound traffic). Everything else is specialization along a ladder of increasing application-awareness: a plain reverse proxy does TLS/caching/routing; an **API gateway** is a reverse proxy that also knows about *APIs* (auth, quotas, transformation, composition); a **service mesh** pushes a tiny reverse proxy (Envoy) *next to every service* as a sidecar so even internal calls get mTLS, retries, and observability. The recurring question is "north-south vs east-west": gateways guard traffic entering the system; sidecars govern traffic *between* services inside it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="A forward proxy serves clients, a gateway fronts servers, sidecars sit beside each service." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which side does the proxy serve?</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="38" width="320" height="66" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="54" text-anchor="start">Client side</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="60" width="90" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="81.1" text-anchor="middle">Client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="112,77 160,77"/>
+  <path fill="currentColor" fill-opacity=".8" d="M168,77L160,81.5L160,72.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="172" y="60" width="146" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="81.1" text-anchor="middle">Forward proxy</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="245,96 245,134"/>
+  <path fill="var(--accent)" d="M245,142L240.5,134L249.5,134Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="124" text-anchor="start">the internet</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="122" text-anchor="start">north-south:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="12" y="137" text-anchor="start">in and out</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="146" width="380" height="136" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="163" text-anchor="start">Server side</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="128" y="152" width="234" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="174.1" text-anchor="middle">Reverse proxy / API gateway</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="245,190 245,206 134,206 134,216"/>
+  <path fill="currentColor" fill-opacity=".8" d="M134,224L129.5,216L138.5,216Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="226" width="78" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="59" y="252.1" text-anchor="middle">Service A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="226" width="72" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="134" y="244.6" text-anchor="middle">Sidecar</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="134" y="259.6" text-anchor="middle">proxy</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="226" width="72" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="244.6" text-anchor="middle">Sidecar</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="259.6" text-anchor="middle">proxy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="288" y="226" width="78" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="252.1" text-anchor="middle">Service B</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="172,248 206,248"/>
+  <path fill="var(--accent)" d="M214,248L206,252.5L206,243.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192" y="299" text-anchor="middle">Sidecars: east-west, between services</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3023,6 +3596,41 @@ The boundary layer between your machines and the rest of the network: how privat
 **Mental model**
 
 Picture a border checkpoint with a ledger. NAT is the checkpoint **rewriting passports**: an outbound packet from `10.0.0.5:44321` gets its source rewritten to `203.0.113.9:51000` (the public IP plus a chosen port), and the checkpoint writes a row in its ledger — the **connection-tracking table** — so the reply addressed to `203.0.113.9:51000` can be rewritten back to `10.0.0.5:44321`. That ledger is the whole game. A **stateful firewall** is the same ledger idea applied to *permission*: once it sees you open a connection outbound, it auto-permits the return packets, because it remembers the flow. A **stateless** filter has no ledger — it judges every packet in isolation, so you must write rules for both directions. Everything else — SNAT, DNAT, PAT, security groups, NACLs — is a variation on "is there a state entry, and which direction did the flow start?" Hold that ledger picture and the rest is bookkeeping.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="NAT rewrites an outbound source address, records it in the conntrack table and uses the row to reverse the reply." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">NAT keeps a ledger</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="94" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="57" y="59.6" text-anchor="middle">Host</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="74.6" text-anchor="middle">10.0.0.5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="42" width="100" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="59.6" text-anchor="middle">NAT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="74.6" text-anchor="middle">203.0.113.9</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="42" width="72" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="316" y="67.1" text-anchor="middle">Server</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="106,63 132,63"/>
+  <path fill="currentColor" fill-opacity=".8" d="M140,63L132,67.5L132,58.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="244,63 270,63"/>
+  <path fill="var(--accent)" d="M278,63L270,67.5L270,58.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="108" text-anchor="start">Out: the source is rewritten</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="116" width="164" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="133.1" text-anchor="middle">10.0.0.5:44321</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="178,129 214,129"/>
+  <path fill="var(--accent)" d="M222,129L214,133.5L214,124.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="226" y="116" width="164" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="133.1" text-anchor="middle">203.0.113.9:51000</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,146 200,158"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,166L195.5,158L204.5,158Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="10" y="170" width="380" height="46" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="188" text-anchor="middle">conntrack table</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="205" text-anchor="middle">10.0.0.5:44321  =  203.0.113.9:51000</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="240" text-anchor="start">Reply to :51000</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="240" text-anchor="start">row found: rewritten back, let in</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="262" text-anchor="start">Unasked packet</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="262" text-anchor="start">no row: nowhere to send it, dropped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">A stateful firewall uses the same idea to allow replies.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3285,6 +3893,58 @@ How content gets served from *close to the user* instead of from one distant ori
 **Mental model**
 
 Think of the CDN as a **cache with a map of the world in front of your origin**. A user's request doesn't travel to your single server in `us-east-1`; it's routed to the nearest **edge PoP (point of presence)**. If that edge has the content (a **cache hit**), it's served immediately from ~10ms away. If not (a **cache miss**), the edge fetches from origin — possibly via a **mid-tier shield** — stores it, and serves it, so the next nearby user gets a hit. Two levers control everything: *routing* (how you get sent to the nearest edge — usually **anycast**, the same IP announced from every PoP, with BGP picking the closest) and *caching* (what the edge is allowed to store and for how long — driven by `Cache-Control`). The senior mental shift is that "static vs dynamic" is a spectrum, not a binary: with the right cache keys and `stale-while-revalidate`, even API responses and personalised pages can be partly served from the edge.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Edges serve hits locally; misses collapse at a shield so the origin sees one request." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Hits stop at the edge; misses collapse</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="46" width="116" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="63.1" text-anchor="middle">Users nearby</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="50,74 50,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M50,98L45.5,90L54.5,90Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="86,98 86,82"/>
+  <path fill="var(--accent)" d="M86,74L90.5,82L81.5,82Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="102" width="116" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="68" y="119.6" text-anchor="middle">Edge PoP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="134.6" text-anchor="middle">cache</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="46" width="116" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="63.1" text-anchor="middle">Users nearby</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="182,74 182,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M182,98L177.5,90L186.5,90Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="218,98 218,82"/>
+  <path fill="var(--accent)" d="M218,74L222.5,82L213.5,82Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="102" width="116" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="119.6" text-anchor="middle">Edge PoP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="134.6" text-anchor="middle">cache</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="274" y="46" width="116" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="63.1" text-anchor="middle">Users nearby</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="314,74 314,90"/>
+  <path fill="currentColor" fill-opacity=".8" d="M314,98L309.5,90L318.5,90Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="350,98 350,82"/>
+  <path fill="var(--accent)" d="M350,74L354.5,82L345.5,82Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="274" y="102" width="116" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="332" y="119.6" text-anchor="middle">Edge PoP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="134.6" text-anchor="middle">cache</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="81" y="90" text-anchor="middle"></text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="68,146 68,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="332,146 332,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="68,170 332,170"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,146 200,178"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,186L195.5,178L204.5,178Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="163" text-anchor="start">misses</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="190" width="140" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="207.6" text-anchor="middle">Origin shield</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="222.6" text-anchor="middle">mid-tier cache</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,234 200,246"/>
+  <path fill="var(--accent)" d="M200,254L195.5,246L204.5,246Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="210" y="248" text-anchor="start">one request</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="258" width="140" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="278.1" text-anchor="middle">Origin</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="206" text-anchor="start">A hit never</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="221" text-anchor="start">leaves the PoP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="206" text-anchor="start">Without a shield</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="221" text-anchor="start">every PoP asks</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3549,6 +4209,63 @@ Why networked systems are slow, and specifically why the answer is almost always
 **Mental model**
 
 Bandwidth is the **width** of the pipe; latency is the **length** of the pipe. Widening a pipe (more bandwidth) lets you push more water per second, but it does *nothing* to make the first drop arrive sooner — that's set by how long the pipe is (distance) plus how long you spend at each end filling and draining it (queuing, processing, round trips). The dominant hidden cost is **round trips**: opening a TCP connection is a round trip, the TLS handshake is one or two more, and each of those is bound by RTT, which is bound by physics. So a request that needs several serial round trips before the first byte of data can be *150ms × N* before you've transferred a single byte — regardless of how "fast" your connection is. Internalise this and the optimisation playbook writes itself: **cut distance** (CDN/edge), **cut round trips** (connection reuse, TLS 1.3, HTTP/2/3), **cut retransmits** (avoid loss and bufferbloat). You can't buy your way past the speed of light; you can only stop paying its toll repeatedly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A cold HTTPS request takes three round trips, a reused connection one, and a nearby edge makes each one short." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Count the round trips</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="48" text-anchor="middle">Cold</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="63" text-anchor="middle">new connection</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="67,74 67,244"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="137,74 137,244"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="67,76 129.5,98.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M137,101L128,102.5L131,94.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,101 74.5,124.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M67,127L72.9,120L76.1,128.4Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61" y="105" text-anchor="end">TCP</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="67,130 129.5,152.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M137,155L128,156.5L131,148.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,155 74.5,178.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M67,181L72.9,174L76.1,182.4Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="61" y="159" text-anchor="end">TLS 1.3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="67,184 129.5,206.3"/>
+  <path fill="var(--accent)" d="M137,209L128,210.5L131,202.1Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="137,209 74.5,232.2"/>
+  <path fill="var(--accent)" d="M67,235L72.9,228L76.1,236.4Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="61" y="213" text-anchor="end">request</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="232" y="48" text-anchor="middle">Warm</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="63" text-anchor="middle">reused</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="197,74 197,136"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="267,74 267,136"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="197,76 259.5,98.3"/>
+  <path fill="var(--accent)" d="M267,101L258,102.5L261,94.1Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="267,101 204.5,124.2"/>
+  <path fill="var(--accent)" d="M197,127L202.9,120L206.1,128.4Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="48" text-anchor="middle">Cold, near edge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="63" text-anchor="middle">shorter distance</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="322,74 322,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="358,74 358,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="322,76 350.2,83.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M358,85L349.1,87.4L351.3,78.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="358,85 329.7,92.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M322,95L328.5,88.5L330.9,97.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="322,98 350.2,105.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M358,107L349.1,109.4L351.3,100.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="358,107 329.7,114.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M322,117L328.5,110.5L330.9,119.2Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="322,120 350.2,127.1"/>
+  <path fill="var(--accent)" d="M358,129L349.1,131.4L351.3,122.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="358,129 329.7,136.9"/>
+  <path fill="var(--accent)" d="M322,139L328.5,132.5L330.9,141.2Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="262" text-anchor="middle">3 round trips</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="232" y="152" text-anchor="middle">1 round trip</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="164" text-anchor="middle">3 short ones</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="194" text-anchor="middle">More bandwidth</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="209" text-anchor="middle">changes none of this:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="224" text-anchor="middle">it widens the pipe, but</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="239" text-anchor="middle">does not shorten it.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Time runs down. The highlighted trip is the request.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3870,6 +4587,80 @@ The programmer's-eye view of the network: the **socket** — the OS abstraction 
 
 A socket is a **file descriptor that happens to point at a network connection instead of a file on disk**. On Unix "everything is a file", and a socket is the network's file: you `read()` and `write()` bytes to it exactly as you would a file, and the kernel's TCP/IP stack turns those bytes into segments on the wire. The kernel owns two things you don't see directly: a **send buffer** and a **receive buffer** per socket. Your `write()` copies bytes into the send buffer and returns — it does not mean the peer received them; the stack drains that buffer at whatever rate congestion and flow control allow. Your `read()` pulls whatever is currently in the receive buffer, which may be *less* than one logical message or *more than one* — TCP is a **byte stream with no message boundaries**. That single fact drives half of all socket bugs. The other half come from treating a socket as if `write()` blocking, `read()` returning partial data, or the connection dying mid-flight were edge cases rather than the normal case.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Two writes pass through the send buffer, network and receive buffer and come out as three arbitrary reads." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Bytes arrive; message edges do not</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Sender: 2 writes</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="56" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="74.1" text-anchor="middle">HELLO</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="100" y="56" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="74.1" text-anchor="middle">WORLD</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74" text-anchor="start">write() returns here,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="89" text-anchor="start">before any delivery</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="97,86 97,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M97,108L92.5,100L101.5,100Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="127" text-anchor="start">send buffer</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="128" text-anchor="middle">H</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="128" text-anchor="middle">E</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="128" text-anchor="middle">L</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="128" text-anchor="middle">L</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="220" y="128" text-anchor="middle">O</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="128" text-anchor="middle">W</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="256" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="128" text-anchor="middle">O</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="128" text-anchor="middle">R</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="304" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="128" text-anchor="middle">L</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="328" y="112" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="128" text-anchor="middle">D</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,138 232,156"/>
+  <path fill="var(--accent)" d="M232,164L227.5,156L236.5,156Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="242" y="156" text-anchor="start">TCP carries only bytes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="183" text-anchor="start">receive buffer</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="124" y="184" text-anchor="middle">H</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="148" y="184" text-anchor="middle">E</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="160" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="172" y="184" text-anchor="middle">L</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="184" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="184" text-anchor="middle">L</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="208" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="220" y="184" text-anchor="middle">O</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="184" text-anchor="middle">W</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="256" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="184" text-anchor="middle">O</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="280" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="184" text-anchor="middle">R</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="304" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="184" text-anchor="middle">L</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="328" y="168" width="24" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="184" text-anchor="middle">D</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="148,194 148,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M148,216L143.5,208L152.5,208Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="232,194 232,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M232,216L227.5,208L236.5,208Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="316,194 316,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M316,216L311.5,208L320.5,208Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="112" y="220" width="68" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="146" y="237" text-anchor="middle">HEL</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="186" y="220" width="92" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="232" y="237" text-anchor="middle">LOWO</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="284" y="220" width="68" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="318" y="237" text-anchor="middle">RLD</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="237" text-anchor="start">3 reads</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="272" text-anchor="middle">So frame it yourself: a length prefix or a delimiter.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Socket** — the endpoint abstraction; a file descriptor bound to (protocol, local addr:port, remote addr:port).
@@ -4065,6 +4856,64 @@ The diagnostic toolkit and, more importantly, the **method** for figuring out wh
 **Mental model**
 
 Troubleshooting is **binary search over the OSI/TCP-IP layers**. A request from your box to a service traverses: your network interface (link) → an IP route → possibly a DNS lookup to turn a name into an address → a TCP connection through firewalls → a TLS handshake → the HTTP request → the application's response. When something breaks, you don't guess — you probe each layer in order and let the *symptom* tell you which layer failed. Can you resolve the name (`dig`)? Can you reach the host at all (`ping`)? Where does the path stop (`traceroute`/`mtr`)? Is the port open, and does it **refuse** (something answered: RST) or **time out** (nothing answered: dropped)? Does TLS complete (`openssl s_client`)? Does the app respond, and how slowly (`curl -w`)? Each tool isolates one layer; the art is picking the *cheapest* probe that eliminates the most possibilities. Reach for `tcpdump` only when the higher-level tools have narrowed it and you need to see the actual packets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A SYN gets one of three answers: SYN-ACK, RST or silence, each pointing to a different fault." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Knock on the port: three answers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="52" text-anchor="middle">Open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="72" text-anchor="middle">you</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="72" text-anchor="middle">host</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,78 24,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="116,78 116,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="24,96 105,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M113,96L105,100.5L105,91.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="91" text-anchor="middle">SYN</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="116,124 35,124"/>
+  <path fill="var(--accent)" d="M27,124L35,119.5L35,128.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="70" y="119" text-anchor="middle">SYN-ACK</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="162" width="120" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="180" text-anchor="middle">Port answers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="196" text-anchor="middle">go up a layer:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="211" text-anchor="middle">TLS, then app</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52" text-anchor="middle">Refused</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="72" text-anchor="middle">you</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="72" text-anchor="middle">host</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="154,78 154,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="246,78 246,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,96 235,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,96L235,100.5L235,91.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="91" text-anchor="middle">SYN</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="246,124 165,124"/>
+  <path fill="var(--accent)" d="M157,124L165,119.5L165,128.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="119" text-anchor="middle">RST</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="140" y="162" width="120" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="180" text-anchor="middle">Host reached</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="196" text-anchor="middle">nothing listens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="211" text-anchor="middle">on that port</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="52" text-anchor="middle">Timeout</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284" y="72" text-anchor="middle">you</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="72" text-anchor="middle">host</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="284,78 284,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="376,78 376,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="284,96 328,96"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,96L328,100.5L328,91.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="91" text-anchor="middle">SYN</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,90 352,102"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,102 352,90"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="284,122 328,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,122L328,126.5L328,117.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="117" text-anchor="middle">SYN</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,116 352,128"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,128 352,116"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="328" y="144" text-anchor="middle">silence</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="270" y="162" width="120" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="180" text-anchor="middle">Never reached</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="196" text-anchor="middle">firewall drop, bad</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="211" text-anchor="middle">route, host down</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">The first test: nc -zv host port</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">A failed ping proves less: many networks block ICMP.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4381,6 +5230,54 @@ Securing the network and understanding how it's attacked — the two sides of th
 
 Network security is **defense in depth against an attacker who is already on the wire**. Assume the network is hostile: packets can be read, forged, replayed, redirected, and flooded. Every defense maps to one leg of the CIA triad — **confidentiality** via encryption in transit (TLS everywhere), **integrity** via authentication and cert/MAC validation (so a forged or altered packet is rejected), and **availability** via rate limiting, capacity, and DDoS mitigation. The old model was **perimeter security**: a hard firewall shell, a soft trusted interior. That model is dead — one breached host inside the perimeter owns everything. The modern model is **zero trust**: there is no trusted network location; every request is authenticated and authorized on its own merits, and services prove their identity to each other (mTLS) regardless of which network they're on. So you think in layers: encrypt every hop, authenticate every party, default-deny both ingress *and* egress, and assume any single control will fail — which is why you stack them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="With a perimeter, one breached host reaches everything; with zero trust each call must prove identity." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One host is breached. What can it reach?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="50" text-anchor="middle">Perimeter</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="65" text-anchor="middle">hard shell, soft inside</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="76" width="176" height="144" rx="10"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="86" width="88" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="107.1" text-anchor="middle">Breached</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="43.5" y="193" text-anchor="middle">Orders</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70.5,122 70.5,140 43.5,140 43.5,162"/>
+  <path fill="var(--accent)" d="M43.5,170L39,162L48,162Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="73" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98.5" y="193" text-anchor="middle">Billing</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98.5,122 98.5,140 98.5,140 98.5,162"/>
+  <path fill="var(--accent)" d="M98.5,170L94,162L103,162Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="128" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="153.5" y="193" text-anchor="middle">DB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126.5,122 126.5,140 153.5,140 153.5,162"/>
+  <path fill="var(--accent)" d="M153.5,170L149,162L158,162Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="50" text-anchor="middle">Zero trust</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="65" text-anchor="middle">no trusted location</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="214" y="76" width="176" height="144" rx="10"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="86" width="88" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="107.1" text-anchor="middle">Breached</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="222" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247.5" y="193" text-anchor="middle">Orders</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="274.5,122 274.5,138 247.5,138 247.5,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242.5,153 252.5,163"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242.5,163 252.5,153"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="277" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302.5" y="193" text-anchor="middle">Billing</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="302.5,122 302.5,138 302.5,138 302.5,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="297.5,153 307.5,163"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="297.5,163 307.5,153"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="332" y="172" width="51" height="34" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="357.5" y="193" text-anchor="middle">DB</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330.5,122 330.5,138 357.5,138 357.5,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="352.5,153 362.5,163"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="352.5,163 362.5,153"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="242" text-anchor="middle">Being inside is enough,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="257" text-anchor="middle">so it reaches everything</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="242" text-anchor="middle">Each call needs mTLS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="257" text-anchor="middle">identity and a policy</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="286" text-anchor="middle">Assume one control fails; the next must still hold.</text>
+</svg>
+```
+
 **Key terms**
 
 - **CIA triad** — Confidentiality (no eavesdropping), Integrity (no tampering), Availability (stays up).
@@ -4602,6 +5499,49 @@ How everything you learned about physical networking — subnets, routers, firew
 **Mental model**
 
 A cloud network is a **datacenter you rent, described entirely in software**. Instead of racking a switch, you call an API that programs a distributed control plane; the cloud's hypervisors and smart NICs then enforce your intent on shared physical hardware. Two ideas unlock everything. (1) **The VPC is your blast radius and address space** — a private, isolated L3 network with a CIDR block you plan up front; inside it you carve subnets, attach gateways, and write route tables, exactly like a physical network, but nothing is real until traffic flows. (2) **Isolation is achieved by overlay + policy, not by physical separation** — your "private network" shares copper and silicon with thousands of other tenants; VXLAN/GENEVE tunneling plus SDN policy keeps them apart. So think in three planes: the **address/topology plane** (VPC, subnets, routes), the **security plane** (security groups, NACLs, policy), and the **connectivity plane** (gateways, peering, PrivateLink, VPN). Design top-down: pick CIDRs that won't collide with peers or on-prem, decide public vs private per subnet, then attach exactly the gateways each tier needs.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="A VPC with a public load balancer tier, a private app tier and an isolated database tier." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Public door, private rooms</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="38" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="185" y="56.1" text-anchor="middle">Internet</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="84" width="380" height="212" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="102" text-anchor="start">VPC</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,68 160,102"/>
+  <path fill="var(--accent)" d="M160,110L155.5,102L164.5,102Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,110 330,52 270,52"/>
+  <path fill="currentColor" fill-opacity=".8" d="M262,52L270,47.5L270,56.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="172" y="98" text-anchor="start">443 in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="98" text-anchor="end">out only</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="108" width="368" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="131" text-anchor="start">Public</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="146" text-anchor="start">subnet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="172" width="368" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="195" text-anchor="start">Private</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="210" text-anchor="start">subnet</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="236" width="368" height="52" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="259" text-anchor="start">Isolated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="274" text-anchor="start">subnet</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="114" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="138.1" text-anchor="middle">Load balancer</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="114" width="106" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="323" y="138.1" text-anchor="middle">NAT gateway</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="178" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="202.1" text-anchor="middle">App servers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="100" y="242" width="120" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="160" y="266.1" text-anchor="middle">Database</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,156 160,168"/>
+  <path fill="var(--accent)" d="M160,176L155.5,168L164.5,168Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="160,220 160,232"/>
+  <path fill="var(--accent)" d="M160,240L155.5,232L164.5,232Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="222,198 323,198 323,164"/>
+  <path fill="currentColor" fill-opacity=".8" d="M323,156L327.5,164L318.5,164Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="190" text-anchor="start">patches, APIs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="258" text-anchor="start">security group: from</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="232" y="273" text-anchor="start">the app tier only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="316" text-anchor="middle">Route tables decide which subnet is public.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4858,6 +5798,44 @@ The shifts a senior engineer in 2026 is expected to speak to fluently — the wa
 
 Modern networking is driven by three forces. (1) **Push functionality up into userspace and down into the kernel/hardware simultaneously** — QUIC pulls the transport into userspace so it can evolve without waiting for OS/middlebox upgrades, while eBPF and smartNICs pull packet processing into the kernel and silicon for speed. (2) **Trust moves from the network to identity** — "inside the perimeter" stops meaning "trusted"; every connection is authenticated and encrypted (mTLS, zero-trust), so the network becomes a hostile transport you never rely on for security. (3) **Efficiency at scale forces the sidecar/appliance model to dissolve** — a proxy per pod or a box per function doesn't scale to hyperscale, so the industry collapses those into shared, eBPF-accelerated, cloud-native layers. When you evaluate any "modern networking" claim, ask which force it serves and whether it's shipping in production at scale yet.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="In HTTP/2 the transport is TCP in the kernel; in HTTP/3 it is QUIC in userspace, while packet processing moves to eBPF and smartNICs." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Transport moves up, packet work moves down</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="156" y="50" text-anchor="middle">Before</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="314" y="50" text-anchor="middle">Now</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="112" text-anchor="start">Userspace</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="86" y="60" width="304" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="203" text-anchor="start">Kernel</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="86" y="164" width="304" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="263" text-anchor="start">Hardware</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="86" y="242" width="304" height="34" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="66" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="83.1" text-anchor="middle">HTTP/2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="96" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="113.1" text-anchor="middle">TLS</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="94" y="170" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="187.1" text-anchor="middle">TCP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="200" width="130" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="218.1" text-anchor="middle">IP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="66" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="317" y="83.1" text-anchor="middle">HTTP/3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="96" width="130" height="54" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="317" y="119.6" text-anchor="middle">QUIC</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="317" y="134.6" text-anchor="middle">streams + TLS 1.3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="170" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="317" y="187.1" text-anchor="middle">UDP, IP</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="200" width="130" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="317" y="218.1" text-anchor="middle">eBPF programs</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="246" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="159" y="263.1" text-anchor="middle">NIC</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="246" width="130" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="317" y="263.1" text-anchor="middle">smartNIC, DPU</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="226,183 238,183 238,123 242,123"/>
+  <path fill="var(--accent)" d="M250,123L242,127.5L242,118.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296" text-anchor="middle">Up to change faster, down to run faster.</text>
+</svg>
+```
+
 **Key terms**
 
 - **QUIC** — a transport protocol over **UDP** with built-in TLS 1.3, multiplexed streams, and connection migration; the substrate for HTTP/3.
@@ -5105,6 +6083,40 @@ The capstone. Every "walk me through it," "trace this request," "design this pat
 **Mental model**
 
 Debug the network the way the packet travels: **layer by layer, and isolate where it breaks.** Walk the stack in order — **physical/link → IP/routing → transport (TCP/UDP) → DNS → TLS → application** — and at each layer ask "does it work here?" The moment you find the lowest broken layer, you've localized the fault; everything above is a symptom. Two compasses cut the search space fast. (1) **`curl -w` timing breakdown** tells you *which phase* is slow — DNS lookup, TCP connect, TLS handshake, time-to-first-byte, or transfer — so "the site is slow" becomes "TLS is slow" in one command. (2) **Connection refused vs connection timeout** tells you *how far* you got: **refused = you reached the host and nothing is listening (RST)**; **timeout = the packet vanished into a firewall or black hole (no reply)**. Always reproduce, always bisect (client vs network vs server, one variable at a time), and reason from what each tool's output *rules out*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A curl timing waterfall: DNS, TCP, TLS, server and transfer phases, with the suspect for each." font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which phase of the request is slow?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="40" text-anchor="middle">curl -w prints the clock at the end of each bar</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="68" text-anchor="start">DNS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="83" text-anchor="start">resolver, TTL</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="112" y="56" width="24" height="22" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="136,78 136,98"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="143" y="71" text-anchor="start">namelookup</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="110" text-anchor="start">TCP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="125" text-anchor="start">distance, path</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="136" y="98" width="28" height="22" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="164,120 164,140"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="113" text-anchor="start">connect</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="152" text-anchor="start">TLS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="167" text-anchor="start">cert chain, CPU</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="164" y="140" width="30" height="22" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="194,162 194,182"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201" y="155" text-anchor="start">appconnect</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="194" text-anchor="start">Server</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="209" text-anchor="start">app, slow query</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="182" width="112" height="22" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="306,204 306,224"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="313" y="197" text-anchor="start">starttransfer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="236" text-anchor="start">Transfer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="251" text-anchor="start">size, bandwidth</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="306" y="224" width="40" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="353" y="239" text-anchor="start">total</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="197" text-anchor="middle">waiting</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">Here the server is slow and the network is fine:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="295" text-anchor="middle">leave the network alone and profile the app.</text>
+</svg>
+```
 
 **Key terms**
 

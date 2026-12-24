@@ -42,6 +42,41 @@ The foundation the whole primer rests on: what an operating system actually *is*
 
 Picture the OS as a *government* sitting between citizens (programs) and a shared territory (the hardware). Programs never touch the CPU scheduler, the disk controller, or physical RAM directly — they'd trample each other and crash the machine. Instead they make *requests*, and the OS — running with special privileges no ordinary program has — grants, queues, or denies them, enforcing isolation and fairness. Two layers make this work. First, the CPU itself supports **dual-mode operation**: a hardware **mode bit** says whether the processor is in privileged **kernel mode** (can execute any instruction, touch any memory, talk to devices) or restricted **user mode** (can't). Second, the only sanctioned door from user mode into kernel mode is the **system call** — a deliberate software trap that switches the mode bit, jumps to vetted kernel code, does the privileged work, and returns. So the mental picture is: *hardware at the bottom, the kernel as the sole privileged intermediary, applications on top talking to it exclusively through the narrow, guarded system-call interface.*
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Programs reach hardware only through a system call into the kernel; direct access is blocked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One guarded door into the kernel</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">User mode</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="54" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="73.1" text-anchor="middle">Browser</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="54" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="73.1" text-anchor="middle">Database</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="54" width="116" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="73.1" text-anchor="middle">Any program</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,122 172,122"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="228,122 386,122"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="188,84 188,150"/>
+  <path fill="var(--accent)" d="M188,158L183.5,150L192.5,150Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,158 212,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M212,86L216.5,94L207.5,94Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="178" y="106" text-anchor="end">system call</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="106" text-anchor="start">return</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="330,84 330,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M330,112L325.5,104L334.5,104Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="323,115 337,129"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="323,129 337,115"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="142" text-anchor="end">touching hardware</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="157" text-anchor="end">directly: refused</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="142" text-anchor="start">Kernel mode</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="166" width="372" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="183.6" text-anchor="middle">Kernel</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="198.6" text-anchor="middle">checks the request, then does the privileged work</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,208 200,220"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,228L195.5,220L204.5,220Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="230" width="372" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="249.1" text-anchor="middle">CPU, memory, disks, network</text>
+</svg>
+```
+
 **Key terms**
 
 - **Kernel** — the always-resident core of the OS that runs in privileged mode and manages CPU, memory, devices, and syscalls.
@@ -291,6 +326,47 @@ The process — the OS's fundamental unit of *what's running*. This topic pins d
 **Mental model**
 
 A process is a *program plus all the runtime state needed to execute it*: an address space, CPU registers, a program counter, open files, and kernel bookkeeping. The kernel gives every process the **illusion that it owns the whole machine** — its own private, contiguous-looking address space and its own CPU — and maintains that illusion by multiplexing real hardware underneath. The state that makes a process a process lives in two places: the **address space** (its memory — code, data, heap, stack) and the **PCB** (the kernel's per-process record — registers-when-not-running, state, scheduling info, page tables, open-file table). Running a process means the kernel loads its PCB's saved registers and page-table pointer into the CPU and lets it go; *pausing* it means the kernel saves that state back into the PCB and loads someone else's — that's a **context switch**, and it's pure overhead. Creation is the surprising part: `fork()` clones an existing process (returning *twice*), and `exec()` overwrites the clone's memory with a new program. That two-step is the whole Unix process model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="P1 runs, the kernel saves its state and loads P2, and later switches back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A context switch, step by step</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="50" text-anchor="middle">P1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">Kernel</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="50" text-anchor="middle">P2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,104 60,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,190 60,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,58 200,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,140 200,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,172 200,180"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,224 200,268"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,58 340,142"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,186 340,268"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="60" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="86.1" text-anchor="middle">running</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="226" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="252.1" text-anchor="middle">running</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="304" y="142" width="72" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="168.1" text-anchor="middle">running</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,102 120.1,106.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M128,108L119.3,110.9L121,102.1Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="96" width="140" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="114.6" text-anchor="middle">save P1 to its PCB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="129.6" text-anchor="middle">load P2 from its PCB</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,136 294.2,142.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,144L293.1,146.4L295.3,137.7Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="304,184 279.9,188.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,190L279,184.1L280.7,192.9Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="130" y="180" width="140" height="44" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="198.6" text-anchor="middle">save P2 to its PCB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="213.6" text-anchor="middle">load P1 from its PCB</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,220 105.8,226.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,228L104.7,221.7L106.9,230.4Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="168" text-anchor="middle">waits, state</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="183" text-anchor="middle">in its PCB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="166" text-anchor="middle">no user work here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">PCB: registers, program counter, page tables, open files.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -625,6 +701,49 @@ The thread — a lighter-weight unit of execution *inside* a process, and the ba
 
 Think of a process as a house and threads as the people living in it. They **share** the house — the rooms, the fridge, the furniture (the address space: code, heap, globals, open files). But each person carries their **own** backpack — their private stack (local variables, call frames), registers, and program counter — that no one else touches. That's the entire model. Because they share the house, threads can pass data just by writing to shared memory (fast, no IPC) and are cheap to create and switch between (no address-space swap, no TLB flush). Because they share the house, they also step on each other: two threads writing the same global without coordination is a **race condition**, and *one* thread corrupting shared state or crashing can bring down *everyone* — the whole process dies. So a thread is the unit of *scheduling and parallelism*; the process remains the unit of *resources and isolation*. Every benefit and every bug of threading falls out of "shared address space, private stack."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Threads in one process share code, heap, globals and files but each has its own stack, registers and program counter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One house, private backpacks</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="42" width="372" height="186" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="60" text-anchor="middle">Process: shared by every thread</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="24" y="68" width="82" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="87.1" text-anchor="middle">Code</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="114" y="68" width="82" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="155" y="87.1" text-anchor="middle">Heap</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="204" y="68" width="82" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="245" y="87.1" text-anchor="middle">Globals</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="68" width="82" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="87.1" text-anchor="middle">Open files</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="132" width="112" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="150" text-anchor="middle">Thread 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="169" text-anchor="middle">stack</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="185" text-anchor="middle">registers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="201" text-anchor="middle">program counter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="80,113 80,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M80,130L75.5,122L84.5,122Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="144" y="132" width="112" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="150" text-anchor="middle">Thread 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="169" text-anchor="middle">stack</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="185" text-anchor="middle">registers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="201" text-anchor="middle">program counter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,113 200,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,130L195.5,122L204.5,122Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="264" y="132" width="112" height="88" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="150" text-anchor="middle">Thread 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="169" text-anchor="middle">stack</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="185" text-anchor="middle">registers</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="201" text-anchor="middle">program counter</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="320,113 320,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M320,130L315.5,122L324.5,122Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="65,98 65,113"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="155,98 155,113"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="245,98 245,113"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="335,98 335,113"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="64,113 336,113"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">Easy to pass data; just as easy to corrupt it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Thread** — a lightweight execution context within a process; the basic unit of CPU scheduling.
@@ -918,6 +1037,38 @@ How the OS decides which of the many *ready* processes/threads gets the one (or 
 
 Picture a single cashier (the CPU) and a queue of customers (ready threads). Scheduling is the queue discipline. Non-preemptive = each customer is served until they *choose* to leave (or go wait for something, i.e. block on I/O). Preemptive = a timer buzzer forces the cashier to rotate customers even mid-transaction. Every rotation has a cost — the cashier must put down the current customer's paperwork and pick up the next (the **context switch**: save registers/PC, swap memory maps, reload). That cost is pure overhead: no user work happens during it, which is why the time **quantum** can't be too small. The deep tension is throughput vs responsiveness: batch a few big jobs back-to-back and you finish the most work per hour, but interactive users hate the lag; slice finely and everyone feels snappy but overhead eats you. Real schedulers (MLFQ, CFS) resolve this by *watching behaviour* — jobs that yield quickly to wait for I/O are treated as interactive and boosted; CPU-hogs sink to lower priority.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Running a 24-unit job first makes average wait 17; running it last makes it 3" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The convoy effect</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="48" text-anchor="start">Long job first</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="340" y="48" text-anchor="end">average wait 17</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="58" width="288" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="79.1" text-anchor="middle">P1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="108" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="308" y="58" width="36" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="79.1" text-anchor="middle">P2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="308" y="108" text-anchor="middle">24</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="344" y="58" width="36" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="362" y="79.1" text-anchor="middle">P3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="108" text-anchor="middle">27</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="108" text-anchor="middle">30</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,128 386,128"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="152" text-anchor="start">Short jobs first</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="152" text-anchor="end">average wait 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="162" width="36" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="183.1" text-anchor="middle">P2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="212" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="56" y="162" width="36" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="183.1" text-anchor="middle">P3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="212" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="92" y="162" width="288" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="236" y="183.1" text-anchor="middle">P1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="212" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="380" y="212" text-anchor="middle">30</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">Same three jobs, all ready at 0. Only the order changed.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Scheduler** — the policy: chooses *which* ready thread runs next.
@@ -1137,6 +1288,41 @@ What goes wrong when concurrent threads/processes touch shared data, and the mac
 **Mental model**
 
 Think of shared state as a whiteboard multiple people scribble on simultaneously. A **race condition** is two people reading the same number, each adding one in their head, and both writing back — the board ends up +1 instead of +2 because the read-modify-write wasn't **atomic**. The fix is a rule: only one person at the whiteboard at a time — a **critical section** guarded by a lock. Everything else is variations on *how* you enforce that one-at-a-time rule and *how threads wait* for their turn. Two waiting styles: **busy-wait** (spin, burning CPU checking a flag — good only if the wait is shorter than a context switch, i.e. short critical sections on multicore) and **block** (sleep, let the OS wake you — good for longer waits). The whole art is picking the right primitive (mutex for exclusion, semaphore for counting resources or signalling, condition variable for "wait until a predicate holds") and keeping critical sections *small* so contention stays low. Correctness first: a solution must guarantee no two threads are ever inside the section together (mutual exclusion), someone always makes progress (no deadlock), and no one waits forever (bounded waiting).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Two threads both load 5 and both store 6, losing one increment" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How an update gets lost</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="50" text-anchor="middle">Thread 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="50" text-anchor="middle">count</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="50" text-anchor="middle">Thread 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="60" width="44" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="79.1" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="60" width="110" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="79.1" text-anchor="middle">load: 5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="176,75 140,75"/>
+  <path fill="currentColor" fill-opacity=".8" d="M132,75L140,70.5L140,79.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="102" width="44" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="121.1" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="102" width="110" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="121.1" text-anchor="middle">load: 5</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,117 260,117"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,117L260,121.5L260,112.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="144" width="44" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="163.1" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="144" width="110" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="163.1" text-anchor="middle">add, store 6</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,159 168,159"/>
+  <path fill="currentColor" fill-opacity=".8" d="M176,159L168,163.5L168,154.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="186" width="44" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="205.1" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="186" width="110" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="205.1" text-anchor="middle">add, store 6</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,201 232,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M224,201L232,196.5L232,205.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="246" text-anchor="middle">Two increments from 5 should give 7. It ends at 6.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="264" text-anchor="middle">Load, add and store must run as one locked step.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1440,6 +1626,36 @@ The specific failure where a set of threads/processes each hold a resource and w
 
 Deadlock is a **cycle of waiting**. Picture a four-way intersection where four cars each entered and now block the car to their left; each waits for the one ahead to move, and none can — gridlock. Two mental tools. First, the **four conditions as an AND gate**: deadlock is *possible* only if mutual exclusion, hold-and-wait, no-preemption, AND circular-wait all hold; knock out *any one* and deadlock cannot occur. That's the whole theory of prevention — pick a condition and structurally forbid it. Second, the **safe state**: at any moment the system is "safe" if there exists *some* order in which every process can obtain its maximum future needs and finish; avoidance (Banker's) simply refuses any allocation that would leave no such order. The practical reality: prevention and avoidance are expensive and restrictive, so most general-purpose OSes just don't bother (the ostrich) and rely on programmers using **consistent lock ordering** to kill circular wait by convention. Databases, where deadlocks are common and cheap to undo, instead *detect* (wait-for graph cycle) and *recover* (abort a victim transaction).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Thread 1 holds lock A and waits for B; thread 2 holds B and waits for A" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A cycle of waiting</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="46" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="67.1" text-anchor="middle">Lock A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="116" width="104" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="137.1" text-anchor="middle">Thread 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="282" y="116" width="104" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="334" y="137.1" text-anchor="middle">Thread 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="186" width="100" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="207.1" text-anchor="middle">Lock B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,63 66,63 66,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,114L61.5,106L70.5,106Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="82" text-anchor="start">held by</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,150 66,203 140,203"/>
+  <path fill="var(--accent)" d="M148,203L140,207.5L140,198.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="74" y="190" text-anchor="start">waits for</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="250,203 334,203 334,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M334,152L338.5,160L329.5,160Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="190" text-anchor="end">held by</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="334,116 334,63 260,63"/>
+  <path fill="var(--accent)" d="M252,63L260,58.5L260,67.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="326" y="82" text-anchor="end">waits for</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="130" text-anchor="middle">Neither thread</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="145" text-anchor="middle">can ever move</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="248" text-anchor="middle">Fix: every thread locks A before B.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">With one global order, no cycle can form.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Deadlock** — a set of processes each holding a resource and waiting for one held by another; permanently stuck.
@@ -1696,6 +1912,47 @@ How separate processes — which by design cannot see each other's memory — ac
 
 Start from the wall. Every process has its own virtual address space (see the Memory Management and Virtual Memory topics); a pointer in process P1 is meaningless in P2. So any data exchange must go through something *both* can reach — and the only thing both can reach is the kernel (or a kernel-arranged shared region). That gives you exactly two shapes. Either the OS **maps one physical region into both address spaces** (shared memory) — after setup, exchanging data is just reading and writing memory at full speed, no kernel involvement per exchange, but the two processes now share mutable state and must synchronize it themselves with a semaphore or mutex. Or the OS **acts as a courier** (message passing) — `send()` copies your data into the kernel, `receive()` copies it out into the other process; the kernel serializes access so there are no shared-state races, but every message pays a copy and a couple of mode switches. Every named mechanism is one of these two shapes with a different addressing scheme and lifetime. Signals are the degenerate case: a "message" with no payload but the number itself.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Shared memory maps one region into both processes; message passing copies through the kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two ways through the wall</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Shared memory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Message passing</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,224"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="60" width="78" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="80.1" text-anchor="middle">P1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="60" width="78" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="147" y="80.1" text-anchor="middle">P2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="60" width="78" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="253" y="80.1" text-anchor="middle">P1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="308" y="60" width="78" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="347" y="80.1" text-anchor="middle">P2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="146" width="172" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="162.6" text-anchor="middle">One region of RAM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="177.6" text-anchor="middle">mapped into both</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="53,120 53,136"/>
+  <path fill="var(--accent)" d="M53,144L48.5,136L57.5,136Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="53,120 53,102"/>
+  <path fill="var(--accent)" d="M53,94L57.5,102L48.5,102Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="147,120 147,136"/>
+  <path fill="var(--accent)" d="M147,144L142.5,136L151.5,136Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="147,120 147,102"/>
+  <path fill="var(--accent)" d="M147,94L151.5,102L142.5,102Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="214" y="146" width="172" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="162.6" text-anchor="middle">Kernel</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="177.6" text-anchor="middle">holds the message</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="253,92 253,136"/>
+  <path fill="currentColor" fill-opacity=".8" d="M253,144L248.5,136L257.5,136Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="347,144 347,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M347,94L351.5,102L342.5,102Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="112" text-anchor="start">copy in</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="134" text-anchor="end">copy out</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="208" text-anchor="middle">No copy per exchange.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="223" text-anchor="middle">You must add the lock.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="208" text-anchor="middle">Copied on every message.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="223" text-anchor="middle">Kernel keeps it orderly.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Shared memory** — one physical region mapped into multiple address spaces; fastest IPC (no per-exchange copy), but the app must synchronize access.
@@ -1942,6 +2199,38 @@ How the OS hands out physical memory to processes and maintains the illusion tha
 **Mental model**
 
 Think of memory management as solving three problems at once: **allocation** (who gets which physical bytes), **protection** (P1 must not read or corrupt P2), and **abstraction** (every process should see a clean, large, contiguous address space regardless of the messy physical reality). The key enabling trick is **indirection**: the CPU never emits a physical address directly. It emits a *logical* (virtual) address, and a hardware unit — the **MMU** — translates it to a physical address on every access. That one layer of indirection buys everything: you can *relocate* a process by changing the translation, *protect* memory by checking bounds during translation, and later (virtual memory) *lie* about how much RAM exists. In the simplest scheme the translation is just "add a base register"; segmentation makes it "per-segment base+limit"; paging makes it "look up a page table." Everything in this topic is a point on that spectrum from a single base register to a full page table.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="External fragmentation is scattered free holes; internal fragmentation is slack inside a block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two ways to waste memory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">External: the waste is between blocks</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="56" width="48" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="77.1" text-anchor="middle">P1</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="62" y="56" width="76" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="77.1" text-anchor="middle">10 MB free</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="56" width="48" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="162" y="77.1" text-anchor="middle">P2</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="186" y="56" width="76" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224" y="77.1" text-anchor="middle">10 MB free</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="56" width="48" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="286" y="77.1" text-anchor="middle">P3</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="310" y="56" width="76" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="77.1" text-anchor="middle">10 MB free</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="104" width="90" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59" y="122.1" text-anchor="middle">needs 15 MB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="118,112 130,124"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="118,124 130,112"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="140" y="122" text-anchor="start">30 MB is free, but no hole is big enough</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,150 386,150"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="172" text-anchor="start">Internal: the waste is inside a block</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="182" width="232" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="203.1" text-anchor="middle">5 KB used</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="246" y="182" width="140" height="34" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="316" y="203.1" text-anchor="middle">3 KB unused</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="234" text-anchor="start">5 KB was requested and an 8 KB block handed out.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="250" text-anchor="start">Nobody else can use the slack.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2220,6 +2509,51 @@ The mechanism that lets each process believe it has a huge, private, contiguous 
 **Mental model**
 
 Virtual memory is a giant, mostly-lazy lookup table plus a lie. The lie: every process is told "you have a 2^48-byte private address space starting at 0." The reality: only the pages you're actively touching are in RAM; the rest are on disk or don't exist yet. The lookup table: a per-process **page table** maps virtual page → physical frame. Every memory access splits the virtual address into a **page number** (which table entry) and an **offset** (which byte within the page), looks up the frame, and concatenates frame+offset. Because doing that lookup in RAM on every access would double memory traffic, a hardware cache — the **TLB** — remembers recent translations so the common case skips the table walk. And because loading everything up front is wasteful, pages are brought in **on demand**: touch a page that isn't resident and the hardware traps to the kernel (a **page fault**), which finds the page, drops it in a frame, and restarts your instruction as if nothing happened. Hold those four ideas — table, split-and-lookup, TLB cache, fault-on-demand — and the rest is detail.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="The page number goes through TLB and page table to a frame number; the offset is unchanged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From virtual to physical address</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Virtual</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="34" width="190" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="175" y="55.1" text-anchor="middle">page 0x00002</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="34" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="55.1" text-anchor="middle">0xABC</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="115,68 115,80"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,88L110.5,80L119.5,80Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="90" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="104.6" text-anchor="middle">TLB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="119.6" text-anchor="middle">recent translations</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="115,126 115,144"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,152L110.5,144L119.5,144Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="123" y="144" text-anchor="start">miss</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="154" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="168.6" text-anchor="middle">Page table</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="183.6" text-anchor="middle">indexed by page</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="115,190 115,208"/>
+  <path fill="currentColor" fill-opacity=".8" d="M115,216L110.5,208L119.5,208Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="123" y="208" text-anchor="start">not present</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="40" y="218" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="235.6" text-anchor="middle">Page fault</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="250.6" text-anchor="middle">kernel loads the page</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,239 22,239 22,108 30,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M38,108L30,112.5L30,103.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="277" text-anchor="start">then restart the instruction</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="190,172 235,172"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="166" text-anchor="start">found</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="199" y="102" text-anchor="start">hit</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="190,108 235,108 235,280"/>
+  <path fill="var(--accent)" d="M235,288L230.5,280L239.5,280Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="310,68 310,280"/>
+  <path fill="currentColor" fill-opacity=".8" d="M310,288L305.5,280L314.5,280Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="176" text-anchor="start">offset</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="191" text-anchor="start">unchanged</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="311" text-anchor="start">Physical</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="290" width="190" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="175" y="311.1" text-anchor="middle">frame 0x00007</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="290" width="80" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="311.1" text-anchor="middle">0xABC</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2555,6 +2889,30 @@ What the OS does when demand paging runs out of free frames: it must **replace**
 
 Physical RAM is a small, fully-occupied set of **frames**; the sum of every process's virtual pages is much larger. Paging works at all only because of **locality of reference** — over any short window a process touches a tiny, slowly-drifting subset of its pages (its **working set**), so most accesses hit resident frames and faults are rare. Replacement is a **caching problem**: RAM is a cache for the disk-backed address space, and you want to evict the block you'll need again farthest in the future. You can't see the future, so you approximate it from the past (LRU) or approximate LRU cheaply (Clock). As long as every process's working set fits in RAM, the fault rate stays low. Push the degree of multiprogramming too high and the working sets no longer collectively fit; every fault steals a frame another process needed, so *that* process faults, and the system collapses into **thrashing** — all disk, no compute. The whole topic is: minimise faults, and keep working sets resident.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="CPU utilisation rises with more processes, peaks, then collapses into thrashing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One process too many</text>
+  <path fill="var(--accent)" fill-opacity=".16" d="M246,48L384,48L384,206L246,206Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,206 382,206"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,206L382,210.5L382,201.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,206 40,50"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,42L44.5,50L35.5,50Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="40,206 45.1,195.5 50.3,185.8 55.5,176.7 60.6,168.4 65.8,160.6 70.9,153.4 76,146.7 81.2,140.5 86.3,134.7 91.5,129.4 96.7,124.4 101.8,119.8 107,115.5 112.1,111.6 117.2,107.9 122.4,104.5 127.5,101.4 132.7,98.4 137.8,95.7 143,93.2 148.2,90.8 153.3,88.7 158.4,86.6 163.6,84.8 168.8,83 173.9,81.4 179.1,79.9 184.2,78.6 189.3,77.3 194.5,76.1 199.7,75 204.8,73.9 209.9,73 215.1,72.1 220.2,71.3 225.4,70.5 230.6,69.8 235.7,69.2 240.8,68.6 246,68 250.5,69 254.9,70.4 259.4,72.7 263.9,75.9 268.3,80.5 272.8,87 277.3,95.5 281.7,106.1 286.2,118.3 290.7,131.3 295.1,143.7 299.6,154.7 304.1,163.7 308.5,170.5 313,175.5 317.5,179 321.9,181.4 326.4,183 330.9,184 335.3,184.7 339.8,185.2 344.3,185.5 348.7,185.7 353.2,185.8 357.7,185.9 362.1,185.9 366.6,186 371.1,186 375.5,186 380,186"/>
+  <circle fill="var(--accent)" cx="246" cy="68" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="246,74 246,206"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="150" text-anchor="middle">Working sets</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="165" text-anchor="middle">fit in RAM</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="76" text-anchor="middle">Thrashing:</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="91" text-anchor="middle">all paging</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="224" text-anchor="middle">more processes in memory</text>
+  <g transform="rotate(-90 28 128)">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="28" y="128" text-anchor="middle">CPU utilisation</text>
+  </g>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">The trap: the CPU looks idle, so more work is added.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">The fix: run fewer processes, or add RAM.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Page replacement** — on a fault with no free frame, choosing a resident page to evict so its frame can be reused.
@@ -2779,6 +3137,55 @@ How the OS turns a flat array of disk blocks into named files and directories yo
 **Mental model**
 
 A disk is a giant numbered array of fixed-size **blocks** with no notion of "file." A file system is the bookkeeping that imposes structure on top: it decides which blocks belong to which file, how to find a file by name, and which blocks are free. Think of it as three lookups chained together: **name → inode number** (via a directory, which is just a special file mapping names to inode numbers), **inode number → metadata + block pointers** (via the inode table), and **block pointers → data blocks** (via direct and indirect pointers). The crucial design decision is that the *name is not in the inode* — it's in the directory entry — so one inode (one file) can have many names (hard links) and directories are just files whose contents are name→inode mappings. Everything else — allocation strategy, free-space tracking, journaling — is about making those three lookups fast, space-efficient, and crash-safe.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Two directory names point at one inode, which points at data blocks; a symlink is its own inode holding a path" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Name, inode, blocks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="50" text-anchor="middle">Directory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="50" text-anchor="middle">Inode</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="50" text-anchor="middle">Data</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="60" width="112" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="79.1" text-anchor="middle">report.txt</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="96" width="112" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="115.1" text-anchor="middle">copy.txt</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="206" width="112" height="30" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="225.1" text-anchor="middle">shortcut</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="60" width="98" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="207" y="84.6" text-anchor="middle">Inode 42</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="99.6" text-anchor="middle">size, owner</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="114.6" text-anchor="middle">link count: 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="129.6" text-anchor="middle">block pointers</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,75 148.2,80.2"/>
+  <path fill="var(--accent)" d="M156,82L147.2,84.6L149.2,75.8Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,111 148,108.8"/>
+  <path fill="var(--accent)" d="M156,108L148.5,113.3L147.6,104.3Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="60" width="86" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="76.1" text-anchor="middle">block</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="90" width="86" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="106.1" text-anchor="middle">block</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="294" y="126" width="86" height="32" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="146.1" text-anchor="middle">pointers</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,76 284,72.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,72L284.5,77.4L283.6,68.4Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,98 284,101.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,102L283.6,105.6L284.5,96.6Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,128 284.4,137.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,140L283,141.7L285.8,133.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="337,158 337,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M337,174L332.5,166L341.5,166Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="294" y="176" width="86" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="192.1" text-anchor="middle">more blocks</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="198" width="118" height="46" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="217" y="217.6" text-anchor="middle">Inode 77</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="232.6" text-anchor="middle">path: report.txt</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,221 148,221"/>
+  <path fill="currentColor" fill-opacity=".8" d="M156,221L148,225.5L148,216.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="142" text-anchor="middle">two hard links</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="157" text-anchor="middle">to one file</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="252" text-anchor="middle">symbolic link</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="274" text-anchor="middle">The name lives in the directory, never in the inode.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3023,6 +3430,43 @@ The persistent-storage layer *beneath* the file system: the physical devices and
 **Mental model**
 
 Storage is a hierarchy defined by a brutal latency gap: RAM access is ~100 ns, an SSD read ~100 µs (1000×), an HDD seek ~10 ms (100,000×). Every design decision in this topic is about hiding or minimising that gap. On an **HDD**, the enemy is mechanical movement — the head must physically **seek** to the right track and wait for the platter to **rotate** the sector underneath it — so the OS reorders requests (disk scheduling) and lays files out contiguously to minimise head travel; random access is disastrous, sequential is fine. On an **SSD** there's no head, so random access is nearly as fast as sequential and scheduling is almost irrelevant — but flash can't overwrite in place (erase-before-write) and wears out, shifting the concern to write amplification and endurance. Above both sits the **page cache**, absorbing reads (serve from RAM) and buffering writes (flush later), and **DMA**, which lets the device fill memory while the CPU does real work. Think: *the device is glacially slow, so cache aggressively, reorder cleverly, and never make the CPU babysit a transfer.*
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="Disk head path across tracks: arrival order covers 640 tracks, a SCAN sweep covers 236" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same requests, less head travel</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">FCFS: in arrival order</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="46" text-anchor="end">640 tracks</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,58 374.2,58"/>
+  <polyline stroke="currentColor" stroke-opacity=".75" stroke-width="2" fill="none" points="117.3,66 196.5,76.2 346.1,86.5 89.1,96.8 238.7,107 48.6,117.2 242.2,127.5 138.4,137.8 141.9,148"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="108.3" y="70" text-anchor="end">start</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="117.3" cy="66" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="196.5" cy="76.2" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="346.1" cy="86.5" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="89.1" cy="96.8" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="238.7" cy="107" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="48.6" cy="117.2" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="242.2" cy="127.5" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="138.4" cy="137.8" r="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="141.9" cy="148" r="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="184" text-anchor="start">SCAN: sweep down, then up</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="184" text-anchor="end">236 tracks</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="24,196 374.2,196"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="117.3,204 89.1,213.1 48.6,222.2 24,231.3 138.4,240.4 141.9,249.6 196.5,258.7 238.7,267.8 242.2,276.9 346.1,286"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126.3" y="208" text-anchor="start">start</text>
+  <circle fill="var(--accent)" cx="117.3" cy="204" r="3"/>
+  <circle fill="var(--accent)" cx="89.1" cy="213.1" r="3"/>
+  <circle fill="var(--accent)" cx="48.6" cy="222.2" r="3"/>
+  <circle fill="var(--accent)" cx="24" cy="231.3" r="3"/>
+  <circle fill="var(--accent)" cx="138.4" cy="240.4" r="3"/>
+  <circle fill="var(--accent)" cx="141.9" cy="249.6" r="3"/>
+  <circle fill="var(--accent)" cx="196.5" cy="258.7" r="3"/>
+  <circle fill="var(--accent)" cx="238.7" cy="267.8" r="3"/>
+  <circle fill="var(--accent)" cx="242.2" cy="276.9" r="3"/>
+  <circle fill="var(--accent)" cx="346.1" cy="286" r="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,162 386,162"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="302" text-anchor="middle">On an SSD there is no head, so the order barely matters.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3276,6 +3720,56 @@ How the OS turns a chaotic zoo of physical devices — disks, keyboards, network
 
 Picture a stack. At the bottom is hardware you cannot trust to be uniform. At the top is a program that just wants `read(fd, buf, n)` to work. In between, the OS builds a **layered I/O subsystem**: a user-space library (libc) wraps the syscall; the kernel's device-independent I/O layer does naming, buffering, caching, and scheduling; a per-device **driver** translates generic requests ("read block 42") into this-device commands (poke these controller registers); and an **interrupt handler** wakes things up when the hardware finishes. The driver is the pivot — it presents a fixed interface *upward* (open/read/write/ioctl) and speaks device-specific *downward*, so adding a new disk means writing a driver, not changing the kernel. The second axis is *who waits*: the CPU can busy-wait (polling), go do other work and be interrupted (interrupts), or hand a whole transfer to a **DMA** engine and be interrupted only once at the end (bulk I/O). Fast tiny transfers favor polling; slow sporadic devices favor interrupts; big block transfers favor DMA.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="CPU activity during a transfer under polling, interrupts and DMA" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Who waits for the device?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">Polling</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="69" text-anchor="start">CPU</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="91" text-anchor="start">Device</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="64" y="54" width="322" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="69.1" text-anchor="middle">checks "ready?" in a loop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="112" text-anchor="end">fine for very short waits</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="64" y="76" width="322" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="225" y="90.1" text-anchor="middle">transfer</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="132" text-anchor="start">Interrupts</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="155" text-anchor="start">CPU</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="177" text-anchor="start">Device</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="140" width="96" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="155.1" text-anchor="middle">other work</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="162" y="140" width="10" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="174" y="140" width="96" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="155.1" text-anchor="middle">other work</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="272" y="140" width="10" height="22" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="284" y="140" width="90" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="155.1" text-anchor="middle">other work</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="376" y="140" width="10" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="198" text-anchor="end">one interrupt per unit: slow, sporadic devices</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="64" y="162" width="96" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="176.1" text-anchor="middle">one unit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="174" y="162" width="96" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="176.1" text-anchor="middle">one unit</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="284" y="162" width="90" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="176.1" text-anchor="middle">one unit</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="167,182 167,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M167,164L171.5,172L162.5,172Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="277,182 277,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M277,164L281.5,172L272.5,172Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="381,182 381,172"/>
+  <path fill="currentColor" fill-opacity=".8" d="M381,164L385.5,172L376.5,172Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="218" text-anchor="start">DMA</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="241" text-anchor="start">CPU</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="263" text-anchor="start">Device</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="64" y="226" width="310" height="22" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="219" y="241.1" text-anchor="middle">other work</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="376" y="226" width="10" height="22" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="284" text-anchor="end">one interrupt per block: bulk transfers</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="64" y="248" width="310" height="20" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="219" y="262.1" text-anchor="middle">DMA engine moves the whole block</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="381,268 381,258"/>
+  <path fill="currentColor" fill-opacity=".8" d="M381,250L385.5,258L376.5,258Z"/>
+</svg>
+```
+
 **Key terms**
 
 - **Block device** — random-access, fixed-size blocks (disks, SSDs); addressable and cacheable.
@@ -3503,6 +3997,39 @@ The single most important mechanism in an operating system: how control transfer
 **Mental model**
 
 There are exactly two ways the CPU stops running your instruction stream and jumps into the kernel, and the axis that separates them is **timing relative to the current instruction**. An **interrupt** is *asynchronous*: a device yanks a wire at an arbitrary moment, unrelated to whatever instruction you happen to be executing. A **trap/exception** is *synchronous*: it is *caused by* the instruction currently executing — a `syscall` instruction, a memory access that faults, a divide by zero. In both cases the hardware does the same choreography: finish/abort the current instruction, save enough state to resume, switch to **kernel mode**, index an **interrupt vector table** by a number to find the handler, run the handler, restore state, return. A **system call is just a deliberate trap** — the program executes a special instruction *on purpose* to cross into the kernel, because it needs a privileged operation it isn't allowed to perform itself. Hold onto async-vs-sync and "a syscall is a trap you asked for" and the whole topic falls into place.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Asynchronous interrupts and synchronous traps share one path through the vector table to a handler" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two causes, one way in</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="38" width="176" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="58.1" text-anchor="middle">Interrupt: asynchronous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="73.1" text-anchor="middle">timer, disk, keyboard</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="88.1" text-anchor="middle">from outside, at any time</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="38" width="176" height="62" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="58.1" text-anchor="middle">Trap: synchronous</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="73.1" text-anchor="middle">syscall, page fault</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="88.1" text-anchor="middle">caused by this instruction</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102,100 102,118 190,118 190,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M190,132L185.5,124L194.5,124Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="298,100 298,118 210,118 210,124"/>
+  <path fill="var(--accent)" d="M210,132L205.5,124L214.5,124Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="68" y="134" width="264" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="151.1" text-anchor="middle">Save state, switch to kernel mode</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,160 200,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,171L195.5,163L204.5,163Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="68" y="172" width="264" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="189.1" text-anchor="middle">Vector table: number picks the handler</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,198 200,201"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,209L195.5,201L204.5,201Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="68" y="210" width="264" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="227.1" text-anchor="middle">Handler runs</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,236 200,239"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,247L195.5,239L204.5,239Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="68" y="248" width="264" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265.1" text-anchor="middle">Restore state, back to user mode</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="293" text-anchor="middle">A system call is a trap you asked for.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3752,6 +4279,46 @@ The kernel's privileged position and the machinery by which the OS enforces **is
 
 Think of the kernel as the one program the hardware *trusts absolutely* — and everything else as untrusted code that must be *contained*. The hardware gives the OS two tools: a **privilege mode** (kernel vs user; only kernel mode may run privileged instructions or touch the page-table base) and **per-process page tables** (each process sees only its own address space; the kernel's memory and other processes' memory simply aren't mapped, or are mapped no-access). Together these mean a user process is boxed: it can compute on its own memory, but the *only* way it can affect the outside world — files, other processes, devices — is by asking the kernel through a **system call**, which the kernel validates before acting. So protection isn't a wall the app runs into occasionally; it's the shape of the whole system. The design question that follows — *how much* code do you put inside the trusted kernel? — is what separates **monolithic** (everything in, fast but fragile) from **microkernel** (almost nothing in, robust but chatty) architectures.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="In a monolithic kernel drivers run inside the kernel; in a microkernel they are user-space processes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How much goes inside the kernel?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Monolithic</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Microkernel</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="54" y="60" width="92" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="78.1" text-anchor="middle">App</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="60" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="78.1" text-anchor="middle">App</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="60" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="78.1" text-anchor="middle">Files</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="94" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="112.1" text-anchor="middle">Network</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="306" y="94" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="112.1" text-anchor="middle">Driver</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,136 190,136"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="210,136 386,136"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="130" text-anchor="start">user</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="146" width="176" height="82" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="152" width="79" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59.5" y="166.6" text-anchor="middle">Scheduler</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="105" y="152" width="79" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144.5" y="166.6" text-anchor="middle">Memory</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="177" width="79" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="59.5" y="191.6" text-anchor="middle">Files</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="105" y="177" width="79" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="144.5" y="191.6" text-anchor="middle">Network</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="20" y="202" width="164" height="21" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="216.6" text-anchor="middle">Driver</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="146" width="176" height="82" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="174" text-anchor="middle">IPC, scheduling,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="189" text-anchor="middle">address spaces</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="212" text-anchor="middle">and nothing more</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="246" text-anchor="middle">A driver bug can take</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="261" text-anchor="middle">down everything</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="246" text-anchor="middle">A dead driver is a</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="261" text-anchor="middle">process to restart</text>
+</svg>
+```
+
 **Key terms**
 
 - **Kernel space vs user space** — the kernel's protected memory/privilege domain vs the restricted domain user processes run in; user code can't read/write kernel memory or other processes' memory.
@@ -3976,6 +4543,47 @@ How one physical machine is made to run many isolated environments, and the two 
 **Mental model**
 
 Draw the stack twice. For a **VM**: hardware → **hypervisor** → [guest kernel → guest user-space] × N. The hypervisor is a thin layer that carves the real CPU/RAM/devices into virtual ones; each VM boots a whole OS that believes it owns the machine. Strong isolation, because each guest has its own kernel and the hypervisor is the only shared boundary. For a **container**: hardware → **host kernel** → [isolated user-space] × N, all sharing that *one* kernel. There is no guest OS — a container is just a set of processes the kernel has been told to show a restricted view of the world (namespaces) and cap the resources of (cgroups). That single difference — *own kernel vs shared kernel* — explains everything downstream: VMs are heavy (GBs, seconds to boot, can run a different OS) and strongly isolated; containers are light (MBs, milliseconds to start, must match the host kernel) and more weakly isolated. Most clouds run containers *inside* VMs to get both.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Each VM has its own guest kernel on a hypervisor; containers share the host kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Own kernel, or shared kernel</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="48" text-anchor="middle">Virtual machines</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">Containers</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="58" width="84" height="96" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="66" width="72" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="88.1" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="108" width="72" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="123.6" text-anchor="middle">Guest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="138.6" text-anchor="middle">kernel</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="58" width="84" height="96" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="112" y="66" width="72" height="36" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="88.1" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="112" y="108" width="72" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="123.6" text-anchor="middle">Guest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="138.6" text-anchor="middle">kernel</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="162" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="180.1" text-anchor="middle">Hypervisor</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="198" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="102" y="216.1" text-anchor="middle">Hardware</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="210" y="58" width="54" height="96" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="215" y="66" width="44" height="80" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="237" y="110.1" text-anchor="middle">App</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="271" y="58" width="54" height="96" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="66" width="44" height="80" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="110.1" text-anchor="middle">App</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="332" y="58" width="54" height="96" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="337" y="66" width="44" height="80" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="359" y="110.1" text-anchor="middle">App</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="210" y="162" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="180.1" text-anchor="middle">One host kernel</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="198" width="176" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="298" y="216.1" text-anchor="middle">Hardware</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="246" text-anchor="middle">Stronger isolation;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="261" text-anchor="middle">GBs, seconds to boot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="246" text-anchor="middle">Namespaces and cgroups;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="261" text-anchor="middle">MBs, milliseconds to start</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4221,6 +4829,38 @@ How an operating system tries — and sometimes fails — to protect processes a
 
 Think of the OS as the referee that every access must go through, and security as making that referee un-bypassable and un-foolable. Two questions frame almost everything: **"Who is this principal?"** (authentication) and **"Is this principal allowed to do this?"** (authorization). Underneath sits the hardware guarantee that makes it enforceable — **dual-mode** operation (user vs kernel) and memory protection via the MMU — so user code physically cannot touch kernel memory or another process's pages except through the **syscall** gate. Attacks are attempts to break that model: trick the referee (confused deputy, SUID abuse), get past it (buffer overflow hijacks control flow *inside* a process; privilege escalation crosses the user→root boundary), or go under it (side-channel leaks across the isolation boundary, rootkits compromise the referee itself). Every defense — canaries, NX, ASLR, least privilege, seccomp, secure boot — is a way to keep that boundary intact or limit the blast radius when it's breached.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="An overflowing buffer runs up the stack through the canary to the return address, with three defences" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A stack overflow, and what stops it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="44" width="150" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="67.1" text-anchor="middle">Return address</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="82" width="150" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="103.1" text-anchor="middle">Saved frame pointer</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="40" y="116" width="150" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="137.1" text-anchor="middle">Canary</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="40" y="150" width="150" height="70" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="181.6" text-anchor="middle">Buffer, 64 bytes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="196.6" text-anchor="middle">input is written here</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="24,206 24,60 30,60"/>
+  <path fill="var(--accent)" d="M38,60L30,64.5L30,55.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="238" text-anchor="start">Too much input spills up</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="40" y="253" text-anchor="start">over the return address.</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="56" text-anchor="start">ASLR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="72" text-anchor="start">the attacker cannot guess</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="87" text-anchor="start">which address to write</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="126" text-anchor="start">Canary</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="142" text-anchor="start">a changed guard value</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="157" text-anchor="start">aborts the program</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="180" text-anchor="start">NX</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="196" text-anchor="start">injected code on the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="211" text-anchor="start">stack will not run</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="190,63 208,63"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="190,133 208,133"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="190,186 208,186"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="275" text-anchor="middle">Each breaks a different step, so they are layered.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Authentication** — verifying *who* a principal is (passwords + salted hashes, MFA, biometrics, tokens).
@@ -4434,6 +5074,36 @@ The full journey from pressing the power button to a login prompt — one of the
 **Mental model**
 
 Think of boot as a **relay race of trust and capability**, where each stage does just enough to load and hand control to the next, more capable one. At power-on the CPU can execute almost nothing — it starts at a fixed address in **firmware** (BIOS/UEFI), which knows how to talk to basic hardware and read a boot device. Firmware loads a small **bootloader**, whose only real job is to find and load the **kernel** (and a temporary root filesystem, the **initramfs**) into RAM and jump to it. The **kernel** then builds the full machine abstraction — memory management, scheduler, drivers — enough to mount the *real* root filesystem. Finally it starts **PID 1 (init)**, the ancestor of all user-space, which brings up services, networking, and the login prompt. Two threads run through it: **increasing capability** (each stage can do more than the last) and, on modern systems, a **chain of trust** (each stage cryptographically verifies the next). Understanding boot is understanding that a running system is bootstrapped, not born whole.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Firmware, bootloader, kernel and PID 1 each load the next, more capable stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each stage loads a more capable one</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="36" width="190" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="109" y="52.6" text-anchor="middle">Firmware</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="109" y="67.6" text-anchor="middle">POST, finds a boot device</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,76 70,85"/>
+  <path fill="var(--accent)" d="M70,93L65.5,85L74.5,85Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="94" width="250" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="110.6" text-anchor="middle">Bootloader</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="139" y="125.6" text-anchor="middle">loads kernel and initramfs</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,134 70,143"/>
+  <path fill="var(--accent)" d="M70,151L65.5,143L74.5,143Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="152" width="310" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="169" y="168.6" text-anchor="middle">Kernel</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="183.6" text-anchor="middle">paging, scheduler, drivers, real root</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="70,192 70,201"/>
+  <path fill="var(--accent)" d="M70,209L65.5,201L74.5,201Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="210" width="372" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="226.6" text-anchor="middle">PID 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241.6" text-anchor="middle">starts services, then the login prompt</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="90" text-anchor="start">checks signature, hands over</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="82" y="148" text-anchor="start">checks signature, hands over</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="82,201 238,201"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="205" text-anchor="end">user space from here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Signature checks apply when Secure Boot is on.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">If PID 1 dies, the kernel panics.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4696,6 +5366,42 @@ How to reason about *why* a system is slow and how to *find out*, from CS-fundam
 
 Every operation has a price, and the prices span ~9 orders of magnitude. A CPU instruction hitting L1 is ~1ns; main memory is ~100ns (a 100x cliff); an SSD read is microseconds; an HDD seek is ~10ms (10 million ns); a cross-continent round trip is ~150ms. When a system is "slow," you are almost always paying one of these prices more often than you think — a major page fault turned a 1ns memory access into a 10ms disk read, or a lock forced a 100ns operation into a 10µs context switch and reschedule. So performance analysis is a hunt: *which resource is the bottleneck, and which expensive event is being triggered too often?* Don't guess — the intuitive culprit (CPU) is frequently idle while the machine waits on disk (iowait) or blocks on a lock. Start from the workload (what is it trying to do), measure utilization and saturation of each resource with a systematic method, find the one that's pegged or queuing, then drill down with a profiler or tracer to the specific code path or syscall. Optimize that; re-measure. Amdahl's law caps the payoff, so optimize the biggest slice.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Latencies from 1 nanosecond to 150 milliseconds on a log scale" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each operation costs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="38" width="6" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="51" text-anchor="end">L1 cache</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="135" y="51" text-anchor="start">1 ns</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="64" width="56" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="77" text-anchor="end">Main memory</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="185" y="77" text-anchor="start">100 ns</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="90" width="81" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="103" text-anchor="end">System call</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="103" text-anchor="start">up to 1 µs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="116" width="106" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="129" text-anchor="end">Context switch</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="235" y="129" text-anchor="start">1 to 10 µs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="142" width="111.1" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="155" text-anchor="end">SSD read</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240.1" y="155" text-anchor="start">16 µs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="122" y="168" width="148.5" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="181" text-anchor="end">LAN round trip</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277.5" y="181" text-anchor="start">0.5 ms</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="194" width="181" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="207" text-anchor="end">HDD seek</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="310" y="207" text-anchor="start">10 ms</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="220" width="210.4" height="17" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="233" text-anchor="end">Global trip</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="339.4" y="233" text-anchor="start">150 ms</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="122,34 122,244"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="128,252 153,252"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="128,248 128,256"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="153,248 153,256"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="164" y="256" text-anchor="start">this length = 10 times slower</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">A major page fault turns a memory access into a disk read.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Latency numbers** — the order-of-magnitude table every engineer memorizes: L1 ~1ns, RAM ~100ns, SSD read ~16µs, HDD seek ~10ms, network RTT ~0.5ms (LAN) to ~150ms (global).
@@ -4950,6 +5656,25 @@ How the textbook mechanisms (scheduling, paging, syscalls, IPC) map onto the ope
 
 Every real kernel is a set of *tradeoff decisions* over the same problem: manage hardware, isolate processes, schedule work. The axes are **generality vs determinism vs footprint vs security**. A general-purpose OS (Linux/Windows/macOS) optimizes for **throughput and versatility** on unknown workloads — it will happily add latency (paging, fair scheduling, background work) to maximize overall utilization. An **RTOS** optimizes for **predictable worst-case latency** — it will sacrifice throughput and features to *guarantee* a task meets its deadline, because in an airbag or a pacemaker a late-but-correct answer is a failure. An **embedded/unikernel** optimizes for **footprint** — the smallest code that does one job. And **architecture** (monolithic vs microkernel vs hybrid) trades performance (everything in-kernel, fast, but one bug crashes all) against isolation/verifiability (services in user space, slower IPC, but a driver crash is contained). Read any real OS as "which point on these axes did they pick, and why does their target market demand it?"
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A general-purpose OS is fast on average with a tail past the deadline; an RTOS is bounded before it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Fast on average, or never late</text>
+  <path fill="var(--accent)" fill-opacity=".16" d="M286,187.6L290,187.3L294,187L298,186.9L302,186.9L306,187.1L310,187.4L314,187.8L318,188.3L322,188.9L326,189.5L330,190.2L334,190.9L338,191.6L342,192.2L346,192.8L350,193.4L354,193.9L358,194.3L362,194.6L366,194.9L370,195.2L374,195.4L378,195.5L382,195.7L382,196L286,196Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".75" stroke-width="2" fill="none" points="50,196 54,189.2 58,173.8 62,155.1 66,136.5 70,119.9 74,106.3 78,96 82,89.1 86,85.2 90,84 94,85 98,87.9 102,92.1 106,97.4 110,103.3 114,109.6 118,116.2 122,122.7 126,129.2 130,135.4 134,141.3 138,146.8 142,152 146,156.8 150,161.1 154,165.1 158,168.8 162,172 166,174.9 170,177.5 174,179.9 178,181.9 182,183.7 186,185.3 190,186.7 194,188 198,189 202,189.9 206,190.7 210,191.4 214,191.9 218,192.4 222,192.7 226,193 230,193.1 234,193.2 238,193.1 242,193 246,192.8 250,192.4 254,192 258,191.6 262,191 266,190.4 270,189.8 274,189.2 278,188.6 282,188.1 286,187.6 290,187.3 294,187 298,186.9 302,186.9 306,187.1 310,187.4 314,187.8 318,188.3 322,188.9 326,189.5 330,190.2 334,190.9 338,191.6 342,192.2 346,192.8 350,193.4 354,193.9 358,194.3 362,194.6 366,194.9 370,195.2 374,195.4 378,195.5 382,195.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,196 158,196 160,195.9 162,195.8 164,195.6 166,195.3 168,194.7 170,193.8 172,192.3 174,190 176,186.6 178,181.8 180,175.4 182,167.1 184,156.9 186,144.9 188,131.7 190,117.8 192,104.2 194,92 196,82.4 198,76.1 200,74 202,76.1 204,82.4 206,92 208,104.2 210,117.8 212,131.7 214,144.9 216,156.9 218,167.1 220,175.4 222,181.8 224,186.6 226,190 228,192.3 230,193.8 232,194.7 234,195.3 236,195.6 238,195.8 240,195.9 242,196 244,196"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="40,196 382,196"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,196L382,200.5L382,191.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="284,48 284,196"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="60" text-anchor="start">deadline</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="76" text-anchor="middle">general-purpose</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="222" y="64" text-anchor="start">RTOS</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="336" y="166" text-anchor="middle">too late</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="390" y="213" text-anchor="end">response time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">The RTOS is slower here on average, yet bounded.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="252" text-anchor="middle">For an airbag, a late answer is a failure.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Monolithic kernel** — all core services (scheduler, VM, filesystems, drivers) run in one privileged address space; fast, but a bug anywhere can crash the kernel. Linux, with **loadable modules** for flexibility.
@@ -5190,6 +5915,37 @@ The capstone — the classic "explain this," "walk me through it," and "spot the
 **Mental model**
 
 Answer every OS interview question by **reasoning from the mechanism**: don't recite a definition, describe *what the CPU, kernel, and MMU actually do, step by step*. Four reflexes carry most questions. (1) **Layer discipline** — always separate **process vs thread** (address space vs execution context), **physical vs virtual** (RAM vs the per-process address space the MMU translates), **sync vs deadlock** (a race is missing mutual exclusion; a deadlock is circular waiting *with* it), and **user vs kernel mode** (the privilege boundary crossed by a trap). (2) **The trap trio** — a huge fraction of questions reduce to a controlled entry into the kernel: **system call** (deliberate), **page fault** (MMU-triggered), **interrupt** (device-triggered). Know all three paths cold. (3) **Concrete numbers** — quote latency intuition (a major fault is ~10ms = a disk read; a context switch ~µs) to show you reason about cost. (4) **For "spot the bug," trace the interleaving** — write the two threads' operations on separate lines and find an ordering that breaks. Do these and you can derive the answer live instead of memorizing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="A shell forks a child, the child execs the program, runs, exits as a zombie and is reaped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What happens when you run a program</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="50" text-anchor="middle">Shell</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="215" y="50" text-anchor="middle">Child process</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="58" width="28" height="232" rx="4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="201" y="76" width="28" height="42" rx="4"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="201" y="118" width="28" height="122" rx="4"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="201" y="240" width="28" height="32" rx="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="84,84 191,84"/>
+  <path fill="var(--accent)" d="M199,84L191,88.5L191,79.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="142" y="78" text-anchor="middle">fork</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="90" text-anchor="start">copy of the shell, pages</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="105" text-anchor="start">shared until written</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="130" text-anchor="start">exec</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="146" text-anchor="start">old memory dropped, new</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="161" text-anchor="start">program mapped, linked</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="240" y="182" text-anchor="start">main runs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="198" text-anchor="start">page faults load it as</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="213" text-anchor="start">it is touched</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="240" y="240" text-anchor="start">exit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="256" text-anchor="start">zombie: only the exit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="271" text-anchor="start">status is left</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="199,268 94,268"/>
+  <path fill="var(--accent)" d="M86,268L94,263.5L94,272.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="142" y="262" text-anchor="middle">wait reaps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="150" text-anchor="middle">shell waits</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">Most of the loading is lazy.</text>
+</svg>
+```
 
 **Key terms**
 

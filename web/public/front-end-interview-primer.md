@@ -42,6 +42,42 @@ The machine your code actually runs on. Before a single line of a framework matt
 
 Picture the browser as an operating system for the web, not a document viewer. A single tab is not one program — it is several OS processes cooperating. The **browser process** owns the chrome (address bar, tabs), coordinates everything, and is the only one allowed to talk to the disk and network directly. Each site gets a sandboxed **renderer process** that parses HTML/CSS, runs your JS, and computes the page — but it cannot touch the OS; it asks the browser process for everything. A shared **GPU process** rasterizes and composites pixels. Inside a renderer, two engines share the same main thread: the **rendering engine** (builds the DOM/CSSOM, does layout and paint) and the **JS engine** (parses and executes your JavaScript). Because they share the thread, your slow `for` loop literally blocks the page from painting. The senior instinct that flows from this: "what is the main thread doing right now, and how do I keep it free?" Everything fast on the web is about *not* blocking that thread — offloading to compositor threads, workers, the GPU, or the network.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A sandboxed renderer process asks the browser process for disk and network; its main thread is shared by the JS engine and the rendering engine; the GPU process composites" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One tab, several processes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="42" width="380" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="59.6" text-anchor="middle">Browser process</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74.6" text-anchor="middle">address bar, tabs, disk, network</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="124" width="262" height="162" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="142" text-anchor="middle">Renderer process, sandboxed</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,122 60,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,86L64.5,94L55.5,94Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="80,86 80,114"/>
+  <path fill="currentColor" fill-opacity=".8" d="M80,122L75.5,114L84.5,114Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="108" text-anchor="start">IPC: it must ask for everything</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="20" y="152" width="242" height="78" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="141" y="169" text-anchor="middle">Main thread: one job at a time</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="28" y="177" width="110" height="45" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="83" y="196.1" text-anchor="middle">JS engine</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="83" y="211.1" text-anchor="middle">your code</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="144" y="177" width="110" height="45" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199" y="196.1" text-anchor="middle">Rendering</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="199" y="211.1" text-anchor="middle">layout, paint</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="20" y="238" width="242" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="141" y="254.6" text-anchor="middle">Compositor thread</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="141" y="269.6" text-anchor="middle">scroll, transform, opacity</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="186" width="84" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="203.6" text-anchor="middle">GPU</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="218.6" text-anchor="middle">process</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="233.6" text-anchor="middle">composites</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="248.6" text-anchor="middle">pixels</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="272,222 296,222"/>
+  <path fill="var(--accent)" d="M304,222L296,226.5L296,217.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">Both engines share that thread, so a slow loop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="319" text-anchor="middle">in your code also stops the page painting.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Browser process** — the privileged coordinator; owns UI, disk, network, and spawns/sandboxes the others.
@@ -253,6 +289,48 @@ The bridge between the HTML you write and the tree your JavaScript manipulates. 
 **Mental model**
 
 Think: **HTML is source code; the DOM is the running data structure; the rendered page is the output.** The parser is a compiler front-end — it tokenizes the HTML byte stream and constructs a tree of node objects, fixing up malformed markup along the way (HTML is famously forgiving; the parser inserts missing `<tbody>`, closes unclosed tags, etc.). Once built, the tree is *live*: JS can create, move, and delete nodes, and the browser keeps the rendered output in sync. Every node is an object with properties (`textContent`, `children`, `parentNode`) and every element exposes methods (`querySelector`, `setAttribute`, `append`). The performance mental model layered on top: **reading layout-dependent properties or writing to the DOM can force the browser to recompute layout.** So you don't think of DOM operations as free field access — you think of them as calls into the rendering engine that may trigger reflow. Batch your reads, batch your writes, and mutate off-screen structures (`DocumentFragment`) before attaching them. The DOM is a tree you own; treating it carelessly is where jank is born.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 295" role="img" aria-label="The HTML source text stays the same while JavaScript appends a node to the live DOM tree built from it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same page, two different things</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="48" text-anchor="middle">HTML: a string</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="48" text-anchor="middle">DOM: a live tree</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="58" width="140" height="92" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="78" text-anchor="start">&lt;body&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="93" text-anchor="start">&lt;ul&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="108" text-anchor="start">&lt;li&gt;One&lt;/li&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="34" y="123" text-anchor="start">&lt;/ul&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="138" text-anchor="start">&lt;/body&gt;</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="58" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="76.1" text-anchor="middle">body</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="106" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="124.1" text-anchor="middle">ul</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="158" width="84" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="248" y="176.1" text-anchor="middle">li</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="310" y="158" width="80" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="176.1" text-anchor="middle">li</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="206" y="206" width="84" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="248" y="224.1" text-anchor="middle">"One"</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="310" y="206" width="80" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="224.1" text-anchor="middle">"Two"</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="300,86 300,106"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="300,134 248,158"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,134 350,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="248,186 248,206"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="350,186 350,206"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="150,72 242,72"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,72L242,76.5L242,67.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="65" text-anchor="middle">parse</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="172" text-anchor="middle">View Source keeps</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="187" text-anchor="middle">showing one item.</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="244" width="140" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="261.6" text-anchor="middle">ul.append(li)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80" y="276.6" text-anchor="middle">runs later</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="150,265 350,265 350,246"/>
+  <path fill="var(--accent)" d="M350,238L354.5,246L345.5,246Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="245" y="284" text-anchor="middle">Elements panel shows two.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -567,6 +645,54 @@ The exact sequence of steps the browser runs to turn your HTML, CSS, and JavaScr
 
 Think of the CRP as an assembly line with two feeder tracks that must *both* finish before assembly starts. Track one: HTML streams in and the parser builds the **DOM**. Track two: CSS is fetched and parsed into the **CSSOM**. The browser won't build the **render tree** — and therefore won't paint anything meaningful — until it has *both* a DOM and a CSSOM, because it can't know what a node looks like (or whether it's even visible) without the computed styles. That's the crux of "**CSS is render-blocking**": an unstyled flash is considered worse than a short delay, so the browser waits for CSS before first paint. Layered on top: a synchronous `<script>` can *pause* DOM construction (it might change the DOM), and because scripts can read styles, a script will also *wait* for pending CSS above it. So the two feeder tracks interfere. The senior mental move: identify the **critical resources** (the HTML, the render-blocking CSS, any parser-blocking JS) on the path to first paint, and shrink/defer/parallelize them. Everything else — images, below-the-fold content, non-critical JS — should get out of the way of that first frame.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 311" role="img" aria-label="HTML becomes the DOM and CSS becomes the CSSOM; both are needed for the render tree, then layout, paint and composite; a synchronous script pauses the parser and waits for CSS" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two tracks must both finish</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="110" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="61.1" text-anchor="middle">HTML</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="42" width="110" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="61.1" text-anchor="middle">CSS</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="134" width="110" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="153.1" text-anchor="middle">DOM</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="134" width="110" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="153.1" text-anchor="middle">CSSOM</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="65,72 65,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M65,132L60.5,124L69.5,124Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="335,72 335,124"/>
+  <path fill="currentColor" fill-opacity=".8" d="M335,132L330.5,124L339.5,124Z"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="150" y="86" width="100" height="32" rx="8"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="106.1" text-anchor="middle">Sync script</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="150,102 77,102"/>
+  <path fill="var(--accent)" d="M69,102L77,97.5L77,106.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="331,102 260,102"/>
+  <path fill="var(--accent)" d="M252,102L260,97.5L260,106.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="110" y="95" text-anchor="middle">pauses</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="292" y="95" text-anchor="middle">waits for</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="176" width="120" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="195.1" text-anchor="middle">Render tree</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="65,164 65,191 130,191"/>
+  <path fill="var(--accent)" d="M138,191L130,195.5L130,186.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="335,164 335,191 270,191"/>
+  <path fill="var(--accent)" d="M262,191L270,186.5L270,195.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,206 200,221 65,221 65,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M65,236L60.5,228L69.5,228Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="238" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="65" y="255.6" text-anchor="middle">Layout</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="65" y="270.6" text-anchor="middle">geometry</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="145" y="238" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="255.6" text-anchor="middle">Paint</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270.6" text-anchor="middle">draw commands</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="238" width="110" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="335" y="255.6" text-anchor="middle">Composite</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="270.6" text-anchor="middle">on the GPU</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,259 135,259"/>
+  <path fill="currentColor" fill-opacity=".8" d="M143,259L135,263.5L135,254.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="255,259 270,259"/>
+  <path fill="currentColor" fill-opacity=".8" d="M278,259L270,263.5L270,254.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="300" text-anchor="middle">No CSSOM, no render tree: CSS is render-blocking.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Critical Rendering Path (CRP)** — the full sequence from bytes to pixels: DOM, CSSOM, render tree, layout, paint, composite.
@@ -819,6 +945,43 @@ What actually happens between "the browser downloaded a `.js` file" and "your fu
 **Mental model**
 
 JS is not "interpreted" or "compiled" — it's **both, adaptively**. Think of V8 as a factory with two workers. The fast-to-start worker (Ignition) reads your bytecode and just runs it, line by line, immediately — no warmup, but not blazing. Meanwhile a profiler watches which functions run **hot** (called many times, loops that iterate a lot). Hot functions get handed to the optimizing worker (TurboFan), which makes **speculative assumptions** — "this parameter has always been a small integer, this object has always had shape X" — and compiles specialized machine code that's often 10-100x faster. The catch: if an assumption breaks (you suddenly pass a string, or mutate the object's shape), V8 must **deoptimize** — bail back to bytecode, discard the optimized code, and possibly re-optimize later. So the engine rewards **predictability**: same types, same object shapes, same code paths. The second mental shift: memory is automatic but not free. Objects live on the **heap**; the GC periodically walks reachable objects from roots (the stack, globals) and reclaims the rest. Anything still reachable is *kept*, even if you'll never use it again — that's every memory leak.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 237" role="img" aria-label="Source is parsed to an AST and bytecode; hot functions move from the Ignition interpreter to TurboFan machine code and fall back when a type assumption breaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Fast code is a bet that can be lost</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="86" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="53" y="61.1" text-anchor="middle">Source</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="42" width="86" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="169" y="61.1" text-anchor="middle">AST</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="42" width="86" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="285" y="61.1" text-anchor="middle">Bytecode</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="96,57 116,57"/>
+  <path fill="currentColor" fill-opacity=".8" d="M124,57L116,61.5L116,52.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="212,57 232,57"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,57L232,61.5L232,52.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="285,72 285,90 75,90 75,100"/>
+  <path fill="currentColor" fill-opacity=".8" d="M75,108L70.5,100L79.5,100Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="110" width="130" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="75" y="134.6" text-anchor="middle">Ignition</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="149.6" text-anchor="middle">interprets bytecode</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="164.6" text-anchor="middle">starts at once,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="179.6" text-anchor="middle">records types seen</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="110" width="130" height="86" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="325" y="134.6" text-anchor="middle">TurboFan</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="149.6" text-anchor="middle">machine code</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="164.6" text-anchor="middle">built for the</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="179.6" text-anchor="middle">types seen so far</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,134 250,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M258,134L250,138.5L250,129.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="199" y="125" text-anchor="middle">function runs hot</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,172 150,172"/>
+  <path fill="var(--accent)" d="M142,172L150,167.5L150,176.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="163" text-anchor="middle">deoptimize</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190" text-anchor="middle">a new type or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="205" text-anchor="middle">object shape</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">Same types and same shapes keep code on the right.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1104,6 +1267,56 @@ How single-threaded JavaScript does many things "at once" without threads you co
 **Mental model**
 
 Picture the main thread as a single worker with a to-do list and a strict ritual. The worker can only do one thing at a time (one **call stack**). When the stack is empty, it runs the **event loop**: (1) take **one** macrotask off the task queue and run it to completion; (2) then **drain the entire microtask queue** — running microtasks, including any that other microtasks schedule, until it's empty; (3) if it's time to render, run **`requestAnimationFrame`** callbacks, then style/layout/paint; (4) go back for the next macrotask. The two load-bearing facts: **JS runs to completion** — a task is never interrupted mid-function, so nothing else (including rendering) happens until your function returns; and **microtasks jump the queue** — they all run before the next macrotask and before the next paint. That's why a promise chain resolves "before" a `setTimeout(0)` queued earlier, and why an infinite microtask loop can starve rendering entirely. Async doesn't mean parallel: the network/timer work happens off-thread, but your *callback* always waits its turn on the one main thread.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="One turn of the event loop: run one macrotask, drain every microtask, then maybe render, then repeat" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One turn of the event loop</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="46" text-anchor="start">Macrotask queue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="120" text-anchor="start">Microtask queue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="194" text-anchor="start">Only if a frame is due</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="54" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="33" y="72" text-anchor="middle">I/O</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="54" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="83" y="72" text-anchor="middle">timer</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="54" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="72" text-anchor="middle">click</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="10" y="128" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="33" y="146" text-anchor="middle">then</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="128" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="83" y="146" text-anchor="middle">then</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="128" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="146" text-anchor="middle">await</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="202" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="33" y="220" text-anchor="middle">rAF</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="202" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="83" y="220" text-anchor="middle">layout</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="110" y="202" width="46" height="28" rx="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="220" text-anchor="middle">paint</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="202" y="46" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="63.6" text-anchor="middle">1. Run one task</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="78.6" text-anchor="middle">to completion</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="202" y="120" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="137.6" text-anchor="middle">2. Drain them all</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="152.6" text-anchor="middle">even new arrivals</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="202" y="194" width="150" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="277" y="211.6" text-anchor="middle">3. Render</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="226.6" text-anchor="middle">then loop</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,68 192,68"/>
+  <path fill="var(--accent)" d="M200,68L192,72.5L192,63.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,142 192,142"/>
+  <path fill="var(--accent)" d="M200,142L192,146.5L192,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="156,216 192,216"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,216L192,220.5L192,211.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="277,88 277,110"/>
+  <path fill="currentColor" fill-opacity=".8" d="M277,118L272.5,110L281.5,110Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="277,162 277,184"/>
+  <path fill="currentColor" fill-opacity=".8" d="M277,192L272.5,184L281.5,184Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="352,215 378,215 378,67 362,67"/>
+  <path fill="currentColor" fill-opacity=".8" d="M354,67L362,62.5L362,71.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">Nothing else, painting included, gets a turn</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">until your function returns.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1418,6 +1631,52 @@ The language-semantics questions interviewers use to probe whether you actually 
 **Mental model**
 
 Two ideas unlock most of this topic. First, **scope is lexical (determined by where code is written), but `this` is dynamic (determined by how a function is called)** — conflating these two is the #1 source of confusion. A closure "remembers" the variables in the scope it was *defined* in, forever, regardless of where it's later called. But `this` inside a normal function is decided fresh at each **call site** by which of five rules applies. Second, **almost everything is an object with a hidden link to another object** — its prototype. When you read a property, the engine walks the `[[Prototype]]` chain until it finds it or hits `null`. `class` is sugar over this: methods live on the prototype, shared by all instances. Arrow functions are the pragmatic fix that collapses the `this` complexity: they have **no own `this`**, so they lexically inherit it like any other variable. Hold "lexical scope + prototype delegation + call-site `this`" in your head and the puzzles become mechanical.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 333" role="img" aria-label="Reading dog.eats misses on dog and is found on animal through the prototype link; dog.flies runs on to null and gives undefined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A read walks the prototype chain</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="66" y="48" text-anchor="middle">dog.eats</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="54" text-anchor="middle">dog.flies</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="60" width="140" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="78.6" text-anchor="middle">dog</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="93.6" text-anchor="middle">barks: true</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="130" y="132" width="140" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="150.6" text-anchor="middle">animal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="165.6" text-anchor="middle">eats: true</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="204" width="140" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="222.6" text-anchor="middle">Object.prototype</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237.6" text-anchor="middle">toString, ...</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="165" y="276" width="70" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="293.1" text-anchor="middle">null</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,104 200,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,130L195.5,122L204.5,122Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,176 200,194"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,202L195.5,194L204.5,194Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,248 200,266"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,274L195.5,266L204.5,266Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="208" y="122" text-anchor="start">[[Prototype]]</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,56 66,82 120,82"/>
+  <path fill="var(--accent)" d="M128,82L120,86.5L120,77.5Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,82 66,154 120,154"/>
+  <path fill="var(--accent)" d="M128,154L120,158.5L120,149.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="86" text-anchor="end">miss</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="58" y="158" text-anchor="end">found</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,62 330,82"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,82 280,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,82L280,77.5L280,86.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="86" text-anchor="start">miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,154 280,154"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,154L280,149.5L280,158.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="158" text-anchor="start">miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,226 280,226"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,226L280,221.5L280,230.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="230" text-anchor="start">miss</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="330,82 330,289 245,289"/>
+  <path fill="currentColor" fill-opacity=".8" d="M237,289L245,284.5L245,293.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="337" y="293" text-anchor="start">undefined</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="322" text-anchor="middle">Borrowed on each read, never copied onto dog.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1778,6 +2037,32 @@ How events actually flow through the DOM tree and how to handle them without lea
 
 An event is not delivered to one element — it travels a **path**. When you click a `<button>` deep in the tree, the browser computes the path from `document` down to the button (the target) and back up. It then dispatches the event in three phases along that path: **capturing** (root → target), **at target**, and **bubbling** (target → root). Every `addEventListener` you registered along that path fires, in phase order, unless someone stops it. This is why delegation works: a listener on a shared ancestor sees events from all its descendants because the event bubbles up through it. Think of the DOM as a series of nested boxes and the event as a pebble dropped through them and bounced back — handlers can be attached to the walls on the way down (capture) or the way up (bubble). Most handlers you write are bubble-phase because that's the default. The other half of the model is **control**: `preventDefault` cancels the browser's built-in reaction (following a link, submitting a form) but does NOT stop propagation; `stopPropagation` halts the journey but does NOT cancel the default. They're orthogonal.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="A click travels down through document, ul and li to the button in the capture phase, then bubbles back up through the same ancestors" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A click travels a path</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="380" height="206" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="61" text-anchor="start">document</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="40" y="72" width="320" height="156" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="54" y="91" text-anchor="start">ul</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="70" y="102" width="260" height="104" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="84" y="121" text-anchor="start">li</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="140" y="144" width="120" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="162.6" text-anchor="middle">button</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="177.6" text-anchor="middle">event.target</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,52 160,134"/>
+  <path fill="currentColor" fill-opacity=".8" d="M160,142L155.5,134L164.5,134Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="240,142 240,56"/>
+  <path fill="var(--accent)" d="M240,48L244.5,56L235.5,56Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="91" text-anchor="end">1. capture</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="248" y="130" text-anchor="start">3. bubble</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="202" text-anchor="middle">2. target</text>
+  <circle fill="var(--accent)" cx="240" cy="86" r="4.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="250" y="90" text-anchor="start">one listener</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">A listener on the ul hears a click on any child.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">currentTarget is the ul; target is the button.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Capturing phase** — event travels from the root down to the target; listeners opt in with `{ capture: true }`.
@@ -2061,6 +2346,40 @@ Where the browser keeps state and how to pick the right store for a given job �
 
 Group browser storage by two axes: **is it sent to the server automatically, and can JavaScript read it?** Cookies are the only store the browser attaches to outgoing requests on its own — that's their superpower (the server sees them without JS) and their tax (they ride on *every* matching request, including images and API calls, and they're a CSRF vector). `HttpOnly` cookies are invisible to JS, which is exactly why they're the safe home for session ids and tokens: an XSS payload can't read them. Everything else — `localStorage`, `sessionStorage`, IndexedDB, Cache API — is **client-only** (never auto-sent) and **JS-readable** (so anything XSS can steal it). Within that group, choose by size and shape: small key-value strings → `localStorage`/`sessionStorage`; large structured data or blobs → IndexedDB; HTTP responses for offline → Cache API. The single most important decision this model drives: **never put anything an attacker could weaponise (session tokens) in JS-readable storage** — put it in an `HttpOnly`, `Secure`, `SameSite` cookie.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 301" role="img" aria-label="A two by two of browser storage: sent to the server automatically or not, readable by JavaScript or not; HttpOnly cookies are sent but unreadable" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two questions place every store</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="50" text-anchor="middle">JS can read it</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="50" text-anchor="middle">JS cannot read it</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="96" text-anchor="start">Sent on</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="111" text-anchor="start">every</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="126" text-anchor="start">matching</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="141" text-anchor="start">request</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="196" text-anchor="start">Never</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="211" text-anchor="start">sent by</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="226" text-anchor="start">itself</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="62" width="148" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="91.6" text-anchor="middle">Plain cookie</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="106.6" text-anchor="middle">about 4 KB</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="121.6" text-anchor="middle">rides every request;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="136.6" text-anchor="middle">XSS can steal it</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="62" width="150" height="96" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="315" y="91.6" text-anchor="middle">HttpOnly cookie</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="106.6" text-anchor="middle">session ids, tokens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="121.6" text-anchor="middle">XSS cannot read it;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="136.6" text-anchor="middle">CSRF still applies</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="166" width="148" height="102" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="191.1" text-anchor="middle">localStorage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="206.1" text-anchor="middle">sessionStorage</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="221.1" text-anchor="middle">IndexedDB</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="158" y="236.1" text-anchor="middle">Cache API</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="251.1" text-anchor="middle">XSS can steal it</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="240" y="166" width="150" height="102" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="221" text-anchor="middle">nothing here</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Add Secure and SameSite to the cookie on the right.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Cookie** — a small (~4KB) key-value string the browser stores per-origin and auto-attaches to matching requests via the `Cookie` header.
@@ -2304,6 +2623,54 @@ How the browser isolates origins and the mechanisms that carefully relax that is
 **Mental model**
 
 Start from one rule: **the same-origin policy** — script from one origin (scheme + host + port) can't read data from another origin. That's the wall. Everything else is either a *deliberate hole* in the wall (CORS lets a server opt specific origins in; `postMessage` lets frames talk across it) or a *defence for when the attacker gets code or requests through anyway*. Frame the whole topic as **risk → browser-side mitigation** pairs: XSS (attacker runs script in your origin) → output encoding + Content-Security-Policy; CSRF (attacker makes the browser send an authenticated request) → `SameSite` cookies + anti-CSRF tokens; clickjacking (your page framed invisibly) → `frame-ancestors`; compromised CDN → Subresource Integrity; downgraded assets → block mixed content; untrusted embed → `iframe sandbox`. The browser gives you these knobs; your job is to know which risk each one addresses and to layer them (defence in depth), because no single control is complete.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="A cross-origin request reaches the server either way; without a CORS header the browser withholds the response from the script, with it the script can read" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The browser blocks the read, not the send</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="58.6" text-anchor="middle">Script</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="73.6" text-anchor="middle">on a.example</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="148" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="58.6" text-anchor="middle">Browser</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="73.6" text-anchor="middle">enforces SOP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="58.6" text-anchor="middle">Server</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="73.6" text-anchor="middle">at b.example</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,82 62,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,82 200,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,82 338,286"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,112 190,112"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,112L190,116.5L190,107.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="104" text-anchor="middle">fetch</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,112 328,112"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,112L328,116.5L328,107.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="104" text-anchor="middle">sent</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="338,146 210,146"/>
+  <path fill="currentColor" fill-opacity=".8" d="M202,146L210,141.5L210,150.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="138" text-anchor="middle">200, data</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,146 146,146"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,140 142,152"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="130,152 142,140"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="131" y="170" text-anchor="middle">no header: blocked</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="10,186 390,186"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,212 190,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,212L190,216.5L190,207.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="204" text-anchor="middle">fetch</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,212 328,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M336,212L328,216.5L328,207.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="204" text-anchor="middle">sent</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="338,248 210,248"/>
+  <path fill="var(--accent)" d="M202,248L210,243.5L210,252.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="240" text-anchor="middle">200, data</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="264" text-anchor="middle">allows origin</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="279" text-anchor="middle">a.example</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,248 72,248"/>
+  <path fill="var(--accent)" d="M64,248L72,243.5L72,252.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="131" y="240" text-anchor="middle">readable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">CORS is the server opting an origin in.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="319" text-anchor="middle">It does not stop a caller that is not a browser.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2576,6 +2943,45 @@ How the browser actually talks to the network, and how that shapes front-end per
 **Mental model**
 
 Every asset on a page — HTML, CSS, JS, fonts, images, API calls — is a separate HTTP request, and each request costs a round trip (or several) before the first byte arrives. Think of a page load as a **dependency graph of requests over time**: the browser can only fetch what it has discovered, and it discovers most sub-resources by parsing the HTML and CSS it already downloaded. That's why the shape of your load is a *waterfall* — later requests wait on earlier ones. The two levers you control are (1) **how many requests can happen at once** (bounded by the HTTP version and connection limits) and (2) **how early each request starts** (bounded by discovery — hence preload/preconnect hints). Under HTTP/1.1 the browser opens ~6 connections per origin and each carries one request at a time, so you bundled aggressively and sharded domains. Under HTTP/2 one connection multiplexes everything, so bundling matters less and can even hurt. Get this graph-over-time picture and every perf tactic — bundling, hints, CDNs, caching — becomes obvious.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 335" role="img" aria-label="A serialized waterfall where the font waits for CSS which waits for HTML, against a flattened one where preload starts them together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Start requests before discovery</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Serialized: each waits for its parent</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="71" text-anchor="start">HTML</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="58" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="95" text-anchor="start">CSS</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="82" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="119" text-anchor="start">JS</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="106" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="119" text-anchor="start">found in HTML</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="143" text-anchor="start">font</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="130" width="70" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="143" text-anchor="start">found in CSS</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="146,60 146,124"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="236,84 236,148"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="180" text-anchor="start">Flattened: hinted, so they overlap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="203" text-anchor="start">HTML</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="56" y="190" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="227" text-anchor="start">CSS</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="214" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="227" text-anchor="start">preload</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="251" text-anchor="start">JS</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="66" y="238" width="90" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="162" y="251" text-anchor="start">defer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="275" text-anchor="start">font</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="66" y="262" width="70" height="18" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="275" text-anchor="start">preload</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="56,308 382,308"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,308L382,312.5L382,303.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="223" y="324" text-anchor="middle">time</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="306,150 306,306"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="156,282 156,306"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="302,296 168,296"/>
+  <path fill="var(--accent)" d="M160,296L168,291.5L168,300.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="246" y="289" text-anchor="middle">time saved</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2852,6 +3258,43 @@ The layered caches a browser uses to avoid re-fetching, re-parsing, and re-rende
 
 Think of caching as a series of gates a request passes through, cheapest first. Before the browser touches the network it asks, in order: is there a fresh **HTTP cache** entry (`max-age` not expired)? → serve it, zero network. Is there a stale-but-validatable entry (has an `ETag`)? → send a conditional request, maybe get a cheap 304. Is a **Service Worker** installed that wants to answer? → it decides entirely in JS. Is this a back/forward navigation with a **bfcache** snapshot? → restore the frozen page instantly, no reload at all. Only if every gate misses does a full network fetch happen. Your job as a front-end engineer is to configure those gates so the *right* things are cached *aggressively* (immutable static assets: cache forever) and the *wrong* things aren't (HTML, user-specific data: revalidate or don't store). The master trick that makes "cache forever" safe is **content hashing**: put the content's fingerprint in its filename, so a change is a new URL and there's nothing to invalidate.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="Three outcomes for a repeat request: a fresh hit stays in the browser, a 304 costs a round trip with no body, a new URL downloads in full" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What a repeat request costs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="42" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58" y="60.1" text-anchor="middle">Browser</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="42" width="96" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="60.1" text-anchor="middle">Server</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="58,70 58,274"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="306,70 306,274"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="88" width="16" height="26" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="76" y="98" text-anchor="start">Fresh: max-age not expired</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="114" text-anchor="start">served from cache, no network</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="10,132 390,132"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="58,160 296,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,160L296,164.5L296,155.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="153" text-anchor="middle">Stale: If-None-Match + ETag</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,184 68,184"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,184L68,179.5L68,188.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="178" text-anchor="middle">304, no body</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="168" text-anchor="start">one round</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="183" text-anchor="start">trip</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="10,202 390,202"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="58,230 296,230"/>
+  <path fill="currentColor" fill-opacity=".8" d="M304,230L296,234.5L296,225.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="223" text-anchor="middle">New URL: app.[new hash].js</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="306,257 74,257"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="76" y="250" width="228" height="14" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="76,257 68,257"/>
+  <path fill="var(--accent)" d="M60,257L68,252.5L68,261.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="281" text-anchor="middle">200, full body</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="238" text-anchor="start">round trip</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="253" text-anchor="start">+ download</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="304" text-anchor="middle">Hashed files can stay fresh for good: a change is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="319" text-anchor="middle">a new URL. The HTML that names them revalidates.</text>
+</svg>
+```
+
 **Key terms**
 
 - **HTTP cache** — the browser's built-in cache keyed by URL, controlled by response headers.
@@ -3121,6 +3564,53 @@ Making the *first* load fast — everything between the user requesting a page a
 **Mental model**
 
 First-load performance is a race to **first paint** and then **interactive**, and the enemy is *work on the critical path*: bytes that must download, parse, and execute before the browser can show or respond. Picture the page load as a budget of time from request to LCP, and every render-blocking resource, every serialized request, every unused kilobyte spends that budget. The strategy has three moves that compose: **send less** (minify, tree-shake, compress, split, right-size images), **send it at the right time** (defer non-critical JS, lazy-load off-screen assets, hint critical ones early), and **unblock the render** (inline critical CSS, don't let scripts block parsing). A useful frame: the browser can't paint until it has the DOM *and* the CSSOM, and it can't stay responsive if the main thread is busy parsing a giant bundle — so the two levers are "get to a paintable state fast" and "don't ship more JS than the page needs." Optimize for the *critical path*, not for total bytes; a 2MB image below the fold matters far less than a 100KB render-blocking stylesheet.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 336" role="img" aria-label="Timelines of a plain, async and defer script: plain stops the parser for download and run, async only for the run, defer runs after parsing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">When does a script stop the parser?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="48" text-anchor="start">Plain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="48" text-anchor="start">blocks for download and run</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="70" text-anchor="start">HTML</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="94" text-anchor="start">script</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="126" text-anchor="start">async</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="126" text-anchor="start">blocks only while it runs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="148" text-anchor="start">HTML</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="172" text-anchor="start">script</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="204" text-anchor="start">defer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="204" text-anchor="start">never blocks; runs in order</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="226" text-anchor="start">HTML</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="10" y="250" text-anchor="start">script</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="56" width="80" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="102" y="70" text-anchor="middle">parse</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="142" y="56" width="130" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="207" y="70" text-anchor="middle">stopped</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="272" y="56" width="110" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="70" text-anchor="middle">parse</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="80" width="90" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="94" text-anchor="middle">download</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="80" width="40" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="94" text-anchor="middle">run</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="134" width="170" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147" y="148" text-anchor="middle">parse</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="232" y="134" width="40" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="272" y="134" width="20" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="158" width="90" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="172" text-anchor="middle">download</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="158" width="40" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="252" y="172" text-anchor="middle">run</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="212" width="190" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="157" y="226" text-anchor="middle">parse</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="142" y="236" width="90" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="187" y="250" text-anchor="middle">download</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="236" width="40" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="250" text-anchor="middle">run</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,270 382,270"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,270L382,274.5L382,265.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="226" y="287" text-anchor="middle">time (not to scale)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="310" text-anchor="middle">defer suits app code. async suits scripts that</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="325" text-anchor="middle">depend on nothing, such as analytics.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3473,6 +3963,55 @@ Loading fast is half the battle; the other half is staying fast once the page is
 **Mental model**
 
 Picture the browser's main thread as a single worker doing everything: running your JavaScript, recalculating layout, painting pixels, and firing events. It gets roughly **16.6 milliseconds per frame** to produce a new frame at 60fps (`1000 / 60`). Inside that budget it must run any pending JS (event handlers, timers, rAF callbacks), then — if the DOM or styles changed — recalculate **layout** (where every box goes), **paint** (fill in pixels into layers), and **composite** (assemble layers on the GPU). If your JavaScript hogs the thread for 50ms, three frames are skipped and the page visibly stutters; if a click handler runs for 300ms, the whole UI freezes because nothing else can run. So runtime performance is really **main-thread scheduling**: do less work per frame, do it at the right time (batch DOM writes, use rAF), push heavy CPU work to a Web Worker, and prefer the cheap parts of the pipeline (composite) over the expensive ones (layout). Memory is the same thread's other liability — leaks grow the heap, GC pauses get longer, and eventually the tab crashes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 291" role="img" aria-label="Frames of 16.6 milliseconds: work that fits gives a frame each time, one 50 millisecond task covers three frames which are dropped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The frame budget: 16.6 ms at 60 fps</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="50" text-anchor="start">Work fits: a new frame every time</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,60 14,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,176 14,228"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="107,60 107,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="107,212 107,228"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,60 200,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,212 200,228"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="293,60 293,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="293,176 293,228"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="386,60 386,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="386,176 386,228"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="17" y="68" width="30" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="84" text-anchor="middle">JS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="49" y="68" width="36" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="67" y="84" text-anchor="middle">draw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="110" text-anchor="middle">16.6 ms</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="68" width="30" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="84" text-anchor="middle">JS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="68" width="36" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="160" y="84" text-anchor="middle">draw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="153" y="110" text-anchor="middle">16.6 ms</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="203" y="68" width="30" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="84" text-anchor="middle">JS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="235" y="68" width="36" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253" y="84" text-anchor="middle">draw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="110" text-anchor="middle">16.6 ms</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="68" width="30" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="311" y="84" text-anchor="middle">JS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="68" width="36" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="84" text-anchor="middle">draw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="339" y="110" text-anchor="middle">16.6 ms</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="132" text-anchor="middle">draw = style, layout, paint, composite</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="166" text-anchor="start">One 50 ms task: three frames skipped</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="17" y="184" width="276" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="155" y="200" text-anchor="middle">one long JavaScript task</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="300" y="184" width="36" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="200" text-anchor="middle">draw</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="226" text-anchor="middle">no frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="153" y="226" text-anchor="middle">no frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="226" text-anchor="middle">no frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Clicks wait too. Split the task, or move CPU work</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="265" text-anchor="middle">to a Web Worker. Changing only transform or</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="280" text-anchor="middle">opacity can skip layout and paint.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3844,6 +4383,48 @@ You can't optimize what you don't measure — and you'll waste days optimizing t
 
 Think of performance measurement as answering three questions in order: **What is the user actually experiencing? Where in the timeline does it go wrong? What is the single biggest cost?** Core Web Vitals map to what the user *feels*: LCP = "did the main content show up?", INP = "did the page respond when I tapped?", CLS = "did things jump around while I was reading?". These are deliberately user-perceived, not machine-internal — a 200ms server response means nothing if the largest image takes 4s. The second mental split is **lab vs field**. Lab data (Lighthouse, DevTools) is a controlled single run on your machine — great for debugging and reproducibility, but it's *one* device on *one* network. Field data (RUM, the Chrome UX Report) is what real users on real devices actually got, aggregated at the **75th percentile** — the ground truth, but noisy and slow to move. You debug in the lab and you *judge success* in the field. The third principle: **measure before and after every change**, because intuition about front-end cost is routinely wrong.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Three phone sketches: LCP when the largest element paints, INP from a tap to the next paint, CLS when content jumps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each vital feels like</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="69" y="52" text-anchor="middle">LCP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="62" width="102" height="138" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="220" text-anchor="middle">Main thing shown?</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="69" y="236" text-anchor="middle">2.5 s or less</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52" text-anchor="middle">INP</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="62" width="102" height="138" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Did it respond?</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="236" text-anchor="middle">200 ms or less</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="331" y="52" text-anchor="middle">CLS</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="62" width="102" height="138" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="220" text-anchor="middle">Did it jump?</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="331" y="236" text-anchor="middle">0.1 or less</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="70" width="86" height="10" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="26" y="86" width="86" height="62" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="114" text-anchor="middle">largest</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="69" y="129" text-anchor="middle">element</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="156" width="86" height="6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="168" width="86" height="6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="26" y="180" width="50" height="6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="157" y="74" width="86" height="6" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="157" y="86" width="86" height="6" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="165" y="104" width="70" height="28" rx="6"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122" text-anchor="middle">tap</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,134 200,158"/>
+  <path fill="var(--accent)" d="M200,166L195.5,158L204.5,158Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="157" y="168" width="86" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="183" text-anchor="middle">next paint</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="70" width="86" height="34" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="91" text-anchor="middle">late ad</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="288" y="112" width="86" height="14" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="331,120 331,150"/>
+  <path fill="var(--accent)" d="M331,158L326.5,150L335.5,150Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="288" y="160" width="86" height="14" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="331" y="190" text-anchor="middle">pushed down</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">Judge success on real visits: a page passes when</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">75% of them meet the threshold. Debug in the lab.</text>
+</svg>
+```
+
 **Key terms**
 
 - **LCP (Largest Contentful Paint)** — time until the largest content element (image, video, text block) is painted. Good: **≤2.5s**. Loading metric.
@@ -4168,6 +4749,40 @@ The single biggest architectural decision in a modern web app is **where and whe
 
 Every strategy answers one question — **"who builds the HTML the user first sees, and when?"** — and every answer trades the same four things: **first paint** (how fast content appears), **interactivity** (how fast it responds), **SEO/robustness** (does content exist without JS), and **server cost/complexity**. CSR pushes *everything* to the client: the server sends a near-empty shell and a JS bundle, the browser builds the DOM. Fast repeat navigation and cheap servers, but a slow, blank first paint and SEO/JS-dependency risk. SSR moves the *first* render to the server: real HTML arrives fast (good FCP/LCP, good SEO), but then the browser must **hydrate** — re-run the JS to attach event listeners — and during that gap the page looks ready but isn't (the uncanny valley, bad INP). SSG does the server render *at build time* and serves static files (fastest + cheapest + robust) but the content is frozen until the next build. ISR is SSG that quietly re-renders on a schedule to stay fresh. The frontier — **streaming** and **islands** — attacks hydration cost by sending HTML in chunks and hydrating only the interactive bits. The senior move is that this is a **per-page** decision.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 319" role="img" aria-label="Timelines for CSR, SSR and SSG showing blank, visible but not interactive, and interactive periods" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Seen is not the same as usable</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="54" text-anchor="start">CSR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="54" text-anchor="start">built in the browser</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="62" width="230" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="80" text-anchor="middle">blank until JS runs</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="62" width="150" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="80" text-anchor="middle">usable</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="120" text-anchor="start">SSR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="120" text-anchor="start">built on the server, per request</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="128" width="100" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="146" text-anchor="middle">blank</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="128" width="130" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="175" y="146" text-anchor="middle">seen, dead clicks</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="240" y="128" width="150" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="315" y="146" text-anchor="middle">usable</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="10" y="186" text-anchor="start">SSG</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="186" text-anchor="start">built once, at build time</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="10" y="194" width="50" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="35" y="212" text-anchor="middle">blank</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="194" width="130" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="212" text-anchor="middle">seen, dead clicks</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="190" y="194" width="200" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="212" text-anchor="middle">usable</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10,238 382,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,238L382,242.5L382,233.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="255" text-anchor="middle">time (schematic, not to scale)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">The middle band is hydration: the page looks ready</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="293" text-anchor="middle">while JS attaches its handlers. Islands shrink it</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">by hydrating only the interactive parts.</text>
+</svg>
+```
+
 **Key terms**
 
 - **CSR (Client-Side Rendering)** — server sends a shell + JS; the browser renders the DOM. Fast subsequent nav, slow first paint, SEO/JS cost.
@@ -4455,6 +5070,47 @@ The hardest problem in a modern front end isn't rendering — it's keeping the s
 **Mental model**
 
 Treat data on the screen as a **cache, not a source of truth**. The real user record lives in a database behind an API; whatever you hold in memory is a possibly-stale copy. Once you internalise that, the whole problem reshapes: you stop asking "how do I store this data" and start asking "how fresh is my copy, when do I refetch, and what do I show while I wait." **Client state** (is the menu open, what's typed in this input, which tab is active) is synchronous, you own it, and it never goes stale. **Server state** is asynchronous, shared with other clients, and goes stale the moment you fetch it — it needs caching, revalidation, and conflict handling. Most junior data bugs come from cramming server state into a general-purpose client store (Redux, a `useState`) and then hand-writing all the caching, loading flags, and refetch logic that a server-state library gives you for free. The second mental shift: **fetches have a shape over time** — request → pending → (success | error), and often → revalidate. Design for every branch, not just the happy path.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-label="Stale while revalidate between UI, cache and server: the cached copy shows at once, a background refetch replaces it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Show the copy, then check it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="62" y="58.6" text-anchor="middle">UI</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="73.6" text-anchor="middle">what is on screen</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,82 62,152"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="148" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="58.6" text-anchor="middle">Cache</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="73.6" text-anchor="middle">a copy</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,82 200,268"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="286" y="42" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="58.6" text-anchor="middle">Server</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="73.6" text-anchor="middle">the truth</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="338,82 338,268"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,206 62,268"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="62,106 190,106"/>
+  <path fill="currentColor" fill-opacity=".8" d="M198,106L190,110.5L190,101.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="131" y="99" text-anchor="middle">needs user 7</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,132 72,132"/>
+  <path fill="var(--accent)" d="M64,132L72,127.5L72,136.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="131" y="125" text-anchor="middle">stale copy, now</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="200,158 319,158"/>
+  <path fill="currentColor" fill-opacity=".8" d="M327,158L319,162.5L319,153.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="151" text-anchor="middle">revalidate</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="328" y="158" width="20" height="40" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="328,198 210,198"/>
+  <path fill="currentColor" fill-opacity=".8" d="M202,198L210,193.5L210,202.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="191" text-anchor="middle">fresh data</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,228 72,228"/>
+  <path fill="var(--accent)" d="M64,228L72,223.5L72,232.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="131" y="221" text-anchor="middle">swap in</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="152" width="104" height="54" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="175.6" text-anchor="middle">user can read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="62" y="190.6" text-anchor="middle">while it loads</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="240" text-anchor="middle">cache updated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">Two components asking for the same key</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="303" text-anchor="middle">share one request in flight.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4782,6 +5438,52 @@ The browser is a platform, and this topic is the toolbox it hands you beyond the
 **Mental model**
 
 Think of the browser as an operating system and these APIs as its system calls. The single most important axis is **the main thread**: it runs your JS, layout, and paint, and if you block it the page freezes. So the platform gives you ways to get work *off* it (Web Workers), to *intercept and cache* network traffic independently of it (Service Workers), and to *react to page changes efficiently* without polling in a hot loop (the observers). The second axis is **communication shape**: request/response (`fetch`), server-push one-way (SSE), or full-duplex (WebSocket) — you pick by how the data flows. The third is **persistence**: how much, how structured, sync or async (localStorage is a synchronous 5MB string bucket; IndexedDB is an async, large, structured database). Most of these APIs are **message-passing** across a boundary (worker ↔ page, tab ↔ tab), which means data is *copied* (structured clone), not shared — a constraint that shapes how you use them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 335" role="img" aria-label="The page main thread passes copied messages to a Web Worker for CPU work, and its requests go through a Service Worker proxy to the network" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two workers, two different jobs</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="10" y="80" width="124" height="150" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="129.1" text-anchor="middle">Page</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="144.1" text-anchor="middle">main thread</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="159.1" text-anchor="middle">JS, layout, paint</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="174.1" text-anchor="middle">the only one that</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="189.1" text-anchor="middle">can touch the DOM</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="262" y="46" width="128" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="71.1" text-anchor="middle">Web Worker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="86.1" text-anchor="middle">CPU work</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="101.1" text-anchor="middle">no DOM, no window</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="134,94 252,94"/>
+  <path fill="currentColor" fill-opacity=".8" d="M260,94L252,98.5L252,89.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262,110 144,110"/>
+  <path fill="currentColor" fill-opacity=".8" d="M136,110L144,105.5L144,114.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="86" text-anchor="middle">postMessage</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198" y="126" text-anchor="middle">data is copied</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="166" y="170" width="104" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="218" y="189.1" text-anchor="middle">Service</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="218" y="204.1" text-anchor="middle">Worker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="219.1" text-anchor="middle">network proxy</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="312" y="170" width="78" height="60" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="204.1" text-anchor="middle">Network</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="134,190 156,190"/>
+  <path fill="currentColor" fill-opacity=".8" d="M164,190L156,194.5L156,185.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="166,210 144,210"/>
+  <path fill="currentColor" fill-opacity=".8" d="M136,210L144,205.5L144,214.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,190 302,190"/>
+  <path fill="currentColor" fill-opacity=".8" d="M310,190L302,194.5L302,185.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="312,210 280,210"/>
+  <path fill="currentColor" fill-opacity=".8" d="M272,210L280,205.5L280,214.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="166" y="262" width="104" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="218" y="278.6" text-anchor="middle">Cache API</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="293.6" text-anchor="middle">works offline</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,230 210,252"/>
+  <path fill="currentColor" fill-opacity=".8" d="M210,260L205.5,252L214.5,252Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="226,262 226,240"/>
+  <path fill="currentColor" fill-opacity=".8" d="M226,232L230.5,240L221.5,240Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="250" text-anchor="middle">every fetch passes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="265" text-anchor="middle">through the proxy</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="324" text-anchor="middle">A Service Worker can run with the page closed.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5151,6 +5853,43 @@ Accessibility (a11y) is an **engineering correctness** concern, not a visual-des
 
 The browser maintains an **accessibility tree** in parallel with the DOM — a stripped-down tree of *roles, names, states, and values* that it exposes to assistive technology (screen readers, voice control, switch devices) via the OS accessibility APIs. Your job is to make that tree correct. Native semantic HTML populates it correctly **automatically**: a `<button>` shows up as `{role: button, name: "Save", focusable, clickable}`. A `<div onclick>` shows up as *nothing useful* — a screen reader user can't find it, can't focus it, and doesn't know it's interactive. So the mental model is: **choose the element for the semantics you need, and only reach for ARIA to fill genuine gaps.** ARIA doesn't add behaviour — `role="button"` on a div makes a screen reader *announce* "button" but does not make it focusable or keyboard-operable; you still have to add `tabindex`, and `keydown` handlers for Enter/Space. Every ARIA attribute is a promise you now have to keep in JavaScript.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A native button gives role, name, focus and keys; a div with onclick gives nothing; a div with a role gives a role and name but no behaviour" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What assistive tech is told</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76" y="50" text-anchor="middle">You write</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="50" text-anchor="middle">Accessibility tree and keyboard</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="60" width="130" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="87.6" text-anchor="middle">&lt;button&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="102.6" text-anchor="middle">Save</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,91 164,91"/>
+  <path fill="currentColor" fill-opacity=".8" d="M172,91L164,95.5L164,86.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="174" y="60" width="216" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="80.1" text-anchor="middle">role: button, name: Save</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="95.1" text-anchor="middle">focus: yes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="110.1" text-anchor="middle">Enter and Space: yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="134" width="130" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="161.6" text-anchor="middle">&lt;div onclick&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="176.6" text-anchor="middle">Save</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,165 164,165"/>
+  <path fill="currentColor" fill-opacity=".8" d="M172,165L164,169.5L164,160.5Z"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="174" y="134" width="216" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="154.1" text-anchor="middle">no role: it is just text</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="169.1" text-anchor="middle">focus: no</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="184.1" text-anchor="middle">Enter and Space: no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="208" width="130" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="235.6" text-anchor="middle">&lt;div role=</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="75" y="250.6" text-anchor="middle">"button"&gt;</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="140,239 164,239"/>
+  <path fill="currentColor" fill-opacity=".8" d="M172,239L164,243.5L164,234.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="174" y="208" width="216" height="62" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="228.1" text-anchor="middle">role: button, name: Save</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="243.1" text-anchor="middle">focus: no, add tabindex</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="282" y="258.1" text-anchor="middle">keys: no, add keydown</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">ARIA describes; it adds no behaviour.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="307" text-anchor="middle">Start from the native element.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Semantic HTML** — using elements for their meaning (`<button>`, `<nav>`, `<main>`, `<h1>`), so behaviour and semantics come built in.
@@ -5454,6 +6193,51 @@ How a modern front end is actually built and organized before a single byte reac
 
 Think of the build as a **pipeline that trades developer ergonomics for a small, cacheable payload**. You write many small modules using modern syntax and TypeScript because that's pleasant for humans; the browser wants few files, old-enough syntax, and no dead code. The bundler is the machine that reconciles those: it walks the **module graph** starting from an entry point, resolves every `import`, applies transforms (transpile TS/JSX, down-level syntax), drops unreferenced exports (tree-shaking), and emits chunks with content-hashed filenames so a CDN can cache them forever. There are two distinct modes: the **dev server** (fast feedback — Vite serves native ESM unbundled, esbuild/SWC transform on demand, HMR swaps modules without a reload) and the **production build** (slow, thorough — bundle, minify, split, hash). Getting the mental model right means always asking two questions about any tooling choice: *what does this cost the user's download and parse budget*, and *what does this cost my team's build and iteration time*. Those are usually in tension.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 301" role="img" aria-label="The bundler walks the module graph from the entry, drops an unused export and emits hashed chunks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From module graph to chunks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="48" text-anchor="middle">Module graph</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="48" text-anchor="middle">Output</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="60" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="110" y="78.1" text-anchor="middle">entry: main.ts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="122" width="92" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="140.1" text-anchor="middle">cart.ts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="122" width="92" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="140.1" text-anchor="middle">utils.ts</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="226" width="92" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="56" y="244.1" text-anchor="middle">library</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100,88 71.8,114.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M66,120L68.7,111.2L74.9,117.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="120,88 148.2,114.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,120L145.1,117.8L151.3,111.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="56,150 56,216"/>
+  <path fill="currentColor" fill-opacity=".8" d="M56,224L51.5,216L60.5,216Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="118" y="178" width="92" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="194.1" text-anchor="middle">format()</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="118" y="208" width="92" height="24" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="224.1" text-anchor="middle">parse()</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="164,150 164,178"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="248" text-anchor="middle">never imported,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="263" text-anchor="middle">so it is dropped</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="60" width="138" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="78.1" text-anchor="middle">app.9f2a1c.js</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="93.1" text-anchor="middle">your code, minified</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="108.1" text-anchor="middle">and transpiled</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="130" width="138" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="148.6" text-anchor="middle">vendor chunk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="163.6" text-anchor="middle">changes rarely</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="186" width="138" height="44" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="321" y="204.6" text-anchor="middle">route chunk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="219.6" text-anchor="middle">loads on demand</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="5" y="56" width="210" height="214" rx="8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="216,152 242,152"/>
+  <path fill="var(--accent)" d="M250,152L242,156.5L242,147.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="250" text-anchor="middle">names carry a hash,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="265" text-anchor="middle">so cache them for good</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="290" text-anchor="middle">Dropping needs static ESM and no side effects.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Module system** — the contract for how files import/export. **ESM** (`import`/`export`, static, tree-shakeable, the standard) vs **CommonJS** (`require`/`module.exports`, dynamic, Node's legacy default) vs **UMD** (a wrapper that works as ESM, CJS, or a global).
@@ -5722,6 +6506,30 @@ How you gain confidence that a browser front end works, and how you find out why
 **Mental model**
 
 Two mental models, one per half. For **testing**, think **confidence per dollar**: every test costs time to write, run, and maintain, and buys you some confidence a user-facing behaviour works. Cheap unit tests buy a little; expensive e2e tests buy a lot but are slow and flakier. You want most tests at the **component** level — rendered DOM, interacted with the way a user would (Testing Library), network mocked at the boundary (MSW) — because that's the best confidence-to-cost ratio for UI. Test **behaviour, not implementation**: assert what the user sees and can do, never internal state or a component's private methods. For **debugging**, think like an investigator: **reproduce → observe → localize → fix → verify.** Don't read code hoping to spot the bug; make the browser *show* you — which network request failed, which function is eating the frame budget, which objects aren't being collected. DevTools is your evidence-gathering kit; a breakpoint or a Performance recording tells you the truth that guessing won't. The unifying discipline across both halves is **measure/observe before you change.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="The front-end testing pyramid with component tests as the highlighted middle layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where the tests should sit</text>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M123,56L137,56L167,106L93,106Z"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M91,110L169,110L205,170L55,170Z"/>
+  <path fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" d="M53,174L207,174L240,230L20,230Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="96" text-anchor="middle">e2e</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="138" text-anchor="middle">component</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="154" text-anchor="middle">jsdom</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="206" text-anchor="middle">unit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="72" text-anchor="start">critical journeys, in a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="204" y="87" text-anchor="start">real browser: slow, flaky</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="130" text-anchor="start">rendered DOM, used like</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="145" text-anchor="start">a user, network mocked</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="196" text-anchor="start">many, fast, a little</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="211" text-anchor="start">confidence each</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="157,82 198,82"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="191,140 217,140"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="228,202 251,202"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">The middle buys the most confidence for its cost.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="269" text-anchor="middle">It has no real layout or paint: jsdom only simulates.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -6009,6 +6817,48 @@ This is the **pure-scenario** topic — no new browser theory, just structured w
 **Mental model**
 
 The meta-skill these questions test is **structured reasoning under ambiguity**, and every good answer follows the same shape: **clarify → measure/observe → hypothesize → act → verify → state tradeoffs.** Interviewers are not primarily checking whether you know the one right answer; they're watching *how you think* — do you jump to a fix, or do you first ask what "slow" means and where the evidence points? So the universal move is: **never optimize or design blind.** For a perf question that means "I'd measure first — which Core Web Vital, where's the time going in the waterfall / main thread" before naming a single technique. For a design question it means "what are the requirements, the data, the constraints" before drawing an API. Then **think out loud**: narrate your hypotheses and tradeoffs so the interviewer can follow (and nudge) your reasoning. The second mental model is **breadth-then-depth**: give the full map quickly ("DNS, TLS, request, HTML parse, CRP, JS, interactive"), then dive where they steer. Showing you know the whole landscape *and* can go deep on demand is exactly the senior signal.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 323" role="img" aria-label="A slow page is first measured, then split into slow to load or slow to respond, each with its own evidence and fixes, then verified" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">"This page is slow"</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="110" y="42" width="180" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="59.6" text-anchor="middle">Clarify, then measure</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="74.6" text-anchor="middle">slow to load, or to respond?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="160,84 160,98 98,98 98,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,112L93.5,104L102.5,104Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="240,84 240,98 302,98 302,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,112L297.5,104L306.5,104Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="114" width="176" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="132.1" text-anchor="middle">Slow to load</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="147.1" text-anchor="middle">poor LCP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="162.1" text-anchor="middle">read the network waterfall</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="114" width="176" height="58" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="132.1" text-anchor="middle">Slow to respond</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="147.1" text-anchor="middle">poor INP</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="162.1" text-anchor="middle">read the Performance panel</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,172 98,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M98,190L93.5,182L102.5,182Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,172 302,182"/>
+  <path fill="currentColor" fill-opacity=".8" d="M302,190L297.5,182L306.5,182Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="192" width="176" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="209.6" text-anchor="middle">Match the fix</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="224.6" text-anchor="middle">cache at the edge, defer</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="239.6" text-anchor="middle">JS, preload the LCP image,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="254.6" text-anchor="middle">split the bundle</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="192" width="176" height="72" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="209.6" text-anchor="middle">Match the fix</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="224.6" text-anchor="middle">break up long tasks, use a</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="239.6" text-anchor="middle">Web Worker, virtualize</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="254.6" text-anchor="middle">long lists</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,264 98,297 110,297"/>
+  <path fill="currentColor" fill-opacity=".8" d="M118,297L110,301.5L110,292.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="302,264 302,297 290,297"/>
+  <path fill="currentColor" fill-opacity=".8" d="M282,297L290,292.5L290,301.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="278" width="160" height="38" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="293.6" text-anchor="middle">Verify the number</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308.6" text-anchor="middle">then name the tradeoff</text>
+</svg>
+```
 
 **Key terms**
 
