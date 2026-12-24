@@ -1,4 +1,5 @@
 import { createElement, useMemo } from "react";
+import { View } from "react-native";
 
 interface Props {
   /** A complete, standalone HTML document. */
@@ -19,10 +20,16 @@ export default function SheetFrame({ html, scheme, title }: Props) {
     () => html.replace(/<html\b/i, `<html data-theme="${scheme}"`),
     [html, scheme],
   );
-  return createElement("iframe", {
-    title,
-    srcDoc,
-    sandbox: "allow-scripts",
-    style: { flex: 1, width: "100%", height: "100%", border: "none" },
-  });
+  // The frame is pinned to a flex box. Sized by flex or percentages alone it
+  // falls back to an iframe's built-in 300 x 150 on a narrow screen.
+  return (
+    <View style={{ flex: 1 }}>
+      {createElement("iframe", {
+        title,
+        srcDoc,
+        sandbox: "allow-scripts",
+        style: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" },
+      })}
+    </View>
+  );
 }
