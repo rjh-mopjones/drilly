@@ -24,6 +24,37 @@ The mental decision tree a senior candidate walks the moment a SQL prompt lands.
 
 Think of SQL pattern recognition as four lenses applied in sequence. The **input shape lens** is the biggest branch: hierarchical self-referencing tables scream recursive CTE; two tables with a foreign key scream join; one table with a time column scream window function or `LAG`/`LEAD`; a JSON column means `jsonb_path_query` or `JSON_TABLE`; an event log with a session boundary screams gaps & islands. The **output cardinality lens** narrows by what shape you must return: a single scalar usually fits a subquery in `SELECT`; a row-per-group output is `GROUP BY`; a row-per-input with computed columns is a window function; a pivoted matrix needs `crosstab` or conditional aggregation. The **output type lens** picks the function: `COUNT(DISTINCT)`, `SUM(... ) FILTER (WHERE ...)`, `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)`, `PERCENTILE_CONT(0.5)`, `string_agg`. The **constraint clue lens** is the final reflex: "consecutive" → gaps & islands; "median" → `PERCENTILE_CONT`; "running" → window function with a frame; "transitive closure" → recursive CTE; "as-of" → range overlap or `LATERAL` join; "first per group" → `DISTINCT ON` (Postgres-specific) or `ROW_NUMBER() = 1` (portable). Senior candidates often skip the first two passes and reach the pattern from clue keywords alone — that's the goal state.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Four lenses applied in order to one prompt, narrowing to the gaps and islands pattern" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Four lenses narrow to one pattern</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="28" width="330" height="26" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="179" y="45.2" text-anchor="middle">"Revenue above 100k, at least 3 days in a row"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="76" text-anchor="middle">Lens</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="76" text-anchor="middle">What this prompt says</text>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M14,84L238,84L226,116L26,116Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="104.5" text-anchor="middle">Input shape</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="104.5" text-anchor="middle">one time-series table</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="239,100 246,100"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M28,122L224,122L212,154L40,154Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="142.5" text-anchor="middle">Output cardinality</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="142.5" text-anchor="middle">a set of date ranges</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="225,138 246,138"/>
+  <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" d="M42,160L210,160L198,192L54,192Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="180.5" text-anchor="middle">Output type</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="180.5" text-anchor="middle">streak detection</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="211,176 246,176"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M56,198L196,198L184,230L68,230Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="218.5" text-anchor="middle">Constraint clue</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="218.5" text-anchor="middle">"in a row"</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="197,214 246,214"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,231 126,238"/>
+  <path fill="var(--accent)" d="M126,246L121.5,238L130.5,238Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="56" y="248" width="140" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="266.1" text-anchor="middle">Gaps &amp; islands</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="290" y="266" text-anchor="middle">one pattern left</text>
+</svg>
+```
+
 **Key terms**
 
 - **Input shape** — the table topology (single, multi-table, self-referencing, time-series, JSON-shaped, graph-shaped); the first big branch.
@@ -95,6 +126,92 @@ The lookup tables that compress the Recognition Decision Tree into two reference
 **Mental model**
 
 The signal tables work because SQL interview prompts use a small vocabulary — maybe 40 phrases cover the entire corpus, and each maps to 1-2 patterns. "Consecutive" + "streak" = gaps & islands. "Median" + "p50" = `PERCENTILE_CONT`. "Running total" + "cumulative" = window function with frame. "Top-N per group" = `DISTINCT ON` or `ROW_NUMBER() = N`. "Transitive closure" + "reachable from" = recursive CTE. The keyword table is the compiled vocabulary. The **return shape** is the second strongest signal: a single scalar usually means a single aggregate (no `GROUP BY` needed); a row-per-input output with computed columns is a window function; a row-per-group output is `GROUP BY`; a pivoted matrix is conditional aggregation; a hierarchical tree is a recursive CTE. Combining keyword + return shape narrows to one pattern in 80% of cases. The interviewer phrasing is itself diagnostic — they're not hiding the pattern, they're testing whether you can hear it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="One five row table turned into four return shapes, each pointing to a pattern" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The return shape names the pattern</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="36" text-anchor="middle">Input</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="44" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="57.2" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="44" y="44" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="57.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="62" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="75.2" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="44" y="62" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="75.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="80" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="93.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="44" y="80" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="93.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="98" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="111.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="44" y="98" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="111.2" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="18" y="116" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="31" y="129.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="44" y="116" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="129.2" text-anchor="middle">1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,89 104,89"/>
+  <path fill="currentColor" fill-opacity=".8" d="M112,89L104,93.5L104,84.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="118,36 118,256"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="30" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="43.2" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="30" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="43.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="30" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="43.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="48" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="61.2" text-anchor="middle">a</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="48" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="61.2" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="48" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="61.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="66" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="79.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="66" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="79.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="66" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="79.2" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="84" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="97.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="84" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="97.2" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="84" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="97.2" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="152" y="102" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="115.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="102" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="115.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="204" y="102" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="217" y="115.2" text-anchor="middle">7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="191" y="140" text-anchor="middle">Window function</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="155" text-anchor="middle">a row per input row</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="66" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="79.2" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="66" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="79.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="84" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="97.2" text-anchor="middle">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="84" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="97.2" text-anchor="middle">7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="322" y="140" text-anchor="middle">GROUP BY</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="155" text-anchor="middle">a row per group</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="178" y="197" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="210.2" text-anchor="middle">15</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="191" y="239" text-anchor="middle">Plain aggregate</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191" y="254" text-anchor="middle">a single scalar</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="179" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="192.2" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="296" y="197" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="210.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="179" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="192.2" text-anchor="middle">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="197" width="26" height="18" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="335" y="210.2" text-anchor="middle">7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="322" y="239" text-anchor="middle">SUM with FILTER</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="322" y="254" text-anchor="middle">a pivoted matrix</text>
+</svg>
+```
 
 **Key terms**
 
@@ -205,6 +322,62 @@ The recognition layer for join selection — `INNER JOIN` vs `LEFT JOIN` vs `RIG
 
 Joins are how SQL composes tables, and the choice of join type encodes the *semantic* relationship between the two sides. `INNER JOIN` says "both sides must have a row"; `LEFT JOIN` says "every left row, with right-side data if present"; `FULL OUTER JOIN` says "every row on either side"; `CROSS JOIN` says "every combination". The senior insight is that `LEFT JOIN` is a *superset* of `INNER JOIN` — every `INNER JOIN` can be rewritten as `LEFT JOIN` followed by `WHERE right.key IS NOT NULL`, and that rewrite is the basis of the anti-join (`LEFT JOIN ... WHERE right.key IS NULL` returns rows in left not in right). The second insight is the `ON` vs `WHERE` distinction on outer joins: `ON` filters the join itself (and outer-side rows survive even if the predicate fails), `WHERE` filters the result (and an `IS NULL` check on the right side can be turned into an inner join inadvertently). `LATERAL` is the special move when the right side depends on the left side — useful when you need "for each row on the left, the top N rows on the right". The mental shift from procedural programming is "joins describe the relationship between sets, not the iteration order" — the planner picks nested loop, hash, or merge join based on stats; you don't control that, you just describe the relationship.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A left join with the status filter in ON keeps every customer; the same filter in WHERE drops the unmatched rows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">ON or WHERE on a LEFT JOIN</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="90" y="40" text-anchor="middle">customers</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="260" y="40" text-anchor="middle">orders</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="48" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="62.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="68" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="82.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="60" y="88" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="90" y="102.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="48" width="40" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="62.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="48" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="62.2" text-anchor="middle">paid</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="210" y="68" width="40" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="82.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="250" y="68" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="280" y="82.2" text-anchor="middle">open</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,124 386,124"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="146" text-anchor="middle">Filter in ON</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="162" text-anchor="middle">status = 'paid'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="172" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="186.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="172" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="186.2" text-anchor="middle">paid</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="196" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="210.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="196" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="210.2" text-anchor="middle">NULL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="36" y="220" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="234.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="220" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="112" y="234.2" text-anchor="middle">NULL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="146" text-anchor="middle">Filter in WHERE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="162" text-anchor="middle">status = 'paid'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="234" y="172" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="186.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="278" y="172" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="186.2" text-anchor="middle">paid</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="234" y="196" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="210.2" text-anchor="middle">2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="196" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="210.2" text-anchor="middle">open</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="210" text-anchor="start">dropped</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="234" y="220" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="234.2" text-anchor="middle">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="220" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="310" y="234.2" text-anchor="middle">NULL</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="346" y="234" text-anchor="start">dropped</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="262" text-anchor="middle">every customer survives</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="262" text-anchor="middle">NULL fails the test:</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="299" y="277" text-anchor="middle">now an inner join</text>
+</svg>
+```
+
 **Key terms**
 
 - **`INNER JOIN`** — rows where both sides match; the default.
@@ -303,6 +476,74 @@ The aggregation layer of SQL — `GROUP BY` for row-per-group output, `HAVING` f
 
 `GROUP BY` collapses a set of rows into one row per distinct group key, and every column in the `SELECT` must either be in the `GROUP BY` or wrapped in an aggregate. That constraint is what makes `GROUP BY` precise: there's exactly one row per group, and any column that varies within a group must be aggregated. `WHERE` filters input rows *before* the grouping; `HAVING` filters groups *after* aggregation. The order is `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, which is why aggregate aliases aren't visible in `WHERE` but are visible in `ORDER BY`. The senior insight is that **`FILTER (WHERE ...)` is the right tool for "compute several conditional counts in one pass"** — rather than three separate queries or three subqueries, you write `COUNT(*) FILTER (WHERE status = 'paid'), COUNT(*) FILTER (WHERE status = 'pending'), COUNT(*) FILTER (WHERE status = 'cancelled')` in one `SELECT`. The planner makes one scan and bucket-counts. For pivots, this generalises: `SUM(revenue) FILTER (WHERE month = 1) AS jan, SUM(revenue) FILTER (WHERE month = 2) AS feb, ...` is the conditional-aggregation pivot. For multi-level rollups, `GROUPING SETS((a, b), (a), ())` produces "by (a, b)", "by a alone", and "grand total" in one query — a single sort, multiple grouping levels, which is what dashboards usually want.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Rows pass through FROM, WHERE, GROUP BY, HAVING and SELECT in that order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">WHERE drops rows, HAVING drops groups</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="34" width="92" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="53.1" text-anchor="middle">FROM</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="53" text-anchor="start">all 8 rows</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,65 60,71"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,79L55.5,71L64.5,71Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="80" width="92" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="99.1" text-anchor="middle">WHERE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="99" text-anchor="start">drops 2 rows</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,111 60,117"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,125L55.5,117L64.5,117Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="126" width="92" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="145.1" text-anchor="middle">GROUP BY</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="145" text-anchor="start">3 groups</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,157 60,163"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,171L55.5,163L64.5,163Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="172" width="92" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="191.1" text-anchor="middle">HAVING</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="191" text-anchor="start">drops 1 group</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="60,203 60,225"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,233L55.5,225L64.5,225Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="234" width="92" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="253.1" text-anchor="middle">SELECT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="253" text-anchor="start">one row each</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="166" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="186" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="226" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="246" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="43" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="146" y="89" width="12" height="12" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="166" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="186" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="206" y="89" width="12" height="12" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="226" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="246" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="266" y="89" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="126" width="62" height="30" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="129" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="147" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="165" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="126" width="44" height="30" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="199" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="126" width="26" height="30" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="249" y="135" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="172" width="62" height="30" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="129" y="181" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="147" y="181" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="165" y="181" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="172" width="44" height="30" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="199" y="181" width="12" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="217" y="181" width="12" height="12" rx="2"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="242" y="172" width="26" height="30" rx="6"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="249" y="181" width="12" height="12" rx="2"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="14,221 46,221"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="225" text-anchor="middle">SELECT aliases exist only below this line</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="74,221 100,221"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="235" width="120" height="12" rx="2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="251" width="120" height="12" rx="2"/>
+</svg>
+```
+
 **Key terms**
 
 - **`GROUP BY`** — collapse rows into groups by the listed columns.
@@ -390,6 +631,68 @@ The structural choice between three ways of composing SQL: nested subqueries, co
 **Mental model**
 
 These three forms are often interchangeable on small problems but have different ergonomic and performance characteristics. **Subqueries** (especially correlated ones) are the legacy form — they work but read poorly and the planner can't always optimise them. **CTEs** introduced named intermediate results; before Postgres 12 they were an optimisation fence (the planner couldn't push predicates through), which made them a perf hazard for naive use. In PG 12+ CTEs are inlined by default, eliminating the fence, but you can force materialisation with `WITH foo AS MATERIALIZED (...)` when you want the fence back (e.g. when the CTE is expensive and referenced multiple times). **Window functions** are the modern move for "per-row aggregate alongside row data" — they don't collapse rows like `GROUP BY` does, they add an aggregate column computed over a window of rows. The senior recognition tree: (1) if the result needs per-row aggregates, use window functions; (2) if you need to compose multi-step transformations and the intermediate names aid readability, use CTEs; (3) if you need a single scalar value embedded inline, use a scalar subquery; (4) avoid correlated subqueries unless the planner can fold them into a join — they're usually a sign that a window function or `LATERAL` is the right move.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A correlated subquery scans once per outer row while a window function makes one pass" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A total beside every row</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,212"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="46" text-anchor="middle">Correlated subquery</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="46" text-anchor="middle">Window function</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="62" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="77.2" text-anchor="middle">row 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,73 100,73"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,73L100,77.5L100,68.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="62" width="76" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="77.2" text-anchor="middle">scan table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="94" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="109.2" text-anchor="middle">row 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,105 100,105"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,105L100,109.5L100,100.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="94" width="76" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="109.2" text-anchor="middle">scan table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="126" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="141.2" text-anchor="middle">row 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,137 100,137"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,137L100,141.5L100,132.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="126" width="76" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="141.2" text-anchor="middle">scan table</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="158" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="173.2" text-anchor="middle">row 4</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,169 100,169"/>
+  <path fill="currentColor" fill-opacity=".8" d="M108,169L100,173.5L100,164.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="158" width="76" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="148" y="173.2" text-anchor="middle">scan table</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="216" y="68" width="56" height="112" rx="6"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="74" width="44" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="89.2" text-anchor="middle">row 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="100" width="44" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="115.2" text-anchor="middle">row 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="126" width="44" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="141.2" text-anchor="middle">row 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="152" width="44" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="167.2" text-anchor="middle">row 4</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="275,124 292,124"/>
+  <path fill="var(--accent)" d="M300,124L292,128.5L292,119.5Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="74" width="42" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="89.2" text-anchor="middle">row 1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="74" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="89.2" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="100" width="42" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="115.2" text-anchor="middle">row 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="100" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="115.2" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="126" width="42" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="141.2" text-anchor="middle">row 3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="126" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="141.2" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="304" y="152" width="42" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="325" y="167.2" text-anchor="middle">row 4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="346" y="152" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="167.2" text-anchor="middle">sum</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="206" text-anchor="middle">re-run per outer row</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="206" text-anchor="middle">one sort, no row lost</text>
+</svg>
+```
 
 **Key terms**
 
@@ -481,6 +784,56 @@ The ranking family of window functions: `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`
 
 Ranking window functions all answer "what position is this row within its partition", but they answer differently in the presence of ties. Imagine three rows with salaries 100, 100, 90 partitioned by department, ordered by salary descending: `ROW_NUMBER()` gives 1, 2, 3 (ties broken arbitrarily — unstable, depends on storage order); `RANK()` gives 1, 1, 3 (ties share a rank, then the next gets the count-skipped position); `DENSE_RANK()` gives 1, 1, 2 (ties share, no skip). The choice depends on the prompt: "second-highest distinct salary" → `DENSE_RANK = 2`; "second row by salary, ties broken by id" → `ROW_NUMBER = 2` with `ORDER BY salary DESC, id`; "the top 25% earners" → `NTILE(4) = 1`. Window functions are evaluated *after* `WHERE` and `GROUP BY` but *before* `ORDER BY` and `LIMIT`, which means you cannot `WHERE rn = 1` — the alias isn't visible yet. The senior workaround is to wrap the ranked query in a CTE or subquery and filter on the outer level. The performance shape: a window function does one sort per partition; if the partition is large, it's expensive. The right index (`(partition_key, order_key)`) lets the planner skip the sort entirely.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Salaries 100, 100, 90, 80 ranked by ROW_NUMBER, RANK and DENSE_RANK" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same rows, three answers to a tie</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="49" y="50" text-anchor="middle">salary</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="50" text-anchor="middle">ROW_NUMBER</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="50" text-anchor="middle">RANK</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="50" text-anchor="middle">DENSE_RANK</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="60" width="70" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="75.7" text-anchor="middle">100</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="60" width="98" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="75.7" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="60" width="90" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="75.7" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="60" width="96" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="75.7" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="87" width="70" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="102.7" text-anchor="middle">100</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="90" y="87" width="98" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="102.7" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="194" y="87" width="90" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="102.7" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="87" width="96" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="102.7" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="114" width="70" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="129.7" text-anchor="middle">90</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="114" width="98" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="129.7" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="114" width="90" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="129.7" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="114" width="96" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="129.7" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="141" width="70" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="156.7" text-anchor="middle">80</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="90" y="141" width="98" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139" y="156.7" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="194" y="141" width="90" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="156.7" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="290" y="141" width="96" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338" y="156.7" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="184" text-anchor="middle">two rows</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="49" y="199" text-anchor="middle">tie</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="139" y="184" text-anchor="middle">split</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="139" y="199" text-anchor="middle">arbitrarily</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="184" text-anchor="middle">shared,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="199" text-anchor="middle">then a gap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="184" text-anchor="middle">shared,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338" y="199" text-anchor="middle">no gap</text>
+</svg>
+```
+
 **Key terms**
 
 - **`ROW_NUMBER()`** — strict 1, 2, 3, ... within partition; ties broken arbitrarily.
@@ -559,6 +912,81 @@ The analytics family of window functions — the ones that don't rank but look a
 **Mental model**
 
 `LAG` and `LEAD` are the dead-on signal for "compare this row to the previous / next row in the same group". They're equivalent to a self-join `ON a.id = b.id - 1` (or a partition-aware version), but they're one line of SQL instead of three, and the planner produces one sort instead of a join. `FIRST_VALUE` and `LAST_VALUE` are subtler: they return the value from the first / last row in the *window frame*, which has a default that surprises people. The default frame for ordered windows is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which means `LAST_VALUE` returns the current row's value — not the last row in the partition. To get the actual last row, you need `LAST_VALUE(col) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)`. This is the most-cited gotcha in window function interviews. The aggregate-as-window form (`SUM(x) OVER (...)`) is the foundation of running totals and rolling averages. The senior insight is that **any "compare row to neighbour" computation should be a window function**, not a self-join — the self-join version is verbose and the planner doesn't always produce the best plan for it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="With the default frame LAST_VALUE returns the current row; with a full frame it returns the last row of the partition" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The LAST_VALUE trap</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="119" y="42" text-anchor="middle">Default frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="119" y="58" text-anchor="middle">ends at the current row</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="54" y="68" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="80" y="68" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="68" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="132" y="68" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="68" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="94" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="80" y="94" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="94" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="132" y="94" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="94" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="120" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="106" y="120" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="132" y="120" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="146" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="132" y="146" width="23" height="23" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="158" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="54" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="80" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="132" y="172" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="158" y="172" width="23" height="23" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="309" y="42" text-anchor="middle">Full frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="309" y="58" text-anchor="middle">to UNBOUNDED FOLLOWING</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="68" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="68" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="68" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="68" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="68" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="94" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="94" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="94" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="94" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="94" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="120" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="120" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="146" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="146" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="244" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="296" y="172" width="23" height="23" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="172" width="23" height="23" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="348" y="172" width="23" height="23" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="84" text-anchor="end">row 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="84" text-anchor="end">row 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="110" text-anchor="end">row 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="110" text-anchor="end">row 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="136" text-anchor="end">row 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="136" text-anchor="end">row 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="162" text-anchor="end">row 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="162" text-anchor="end">row 4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="188" text-anchor="end">row 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="188" text-anchor="end">row 5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="212" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58" y="222" text-anchor="start">what LAST_VALUE returns</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="212" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="222" text-anchor="start">rest of the frame</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">Each line is the frame that one current row can see.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -648,6 +1076,53 @@ The frame clause — the third part of `OVER (PARTITION BY ... ORDER BY ... [fra
 
 The frame clause is the precise specification of "which other rows does this row see when the window function evaluates". `ROWS` is exact-row counting — `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` is "the 6 rows before plus the current row = 7 rows total". `RANGE` is value-based — `RANGE BETWEEN '7 days' PRECEDING AND CURRENT ROW` is "rows where the order-by value is within 7 days of the current row". `GROUPS` is peer-based — useful when multiple rows share an order-by value and you want them treated as one logical position. The default frame, when you specify `ORDER BY` without a frame, is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. This is fine for `SUM` / running totals but wrong for `LAST_VALUE` (returns current row instead of partition end). When you don't specify `ORDER BY`, the frame defaults to the whole partition. The senior insight is that **`ROWS` and `RANGE` produce different results when ties exist on the order-by column**: `ROWS` treats them as distinct rows in sequence; `RANGE` treats them as one logical position. For unique timestamps the distinction doesn't matter; for date-grain data with multiple rows per date, it matters a lot. Pick explicitly.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The frame 1 PRECEDING to CURRENT ROW over values 1, 2, 2, 4, 4, 5 covers different rows under ROWS, RANGE and GROUPS" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">1 PRECEDING AND CURRENT ROW</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="60" text-anchor="start">ORDER BY</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="60.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="136" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="60.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="60.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="216" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="234" y="60.2" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="256" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="274" y="60.2" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="296" y="44" width="36" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="314" y="60.2" text-anchor="middle">5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="234" y="37" text-anchor="middle">current row</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="101" text-anchor="start">ROWS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="101" text-anchor="middle">2 rows</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="96" y="86" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="136" y="86" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="86" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="86" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="256" y="86" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="86" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="123" text-anchor="middle">counts physical rows</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="153" text-anchor="start">RANGE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="153" text-anchor="middle">2 rows</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="96" y="138" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="136" y="138" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="176" y="138" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="138" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="138" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="138" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="175" text-anchor="middle">value from 3 to 4, ties included</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="205" text-anchor="start">GROUPS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="205" text-anchor="middle">4 rows</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="96" y="190" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="136" y="190" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="190" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="190" width="36" height="22" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="256" y="190" width="36" height="22" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="296" y="190" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="227" text-anchor="middle">counts sets of tied rows</text>
+</svg>
+```
+
 **Key terms**
 
 - **Frame clause** — the optional third part of `OVER`: `ROWS|RANGE|GROUPS BETWEEN ... AND ...`.
@@ -716,6 +1191,42 @@ The recursive CTE pattern (`WITH RECURSIVE foo AS (... UNION ALL ...)`) used to 
 **Mental model**
 
 A recursive CTE has two parts: a **base case** (the seed query that runs once) and a **recursive case** (joined to the CTE's own intermediate output, runs repeatedly until it returns no new rows). The pattern: `WITH RECURSIVE foo AS (SELECT ... FROM base WHERE ... UNION ALL SELECT ... FROM next JOIN foo ON ...)`. Each iteration uses the previous iteration's output as the join input. The recursion stops when an iteration returns zero rows. This is BFS over the implicit graph defined by the recursive-case join condition. For trees, it's bounded by tree depth; for graphs with cycles, it's unbounded unless you track visited nodes. The senior insight is that **a recursive CTE is BFS** — each iteration is a level, and adding `level + 1` as a column makes it explicit. For depth-first traversal, you'd need to recurse on a single path at a time, which SQL doesn't naturally support — that's where the language strains. The classic graph problems (shortest path in unweighted graph, reachability, ancestors, descendants) are all clean recursive CTEs. Anything that needs heap-based priority (Dijkstra) or path-state (TSP) is past SQL's comfort zone — switch to a real language.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A recursive CTE walks a tree one level per iteration and stops when an iteration returns no rows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each iteration is one BFS level</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,69 158,95"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,69 242,95"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="158,121 134,147"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="158,121 182,147"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="242,121 242,147"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="60" text-anchor="start">Base case</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="60" text-anchor="end">1 row</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" points="14,82 386,82"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="112" text-anchor="start">Iteration 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="112" text-anchor="end">2 rows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" points="14,134 386,134"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="164" text-anchor="start">Iteration 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="164" text-anchor="end">3 rows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" points="14,186 386,186"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="216" text-anchor="start">Iteration 3</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="386" y="216" text-anchor="end">0 rows: stop</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="200" cy="56" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="60" text-anchor="middle">1</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="158" cy="108" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="158" y="112" text-anchor="middle">2</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="242" cy="108" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="112" text-anchor="middle">3</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="134" cy="160" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="164" text-anchor="middle">4</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="182" cy="160" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="164" text-anchor="middle">5</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="242" cy="160" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="164" text-anchor="middle">6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">nothing left to join</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="240" text-anchor="middle">Input to each step: only the rows of the step before.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -805,6 +1316,60 @@ The canonical pattern for detecting consecutive runs of a condition — "consecu
 **Mental model**
 
 The gaps & islands trick is the single most clever pattern in SQL — it converts "find consecutive runs" from O(N²) self-join hell into one window function plus a `GROUP BY`. The insight: if you have a sequence of qualifying rows and assign them a row number `ROW_NUMBER() OVER (ORDER BY ts)`, and you subtract this from the date itself, **rows in the same consecutive run share the same difference**. For example, dates 1, 2, 3, 7, 8 with row numbers 1, 2, 3, 4, 5 give differences 0, 0, 0, 3, 3 — two islands (the 0-group and the 3-group). Then `GROUP BY difference` identifies the islands and computes their start, end, and length. The variant for time-based islands uses `RANK()` or `DENSE_RANK()` if you want gaps to count specifically by date rather than row position. The `LAG`-based variant assigns an "island id" by detecting boundaries: each time `LAG(ts)` differs from `ts - 1`, start a new island. Both produce equivalent results; the row-number-minus-date version is more elegant, the `LAG`-and-cumsum version is more flexible (it generalises to "new island when X changes" for arbitrary X). The senior tell is recognising this pattern in 5 seconds for any "consecutive" prompt and writing the row-number version reflexively.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Days 1, 2, 3, 7, 8 minus their row numbers give differences 0, 0, 0, 3, 3" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same difference, same island</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="60" text-anchor="start">day</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="94" text-anchor="start">row number</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="136" text-anchor="start">difference</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="60.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="98" y="78" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="114" y="94.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="98" y="120" width="32" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="136.2" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="60.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="134" y="78" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="94.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="134" y="120" width="32" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="136.2" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="60.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="170" y="78" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="94.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="120" width="32" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="136.2" text-anchor="middle">0</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="206" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="60.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="242" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="60.2" text-anchor="middle">5</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="278" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="60.2" text-anchor="middle">6</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="60.2" text-anchor="middle">7</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="78" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="94.2" text-anchor="middle">4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="120" width="32" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="136.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="350" y="44" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="366" y="60.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="350" y="78" width="32" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="366" y="94.2" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="350" y="120" width="32" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="366" y="136.2" text-anchor="middle">3</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="98,111 382,111"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,150 98,156 202,156 202,150"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="174" text-anchor="middle">island of 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="189" text-anchor="middle">days 1 to 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="314,150 314,156 382,156 382,150"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="174" text-anchor="middle">island of 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="348" y="189" text-anchor="middle">days 7 to 8</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258" y="137" text-anchor="middle">gap</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="216" text-anchor="middle">Then GROUP BY difference gives start, end and length.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -947,6 +1512,51 @@ The pattern for grouping a stream of events into sessions and analysing event se
 
 Sessionization is gaps & islands applied to time-series event data — the difference is that the boundary is a time threshold rather than a one-day gap. Once sessions are identified (each event tagged with a `session_id`), the table behaves like any other group-keyed table — `GROUP BY user_id, session_id` for session-level aggregates. The harder pattern is **event sequence detection within sessions** — "did event A precede event B in the same session?" That's `LAG(event_type) OVER (PARTITION BY session_id ORDER BY ts)` for the previous event, plus a filter. For longer sequences ("A then B then C"), the cleanest move is either (a) self-joins of the event table on session_id and time order, or (b) `STRING_AGG(event_type ORDER BY ts)` per session into a sequence string and pattern-match with `LIKE '%A%B%C%'`. The string-pattern-match approach is hackish but works and reads concisely. For funnel analysis (count of users who reached step N), you typically compute step reach per user via `MAX(CASE WHEN event = 'step_n' THEN 1 ELSE 0 END)` and aggregate. The senior insight is that **once sessionization is done, downstream analyses are just `GROUP BY session_id` patterns** — the hard part is the boundary detection.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="Five events on a timeline; a 45 minute gap flags a new session and a running sum of flags numbers the sessions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A long gap starts a new session</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="72" text-anchor="start">events</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="92,68 386,68"/>
+  <circle fill="var(--accent)" cx="104" cy="68" r="5"/>
+  <circle fill="var(--accent)" cx="142" cy="68" r="5"/>
+  <circle fill="var(--accent)" cx="188" cy="68" r="5"/>
+  <circle fill="var(--accent)" cx="326" cy="68" r="5"/>
+  <circle fill="var(--accent)" cx="374" cy="68" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="123" y="56" text-anchor="middle">12</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="56" text-anchor="middle">15</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="257" y="56" text-anchor="middle">45 min</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="350" y="56" text-anchor="middle">16</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="108" text-anchor="start">boundary</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="92" y="92" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="108.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="92" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="108.2" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="92" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="188" y="108.2" text-anchor="middle">0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="314" y="92" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="108.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="362" y="92" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="374" y="108.2" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="144" text-anchor="start">session id</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="92" y="128" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="144.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="128" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="142" y="144.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="128" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="188" y="144.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="314" y="128" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="144.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="362" y="128" width="24" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="374" y="144.2" text-anchor="middle">2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="92,158 92,164 200,164 200,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="146" y="181" text-anchor="middle">session 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="314,158 314,164 386,164 386,158"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="350" y="181" text-anchor="middle">session 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="210" text-anchor="middle">The first event has no previous row, so it is flagged too.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="225" text-anchor="middle">Session id is the running sum of the boundary flags.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Session** — a sequence of events from one user with inter-event gaps below a threshold.
@@ -1057,6 +1667,68 @@ The canonical "for each group, pick the top-N rows by some metric" pattern. Sub-
 
 Top-N per group is one of the most frequent SQL interview prompts because there are three structurally different ways to write it, each with different performance characteristics and portability. **`DISTINCT ON`** is Postgres-only and the most concise; one line, no CTE needed. **`ROW_NUMBER() OVER (PARTITION BY group ORDER BY metric DESC) <= N`** is portable and the most common form in production code. **`LATERAL ... LIMIT N`** does many small per-group lookups; it wins when there's a good `(group_key, metric DESC)` index because each lookup is an index scan that stops after N rows. The right choice depends on (a) Postgres-only vs portable, (b) whether the index supports per-group early termination, and (c) whether ties at rank N should be included. For "top-1", `DISTINCT ON` is the cleanest in Postgres; for "top-N with N > 1", `ROW_NUMBER` is usually clearest; for "top-3 per customer where customer table is small and orders is huge with the right index", `LATERAL` is fastest. The senior insight is that **the tie semantics decide between `ROW_NUMBER`, `RANK`, and `DENSE_RANK`** — and most prompts hide this decision. Senior candidates ask before writing.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="LATERAL reads two index entries per customer and stops, while ROW_NUMBER numbers every row before filtering" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Top 2 per customer: rows touched</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="58" text-anchor="middle">customer 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="197" y="58" text-anchor="middle">customer 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="321" y="58" text-anchor="middle">customer 3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="40" text-anchor="start">LATERAL, LIMIT 2, on an index</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="138" text-anchor="start">ROW_NUMBER, then keep 2 or less</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="166.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="166.2" text-anchor="middle">2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="62" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="62" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="166.2" text-anchor="middle">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="84" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="84" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="166.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="106" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="106" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="166.2" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="62,95 62,100 126,100 126,95"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="152" y="166.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="164" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="164" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="174" y="166.2" text-anchor="middle">2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="186" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="186" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="196" y="166.2" text-anchor="middle">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="208" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="208" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="218" y="166.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="230" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="240" y="166.2" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="186,95 186,100 250,100 250,95"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="266" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="276" y="166.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="66" width="20" height="24" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="288" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="298" y="166.2" text-anchor="middle">2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="310" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="310" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="166.2" text-anchor="middle">3</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="332" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="332" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="166.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="354" y="66" width="20" height="24" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="354" y="150" width="20" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="364" y="166.2" text-anchor="middle">5</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="310,95 310,100 374,100 374,95"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="115" text-anchor="middle">sorted by (customer, ts DESC): the rest is never read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="194" text-anchor="middle">every row is numbered first, then most are discarded</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="216" text-anchor="middle">Without that index, the window version wins.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Top-N per group** — for each group, the N rows with the highest (or lowest) value of some metric.
@@ -1152,6 +1824,70 @@ The patterns for reshaping data between long format (one row per measurement) an
 **Mental model**
 
 Pivoting in pure SQL requires knowing the destination columns at query write time — SQL can't return a result set with a runtime-determined schema. So **all pivots are conditional aggregations** with one aggregate per destination column. The cleanest form in Postgres is `FILTER`: `SUM(revenue) FILTER (WHERE month = 1) AS jan, SUM(revenue) FILTER (WHERE month = 2) AS feb`. The legacy form is `CASE WHEN month = 1 THEN revenue END` — equivalent plan, less readable. The `tablefunc.crosstab` extension provides a more compact syntax but requires installation and has the same "columns must be known" constraint. For **dynamic pivots** (unknown categories at write time), the only option is to generate the SQL programmatically — the application reads the distinct categories first, builds the query, then executes. Pure SQL can't do this in one query. For **unpivot** (wide to long), the standard form is `UNION ALL` of one query per column being unpivoted: `SELECT id, 'jan' AS month, jan AS value FROM t UNION ALL SELECT id, 'feb' AS month, feb AS value FROM t UNION ALL ...`. For JSONB, `jsonb_each` converts a JSONB object to one row per key/value — much cleaner than `UNION ALL` for many-column unpivots. The senior insight is that **pivot is often the wrong shape for storage** — wide format makes adding new categories require schema changes. Pivot is a presentation-layer operation, not a storage decision.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="A long table with one row per measurement pivots into a wide table with one column per month and back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Long to wide and back</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="80" y="42" text-anchor="middle">Long</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="58" text-anchor="middle">Wide</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="50" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="65.2" text-anchor="middle">id</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="50" y="50" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="65.2" text-anchor="middle">month</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="102" y="50" width="46" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="65.2" text-anchor="middle">value</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="72" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="87.2" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="72" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="87.2" text-anchor="middle">jan</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="102" y="72" width="46" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="87.2" text-anchor="middle">10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="94" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="109.2" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="94" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="109.2" text-anchor="middle">feb</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="102" y="94" width="46" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="109.2" text-anchor="middle">20</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="116" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="131.2" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="50" y="116" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="131.2" text-anchor="middle">jan</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="102" y="116" width="46" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="131.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="138" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32" y="153.2" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="138" width="52" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="76" y="153.2" text-anchor="middle">feb</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="102" y="138" width="46" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="153.2" text-anchor="middle">8</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="254" y="68" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="83.2" text-anchor="middle">id</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="290" y="68" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="83.2" text-anchor="middle">jan</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="338" y="68" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="83.2" text-anchor="middle">feb</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="90" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="105.2" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="90" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="105.2" text-anchor="middle">10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="338" y="90" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="105.2" text-anchor="middle">20</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="254" y="112" width="36" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272" y="127.2" text-anchor="middle">B</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="290" y="112" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="314" y="127.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="338" y="112" width="48" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="362" y="127.2" text-anchor="middle">8</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="201" y="82" text-anchor="middle">pivot</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="156,90 238,90"/>
+  <path fill="var(--accent)" d="M246,90L238,94.5L238,85.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="246,122 164,122"/>
+  <path fill="currentColor" fill-opacity=".8" d="M156,122L164,117.5L164,126.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="201" y="138" text-anchor="middle">unpivot</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="182" text-anchor="middle">Pivot: one FILTER aggregate per output column.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="199" text-anchor="middle">Unpivot: UNION ALL, one query per column.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1249,6 +1985,76 @@ The pattern for computing aggregates at multiple grouping levels in one query �
 **Mental model**
 
 Hierarchical aggregation answers "I want sums at multiple grouping levels in one query, not four queries `UNION`'d." `ROLLUP(region, category)` produces rows at three grouping levels — (region, category), (region), and () — with NULLs in the columns that aren't grouped at that level. `CUBE(region, category)` adds rows for (category) alone — every combination. `GROUPING SETS((region, category), (region), ())` is the explicit form, useful when you want non-hierarchical combinations like (region) + (category) + grand total without (region, category). The `GROUPING(col)` function returns 1 if the row's `col` is NULL because it's a subtotal (not because the data has NULL there); use it to label rows: `CASE WHEN GROUPING(region) = 1 THEN 'GRAND TOTAL' ELSE region END`. For **true hierarchical aggregation** (tree-shaped, where you sum descendants up to ancestors), recursive CTEs are the right tool — `ROLLUP` only works for flat hierarchies expressed as columns. The senior insight is that **`ROLLUP` is fast (one scan, multiple grouping levels in one pass) and replaces four separate aggregation queries** with one. Reaching for it is the staff-level move for any "with subtotals" dashboard.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="ROLLUP output with detail rows, region subtotals and a grand total, plus the category rows CUBE adds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">ROLLUP adds the subtotal rows</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="40" text-anchor="middle">region</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="106" y="40" text-anchor="middle">category</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="164" y="40" text-anchor="middle">sum</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="48" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="62.2" text-anchor="middle">EU</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="48" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="62.2" text-anchor="middle">books</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="48" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="62.2" text-anchor="middle">10</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="70" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="84.2" text-anchor="middle">EU</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="70" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="84.2" text-anchor="middle">toys</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="70" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="84.2" text-anchor="middle">20</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="92" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="106.2" text-anchor="middle">EU</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="74" y="92" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="106.2" text-anchor="middle">NULL</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="92" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="106.2" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="114" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="128.2" text-anchor="middle">US</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="114" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="128.2" text-anchor="middle">books</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="114" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="128.2" text-anchor="middle">5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="136" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="150.2" text-anchor="middle">US</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="74" y="136" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="150.2" text-anchor="middle">toys</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="138" y="136" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="150.2" text-anchor="middle">15</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="158" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="172.2" text-anchor="middle">US</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="74" y="158" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="172.2" text-anchor="middle">NULL</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="138" y="158" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="172.2" text-anchor="middle">20</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="180" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="194.2" text-anchor="middle">NULL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="74" y="180" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="194.2" text-anchor="middle">NULL</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="138" y="180" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="194.2" text-anchor="middle">50</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="210" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="224.2" text-anchor="middle">NULL</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="74" y="210" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="224.2" text-anchor="middle">books</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="138" y="210" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="224.2" text-anchor="middle">15</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="232" width="60" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="246.2" text-anchor="middle">NULL</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="74" y="232" width="64" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="246.2" text-anchor="middle">toys</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="138" y="232" width="52" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164" y="246.2" text-anchor="middle">35</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="62" text-anchor="start">(region, category)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="106" text-anchor="start">(region): subtotal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="202" y="172" text-anchor="start">(region): subtotal</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="202" y="194" text-anchor="start">(): grand total</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="202,220 207,220 207,240 202,240"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="227" text-anchor="start">(category): only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="214" y="242" text-anchor="start">CUBE adds these</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1361,6 +2167,70 @@ The set-based query patterns: `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`, plus 
 
 Set operations let you express "rows that satisfy condition X with respect to another set" without an explicit join. `UNION` deduplicates the combined rows; `UNION ALL` keeps duplicates. The performance gap is significant: `UNION` requires a sort or hash to dedup, while `UNION ALL` is a simple concatenation. **Always use `UNION ALL` unless you specifically need dedup.** `INTERSECT` returns rows in both queries (distinct by default); `EXCEPT` returns rows in the first query but not the second (distinct by default). The anti-join is more nuanced — `NOT EXISTS` is the standard form, `LEFT JOIN ... WHERE right.key IS NULL` is the join-based equivalent, and `EXCEPT` is the set-based form (with implicit deduplication). The three are usually equivalent in modern Postgres, but **`NOT IN` is the danger** — if the inner query returns any NULL, the entire `NOT IN` predicate becomes unknown and you get zero rows. Always use `NOT EXISTS` or `LEFT JOIN ... IS NULL` for anti-joins. The semi-join (`EXISTS` / `IN`) is the "filter left by existence in right" pattern — handles NULLs cleanly and the planner can short-circuit on first match. The senior insight is that **set operations are essentially row-set algebra** — pick the form that reads cleanly for the intent, knowing that modern planners optimise across the equivalent forms.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Results of UNION ALL, UNION, INTERSECT, EXCEPT and NOT EXISTS on A = 1, 2, 2, 3 and B = 3, 4" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Which duplicates survive?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="40" y="49" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="54" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="49.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="81" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="93" y="49.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="108" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="49.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="135" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="147" y="49.2" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="204" y="49" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="218" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="49.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="245" y="34" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="257" y="49.2" text-anchor="middle">4</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,68 386,68"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="95" text-anchor="start">UNION ALL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="95.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="95.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="95.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="203" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="95.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="230" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="242" y="95.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="257" y="80" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="269" y="95.2" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="95" text-anchor="end">keeps all</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="125" text-anchor="start">UNION</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="110" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="125.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="110" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="125.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="176" y="110" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="125.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="203" y="110" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="125.2" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="125" text-anchor="end">dedups</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="155" text-anchor="start">INTERSECT</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="122" y="140" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="155.2" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="155" text-anchor="end">in both</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="185" text-anchor="start">EXCEPT</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="170" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="185.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="170" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="185.2" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="185" text-anchor="end">dedups</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="215" text-anchor="start">NOT EXISTS</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="122" y="200" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="134" y="215.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="149" y="200" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="161" y="215.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="176" y="200" width="24" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="188" y="215.2" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="215" text-anchor="end">keeps all</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="244" text-anchor="middle">Last two: A not in B, with and without the dedup.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`UNION`** — deduplicating union; rows distinct across the combined result.
@@ -1442,6 +2312,53 @@ The analytical patterns for measuring user behaviour over time. Sub-patterns: (1
 **Mental model**
 
 Cohort analysis answers "of users who did X at time T0, what fraction did Y at time T0+N?" The cohort is the group of users who did X in a specific time window (week, month). For each cohort, you measure retention at week offsets 0, 1, 2, etc. The query template: (1) compute each user's cohort (e.g. `DATE_TRUNC('week', signup_date)`), (2) compute each user's action weeks (`DATE_TRUNC('week', action_date)`), (3) join cohort to actions, compute week offset, (4) aggregate to cohort × offset cells with distinct user counts, (5) divide by cohort size for percentages. The `GENERATE_SERIES` trick: to ensure all (cohort, offset) cells appear (including zeros), `LEFT JOIN` against the full cartesian of cohorts × offsets. For **funnel analysis**, the question is "how many users completed step N given they started?" Two valid interpretations: (a) "ever did step N" (no order required), (b) "did step N after step N-1" (order matters). The order-matters version is harder and typically uses per-user `MIN(ts)` per step, then filters for monotonic ordering. For **N-day retention** ("users active on day 0 who returned on day N"), the standard is a self-join on user_id with a date difference filter. The senior insight is that cohort analysis is **just pivot on (cohort, offset) of distinct-user counts** — once you frame it that way, the implementation is mechanical.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A triangular cohort matrix of signup week by week offset, with a zero cell and cells still in the future" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The cohort matrix</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="42" text-anchor="middle">weeks since signup</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="114" y="60" text-anchor="middle">0</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="168" y="60" text-anchor="middle">1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="222" y="60" text-anchor="middle">2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="276" y="60" text-anchor="middle">3</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="330" y="60" text-anchor="middle">4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="84" text-anchor="start">week 1</text>
+  <rect fill="currentColor" fill-opacity="0.34" x="90" y="68" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.24" x="144" y="68" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.17" x="198" y="68" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.12" x="252" y="68" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.08" x="306" y="68" width="50" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="114" text-anchor="start">week 2</text>
+  <rect fill="currentColor" fill-opacity="0.34" x="90" y="98" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.24" x="144" y="98" width="50" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="198" y="98" width="50" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="223" y="115.2" text-anchor="middle">0</text>
+  <rect fill="currentColor" fill-opacity="0.12" x="252" y="98" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="98" width="50" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="144" text-anchor="start">week 3</text>
+  <rect fill="currentColor" fill-opacity="0.34" x="90" y="128" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.24" x="144" y="128" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.17" x="198" y="128" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="128" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="128" width="50" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="174" text-anchor="start">week 4</text>
+  <rect fill="currentColor" fill-opacity="0.34" x="90" y="158" width="50" height="26" rx="3"/>
+  <rect fill="currentColor" fill-opacity="0.24" x="144" y="158" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="198" y="158" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="158" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="158" width="50" height="26" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="204" text-anchor="start">week 5</text>
+  <rect fill="currentColor" fill-opacity="0.34" x="90" y="188" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="144" y="188" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="198" y="188" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="252" y="188" width="50" height="26" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="306" y="188" width="50" height="26" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="24" y="226" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="42" y="236" text-anchor="start">missing with INNER JOIN</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="228" y="226" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="246" y="236" text-anchor="start">has not happened yet</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1574,6 +2491,42 @@ The patterns for time-aware queries — "what was the state of X at time T", "fi
 
 Temporal queries are the SQL answer to "time as a first-class dimension". The core operation is the **as-of join**: for each row in stream A, find the most recent row in stream B with `B.ts <= A.ts`. In other engines (KDB, Vertica) there's a built-in `ASOF JOIN`; in Postgres you write it with `LATERAL ... ORDER BY ts DESC LIMIT 1`. Range overlap (`tstzrange` with the `&&` operator) is the Postgres-specific way to ask "do these two time ranges intersect?" For **SCD type 2 lookup** ("what was the customer's tier at timestamp T?"), the standard form is `WHERE valid_from <= T AND (valid_to > T OR valid_to IS NULL)`. The senior insight is that **time-bucketing collapses time to a coarser grain** for joining and aggregating — `DATE_TRUNC('hour', ts)` reduces an event stream to hourly buckets, and then standard `GROUP BY` and join patterns apply. The trap with time-based queries is **timezone confusion** — `timestamp` (no tz) and `timestamptz` (with tz) behave differently, and forgetting to coerce one to the other leads to subtle bugs. Always use `timestamptz` for stored timestamps; use `AT TIME ZONE 'UTC'` for explicit conversions.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Each trade is matched to the latest quote at or before its timestamp" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Each trade takes the latest earlier quote</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="60" text-anchor="start">trades</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="76,56 386,56"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="136" text-anchor="start">quotes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="118" width="76" height="28" rx="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="85" cy="132" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="124" y="136" text-anchor="middle">quote 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="164" y="118" width="94" height="28" rx="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="165" cy="132" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="213" y="136" text-anchor="middle">quote 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="118" width="120" height="28" rx="3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="263" cy="132" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="324" y="136" text-anchor="middle">quote 3</text>
+  <circle fill="var(--accent)" cx="128" cy="56" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="44" text-anchor="middle">trade 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="128,64 128,109"/>
+  <path fill="var(--accent)" d="M128,117L123.5,109L132.5,109Z"/>
+  <circle fill="var(--accent)" cx="244" cy="56" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="244" y="44" text-anchor="middle">trade 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="244,64 244,109"/>
+  <path fill="var(--accent)" d="M244,117L239.5,109L248.5,109Z"/>
+  <circle fill="var(--accent)" cx="330" cy="56" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="44" text-anchor="middle">trade 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="330,64 330,109"/>
+  <path fill="var(--accent)" d="M330,117L325.5,109L334.5,109Z"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" points="251,62 262,112"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="76,164 378,164"/>
+  <path fill="currentColor" fill-opacity=".8" d="M386,164L378,168.5L378,159.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="181" text-anchor="middle">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="204" text-anchor="middle">Quote 3 is closer to trade 2, but it is later, so it is ignored.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="219" text-anchor="middle">LATERAL ... ORDER BY ts DESC LIMIT 1</text>
+</svg>
+```
+
 **Key terms**
 
 - **As-of join** — for each A row, find the most recent B row at or before A's ts.
@@ -1685,6 +2638,30 @@ The aggregate functions for statistical computation in pure SQL. Sub-patterns: (
 
 SQL has more statistical functions than most candidates realise. **Percentiles** are the most common interview prompt — `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)` is the median (interpolated); `PERCENTILE_DISC(0.5)` returns the lower of the two middle values (exact existing value). For per-group percentiles, wrap in `WITHIN GROUP` and use as a regular aggregate or as `OVER (PARTITION BY group)` for per-row computation. **Correlation and regression** are first-class: `regr_slope(y, x)` gives the OLS slope; `regr_r2(y, x)` gives R². These are useful for sanity-checking correlations directly in SQL without exporting to a notebook. **Standard deviation** has population and sample variants — `stddev_pop` divides by N, `stddev_samp` by N-1; sample is the default in `stddev()` (without suffix). **Histograms** via `width_bucket` assign each value to a bucket: `width_bucket(x, 0, 100, 10)` returns 1-10 for x in [0,100], 0 for x < 0, 11 for x > 100. The senior insight is that **most "stats in SQL" prompts are looking for the right built-in** — not custom calculation. Knowing `regr_slope` instead of writing a `SUM(xy) - N*xbar*ybar` formula is the senior tell.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190" role="img" aria-label="For the values 10, 20, 30, 40 PERCENTILE_CONT returns 25 and PERCENTILE_DISC returns 20" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two medians of 10, 20, 30, 40</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,104 370,104"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="60" cy="104" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="60" y="128" text-anchor="middle">10</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="153" cy="104" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="153" y="128" text-anchor="middle">20</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="246" cy="104" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="246" y="128" text-anchor="middle">30</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="339" cy="104" r="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="339" y="128" text-anchor="middle">40</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="199.5" y="44" text-anchor="middle">PERCENTILE_CONT(0.5)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="199.5" y="59" text-anchor="middle">interpolates: 25</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="199.5,66 199.5,88"/>
+  <path fill="var(--accent)" d="M199.5,96L195,88L204,88Z"/>
+  <circle fill="var(--accent)" cx="199.5" cy="104" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="153" y="162" text-anchor="middle">PERCENTILE_DISC(0.5)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="153" y="177" text-anchor="middle">an existing value: 20</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="153,148 153,141"/>
+  <path fill="currentColor" fill-opacity=".8" d="M153,133L157.5,141L148.5,141Z"/>
+</svg>
+```
+
 **Key terms**
 
 - **`PERCENTILE_CONT(p) WITHIN GROUP (ORDER BY x)`** — continuous percentile, interpolated.
@@ -1768,6 +2745,43 @@ The subtle but high-stakes rules for handling NULL values in SQL. Sub-patterns: 
 **Mental model**
 
 SQL's NULL is not a value — it's the absence of a value, which means standard comparisons against NULL return UNKNOWN (not TRUE or FALSE). In a `WHERE` clause, UNKNOWN is treated as FALSE, so rows with NULL in the compared column are dropped. This is the source of most NULL bugs. The standard tools: **`IS NULL` / `IS NOT NULL`** — the only safe NULL checks. **`COALESCE(col, default)`** — replace NULLs with a default. **`NULLIF(a, b)`** — returns NULL if `a = b`, else `a`; useful for "treat sentinel values as NULL". **`IS DISTINCT FROM` / `IS NOT DISTINCT FROM`** — NULL-safe equality (`NULL IS NOT DISTINCT FROM NULL` is TRUE). In aggregates, **`COUNT(*)` includes NULL rows, `COUNT(col)` doesn't, and `SUM` / `AVG` / `MIN` / `MAX` skip NULLs**. In `ORDER BY`, NULLs come last by default in `ASC` and first in `DESC` (Postgres convention); use `NULLS FIRST` / `NULLS LAST` to override. The senior insight is that **NULL is a different concept from "missing data" or "zero" or "unknown"** — it specifically means "no value here", and treating it as zero in computation (e.g. `SUM(amount)` when some rows have NULL amount) silently produces wrong totals if the prompt actually expected zero treatment.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Truth table for 5, 3 and NULL under x = 5, x not equal 5 and x IS DISTINCT FROM 5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">WHERE keeps only TRUE</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="68" text-anchor="middle">x</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="68" text-anchor="middle">x = 5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="68" text-anchor="middle">x &lt;&gt; 5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="53" text-anchor="middle">x IS DISTINCT</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="68" text-anchor="middle">FROM 5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="78" width="64" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="96.2" text-anchor="middle">5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="84" y="78" width="92" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="130" y="96.2" text-anchor="middle">TRUE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="182" y="78" width="92" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="96.2" text-anchor="middle">FALSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="280" y="78" width="106" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="333" y="96.2" text-anchor="middle">FALSE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="110" width="64" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="128.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="84" y="110" width="92" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="128.2" text-anchor="middle">FALSE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="110" width="92" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="228" y="128.2" text-anchor="middle">TRUE</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="110" width="106" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="128.2" text-anchor="middle">TRUE</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="142" width="64" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="160.2" text-anchor="middle">NULL</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="84" y="142" width="92" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="130" y="160.2" text-anchor="middle">UNKNOWN</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="182" y="142" width="92" height="28" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="160.2" text-anchor="middle">UNKNOWN</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="280" y="142" width="106" height="28" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="333" y="160.2" text-anchor="middle">TRUE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="192" text-anchor="middle">The NULL row matches neither = nor &lt;&gt;.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="207" text-anchor="middle">Only the NULL-safe test returns it.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1858,6 +2872,77 @@ The single most common real-world SQL task and the one most under-drilled: turni
 **Mental model**
 
 Dirty data is a layered problem and the order of operations is the whole game: **normalise → coerce types → null-out sentinels → dedup → assign key**, in that sequence, because every later step depends on the earlier ones being done. You cannot dedup `" AAPL "` against `aapl` until you've normalised; you cannot null-out `'N/A'` in a numeric column until you've decided it isn't a number; you cannot build a natural key until the key columns are clean and typed. Stage the work as a CTE chain where each CTE does exactly one transformation and is independently inspectable — that staging is itself the senior signal, because it lets you reconcile row counts at every step. The other core idea is **determinism**: a cleaning pipeline that produces a different key set on each rerun (because you used `gen_random_uuid()` or an unstable sort) is unreproducible and unauditable. Prefer a content hash of the normalised business columns, and when you must use `ROW_NUMBER`, give it a stable tiebreaker (`ctid`, a source line number, an ingestion timestamp) so the same input always yields the same output. Treat the raw dump as immutable; clean into a staging layer; never mutate in place until validated.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Two raw rows pass through normalise, coerce, null out, dedup and key, ending as one keyed row" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two dirty rows become one clean row</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="48" text-anchor="middle">ticker</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="48" text-anchor="middle">notional</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="48" text-anchor="middle">counterparty</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="78.5" text-anchor="start">Raw dump</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="54" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="68.2" text-anchor="middle">' AAPL '</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="54" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="68.2" text-anchor="middle">'$1,200'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="54" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="68.2" text-anchor="middle">'N/A'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="74" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="88.2" text-anchor="middle">'aapl'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="74" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="88.2" text-anchor="middle">'1200'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="74" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="88.2" text-anchor="middle">'n/a'</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="128.5" text-anchor="start">1 Normalise</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="104" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="118.2" text-anchor="middle">'aapl'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="104" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="118.2" text-anchor="middle">'1200'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="104" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="118.2" text-anchor="middle">'n/a'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="124" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="138.2" text-anchor="middle">'aapl'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="124" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="138.2" text-anchor="middle">'1200'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="124" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="138.2" text-anchor="middle">'n/a'</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="178.5" text-anchor="start">2 Coerce types</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="154" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="168.2" text-anchor="middle">'aapl'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="154" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="168.2" text-anchor="middle">1200</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="154" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="168.2" text-anchor="middle">'n/a'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="174" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="188.2" text-anchor="middle">'aapl'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="174" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="188.2" text-anchor="middle">1200</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="298" y="174" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="188.2" text-anchor="middle">'n/a'</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="228.5" text-anchor="start">3 Null out</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="204" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="218.2" text-anchor="middle">'aapl'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="204" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="218.2" text-anchor="middle">1200</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="204" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="218.2" text-anchor="middle">NULL</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="224" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="238.2" text-anchor="middle">'aapl'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="224" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="238.2" text-anchor="middle">1200</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="224" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="238.2" text-anchor="middle">NULL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="268.5" text-anchor="start">4 Dedup</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="254" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="169" y="268.2" text-anchor="middle">'aapl'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="254" width="86" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="255" y="268.2" text-anchor="middle">1200</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="298" y="254" width="88" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="268.2" text-anchor="middle">NULL</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="299.5" text-anchor="start">5 Assign key</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="284" width="260" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="256" y="299.2" text-anchor="middle">hash of the clean columns</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2131,6 +3216,37 @@ The write-side patterns for idempotent and conflict-aware inserts. Sub-patterns:
 
 Idempotent writes are the foundation of safe retries — if a client retries an insert after a timeout, the second insert should not create a duplicate. The canonical Postgres form is **`INSERT ... ON CONFLICT (col) DO NOTHING`** or **`DO UPDATE SET ...`**. The `(col)` is the conflict target — usually a primary key or unique constraint. In `DO UPDATE`, the `EXCLUDED` pseudo-table references the would-be-inserted row; you write things like `SET amount = EXCLUDED.amount, updated_at = NOW()`. **`MERGE`** (Postgres 15+) is the SQL standard form that supports multiple actions in one statement: `WHEN MATCHED THEN UPDATE`, `WHEN NOT MATCHED THEN INSERT`, `WHEN MATCHED AND condition THEN DELETE`. It's more flexible than `ON CONFLICT` but more verbose, and it doesn't have the simple "conflict target → action" semantics; instead, it joins source to target via `USING (...) ON ...`. The choice: use `ON CONFLICT` for the common idempotent-insert and upsert cases; reach for `MERGE` when you have multiple actions or complex matching logic. **`RETURNING`** appends "give me back the affected rows" — invaluable for inserts where you need the generated id, and for upserts where you need to know which rows were inserted vs updated (via the `xmax = 0` trick or a tagging column). The senior insight is that **idempotency requires a unique constraint on the natural key** — without it, `ON CONFLICT` has nothing to detect, and concurrent inserts can still create duplicates.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A client retries an insert after a lost reply; the unique key catches the conflict so only one row exists" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">A retry that cannot duplicate</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="28" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="46.1" text-anchor="middle">Client</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="28" width="108" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="294" y="46.1" text-anchor="middle">Database</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="74,56 74,226"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="294,56 294,226"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="76" text-anchor="middle">INSERT key 42</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="74,82 284,82"/>
+  <path fill="currentColor" fill-opacity=".8" d="M292,82L284,86.5L284,77.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="86" text-anchor="start">row stored</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="294,108 196,108"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="182,102 194,114"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="182,114 194,102"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="128" text-anchor="middle">reply lost</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="146" text-anchor="end">times</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="66" y="161" text-anchor="end">out</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="184" y="162" text-anchor="middle">same INSERT again</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="74,168 284,168"/>
+  <path fill="var(--accent)" d="M292,168L284,172.5L284,163.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="166" text-anchor="start">unique key:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="181" text-anchor="start">conflict</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="184" y="196" text-anchor="middle">ON CONFLICT DO NOTHING</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,202 84,202"/>
+  <path fill="currentColor" fill-opacity=".8" d="M76,202L84,197.5L84,206.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="248" text-anchor="middle">One row, however many retries.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`INSERT ... ON CONFLICT (col) DO NOTHING`** — idempotent insert; ignore duplicates.
@@ -2238,6 +3354,38 @@ The patterns for querying, indexing, and updating JSONB columns in Postgres. Sub
 **Mental model**
 
 JSONB is Postgres's binary JSON type — fast to query, indexable, and lets you store semi-structured data without a fixed schema. The two extraction operators are **`->`** (returns JSONB) and **`->>`** (returns text); use `->` when chaining further JSONB operations, `->>` when you need a final text value. **Containment** (`@>`) is the workhorse query: `data @> '{"status": "paid"}'` returns rows where the JSONB contains that subdocument. A GIN index on the JSONB column makes this fast for any containment query. **`JSON_TABLE`** (PG 17+) is the standard SQL way to convert JSON arrays/objects to rows in a `FROM` clause — `SELECT * FROM JSON_TABLE(jsondata, '$.items[*]' COLUMNS (...))` extracts each array element as a row. Before PG 17, the Postgres-specific equivalent is `jsonb_array_elements()` or `jsonb_path_query()`. **JSONB updates** are awkward in SQL — you read the value, modify it in application code, and write it back, or use `jsonb_set(data, '{path,subpath}', new_value)` for targeted in-database updates. The **senior insight** is that JSONB is the right choice when (a) the schema is genuinely flexible (user-provided form data, event payloads), or (b) you have sparse columns that would waste space as actual columns. For data that's stable and accessed by specific paths, **normalised columns are faster and clearer** — JSONB pays a parsing cost on every access. Don't store JSONB just because "it's flexible"; pay the schema design cost upfront.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="From one JSONB document, the arrow operator returns JSONB, the double arrow returns text and containment returns a boolean" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">What each operator hands back</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="50" width="146" height="136" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="87" y="42" text-anchor="middle">JSONB column</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="84" text-anchor="start">{ "status": "paid",</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="102" text-anchor="start">"customer": {</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="120" text-anchor="start">"city": "Oslo"</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="138" text-anchor="start">}</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="28" y="156" text-anchor="start">}</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="50" width="136" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="66.6" text-anchor="middle">{ "city": "Oslo" }</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="81.6" text-anchor="middle">JSONB: keep chaining</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="163,70 242,70"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,70L242,74.5L242,65.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="63" text-anchor="middle">-&gt; 'customer'</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="252" y="98" width="136" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="114.6" text-anchor="middle">paid</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="129.6" text-anchor="middle">text: stop here</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="163,118 242,118"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,118L242,122.5L242,113.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="111" text-anchor="middle">-&gt;&gt; 'status'</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="252" y="146" width="136" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="162.6" text-anchor="middle">TRUE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="177.6" text-anchor="middle">a GIN index helps</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="163,166 242,166"/>
+  <path fill="currentColor" fill-opacity=".8" d="M250,166L242,170.5L242,161.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="159" text-anchor="middle">@&gt;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="210" text-anchor="middle">@&gt; asks: does the document contain status paid?</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2347,6 +3495,40 @@ The Postgres-specific features that aren't in standard SQL but separate staff Po
 
 Postgres has dozens of features beyond ANSI SQL that make queries shorter and cleaner. The pattern recognition trick: **for every common SQL prompt, ask "is there a Postgres-specific feature that does this in one line?"** "Top-1 per group" → `DISTINCT ON`. "Conditional count" → `FILTER`. "Generate sequence" → `GENERATE_SERIES`. "Overlapping ranges" → `tstzrange` + `&&`. "Per-row dependent set" → `LATERAL`. "Array membership" → `= ANY(array)`. "Prevent overlapping bookings at schema level" → `EXCLUDE USING GIST`. "Bulk load" → `COPY` (10-100x faster than `INSERT`). "Reactive trigger" → `LISTEN`/`NOTIFY`. "Index only some rows" → partial index `WHERE`. The **senior insight** is that these aren't tricks — they're the standard tools when working in Postgres. A staff Postgres engineer reaches for them reflexively; a junior writes the verbose portable form. The choice is conscious: portability vs concision. For Postgres-only codebases, concision wins.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="An EXCLUDE constraint accepts bookings that touch and rejects one that overlaps an existing booking" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">EXCLUDE refuses the overlap</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,56 370,56"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="70,53 70,59"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="70" y="48" text-anchor="middle">9:00</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="120,53 120,59"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="170,53 170,59"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,53 220,59"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="220" y="48" text-anchor="middle">12:00</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="270,53 270,59"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="320,53 320,59"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="370,53 370,59"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="370" y="48" text-anchor="middle">15:00</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="120,90 120,127"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="170,90 170,127"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="79" text-anchor="start">booked</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="64" width="100" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="80.2" text-anchor="middle">A</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="270" y="64" width="100" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="320" y="80.2" text-anchor="middle">B</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="111" text-anchor="start">new</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="170" y="96" width="100" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="220" y="112.2" text-anchor="middle">C</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="280" y="112" text-anchor="start">accepted</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="143" text-anchor="start">new</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="120" y="128" width="50" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="145" y="144.2" text-anchor="middle">D</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="144" text-anchor="start">rejected: overlaps A</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="186" text-anchor="middle">Same room and ranges that overlap (&amp;&amp;): not allowed.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="203" text-anchor="middle">Checked by the schema, not by application code.</text>
+</svg>
+```
+
 **Key terms**
 
 - **`DISTINCT ON (key)`** — Postgres-only top-1 per group.
@@ -2454,6 +3636,92 @@ The pattern recognition layer for performance debugging — given an `EXPLAIN AN
 
 Query plan reading is pattern recognition on the planner's output. The plan is a tree of operators (scans at the leaves, joins / aggregates / sorts in the middle, project / limit at the top). For each operator, `EXPLAIN ANALYZE` reports cost estimate, actual rows, actual time, and buffers. The **first signal** is a **Seq Scan on a large table** — almost always wrong, fix with an index on the filter column. The **second signal** is a **Sort followed by a small Limit** — fix with an index whose order matches the `ORDER BY` so the sort goes away. The **third signal** is **Rows estimate vs actual diverging by 10x or more** — the planner has bad statistics; `ANALYZE` the table or add extended statistics. **Join types**: **Hash Join** is the default for equi-joins on large datasets; **Nested Loop** wins when one side is tiny and the other has an index on the join key; **Merge Join** wins when both sides are pre-sorted (common after composite index scans). For **JSONB containment**, GIN is the only index that helps. For **range overlap (`&&`)**, GiST is the index of choice. For **billion-row append-only tables sorted by time**, BRIN is the right index — tiny on disk, perfect for range scans on the sort key. The **senior insight** is that index strategy is **about what the planner can use, not what looks right** — a composite index `(a, b)` accelerates `WHERE a = 1`, `WHERE a = 1 AND b = 2`, and `WHERE a = 1 ORDER BY b`, but **not** `WHERE b = 2` alone. Index ordering matters.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="In an index sorted by a then b, rows with a = 1 are adjacent while rows with b = 2 are scattered" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Index on (a, b): sorted by a first</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="48" text-anchor="start">WHERE a = 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="77" text-anchor="middle">a</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="99" text-anchor="middle">b</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="77.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="40" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="99.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="77.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="99.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="116" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="77.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="116" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="99.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="77.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="99.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="77.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="99.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247" y="77.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247" y="99.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="77.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="99.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="77.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="306" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="99.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="344" y="62" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="77.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="344" y="84" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="99.2" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="126" text-anchor="middle">one contiguous slice: seek and read</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="144" text-anchor="start">WHERE b = 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="173" text-anchor="middle">a</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="24" y="195" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="173.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="57" y="195.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="173.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="78" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="95" y="195.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="173.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="116" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="195.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="173.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="154" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="171" y="195.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="192" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="173.2" text-anchor="middle">2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="192" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="209" y="195.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247" y="173.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="247" y="195.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="173.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="285" y="195.2" text-anchor="middle">1</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="173.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="306" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="195.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="344" y="158" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="173.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="344" y="180" width="34" height="22" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="361" y="195.2" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="222" text-anchor="middle">scattered: nowhere to seek to</text>
+</svg>
+```
+
 **Key terms**
 
 - **`EXPLAIN ANALYZE`** — runs the query and reports actual rows + time + buffers.
@@ -2535,6 +3803,50 @@ Most SQL anti-patterns share a common shape: they look right and produce correct
 - N+1 → fetch the parent set first, then a single `WHERE IN (...)` for children.
 - `UNION` → `UNION ALL` when duplicates can't occur or don't matter.
 - `ORDER BY RAND()` → `TABLESAMPLE` or `WHERE id IN (random sampled ids)`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="An N plus 1 loop makes one round trip per child while a batch makes two trips in total" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">N+1: count the round trips</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,36 200,240"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="42" text-anchor="middle">Loop in the app</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="52" width="54" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="67.2" text-anchor="middle">App</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="126" y="52" width="62" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="157" y="67.2" text-anchor="middle">DB</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="41,74 41,214"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="157,74 157,214"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="42" text-anchor="middle">Batch</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="212" y="52" width="54" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="239" y="67.2" text-anchor="middle">App</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="324" y="52" width="62" height="22" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="355" y="67.2" text-anchor="middle">DB</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="239,74 239,214"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="355,74 355,214"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="92" text-anchor="middle">parents</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="41,98 147,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M155,98L147,102.5L147,93.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="117" text-anchor="middle">child 1</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="41,122 147,122"/>
+  <path fill="var(--accent)" d="M155,122L147,126.5L147,117.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="143" text-anchor="middle">child 2</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="41,148 147,148"/>
+  <path fill="var(--accent)" d="M155,148L147,152.5L147,143.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="169" text-anchor="middle">child 3</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="41,174 147,174"/>
+  <path fill="var(--accent)" d="M155,174L147,178.5L147,169.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="99" y="195" text-anchor="middle">child N</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="41,200 147,200"/>
+  <path fill="var(--accent)" d="M155,200L147,204.5L147,195.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="92" text-anchor="middle">parents</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="239,98 345,98"/>
+  <path fill="currentColor" fill-opacity=".8" d="M353,98L345,102.5L345,93.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="297" y="136" text-anchor="middle">WHERE IN (...)</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="239,142 345,142"/>
+  <path fill="var(--accent)" d="M353,142L345,146.5L345,137.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="236" text-anchor="middle">1 + N trips</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="236" text-anchor="middle">2 trips</text>
+</svg>
+```
 
 The senior insight is that **anti-patterns are usually code-review red flags, not query-correctness bugs** — they pass tests, then fail under production load. Recognising them in PR review is the staff-level signal. Beyond fixes, the deeper move is teaching juniors *why* each is bad — the index-blocking mechanism, the NULL-hazard math, the cardinality-explosion in OR.
 
@@ -2622,6 +3934,30 @@ The final consolidation — a quick-reference cheat list of every SQL pattern re
 **Mental model**
 
 The senior SQL interview isn't about knowing more syntax — it's about **recognising the pattern faster** and **articulating the tradeoff cleanly**. The 26 topics in this primer cover the recognition; the tradeoff vocabulary is what separates senior from staff. The vocabulary: **`DISTINCT ON` vs `ROW_NUMBER`** — Postgres concision vs portability. **`LATERAL` vs window function** — index-aligned per-group vs full-partition sort. **`UNION` vs `UNION ALL`** — dedup cost vs no-dedup speed. **`NOT IN` vs `NOT EXISTS`** — NULL hazard vs NULL-safe. **`FILTER` vs `CASE WHEN`** — modern syntax vs legacy. **`ON CONFLICT` vs `MERGE`** — simple upsert vs multi-action. **`tstzrange` + `&&` vs explicit boundary predicates** — index-friendly range types vs portable verbosity. **`COUNT(*)` vs `COUNT(col)`** — total vs non-NULL. **`PERCENTILE_CONT` vs `PERCENTILE_DISC`** — interpolated vs exact. **BTREE vs GIN vs GiST vs BRIN** — equality/range vs containment vs overlap vs huge-sorted. The drill discipline is daily: read five SQL prompts, name the pattern in 30 seconds, name the alternative and the tradeoff. Over weeks, recognition becomes reflex; over months, you can name the pattern from the first sentence and articulate the tradeoff before any code is written.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" role="img" aria-label="A 45 minute round split into 10, 25 and 10 minutes, against one where recognition takes 20" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Where 45 minutes go</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="44" text-anchor="start">Pattern named early</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="52" width="77" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="58.5" y="69.6" text-anchor="middle">read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="58.5" y="84.6" text-anchor="middle">10 min</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="100" y="52" width="197" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="198.5" y="69.6" text-anchor="middle">build the query</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="198.5" y="84.6" text-anchor="middle">25 min</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="52" width="77" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="338.5" y="69.6" text-anchor="middle">test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="338.5" y="84.6" text-anchor="middle">10 min</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="120" text-anchor="start">Pattern hunted for</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="20" y="128" width="157" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98.5" y="145.6" text-anchor="middle">recognition</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98.5" y="160.6" text-anchor="middle">20 min</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="180" y="128" width="197" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="278.5" y="145.6" text-anchor="middle">build and test</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="278.5" y="160.6" text-anchor="middle">25 min for both</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="190" text-anchor="middle">Speed comes from skipping the hunt, not from typing.</text>
+</svg>
+```
 
 **Key terms**
 

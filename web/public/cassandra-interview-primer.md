@@ -44,6 +44,59 @@ The starting point of every Cassandra interview: what kind of database this actu
 
 Picture a ring of identical nodes, each one able to answer any request. There is no primary, no config server, no leader election, no node that is more important than any other. A client connects to *any* node, and that node becomes the **coordinator** for that request — it figures out which nodes own the data and talks to them. Nodes constantly **gossip** their state to each other, so the cluster has a shared, eventually-consistent picture of who is up, who owns what, and who is joining or leaving. This is the deep contrast with primary-replica systems (Postgres streaming replication, MongoDB replica sets) where writes must funnel through one elected primary — lose that primary and you stall until a new one is elected. In Cassandra there is nothing to elect and nothing to fail over to, because every node already does the same job. That symmetry is why Cassandra can promise "always on": you can lose nodes, racks, or a whole datacenter and the survivors keep serving. The cost of that symmetry is that Cassandra gives up the things a single coordinator makes easy — joins, multi-row ACID transactions, and strong consistency by default. You trade rich queries for availability and scale.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A primary with replicas beside a ring of equal nodes where any node can coordinate a request" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">No node is special</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="172,40 172,236"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="88" y="48" text-anchor="middle">Primary and replicas</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="53" y="60" width="70" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="88" y="76.2" text-anchor="middle">client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="88,85 88,101"/>
+  <path fill="currentColor" fill-opacity=".8" d="M88,109L83.5,101L92.5,101Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="43" y="110" width="90" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="88" y="128.1" text-anchor="middle">primary</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="70,139 52.7,162.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M48,169L49.1,159.9L56.4,165.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="106,139 123.3,162.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M128,169L119.6,165.2L126.9,159.9Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="16" y="170" width="64" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="186.2" text-anchor="middle">replica</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="96" y="170" width="64" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128" y="186.2" text-anchor="middle">replica</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="88" y="218" text-anchor="middle">lose the primary:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="88" y="233" text-anchor="middle">writes stall</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="282" y="48" text-anchor="middle">Cassandra ring</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="319,77.5 322.4,78.4 325.6,79.4 328.8,80.7 332,82.1 335,83.8 337.9,85.6 340.7,87.6 343.4,89.7 346,92 348.4,94.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="361.5,117 362.4,120.4 363.1,123.7 363.6,127.1 363.9,130.6 364,134 363.9,137.4 363.6,140.9 363.1,144.3 362.4,147.6 361.5,151"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="348.4,173.6 346,176 343.4,178.3 340.7,180.4 337.9,182.4 335,184.2 332,185.9 328.8,187.3 325.6,188.6 322.4,189.6 319,190.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="293,190.5 289.6,189.6 286.4,188.6 283.2,187.3 280,185.9 277,184.2 274.1,182.4 271.3,180.4 268.6,178.3 266,176 263.6,173.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="250.5,151 249.6,147.6 248.9,144.3 248.4,140.9 248.1,137.4 248,134 248.1,130.6 248.4,127.1 248.9,123.7 249.6,120.4 250.5,117"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="263.6,94.4 266,92 268.6,89.7 271.3,87.6 274.1,85.6 277,83.8 280,82.1 283.2,80.7 286.4,79.4 289.6,78.4 293,77.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="269.8,105 334.2,105"/>
+  <path fill="currentColor" fill-opacity=".8" d="M342.2,105L334.2,109.5L334.2,100.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="267.9,112 337.2,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M344.1,156L334.9,155.9L339.4,148.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="262.8,117.1 295,172.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M299,179.9L291.1,175.2L298.9,170.7Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="178" y="93" width="46" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="201" y="109.2" text-anchor="middle">client</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="225,105 235,105"/>
+  <path fill="currentColor" fill-opacity=".8" d="M243,105L235,109.5L235,100.5Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="306" cy="76" r="12"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="356.2" cy="105" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356.2" y="109" text-anchor="middle">R</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="356.2" cy="163" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356.2" y="167" text-anchor="middle">R</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="306" cy="192" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="196" text-anchor="middle">R</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="255.8" cy="163" r="12"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="255.8" cy="105" r="12"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="255.8" y="109" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="218" text-anchor="middle">C coordinates, R hold the data;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="286" y="233" text-anchor="middle">any node could be C</text>
+</svg>
+```
+
 **Key terms**
 
 - **Masterless / peer-to-peer** — every node is functionally identical; no primary, leader, or config server. Removes the single point of failure.
@@ -296,6 +349,44 @@ How Cassandra decides *which node stores which data* — the mechanics under the
 **Mental model**
 
 Imagine the full range of a 64-bit hash laid out as a circle — the **token ring**, from roughly −2⁶³ to +2⁶³, wrapping around. Every node is assigned positions (tokens) on this ring, which carve it into arcs; each node **owns** the arc of token values from the previous node's token up to its own. To place a row, Cassandra takes its **partition key**, runs it through the **partitioner** (Murmur3 by default) to get a token, then walks **clockwise** to find the first node whose range contains that token — that's the primary replica, and the next RF−1 nodes clockwise hold the other copies. The crucial insight is that the token is a *hash*, so partition keys are scattered pseudo-randomly around the ring regardless of their real-world values — sequential IDs don't cluster on one node. **Consistent hashing** is what makes this elastic: when a node joins or leaves, only the arcs adjacent to it are reassigned, so the vast majority of data doesn't move. **Vnodes** refine this by giving each physical node many small arcs scattered around the ring instead of one contiguous slice, which smooths out balance and speeds up rebuilds. Everything downstream — load, hotspots, scalability — is a consequence of this ring geometry.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A token ring with three nodes; the token 640 falls in the range owned by N3, and the next nodes clockwise hold the copies" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">From key to token to node</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="89.7,71 91.7,70.1 93.8,69.3 95.9,68.5 98,67.8 100.1,67.1 102.2,66.5 104.4,66 106.6,65.5 108.7,65.1 110.9,64.8 113.1,64.5 115.3,64.3 117.6,64.1 119.8,64 122,64 124.2,64 126.4,64.1 128.7,64.3 130.9,64.5 133.1,64.8 135.3,65.1 137.4,65.5 139.6,66 141.8,66.5 143.9,67.1 146,67.8 148.1,68.5 150.2,69.3 152.3,70.1 154.3,71"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="179.5,89.3 183.1,93.5 186.3,97.9 189.3,102.5 191.9,107.4 194.2,112.4 196.1,117.5 197.6,122.8 198.8,128.2 199.5,133.6 199.9,139.1 200,144.5 199.6,150 198.8,155.5 197.7,160.8 196.2,166.1 194.3,171.3 192.1,176.3 189.5,181.1 186.6,185.8 183.3,190.2 179.8,194.4 176,198.3 171.9,202 167.5,205.3 163,208.4 158.2,211.1 153.2,213.5 148.1,215.5 142.9,217.1 137.6,218.4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="106.4,218.4 105.5,218.2 104.5,218 103.6,217.8 102.6,217.5 101.7,217.3 100.7,217 99.8,216.8 98.8,216.5 97.9,216.2 97,215.9 96,215.6 95.1,215.2 94.2,214.9 93.3,214.5 92.4,214.2 91.5,213.8 90.6,213.4 89.7,213 88.8,212.6 87.9,212.2 87,211.7 86.2,211.3 85.3,210.8 84.4,210.4 83.6,209.9 82.7,209.4 81.9,208.9 81,208.4 80.2,207.9 79.4,207.3 78.6,206.8 77.8,206.2 76.9,205.7 76.2,205.1 75.4,204.5 74.6,203.9 73.8,203.3 73,202.7 72.3,202.1 71.5,201.5 70.8,200.8 70.1,200.2 69.3,199.5 68.6,198.9 67.9,198.2 67.2,197.5 66.5,196.8 65.8,196.1 65.1,195.4 64.5,194.7 63.8,193.9 63.2,193.2 62.5,192.5 61.9,191.7 61.3,191 60.7,190.2 60.1,189.4 59.5,188.6 58.9,187.8 58.3,187.1 57.8,186.2 57.2,185.4 56.7,184.6 56.1,183.8 55.6,183 55.1,182.1 54.6,181.3 54.1,180.4 53.6,179.6 53.2,178.7 52.7,177.8 52.3,177 51.8,176.1 51.4,175.2 51,174.3 50.6,173.4 50.2,172.5 49.8,171.6 49.5,170.7 49.1,169.8 48.8,168.9 48.4,168 48.1,167 47.8,166.1 47.5,165.2 47.2,164.2 47,163.3 46.7,162.3 46.5,161.4 46.2,160.4 46,159.5 45.8,158.5 45.6,157.6 45.4,156.6 45.2,155.7 45,154.7 44.9,153.7 44.7,152.7 44.6,151.8 44.5,150.8 44.4,149.8 44.3,148.9 44.2,147.9 44.2,146.9 44.1,145.9 44.1,144.9 44,144 44,143 44,142 44,141 44,140 44.1,139.1 44.1,138.1 44.2,137.1 44.2,136.1 44.3,135.1 44.4,134.2 44.5,133.2 44.6,132.2 44.7,131.3 44.9,130.3 45,129.3 45.2,128.3 45.4,127.4 45.6,126.4 45.8,125.5 46,124.5 46.2,123.6 46.5,122.6 46.7,121.7 47,120.7 47.2,119.8 47.5,118.8 47.8,117.9 48.1,117 48.4,116 48.8,115.1 49.1,114.2 49.5,113.3 49.8,112.4 50.2,111.5 50.6,110.6 51,109.7 51.4,108.8 51.8,107.9 52.3,107 52.7,106.2 53.2,105.3 53.6,104.4 54.1,103.6 54.6,102.7 55.1,101.9 55.6,101 56.1,100.2 56.7,99.4 57.2,98.6 57.8,97.8 58.3,96.9 58.9,96.2 59.5,95.4 60.1,94.6 60.7,93.8 61.3,93 61.9,92.3 62.5,91.5 63.2,90.8 63.8,90.1 64.5,89.3 65.1,88.6"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="167.8" cy="78.9" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="167.8" y="82.9" text-anchor="middle">N1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="191.8" y="66.9" text-anchor="middle">100</text>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="122" cy="220" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="122" y="224" text-anchor="middle">N2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="252" text-anchor="middle">500</text>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="76.2" cy="78.9" r="14"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76.2" y="82.9" text-anchor="middle">N3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52.2" y="64.9" text-anchor="middle">900</text>
+  <circle fill="var(--accent)" cx="61.9" cy="191.7" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="73.9" y="191.7" text-anchor="start">640</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M96,144A28,28 0 0 1 142,122"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="138,118 141.9,122.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M147,129L138.5,125.7L145.4,120Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="122" y="164" text-anchor="middle">clockwise</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="258" y="48" width="96" height="24" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="64.2" text-anchor="middle">key 'alice'</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,73 306,87"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,95L301.5,87L310.5,87Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="258" y="96" width="96" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="113.1" text-anchor="middle">Murmur3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="306,123 306,137"/>
+  <path fill="currentColor" fill-opacity=".8" d="M306,145L301.5,137L310.5,137Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="258" y="146" width="96" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="162.2" text-anchor="middle">token 640</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="192" text-anchor="middle">between 500 and 900,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="207" text-anchor="middle">so N3 is the primary.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="222" text-anchor="middle">Next clockwise, N1 and</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="237" text-anchor="middle">N2, hold the copies.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -571,6 +662,64 @@ How many copies of your data exist and *where* Cassandra puts them — the layer
 **Mental model**
 
 Think of RF as "how many independent bets I'm placing that this partition survives." RF=1 is one bet — lose that node, lose the data (and the partition becomes unavailable). RF=3 is three bets on three different nodes, ideally in three different racks (and in multi-DC, a full set of bets in each region). Placement isn't random: starting from the partition's token, Cassandra walks clockwise to pick the primary replica, then continues clockwise choosing the next replicas — but with **NetworkTopologyStrategy** it *skips* nodes to avoid putting two replicas in the same rack, so a rack failure can't take out more than one copy. The **snitch** is the map that makes this possible: it tells Cassandra which DC and rack every node is in. Multi-DC is the same idea at larger scale — you declare an RF *per datacenter*, and Cassandra maintains a full replica set in each, so an entire region can go dark and the other region keeps serving with local latency. The whole topic is about arranging copies across failure domains so that no single failure — node, rack, or datacenter — loses or blocks access to a partition.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="SimpleStrategy takes three consecutive nodes and doubles up in rack 1; NetworkTopologyStrategy skips to a new rack each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">RF = 3: walk clockwise, skip used racks</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="48" text-anchor="start">SimpleStrategy</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="78.6" text-anchor="middle">N1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="41" y="93.6" text-anchor="middle">rack 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="67,82 78,82"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="79" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="78.6" text-anchor="middle">N2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="93.6" text-anchor="middle">rack 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,82 141,82"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="167" y="78.6" text-anchor="middle">N3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="167" y="93.6" text-anchor="middle">rack 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,82 204,82"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="205" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="78.6" text-anchor="middle">N4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="93.6" text-anchor="middle">rack 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,82 267,82"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="293" y="78.6" text-anchor="middle">N5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="293" y="93.6" text-anchor="middle">rack 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="319,82 330,82"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="331" y="62" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356" y="78.6" text-anchor="middle">N6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="93.6" text-anchor="middle">rack 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="122" text-anchor="middle">lose rack 1, lose two copies</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="152" text-anchor="start">NetworkTopologyStrategy</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="16" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="182.6" text-anchor="middle">N1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="41" y="197.6" text-anchor="middle">rack 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="67,186 78,186"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="79" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="182.6" text-anchor="middle">N2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="197.6" text-anchor="middle">rack 1</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="130,186 141,186"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104" y="221" text-anchor="middle">skip</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="142" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="167" y="182.6" text-anchor="middle">N3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="167" y="197.6" text-anchor="middle">rack 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="193,186 204,186"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="205" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="230" y="182.6" text-anchor="middle">N4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="197.6" text-anchor="middle">rack 2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="256,186 267,186"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="230" y="221" text-anchor="middle">skip</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="268" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="293" y="182.6" text-anchor="middle">N5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="293" y="197.6" text-anchor="middle">rack 3</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="319,186 330,186"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="331" y="166" width="50" height="40" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="356" y="182.6" text-anchor="middle">N6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="356" y="197.6" text-anchor="middle">rack 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="242" text-anchor="middle">one copy per rack</text>
+</svg>
+```
 
 **Key terms**
 
@@ -853,6 +1002,38 @@ Cassandra's single most distinctive feature: **tunable, per-query consistency**.
 
 Think of every partition as living on RF replica nodes, none of them special — there is no primary. When you write, the **coordinator** (whichever node you connected to) forwards the mutation to all RF replicas and waits for **W** acknowledgements before telling your client "ok". When you read, the coordinator asks **R** replicas and returns the row with the newest cell timestamp. Consistency is not a global setting; it is the arithmetic of overlap. If the set of W replicas you wrote to and the set of R replicas you later read from are guaranteed to share at least one node, that shared node has the latest write and the read cannot miss it. That guarantee holds exactly when **R + W > RF**. Everything else — QUORUM, LOCAL_QUORUM, ONE — is just picking numbers that satisfy or deliberately violate that inequality to trade correctness for speed. Cassandra does not lock, does not coordinate a leader, does not use vector clocks; conflicts are resolved by the highest timestamp, full stop.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="With RF 3, writing to two and reading from two replicas always shares one; writing to one and reading from one may share none" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">RF = 3: do the two sets overlap?</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="82" text-anchor="start">W = 2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="98" text-anchor="start">R = 2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="66" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="85.2" text-anchor="middle">A</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="66" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="224" y="85.2" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="66" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="85.2" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,60 78,55 266,55 266,60"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="172" y="50" text-anchor="middle">write acked</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="182,102 182,107 370,107 370,102"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="276" y="122" text-anchor="middle">read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="138" text-anchor="middle">2 + 2 &gt; 3: one replica, here B, must be in both</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="198" text-anchor="start">W = 1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="214" text-anchor="start">R = 1</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="78" y="182" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="120" y="201.2" text-anchor="middle">A</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="182" y="182" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="224" y="201.2" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="286" y="182" width="84" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="201.2" text-anchor="middle">C</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="78,176 78,171 162,171 162,176"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="120" y="166" text-anchor="middle">write acked</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="286,218 286,223 370,223 370,218"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="328" y="238" text-anchor="middle">read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="254" text-anchor="middle">1 + 1 is not &gt; 3: the read may be stale</text>
+</svg>
+```
+
 **Key terms**
 
 - **Consistency level (CL)** — per-request setting for how many replicas must respond; set client-side per statement.
@@ -1065,6 +1246,37 @@ The Cassandra Query Language (**CQL**) and the object hierarchy it manipulates: 
 **Mental model**
 
 Read CQL as "SQL syntax, key-value semantics". A CQL table is not a relation you can slice any way you like; it is a **map of partitions**, and within each partition a **sorted map of rows**. Every efficient query names a single partition (via the partition key) and optionally walks its clustering-ordered rows. That's it. When you write CQL, mentally translate each statement into "which partition does this touch, and where in that partition's sort order?" If your query can't answer that — if it filters on a column that isn't part of the key — then either it won't run, or it'll demand `ALLOW FILTERING` and scan the whole cluster. Writes are even simpler: there is no read-before-write and no existence check. `INSERT` and `UPDATE` both just stamp cells with a timestamp; the "row" you see later is the merge of all the cells that ever got written for that primary key, newest timestamp winning. CQL is a convenience skin; the storage engine is the real model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="An INSERT and an UPDATE each append timestamped cells; a read merges them, newest timestamp winning" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">INSERT and UPDATE just add cells</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="46" text-anchor="middle">city</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="46" text-anchor="middle">status</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="69" text-anchor="start">INSERT</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="84" text-anchor="start">at time 1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="156" y="56" width="108" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="75.2" text-anchor="middle">London @ t1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="56" width="108" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="75.2" text-anchor="middle">active @ t1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="113" text-anchor="start">UPDATE</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="128" text-anchor="start">at time 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="100" width="108" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="119.2" text-anchor="middle">Paris @ t2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="272" y="100" width="108" height="30" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="326" y="119.2" text-anchor="middle">no cell</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="210,134 210,153"/>
+  <path fill="var(--accent)" d="M210,161L205.5,153L214.5,153Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="326,134 326,153"/>
+  <path fill="currentColor" fill-opacity=".8" d="M326,161L321.5,153L330.5,153Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="152" text-anchor="middle">merge</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="182" text-anchor="start">Row you read</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="164" width="108" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="183.2" text-anchor="middle">Paris</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="164" width="108" height="30" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="326" y="183.2" text-anchor="middle">active</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="218" text-anchor="middle">Neither write looked for an existing row first.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1358,6 +1570,44 @@ The single most important skill for using Cassandra well — and the one relatio
 
 Turn relational thinking upside down. In a relational database, the schema is a faithful, normalized model of the domain, and queries are an afterthought you compose at runtime. In Cassandra, **queries are the input and the schema is the output**. Before you write a single `CREATE TABLE`, you list every way the application will read data: "look up a user by id", "look up a user by email", "list a conversation's messages newest-first", "show a customer's orders by date". Each of those becomes its **own table**, keyed so the query is a single-partition read. The same logical data — a user — might be physically duplicated across `users_by_id`, `users_by_email`, and embedded inside `messages_by_conversation`. That duplication is not a bug; it is the design. Writes fan out to all the copies; reads stay O(1) in partitions. You accept **write amplification** and give up the ability to run queries you didn't plan for, in exchange for predictable, horizontally-scalable read latency. If a new query appears, you build a new table — you do not "add an index later".
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="One application write fans out to three tables, and each query reads exactly one of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One table per query, one write to all</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="110" y="28" width="180" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="46.1" text-anchor="middle">App: user data changes</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,57 200,72"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="71,72 329,72"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="71,72 71,89"/>
+  <path fill="var(--accent)" d="M71,97L66.5,89L75.5,89Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="98" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="115.6" text-anchor="middle">users_</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="71" y="130.6" text-anchor="middle">by_id</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="71,184 71,151"/>
+  <path fill="currentColor" fill-opacity=".8" d="M71,143L75.5,151L66.5,151Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="185" width="114" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="71" y="203.1" text-anchor="middle">user by id</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="200,72 200,89"/>
+  <path fill="var(--accent)" d="M200,97L195.5,89L204.5,89Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="143" y="98" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="115.6" text-anchor="middle">users_</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="130.6" text-anchor="middle">by_email</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,184 200,151"/>
+  <path fill="currentColor" fill-opacity=".8" d="M200,143L204.5,151L195.5,151Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="143" y="185" width="114" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="203.1" text-anchor="middle">user by email</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="329,72 329,89"/>
+  <path fill="var(--accent)" d="M329,97L324.5,89L333.5,89Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="272" y="98" width="114" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="115.6" text-anchor="middle">messages_by_</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="329" y="130.6" text-anchor="middle">conversation</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="329,184 329,151"/>
+  <path fill="currentColor" fill-opacity=".8" d="M329,143L333.5,151L324.5,151Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="272" y="185" width="114" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="329" y="203.1" text-anchor="middle">newest messages</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">Each read touches one partition, with no join.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Query-first modeling** — derive tables from access patterns, not from entities; reads dictate schema.
@@ -1638,6 +1888,52 @@ The single most important thing to get right in Cassandra: the **primary key**. 
 **Mental model**
 
 Picture a Cassandra table as a two-level map. The **outer key** is the partition key: hash it (Murmur3) to a token, the token tells you which node(s) own it. Everything with the same partition key is one **partition** — a contiguous, co-located, replicated unit that lives together on the same replicas. The **inner structure** is a sorted map keyed by the clustering columns: within one partition, rows are stored physically sorted by clustering column, in the order you declared. So a query is fast only when it says "give me *this* partition (I know the whole partition key), then walk a *contiguous slice* of the sorted rows inside it." That is a single seek to one node plus a sequential scan — the operation Cassandra is built for. Anything else (unknown partition, skipping a clustering column, filtering a non-key column) forces a scan across partitions/nodes, which is why the query planner refuses it without `ALLOW FILTERING`. Design the key by asking two questions in order: (1) what column(s) evenly spread the data and are always known at read time → partition key; (2) how do I want rows *sorted and range-scanned* inside each partition → clustering columns.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The partition key sensor and day selects a partition on some node; the clustering column ts sorts rows inside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">PRIMARY KEY ((sensor, day), ts)</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="106" y="44" text-anchor="middle">partition key: which box</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="292" y="44" text-anchor="middle">ts: order inside it</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="58" width="118" height="152" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="22" y="66" width="102" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="73" y="82.2" text-anchor="middle">s1, Mon</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="98" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="112.2" text-anchor="middle">09:03</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="120" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="134.2" text-anchor="middle">09:02</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="22" y="142" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="156.2" text-anchor="middle">09:01</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="22" y="164" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="178.2" text-anchor="middle">09:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="73" y="203" text-anchor="middle">node A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="141" y="58" width="118" height="152" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="149" y="66" width="102" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="82.2" text-anchor="middle">s1, Tue</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="98" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="112.2" text-anchor="middle">09:03</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="120" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="134.2" text-anchor="middle">09:02</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="142" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="156.2" text-anchor="middle">09:01</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="149" y="164" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="178.2" text-anchor="middle">09:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="203" text-anchor="middle">node C</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="268" y="58" width="118" height="152" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="276" y="66" width="102" height="24" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="327" y="82.2" text-anchor="middle">s2, Mon</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="98" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="112.2" text-anchor="middle">09:03</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="120" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="134.2" text-anchor="middle">09:02</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="142" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="156.2" text-anchor="middle">09:01</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="276" y="164" width="102" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="178.2" text-anchor="middle">09:00</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="327" y="203" text-anchor="middle">node B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="232" text-anchor="middle">Fast query: name one box, then read a contiguous slice.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="249" text-anchor="middle">Here: s1, Mon, from 09:01 onwards.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1962,6 +2258,50 @@ Partition design is the **number-one thing that makes or breaks a Cassandra clus
 
 Think of the cluster as a ring of nodes, and every partition key as a dart thrown at the ring by a hash function. Two things can go wrong. First, **too many darts land in the same spot** — a hot partition. That happens when the partition key has low cardinality (`country`), or when one value is disproportionately popular (a celebrity user), or when you funnel everything into a single "global" bucket. One node melts while the rest idle; vnodes don't save you because the *key* is the problem, not the range assignment. Second, **one spot keeps accumulating darts forever** — a large/unbounded partition. That happens when a partition has no natural bound (all events for one sensor, for all time). The partition grows until reads, compaction, and GC on that partition degrade. The cure for both is the same idea: **add a component to the partition key** — a time bucket to bound growth, a hash/modulo bucket to spread load. You are constantly balancing "one partition per query is efficient" against "don't let any partition grow unbounded or get too hot."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A hot partition overloads one node and an unbounded one grows past the size target; bucketing the key fixes both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two ways to fail, one kind of fix</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,272"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="44" text-anchor="middle">Hot</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="44" text-anchor="middle">Unbounded</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="30" y="60" width="22" height="72" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="123" width="22" height="9" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="90" y="120" width="22" height="12" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="124" width="22" height="8" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="121" width="22" height="11" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,132 180,132"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="219" width="22" height="23" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="60" y="221" width="22" height="21" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="90" y="218" width="22" height="24" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="120" y="222" width="22" height="20" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="150" y="219" width="22" height="23" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="22,242 180,242"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="62" text-anchor="middle">key: (country)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="148" text-anchor="middle">load per node</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="186" text-anchor="middle">key: (country, hash)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="258" text-anchor="middle">load per node</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="232" y="66" width="22" height="66" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,132 382,132"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="90" text-anchor="middle">grows forever</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="224,102 382,102"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="118" text-anchor="middle">100MB target</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="62" text-anchor="middle">key: (sensor)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="148" text-anchor="middle">partition size</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="232" y="224" width="22" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="262" y="224" width="22" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="292" y="224" width="22" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="322" y="224" width="22" height="18" rx="2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="352" y="232" width="22" height="10" rx="2"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="224,242 382,242"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="224,212 382,212"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="186" text-anchor="middle">key: (sensor, day)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="206" text-anchor="middle">100MB target</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="258" text-anchor="middle">partition size</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="100" y="168" text-anchor="middle">add a bucket</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="168" text-anchor="middle">add a time bucket</text>
+</svg>
+```
+
 **Key terms**
 
 - **Hot partition** — a partition receiving disproportionate traffic, overloading its replicas while others idle.
@@ -2207,6 +2547,41 @@ Why Cassandra writes are famously, almost suspiciously, fast — and exactly wha
 
 A Cassandra write does the least possible synchronous work. There is **no read-before-write**: Cassandra doesn't look up the current row, doesn't check existence, doesn't lock. It just records "at timestamp T, column X = value" as a new cell. On each replica that means two cheap operations: a **sequential append to the commit log** (so the write survives a crash) and an **in-memory update to the memtable** (a sorted structure). Both are fast — one sequential disk write, one memory write, zero random-access seeks. The write is acknowledged as soon as the **consistency level's worth of replicas** confirm. Later, asynchronously, the memtable fills and is **flushed to disk as an immutable SSTable**, and the commit-log segment is recycled. Nothing is ever modified in place — updates and deletes are just new timestamped cells, reconciled at read time by **last-write-wins**. This is the LSM tree: make writes trivially cheap by deferring all the merging/sorting work to background compaction and to reads. The price of fast writes is paid later.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="On a replica a write is appended to the commit log on disk and put in the memtable in memory, then acknowledged; flushing to SSTables happens later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two cheap steps, then the ack</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="28" width="140" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="46.1" text-anchor="middle">Coordinator</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="324,78 324,42 281,42"/>
+  <path fill="currentColor" fill-opacity=".8" d="M273,42L281,37.5L281,46.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="332" y="62" text-anchor="start">ack</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="78" width="372" height="170" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="95" text-anchor="start">One replica</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="165,57 165,97"/>
+  <path fill="var(--accent)" d="M165,105L160.5,97L169.5,97Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="260,57 260,179"/>
+  <path fill="var(--accent)" d="M260,187L255.5,179L264.5,179Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="60" y="106" width="130" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="120.6" text-anchor="middle">2 Memtable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="125" y="135.6" text-anchor="middle">sorted, in memory</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="26,158 96,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="150,158 252,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="268,158 374,158"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="151" text-anchor="end">memory</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="374" y="173" text-anchor="end">disk</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="212" y="188" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="287" y="202.6" text-anchor="middle">1 Commit log</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="287" y="217.6" text-anchor="middle">sequential append</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="123,143 123,179"/>
+  <path fill="currentColor" fill-opacity=".8" d="M123,187L118.5,179L127.5,179Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="116" y="175" text-anchor="end">flush later</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="40" y="188" width="150" height="36" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="115" y="202.6" text-anchor="middle">SSTable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="115" y="217.6" text-anchor="middle">immutable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">No read first, no lock, no in-place change.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Coordinator** — the node handling the client request; forwards the write to all RF replicas.
@@ -2416,6 +2791,42 @@ How Cassandra actually answers a read — the single most misunderstood part of 
 **Mental model**
 
 Picture a read as a two-level fan-in. **Level 1 — the cluster:** the coordinator hashes the partition key to find the replica set, then contacts as many replicas as the consistency level (CL) demands — the closest/fastest first, others for digest comparison. **Level 2 — one replica's disk:** that replica must assemble the row from every place a fragment could live: the current **memtable** plus every **SSTable** that might hold cells for this partition. It doesn't blindly scan them all — it uses accelerators (bloom filter to skip SSTables that definitely lack the key, key cache + partition index/summary to jump straight to the byte offset, optional row cache to skip the work entirely) — then **merges** the fragments cell-by-cell, newest write-timestamp wins, tombstones erase. The coordinator then reconciles replica answers, returns the newest, and repairs stale ones (**read repair**). Everything that makes reads slow — too many SSTables, tombstone pileup, wide partitions, high CL — is a consequence of this two-level fan-in.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One replica builds a row from the memtable and the SSTables the bloom filter could not rule out, newest cell winning" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Rebuilding one row on one replica</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="68" y="48" text-anchor="middle">where cells live</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="48" text-anchor="middle">bloom filter</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="56" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="69.6" text-anchor="middle">Memtable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="84.6" text-anchor="middle">city = Rome @ t9</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,73 232,73"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="98" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="111.6" text-anchor="middle">SSTable 3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="126.6" text-anchor="middle">plan = pro @ t5</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="182" y="119" text-anchor="middle">maybe</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,115 156,115"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="208,115 232,115"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="14" y="140" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="161.1" text-anchor="middle">SSTable 2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="182" y="161" text-anchor="middle">no: skip</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="182" width="120" height="34" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="74" y="195.6" text-anchor="middle">SSTable 1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="74" y="210.6" text-anchor="middle">city = Oslo @ t2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="182" y="203" text-anchor="middle">maybe</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="137,199 156,199"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="208,199 232,199"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="232,73 232,199"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="232,136 250,136"/>
+  <path fill="var(--accent)" d="M258,136L250,140.5L250,131.5Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="96" width="126" height="80" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="323" y="117.6" text-anchor="middle">Merge</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="132.6" text-anchor="middle">newest wins</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="147.6" text-anchor="middle">city = Rome</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="323" y="162.6" text-anchor="middle">plan = pro</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">A filter only rules files out; "maybe" still costs a lookup.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2653,6 +3064,48 @@ The on-disk heart of Cassandra: the **LSM-tree** storage model, the immutable **
 **Mental model**
 
 Think of Cassandra's storage as an **append-only log that periodically tidies itself**. Every write lands in memory (memtable) and, when memory fills, is flushed as a brand-new **immutable, sorted file** (SSTable) — Cassandra never edits an SSTable in place. Updates and deletes are *also* just new writes (a newer cell, or a tombstone) in newer SSTables. This makes writes sequential and blazing fast, but it means the truth about a row can be smeared across many files, and dead data (overwritten cells, expired TTLs, old tombstones) accumulates. **Compaction** is the housekeeper: it reads several SSTables, merges them by key, keeps the newest cell per column, drops shadowed/expired data, and writes out fewer, cleaner SSTables — reclaiming space and cutting SSTables-per-read. The **compaction strategy** decides *which* SSTables to merge and *when*, and that choice is a bet about your workload: write-heavy, read-heavy, or time-series.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Compaction merges two SSTables by key, keeps the newest value and drops deleted data past its grace period" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Compaction: many files into one</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="44" text-anchor="middle">Older SSTable</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="24" y="52" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="66.2" text-anchor="middle">a</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="68" y="52" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="66.2" text-anchor="middle">1 @ t1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="24" y="74" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="88.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="68" y="74" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="88.2" text-anchor="middle">4 @ t1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="24" y="96" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="110.2" text-anchor="middle">c</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="68" y="96" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="126" y="110.2" text-anchor="middle">7 @ t1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="44" text-anchor="middle">Newer SSTable</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="216" y="52" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="66.2" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="260" y="52" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="66.2" text-anchor="middle">2 @ t5</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="216" y="74" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="238" y="88.2" text-anchor="middle">c</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="260" y="74" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="318" y="88.2" text-anchor="middle">tombstone @ t6</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="104,120 104,134 190,134 190,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M190,160L185.5,152L194.5,152Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="296,98 296,134 210,134 210,152"/>
+  <path fill="currentColor" fill-opacity=".8" d="M210,160L205.5,152L214.5,152Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="120" y="184" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="198.2" text-anchor="middle">a</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="164" y="184" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="198.2" text-anchor="middle">2 @ t5</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="120" y="206" width="44" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="142" y="220.2" text-anchor="middle">b</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="164" y="206" width="116" height="20" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="222" y="220.2" text-anchor="middle">4 @ t1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="177" text-anchor="middle">New SSTable</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">c vanishes entirely once its tombstone is past gc_grace.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2901,6 +3354,53 @@ The most notorious operational hazard in Cassandra, and the direct cause of a la
 **Mental model**
 
 Internalize one sentence: **a delete is a write.** Cassandra never modifies data on disk; it only appends. So a delete appends a tombstone with a timestamp; at read time, if the tombstone's timestamp is newer than the data it covers, the data reads as absent. The tombstone can't just be dropped immediately, because a replica that missed the delete still has the live data — the tombstone must survive long enough (**gc_grace_seconds**, default 10 days) for **repair** to carry the delete to every replica. Only after that grace period can compaction physically purge the tombstone. Meanwhile, every read of that partition must **scan past the tombstones** to find live data. So tombstones cost you twice: space (they sit around for 10+ days) and read latency (they're scanned on every read until purged). The whole discipline of "modeling to avoid deletes" flows from this.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Replica C misses a delete; after gc_grace the tombstones on A and B are purged, so the live row on C comes back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">How a deleted row comes back</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="48" text-anchor="middle">A</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="48" text-anchor="middle">B</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="48" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="73" text-anchor="start">DELETE while</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="88" text-anchor="start">C is down</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="156" y="58" width="72" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="78.2" text-anchor="middle">tombstone</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="234" y="58" width="72" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="78.2" text-anchor="middle">tombstone</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="58" width="72" height="32" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="78.2" text-anchor="middle">row</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="192,92 192,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M192,112L187.5,104L196.5,104Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,92 270,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,112L265.5,104L274.5,104Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="348,92 348,104"/>
+  <path fill="currentColor" fill-opacity=".8" d="M348,112L343.5,104L352.5,104Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="129" text-anchor="start">gc_grace passes,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="144" text-anchor="start">no repair ran</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="156" y="114" width="72" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="192" y="134.2" text-anchor="middle">nothing</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="234" y="114" width="72" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="270" y="134.2" text-anchor="middle">nothing</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="114" width="72" height="32" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="134.2" text-anchor="middle">row</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="192,148 192,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M192,168L187.5,160L196.5,160Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="270,148 270,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M270,168L265.5,160L274.5,160Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="348,148 348,160"/>
+  <path fill="currentColor" fill-opacity=".8" d="M348,168L343.5,160L352.5,160Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="185" text-anchor="start">Read compares</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="200" text-anchor="start">the replicas</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="156" y="170" width="72" height="32" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="190.2" text-anchor="middle">row</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="234" y="170" width="72" height="32" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="190.2" text-anchor="middle">row</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="312" y="170" width="72" height="32" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="190.2" text-anchor="middle">row</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="226" text-anchor="middle">C's old row is now the only evidence, so it wins.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="243" text-anchor="middle">Repair inside gc_grace gives C the tombstone in time.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3184,6 +3684,44 @@ How Cassandra keeps replicas of the same data in agreement over time, and why th
 
 Think of every replica of a partition as a separate copy that is *usually* right but is allowed to fall behind. Cassandra never blocks a write waiting for all replicas, so at any instant some replicas are stale. Three forces push them back together, on three different timescales. **Hinted handoff** is *seconds-to-hours*: the coordinator stashes writes destined for a briefly-down replica and replays them when it returns — best-effort, bounded, and it gives up after `max_hint_window`. **Read repair** is *at-read-time*: when you actually query a row, Cassandra compares the replicas it touched and pushes the newest version to the stale ones — but only for data someone reads. **`nodetool repair`** is the *comprehensive, scheduled* backstop: it compares *all* data across replicas and streams the differences, whether or not anyone ever reads it. The critical insight: only full repair guarantees that a **delete (tombstone)** propagates to every replica before `gc_grace_seconds` expires. Skip repair and tombstones get purged unevenly, resurrecting deleted rows. Repair isn't optional hygiene — it's a correctness requirement.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="Two Merkle trees compared from the root down lead to the single leaf range that differs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Merkle trees find the one bad range</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="104" y="46" text-anchor="middle">Replica A</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="104,78 60,102"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="104,78 148,102"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,122 38,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="60,122 82,148"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="148,122 126,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="148,122 170,148"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="87" y="58" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="43" y="102" width="34" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="131" y="102" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="21" y="148" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="65" y="148" width="34" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="109" y="148" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="153" y="148" width="34" height="20" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="126" y="184" text-anchor="middle">differs</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="296" y="46" text-anchor="middle">Replica B</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="296,78 252,102"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="296,78 340,102"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="252,122 230,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="252,122 274,148"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="340,122 318,148"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="340,122 362,148"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="279" y="58" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="235" y="102" width="34" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="323" y="102" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="213" y="148" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="257" y="148" width="34" height="20" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="301" y="148" width="34" height="20" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="345" y="148" width="34" height="20" rx="3"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="318" y="184" text-anchor="middle">differs</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="208" text-anchor="middle">Equal hashes prune a whole branch;</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="223" text-anchor="middle">only the differing range is streamed.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Anti-entropy** — the general process of detecting and reconciling divergence between replicas.
@@ -3385,6 +3923,45 @@ The richer data-modeling tools Cassandra gives you *inside* a row — **collecti
 **Mental model**
 
 Cassandra stores data as partitions of rows, and everything here bends around that. **Collections and UDTs** let a single row hold a small, bounded group of values without a separate table — each element is physically a **cell**, so they're cheap for small groups and dangerous for large ones. **Counters** are a special column type with read-modify-write semantics because distributed increment can't be last-write-wins. **Static columns** attach one value to a whole partition. Then indexing: relational databases assume a global index you can query freely; Cassandra can't, because data is sharded by partition key across nodes. A **secondary index** is a *local* index on each node, so querying it without a partition key means **scatter-gather across every node** — fine occasionally, disastrous as a routine access pattern. The senior instinct is: when you need to query by a non-key column at scale, the default answer is usually **"make another table"** (denormalize), and reach for SAI/2i/MV only when a second table is genuinely worse.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A secondary index query without a partition key asks every node; a second table keyed by email asks one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Find a user by email</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="200,40 200,232"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="46" text-anchor="middle">Secondary index</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="51" y="60" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="101" y="78.1" text-anchor="middle">coordinator</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="99.6,89.4 45,145.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M39.5,151.2L41.8,142.4L48.3,148.7Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="29" cy="162" r="13"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="100.1,89.8 75.1,141.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M71.6,148.5L71,139.3L79.1,143.3Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="65" cy="162" r="13"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101,90 101,139"/>
+  <path fill="currentColor" fill-opacity=".8" d="M101,147L96.5,139L105.5,139Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="101" cy="162" r="13"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="101.9,89.8 126.9,141.3"/>
+  <path fill="currentColor" fill-opacity=".8" d="M130.4,148.5L122.9,143.3L131,139.3Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="137" cy="162" r="13"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="102.4,89.4 157,145.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M162.5,151.2L153.7,148.7L160.2,142.4Z"/>
+  <circle fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" cx="173" cy="162" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="204" text-anchor="middle">each node indexes only</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="101" y="219" text-anchor="middle">its own rows: ask them all</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="46" text-anchor="middle">users_by_email</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="249" y="60" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="299" y="78.1" text-anchor="middle">coordinator</text>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="227" cy="162" r="13"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="263" cy="162" r="13"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="299" cy="162" r="13"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="299.9,89.8 324.9,141.3"/>
+  <path fill="var(--accent)" d="M328.4,148.5L320.9,143.3L329,139.3Z"/>
+  <circle fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" cx="335" cy="162" r="13"/>
+  <circle fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" cx="371" cy="162" r="13"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="204" text-anchor="middle">email is the partition key:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="299" y="219" text-anchor="middle">its hash says where to look</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3670,6 +4247,48 @@ The two features people reach for when they want SQL-style transactional behavio
 
 Start from the default: Cassandra writes are dumb-fast and dumb-simple — append with a timestamp, last write wins, no read, no lock, no coordination. Everything in this topic is what you bolt on when that isn't enough, and each bolt-on trades away Cassandra's core advantage (cheap, uncoordinated writes) for a guarantee. **LWT** buys you *linearizable conditional writes* by running a Paxos consensus round among the replicas — four round-trips, so ~4× latency and much lower throughput; you use it sparingly for correctness-critical uniqueness/CAS (unique usernames, optimistic concurrency). **Batches** buy you *atomicity across statements* via a batchlog — all-or-nothing eventually — but **not** isolation and **not** speed. The universal mistake is treating a batch like a SQL transaction for performance: a multi-partition batch actually *overloads one coordinator* and is slower than firing the writes in parallel. The right frame: use LWT rarely, use logged batches only to keep a few related (ideally same-partition) tables in sync atomically, and use parallel async writes for throughput.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A normal write is one round trip while a lightweight transaction needs four: prepare, read, propose, commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">IF NOT EXISTS costs four round trips</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="28" width="104" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="66" y="45.1" text-anchor="middle">coordinator</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="262" y="28" width="90" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="307" y="45.1" text-anchor="middle">replicas</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,54 66,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="307,54 307,96"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="66,122 66,270"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="307,122 307,270"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="72" text-anchor="middle">write, ack</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="66,78 297,78"/>
+  <path fill="currentColor" fill-opacity=".8" d="M305,78L297,82.5L297,73.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="307,87 76,87"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,87L76,82.5L76,91.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="352" y="82" text-anchor="middle">1 trip</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="186" y="115" text-anchor="middle">Lightweight transaction (Paxos)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="136" text-anchor="middle">prepare, promise</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,142 297,142"/>
+  <path fill="var(--accent)" d="M305,142L297,146.5L297,137.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="307,151 76,151"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,151L76,146.5L76,155.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="171" text-anchor="middle">read the current value</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,177 297,177"/>
+  <path fill="var(--accent)" d="M305,177L297,181.5L297,172.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="307,186 76,186"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,186L76,181.5L76,190.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="206" text-anchor="middle">propose, accept</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,212 297,212"/>
+  <path fill="var(--accent)" d="M305,212L297,216.5L297,207.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="307,221 76,221"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,221L76,216.5L76,225.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186" y="241" text-anchor="middle">commit, ack</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="66,247 297,247"/>
+  <path fill="var(--accent)" d="M305,247L297,251.5L297,242.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="307,256 76,256"/>
+  <path fill="currentColor" fill-opacity=".8" d="M68,256L76,251.5L76,260.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="352" y="200" text-anchor="middle">4 trips</text>
+</svg>
+```
+
 **Key terms**
 
 - **Last-write-wins (LWW)** — default conflict resolution; the write with the highest timestamp wins, no locking.
@@ -3933,6 +4552,49 @@ The patterns that make Cassandra worth choosing in the first place. Cassandra is
 **Mental model**
 
 Every Cassandra table is a distributed hash map of **partitions**, and inside each partition is a **sorted list of rows**. So the entire modeling game is two decisions: what makes a partition (the **partition key** → which node), and what orders rows inside it (the **clustering columns** → sort order on disk). For time-series you almost always want `PRIMARY KEY ((entity, time_bucket), ts)` with `CLUSTERING ORDER BY (ts DESC)` — partition by the thing you query (a sensor, a conversation, a user) combined with a time bucket to bound partition growth, then cluster by timestamp descending so the newest data is at the start of the partition and "latest N" is a cheap `LIMIT N`. Writes are append-only inserts, which is exactly what Cassandra's LSM write path is fastest at. You never update or delete rows in the hot path — you let **TTL** expire them and let **TWCS** drop whole expired SSTables. Reads slice a contiguous range of clustering values within a single partition, which is a sequential scan of sorted data — the fastest read Cassandra can do.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Readings are partitioned by sensor and day, newest first, and the oldest day is dropped whole once expired" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Old days drop off whole</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="52" text-anchor="middle">day 1</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="62" width="64" height="17" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="82" width="64" height="17" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="102" width="64" height="17" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="122" width="64" height="17" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="20" y="142" width="64" height="17" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="126" y="52" text-anchor="middle">day 2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="62" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="82" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="102" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="122" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="94" y="142" width="64" height="17" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="52" text-anchor="middle">day 3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="62" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="82" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="102" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="122" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="142" width="64" height="17" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="274" y="52" text-anchor="middle">day 4</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="62" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="82" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="102" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="122" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="242" y="142" width="64" height="17" rx="3"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="348" y="52" text-anchor="middle">day 5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="316" y="102" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="122" width="64" height="17" rx="3"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="142" width="64" height="17" rx="3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,89 74,133"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="30,133 74,89"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="348" y="94" text-anchor="middle">newest</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,172 20,178 84,178 84,172"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="52" y="194" text-anchor="middle">past TTL</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="94,172 94,178 380,178 380,172"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="237" y="194" text-anchor="middle">still live: append only, newest first</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="220" text-anchor="middle">Each day is its own partition, so none grows without limit.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="237" text-anchor="middle">TWCS drops the expired file; no per-row deletes.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4234,6 +4896,61 @@ The day-2 reality of running a Cassandra cluster: the operational toolkit you us
 
 Cassandra is **masterless**, so operations are inherently node-by-node and stream-based — there is no leader to coordinate a cluster-wide change, so most operations mutate one node at a time while the ring keeps serving. Two mental anchors: (1) **data movement is streaming** — adding, removing, replacing, or repairing a node all boil down to nodes streaming SSTables to each other over the network, and your job is to watch that streaming (`nodetool netstats`) and let it finish before the next step. (2) **the ring owns ranges, not you** — each node owns token ranges (many, via vnodes); when topology changes, ownership shifts and data has to follow. That's why after adding a node you must run `cleanup` on the *old* nodes (they still hold data they no longer own), and why removing a node means its ranges must be re-streamed to new owners first. Almost every ops mistake is a violation of "let the streaming finish, then reconcile ownership."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A new node takes over two of four ranges; the old node keeps stale copies until cleanup runs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Adding a node: why cleanup matters</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="50" text-anchor="middle">Node A</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="50" text-anchor="middle">New node</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="81" text-anchor="start">Before</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="60" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="80.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="162" y="60" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="80.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="192" y="60" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="80.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="222" y="60" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="80.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="60" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="60" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="328" y="60" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="358" y="60" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="124" text-anchor="start">New node has</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="139" text-anchor="start">streamed</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="130.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="162" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="130.2" text-anchor="middle">2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="192" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="130.2" text-anchor="middle">3</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="222" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="130.2" text-anchor="middle">4</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="110" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="110" width="28" height="32" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="130.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="358" y="110" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="130.2" text-anchor="middle">4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="174" text-anchor="start">After cleanup</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="189" text-anchor="start">on node A</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="132" y="160" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="146" y="180.2" text-anchor="middle">1</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="162" y="160" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176" y="180.2" text-anchor="middle">2</text>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="192" y="160" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="222" y="160" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="268" y="160" width="28" height="32" rx="3"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="298" y="160" width="28" height="32" rx="3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="328" y="160" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="342" y="180.2" text-anchor="middle">3</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="358" y="160" width="28" height="32" rx="3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="372" y="180.2" text-anchor="middle">4</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="30" y="214" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="224" text-anchor="start">stale copy, still using disk</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="236" y="214" width="12" height="12" rx="2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="254" y="224" text-anchor="start">range it now owns</text>
+</svg>
+```
+
 **Key terms**
 
 - **`nodetool`** — the JMX-backed admin CLI; the primary tool for observing and operating a node.
@@ -4524,6 +5241,25 @@ How to make a Cassandra cluster fast and how to prove it's fast — the levers a
 
 Cassandra performance is a **tail-latency** problem, not an average problem — a p50 of 2ms with a p99 of 800ms means 1% of your users are having a terrible time, and that 1% is what pages you. So you think in **percentiles**, and you reason about what makes the tail spike: a **GC pause** freezes a node for hundreds of ms and can make it drop messages or flap; a **wide partition** turns one read into a massive scan; **tombstones** force a read to wade through deleted data; **too many SSTables per read** (compaction falling behind) multiplies disk seeks. Writes are almost never the bottleneck — the LSM path is fast by design — so when latency is bad, you look at the **read path** and at **GC**. And you don't guess: you read the metrics. `nodetool tablehistograms` tells you SSTables-per-read and partition size; `tpstats` tells you dropped mutations and blocked pools; tracing tells you where a specific query spends its time. Measure, find the bottleneck (CPU vs disk IO vs GC vs network vs a hot partition), then pull the right lever.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A latency distribution with a low p50 and a long tail reaching p99, and the usual causes of the tail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The tail is what pages you</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="24,190 27,188.3 30,183.9 33,177.5 36,169.7 39,160.9 42,151.8 45,142.4 48,133.2 51,124.3 54,115.9 57,108.1 60,100.9 63,94.4 66,88.7 69,83.7 72,79.5 75,76 78,73.1 81,71 84,69.5 87,68.6 90,68.2 93,68.3 96,68.9 99,69.9 102,71.3 105,73 108,75 111,77.3 114,79.8 117,82.4 120,85.2 123,88.2 126,91.2 129,94.3 132,97.5 135,100.7 138,103.9 141,107.1 144,110.3 147,113.5 150,116.6 153,119.7 156,122.7 159,125.7 162,128.6 165,131.4 168,134.2 171,136.8 174,139.4 177,141.9 180,144.3 183,146.6 186,148.8 189,150.9 192,153 195,155 198,156.8 201,158.6 204,160.4 207,162 210,163.6 213,165.1 216,166.5 219,167.8 222,169.1 225,170.3 228,171.5 231,172.6 234,173.6 237,174.6 240,175.5 243,176.4 246,177.2 249,178 252,178.7 255,179.4 258,180.1 261,180.7 264,181.3 267,181.8 270,182.4 273,182.8 276,183.3 279,183.7 282,184.1 285,184.5 288,184.9 291,185.2 294,185.5 297,185.8 300,186.1 303,186.3 306,186.6 309,186.8 312,187 315,187.2 318,187.4 321,187.6 324,187.8 327,187.9 330,188 333,188.2 336,188.3 339,188.4 342,188.5 345,188.6 348,188.7 351,188.8 354,188.9 357,189 360,189 363,189.1 366,189.2 369,189.2 372,189.3 375,189.3 378,189.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,190 384,190"/>
+  <path fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" d="M264,181.3L267,181.8L270,182.4L273,182.8L276,183.3L279,183.7L282,184.1L285,184.5L288,184.9L291,185.2L294,185.5L297,185.8L300,186.1L303,186.3L306,186.6L309,186.8L312,187L315,187.2L318,187.4L321,187.6L324,187.8L327,187.9L330,188L333,188.2L336,188.3L339,188.4L342,188.5L345,188.6L348,188.7L351,188.8L354,188.9L357,189L360,189L363,189.1L366,189.2L369,189.2L372,189.3L375,189.3L378,189.4L378,190L264,190Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="108,56 108,190"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="100" y="50" text-anchor="middle">p50 2 ms</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="264,152 264,190"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="268" y="146" text-anchor="middle">p99 800 ms</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="60" text-anchor="middle">What fattens the tail</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="78" text-anchor="middle">GC pauses, wide partitions,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="93" text-anchor="middle">tombstones, many SSTables</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="108" text-anchor="middle">per read</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="208" text-anchor="middle">latency, not to scale</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="234" text-anchor="middle">A healthy p50 can hide a p99 that hurts 1% of requests.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Latency percentiles (p50/p95/p99/p999)** — the distribution of request latency; p99/p999 (tail) is what matters most.
@@ -4759,6 +5495,51 @@ This is the topic where Cassandra earns its reputation. The pitch — "always-on
 **Mental model**
 
 Picture two datacenters, `dc1` and `dc2`, each holding a **complete** copy of the keyspace at RF 3. That is the whole trick: DCs are not shards of each other, they are full mirrors kept in sync asynchronously. A client in region 1 talks to `dc1` at **LOCAL_QUORUM** — it needs 2 of the 3 local replicas to ack, and it never waits on the cross-Atlantic hop to `dc2`. The coordinator still forwards the write to `dc2` (one forwarder node per remote DC fans it out to the local replicas there), but that propagation is asynchronous and off the client's critical path. Availability falls out of this naturally: lose a node, the other two local replicas satisfy LOCAL_QUORUM; lose a rack, replicas on other racks cover it; lose an entire DC, the surviving DC keeps serving its own clients with zero coordination from the dead one. There is no leader to elect, no failover event, no split brain — just a ring that keeps answering.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A client waits for two of three replicas in its own datacenter while the write travels asynchronously to a full copy in the other" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">LOCAL_QUORUM: wait only for your own DC</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="50" y="28" width="96" height="26" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="45.1" text-anchor="middle">client</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,55 98,79"/>
+  <path fill="var(--accent)" d="M98,87L93.5,79L102.5,79Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="10" y="64" width="176" height="164" rx="8"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="214" y="64" width="176" height="164" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="22" y="82" text-anchor="start">dc1</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="378" y="82" text-anchor="end">dc2</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="48" y="88" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="106.1" text-anchor="middle">coordinator</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,117 48.6,150.5"/>
+  <path fill="var(--accent)" d="M42,155L46.1,146.8L51.1,154.2Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="18" y="156" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="174.1" text-anchor="middle">A</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="98,117 98,147"/>
+  <path fill="var(--accent)" d="M98,155L93.5,147L102.5,147Z"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="74" y="156" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="174.1" text-anchor="middle">B</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,117 147.4,150.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M154,155L144.9,154.2L149.9,146.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="130" y="156" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="174.1" text-anchor="middle">C</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="70" y="204" text-anchor="middle">2 of 3 acks: done</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="219" text-anchor="middle">C still gets the write</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="150,102 243,102"/>
+  <path fill="currentColor" fill-opacity=".8" d="M251,102L243,106.5L243,97.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="252" y="88" width="100" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="302" y="106.1" text-anchor="middle">forwarder A</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="286,117 268,148.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M264,155L264.1,145.8L271.9,150.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="318,117 336,148.1"/>
+  <path fill="currentColor" fill-opacity=".8" d="M340,155L332.1,150.3L339.9,145.8Z"/>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="240" y="156" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="264" y="174.1" text-anchor="middle">B</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="316" y="156" width="48" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="340" y="174.1" text-anchor="middle">C</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="204" text-anchor="middle">a full copy, not a shard</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="302" y="219" text-anchor="middle">no ack awaited</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="258" text-anchor="middle">One trip between DCs, off the client's critical path.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5028,6 +5809,49 @@ The map of the modern Cassandra world and, just as importantly, how to decide wh
 
 Think in three concentric rings. The **core** is Apache Cassandra the database — 4.x made it boringly reliable, 5.0 made it more capable (real indexes with SAI, real multi-partition transactions with Accord, vectors for AI). Around it is the **application ring**: your app never touches the ring directly, it goes through a **driver**, and most of your latency and correctness wins live there — prepared statements, token-aware routing, idempotent retries. Around *that* is the **ecosystem ring**: operational tools (Reaper for repair, Medusa for backups, `nodetool`), API gateways (Stargate), analytics (Spark connector, CDC), and managed platforms (Astra, Keyspaces) that trade control for no-ops. Sitting outside all three are the **alternatives** — DynamoDB, Scylla, Mongo, HBase, Redis, Postgres — each occupying a different point on the managed-vs-control, model, and consistency axes. Choosing well means knowing which ring your problem actually lives in.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Decision flow between Postgres, DynamoDB and Cassandra" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Try to talk yourself out of it</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="36" width="198" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="53.6" text-anchor="middle">Joins, ad-hoc queries</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="68.6" text-anchor="middle">or ACID across entities?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,57 260,57"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,57L260,61.5L260,52.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="50" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="41" width="116" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="61.1" text-anchor="middle">Postgres</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,79 113,89"/>
+  <path fill="var(--accent)" d="M113,97L108.5,89L117.5,89Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="92" text-anchor="start">no</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="98" width="198" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="115.6" text-anchor="middle">Huge writes or always-on</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="130.6" text-anchor="middle">regions, known queries?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,119 260,119"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,119L260,123.5L260,114.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="112" text-anchor="middle">no</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="103" width="116" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="123.1" text-anchor="middle">Postgres</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,141 113,151"/>
+  <path fill="var(--accent)" d="M113,159L108.5,151L117.5,151Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="154" text-anchor="start">yes</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="160" width="198" height="42" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="177.6" text-anchor="middle">All-in on AWS and</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="192.6" text-anchor="middle">want zero ops?</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="214,181 260,181"/>
+  <path fill="currentColor" fill-opacity=".8" d="M268,181L260,185.5L260,176.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="239" y="174" text-anchor="middle">yes</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="165" width="116" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="185.1" text-anchor="middle">DynamoDB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="113,203 113,213"/>
+  <path fill="var(--accent)" d="M113,221L108.5,213L117.5,213Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="122" y="216" text-anchor="start">no</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="222" width="198" height="32" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="113" y="242.1" text-anchor="middle">Cassandra</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="235" text-anchor="start">or a managed form</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="228" y="250" text-anchor="start">such as Astra</text>
+</svg>
+```
+
 **Key terms**
 
 - **SAI (Storage-Attached Indexing)** — Cassandra 5.0's new secondary-index standard; far better than legacy 2i, supports numeric ranges and text, one index infrastructure per table.
@@ -5265,6 +6089,60 @@ Cassandra modeling is a fixed pipeline, and interviews reward running it out lou
 6. **Mind tombstones and compaction.** Delete-heavy or TTL data → TWCS and avoid the queue pattern. Wide time-series → TWCS + TTL.
 
 Diagnosis is the same pipeline run backwards: a symptom (hot node, timeout, latency spike, resurrected row) points to exactly one broken step.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Six modeling steps read downwards to design; each has the symptom that points back to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Design downwards, diagnose leftwards</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="46" text-anchor="middle">Modeling step</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="305" y="46" text-anchor="middle">Symptom</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="54" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="72.1" text-anchor="middle">1 Access patterns</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="54" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="72.1" text-anchor="middle">needs ALLOW FILTERING</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,68 174,68"/>
+  <path fill="var(--accent)" d="M166,68L174,63.5L174,72.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,83 89,84.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M89,92.5L84.5,84.5L93.5,84.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="93" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="111.1" text-anchor="middle">2 Partition key</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="93" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="111.1" text-anchor="middle">one node overloaded</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,107 174,107"/>
+  <path fill="var(--accent)" d="M166,107L174,102.5L174,111.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,122 89,123.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M89,131.5L84.5,123.5L93.5,123.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="132" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="150.1" text-anchor="middle">3 Clustering order</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="132" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="150.1" text-anchor="middle">latest N reads it all</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,146 174,146"/>
+  <path fill="var(--accent)" d="M166,146L174,141.5L174,150.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,161 89,162.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M89,170.5L84.5,162.5L93.5,162.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="171" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="189.1" text-anchor="middle">4 Partition size</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="171" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="189.1" text-anchor="middle">a partition reaches 5GB</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,185 174,185"/>
+  <path fill="var(--accent)" d="M166,185L174,180.5L174,189.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,200 89,201.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M89,209.5L84.5,201.5L93.5,201.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="210" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="228.1" text-anchor="middle">5 Consistency level</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="210" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="228.1" text-anchor="middle">stale reads</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,224 174,224"/>
+  <path fill="var(--accent)" d="M166,224L174,219.5L174,228.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="89,239 89,240.5"/>
+  <path fill="currentColor" fill-opacity=".8" d="M89,248.5L84.5,240.5L93.5,240.5Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="249" width="150" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="89" y="267.1" text-anchor="middle">6 Tombstones</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="224" y="249" width="162" height="28" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="305" y="267.1" text-anchor="middle">reads time out</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="222,263 174,263"/>
+  <path fill="var(--accent)" d="M166,263L174,258.5L174,267.5Z"/>
+</svg>
+```
 
 **Key terms**
 

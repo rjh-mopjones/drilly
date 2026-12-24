@@ -42,6 +42,24 @@ The probability and statistics toolkit that every quant interview is built on, b
 
 Think of a random variable as a machine that outputs numbers with a distribution, and think of statistics as running that machine and trying to reverse-engineer its settings. Two mental moves recur. First, **expectation is a linear operator** and variance is not: E[aX+bY]=a*E[X]+b*E[Y] always, but Var(X+Y)=Var(X)+Var(Y)+2*Cov(X,Y), so the cross term (covariance) is where all portfolio diversification lives. Second, **conditioning is just updating your bet as information arrives**: E[X|Y] is itself a random variable (a function of Y), and averaging it back over Y recovers the unconditional mean — that is the law of iterated expectations, the single most-used identity in quant finance. On the inference side, the LLN says averages converge to the truth, and the CLT says the *error* around that truth is Gaussian and shrinks like 1/sqrt(n). Almost every "how accurate is my estimate" question is a CLT question in disguise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A lopsided population, and the bell-shaped, narrowing distributions of its sample mean for n and 4n draws" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Averages turn a lopsided shape into a bell</text>
+  <polygon fill="currentColor" fill-opacity=".08" stroke="none" points="20,116 20,116 24.6,105.6 29.2,96.6 33.9,88.9 38.5,82.4 43.1,76.9 47.8,72.3 52.4,68.5 57,65.4 61.6,63 66.2,61.2 70.9,59.8 75.5,59 80.1,58.4 84.8,58.3 89.4,58.4 94,58.8 98.6,59.4 103.2,60.2 107.9,61.1 112.5,62.2 117.1,63.4 121.8,64.7 126.4,66 131,67.4 135.6,68.9 140.2,70.4 144.9,71.9 149.5,73.4 154.1,74.9 158.8,76.4 163.4,77.9 168,79.3 172.6,80.8 177.2,82.2 181.9,83.6 186.5,85 191.1,86.3 195.8,87.6 200.4,88.8 205,90.1 209.6,91.2 214.2,92.4 218.9,93.5 223.5,94.5 228.1,95.6 232.8,96.5 237.4,97.5 242,98.4 246.6,99.3 251.2,100.1 255.9,100.9 260.5,101.6 265.1,102.4 269.8,103.1 274.4,103.7 279,104.4 283.6,105 288.2,105.6 292.9,106.1 297.5,106.6 302.1,107.1 306.8,107.6 311.4,108 316,108.5 320.6,108.9 325.2,109.3 329.9,109.6 334.5,110 339.1,110.3 343.8,110.6 348.4,110.9 353,111.2 357.6,111.5 362.2,111.7 366.9,112 371.5,112.2 376.1,112.4 380.8,112.6 385.4,112.8 390,113 390,116"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="20,116 24.6,105.6 29.2,96.6 33.9,88.9 38.5,82.4 43.1,76.9 47.8,72.3 52.4,68.5 57,65.4 61.6,63 66.2,61.2 70.9,59.8 75.5,59 80.1,58.4 84.8,58.3 89.4,58.4 94,58.8 98.6,59.4 103.2,60.2 107.9,61.1 112.5,62.2 117.1,63.4 121.8,64.7 126.4,66 131,67.4 135.6,68.9 140.2,70.4 144.9,71.9 149.5,73.4 154.1,74.9 158.8,76.4 163.4,77.9 168,79.3 172.6,80.8 177.2,82.2 181.9,83.6 186.5,85 191.1,86.3 195.8,87.6 200.4,88.8 205,90.1 209.6,91.2 214.2,92.4 218.9,93.5 223.5,94.5 228.1,95.6 232.8,96.5 237.4,97.5 242,98.4 246.6,99.3 251.2,100.1 255.9,100.9 260.5,101.6 265.1,102.4 269.8,103.1 274.4,103.7 279,104.4 283.6,105 288.2,105.6 292.9,106.1 297.5,106.6 302.1,107.1 306.8,107.6 311.4,108 316,108.5 320.6,108.9 325.2,109.3 329.9,109.6 334.5,110 339.1,110.3 343.8,110.6 348.4,110.9 353,111.2 357.6,111.5 362.2,111.7 366.9,112 371.5,112.2 376.1,112.4 380.8,112.6 385.4,112.8 390,113"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,116 390,116"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="392" y="72" text-anchor="end">one draw: lopsided</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="50,246 51.7,246 53.3,245.9 55,245.9 56.7,245.9 58.3,245.9 60,245.9 61.7,245.8 63.3,245.8 65,245.8 66.7,245.7 68.3,245.6 70,245.5 71.7,245.4 73.3,245.3 75,245.2 76.7,245 78.3,244.8 80,244.6 81.7,244.4 83.3,244.1 85,243.7 86.7,243.3 88.3,242.9 90,242.4 91.7,241.8 93.3,241.2 95,240.4 96.7,239.7 98.3,238.8 100,237.8 101.7,236.8 103.3,235.6 105,234.4 106.7,233 108.3,231.6 110,230.1 111.7,228.5 113.3,226.8 115,225 116.7,223.1 118.3,221.2 120,219.3 121.7,217.3 123.3,215.3 125,213.2 126.7,211.2 128.3,209.3 130,207.3 131.7,205.4 133.3,203.7 135,202 136.7,200.4 138.3,199 140,197.7 141.7,196.6 143.3,195.7 145,195 146.7,194.4 148.3,194.1 150,194 151.7,194.1 153.3,194.4 155,195 156.7,195.7 158.3,196.6 160,197.7 161.7,199 163.3,200.4 165,202 166.7,203.7 168.3,205.4 170,207.3 171.7,209.3 173.3,211.2 175,213.2 176.7,215.3 178.3,217.3 180,219.3 181.7,221.2 183.3,223.1 185,225 186.7,226.8 188.3,228.5 190,230.1 191.7,231.6 193.3,233 195,234.4 196.7,235.6 198.3,236.8 200,237.8 201.7,238.8 203.3,239.7 205,240.4 206.7,241.2 208.3,241.8 210,242.4 211.7,242.9 213.3,243.3 215,243.7 216.7,244.1 218.3,244.4 220,244.6 221.7,244.8 223.3,245 225,245.2 226.7,245.3 228.3,245.4 230,245.5 231.7,245.6 233.3,245.7 235,245.8 236.7,245.8 238.3,245.8 240,245.9 241.7,245.9 243.3,245.9 245,245.9 246.7,245.9 248.3,246 250,246"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="50,246 51.7,246 53.3,246 55,246 56.7,246 58.3,246 60,246 61.7,246 63.3,246 65,246 66.7,246 68.3,246 70,246 71.7,246 73.3,246 75,246 76.7,246 78.3,246 80,246 81.7,246 83.3,246 85,246 86.7,246 88.3,246 90,246 91.7,246 93.3,246 95,246 96.7,246 98.3,246 100,245.9 101.7,245.9 103.3,245.8 105,245.7 106.7,245.6 108.3,245.4 110,245.1 111.7,244.7 113.3,244.1 115,243.2 116.7,242.1 118.3,240.6 120,238.7 121.7,236.3 123.3,233.3 125,229.6 126.7,225.2 128.3,220.1 130,214.2 131.7,207.5 133.3,200.3 135,192.6 136.7,184.5 138.3,176.5 140,168.6 141.7,161.3 143.3,154.8 145,149.4 146.7,145.4 148.3,142.9 150,142 151.7,142.9 153.3,145.4 155,149.4 156.7,154.8 158.3,161.3 160,168.6 161.7,176.5 163.3,184.5 165,192.6 166.7,200.3 168.3,207.5 170,214.2 171.7,220.1 173.3,225.2 175,229.6 176.7,233.3 178.3,236.3 180,238.7 181.7,240.6 183.3,242.1 185,243.2 186.7,244.1 188.3,244.7 190,245.1 191.7,245.4 193.3,245.6 195,245.7 196.7,245.8 198.3,245.9 200,245.9 201.7,246 203.3,246 205,246 206.7,246 208.3,246 210,246 211.7,246 213.3,246 215,246 216.7,246 218.3,246 220,246 221.7,246 223.3,246 225,246 226.7,246 228.3,246 230,246 231.7,246 233.3,246 235,246 236.7,246 238.3,246 240,246 241.7,246 243.3,246 245,246 246.7,246 248.3,246 250,246"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,246 390,246"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="150,46 150,246"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="262" text-anchor="middle">true mean</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="172" y="152" text-anchor="start">average of 4n draws</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="212" text-anchor="start">average of n draws</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">Error shrinks like 1/sqrt(n): 4 times the data halves it.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Expectation E[X]** — the probability-weighted average; sum_i p_i*x_i (discrete) or integral x*f(x) dx (continuous).
@@ -324,6 +342,30 @@ The specific probability distributions a quant must know cold, and — more impo
 **Mental model**
 
 Hold two pictures side by side. The **Normal** is the smooth, symmetric bell — fully described by its mean and variance, with tails that decay so fast that a 5-sigma move is essentially impossible (once in ~14,000 years of trading days). It is mathematically gorgeous and empirically wrong in the tails. The **lognormal** is what you get when you exponentiate a Normal: prices can't go negative and percentage changes compound multiplicatively, so log-price is the natural additive quantity — model ln(S) as a Normal random walk and S automatically becomes lognormal, positive and right-skewed. The third picture is the **real return distribution**: more peaked in the middle, with much fatter tails than Normal (excess kurtosis often 3-10+), a left skew in equities, and volatility that clusters in bursts. The mental discipline is to always ask "what does the Normal assumption cost me here?" The answer, almost always, is that it prices tail events as far rarer than they are — which is exactly the risk that blows up trading desks.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Normal and fat-tailed return densities with the same variance, and the left tail magnified" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same variance, very different tails</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="20,145.9 22.2,145.9 24.5,145.9 26.8,145.9 29,145.9 31.2,145.9 33.5,145.9 35.8,145.9 38,145.9 40.2,145.9 42.5,145.9 44.8,145.9 47,145.9 49.2,145.9 51.5,145.9 53.8,145.9 56,145.9 58.2,145.8 60.5,145.8 62.8,145.8 65,145.8 67.2,145.8 69.5,145.8 71.8,145.8 74,145.8 76.2,145.7 78.5,145.7 80.8,145.7 83,145.7 85.2,145.7 87.5,145.6 89.8,145.6 92,145.6 94.2,145.5 96.5,145.5 98.8,145.5 101,145.4 103.2,145.4 105.5,145.3 107.8,145.2 110,145.2 112.2,145.1 114.5,145 116.8,144.9 119,144.8 121.2,144.7 123.5,144.5 125.8,144.4 128,144.2 130.2,144 132.5,143.7 134.8,143.5 137,143.2 139.2,142.8 141.5,142.4 143.8,141.9 146,141.4 148.2,140.8 150.5,140 152.8,139.2 155,138.2 157.2,137 159.5,135.6 161.8,134 164,132.1 166.2,129.9 168.5,127.3 170.8,124.2 173,120.7 175.2,116.7 177.5,112.1 179.8,106.9 182,101.3 184.2,95.1 186.5,88.8 188.8,82.4 191,76.3 193.2,71 195.5,66.8 197.8,64.2 200,63.2 202.2,64.2 204.5,66.8 206.8,71 209,76.3 211.2,82.4 213.5,88.8 215.8,95.1 218,101.3 220.2,106.9 222.5,112.1 224.8,116.7 227,120.7 229.2,124.2 231.5,127.3 233.8,129.9 236,132.1 238.2,134 240.5,135.6 242.8,137 245,138.2 247.2,139.2 249.5,140 251.8,140.8 254,141.4 256.2,141.9 258.5,142.4 260.8,142.8 263,143.2 265.2,143.5 267.5,143.7 269.8,144 272,144.2 274.2,144.4 276.5,144.5 278.8,144.7 281,144.8 283.2,144.9 285.5,145 287.8,145.1 290,145.2 292.2,145.2 294.5,145.3 296.8,145.4 299,145.4 301.2,145.5 303.5,145.5 305.8,145.5 308,145.6 310.2,145.6 312.5,145.6 314.8,145.7 317,145.7 319.2,145.7 321.5,145.7 323.8,145.7 326,145.8 328.2,145.8 330.5,145.8 332.8,145.8 335,145.8 337.2,145.8 339.5,145.8 341.8,145.8 344,145.9 346.2,145.9 348.5,145.9 350.8,145.9 353,145.9 355.2,145.9 357.5,145.9 359.8,145.9 362,145.9 364.2,145.9 366.5,145.9 368.8,145.9 371,145.9 373.2,145.9 375.5,145.9 377.8,145.9 380,145.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="20,146 22.2,146 24.5,146 26.8,146 29,146 31.2,146 33.5,146 35.8,146 38,146 40.2,146 42.5,146 44.8,146 47,146 49.2,146 51.5,146 53.8,146 56,146 58.2,146 60.5,146 62.8,146 65,146 67.2,146 69.5,146 71.8,146 74,146 76.2,146 78.5,146 80.8,146 83,146 85.2,146 87.5,146 89.8,145.9 92,145.9 94.2,145.9 96.5,145.9 98.8,145.8 101,145.8 103.2,145.7 105.5,145.6 107.8,145.5 110,145.4 112.2,145.3 114.5,145.1 116.8,144.9 119,144.6 121.2,144.3 123.5,144 125.8,143.6 128,143.1 130.2,142.5 132.5,141.9 134.8,141.1 137,140.3 139.2,139.3 141.5,138.3 143.8,137.1 146,135.7 148.2,134.3 150.5,132.7 152.8,131 155,129.2 157.2,127.2 159.5,125.2 161.8,123 164,120.8 166.2,118.5 168.5,116.1 170.8,113.8 173,111.4 175.2,109.1 177.5,106.9 179.8,104.7 182,102.7 184.2,100.8 186.5,99.1 188.8,97.7 191,96.4 193.2,95.4 195.5,94.7 197.8,94.3 200,94.1 202.2,94.3 204.5,94.7 206.8,95.4 209,96.4 211.2,97.7 213.5,99.1 215.8,100.8 218,102.7 220.2,104.7 222.5,106.9 224.8,109.1 227,111.4 229.2,113.8 231.5,116.1 233.8,118.5 236,120.8 238.2,123 240.5,125.2 242.8,127.2 245,129.2 247.2,131 249.5,132.7 251.8,134.3 254,135.7 256.2,137.1 258.5,138.3 260.8,139.3 263,140.3 265.2,141.1 267.5,141.9 269.8,142.5 272,143.1 274.2,143.6 276.5,144 278.8,144.3 281,144.6 283.2,144.9 285.5,145.1 287.8,145.3 290,145.4 292.2,145.5 294.5,145.6 296.8,145.7 299,145.8 301.2,145.8 303.5,145.9 305.8,145.9 308,145.9 310.2,145.9 312.5,146 314.8,146 317,146 319.2,146 321.5,146 323.8,146 326,146 328.2,146 330.5,146 332.8,146 335,146 337.2,146 339.5,146 341.8,146 344,146 346.2,146 348.5,146 350.8,146 353,146 355.2,146 357.5,146 359.8,146 362,146 364.2,146 366.5,146 368.8,146 371,146 373.2,146 375.5,146 377.8,146 380,146"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="16,146 386,146"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="16" y="130" text-anchor="start">big losses</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="138" text-anchor="end">big gains</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="236" y="66" text-anchor="start">fat-tailed returns</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="252" y="108" text-anchor="start">Normal</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="16" y="136" width="98" height="14" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="16,150 16,176"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="114,150 386,176"/>
+  <rect fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" x="16" y="176" width="370" height="100" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="19.4,265.9 21.7,265.8 23.9,265.7 26.2,265.7 28.5,265.6 30.8,265.5 33,265.4 35.3,265.3 37.6,265.2 39.8,265.1 42.1,265 44.4,265 46.6,264.9 48.9,264.8 51.2,264.7 53.5,264.6 55.7,264.5 58,264.4 60.3,264.3 62.5,264.2 64.8,264.1 67.1,263.9 69.3,263.8 71.6,263.7 73.9,263.6 76.2,263.5 78.4,263.4 80.7,263.2 83,263.1 85.2,263 87.5,262.9 89.8,262.7 92,262.6 94.3,262.5 96.6,262.3 98.9,262.2 101.1,262.1 103.4,261.9 105.7,261.8 107.9,261.6 110.2,261.5 112.5,261.3 114.7,261.2 117,261 119.3,260.8 121.6,260.7 123.8,260.5 126.1,260.3 128.4,260.1 130.6,260 132.9,259.8 135.2,259.6 137.4,259.4 139.7,259.2 142,259 144.3,258.8 146.5,258.6 148.8,258.4 151.1,258.2 153.3,258 155.6,257.8 157.9,257.5 160.1,257.3 162.4,257.1 164.7,256.8 167,256.6 169.2,256.3 171.5,256.1 173.8,255.8 176,255.6 178.3,255.3 180.6,255 182.8,254.7 185.1,254.4 187.4,254.1 189.7,253.9 191.9,253.5 194.2,253.2 196.5,252.9 198.7,252.6 201,252.3 203.3,251.9 205.5,251.6 207.8,251.2 210.1,250.9 212.3,250.5 214.6,250.1 216.9,249.7 219.2,249.3 221.4,248.9 223.7,248.5 226,248.1 228.2,247.7 230.5,247.3 232.8,246.8 235,246.3 237.3,245.9 239.6,245.4 241.9,244.9 244.1,244.4 246.4,243.9 248.7,243.4 250.9,242.8 253.2,242.3 255.5,241.7 257.7,241.2 260,240.6 262.3,240 264.6,239.4 266.8,238.7 269.1,238.1 271.4,237.4 273.6,236.7 275.9,236.1 278.2,235.3 280.4,234.6 282.7,233.9 285,233.1 287.3,232.3 289.5,231.5 291.8,230.7 294.1,229.9 296.3,229 298.6,228.1 300.9,227.2 303.1,226.3 305.4,225.3 307.7,224.3 310,223.3 312.2,222.3 314.5,221.2 316.8,220.1 319,219 321.3,217.9 323.6,216.7 325.8,215.5 328.1,214.3 330.4,213 332.7,211.7 334.9,210.3 337.2,209 339.5,207.5 341.7,206.1 344,204.6 346.3,203 348.5,201.5 350.8,199.8 353.1,198.1 355.4,196.4 357.6,194.7 359.9,192.8 362.2,190.9 364.4,189 366.7,187 369,185 371.2,182.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="19.4,272 21.7,272 23.9,272 26.2,272 28.5,272 30.8,272 33,272 35.3,272 37.6,272 39.8,272 42.1,272 44.4,272 46.6,272 48.9,272 51.2,272 53.5,272 55.7,272 58,272 60.3,272 62.5,272 64.8,272 67.1,272 69.3,272 71.6,272 73.9,272 76.2,272 78.4,272 80.7,272 83,272 85.2,272 87.5,272 89.8,272 92,272 94.3,272 96.6,272 98.9,272 101.1,272 103.4,272 105.7,272 107.9,272 110.2,272 112.5,272 114.7,272 117,272 119.3,272 121.6,272 123.8,272 126.1,272 128.4,272 130.6,272 132.9,272 135.2,272 137.4,272 139.7,272 142,272 144.3,272 146.5,272 148.8,272 151.1,272 153.3,272 155.6,272 157.9,272 160.1,272 162.4,272 164.7,271.9 167,271.9 169.2,271.9 171.5,271.9 173.8,271.9 176,271.9 178.3,271.9 180.6,271.9 182.8,271.9 185.1,271.9 187.4,271.9 189.7,271.9 191.9,271.8 194.2,271.8 196.5,271.8 198.7,271.8 201,271.8 203.3,271.8 205.5,271.7 207.8,271.7 210.1,271.7 212.3,271.7 214.6,271.6 216.9,271.6 219.2,271.5 221.4,271.5 223.7,271.5 226,271.4 228.2,271.4 230.5,271.3 232.8,271.2 235,271.2 237.3,271.1 239.6,271 241.9,270.9 244.1,270.8 246.4,270.8 248.7,270.6 250.9,270.5 253.2,270.4 255.5,270.3 257.7,270.1 260,270 262.3,269.8 264.6,269.6 266.8,269.4 269.1,269.2 271.4,269 273.6,268.8 275.9,268.5 278.2,268.2 280.4,267.9 282.7,267.6 285,267.2 287.3,266.9 289.5,266.5 291.8,266.1 294.1,265.6 296.3,265.1 298.6,264.6 300.9,264 303.1,263.4 305.4,262.8 307.7,262.1 310,261.4 312.2,260.6 314.5,259.8 316.8,258.9 319,258 321.3,257 323.6,255.9 325.8,254.7 328.1,253.5 330.4,252.3 332.7,250.9 334.9,249.4 337.2,247.9 339.5,246.2 341.7,244.5 344,242.7 346.3,240.7 348.5,238.6 350.8,236.4 353.1,234.1 355.4,231.6 357.6,229 359.9,226.3 362.2,223.3 364.4,220.3 366.7,217 369,213.6 371.2,210 373.5,206.1 375.8,202.1 378.1,197.9 380.3,193.4 382.6,188.7"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="26" y="194" text-anchor="start">left tail, magnified</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="120" y="222" text-anchor="start">big losses still happen</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="290" y="254" text-anchor="middle">Normal</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="294" text-anchor="middle">Out here the Normal says "almost never".</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="309" text-anchor="middle">The variance is the same; the shape is not.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -613,6 +655,26 @@ The continuous-time probability that turns "returns are random" into a precise m
 **Mental model**
 
 Picture a drunkard taking a coin-flip step every instant. Zoom out and speed up the flips while shrinking the steps in the right proportion — each step of size sqrt(dt) in time dt — and the jagged walk converges to **Brownian motion**: a continuous, infinitely wiggly path whose position at time t is Normal with variance t. That sqrt(t) scaling (not t) is the signature of diffusion and the reason volatility scales with sqrt(time). The path is continuous — no jumps — yet so rough that it has *no derivative anywhere*: over any interval, however tiny, it wiggles infinitely, so "velocity" is undefined. This is why you can't write dW/dt and why ordinary calculus fails, forcing the Ito calculus. The second mental move is to split any price process into two parts: a **drift** (mu*S*dt, the predictable trend) and a **diffusion** (sigma*S*dW, the random shock). A **martingale** is the special case of pure diffusion with zero drift — a "fair game" where the best forecast of tomorrow is today's value. Risk-neutral pricing is exactly the trick of changing the drift so discounted prices become martingales.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="A Brownian path inside a square root of time envelope, and a zoomed piece that is just as jagged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Zoom in and it is still jagged</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="30,102 30.2,100.8 30.9,99.5 31.9,98.2 33.4,97 35.3,95.8 37.6,94.5 40.4,93.2 43.6,92 47.2,90.8 51.2,89.5 55.7,88.2 60.6,87 65.9,85.8 71.7,84.5 77.8,83.2 84.4,82 91.4,80.8 98.9,79.5 106.7,78.2 115,77 123.7,75.8 132.8,74.5 142.4,73.2 152.4,72 162.8,70.8 173.7,69.5 184.9,68.2 196.6,67 208.7,65.8 221.2,64.5 234.2,63.2 247.6,62 261.4,60.8 275.6,59.5 290.3,58.2 305.4,57 320.9,55.8 336.8,54.5 353.2,53.2 370,52"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="30,102 30.2,103.2 30.9,104.5 31.9,105.8 33.4,107 35.3,108.2 37.6,109.5 40.4,110.8 43.6,112 47.2,113.2 51.2,114.5 55.7,115.8 60.6,117 65.9,118.2 71.7,119.5 77.8,120.8 84.4,122 91.4,123.2 98.9,124.5 106.7,125.8 115,127 123.7,128.2 132.8,129.5 142.4,130.8 152.4,132 162.8,133.2 173.7,134.5 184.9,135.8 196.6,137 208.7,138.2 221.2,139.5 234.2,140.8 247.6,142 261.4,143.2 275.6,144.5 290.3,145.8 305.4,147 320.9,148.2 336.8,149.5 353.2,150.8 370,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="30,102 376,102"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="30,102 31.7,100.5 33.4,99.9 35.1,99.1 36.8,98.7 38.5,98.3 40.2,96.9 41.9,98.7 43.6,99.9 45.3,102.1 47,99.5 48.7,103.2 50.4,103.9 52.1,101.4 53.8,102.1 55.5,103.7 57.2,104.3 58.9,106.1 60.6,105.5 62.3,106 64,107.1 65.7,106.3 67.4,107.8 69.1,107.4 70.8,106.3 72.5,107.2 74.2,106.3 75.9,109 77.6,111.7 79.3,110.3 81,109.2 82.7,108.3 84.4,106.3 86.1,100.8 87.8,100.8 89.5,100.1 91.2,98.8 92.9,98.2 94.6,97.4 96.3,97.9 98,99.1 99.7,99 101.4,99.5 103.1,99.3 104.8,98.6 106.5,100.2 108.2,100.2 109.9,99.5 111.6,96.3 113.3,95.4 115,96.9 116.7,98.4 118.4,97 120.1,95.9 121.8,95.5 123.5,94.7 125.2,94.2 126.9,96.3 128.6,98.4 130.3,97.1 132,99.7 133.7,101.2 135.4,98.5 137.1,101.7 138.8,104.3 140.5,105.5 142.2,103.7 143.9,106.4 145.6,107.1 147.3,109.5 149,110.9 150.7,108.8 152.4,107.5 154.1,106.9 155.8,105.5 157.5,105.8 159.2,107 160.9,107.7 162.6,108.6 164.3,110.7 166,111.7 167.7,106.7 169.4,108.7 171.1,111.5 172.8,110.5 174.5,111.2 176.2,109.4 177.9,110.4 179.6,111 181.3,112.1 183,112.7 184.7,113.7 186.4,116.8 188.1,114.9 189.8,112.4 191.5,110.8 193.2,110.3 194.9,108.8 196.6,110.3 198.3,112.4 200,113.5 201.7,112.8 203.4,113.5 205.1,115 206.8,115.1 208.5,114 210.2,115.2 211.9,117.1 213.6,116.9 215.3,115 217,114.6 218.7,115 220.4,118.7 222.1,117.7 223.8,118.6 225.5,118.5 227.2,116.4 228.9,116.9 230.6,119.5 232.3,121.9 234,119.7 235.7,119.2 237.4,118.7 239.1,119.9 240.8,120 242.5,117.6 244.2,115.6 245.9,113.1 247.6,111.9 249.3,111.7 251,112 252.7,115.2 254.4,116.5 256.1,113.9 257.8,112.3 259.5,113.3 261.2,112.6 262.9,111.7 264.6,110.1 266.3,110.5 268,110.1 269.7,110.6 271.4,109.5 273.1,107.7 274.8,108.8 276.5,108.9 278.2,106.9 279.9,106.2 281.6,105.2 283.3,104.1 285,104.6 286.7,106.3 288.4,101.9 290.1,103 291.8,99 293.5,102.2 295.2,102.9 296.9,103.8 298.6,100.9 300.3,101.7 302,102.4 303.7,100.8 305.4,99.6 307.1,97.9 308.8,98.3 310.5,96.7 312.2,98.8 313.9,97.7 315.6,98.2 317.3,98.3 319,97.4 320.7,97.9 322.4,96.3 324.1,95 325.8,95.4 327.5,92.5 329.2,93.8 330.9,94.4 332.6,91.5 334.3,88.9 336,89.9 337.7,91.4 339.4,89.1 341.1,87 342.8,87.1 344.5,87.3 346.2,85.3 347.9,85.5 349.6,85.3 351.3,86.6 353,84.4 354.7,85.7 356.4,88 358.1,90.6 359.8,90.9 361.5,93.7 363.2,91.8 364.9,91.4 366.6,94.2 368.3,93 370,94.2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="350" y="46" text-anchor="end">spread grows like sqrt(t)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="117" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="97" text-anchor="end">0</text>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="164" y="102.6" width="26.7" height="18.2" rx="2"/>
+  <rect fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" x="30" y="176" width="340" height="96" rx="3"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="164,120.8 30,176"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="190.7,120.8 370,176"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="34,224 35.7,218.7 37.3,221.7 39,210.7 40.6,209.5 42.3,206.6 44,204.5 45.6,201.4 47.3,195.9 48.9,189.8 50.6,195.2 52.3,195.4 53.9,193.3 55.6,191 57.2,188.3 58.9,182.5 60.6,183.7 62.2,182 63.9,187.3 65.5,191.5 67.2,193.4 68.9,191.6 70.5,192 72.2,189.4 73.8,190.9 75.5,194.8 77.2,192.4 78.8,197.1 80.5,200 82.1,199.6 83.8,199.4 85.5,207.7 87.1,212.5 88.8,212.2 90.4,214.9 92.1,215.6 93.8,213.3 95.4,213.5 97.1,215 98.7,213.9 100.4,218.1 102.1,220 103.7,220 105.4,221.7 107,228 108.7,221.9 110.4,217.4 112,219.8 113.7,225.1 115.3,226.3 117,230.5 118.7,229.4 120.3,229.2 122,225.3 123.6,226.5 125.3,218.9 127,218.2 128.6,216.5 130.3,213.9 131.9,216.9 133.6,214.1 135.3,210.1 136.9,206.4 138.6,206.7 140.2,211.4 141.9,211.5 143.6,211.7 145.2,203 146.9,206.6 148.5,208.1 150.2,214.5 151.9,214.9 153.5,218.6 155.2,217.9 156.8,218.2 158.5,219.5 160.2,217.8 161.8,214.6 163.5,213.1 165.1,207.1 166.8,211.8 168.5,210.1 170.1,205.2 171.8,203.9 173.4,208.2 175.1,204.3 176.8,207.3 178.4,202.7 180.1,201.5 181.7,207.9 183.4,204.9 185.1,209.9 186.7,207.9 188.4,204.7 190,205.1 191.7,209.8 193.4,210.7 195,208.3 196.7,203.2 198.3,202.2 200,204.8 201.7,208 203.3,205.9 205,209.8 206.6,210.7 208.3,212.9 210,217 211.6,214.2 213.3,209.6 214.9,212.2 216.6,215.7 218.3,213 219.9,216.7 221.6,208.7 223.2,207.8 224.9,208.5 226.6,206.9 228.2,207.6 229.9,210.1 231.5,213.2 233.2,218.5 234.9,221.3 236.5,215.7 238.2,219.3 239.8,213.2 241.5,217.9 243.2,217.5 244.8,215.9 246.5,222.4 248.1,223.4 249.8,221.1 251.5,220.3 253.1,222.2 254.8,221.7 256.4,223.7 258.1,226.9 259.8,223.1 261.4,221.3 263.1,219.8 264.7,223.3 266.4,224.3 268.1,223.8 269.7,227.2 271.4,222.7 273,224.5 274.7,220 276.4,222.1 278,223.5 279.7,222.7 281.3,227.1 283,231.8 284.7,237.5 286.3,239.6 288,237.1 289.6,237.1 291.3,234.9 293,232.7 294.6,233.2 296.3,231.6 297.9,229.9 299.6,233.6 301.3,238.8 302.9,239.1 304.6,237.7 306.2,236.3 307.9,240.4 309.6,243 311.2,248.6 312.9,250 314.5,251 316.2,253.1 317.9,253.6 319.5,256.8 321.2,263.1 322.8,263 324.5,262.1 326.2,256.1 327.8,260.5 329.5,257.3 331.1,262 332.8,266 334.5,262.8 336.1,259 337.8,253.7 339.4,248.1 341.1,244.8 342.8,241.7 344.4,233.9 346.1,234.7 347.7,231.2 349.4,233.6 351.1,235.2 352.7,233.5 354.4,236.1 356,246.9 357.7,249.8 359.4,248.5 361,249.7 362.7,248.5 364.3,242.7 366,240.1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="291" text-anchor="middle">A smooth curve would look straight up close.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="306" text-anchor="middle">This never does, so it has no slope anywhere.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -972,6 +1034,39 @@ The calculus you need to actually derive Black-Scholes rather than just quote it
 
 Think of an SDE `dS = mu*S*dt + sigma*S*dW` as shorthand for an integral equation: `S_T = S_0 + integral_0^T mu*S dt + integral_0^T sigma*S dW`. The first integral is ordinary (pathwise Riemann); the second is the Itô integral, defined as a limit of left-point sums `sum sigma(t_i)*(W_{t_{i+1}} - W_{t_i})`. The "left-point" choice is not cosmetic — it makes the integral a martingale (non-anticipating), which is why finance uses Itô rather than Stratonovich. The one thing that makes stochastic calculus different from ordinary calculus: over a small step dt, `dW ~ sqrt(dt)` in size, so `(dW)^2 ~ dt` is first-order, NOT negligible. In ordinary calculus you Taylor-expand and drop second-order terms; here the second-order term in dW survives and becomes a first-order dt term. That surviving term is the entire content of Itô's lemma — the extra `0.5*sigma^2*S^2*f_SS*dt` drift correction. Everything downstream (the `-sigma^2/2` in the lognormal drift, the theta term in the BSM PDE) is this one correction.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Equal up and down price moves on the concave log curve average to a point below the curve; that gap is the Ito correction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why ln(S) drifts by less than S</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="30,236 30,54"/>
+  <path fill="currentColor" fill-opacity=".8" d="M30,46L34.5,54L25.5,54Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="30,236 382,236"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,236L382,240.5L382,231.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="388" y="251" text-anchor="end">S</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="38" y="56" text-anchor="start">ln(S)</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,225 45.9,217 49.7,209.9 53.5,203.4 57.4,197.5 61.2,192 65.1,187 69,182.2 72.8,177.8 76.7,173.6 80.5,169.7 84.3,166 88.2,162.5 92,159.1 95.9,155.9 99.8,152.8 103.6,149.9 107.5,147 111.3,144.3 115.2,141.7 119,139.2 122.8,136.8 126.7,134.4 130.6,132.2 134.4,130 138.2,127.8 142.1,125.8 145.9,123.7 149.8,121.8 153.7,119.9 157.5,118 161.3,116.2 165.2,114.5 169.1,112.8 172.9,111.1 176.8,109.4 180.6,107.8 184.4,106.3 188.3,104.8 192.2,103.3 196,101.8 199.8,100.4 203.7,99 207.6,97.6 211.4,96.2 215.2,94.9 219.1,93.6 222.9,92.3 226.8,91.1 230.7,89.8 234.5,88.6 238.3,87.4 242.2,86.3 246.1,85.1 249.9,84 253.8,82.9 257.6,81.8 261.4,80.7 265.3,79.6 269.1,78.6 273,77.6 276.9,76.5 280.7,75.5 284.6,74.5 288.4,73.6 292.2,72.6 296.1,71.7 299.9,70.7 303.8,69.8 307.6,68.9 311.5,68 315.4,67.1 319.2,66.2 323.1,65.4 326.9,64.5 330.8,63.7 334.6,62.8 338.4,62 342.3,61.2 346.1,60.4 350,59.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="54,202.7 306,69.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="54,202.7 54,236"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="54" cy="202.7" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="180,136 180,236"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="180" cy="108.1" r="4"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="306,69.3 306,236"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="306" cy="69.3" r="4"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="180,108.1 180,136"/>
+  <circle fill="var(--accent)" cx="180" cy="136" r="5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="180" y="251" text-anchor="middle">today</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="54" y="251" text-anchor="middle">- dS</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="251" text-anchor="middle">+ dS</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="174,228 68,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M60,228L68,223.5L68,232.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="186,228 292,228"/>
+  <path fill="currentColor" fill-opacity=".8" d="M300,228L292,232.5L292,223.5Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="194" y="154" text-anchor="start">gap: the Itô</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="194" y="169" text-anchor="start">correction</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="268" text-anchor="middle">Up and down moves average below the curve: -½σ²dt.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="284" text-anchor="middle">It stays, because (dW)² = dt is not negligible.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Wiener process / Brownian motion (W_t)** — W_0 = 0, independent increments, W_t - W_s ~ N(0, t-s), continuous paths, nowhere differentiable.
@@ -1286,6 +1381,32 @@ The arithmetic of "a dollar today is worth more than a dollar tomorrow" and the 
 
 A discount factor `DF(0,T) = P(0,T)` is the price today of receiving 1 unit at time T with certainty — one number that carries all the interest-rate information for maturity T. Every fixed cashflow is priced by multiplying it by its DF and summing: `PV = sum CF_i * DF(0,t_i)`. Rates are just alternative *encodings* of the same DFs: a spot rate is the single rate that reproduces DF(0,T) (`DF = exp(-z*T)` continuous, or `1/(1+z)^T` annual); a forward rate is the rate locked in today for a future period, defined so that "invest to t1 then roll to t2" equals "invest straight to t2" — a no-arbitrage identity, not a forecast. The yield curve is the whole function T -> z(T). The mental discipline: keep discount factors as the source of truth and convert to whatever rate convention the quote demands, being religious about compounding frequency and day count — most "wrong answers" in rates interviews are convention mismatches, not conceptual errors.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Investing two years directly or one year then rolling at the forward rate must end at the same value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Two routes, one answer: the forward</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="50,136 350,136"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="50,131 50,141"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="200,131 200,141"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="350,131 350,141"/>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M50,128Q200,30 340.2,122.2"/>
+  <path fill="currentColor" fill-opacity=".8" d="M346,126L336.8,125.4L341.8,117.8Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="72" text-anchor="middle">invest 2 years at z(2)</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M50,144Q125,186 189.9,149.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M196,146L191.2,153.8L186.8,146Z"/>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M204,144Q275,186 341.9,149.4"/>
+  <path fill="var(--accent)" d="M348,146L343.1,153.8L338.8,145.9Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="125" y="184" text-anchor="middle">1 year at z(1)</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="282" y="184" text-anchor="middle">then f(1,2)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="127" text-anchor="middle">1 year</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="140" text-anchor="middle">now</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="376" y="140" text-anchor="middle">2 yrs</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="6" y="200" width="388" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="218.1" text-anchor="middle">1 + f(1,2) = DF(1) / DF(2)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">If the ends differed, you could borrow one way and lend</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">the other for free. It is a locked rate, not a forecast.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Present value (PV)** — today's value of a future cashflow: PV = CF * DF(0,T).
@@ -1565,6 +1686,41 @@ dP/P ≈ -ModDur * dy + 0.5 * Convexity * dy^2
 ```
 
 The linear term is **modified duration** — the slope, your first-order rate risk; the quadratic term is **convexity** — the curvature, which is always positive for a plain bond and therefore always works in the holder's favour (price falls less than the linear estimate when rates rise, and rises more when they fall). Macaulay duration is the intuition behind the slope: the price is dominated by whichever cashflows are largest and latest, so duration is the *balance point in time* of the (discounted) cashflows — a zero-coupon bond's duration equals its maturity, a coupon bond's is less. DV01 just rescales modified duration into "dollars per basis point" for trading. Hold this picture — price as a convex curve in yield, duration the tangent, convexity the bend — and every question is reading off a derivative of that curve.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 317" role="img" aria-label="Convex price-yield curve with its duration tangent; price ends above the line whichever way yield moves" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Duration is the slope, convexity the bend</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,206 36,50"/>
+  <path fill="currentColor" fill-opacity=".8" d="M36,42L40.5,50L31.5,50Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,206 380,206"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,206L380,210.5L380,201.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="221" text-anchor="end">yield</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="48" text-anchor="start">price</text>
+  <polygon fill="var(--accent)" fill-opacity=".22" stroke="none" points="78,61.2 81.3,64.7 84.5,68.2 87.8,71.5 91.1,74.8 94.4,77.9 97.7,81 100.9,84 104.2,86.9 107.5,89.7 110.8,92.4 114,95.1 117.3,97.7 120.6,100.2 123.8,102.7 127.1,105.1 130.4,107.4 133.7,109.7 136.9,111.9 140.2,114 143.5,116.1 146.8,118.1 150.1,120.1 153.3,122 156.6,123.8 159.9,125.7 163.2,127.4 166.4,129.1 169.7,130.8 173,132.4 176.2,134 179.5,135.5 182.8,137 186.1,138.5 189.3,139.9 192.6,141.3 195.9,142.6 199.2,143.9 202.4,145.1 205.7,146.4 209,147.6 212.3,148.7 215.6,149.9 218.8,151 222.1,152 225.4,153.1 228.7,154.1 231.9,155.1 235.2,156 238.5,156.9 241.8,157.9 245,158.7 248.3,159.6 251.6,160.4 254.8,161.2 258.1,162 261.4,162.8 264.7,163.5 267.9,164.3 271.2,165 274.5,165.6 277.8,166.3 281.1,167 284.3,167.6 287.6,168.2 290.9,168.8 294.1,169.4 297.4,169.9 300.7,170.5 304,171 307.2,171.5 310.5,172.1 313.8,172.5 317.1,173 320.4,173.5 323.6,173.9 326.9,174.4 330.2,174.8 333.4,175.2 336.7,175.6 340,176 340,198.5 78,96.9"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="72,54.5 75.8,58.7 79.5,62.8 83.2,66.8 87,70.7 90.8,74.4 94.5,78 98.2,81.5 102,84.9 105.8,88.2 109.5,91.4 113.2,94.5 117,97.5 120.8,100.4 124.5,103.2 128.2,105.9 132,108.5 135.8,111.1 139.5,113.5 143.2,115.9 147,118.2 150.8,120.5 154.5,122.7 158.2,124.8 162,126.8 165.8,128.8 169.5,130.7 173.2,132.6 177,134.3 180.8,136.1 184.5,137.8 188.2,139.4 192,141 195.8,142.5 199.5,144 203.2,145.4 207,146.8 210.8,148.2 214.5,149.5 218.2,150.8 222,152 225.8,153.2 229.5,154.3 233.2,155.4 237,156.5 240.8,157.6 244.5,158.6 248.2,159.6 252,160.5 255.8,161.4 259.5,162.3 263.2,163.2 267,164 270.8,164.9 274.5,165.6 278.2,166.4 282,167.1 285.8,167.9 289.5,168.6 293.2,169.2 297,169.9 300.8,170.5 304.5,171.1 308.2,171.7 312,172.3 315.8,172.8 319.5,173.4 323.2,173.9 327,174.4 330.8,174.9 334.5,175.4 338.2,175.8 342,176.3 345.8,176.7 349.5,177.1 353.2,177.5 357,177.9 360.8,178.3 364.5,178.6 368.2,179 372,179.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="78,96.9 340,198.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="200" cy="144.2" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="100,206 100,105.4"/>
+  <circle fill="var(--accent)" cx="100" cy="83.1" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="300,206 300,183"/>
+  <circle fill="var(--accent)" cx="300" cy="170.4" r="4.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="200,206 200,144.2"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="100" y="221" text-anchor="middle">-100bp</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="221" text-anchor="middle">+100bp</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="221" text-anchor="middle">now, 100</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="214" y="134.2" text-anchor="start">curve: true price</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="246" text-anchor="start">ModDur 7,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="261" text-anchor="start">convexity 90</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="150" y="246" text-anchor="middle">-100bp</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="150" y="261" text-anchor="middle">100 + 7.00 + 0.45</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="150" y="276" text-anchor="middle">= 107.45</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300" y="246" text-anchor="middle">+100bp</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="261" text-anchor="middle">100 - 7.00 + 0.45</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="276" text-anchor="middle">= 93.45</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="296" text-anchor="middle">Dashed: duration alone. Shaded: what convexity adds,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="311" text-anchor="middle">always in the holder's favour. Curve not to scale.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -1862,6 +2018,31 @@ The mathematics of combining risky assets into a portfolio: how expected return 
 
 Think of a portfolio as a single random variable built by linear combination: `r_p = sum_i w_i*r_i`. Two facts flow from linearity. Expected return is just the weighted average, `E[r_p] = w'*mu` — no free lunch there. But variance is a *quadratic* form, `Var(r_p) = w'*Sigma*w = sum_i sum_j w_i*w_j*Cov(r_i, r_j)`, and the off-diagonal covariance terms are what make diversification work. If assets were perfectly correlated, risk would also just be a weighted average and there would be nothing to gain. Because correlations are below 1, mixing assets destroys risk faster than it destroys return — that is the "only free lunch in finance." Geometrically, plot every achievable portfolio in (risk, return) space: you get a bullet-shaped region whose upper-left boundary is the **efficient frontier**. Add a risk-free asset and the best you can do is a straight line from `r_f` tangent to the bullet — the **capital market line** — touching at the one risky portfolio that maximizes the Sharpe ratio. Every investor then holds just that portfolio plus cash. Optimization is the machinery to find those weights.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Efficient frontier in risk and return space with the minimum-variance portfolio and the capital market line tangent at the best Sharpe" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The frontier and the best straight line</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,232 36,50"/>
+  <path fill="currentColor" fill-opacity=".8" d="M36,42L40.5,50L31.5,50Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,232 382,232"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,232L382,236.5L382,227.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="247" text-anchor="end">risk</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="48" text-anchor="start">return</text>
+  <polygon fill="currentColor" fill-opacity=".08" stroke="none" points="159.5,212 156.5,209.4 153.6,206.8 150.8,204.2 148,201.6 145.4,199 142.9,196.4 140.5,193.8 138.2,191.2 136.1,188.6 134.1,186 132.3,183.4 130.6,180.8 129.1,178.2 127.8,175.6 126.6,173 125.7,170.4 125,167.8 124.4,165.2 124.1,162.6 124,160 124,160 124.1,157.5 124.4,155 124.9,152.5 125.6,150 126.4,147.5 127.5,145 128.7,142.5 130.1,140 131.7,137.5 133.4,135 135.2,132.5 137.2,130 139.3,127.5 141.6,125 143.9,122.5 146.4,120 149,117.5 151.6,115 154.4,112.5 157.2,110 160.1,107.5 163.1,105 166.1,102.5 169.2,100 172.4,97.5 175.6,95 178.8,92.5 182.1,90 185.5,87.5 188.9,85 192.3,82.5 195.8,80 199.2,77.5 202.8,75 206.3,72.5 209.9,70 213.5,67.5 217.1,65 220.8,62.5 224.5,60 376,60 376,212"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="124,160 124.1,157.5 124.4,155 124.9,152.5 125.6,150 126.4,147.5 127.5,145 128.7,142.5 130.1,140 131.7,137.5 133.4,135 135.2,132.5 137.2,130 139.3,127.5 141.6,125 143.9,122.5 146.4,120 149,117.5 151.6,115 154.4,112.5 157.2,110 160.1,107.5 163.1,105 166.1,102.5 169.2,100 172.4,97.5 175.6,95 178.8,92.5 182.1,90 185.5,87.5 188.9,85 192.3,82.5 195.8,80 199.2,77.5 202.8,75 206.3,72.5 209.9,70 213.5,67.5 217.1,65 220.8,62.5 224.5,60"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="124,160 124.1,162.6 124.4,165.2 125,167.8 125.7,170.4 126.6,173 127.8,175.6 129.1,178.2 130.6,180.8 132.3,183.4 134.1,186 136.1,188.6 138.2,191.2 140.5,193.8 142.9,196.4 145.4,199 148,201.6 150.8,204.2 153.6,206.8 156.5,209.4 159.5,212"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="36,202 241,44.8"/>
+  <circle fill="var(--accent)" cx="36" cy="202" r="5"/>
+  <circle fill="var(--accent)" cx="177.4" cy="93.6" r="6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="124" cy="160" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="44" y="218" text-anchor="start">risk-free</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="183.4" y="77.6" text-anchor="end">tangency: best Sharpe</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="136" y="164" text-anchor="start">minimum variance</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="196" text-anchor="middle">all achievable mixes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Below it on the dashed edge you take risk for less return.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">In theory everyone holds the tangency mix plus cash.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Weight vector w** — fractions of capital in each asset; long-only means w >= 0, fully invested means `w'*1 = 1` (1 is the ones vector). Shorts allow negative weights.
@@ -2157,6 +2338,37 @@ How expected returns are determined by exposure to risk factors. Three concern a
 
 CAPM answers one question: for bearing risk, what return should I *expect*? Its answer is that you are only rewarded for risk you **cannot diversify away**. Total risk splits into two parts. Idiosyncratic risk (a factory fire, a lawsuit) washes out in a large portfolio, so the market pays you nothing for holding it — you could have diversified it for free. Systematic risk (recessions, rate shocks) hits everything at once and cannot be diversified, so it commands a premium. **Beta** measures how much of the market's systematic swings an asset amplifies: beta 1 moves with the market, beta 2 is twice as jumpy, beta 0.5 is defensive. Expected return is then just the risk-free rate plus beta times the market's risk premium — a straight line, the security market line. Factor models generalize this: instead of one systematic factor (the market), returns load on several (size, value, momentum), each carrying its own premium. A "factor" is a source of common, undiversifiable variation; its "risk premium" is the extra return earned for being exposed to it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Security market line of expected return against beta with an asset above the line showing positive alpha and one below" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">You are paid for beta, not for total risk</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="56,214 56,52"/>
+  <path fill="currentColor" fill-opacity=".8" d="M56,44L60.5,52L51.5,52Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="56,214 382,214"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,214L382,218.5L382,209.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="229" text-anchor="end">beta</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="64" y="52" text-anchor="start">expected return</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="56,178 371,68.8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="182" text-anchor="end">r_f</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="206" cy="126" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="206,126 206,214"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="229" text-anchor="middle">1: the market</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="56" y="229" text-anchor="middle">0</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="131,152 131,104"/>
+  <path fill="var(--accent)" d="M131,96L135.5,104L126.5,104Z"/>
+  <circle fill="var(--accent)" cx="131" cy="90" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="143" y="90" text-anchor="start">underpriced</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="143" y="105" text-anchor="start">positive alpha</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="288.5,97.4 288.5,125.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M288.5,133.4L284,125.4L293,125.4Z"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="288.5" cy="139.4" r="5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="300.5" y="141.4" text-anchor="start">overpriced</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300.5" y="156.4" text-anchor="start">negative alpha</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="290" y="62" text-anchor="end">security market line</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="247" text-anchor="middle">Slope of the line: the market risk premium.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">Diversifiable risk earns nothing extra.</text>
+</svg>
+```
+
 **Key terms**
 
 - **CAPM** — `E[r_i] = r_f + beta_i*(E[r_m] - r_f)`; expected return is linear in market beta.
@@ -2431,6 +2643,42 @@ The building blocks of derivatives before any stochastic-calculus pricing: what 
 **Mental model**
 
 Think of every derivative as a *payoff function of the underlying at expiry* plus a *cost today*, and think of pricing as **replication**: if you can build a package of stock, cash, and other options that pays exactly what a target instrument pays in every future state, the two must cost the same today — otherwise you arbitrage. That single principle (the law of one price) generates almost all of this topic without any probability. Payoff diagrams are the visual algebra: draw profit against the terminal stock price `S_T`, and complex strategies become sums of hockey-stick lines. A call is a right, not an obligation, so its holder has *limited downside* (the premium) and *unlimited upside* — an asymmetry that is the whole point. The seller has the mirror image. Time value exists because before expiry there is still a chance the option moves further into the money; it decays to zero at expiry, leaving only intrinsic value. Forwards are the simplest derivative: lock a price now, pay later, and no-arbitrage forces `F = S*exp((r-q)*T)`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A call plus cash and a put plus a share both pay the larger of stock price and strike at expiry" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Put-call parity: one payoff, two recipes</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,176 14,54"/>
+  <path fill="currentColor" fill-opacity=".8" d="M14,46L18.5,54L9.5,54Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,176 184,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M192,176L184,180.5L184,171.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,171 98,181"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="193" text-anchor="middle">strike K</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="193" text-anchor="end">S at T</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="14,121 98,121 180,67.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="14,121 180,121"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="14,174.5 98,174.5 180,122.3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="22" y="113" text-anchor="start">cash K</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="184" y="154" text-anchor="end">call</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="210,176 210,54"/>
+  <path fill="currentColor" fill-opacity=".8" d="M210,46L214.5,54L205.5,54Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="210,176 380,176"/>
+  <path fill="currentColor" fill-opacity=".8" d="M388,176L380,180.5L380,171.5Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="294,171 294,181"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="294" y="193" text-anchor="middle">strike K</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="386" y="193" text-anchor="end">S at T</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="210,121 294,121 376,67.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="210,176 376,67.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,121 294,174.5 376,174.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="380" y="168" text-anchor="end">put</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="334" y="120" text-anchor="start">share</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="20" y="60" text-anchor="start">call + cash K</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="216" y="60" text-anchor="start">put + share</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="214" text-anchor="middle">Bold total is identical: the larger of S and K.</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="6" y="224" width="388" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="242.1" text-anchor="middle">So today: C + K·exp(-rT) = P + S</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">No model of how S moves is needed.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -2763,6 +3011,30 @@ The single most-tested result in quant interviews: the Black-Scholes-Merton (BSM
 
 BSM is not really a formula — it is a **hedging argument**. The core insight (Black, Scholes, Merton, 1973) is that an option's randomness comes entirely from the same dW that drives the stock. So if you hold the option and short exactly Delta = dV/dS shares, the two dW terms cancel and over the next instant your portfolio has **no risk**. A riskless portfolio can only earn the risk-free rate r, or someone arbitrages you. Setting the portfolio's Itô drift equal to r*(portfolio value) gives a PDE that V(S,t) must satisfy — no mu anywhere, because hedging removed it. That is why two people who disagree about the stock's expected return still agree on the option price: the drift got hedged away. The closed form is just the solution of that PDE for a call/put payoff, and equivalently the discounted expectation of the payoff in a world where the stock drifts at r. Hold both pictures at once: PDE (hedging) and expectation (risk-neutral) are the same thing.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="The option and the short delta shares share the same random shocks, which cancel to leave a smooth line growing at the risk-free rate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The hedge cancels the randomness</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="126,68 386,68"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,68 128.3,64.4 130.7,67.4 133,75.4 135.4,80.3 137.7,79.5 140.1,73.9 142.4,83.8 144.8,89.5 147.1,87.8 149.5,87.4 151.8,91.2 154.1,83.2 156.5,81.8 158.8,83.9 161.2,78.9 163.5,81.7 165.9,70.9 168.2,73.1 170.6,62.5 172.9,55.5 175.3,58.2 177.6,57.8 179.9,59.6 182.3,59.2 184.6,59.3 187,65.2 189.3,62.6 191.7,60.4 194,68.6 196.4,68.9 198.7,69.3 201.1,67.1 203.4,68.1 205.7,66.7 208.1,71.6 210.4,63.4 212.8,61.8 215.1,58.2 217.5,57.7 219.8,60.9 222.2,58.2 224.5,55.8 226.9,61.5 229.2,66.3 231.5,67.1 233.9,68.6 236.2,69.1 238.6,66.8 240.9,71 243.3,72.6 245.6,72.6 248,78.7 250.3,81.2 252.7,82.6 255,84.3 257.3,84.8 259.7,77.3 262,71.8 264.4,71.7 266.7,71.5 269.1,72.1 271.4,75.1 273.8,77 276.1,71.2 278.5,70.2 280.8,70.6 283.1,71.3 285.5,72.3 287.8,71.6 290.2,76.1 292.5,72 294.9,69.6 297.2,71.1 299.6,73.2 301.9,79.2 304.3,73.6 306.6,70.4 308.9,77.3 311.3,84.5 313.6,83.2 316,80.4 318.3,76.7 320.7,77.7 323,75.3 325.4,73.8 327.7,73.4 330.1,68.9 332.4,69.6 334.7,72.5 337.1,66.3 339.4,67.8 341.8,77.8 344.1,76.4 346.5,77.2 348.8,77.2 351.2,72.5 353.5,74.6 355.9,68.9 358.2,68.4 360.5,58.3 362.9,63 365.2,54.3 367.6,48.1 369.9,51.2 372.3,51.4 374.6,49.8 377,39.2 379.3,39.5 381.7,41.2 384,41.1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="12.5" font-weight="600" x="6" y="65" text-anchor="start">Option</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="80" text-anchor="start">same shocks</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="126,136 386,136"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="126,136 128.3,139.6 130.7,136.6 133,128.6 135.4,123.7 137.7,124.5 140.1,130.1 142.4,120.2 144.8,114.5 147.1,116.2 149.5,116.6 151.8,112.8 154.1,120.8 156.5,122.2 158.8,120.1 161.2,125.1 163.5,122.3 165.9,133.1 168.2,130.9 170.6,141.5 172.9,148.5 175.3,145.8 177.6,146.2 179.9,144.4 182.3,144.8 184.6,144.7 187,138.8 189.3,141.4 191.7,143.6 194,135.4 196.4,135.1 198.7,134.7 201.1,136.9 203.4,135.9 205.7,137.3 208.1,132.4 210.4,140.6 212.8,142.2 215.1,145.8 217.5,146.3 219.8,143.1 222.2,145.8 224.5,148.2 226.9,142.5 229.2,137.7 231.5,136.9 233.9,135.4 236.2,134.9 238.6,137.2 240.9,133 243.3,131.4 245.6,131.4 248,125.3 250.3,122.8 252.7,121.4 255,119.7 257.3,119.2 259.7,126.7 262,132.2 264.4,132.3 266.7,132.5 269.1,131.9 271.4,128.9 273.8,127 276.1,132.8 278.5,133.8 280.8,133.4 283.1,132.7 285.5,131.7 287.8,132.4 290.2,127.9 292.5,132 294.9,134.4 297.2,132.9 299.6,130.8 301.9,124.8 304.3,130.4 306.6,133.6 308.9,126.7 311.3,119.5 313.6,120.8 316,123.6 318.3,127.3 320.7,126.3 323,128.7 325.4,130.2 327.7,130.6 330.1,135.1 332.4,134.4 334.7,131.5 337.1,137.7 339.4,136.2 341.8,126.2 344.1,127.6 346.5,126.8 348.8,126.8 351.2,131.5 353.5,129.4 355.9,135.1 358.2,135.6 360.5,145.7 362.9,141 365.2,149.7 367.6,155.9 369.9,152.8 372.3,152.6 374.6,154.2 377,164.8 379.3,164.5 381.7,162.8 384,162.9"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="12.5" font-weight="600" x="6" y="133" text-anchor="start">Short Δ shares</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="6" y="148" text-anchor="start">the mirror image</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="109" text-anchor="middle">+</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="6,170 390,170"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="126,216 386,192"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="126,216 386,216"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="205" text-anchor="start">Together</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="220" text-anchor="start">no dW left</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="256" y="187" text-anchor="middle">no risk, so it earns r</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">Only the drift r and volatility σ remain in the price.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">The stock's own drift μ went out with the shocks,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="271" text-anchor="middle">so bulls and bears agree. Holds instant by instant.</text>
+</svg>
+```
+
 **Key terms**
 
 - **GBM** — dS = mu*S*dt + sigma*S*dW; the assumed price dynamics, giving lognormal prices.
@@ -3005,6 +3277,30 @@ dV ~ Delta*dS + 0.5*Gamma*(dS)^2 + Vega*dsigma + Theta*dt + Rho*dr
 
 Every risk you run is one term. **Delta** is your directional exposure — neutralize it and you no longer care about small moves. **Gamma** is how fast your delta changes — it is the convexity that delta-hedging cannot remove, and it is why you must rebalance. **Vega** is your exposure to the market's vol estimate. **Theta** is the rent you pay (or collect) for holding optionality as time passes. The fundamental trade: **long options = long gamma + long vega, but short theta**. You are paid in convexity (you profit from big moves via gamma) and you pay for it in time decay. Hedging is the art of choosing which of these terms to zero out and which to keep as your intended bet.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Hedged profit against the size of the stock move: a parabola that starts at the theta loss and crosses zero at the break-even move; the short position is its mirror" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Delta-hedged: paid for moves, charged for time</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,128 384,128"/>
+  <path fill="currentColor" fill-opacity=".8" d="M392,128L384,132.5L384,123.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="143" text-anchor="end">move dS</text>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="200,46 200,162"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="52" text-anchor="start">profit</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="60.5,53.2 64,58.6 67.5,63.9 71,68.9 74.4,73.9 77.9,78.7 81.4,83.4 84.9,88 88.4,92.4 91.9,96.7 95.4,100.8 98.9,104.8 102.3,108.7 105.8,112.4 109.3,116.1 112.8,119.5 116.3,122.8 119.8,126 123.3,129.1 126.8,132 130.2,134.8 133.7,137.5 137.2,140 140.7,142.4 144.2,144.6 147.7,146.7 151.2,148.7 154.7,150.5 158.2,152.2 161.6,153.8 165.1,155.2 168.6,156.5 172.1,157.6 175.6,158.7 179.1,159.6 182.6,160.3 186.1,160.9 189.5,161.4 193,161.7 196.5,161.9 200,162 203.5,161.9 207,161.7 210.5,161.4 214,160.9 217.4,160.3 220.9,159.6 224.4,158.7 227.9,157.6 231.4,156.5 234.9,155.2 238.4,153.8 241.8,152.2 245.3,150.5 248.8,148.7 252.3,146.7 255.8,144.6 259.3,142.4 262.8,140 266.3,137.5 269.8,134.8 273.2,132 276.7,129.1 280.2,126 283.7,122.8 287.2,119.5 290.7,116.1 294.2,112.4 297.6,108.7 301.1,104.8 304.6,100.8 308.1,96.7 311.6,92.4 315.1,88 318.6,83.4 322.1,78.7 325.6,73.9 329,68.9 332.5,63.9 336,58.6 339.5,53.2"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="64,197.4 67.5,192.1 71,187.1 74.4,182.1 77.9,177.3 81.4,172.6 84.9,168 88.4,163.6 91.9,159.3 95.4,155.2 98.9,151.2 102.3,147.3 105.8,143.6 109.3,139.9 112.8,136.5 116.3,133.2 119.8,130 123.3,126.9 126.8,124 130.2,121.2 133.7,118.5 137.2,116 140.7,113.6 144.2,111.4 147.7,109.3 151.2,107.3 154.7,105.5 158.2,103.8 161.6,102.2 165.1,100.8 168.6,99.5 172.1,98.4 175.6,97.3 179.1,96.4 182.6,95.7 186.1,95.1 189.5,94.6 193,94.3 196.5,94.1 200,94 203.5,94.1 207,94.3 210.5,94.6 214,95.1 217.4,95.7 220.9,96.4 224.4,97.3 227.9,98.4 231.4,99.5 234.9,100.8 238.4,102.2 241.8,103.8 245.3,105.5 248.8,107.3 252.3,109.3 255.8,111.4 259.3,113.6 262.8,116 266.3,118.5 269.8,121.2 273.2,124 276.7,126.9 280.2,130 283.7,133.2 287.2,136.5 290.7,139.9 294.2,143.6 297.6,147.3 301.1,151.2 304.6,155.2 308.1,159.3 311.6,163.6 315.1,168 318.6,172.6 322.1,177.3 325.6,182.1 329,187.1 332.5,192.1 336,197.4"/>
+  <circle fill="var(--accent)" cx="200" cy="162" r="4.5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="182" text-anchor="middle">no move: lose theta</text>
+  <circle fill="currentColor" fill-opacity=".8" cx="122" cy="128" r="4.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="278" cy="128" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="122" text-anchor="end">break-even</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="96" y="52" text-anchor="start">long gamma</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="96" y="206" text-anchor="start">short gamma</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="6" y="222" width="388" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="240.1" text-anchor="middle">Hedged P&amp;L ≈ ½·Γ·(dS)² + Θ·dt</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Long gamma wins only when the stock moves more</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">than implied volatility had already priced in.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Delta** — dV/dS; shares-equivalent exposure. Call delta = N(d1) in (0,1); put delta = N(d1)-1 in (-1,0).
@@ -3220,6 +3516,36 @@ The theoretical engine under all of derivatives pricing: **risk-neutral valuatio
 **Mental model**
 
 Risk-neutral pricing is a **change of accounting units, not a claim about psychology**. Nobody believes investors are actually risk-neutral. The trick: pick a "unit of account" (a **numeraire**, usually the money-market account B_t = exp(integral r dt)). Under a cleverly chosen probability measure Q, every tradable asset priced **in those units** (S_t/B_t) becomes a **martingale** — it has no drift, its best forecast is its current value. Once prices are driftless martingales, today's value of any payoff is simply its expected future value in those units: V_0/B_0 = E^Q[V_T/B_T], i.e. V_0 = E^Q[exp(-integral r dt)*payoff]. The reason you may legitimately swap the real drift mu for r is **replication**: a derivative's payoff can be manufactured by dynamically trading the underlying and bond, and the cost of that replication does not depend on mu — so you compute it in whatever measure is convenient, and Q (where everything drifts at r) is the convenient one. Risk preferences are already baked into the observed price of the underlying; you inherit them for free and never model them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Discounted price paths under P drift upward while under Q the same shocks are flat on average, with the same spread" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Same shocks, different drift</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="95" y="48" text-anchor="middle">Real world, P</text>
+  <polygon fill="currentColor" fill-opacity=".08" stroke="none" points="10,158 18.5,145.2 27,139 35.5,134 44,129.5 52.5,125.4 61,121.5 69.5,117.9 78,114.3 86.5,111 95,107.7 103.5,104.5 112,101.4 120.5,98.4 129,95.4 137.5,92.5 146,89.6 154.5,86.8 163,84 171.5,81.2 180,78.5 180,180.5 171.5,180.6 163,180.7 154.5,180.8 146,180.8 137.5,180.8 129,180.7 120.5,180.6 112,180.4 103.5,180.1 95,179.8 86.5,179.4 78,178.9 69.5,178.2 61,177.4 52.5,176.4 44,175.1 35.5,173.5 27,171.3 18.5,168 10,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,214 188,214"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="10,158 12.8,162.1 15.7,166.1 18.5,163 21.3,171.4 24.2,171.5 27,179.7 29.8,175 32.7,173.7 35.5,168 38.3,169.5 41.2,167.5 44,168.1 46.8,170.5 49.7,169.5 52.5,173.9 55.3,174.8 58.2,171.6 61,170.9 63.8,172 66.7,163 69.5,162.3 72.3,164.1 75.2,163 78,164.6 80.8,165.6 83.7,166.5 86.5,158.2 89.3,157.6 92.2,156.5 95,153.4 97.8,145.1 100.7,145.5 103.5,147.4 106.3,137.4 109.2,142.5 112,143.5 114.8,140.4 117.7,131.1 120.5,134.3 123.3,143.2 126.2,140.2 129,141.7 131.8,142.8 134.7,140.5 137.5,139.2 140.3,137.6 143.2,138.8 146,133.3 148.8,127 151.7,126.4 154.5,127.7 157.3,124.3 160.2,122 163,125.6 165.8,126.9 168.7,122.3 171.5,122.2 174.3,123 177.2,121.7 180,121.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="10,158 12.8,157.5 15.7,164.5 18.5,157.3 21.3,156 24.2,159 27,154.7 29.8,153 32.7,152.5 35.5,147.9 38.3,138.7 41.2,136.1 44,129.5 46.8,120.6 49.7,124.1 52.5,125.7 55.3,122.2 58.2,128.3 61,128.9 63.8,123.4 66.7,118.9 69.5,116.2 72.3,123 75.2,113.5 78,110.9 80.8,107.4 83.7,105 86.5,111.2 89.3,116.3 92.2,120.5 95,112.6 97.8,115.3 100.7,115.8 103.5,116.3 106.3,113.6 109.2,111.2 112,109.7 114.8,114.1 117.7,125.8 120.5,124.7 123.3,123.2 126.2,117.9 129,117.9 131.8,119.7 134.7,117.7 137.5,123.2 140.3,126.8 143.2,130.2 146,128.6 148.8,120 151.7,116.6 154.5,111.7 157.3,110.3 160.2,108.8 163,110 165.8,110.6 168.7,119.6 171.5,123.8 174.3,128.3 177.2,124.6 180,121.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="10,158 12.8,153.1 15.7,146.6 18.5,147.3 21.3,142.7 24.2,134.7 27,134.3 29.8,129.6 32.7,129.7 35.5,135.5 38.3,134.6 41.2,137.3 44,136.4 46.8,137.7 49.7,136 52.5,143.8 55.3,135.2 58.2,129.5 61,130.4 63.8,133.4 66.7,132.9 69.5,129.8 72.3,127.7 75.2,125.7 78,132.9 80.8,136.8 83.7,131.1 86.5,129.7 89.3,135.1 92.2,138 95,143.1 97.8,146.6 100.7,141.5 103.5,141.9 106.3,137.1 109.2,135.9 112,141.3 114.8,143.3 117.7,133.9 120.5,136.4 123.3,140.1 126.2,134.7 129,133.9 131.8,133.4 134.7,127.2 137.5,133.7 140.3,131.5 143.2,135.2 146,140.3 148.8,143 151.7,138 154.5,138.1 157.3,144.8 160.2,148.8 163,142.2 165.8,137.7 168.7,141.6 171.5,131.5 174.3,132.5 177.2,136.7 180,136.8"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="10,158 12.8,153.8 15.7,147 18.5,142.4 21.3,143.6 24.2,145.4 27,150.7 29.8,150.5 32.7,152.4 35.5,150.9 38.3,155.5 41.2,157 44,160.1 46.8,164.4 49.7,168.6 52.5,172.1 55.3,176.3 58.2,173.6 61,172.7 63.8,177.5 66.7,175 69.5,173.4 72.3,167.1 75.2,167.4 78,167.8 80.8,170 83.7,169.1 86.5,166.6 89.3,165.5 92.2,166 95,163.3 97.8,162.4 100.7,161 103.5,164.2 106.3,162.9 109.2,166.4 112,169.3 114.8,168.1 117.7,159.3 120.5,154.9 123.3,154.4 126.2,154.6 129,150.3 131.8,144.3 134.7,139 137.5,139.3 140.3,138 143.2,138.9 146,139.5 148.8,142.4 151.7,142.9 154.5,151 157.3,155.3 160.2,153.1 163,156.3 165.8,153.7 168.7,158.3 171.5,159.3 174.3,157.3 177.2,160.9 180,163.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="10,158 12.8,147.7 15.7,150 18.5,152.3 21.3,154.1 24.2,153.5 27,153.1 29.8,148.7 32.7,145.1 35.5,146.2 38.3,147.2 41.2,152.3 44,157.8 46.8,160.2 49.7,156.8 52.5,155.9 55.3,152.2 58.2,148 61,148.2 63.8,139.4 66.7,141 69.5,143 72.3,144.2 75.2,139.3 78,139.3 80.8,141.8 83.7,139.6 86.5,134.6 89.3,134.6 92.2,135.1 95,130.3 97.8,126 100.7,121.8 103.5,124.3 106.3,122.7 109.2,120.8 112,127.4 114.8,122.2 117.7,121.3 120.5,122.2 123.3,112.8 126.2,111.7 129,114.1 131.8,113.9 134.7,111.2 137.5,107.5 140.3,107.2 143.2,110.2 146,112.4 148.8,115.2 151.7,118.9 154.5,118.5 157.3,120 160.2,119.3 163,122.1 165.8,125 168.7,125.3 171.5,126.2 174.3,121.1 177.2,124.2 180,123"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="10,158 180,129.5"/>
+  <circle fill="var(--accent)" cx="10" cy="158" r="4"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="95" y="230" text-anchor="middle">drifts up by μ - r</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="283" y="48" text-anchor="middle">Pricing world, Q</text>
+  <polygon fill="currentColor" fill-opacity=".08" stroke="none" points="208,158 216.5,146.6 225,141.9 233.5,138.2 242,135.2 250.5,132.5 259,130.1 267.5,127.8 276,125.7 284.5,123.8 293,121.9 301.5,120.2 310,118.5 318.5,116.9 327,115.3 335.5,113.8 344,112.4 352.5,111 361,109.6 369.5,108.3 378,107 378,209 369.5,207.7 361,206.4 352.5,205 344,203.6 335.5,202.2 327,200.7 318.5,199.1 310,197.5 301.5,195.8 293,194.1 284.5,192.2 276,190.3 267.5,188.2 259,185.9 250.5,183.5 242,180.8 233.5,177.8 225,174.1 216.5,169.4 208,158"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="208,214 386,214"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="208,158 210.8,162.6 213.7,167 216.5,164.4 219.3,173.3 222.2,173.9 225,182.6 227.8,178.3 230.7,177.5 233.5,172.3 236.3,174.2 239.2,172.7 242,173.8 244.8,176.7 247.7,176.1 250.5,181 253.3,182.4 256.2,179.7 259,179.4 261.8,181 264.7,172.5 267.5,172.3 270.3,174.6 273.2,174 276,176 278.8,177.5 281.7,178.8 284.5,171 287.3,170.9 290.2,170.2 293,167.6 295.8,159.8 298.7,160.7 301.5,163.1 304.3,153.5 307.2,159.2 310,160.6 312.8,158 315.7,149.2 318.5,152.8 321.3,162.2 324.2,159.7 327,161.7 329.8,163.2 332.7,161.4 335.5,160.5 338.3,159.4 341.2,161.1 344,156.1 346.8,150.3 349.7,150.1 352.5,151.9 355.3,149 358.2,147.2 361,151.2 363.8,153 366.7,148.9 369.5,149.3 372.3,150.6 375.2,149.8 378,149.9"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="208,158 210.8,158 213.7,165.5 216.5,158.7 219.3,157.9 222.2,161.3 225,157.5 227.8,156.3 230.7,156.3 233.5,152.2 236.3,143.5 239.2,141.3 242,135.2 244.8,126.8 247.7,130.8 250.5,132.8 253.3,129.8 256.2,136.4 259,137.4 261.8,132.4 264.7,128.4 267.5,126.2 270.3,133.5 273.2,124.4 276,122.3 278.8,119.3 281.7,117.4 284.5,124 287.3,129.6 290.2,134.3 293,126.9 295.8,130.1 298.7,131 301.5,132 304.3,129.8 307.2,127.8 310,126.8 312.8,131.7 315.7,143.9 318.5,143.2 321.3,142.2 324.2,137.4 327,137.8 329.8,140.2 332.7,138.6 335.5,144.6 338.3,148.6 341.2,152.5 344,151.4 346.8,143.3 349.7,140.4 352.5,135.9 355.3,135 358.2,133.9 361,135.7 363.8,136.8 366.7,146.2 369.5,150.8 372.3,155.8 375.2,152.6 378,150"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="208,158 210.8,153.6 213.7,147.6 216.5,148.7 219.3,144.6 222.2,137.1 225,137.1 227.8,132.9 230.7,133.5 233.5,139.8 236.3,139.3 239.2,142.5 242,142.1 244.8,143.9 247.7,142.6 250.5,150.9 253.3,142.8 256.2,137.6 259,138.9 261.8,142.5 264.7,142.4 267.5,139.8 270.3,138.2 273.2,136.6 276,144.3 278.8,148.6 281.7,143.4 284.5,142.5 287.3,148.4 290.2,151.8 293,157.4 295.8,161.3 298.7,156.7 301.5,157.6 304.3,153.2 307.2,152.5 310,158.4 312.8,160.9 315.7,151.9 318.5,154.9 321.3,159.1 324.2,154.2 327,153.8 329.8,153.9 332.7,148.1 335.5,155 338.3,153.4 341.2,157.5 344,163.1 346.8,166.3 349.7,161.7 352.5,162.3 355.3,169.5 358.2,173.9 361,167.9 363.8,163.9 366.7,168.2 369.5,158.6 372.3,160 375.2,164.8 378,165.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="208,158 210.8,154.3 213.7,147.9 216.5,143.8 219.3,145.5 222.2,147.8 225,153.5 227.8,153.8 230.7,156.2 233.5,155.2 236.3,160.2 239.2,162.3 242,165.8 244.8,170.5 247.7,175.2 250.5,179.3 253.3,183.9 256.2,181.7 259,181.3 261.8,186.5 264.7,184.5 267.5,183.4 270.3,177.6 273.2,178.3 276,179.2 278.8,181.9 281.7,181.4 284.5,179.5 287.3,178.8 290.2,179.8 293,177.5 295.8,177.2 298.7,176.2 301.5,179.9 304.3,179.1 307.2,183 310,186.4 312.8,185.7 315.7,177.4 318.5,173.4 321.3,173.4 324.2,174.1 327,170.2 329.8,164.7 332.7,159.9 335.5,160.6 338.3,159.9 341.2,161.2 344,162.3 346.8,165.7 349.7,166.7 352.5,175.2 355.3,180 358.2,178.3 361,182 363.8,179.8 366.7,184.9 369.5,186.4 372.3,184.8 375.2,188.9 378,191.8"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="208,158 210.8,148.2 213.7,150.9 216.5,153.7 219.3,156 222.2,155.8 225,155.9 227.8,152 230.7,148.9 233.5,150.5 236.3,151.9 239.2,157.5 242,163.5 244.8,166.4 247.7,163.5 250.5,163 253.3,159.8 256.2,156.1 259,156.8 261.8,148.4 264.7,150.5 267.5,153 270.3,154.7 273.2,150.2 276,150.7 278.8,153.6 281.7,151.9 284.5,147.4 287.3,147.9 290.2,148.9 293,144.6 295.8,140.7 298.7,137 301.5,140 304.3,138.9 307.2,137.4 310,144.5 312.8,139.8 315.7,139.4 318.5,140.7 321.3,131.8 324.2,131.2 327,134 329.8,134.3 332.7,132.1 335.5,128.8 338.3,129.1 341.2,132.5 344,135.2 346.8,138.5 349.7,142.6 352.5,142.7 355.3,144.7 358.2,144.4 361,147.7 363.8,151.1 366.7,151.9 369.5,153.3 372.3,148.7 375.2,152.3 378,151.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="208,158 378,158"/>
+  <circle fill="var(--accent)" cx="208" cy="158" r="4"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="293" y="230" text-anchor="middle">flat: a martingale</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="253" text-anchor="middle">Prices shown discounted. Bold: the average.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">Changing measure moves the drift, never the spread.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3461,6 +3787,28 @@ Volatility is the single most important — and most slippery — parameter in d
 **Mental model**
 
 Think of volatility as having a *term structure and a strike structure simultaneously* — a two-dimensional surface, not a number. Realized vol is backward-looking: it is a statistic of what returns actually did. Implied vol is forward-looking and market-implied: it is the number you must plug into BSM to reproduce the option's traded price, so it is really "the market's risk-neutral expectation of future vol, plus a risk premium, distorted by supply and demand". Because BSM assumes constant vol, if the model were literally true every strike and maturity on a name would imply the *same* number — a flat surface. It never does. The shape of the deviation (a downward skew in equity indices, a symmetric smile in FX) is the market telling you its true return distribution has fatter tails and more negative skew than the lognormal BSM assumes. Every vol model — local, GARCH, stochastic — is an attempt to build a process whose implied-vol surface matches what you observe.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Implied volatility against strike: flat under Black-Scholes, sloping down for equity indices, U-shaped for FX" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">One expiry: what each strike implies</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,196 36,50"/>
+  <path fill="currentColor" fill-opacity=".8" d="M36,42L40.5,50L31.5,50Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="36,196 382,196"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,196L382,200.5L382,191.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="211" text-anchor="end">strike</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="48" text-anchor="start">implied vol</text>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="206,196 206,64"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="206" y="211" text-anchor="middle">at the money</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="56,150 376,150"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="56,79.7 60,82.6 64,85.5 68,88.2 72,90.9 76,93.6 80,96.1 84,98.6 88,101.1 92,103.4 96,105.7 100,108 104,110.1 108,112.3 112,114.3 116,116.4 120,118.3 124,120.2 128,122.1 132,123.9 136,125.7 140,127.4 144,129.1 148,130.7 152,132.3 156,133.8 160,135.3 164,136.8 168,138.2 172,139.6 176,140.9 180,142.3 184,143.5 188,144.8 192,146 196,147.2 200,148.3 204,149.5 208,150.5 212,151.6 216,152.6 220,153.6 224,154.6 228,155.6 232,156.5 236,157.4 240,158.3 244,159.2 248,160 252,160.8 256,161.6 260,162.4 264,163.1 268,163.9 272,164.6 276,165.3 280,165.9 284,166.6 288,167.2 292,167.9 296,168.5 300,169.1 304,169.6 308,170.2 312,170.7 316,171.3 320,171.8 324,172.3 328,172.8 332,173.3 336,173.7 340,174.2 344,174.6 348,175 352,175.5 356,175.9 360,176.3 364,176.6 368,177 372,177.4 376,177.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="56,109.6 60,111.7 64,113.8 68,115.8 72,117.7 76,119.6 80,121.5 84,123.3 88,125 92,126.6 96,128.3 100,129.8 104,131.3 108,132.7 112,134.1 116,135.4 120,136.7 124,137.9 128,139.1 132,140.2 136,141.2 140,142.2 144,143.1 148,144 152,144.8 156,145.5 160,146.2 164,146.8 168,147.4 172,147.9 176,148.4 180,148.8 184,149.1 188,149.4 192,149.6 196,149.8 200,149.9 204,150 208,150 212,149.9 216,149.8 220,149.6 224,149.4 228,149.1 232,148.8 236,148.4 240,147.9 244,147.4 248,146.8 252,146.2 256,145.5 260,144.8 264,144 268,143.1 272,142.2 276,141.2 280,140.2 284,139.1 288,137.9 292,136.7 296,135.4 300,134.1 304,132.7 308,131.3 312,129.8 316,128.3 320,126.6 324,125 328,123.3 332,121.5 336,119.6 340,117.7 344,115.8 348,113.8 352,111.7 356,109.6 360,107.4 364,105.1 368,102.8 372,100.5 376,98.1"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="104" y="66" text-anchor="start">equity skew</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="372" y="96" text-anchor="end">FX smile</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="60" y="166" text-anchor="start">Black-Scholes: flat</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="233" text-anchor="middle">Low strikes cost more: crash fear and put demand.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">The shape says real tails are fatter than lognormal.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -3725,6 +4073,42 @@ When an option has no closed-form price — because the payoff is path-dependent
 **Mental model**
 
 Risk-neutral valuation says an option's price is the *expected discounted payoff under the risk-neutral measure Q*: `V = exp(-r*T) * E^Q[payoff]`. Monte Carlo is nothing more than a numerical way to compute that expectation — replace the integral with a sample average. You generate many possible futures for the underlying (each a simulated price path where the drift is the risk-free rate r, not the real-world mu), compute the payoff on each, average them, and discount. The Law of Large Numbers guarantees the average converges to the true expectation; the Central Limit Theorem tells you *how fast* and gives you an error bar. The core mental image is a cloud of simulated paths fanning out from today's spot; the price is the discounted average of what the option pays across that cloud. Everything sophisticated — variance reduction, quasi-random numbers, LSM for early exercise — is a technique to get the same answer with fewer paths or to handle payoffs where "the payoff on each path" is itself an optimization problem.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Simulated risk-neutral price paths fan out from today; those ending above the strike pay, and the payoffs are averaged and discounted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Simulate, pay off, average, discount</text>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="20,130 24.3,123.4 28.6,118.1 33,125.3 37.3,135.7 41.6,136.1 45.9,131.9 50.2,132.6 54.6,140.4 58.9,143 63.2,135.1 67.5,142.5 71.8,136.8 76.2,133.9 80.5,131.2 84.8,127 89.1,129.8 93.4,130.4 97.8,120.6 102.1,122.6 106.4,124.7 110.7,132.2 115,134.6 119.4,130.5 123.7,123.7 128,120.1 132.3,116.6 136.6,113.4 141,111.5 145.3,106 149.6,106.6 153.9,100.8 158.2,101 162.6,109.5 166.9,116.2 171.2,117.1 175.5,119.4 179.8,125.8 184.2,129.7 188.5,128.7 192.8,126.4 197.1,121.7 201.4,126.2 205.8,124.1 210.1,118.5 214.4,116.5 218.7,106.9 223,109.3 227.4,109.3 231.7,108.2 236,110.2"/>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="20,130 24.3,130.2 28.6,128.8 33,128.9 37.3,131.4 41.6,133.7 45.9,134 50.2,142 54.6,140.9 58.9,146.6 63.2,147.8 67.5,153.4 71.8,152.8 76.2,154.7 80.5,155.9 84.8,159.7 89.1,159 93.4,150.5 97.8,159.9 102.1,157.1 106.4,155.8 110.7,157.7 115,164.3 119.4,155.9 123.7,154.8 128,149.4 132.3,151.3 136.6,155.2 141,149.4 145.3,145.4 149.6,146.9 153.9,147.9 158.2,144.5 162.6,148.6 166.9,152.9 171.2,153 175.5,147.6 179.8,143 184.2,141.9 188.5,134.7 192.8,135.3 197.1,137.8 201.4,125.4 205.8,127.9 210.1,124.6 214.4,121.6 218.7,120.8 223,119.5 227.4,115.7 231.7,112.7 236,115.6"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="20,130 24.3,129.8 28.6,122.4 33,118.5 37.3,120.6 41.6,120.1 45.9,125.2 50.2,131.8 54.6,134.4 58.9,125.9 63.2,129 67.5,139.2 71.8,139.6 76.2,143.1 80.5,139.1 84.8,132.4 89.1,134 93.4,133.2 97.8,137.8 102.1,131.3 106.4,135 110.7,134.7 115,122.1 119.4,126.8 123.7,125.7 128,125.8 132.3,123.2 136.6,120.6 141,112.7 145.3,110 149.6,106.6 153.9,112.9 158.2,110.7 162.6,117.4 166.9,110.9 171.2,111.1 175.5,105.8 179.8,108.2 184.2,106.9 188.5,106.3 192.8,103.2 197.1,103.6 201.4,106.5 205.8,108.2 210.1,111.5 214.4,116.1 218.7,122.3 223,129.8 227.4,119.7 231.7,123.4 236,129"/>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="20,130 24.3,124.6 28.6,123 33,123.5 37.3,117.4 41.6,107.5 45.9,111.8 50.2,104.2 54.6,101 58.9,94.8 63.2,97.4 67.5,88.4 71.8,82.2 76.2,95.6 80.5,88.7 84.8,81.5 89.1,88.6 93.4,86.7 97.8,87.4 102.1,86.1 106.4,90.4 110.7,86.9 115,82.8 119.4,83.2 123.7,83.4 128,92.2 132.3,89.2 136.6,95.7 141,95.4 145.3,99.4 149.6,85.6 153.9,85.4 158.2,77.2 162.6,77.2 166.9,77.3 171.2,73.3 175.5,73.3 179.8,60.9 184.2,61.6 188.5,53 192.8,59 197.1,63.6 201.4,60 205.8,67.1 210.1,56.6 214.4,53.6 218.7,53 223,43.5 227.4,46.1 231.7,49.8 236,63.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="20,130 24.3,140 28.6,141.4 33,152.1 37.3,148 41.6,142.7 45.9,140.1 50.2,148.5 54.6,152.9 58.9,159.9 63.2,156.1 67.5,150.5 71.8,151.5 76.2,151 80.5,149.7 84.8,145.6 89.1,150.2 93.4,155.1 97.8,150.8 102.1,147.9 106.4,145.2 110.7,144.7 115,140.5 119.4,137.9 123.7,140.9 128,131.7 132.3,125.8 136.6,126.9 141,127.3 145.3,130.9 149.6,138.1 153.9,143.5 158.2,150.9 162.6,154.2 166.9,152.3 171.2,152.5 175.5,160 179.8,160.8 184.2,164 188.5,169.7 192.8,163.7 197.1,169.1 201.4,164.1 205.8,172.9 210.1,171.3 214.4,174.9 218.7,169.6 223,167.3 227.4,171.3 231.7,167.8 236,160.9"/>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="20,130 24.3,122.8 28.6,114.8 33,116.6 37.3,105 41.6,107.9 45.9,108.5 50.2,116.5 54.6,117.5 58.9,125 63.2,124.2 67.5,133.4 71.8,123.3 76.2,118.8 80.5,110.2 84.8,103.8 89.1,102.7 93.4,100 97.8,98.8 102.1,108.6 106.4,114.6 110.7,116.5 115,111.4 119.4,118.5 123.7,117.3 128,120.2 132.3,116 136.6,111.8 141,117.2 145.3,123 149.6,115 153.9,109.2 158.2,109.1 162.6,104.5 166.9,104 171.2,101.2 175.5,103.1 179.8,100 184.2,90.9 188.5,82.9 192.8,75.9 197.1,75 201.4,69.7 205.8,71.8 210.1,73.1 214.4,72.1 218.7,77.8 223,76.5 227.4,85.5 231.7,76.5 236,71.8"/>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="20,130 24.3,128.2 28.6,131.7 33,134.7 37.3,136.6 41.6,145.2 45.9,147.2 50.2,151.9 54.6,147.2 58.9,139.8 63.2,131.8 67.5,138.8 71.8,146 76.2,138.1 80.5,133.7 84.8,127.8 89.1,124.1 93.4,122.6 97.8,111 102.1,106.1 106.4,102.3 110.7,107.4 115,106.3 119.4,98.9 123.7,95.7 128,90.6 132.3,91.4 136.6,87.4 141,90.2 145.3,91 149.6,85 153.9,75.7 158.2,77.2 162.6,78.1 166.9,79.2 171.2,80 175.5,79.6 179.8,74.7 184.2,72.6 188.5,72.4 192.8,69.8 197.1,79.1 201.4,79.7 205.8,68.9 210.1,74.2 214.4,77.1 218.7,75.5 223,69.9 227.4,71.1 231.7,76.6 236,68.1"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="20,130 24.3,142.3 28.6,146.9 33,150.8 37.3,163.1 41.6,155.6 45.9,144.9 50.2,152.9 54.6,154.9 58.9,156.1 63.2,152.2 67.5,153.1 71.8,149.8 76.2,147.1 80.5,147.7 84.8,147.2 89.1,139.5 93.4,138.4 97.8,134.7 102.1,134.7 106.4,130.7 110.7,121.8 115,121.1 119.4,123.6 123.7,127.4 128,121.7 132.3,125.7 136.6,123 141,109.2 145.3,107.9 149.6,98.1 153.9,97.8 158.2,98.1 162.6,94.8 166.9,99.3 171.2,112.2 175.5,112.3 179.8,116 184.2,114.7 188.5,104 192.8,100.5 197.1,108.5 201.4,106.1 205.8,115.5 210.1,127 214.4,115.3 218.7,120.2 223,131.9 227.4,132.1 231.7,133 236,130.3"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="20,130 24.3,130.7 28.6,131.6 33,126.9 37.3,127.6 41.6,131.5 45.9,129.3 50.2,132.2 54.6,126.1 58.9,125.7 63.2,126.5 67.5,128.6 71.8,125.2 76.2,119.5 80.5,120.9 84.8,132.7 89.1,128.3 93.4,132.2 97.8,128.6 102.1,131.7 106.4,129.3 110.7,130.5 115,134.6 119.4,141.5 123.7,141.8 128,140.8 132.3,149.5 136.6,162.5 141,160.8 145.3,148.8 149.6,153 153.9,154.2 158.2,159.9 162.6,166.6 166.9,158.2 171.2,167 175.5,165.4 179.8,169.2 184.2,165.8 188.5,157.1 192.8,156 197.1,157.4 201.4,151.3 205.8,152.7 210.1,162.7 214.4,155.1 218.7,157.7 223,156.3 227.4,143.9 231.7,138.6 236,136.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="20,118 262,118"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="236,46 236,212"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="20" cy="130" r="5"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="20,136 20,212"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="8" y="228" text-anchor="start">today</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="236" y="228" text-anchor="middle">expiry</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="48" text-anchor="start">payoff per path</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="268" y="122" text-anchor="start">strike K</text>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,110.2 253.6,110.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,115.6 245.6,115.6"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="129" r="2.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,63.3 324.1,63.3"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="160.9" r="2.5"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,71.8 311.3,71.8"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="242,68.1 316.8,68.1"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="130.3" r="2.5"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244" cy="136.7" r="2.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="262" y="170" text-anchor="start">below K: pays 0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="6" y="238" width="388" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="256.1" text-anchor="middle">Price = exp(-rT) × average payoff</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="283" text-anchor="middle">Drift is r, not μ. Halving the error takes 4 times the paths.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4022,6 +4406,53 @@ The grid-based alternatives to Monte Carlo — the tools that run *backward* fro
 **Mental model**
 
 Both trees and PDEs price by the same principle as everything else — risk-neutral expectation of discounted payoff — but they compute it on a *grid* and sweep *backward from the known payoff at expiry*. A binomial tree is the most transparent version: model the future as a branching lattice of up/down moves, assign each branch a *risk-neutral* probability p (chosen so the discounted expected next-step price equals today's price — the no-arbitrage condition), fill in the option payoff at the final nodes, then roll backward, at each node taking the discounted risk-neutral expectation of its two children. Because you visit each node knowing the value of *holding* (the two children), you can, at an American node, simply overwrite with the intrinsic value whenever early exercise is worth more. Finite-difference methods do the same thing in the continuous limit: they lay a grid over price and time and approximate the Black-Scholes PDE's derivatives with differences, marching backward from the terminal payoff. The tree is really an explicit finite-difference scheme in disguise.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="Two-step tree for an American put struck at 100, rolled back from the leaves, with early exercise at the lower node" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">An American put, solved right to left</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="6" y="122" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="137.6" text-anchor="middle">S = 100</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="152.6" text-anchor="middle">put 6.43</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="150" y="78" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="93.6" text-anchor="middle">S = 120</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="108.6" text-anchor="middle">put 0</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="150" y="166" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="181.6" text-anchor="middle">S = 83.33</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="196.6" text-anchor="middle">put 16.67</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="48" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="63.6" text-anchor="middle">S = 144</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="78.6" text-anchor="middle">put 0</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="122" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="137.6" text-anchor="middle">S = 100</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="152.6" text-anchor="middle">put 0</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="300" y="196" width="88" height="38" rx="8"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344" y="211.6" text-anchor="middle">S = 69.44</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="226.6" text-anchor="middle">put 30.56</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="149,97 102.6,129.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,134L100,125.7L105.1,133.1Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="149,185 102.6,152.6"/>
+  <path fill="currentColor" fill-opacity=".8" d="M96,148L105.1,148.9L100,156.3Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,67 247.4,88.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,92L245.6,84.7L249.1,93Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,134 247,105.8"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,102L249.2,101.9L244.9,109.8Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,148 247.1,174.4"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,178L245.1,170.4L249.2,178.4Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="299,215 247.5,194.9"/>
+  <path fill="currentColor" fill-opacity=".8" d="M240,192L249.1,190.7L245.8,199.1Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="50" y="48" text-anchor="middle">today</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="194" y="48" text-anchor="middle">1 year</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="344" y="250" text-anchor="middle">expiry</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="220" text-anchor="middle">hold: 11.79</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="235" text-anchor="middle">exercise: 16.67</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="178" text-anchor="middle">K = 100</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="193" text-anchor="middle">p = 0.5944</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="50" y="208" text-anchor="middle">r = 5%</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="6" y="262" width="388" height="28" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="280.1" text-anchor="middle">At each node: max(exercise now, hold)</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="308" text-anchor="middle">Hold = discounted p-weighted value of the two nodes to its right.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4323,6 +4754,30 @@ Modeling the term structure of interest rates and pricing the instruments that d
 
 An equity is one number; a yield curve is an infinite family of numbers (a rate for every maturity) that must move together arbitrage-free. So interest-rate modeling has an extra dimension of difficulty. Two intuitions carry most of it. First, **rates mean-revert**: unlike a stock (which can drift to the moon under GBM), short rates are pulled back toward a long-run level b by economic forces (central banks, inflation targeting). The generic mean-reverting drift is `a*(b - r)`: when r is above b the drift is negative, when below b it is positive, and a controls the speed. Second, **you must fit today's observed curve exactly** or you are quoting arbitrageable prices — this is why practitioners prefer Hull-White (Vasicek made time-dependent) over plain Vasicek, and why HJM/LMM model the whole curve directly. Think of short-rate models as "model r, integrate to get the curve" and HJM/LMM as "model the curve (or its forward rates) directly."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Short rates starting above and below the long-run level b are pulled back towards it and settle in a band" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Rates are pulled back to a level</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,212 40,50"/>
+  <path fill="currentColor" fill-opacity=".8" d="M40,42L44.5,50L35.5,50Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="40,212 382,212"/>
+  <path fill="currentColor" fill-opacity=".8" d="M390,212L382,216.5L382,207.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="227" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="48" y="48" text-anchor="start">short rate r</text>
+  <polygon fill="currentColor" fill-opacity=".08" stroke="none" points="184,100 360,100 360,152 184,152"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="40,126 382,126"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="34" y="130" text-anchor="end">b</text>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="40,60 42,58.6 44,65 46,68.8 48,69.1 50,73.9 52,75.5 54,76.3 56,80.3 58,85.8 60,86.2 62,84 64,87.2 66,89.3 68,84.9 70,87.8 72,90.5 74,83.6 76,89.7 78,88 80,95.6 82,98.3 84,94.1 86,91 88,94.8 90,97.2 92,97.6 94,102.5 96,101.3 98,94.7 100,99.9 102,107.1 104,106.7 106,107.6 108,102.1 110,103.3 112,104 114,105.2 116,109 118,107.3 120,112.1 122,108.7 124,109.1 126,107.9 128,110.2 130,113.6 132,108 134,107 136,103.5 138,103.5 140,95.5 142,95.1 144,99.3 146,97.5 148,96.9 150,105.2 152,106.2 154,103.5 156,101.4 158,103.2 160,107.8 162,106.6 164,110.9 166,106.9 168,108.5 170,111.9 172,114.2 174,117.1 176,119.2 178,121.8 180,123.2 182,122.4 184,120.6 186,124.4 188,127.5 190,128.9 192,128.6 194,128.2 196,134.9 198,129 200,131.9 202,125.8 204,130.2 206,133.3 208,133.9 210,134.4 212,136.7 214,134 216,139.7 218,135.9 220,138.3 222,133.9 224,135 226,139.4 228,137.6 230,129.9 232,130 234,129.5 236,130.8 238,133.5 240,135.8 242,139.8 244,144.1 246,143.4 248,137.6 250,135.6 252,133.8 254,132.8 256,135.4 258,134.6 260,135.7 262,132.4 264,128.2 266,124 268,122.9 270,119.6 272,121.9 274,122.3 276,123.1 278,126.1 280,129.5 282,132.3 284,133.6 286,139.7 288,132.7 290,131.8 292,131.5 294,129.4 296,129.8 298,128.1 300,126.4 302,124 304,131.4 306,127.8 308,127.3 310,125.2 312,123.7 314,122.9 316,118.3 318,119.8 320,118.3 322,119.4 324,119.6 326,111.9 328,106.5 330,106 332,103.6 334,104.9 336,111.7 338,110.3 340,111.7 342,116.1 344,123.9 346,119.3 348,117.8 350,116.3 352,119 354,119.2 356,115 358,117.2 360,116.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="40,60 44,63.4 48,66.6 52,69.6 56,72.5 60,75.2 64,77.8 68,80.3 72,82.6 76,84.9 80,87 84,89 88,90.8 92,92.6 96,94.4 100,96 104,97.5 108,99 112,100.3 116,101.7 120,102.9 124,104.1 128,105.2 132,106.3 136,107.3 140,108.2 144,109.1 148,110 152,110.8 156,111.6 160,112.3 164,113 168,113.7 172,114.3 176,114.9 180,115.5 184,116 188,116.5 192,117 196,117.5 200,117.9 204,118.3 208,118.7 212,119.1 216,119.4 220,119.8 224,120.1 228,120.4 232,120.7 236,121 240,121.2 244,121.5 248,121.7 252,121.9 256,122.1 260,122.3 264,122.5 268,122.7 272,122.9 276,123 280,123.2 284,123.3 288,123.5 292,123.6 296,123.7 300,123.8 304,123.9 308,124 312,124.1 316,124.2 320,124.3 324,124.4 328,124.5 332,124.6 336,124.6 340,124.7 344,124.8 348,124.8 352,124.9 356,125 360,125"/>
+  <polyline stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" fill="none" points="40,192 42,187.4 44,186 46,184.2 48,178.7 50,180.8 52,175.1 54,174.7 56,172.3 58,169 60,166.2 62,160.7 64,166.3 66,168.4 68,168.8 70,168.9 72,167.3 74,169.8 76,169.3 78,171.7 80,169.5 82,168.7 84,166.9 86,165.2 88,161.1 90,157.6 92,153.8 94,150.9 96,151.7 98,149.3 100,144.8 102,144.4 104,144 106,142.6 108,144.4 110,144.5 112,144.1 114,144.9 116,146.8 118,147.5 120,140.8 122,141.2 124,142.6 126,151.3 128,150.6 130,154.4 132,154.3 134,158.3 136,152.9 138,152.5 140,150.2 142,152.2 144,146.8 146,149.4 148,142.9 150,142.6 152,138.8 154,133.4 156,136.2 158,142.1 160,139.5 162,140.6 164,140.3 166,139.3 168,135.7 170,132.6 172,130.3 174,128.2 176,128.6 178,129.4 180,127.9 182,124.7 184,125.2 186,123 188,125.3 190,122.9 192,121.7 194,120.8 196,122.4 198,119.7 200,120.9 202,121 204,118.6 206,124.3 208,129 210,129.4 212,129.8 214,125.9 216,131.7 218,133.7 220,128.6 222,128.8 224,129.8 226,129.9 228,126.6 230,125.4 232,132.5 234,128.4 236,128.7 238,124.3 240,126.9 242,124.8 244,124 246,118.3 248,114.3 250,111.3 252,114.2 254,114.3 256,117.2 258,111.8 260,109.7 262,105.3 264,108.4 266,101.8 268,99 270,95.7 272,98.6 274,98 276,97.5 278,100.2 280,99 282,102 284,102.9 286,100.9 288,100.9 290,98.2 292,93 294,97.5 296,97.5 298,99 300,105.3 302,108.7 304,113.1 306,115.3 308,122.9 310,122.3 312,122.5 314,124.5 316,123.9 318,132.8 320,136.3 322,137 324,133.9 326,140.6 328,143.2 330,146.3 332,143.9 334,141.6 336,147.3 338,144.1 340,142.9 342,147 344,150.9 346,152.3 348,149 350,143 352,140.2 354,138.6 356,139.5 358,138.1 360,140.2"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="40,192 44,188.6 48,185.4 52,182.4 56,179.5 60,176.8 64,174.2 68,171.7 72,169.4 76,167.1 80,165 84,163 88,161.2 92,159.4 96,157.6 100,156 104,154.5 108,153 112,151.7 116,150.3 120,149.1 124,147.9 128,146.8 132,145.7 136,144.7 140,143.8 144,142.9 148,142 152,141.2 156,140.4 160,139.7 164,139 168,138.3 172,137.7 176,137.1 180,136.5 184,136 188,135.5 192,135 196,134.5 200,134.1 204,133.7 208,133.3 212,132.9 216,132.6 220,132.2 224,131.9 228,131.6 232,131.3 236,131 240,130.8 244,130.5 248,130.3 252,130.1 256,129.9 260,129.7 264,129.5 268,129.3 272,129.1 276,129 280,128.8 284,128.7 288,128.5 292,128.4 296,128.3 300,128.2 304,128.1 308,128 312,127.9 316,127.8 320,127.7 324,127.6 328,127.5 332,127.4 336,127.4 340,127.3 344,127.2 348,127.2 352,127.1 356,127 360,127"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="128" y="72" text-anchor="start">above b: drift is down</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="128" y="190" text-anchor="start">below b: drift is up</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="360" y="167" text-anchor="end">long-run band</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="246" text-anchor="middle">dr = a(b - r)dt + σdW</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">a sets how fast the pull works; b is where it leads.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Short rate r_t** — the instantaneous risk-free rate; the object short-rate models evolve as an SDE.
@@ -4617,6 +5072,28 @@ How a desk or firm answers "how much could we lose?" in one number — and why t
 **Mental model**
 
 Picture the probability distribution of your portfolio's P&L over the next day. VaR at 99% is a **line drawn on the loss axis**: the loss level such that only 1% of outcomes are worse. It answers "on a bad day, how bad, at the threshold?" — but it says **nothing about how bad the worst 1% actually gets**. Expected Shortfall stands one step further into the tail and answers "*given* we breach the VaR line, what is the average loss beyond it?" — so ES always sits at or beyond VaR and it "sees" the shape of the tail. The second core intuition is that VaR is a *quantile*, and quantiles don't add up nicely: merge two portfolios and the combined quantile can exceed the sum of the individual quantiles, which absurdly says diversification *increased* risk. That single defect — non-subadditivity — is why the theory of coherent risk measures exists and why Basel moved the regulatory standard from 99% VaR to 97.5% ES.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Distribution of one-day profit and loss with the 99 percent VaR line and expected shortfall further into the left tail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">VaR is a line; ES looks past it</text>
+  <polygon fill="var(--accent)" fill-opacity=".22" stroke="none" points="10.8,196 10.8,191.7 13.9,191.3 16.9,190.8 20,190.3 23,189.8 26.1,189.3 29.1,188.8 32.2,188.2 35.2,187.6 38.3,187 41.4,186.3 44.4,185.7 47.5,185 50.5,184.3 53.6,183.6 56.6,182.8 59.7,182.1 62.7,181.4 65.8,180.6 68.8,179.9 71.9,179.1 75,178.4 78,177.7 81.1,176.9 84.1,176.2 87.2,175.5 90.2,174.8 93.3,174.2 96.3,173.5 99.4,172.8 102.5,172.2 105.5,171.5 108.6,170.9 111.6,170.3 114.7,169.6 117.7,169 120.8,168.3 123.8,167.6 126.9,166.9 129.9,166.1 133,165.3 133,196"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="10.8,191.7 13.5,191.3 16.1,190.9 18.8,190.5 21.5,190.1 24.2,189.7 26.8,189.2 29.5,188.7 32.2,188.2 34.9,187.7 37.5,187.1 40.2,186.6 42.9,186 45.6,185.4 48.2,184.8 50.9,184.2 53.6,183.6 56.3,182.9 58.9,182.3 61.6,181.6 64.3,181 67,180.3 69.6,179.7 72.3,179 75,178.4 77.7,177.7 80.3,177.1 83,176.5 85.7,175.9 88.4,175.3 91,174.7 93.7,174.1 96.4,173.5 99.1,172.9 101.7,172.3 104.4,171.8 107.1,171.2 109.7,170.7 112.4,170.1 115.1,169.5 117.8,169 120.4,168.4 123.1,167.8 125.8,167.1 128.5,166.5 131.1,165.8 133.8,165 136.5,164.2 139.2,163.4 141.8,162.5 144.5,161.5 147.2,160.4 149.9,159.3 152.5,158.1 155.2,156.8 157.9,155.3 160.6,153.8 163.2,152.2 165.9,150.5 168.6,148.6 171.3,146.7 173.9,144.6 176.6,142.5 179.3,140.2 182,137.9 184.6,135.4 187.3,132.9 190,130.4 192.7,127.7 195.3,125 198,122.3 200.7,119.6 203.3,116.9 206,114.2 208.7,111.6 211.4,108.9 214,106.4 216.7,104 219.4,101.7 222.1,99.5 224.7,97.5 227.4,95.6 230.1,93.9 232.8,92.4 235.4,91.2 238.1,90.1 240.8,89.3 243.5,88.8 246.1,88.5 248.8,88.5 251.5,88.7 254.2,89.2 256.8,89.9 259.5,90.9 262.2,92.2 264.9,93.7 267.5,95.4 270.2,97.4 272.9,99.5 275.6,101.9 278.2,104.4 280.9,107.1 283.6,110 286.3,112.9 288.9,116 291.6,119.1 294.3,122.4 296.9,125.6 299.6,129 302.3,132.3 305,135.6 307.6,138.9 310.3,142.1 313,145.3 315.7,148.4 318.3,151.5 321,154.5 323.7,157.3 326.4,160.1 329,162.8 331.7,165.3 334.4,167.7 337.1,170 339.7,172.2 342.4,174.3 345.1,176.2 347.8,178 350.4,179.7 353.1,181.2 355.8,182.7 358.5,184 361.1,185.3 363.8,186.4 366.5,187.4 369.2,188.4 371.8,189.2 374.5,190 377.2,190.7 379.9,191.3 382.5,191.9 385.2,192.4"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="10,196 388,196"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="12" y="213" text-anchor="start">bigger loss</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="213" text-anchor="end">profit</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="213" text-anchor="middle">0</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="133,196 133,84"/>
+  <polyline stroke="currentColor" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="5 4" fill="none" points="83,196 83,136"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="83" cy="196" r="5"/>
+  <circle fill="var(--accent)" cx="133" cy="196" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="133" y="76" text-anchor="middle">99% VaR</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="133" y="61" text-anchor="middle">1% of days are worse</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="81" y="128" text-anchor="middle">ES</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">Tail drawn larger than life. ES averages the shaded part.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">VaR stays the same however long that tail is.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">For a normal loss: VaR 2.33σ, ES about 2.67σ.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -4925,6 +5402,22 @@ The statistics of data indexed by time — prices, returns, rates — and the mo
 **Mental model**
 
 Start from a hard empirical fact: **price levels are non-stationary** — a stock price wanders, its mean and variance drift, and (weak EMH) its next move is essentially unforecastable, a random walk. So you almost never model prices directly. You **transform to stationarity** — usually by taking **returns** (a first difference of log prices) — and *then* look for structure. Three kinds of structure are worth hunting: (1) **linear autocorrelation** in the level of the (stationary) series — captured by ARMA; (2) **autocorrelation in the variance** — the calm-and-storm clustering of volatility, captured by GARCH; and (3) **shared trends across two series** — even when each price is a non-stationary random walk, a specific *combination* of them can be stationary and mean-reverting (cointegration), which you trade. The unifying tool is the **autocorrelation function**: it tells you whether "today" carries information about "tomorrow." Stationarity is the admission ticket; without it, sample means and t-stats are meaningless and regressions are spurious.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A price that wanders with no fixed level, above its returns, which hover around zero with calm and stormy bursts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Model the returns, not the price</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="20" y="46" text-anchor="start">Price: no level to return to</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="20,132.5 21.2,132.7 22.4,131.1 23.7,131.2 24.9,129.5 26.1,130.6 27.3,131.1 28.5,132.2 29.8,132.5 31,132.7 32.2,132.7 33.4,132.8 34.6,133.3 35.9,133.4 37.1,134 38.3,133.8 39.5,132.8 40.7,131.6 42,130 43.2,130.6 44.4,130.3 45.6,128.6 46.8,127.4 48.1,129.1 49.3,128.3 50.5,128.8 51.7,126 52.9,128.1 54.2,127.8 55.4,128.4 56.6,131.7 57.8,129.8 59,129.7 60.3,126.3 61.5,127.8 62.7,128.9 63.9,130.2 65.1,130.1 66.4,131.9 67.6,127.8 68.8,126.2 70,128.1 71.2,125.4 72.5,124.3 73.7,122.4 74.9,121.3 76.1,122.6 77.3,119.7 78.6,121.2 79.8,120.1 81,121.2 82.2,117.2 83.4,113.5 84.7,111.8 85.9,112.7 87.1,114.5 88.3,112.2 89.5,110.8 90.8,111.6 92,108 93.2,110.8 94.4,112 95.6,111.3 96.9,113.6 98.1,109.4 99.3,112.4 100.5,113.2 101.7,109.4 103,116.2 104.2,115.5 105.4,107.5 106.6,102.4 107.8,103.8 109.1,101.3 110.3,105.1 111.5,108.9 112.7,105.4 113.9,106.8 115.2,110.2 116.4,103.2 117.6,104.4 118.8,110.9 120,115.7 121.3,119.1 122.5,119.2 123.7,121.3 124.9,122.3 126.1,125.2 127.4,126.9 128.6,123.4 129.8,123 131,121.6 132.2,124 133.5,126.9 134.7,127.2 135.9,123 137.1,124.2 138.3,124.9 139.6,122.6 140.8,126.4 142,127.8 143.2,124.7 144.4,123.6 145.7,122.9 146.9,125.2 148.1,125.2 149.3,125 150.5,123.9 151.8,122.6 153,120.6 154.2,119.2 155.4,121.1 156.6,121.2 157.9,121.9 159.1,121.4 160.3,123.2 161.5,122.1 162.7,122 164,122.3 165.2,120.9 166.4,120.2 167.6,119.2 168.8,119.9 170.1,120.6 171.3,120.4 172.5,121.3 173.7,121.5 174.9,119.8 176.2,119.4 177.4,119.4 178.6,117.6 179.8,118.8 181,120.9 182.3,119.3 183.5,119.4 184.7,119.4 185.9,118.1 187.1,114.4 188.4,113.8 189.6,110 190.8,109 192,107.9 193.2,104.8 194.5,106.1 195.7,107.3 196.9,106.7 198.1,107.6 199.3,110.1 200.6,113.1 201.8,113.9 203,110.9 204.2,114.8 205.4,113.7 206.7,112.4 207.9,114.5 209.1,110.4 210.3,109.8 211.5,113.2 212.8,113.3 214,113.3 215.2,111.8 216.4,111.2 217.6,112.2 218.9,111.8 220.1,111.3 221.3,111.7 222.5,112.4 223.7,112.8 225,112.9 226.2,113 227.4,112.7 228.6,110.9 229.8,110.9 231.1,110.4 232.3,109.6 233.5,110.1 234.7,109.2 235.9,109.9 237.2,110.7 238.4,108.4 239.6,109.4 240.8,110.4 242,112.7 243.3,113.8 244.5,114.1 245.7,115.1 246.9,112.4 248.1,114.2 249.4,114.1 250.6,112.6 251.8,113.6 253,109.8 254.2,108.2 255.5,110.6 256.7,110.1 257.9,108.9 259.1,106.6 260.3,104.5 261.6,105.4 262.8,107.6 264,106.8 265.2,104.2 266.4,100.7 267.7,98.1 268.9,94 270.1,93.7 271.3,93.6 272.5,91.6 273.8,88.3 275,85.7 276.2,80.4 277.4,81.7 278.6,88.8 279.9,95.3 281.1,95.1 282.3,97.2 283.5,92.1 284.7,88.8 286,91.9 287.2,88.8 288.4,88.5 289.6,81.9 290.8,87.3 292.1,79.4 293.3,72.7 294.5,73.9 295.7,69.4 296.9,66.5 298.2,75 299.4,68.7 300.6,70.5 301.8,73.2 303,65 304.3,56 305.5,60.1 306.7,58.1 307.9,65.6 309.1,71.2 310.4,73.6 311.6,69.7 312.8,72.1 314,72.7 315.2,74 316.5,72.9 317.7,77.6 318.9,77.9 320.1,82.5 321.3,73.7 322.6,74.2 323.8,78.5 325,85.2 326.2,80.7 327.4,83.6 328.7,81.3 329.9,82 331.1,78.9 332.3,75.9 333.5,83.8 334.8,91 336,92.6 337.2,91.9 338.4,86.2 339.6,85.7 340.9,87 342.1,87.2 343.3,89.5 344.5,89.6 345.7,89.3 347,89 348.2,90.4 349.4,88.8 350.6,87.9 351.8,90.3 353.1,91.8 354.3,92.5 355.5,91 356.7,92.8 357.9,95 359.2,95.9 360.4,96.4 361.6,95.9 362.8,95.2 364,94.1 365.3,93.9 366.5,93.8 367.7,94.4 368.9,96 370.1,96 371.4,95.9 372.6,95.4 373.8,95.9 375,95.9 376.2,96.4 377.5,96.6 378.7,96.9 379.9,96.4 381.1,96.5 382.3,96.9 383.6,95.9 384.8,95 386,93.7"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,142 388,142"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="20" y="166" text-anchor="start">Returns: steady mean of about zero</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="20,212 388,212"/>
+  <polyline stroke="var(--accent)" stroke-width="1.4" fill="none" points="21.2,212.6 22.4,206.9 23.7,212.3 24.9,206.1 26.1,215.6 27.3,213.7 28.5,215.8 29.8,213.1 31,212.7 32.2,212 33.4,212.3 34.6,213.6 35.9,212.4 37.1,213.9 38.3,211.3 39.5,208.6 40.7,208.1 42,206.4 43.2,214.1 44.4,211.1 45.6,206.3 46.8,207.9 48.1,217.6 49.3,209.5 50.5,213.7 51.7,202.6 52.9,218.9 54.2,211 55.4,213.9 56.6,223 57.8,205.6 59,211.6 60.3,200.8 61.5,217.1 62.7,215.5 63.9,216.3 65.1,211.6 66.4,218.1 67.6,198.5 68.8,206.7 70,218.1 71.2,203.2 72.5,208.3 73.7,205.6 74.9,208.2 76.1,216.4 77.3,202.4 78.6,216.9 79.8,208.4 81,215.6 82.2,198.6 83.4,199.6 84.7,206.2 85.9,215.1 87.1,217.9 88.3,204.4 89.5,207.2 90.8,215 92,199.8 93.2,221.5 94.4,216 95.6,209.6 96.9,219.7 98.1,197.9 99.3,222 100.5,214.7 101.7,199.2 103,234.7 104.2,209.8 105.4,185.1 106.6,195.1 107.8,216.5 109.1,203.7 110.3,224.9 111.5,224.7 112.7,200 113.9,216.9 115.2,223.4 116.4,188.6 117.6,216 118.8,233.8 120,227.8 121.3,223.3 122.5,212.4 123.7,219.1 124.9,215.3 126.1,221.9 127.4,217.8 128.6,200.2 129.8,210.5 131,207.5 132.2,220 133.5,221.6 134.7,212.9 135.9,197.9 137.1,216.2 138.3,214.4 139.6,204.1 140.8,224.7 142,216.9 143.2,201.6 144.4,208.4 145.7,209.7 146.9,219.5 148.1,212.1 149.3,211.3 150.5,208.3 151.8,207.5 153,205.6 154.2,207.2 155.4,218.1 156.6,212.4 157.9,214.4 159.1,210.5 160.3,217.9 161.5,208.2 162.7,211.8 164,213.1 165.2,207.2 166.4,209.6 167.6,208.5 168.8,214.6 170.1,214.2 171.3,211.3 172.5,215.1 173.7,212.5 174.9,206.5 176.2,210.4 177.4,212.1 178.6,205.9 179.8,216.3 181,218.9 182.3,206.5 183.5,212.4 184.7,211.9 185.9,207.7 187.1,199.6 188.4,210.2 189.6,199.2 190.8,208.9 192,208.2 193.2,201.8 194.5,216.1 195.7,216.2 196.9,210.1 198.1,214.8 199.3,220.5 200.6,222 201.8,214.6 203,201.8 204.2,225.1 205.4,208.4 206.7,207.7 207.9,219.1 209.1,198.3 210.3,209.8 211.5,223.7 212.8,212.2 214,212.1 215.2,206.8 216.4,210.2 217.6,215.2 218.9,210.5 220.1,210.5 221.3,213.2 222.5,214.4 223.7,213.3 225,212.4 226.2,212.3 227.4,210.9 228.6,206.1 229.8,212 231.1,210.4 232.3,209.1 233.5,213.9 234.7,208.9 235.9,214.4 237.2,214.7 238.4,204.3 239.6,215.1 240.8,215.5 242,219.8 243.3,215.4 244.5,213.3 245.7,215.2 246.9,202.9 248.1,218 249.4,211.8 250.6,206.9 251.8,215.3 253,199.5 254.2,206.7 255.5,219.9 256.7,210.3 257.9,207.9 259.1,204.5 260.3,204.7 261.6,215.3 262.8,219.1 264,209.6 265.2,203.1 266.4,200.5 267.7,203.1 268.9,198.3 270.1,210.8 271.3,212 272.5,205 273.8,201.2 275,203.1 276.2,194.4 277.4,216.4 278.6,235.9 279.9,233.7 281.1,211.1 282.3,219.1 283.5,195 284.7,200.7 286,222.4 287.2,201.6 288.4,211 289.6,190 290.8,230 292.1,185.6 293.3,189.8 294.5,215.8 295.7,197.1 296.9,202.2 298.2,240.6 299.4,190.8 300.6,218 301.8,220.9 303,184.6 304.3,182 305.5,225.6 306.7,205.6 307.9,237 309.1,230.7 310.4,219.9 311.6,199.2 312.8,220 314,213.8 315.2,216.3 316.5,208.5 317.7,227.8 318.9,212.9 320.1,227.3 321.3,182.7 322.6,213.7 323.8,226.2 325,234.4 326.2,197.2 327.4,221.5 328.7,204.3 329.9,214.6 331.1,201.5 332.3,201.8 333.5,238.4 334.8,236.1 336,217.5 337.2,209.5 338.4,193.1 339.6,210.4 340.9,216.3 342.1,212.4 343.3,219.8 344.5,212.4 345.7,211.1 347,210.8 348.2,216.8 349.4,206.7 350.6,209 351.8,219.8 353.1,217.1 354.3,214.5 355.5,206.9 356.7,218.1 357.9,219.2 359.2,215 360.4,213.8 361.6,210.4 362.8,209.5 364,208.5 365.3,211.1 366.5,211.7 367.7,214.1 368.9,217.5 370.1,212 371.4,211.4 372.6,210.5 373.8,213.6 375,212.1 376.2,213.7 377.5,212.7 378.7,212.9 379.9,210.4 381.1,212.2 382.3,213.4 383.6,208.6 384.8,208.8 386,207.9"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="254" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="254" text-anchor="start">bursts: volatility clusters</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">Differencing makes the series stationary.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="288" text-anchor="middle">GARCH then models the calm and the storms.</text>
+</svg>
+```
 
 **Key terms**
 
@@ -5272,6 +5765,255 @@ The linear algebra and optimization that quants actually reach for daily — not
 
 Think of a portfolio as a point in a high-dimensional space, one axis per asset, and its risk as a *quadratic form* in that space: `variance = w'*Sigma*w`. The covariance matrix `Sigma` bends that space — it stretches some directions (high-variance combinations) and flattens others (diversified, low-variance combinations). Its **eigenvectors are those principal directions** and its **eigenvalues are the variances along them**. That single geometric picture unifies most of the topic: PCA is "look along the biggest-eigenvalue axes"; a valid covariance matrix is one where every direction has non-negative variance (positive-semidefinite, all eigenvalues >= 0); Cholesky `L` is the "square root" of `Sigma` that reshapes a spherical cloud of independent normals `Z` into the correct ellipsoid `X = L*Z`; and Markowitz optimization is "find the lowest point on the `w'*Sigma*w` bowl subject to constraints." Once you see risk as a quadratic bowl and `Sigma` as the thing that shapes it, the algebra stops being abstract.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Independent normal draws form a circular cloud; multiplying by the Cholesky factor turns it into a tilted ellipse whose axes are the eigenvectors" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Cholesky bends a circle into Σ</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="12,142 172,142"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="92,62 92,222"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="220,142 380,142"/>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="300,62 300,222"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="154,142 153.7,135.5 152.6,129.1 151,122.8 148.6,116.8 145.7,111 142.2,105.6 138.1,100.5 133.5,95.9 128.4,91.8 123,88.3 117.2,85.4 111.2,83 104.9,81.4 98.5,80.3 92,80 85.5,80.3 79.1,81.4 72.8,83 66.8,85.4 61,88.3 55.6,91.8 50.5,95.9 45.9,100.5 41.8,105.6 38.3,111 35.4,116.8 33,122.8 31.4,129.1 30.3,135.5 30,142 30.3,148.5 31.4,154.9 33,161.2 35.4,167.2 38.3,173 41.8,178.4 45.9,183.5 50.5,188.1 55.6,192.2 61,195.7 66.8,198.6 72.8,201 79.1,202.6 85.5,203.7 92,204 98.5,203.7 104.9,202.6 111.2,201 117.2,198.6 123,195.7 128.4,192.2 133.5,188.1 138.1,183.5 142.2,178.4 145.7,173 148.6,167.2 151,161.2 152.6,154.9 153.7,148.5 154,142"/>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="362,92.4 361.7,88.8 360.6,85.7 359,83.3 356.6,81.6 353.7,80.4 350.2,80 346.1,80.2 341.5,81.2 336.4,82.8 331,85 325.2,87.8 319.2,91.3 312.9,95.3 306.5,99.8 300,104.8 293.5,110.2 287.1,115.9 280.8,121.9 274.8,128.2 269,134.6 263.6,141.1 258.5,147.5 253.9,154 249.8,160.3 246.3,166.4 243.4,172.2 241,177.7 239.4,182.8 238.3,187.4 238,191.6 238.3,195.2 239.4,198.3 241,200.7 243.4,202.4 246.3,203.6 249.8,204 253.9,203.8 258.5,202.8 263.6,201.2 269,199 274.8,196.2 280.8,192.7 287.1,188.7 293.5,184.2 300,179.2 306.5,173.8 312.9,168.1 319.2,162.1 325.2,155.8 331,149.4 336.4,142.9 341.5,136.5 346.1,130 350.2,123.7 353.7,117.6 356.6,111.8 359,106.3 360.6,101.2 361.7,96.6 362,92.4"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="36.3" cy="149.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244.3" cy="191.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="116.9" cy="148.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="324.9" cy="125.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="96.9" cy="190.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="304.9" cy="167" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="84.1" cy="154.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="292.1" cy="156" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="122.1" cy="136.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="330.1" cy="114.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="91.5" cy="165.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="299.5" cy="156.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="64.9" cy="142.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="272.9" cy="163.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="144.5" cy="120.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="352.5" cy="87.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="104.6" cy="154.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="312.6" cy="139.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="81.1" cy="180.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="289.1" cy="173.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="112.4" cy="147.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="320.4" cy="129.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="74.8" cy="162.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="282.8" cy="168" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="127.7" cy="98" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="335.7" cy="87" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="121.7" cy="138.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="329.7" cy="116.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="141.1" cy="125.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="349.1" cy="92.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="54.2" cy="104.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="262.2" cy="149.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="107.4" cy="158.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="315.4" cy="139.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="63.1" cy="146.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="271.1" cy="168" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="86.1" cy="87.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="294.1" cy="114.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="106.9" cy="102.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="314.9" cy="106.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="55" cy="155.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="263" cy="179.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="123.2" cy="109" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="331.2" cy="97.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="115.5" cy="155.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="323.5" cy="131.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="70.2" cy="153.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="278.2" cy="166.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="143.8" cy="138.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="351.8" cy="98.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="71.9" cy="113.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="279.9" cy="141" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="85.8" cy="98.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="293.8" cy="120.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="88.5" cy="168.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="296.5" cy="160.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="97.3" cy="145.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="305.3" cy="139.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="48.6" cy="160.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="256.6" cy="187.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="50.8" cy="113.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="258.8" cy="157.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="132.1" cy="152.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="340.1" cy="116.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="76.1" cy="129.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="284.1" cy="147" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="91.8" cy="124.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="299.8" cy="131.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="108.5" cy="128.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="316.5" cy="120.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="113" cy="174.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="321" cy="144.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="95.7" cy="151.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="303.7" cy="144.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="104.2" cy="148.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="312.2" cy="135.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="99.8" cy="200.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="307.8" cy="171" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="74.7" cy="168.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="282.7" cy="171.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="103.7" cy="136.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="311.7" cy="129.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="76.9" cy="159.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="284.9" cy="164.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="68.2" cy="146.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="276.2" cy="164" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="105.4" cy="119.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="313.4" cy="117.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="86.4" cy="177.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="294.4" cy="167.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="64" cy="119.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="272" cy="151" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="56.8" cy="154.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="264.8" cy="177.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92.2" cy="164.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="300.2" cy="155.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="83.7" cy="123.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="291.7" cy="137.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="87.1" cy="136.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="295.1" cy="142.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="90.6" cy="182.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="298.6" cy="167.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72.6" cy="106.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="280.6" cy="136" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="127.7" cy="158.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="335.7" cy="123.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="69.5" cy="161.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="277.5" cy="171.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="144" cy="142.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="352" cy="100.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="82.4" cy="114.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="290.4" cy="133.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="60.5" cy="162.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="268.5" cy="179.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="72" cy="145" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="280" cy="159.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="49" cy="164.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="257" cy="189.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="95.2" cy="175.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="303.2" cy="159.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="57.4" cy="129.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="265.4" cy="162.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="57.7" cy="149.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="265.7" cy="174.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="116.2" cy="140.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="324.2" cy="121.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="149.8" cy="146.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="357.8" cy="98.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="41.3" cy="131.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="249.3" cy="176.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="97.9" cy="118.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="305.9" cy="123.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="44.2" cy="147.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="252.2" cy="183.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="126.5" cy="136" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="334.5" cy="110.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="127.5" cy="165.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="335.5" cy="127.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="106.1" cy="142.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="314.1" cy="131.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="141.6" cy="174.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="349.6" cy="121.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="129.9" cy="135.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="337.9" cy="107.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="93.3" cy="163.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="301.3" cy="154.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="56.3" cy="190.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="264.3" cy="199.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="100.9" cy="173.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="308.9" cy="153.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="128" cy="128.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="336" cy="104.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="106.6" cy="106.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="314.6" cy="108.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="88.5" cy="113.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="296.5" cy="127.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="36.8" cy="157.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="244.8" cy="195.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="123.2" cy="146.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="331.2" cy="119.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="143.6" cy="139.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="351.6" cy="99.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="64.2" cy="97.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="272.2" cy="137.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="95.9" cy="149.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="303.9" cy="143.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="89" cy="167.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="297" cy="159.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="79.8" cy="116.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="287.8" cy="136.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="69.5" cy="147.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="277.5" cy="163.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="66.7" cy="141.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="274.7" cy="161.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="108.7" cy="125.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="316.7" cy="118.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="80.8" cy="166.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="288.8" cy="165.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="101.1" cy="113.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="309.1" cy="117.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="96.1" cy="159.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="304.1" cy="149.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="83" cy="110.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="291" cy="130.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="61.7" cy="147.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="269.7" cy="169.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="40.2" cy="149.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="248.2" cy="188" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="114.5" cy="109.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="322.5" cy="104.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="111.6" cy="109.1" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="319.6" cy="106.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="69.1" cy="91" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="277.1" cy="129.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="56.2" cy="118.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="264.2" cy="156.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="115.9" cy="99.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="323.9" cy="97.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="97.7" cy="174.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="305.7" cy="156.7" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="69.3" cy="95" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="277.3" cy="132" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="92.1" cy="197.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="300.1" cy="175.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="86.4" cy="119.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="294.4" cy="133" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="91.9" cy="121.8" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="299.9" cy="130" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="107.8" cy="141.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="315.8" cy="128.9" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="59.1" cy="140.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="267.1" cy="167.4" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="115.2" cy="161.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="323.2" cy="135" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="117.3" cy="129.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="325.3" cy="114.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="94.3" cy="169.2" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="302.3" cy="156.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="141.8" cy="153.5" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="349.8" cy="109" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="124.8" cy="159.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="332.8" cy="126.3" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="101" cy="130.6" r="1.7"/>
+  <circle fill="currentColor" fill-opacity=".8" cx="309" cy="127.9" r="1.7"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,142 353.2,88.8"/>
+  <path fill="var(--accent)" d="M358.8,83.2L356.3,92L350,85.7Z"/>
+  <polyline stroke="var(--accent)" stroke-width="2.4" fill="none" points="300,142 286.1,128.1"/>
+  <path fill="var(--accent)" d="M280.4,122.4L289.2,124.9L282.9,131.2Z"/>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="176,120 210,120"/>
+  <path fill="currentColor" fill-opacity=".8" d="M218,120L210,124.5L210,115.5Z"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="197" y="112" text-anchor="middle">× L</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="92" y="50" text-anchor="middle">Z: independent</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="292" y="50" text-anchor="middle">X = LZ: correlated</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="92" y="238" text-anchor="middle">every direction alike</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="300" y="238" text-anchor="middle">arrows: eigenvectors</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">The long arrow is the riskiest mix, the short one the safest.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="277" text-anchor="middle">PCA reads the arrows; Monte Carlo uses the bending.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Covariance matrix (Sigma)** — Sigma_ij = Cov(r_i, r_j); symmetric, diagonal holds variances, always positive-semidefinite.
@@ -5580,6 +6322,31 @@ How quants build, test, and honestly evaluate systematic trading strategies — 
 
 Treat every strategy as a claim about a repeatable statistical inefficiency, and treat yourself as its harshest referee. A signal is a forecast; a strategy is a signal plus sizing plus costs; a backtest is a *simulation* of that strategy on history — and history is a single, non-repeatable sample that you can accidentally memorize. The core tension is signal versus noise: markets are near-efficient, so real edges are small and fragile, while the number of patterns you can dredge from data is effectively infinite. That asymmetry is why the default outcome of an unconstrained search is a beautiful equity curve that is pure overfit. Good quant practice is therefore mostly *defensive*: separate in-sample from out-of-sample, budget your degrees of freedom, subtract realistic costs, and assume any edge decays as others find it. Pairs trading crystallizes the positive case — cointegration gives a statistical *reason* to expect mean reversion, so the trade rests on structure, not on a curve fit.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A stationary spread z-score that triggers a short above plus two and a long below minus two, each closed near zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Pairs trade: fade the spread at the bands</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="52,64 386,64"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="68" text-anchor="end">+2</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="52,128 386,128"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="132" text-anchor="end">0</text>
+  <polyline stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" fill="none" points="52,192 386,192"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="46" y="196" text-anchor="end">-2</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="52,118.4 55.9,112.9 59.7,129.7 63.5,129.6 67.4,134.9 71.2,136.3 75.1,144 79,142.9 82.8,131.9 86.7,126.3 90.5,120.7 94.4,112.8 98.2,102.4 102.6,98.1 107,90.8 111.4,87 115.8,75 120.2,72.7 124.6,64 126.8,74.9 129,54.2 131.2,58.4 133.4,57.5 135.6,50.9 137.8,49.6 141.1,53.2 144.4,58.4 147.7,66.8 151,66.9 154.3,78.7 157.6,76.8 162,76.7 166.4,93.8 170.8,95.3 175.2,100.2 179.6,105.2 184,112 187.8,117.3 191.7,118.5 195.6,139.9 199.4,130 203.2,134.5 207.1,137.6 210.4,136.2 213.7,124.3 217,131 220.3,123.6 223.6,127.9 226.9,115.2 230.8,122.6 234.6,138.5 238.4,146.3 242.3,137.9 246.2,152.8 250,163.2 253.8,168.6 257.7,172.6 261.6,184.2 265.4,187.4 269.2,186 273.1,192 275.3,203.6 277.5,195.7 279.7,206.3 281.9,200.6 284.1,207.9 286.3,204.8 289.6,193.2 292.9,191.5 296.2,193.1 299.5,194.1 302.8,184.7 306.1,176 311.1,171.5 316,170.1 320.9,159.4 325.9,151 330.8,150.1 335.8,144 339.7,142.1 343.5,132.7 347.4,133 351.2,123.9 355.1,124.6 358.9,118.4 362.8,114.3 366.6,124.4 370.5,129.8 374.3,127.1 378.1,132.3 382,131.2"/>
+  <circle fill="var(--accent)" cx="124.6" cy="64" r="5"/>
+  <circle fill="var(--accent)" cx="184" cy="112" r="5"/>
+  <circle fill="var(--accent)" cx="273.1" cy="192" r="5"/>
+  <circle fill="var(--accent)" cx="335.8" cy="144" r="5"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="118.6" y="55" text-anchor="end">short the spread</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192" y="106" text-anchor="start">close</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="263.1" y="209" text-anchor="end">buy the spread</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="337.8" y="162" text-anchor="start">close</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="52" y="37" text-anchor="start">z-score of P_A - β·P_B</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="236" text-anchor="middle">Cointegration is why it should come back.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="251" text-anchor="middle">Beyond 4, or if the link breaks, get out:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">the relationship may have changed for good.</text>
+</svg>
+```
+
 **Key terms**
 
 - **Cointegration** — two non-stationary (I(1)) price series whose linear combination (the spread) is stationary; the basis for a mean-reverting pair.
@@ -5843,6 +6610,52 @@ The pure problem-solving round — the probability puzzles, expected-value games
 **Mental model**
 
 A brainteaser is not a trivia question; it is a live demo of how you decompose an unfamiliar problem. The interviewer is running a simulation of what it is like to work with you, so *how* you get there matters as much as the answer. Three reflexes carry most problems. (1) **Define variables and condition on the first step.** Let E be the quantity you want, then ask "what happens on the first flip / first move?" and write E in terms of itself — recursion and first-step analysis crack the majority of expected-value and random-walk problems. (2) **Exploit symmetry and invariants.** Fair games are martingales (expected future value = current value), so many gambling problems collapse to "the expectation cannot change." (3) **Reframe with Bayes when intuition rebels** — Monty Hall and disease tests feel wrong because System-1 ignores the base rate or the extra information in *how* data arrived; writing `P(A|B) = P(B|A)*P(A)/P(B)` forces the truth. Always finish by sanity-checking: does the number have the right sign, the right limits, the right order of magnitude?
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="State diagrams for waiting for HH and HT; a tail resets HH to the start, while an extra head keeps HT waiting" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">Why HH takes 6 flips and HT takes 4</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="46" text-anchor="start">Waiting for HH: 6 flips on average</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="71" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="90.1" text-anchor="middle">start</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="71" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="90.1" text-anchor="middle">H</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="71" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="90.1" text-anchor="middle">done</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="79,81 159,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M167,81L159,85.5L159,76.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="123" y="75" text-anchor="middle">H</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="233,81 313,81"/>
+  <path fill="currentColor" fill-opacity=".8" d="M321,81L313,85.5L313,76.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="75" text-anchor="middle">H</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M36,101C24,128 68,128 58,108"/>
+  <path fill="currentColor" fill-opacity=".8" d="M56,101L62.3,107.7L53.6,109.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="47" y="138" text-anchor="middle">T</text>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M184,101C170,130 90,122 78,100"/>
+  <path fill="var(--accent)" d="M74,92L81.6,97.2L73.5,101.2Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="166" y="134" text-anchor="start">T: progress lost, start again</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="6" y="176" text-anchor="start">Waiting for HT: 4 flips on average</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="201" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="46" y="220.1" text-anchor="middle">start</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="168" y="201" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="220.1" text-anchor="middle">H</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="322" y="201" width="64" height="30" rx="8"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="354" y="220.1" text-anchor="middle">done</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="79,211 159,211"/>
+  <path fill="currentColor" fill-opacity=".8" d="M167,211L159,215.5L159,206.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="123" y="205" text-anchor="middle">H</text>
+  <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="233,211 313,211"/>
+  <path fill="currentColor" fill-opacity=".8" d="M321,211L313,215.5L313,206.5Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="277" y="205" text-anchor="middle">T</text>
+  <path stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" d="M36,231C24,258 68,258 58,238"/>
+  <path fill="currentColor" fill-opacity=".8" d="M56,231L62.3,237.7L53.6,239.8Z"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="47" y="268" text-anchor="middle">T</text>
+  <path stroke="var(--accent)" stroke-width="2.4" fill="none" d="M190,231C178,258 222,258 212,238"/>
+  <path fill="var(--accent)" d="M210,231L216.3,237.7L207.6,239.8Z"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="226" y="256" text-anchor="start">H: keep what you have</text>
+  <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="6,158 394,158"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="292" text-anchor="middle">Solve each by conditioning on the next flip.</text>
+</svg>
+```
 
 **Key terms**
 
