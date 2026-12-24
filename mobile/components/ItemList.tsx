@@ -12,7 +12,8 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { parseContent, type SourceConfig, type Pattern } from "../lib/parser";
-import { loadSource, refreshSource, openExternalSource } from "../lib/content";
+import { loadSource, refreshSource } from "../lib/content";
+import { openCheatSheet } from "../lib/cheatSheet";
 import { useManifest } from "../lib/manifest";
 import {
   setLastRefreshed,
@@ -147,7 +148,7 @@ export function ItemList({ source }: Props) {
         </Pressable>
       ))}
 
-        {/* Pinned last item: the printable A4 cheat sheet (opens externally). */}
+        {/* Pinned last item: the printable A4 cheat sheet. */}
         {source.cheatSheetUrl && (
           <Pressable
             style={({ pressed }) => [
@@ -155,7 +156,7 @@ export function ItemList({ source }: Props) {
               styles.cheatItem,
               pressed && styles.itemPressed,
             ]}
-            onPress={() => openExternalSource(`${source.cheatSheetUrl}#theme=${palette.scheme}`)}
+            onPress={() => openCheatSheet(source, palette.scheme)}
             accessibilityLabel="Open printable cheat sheet"
           >
             <Text style={[styles.itemNumber, styles.cheatIcon]}>▤</Text>

@@ -141,6 +141,13 @@ function ThemedRoot() {
         }}
       />
       <Stack.Screen
+        name="cheatsheet/[id]"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
+      <Stack.Screen
         name="drill/index"
         options={{
           headerShown: false,

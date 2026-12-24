@@ -11,6 +11,7 @@ import {
 import { router, usePathname } from "expo-router";
 import { useManifest } from "../lib/manifest";
 import { refreshSource, warmExternalCaches, openExternalSource } from "../lib/content";
+import { openCheatSheet } from "../lib/cheatSheet";
 import {
   formatRelativeTime,
   getLastFullRefresh,
@@ -385,10 +386,10 @@ function SourceTreeNode({
               );
             })
           )}
-          {/* Pinned last item: the printable A4 cheat sheet (opens externally). */}
+          {/* Pinned last item: the printable A4 cheat sheet. */}
           {source.cheatSheetUrl && (
             <Pressable
-              onPress={() => openExternalSource(`${source.cheatSheetUrl}#theme=${palette.scheme}`)}
+              onPress={() => openCheatSheet(source, palette.scheme)}
               style={(s) => [
                 styles.itemRow,
                 styles.cheatRow,

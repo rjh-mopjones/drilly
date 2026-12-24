@@ -16,7 +16,7 @@ export function isPrivateSource(cfg: SourceConfig): boolean {
   return cfg.file.startsWith(FILE_PREFIX);
 }
 
-async function ask(body: { word: string; id?: string }): Promise<Response> {
+async function ask(body: { word: string; id?: string; sheet?: true }): Promise<Response> {
   return fetch("/api/private-content", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -47,6 +47,22 @@ export async function loadPrivateMarkdown(cfg: SourceConfig): Promise<string> {
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching private source ${cfg.id}`);
   const { markdown } = (await res.json()) as { markdown: string };
   return markdown;
+}
+
+/**
+ * A private source's cheat sheet is not a page on the site, so it cannot be
+ * opened by URL like a public one. The push script marks such a source with a
+ * `cheatSheetUrl` under the same prefix, and the app shows the HTML itself.
+ */
+export function hasPrivateCheatSheet(cfg: SourceConfig): boolean {
+  return cfg.cheatSheetUrl?.startsWith(FILE_PREFIX) ?? false;
+}
+
+export async function loadPrivateCheatSheet(sourceId: string): Promise<string> {
+  const res = await ask({ word: await getWord(), id: sourceId, sheet: true });
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching cheat sheet ${sourceId}`);
+  const { html } = (await res.json()) as { html: string };
+  return html;
 }
 
 /** Public sources first; a private id can never shadow a public one. */

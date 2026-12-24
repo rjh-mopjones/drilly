@@ -81,8 +81,14 @@ script uploads it to the same Upstash Redis as drill sync
   the API, and `ManifestProvider` appends private sources after the public ones.
 - The section follows the sync word: set it under Settings → Sync and the
   sources appear, clear it and they go. No redeploy to change content or access.
-- Markdown primers only, online only: no diagrams, cheat sheets or service
-  worker cache. Never add private content, source ids or access words here.
+- A private source may have a cheat sheet (`private:v1:sheet:<id>`, same API
+  with `sheet: true`). It has no URL, so the push script sets its
+  `cheatSheetUrl` to `private/<id>` and `openCheatSheet()` in
+  `mobile/lib/cheatSheet.ts` routes it to `/cheatsheet/<id>`, which shows the
+  HTML in a sandboxed frame (`SheetFrame`) and writes the theme onto `<html>`.
+- Online only: no interactive diagrams or service worker cache. Figures in the
+  markdown (```svg, mermaid) work as in any primer. Never add private content,
+  source ids or access words here.
 
 ## Cheat sheets
 
