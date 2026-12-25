@@ -2,7 +2,7 @@
 type: interview-prep
 ---
 
-# Bedroom Quant — 318 Questions
+# Bedroom Quant — 445 Questions
 
 A retail, small-guy's-perspective guide to algorithmic trading (crypto and stocks) from a bedroom setup, focused on the strategies that actually work at small scale. **Educational only, oriented at paper trading — not financial advice.** The honest throughline: most retail loses, edges are small and decay, and costs plus overfitting are the real enemies. Within that, this covers where the small trader genuinely has an edge (because of small size, not despite it), the full strategy toolkit, and how to build and risk-manage it without blowing up. Each topic opens with a Summary then runs practical question cards.
 
@@ -28,6 +28,15 @@ A retail, small-guy's-perspective guide to algorithmic trading (crypto and stock
 20. [[#Automation & Bedroom Infrastructure]]
 21. [[#Psychology, Discipline & Taxes]]
 22. [[#Putting It Together: A Realistic Bedroom Playbook]]
+23. [[#Is It Luck? Judging a Result Honestly]]
+24. [[#Trading from the UK]]
+25. [[#Project 1: Pull and Clean a Year of Price Data]]
+26. [[#Project 2: Write a Backtest You Can Trust]]
+27. [[#Project 3: Add Fees and Slippage]]
+28. [[#Project 4: Walk-Forward Test It]]
+29. [[#Project 5: Run It as a Paper Bot]]
+30. [[#Project 6: Review a Month of Paper Results]]
+31. [[#Project 7: Keep, Change or Kill]]
 
 ## The Retail Reality Check
 
@@ -481,7 +490,7 @@ The vectorised approach in pandas: compute an indicator column, derive a boolean
 Vectorised is great for fast idea-screening and parameter sweeps; use it early. Event-driven is what you trust before going anywhere near real capital, because it forces realistic order handling (partial fills, next-bar execution, limit-order logic). The uncomfortable reality: the single biggest source of fake edges is look-ahead bias in its many disguises — using the close of the bar you traded on, using a rolling stat that peeked, normalising with future data. Almost every "amazing" first backtest has a leak. A realistic well-built retail backtest of a genuine edge shows Sharpe in the 0.7-1.5 range after costs; anything showing Sharpe 4 with a smooth line is a bug, not a discovery.
 
 **Common mistakes**
-Trading on the same bar's close you used to compute the signal. Ignoring fees and spread entirely (a strategy that trades 20x/day at 5bps round-trip needs to beat ~2.5% daily in friction — most "edges" are just paying the exchange). Backtesting on the current top-100 coins/stocks (survivorship: you excluded every rug and delisting). Optimising a dozen parameters then reporting the best. Not modelling that your limit order might not fill at all.
+Trading on the same bar's close you used to compute the signal. Ignoring fees and spread entirely (a strategy that trades 20x/day at 5bps round-trip needs to beat ~1% daily in friction — most "edges" are just paying the exchange). Backtesting on the current top-100 coins/stocks (survivorship: you excluded every rug and delisting). Optimising a dozen parameters then reporting the best. Not modelling that your limit order might not fill at all.
 
 **The retail angle**
 Backtesting is the one part of quant where the bedroom trader is on equal footing with the fund — same historical data, same libraries, same maths. Your edge here is discipline, not resources: keep a locked OOS set, model costs pessimistically, and treat a great backtest as a red flag until proven otherwise. vectorbt and backtrader are free and good enough. The small-guy trap is falling in love with a curve; the small-guy advantage is that you can afford to throw 95% of ideas away.
@@ -532,7 +541,7 @@ The fix is process, not cleverness: split your data before you start (e.g. 2019-
 
 Enough to include multiple market regimes — bull, bear, chop, at least one crash. A momentum strategy backtested only over 2020-2021 crypto looks like genius because everything went up; the same strategy over 2022 gets destroyed. Aim for several years and at least a few hundred independent trades so the statistics mean something.
 
-Rule of thumb: you want your Sharpe estimate to be stable. With N trades, the standard error on Sharpe is roughly `1/sqrt(N)` in annualised units — with 30 trades your Sharpe of 1.5 could really be anything. More trades and more regimes both help. Fewer than ~100 trades: treat any result as a hunch, not evidence.
+Rule of thumb: you want your Sharpe estimate to be stable. The standard error on an annualised Sharpe is roughly `1/sqrt(years of data)` — with one year of history your Sharpe of 1.5 could really be anything from about 0.5 to 2.5, and a handful of trades makes it worse. More trades and more regimes both help. Fewer than ~100 trades: treat any result as a hunch, not evidence.
 
 ### Should I backtest on daily bars or intraday?
 
@@ -2297,7 +2306,7 @@ This is the topic that actually keeps you alive. Every other topic is about find
 *Drawdown* — peak-to-trough decline in equity, the metric that actually hurts. *Max drawdown* — the worst one, historically. *Risk of ruin* — probability of losing enough to be forced to stop. *Stop loss* — a predefined exit that caps a trade's loss. *Position size* — how much capital/notional is in a trade. *Kelly criterion* — the mathematically growth-optimal bet fraction. *Fractional Kelly* — a fraction (e.g. half or quarter) of that, for sanity. *Volatility targeting* — sizing so each position contributes roughly equal risk. *Correlation risk* — "diversified" positions that all move together in a crisis. *R-multiple* — profit/loss expressed in units of the amount risked.
 
 **How it actually works**
-You decide, per trade, how much of your account you are willing to lose if you're wrong — commonly 0.5-2% of equity ("risk per trade"). You place a stop at the level where your thesis is invalid. Position size then falls out of the maths: `size = (equity * risk_pct) / (entry - stop_distance)`. Across the portfolio you volatility-target so a calm asset gets a bigger position than a wild one for the same risk contribution. You cap total portfolio risk and correlated exposure. You never override the stop because "it'll come back." Over many trades, small risk-per-trade plus a positive edge compounds; large risk-per-trade plus the same edge eventually hits a losing streak that ruins you.
+You decide, per trade, how much of your account you are willing to lose if you're wrong — commonly 0.5-2% of equity ("risk per trade"). You place a stop at the level where your thesis is invalid. Position size then falls out of the maths: `size = (equity * risk_pct) / abs(entry - stop_price)`. Across the portfolio you volatility-target so a calm asset gets a bigger position than a wild one for the same risk contribution. You cap total portfolio risk and correlated exposure. You never override the stop because "it'll come back." Over many trades, small risk-per-trade plus a positive edge compounds; large risk-per-trade plus the same edge eventually hits a losing streak that ruins you.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Two trades risk the same 100 dollars: a stop 2 dollars away allows 50 units, a stop 4 dollars away allows 25 units" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2940,3 +2949,1750 @@ The honest sequencing: master one simple, well-understood edge first; prove it o
 Treat costs as the default enemy and design to minimize them, because for retail they're often larger than the edge itself. Three costs compound on every trade: **fees** (exchange commission), **spread** (the gap between bid and ask you cross when trading market orders), and **slippage** (price moving against you between decision and fill). A strategy with a small per-trade edge and high turnover can be net-positive pre-cost and clearly negative after — this is the single most common reason honest-looking strategies lose money live.
 
 Practical levers: favour **low-turnover strategies** so you pay costs fewer times; use **limit orders** (maker) instead of market orders (taker) where the strategy allows, to earn or avoid the spread rather than pay it; trade **liquid assets** with tight spreads and avoid thin altcoins where slippage is brutal; and always **model costs pessimistically in the backtest** — if the edge survives double the fees you expect, it's robust; if it dies at realistic fees, it was never real. Remember taxes stack on top (see the Psychology & Taxes topic): the number that matters is net of fees, slippage, *and* tax. Keeping costs brutally low is one of the few edges fully within a bedroom trader's control.
+
+## Is It Luck? Judging a Result Honestly
+
+### Summary
+
+**What this topic covers**
+You have a result: a backtest, a paper run, a good quarter. This topic is about how much that result can tell you. It assumes the code is clean and the costs are honest, and asks the question that remains: how often would a strategy with no edge at all have looked this good? The answer is usually "more often than you would like", and you can work it out with a few lines of arithmetic.
+
+**Key terms**
+Sampling error: the gap between the Sharpe you measured and the true one, caused only by having a finite record. Standard error (SE): the typical size of that gap. Null strategy: a strategy whose true edge is zero, used as the comparison. Trial: any variant you tested, including the ones you threw away. Selection effect: the best of many trials looks good because it was chosen for looking good. Bootstrap: resampling your own returns to see how much the answer moves. Time under water: how long equity stays below its previous peak. Deflated Sharpe ratio: a test of whether a result beats what the luckiest of your trials would have shown.
+
+**How it actually works**
+Measure a Sharpe ratio over `years` of returns and its standard error is roughly `1 / sqrt(years)`. That one line does most of the work. After one year the error is about 1.0, so a measured Sharpe of 1 is one standard error from nothing. After four years it is 0.5, and the same Sharpe of 1 finally sits two standard errors clear of zero.
+
+Then comes selection. The figure shows a million simulated years of daily returns with a true Sharpe of zero. Single results spread from about -2 to +2. Group those worthless years into batches and keep the best of each: the typical winner of 10 scores 1.5, of 100 scores 2.5, of 1,000 scores 3.2. A result only means something next to the number of attempts that produced it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Histogram of one-year Sharpe ratios for strategies with no edge, centred on zero, with the typical best of 10, 100 and 1,000 tries marked at 1.5, 2.5 and 3.2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="190" y="15" text-anchor="middle">One year of trading with no edge at all</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="20.0" y="222.7" width="12" height="1.3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="32.0" y="221.6" width="12" height="2.4"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="44.0" y="219.4" width="12" height="4.6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="56.0" y="215.4" width="12" height="8.6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="68.0" y="208.8" width="12" height="15.2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="80.0" y="199.5" width="12" height="24.5"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="92.0" y="186.1" width="12" height="37.9"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="104.0" y="169.4" width="12" height="54.6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="116.0" y="149.8" width="12" height="74.2"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="128.0" y="129.3" width="12" height="94.7"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="140.0" y="109.9" width="12" height="114.1"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="152.0" y="93.4" width="12" height="130.6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="164.0" y="85.7" width="12" height="138.3"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="176.0" y="84.0" width="12" height="140.0"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="188.0" y="93.4" width="12" height="130.6"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="200.0" y="109.1" width="12" height="114.9"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".45" stroke-width="1" x="212.0" y="129.0" width="12" height="95.0"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="224.0" y="149.1" width="12" height="74.9"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="236.0" y="169.4" width="12" height="54.6"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="248.0" y="186.7" width="12" height="37.3"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="260.0" y="199.3" width="12" height="24.7"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="272.0" y="209.2" width="12" height="14.8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="284.0" y="215.3" width="12" height="8.7"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="296.0" y="219.2" width="12" height="4.8"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="308.0" y="221.5" width="12" height="2.5"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="320.0" y="222.8" width="12" height="1.2"/>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1" x="332.0" y="223.5" width="12" height="0.5"/>
+  <polyline stroke="currentColor" stroke-opacity=".5" stroke-width="1.3" fill="none" points="14,224 388,224"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="32.0" y="240" text-anchor="middle">-3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="80.0" y="240" text-anchor="middle">-2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="128.0" y="240" text-anchor="middle">-1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="176.0" y="240" text-anchor="middle">0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224.0" y="240" text-anchor="middle">1</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="272.0" y="240" text-anchor="middle">2</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320.0" y="240" text-anchor="middle">3</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="368.0" y="240" text-anchor="middle">4</text>
+  <polyline stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" fill="none" points="248.5,46 248.5,224"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="253.5" y="56" text-anchor="start">10 tries: 1.5</text>
+  <polyline stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" fill="none" points="295.5,78 295.5,224"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300.5" y="88" text-anchor="start">100 tries: 2.5</text>
+  <polyline stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" fill="none" points="331.0,110 331.0,224"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336.0" y="120" text-anchor="start">1,000 tries:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="336.0" y="135" text-anchor="start">3.2</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="253.5" y="41" text-anchor="start">typical best of</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="56" text-anchor="start">Blue bars: 1 year</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="71" text-anchor="start">in 6 beats a Sharpe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="86" text-anchor="start">of 1 by luck alone</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="256" text-anchor="middle">Sharpe ratio measured over 252 days, true Sharpe zero</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="276" text-anchor="middle">Try more ideas and the winner looks better. Nothing improved.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+Honest statistics are slow. A true Sharpe of 1 would be excellent for a retail strategy, and it still loses money in about one year in six. You will rarely reach certainty from live or paper results alone, so evidence has to come from several places: a long history, untouched data, other markets, and a reason for the edge to exist. The opposite error is real too. Demand proof within a quarter and you will discard good strategies as readily as bad ones.
+
+**Common mistakes**
+Annualising three weeks of returns and quoting the Sharpe. Counting 500 overlapping trades as 500 pieces of evidence. Reporting the winner without the number of losers. Reading a shuffle test that could never have failed. Treating a new equity high as proof and a drawdown as disproof, when both are routine for strategies with and without an edge.
+
+**The retail angle**
+You have no investors asking for a monthly number, so you can wait. Use that. Fix the rules, record every trial, let the paper record grow, and write down in advance what would change your mind. The useful skill here is being able to say "I do not know yet" and to know how much longer it will take to find out.
+
+### Why is one good month such weak evidence?
+
+Because a month of returns is mostly noise, whatever the strategy. Suppose a strategy runs at 10% annual volatility. Its monthly swing is about 2.9% (10% divided by the square root of 12). If its true Sharpe is 1, its average monthly gain is about 0.8%. The thing you want to see is less than a third of the size of the noise around it.
+
+So a +3% month is an ordinary event for a strategy with an edge and an ordinary event for one without. The month has not told you which one you own. What matters is never how good the result feels, but how differently the two explanations would have behaved over the same period. Over a month, they barely differ.
+
+### How noisy is a Sharpe ratio, in numbers?
+
+For daily returns that are roughly independent and normal, the standard error of an annualised Sharpe is `sqrt((1 + SR**2 / 504) / years)`. The bracket is almost exactly 1 for any Sharpe you will honestly see, so use `1 / sqrt(years)`.
+
+That gives about 2.0 after a quarter, 1.4 after six months, 1.0 after a year, 0.71 after two, 0.5 after four and 0.33 after nine. A fair way to quote a one-year Sharpe of 1.2 is "1.2, plus or minus 2". It could be a superb strategy or a losing one.
+
+Real returns make this worse, not better. If gains and losses cluster, or returns are positively correlated from day to day, you have less independent information than the day count suggests. Treat the simple formula as the optimistic case.
+
+### How many months before a Sharpe of 1 can be told apart from zero?
+
+About 48. You want the measured Sharpe to be two standard errors above zero, so you need `1 / sqrt(years)` to be 0.5, which is four years, or roughly 1,008 trading days. The rule of thumb is `years = (2 / Sharpe) squared`.
+
+It scales brutally. A Sharpe of 2 needs one year. A Sharpe of 1.5 needs about 21 months. A Sharpe of 0.5 needs 16 years. Small edges are the ones retail can realistically find, and they are the ones that take longest to confirm.
+
+Four years is also the lenient version. It is the point at which a true Sharpe of 1 passes the test about half the time, since your measurement is as likely to land below 1 as above it. To pass four times out of five you need nearly eight years. This is why nobody sensible relies on forward results alone.
+
+### Can I speed this up by using hourly data instead of daily?
+
+Not for the Sharpe ratio itself. Precision about the average return comes from the span of time covered, not from how finely you slice it. I simulated one year of zero-edge returns sampled seven times a day, and the annualised Sharpe still scattered with a standard deviation of 0.99, the same as with daily bars.
+
+Finer data does sharpen your estimate of volatility, and it lets you study execution. It cannot tell you whether the drift was luck.
+
+What does help is a strategy that makes more genuinely independent bets in the same year, because that can raise the true Sharpe itself. Higher frequency only counts if each extra trade carries its own edge after costs. Chopping one position into hourly rows adds rows, not evidence.
+
+### Is my real sample size the number of days or the number of trades?
+
+Ask what the claim is. "This return stream makes money" is a claim about days, and the years rule applies. "My entry signal picks good moments" is a claim about decisions, and there your sample is the number of independent decisions. A trend system that held one position for 200 days has 200 daily returns and one decision.
+
+For trades, the arithmetic is `trades needed = 4 / (edge / spread) squared`, where the edge is your average result and the spread is the standard deviation of results. If trades vary by 1R and the average is 0.1R, you need about 400. At 0.2R, about 100. At 0.05R, about 1,600.
+
+Then discount for overlap. Ten altcoin longs opened on the same signal on the same day are close to one bet. Report the smaller, more pessimistic count, and be suspicious of any result that needs the larger one.
+
+### What does a few weeks of paper trading actually prove?
+
+That your code runs. That is worth having, but it says almost nothing about the edge. Over 20 trading days the standard error on an annualised Sharpe is about 3.6. In my simulation, a strategy with no edge showed a Sharpe above 2 in 29% of 20-day windows, and it made money in half of them.
+
+Now the comparison that matters. A strategy with a true Sharpe of 1 made money in 61% of the same windows. So seeing a profitable first month barely moves the odds between "real" and "nothing": 61 against 50.
+
+Use the first weeks for what they can test: orders arriving, positions reconciling, fills close to your cost model, signals matching the backtest bar for bar. Those checks give clear answers in days. Leave the profit figure alone until there is enough of it to read.
+
+### How good does the best of many worthless strategies look?
+
+Better than most real ones. I generated a million independent one-year records of 252 normally distributed daily returns with a true mean of zero (numpy, seed 42), split them into batches of N, and kept the highest Sharpe in each batch. The typical (median) winner:
+
+- best of 5: 1.1
+- best of 10: 1.5
+- best of 20: 1.8
+- best of 50: 2.2
+- best of 100: 2.5
+- best of 1,000: 3.2
+
+With 20 tries, 97% of batches contained at least one Sharpe above 1. An evening of tinkering is enough to manufacture a "good" strategy from nothing. A longer record shrinks every number on that list: divide by the square root of the years, so the best of 100 over four years is about 1.25.
+
+### Do a hundred parameter settings count as a hundred trials?
+
+Usually fewer, because neighbouring settings make nearly the same trades. A 50-day and a 52-day average are close to one idea tested twice. In a simulation of 100 zero-edge variants over one year, the typical best Sharpe was 2.5 when they were independent, 1.8 when every pair had a correlation of 0.5, and 0.8 when it was 0.9.
+
+So a fine grid on one idea inflates the winner less than a hundred different ideas. It still inflates it. If you store each variant's daily returns, you can look at their correlations and judge roughly how many separate things you tried.
+
+Then add the trials that never reached the log: the indicator you dropped after one glance, the coin you swapped because the chart was ugly, the start date you moved, the idea you took from someone who had already tried fifty. When unsure, round the count up. Too high a count costs you some patience; too low a count costs you the whole point of counting.
+
+### What question does the deflated Sharpe ratio actually answer?
+
+An ordinary test asks "is this Sharpe above zero?" The deflated Sharpe ratio, from David Bailey and Marcos Lopez de Prado, asks "is it above what the luckiest of my trials would have shown if none of them worked?" The bar moves from zero up to the expected best of your batch. The result is a probability, not a smaller Sharpe.
+
+Work one through. You tried 50 independent variants and the winner shows a Sharpe of 2.0 over one year. In my simulation, the average best of 50 worthless variants was 2.27. Your winner is below the noise line, so you have found nothing. Now suppose the 2.0 came from three years. The noise line falls to about 1.31, the standard error is 0.58, and you are 1.2 standard errors above it. That is roughly 88% confidence: interesting, not settled.
+
+The full version also adjusts for how much the trials varied, and for skewed and fat-tailed returns. You can go a long way with just the two inputs people leave out: how many trials, and how many years.
+
+### Why can a strategy with rare big losses look brilliant for a year?
+
+Because the event that pays for the smooth line may not be in your sample. I simulated a strategy that earns 0.04% a day on average with 0.3% daily noise, and loses 20% on a random day about once in 500. Its true edge is zero. In 61% of simulated years the bad day never came, and the typical Sharpe in those years was 2.1.
+
+No standard error formula warns you, since it is computed from the returns you have. The missing loss is invisible to it. Selling options, averaging down, fading every move and some carry trades share this shape.
+
+So ask what the strategy is being paid to put up with, then check whether that thing happened in your data. If the worst day in the record is tiny and the reason for the returns is "someone has to hold this risk", assume the loss is still ahead of you. Add it by hand and see if the strategy survives.
+
+### How long can a drawdown last when nothing is wrong?
+
+Longer than most people will tolerate. I simulated five-year runs at 10% volatility. With a true Sharpe of 1, the longest stretch below the previous peak had a median of 14 months, and one run in twenty had a stretch of about 35 months. The median worst drawdown was only 13%.
+
+That is a strong strategy by retail standards, and the typical experience still includes more than a year without a new high. With a Sharpe of 0.5, the median longest stretch was 22 months.
+
+Depth gets all the attention because it is one frightening number. Length is what makes people quit. Report both: worst drawdown, and longest time under water. If your backtest shows five years with no stretch longer than two months, that is a reason to look for a bug.
+
+### When does a drawdown become evidence that the edge has gone?
+
+When it goes beyond what the strategy should produce if it still works. You need that range before the drawdown starts, because during one you will argue yourself into either answer. Simulate many runs using your honest expected Sharpe and volatility, and note the depth and length that only 5% of them exceed.
+
+For a Sharpe of 1 at 10% volatility over five years, those limits came out at about 22% deep and 35 months long. Reaching one is a reason to stop the paper run and investigate. Staying inside them proves nothing either way: runs with no edge had a median worst drawdown of 22%, so plenty of dead strategies stay under the limit too.
+
+A faster signal is often the mechanism rather than the profit. If you earn funding and funding has collapsed, or your fills are now twice as expensive as modelled, you do not need three years of statistics to know the reason has gone.
+
+### Can I test my own result in thirty lines of Python?
+
+Yes. This checks two things: how far the Sharpe moves when you resample the returns, and whether your timing beats the same positions placed at random moments. Swap in your own `market` and `position` series.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(21)
+
+def sharpe(r):
+    return r.mean() / r.std(ddof=1) * np.sqrt(252)
+
+# Synthetic market: 3 years of daily returns with a small upward drift.
+market = pd.Series(rng.normal(0.0004, 0.01, 756))
+price = (1 + market).cumprod()
+
+# Toy rule: long above the 50-day average, flat below, traded next day.
+position = (price > price.rolling(50).mean()).astype(float).shift(1).fillna(0)
+strategy = position * market
+observed = sharpe(strategy)
+
+# Test 1: bootstrap in 10-day blocks, giving a range for the Sharpe.
+r = strategy.to_numpy()
+block, n = 10, len(r)
+boot = []
+for _ in range(5000):
+    starts = rng.integers(0, n, n // block + 1)
+    idx = (starts[:, None] + np.arange(block)).ravel()[:n] % n
+    boot.append(sharpe(r[idx]))
+low, high = np.percentile(boot, [2.5, 97.5])
+
+# Test 2: slide the positions in time, which keeps exposure but breaks timing.
+pos, mkt = position.to_numpy(), market.to_numpy()
+shifted = [sharpe(np.roll(pos, k) * mkt) for k in rng.integers(20, n - 20, 5000)]
+p_value = np.mean(np.array(shifted) >= observed)
+
+print(f"observed {observed:.2f}, 95% range {low:.2f} to {high:.2f}")
+print(f"random timing beats it {p_value:.0%} of the time")
+```
+
+It printed `observed 1.13, 95% range -0.06 to 2.37` and `random timing beats it 26% of the time`. The rule cannot have an edge, because the returns are independent random numbers with a small upward drift. I chose this seed because the Sharpe looked good, which is exactly the trap. Change the seed to 5 and random timing wins only 3% of the time: a false alarm that would convince most people. Add your real trading costs before you use this on anything you care about.
+
+### Why does shuffling my daily returns tell me nothing about the Sharpe?
+
+Because the Sharpe ratio ignores order. Shuffle a year of daily returns and the mean and standard deviation are identical, so every shuffle gives the same Sharpe. If your "luck test" does this, it will report a perfectly stable result every time, and it means nothing.
+
+Match the shuffle to the question. To see how uncertain the Sharpe is, resample with replacement, so some days appear twice and others not at all. Use blocks of consecutive days so that clustering survives. To see whether your timing matters, keep the market fixed and move the positions, as in the code above. To see how bad the path could have been, shuffling the order is right, because drawdown does depend on order.
+
+Before trusting any test, feed it a strategy you know is worthless and check that it says so. A test that cannot fail is decoration.
+
+### Should I be comparing against zero or against just holding the asset?
+
+Against holding, whenever the strategy is mostly long. In the code example the timing rule scored 1.13 and looked respectable. Simply holding the same synthetic market scored 1.20. The rule added trades and subtracted a little.
+
+The clean way is to test the difference. Subtract the benchmark's daily returns from the strategy's, after scaling the benchmark to the same average exposure, and ask whether what remains is distinguishable from zero. The same `1 / sqrt(years)` arithmetic applies to that difference, and it is usually sobering.
+
+This is where many crypto backtests end. A long-only rule tested over a period when the coin rose tenfold will show a large profit, and nearly all of it belongs to the coin. If the strategy's real merit is a shallower drawdown, say that and test that instead.
+
+### What would be enough evidence to believe a small edge?
+
+No single number. A true Sharpe of 0.7 needs about eight years to clear two standard errors, so for a small edge you build a case from parts that could each have failed:
+
+- A reason, written before the test, naming who is on the other side and why they keep paying.
+- A long history covering different conditions, after pessimistic costs.
+- A result above the best-of-N line for your honest trial count, not just above zero.
+- The same rule, untouched, working in markets you did not tune it on. These only help to the extent that they are not the same bet.
+- An untouched holdout, looked at once.
+- A paper run of many months whose trades, costs and drawdowns fall inside the range you predicted.
+
+If all six hold, "probably real, probably smaller than it looks" is a fair conclusion, and it justifies continuing the paper run. If the case rests on one spectacular number, it is not a case. Decide in advance what would make you drop the idea, too. A belief that no result could change was never based on the evidence.
+
+## Trading from the UK
+
+### Summary
+
+**What this topic covers**
+Most trading material, including parts of this deck, quietly assumes a US reader. This topic covers what changes for a UK resident: which venues you can use, what the regulator blocks, what HMRC wants to know, and what happens to your money if a firm fails. It is a map of what exists and where to read it. It is not tax, legal or financial advice. The facts were checked in December 2026, and every one of them can change.
+
+**Key terms**
+FCA: the Financial Conduct Authority, which authorises firms and sets the rules for selling investments. HMRC: the tax authority. Retail client: the default category for an individual, with the most protection and the most restrictions. Disposal: selling, swapping, spending or giving away an asset, which is the event that can create a gain. Annual exempt amount: the gains you can make in a tax year before Capital Gains Tax applies. Section 104 pool: the running average cost of everything you hold in one share or token. ISA: an account whose income and gains are free of UK tax. FSCS: the Financial Services Compensation Scheme, for when an authorised firm fails. cETN: a crypto exchange-traded note, a listed debt security that tracks a coin.
+
+**How it actually works**
+Three separate questions decide whether you can use a venue. Does the provider accept UK residents for this type of account? Do FCA rules allow this product to be sold to a retail client? Is this firm allowed to offer it to you? A yes to one says nothing about the others. Paper trading mostly avoids all three, because nothing is bought.
+
+Tax has its own machinery. When you sell part of a holding, HMRC does not let you choose which units went. A fixed order decides, as the figure shows: units bought the same day, then units bought in the following 30 days, then the averaged pool. A strategy that sells and buys back within a month will meet the middle rule constantly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A sale of 100 shares is matched first with 20 bought the same day, then with 30 bought in the next 30 days, then with 50 from the pool, giving a gain of 132 pounds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="190" y="15" text-anchor="middle">Which shares did you just sell?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="190" y="34" text-anchor="middle">You sell 100 on 3 March for £600</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="48" width="116" height="66" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="72" y="67" text-anchor="middle">1. Same day</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="85" text-anchor="middle">you bought 20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="72" y="102" text-anchor="middle">for £118</text>
+  <rect fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)" stroke-width="1.4" x="142" y="48" width="116" height="66" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="67" text-anchor="middle">2. Next 30 days</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="85" text-anchor="middle">you buy back 30</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="102" text-anchor="middle">for £150</text>
+  <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="270" y="48" width="116" height="66" rx="6"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="328" y="67" text-anchor="middle">3. The pool</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="85" text-anchor="middle">200 held at £4</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="328" y="102" text-anchor="middle">50 used: £200</text>
+  <line stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" x1="72" y1="118" x2="51.2" y2="146"/>
+  <path fill="currentColor" fill-opacity=".8" d="M51.2,153L46.7,145L55.7,145Z"/>
+  <line stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" x1="200" y1="118" x2="144.2" y2="146"/>
+  <path fill="currentColor" fill-opacity=".8" d="M144.2,153L139.7,145L148.7,145Z"/>
+  <line stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" x1="328" y1="118" x2="293" y2="146"/>
+  <path fill="currentColor" fill-opacity=".8" d="M293,153L288.5,145L297.5,145Z"/>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="14" y="156" width="74.4" height="28"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="51.2" y="174" text-anchor="middle">20</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="88.4" y="156" width="111.6" height="28"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="144.2" y="174" text-anchor="middle">30</text>
+  <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="200" y="156" width="186" height="28"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="293.0" y="174" text-anchor="middle">50</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="201" text-anchor="middle">the 100 shares sold, to scale</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="226" text-anchor="middle">£600 - (£118 + £150 + £200) = £132 gain</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="248" text-anchor="middle">The pool average alone would have said £200.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="268" text-anchor="middle">The buy-back came after the sale and still changed its tax.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+The rules close off some of the strategies this deck finds most interesting. Crypto perpetuals, and so the funding trades built on them, cannot be sold to UK retail clients. You can still learn them completely on public data and a testnet. In return, a UK resident has something many traders lack: a tax-free wrapper, reachable by API with at least one provider, for ordinary share strategies.
+
+**Common mistakes**
+Taking "the website let me sign up" as proof that the product is permitted. Assuming FCA registration means your money is protected. Tracking gains in dollars when the return needs pounds. Believing crypto is taxed only when it reaches your bank. Backtesting a US fund that a UK account may refuse to buy. Trusting a forum post, or a study deck, over the regulator's own page.
+
+**The retail angle**
+While you are on paper, the cost of all this is one evening of reading. Do that reading before you choose a strategy to specialise in, since it would be a shame to spend a year perfecting something you could never run. Then build the boring parts early: store times in UTC, amounts in both currencies, and every fill with its fee. If you ever go live, the records will already be right.
+
+### Does any of this matter while I am only paper trading?
+
+Barely. A simulated fill buys nothing, so there is no asset, no disposal and no gain. Paper trading has no UK tax consequences, and there is no real balance for a failed firm to lose.
+
+It matters for planning. The rules decide which paper strategies could ever become real ones, and which data you should be recording now. Pick at least one paper strategy that a UK retail client could legally run live, such as a long-only share or fund strategy. Study the rest for what they teach you, and label them that way in your notes so that you do not forget the difference later.
+
+### Which share brokers give a UK resident an API and a paper account?
+
+Three that say so on their own pages, as read in December 2026. Alpaca says anyone in the world can open a paper-only account with an email address, and its guide to live accounts for non-US residents uses the UK as its worked example. Trading 212, whose UK company is authorised by the FCA, documents a beta API with separate demo and live addresses, usable only with its Invest and Stocks ISA accounts. Interactive Brokers' UK site offers APIs and a free trial with simulated trading, where most market data is delayed by 10 to 15 minutes.
+
+They suit different jobs. Alpaca is the easiest start, but it covers US shares and some crypto, in dollars. Trading 212 fits simple UK and ISA strategies, though its API only trades in your account's main currency. Interactive Brokers reaches the most markets and takes the most work.
+
+Being accepted today is not a promise. Confirm the account type, the API access and the order types with the provider before you build around it.
+
+### Do crypto testnets and public market data need an account?
+
+Public data does not. In December 2026 I requested Bitcoin prices from Binance and Kraken, and funding rates from Binance and Bybit, from a script with no key and no login, and all of them answered. That is enough for backtests, and for a home-made paper simulator running on live prices.
+
+Placing orders on a testnet does need a login, though not a funded trading account. Binance's spot testnet asks you to sign in with GitHub to create a key, and says its balances are virtual and cannot be moved in or out.
+
+Treat testnet prices as fiction. When I checked Bybit's testnet, its Bitcoin perpetual was marked at about 69,950 while the index price beside it was about 49,420. Use a testnet to prove that your order code works. Use real public prices to judge the strategy. Access can vary by country and change without notice, so read the venue's terms.
+
+### Can I trade perpetual futures from the UK?
+
+Not as a retail client. The FCA has banned the sale, marketing and distribution of crypto derivatives to retail clients since January 2021. That covers futures, options and contracts for difference on coins such as Bitcoin, and perpetuals are a kind of future. When it relaxed the rules on crypto notes in 2025 it said the derivatives ban would stay, and in June 2026 it said only that the position remains under review. Kraken's UK support page gives the practical result: only clients categorised as professional can trade them.
+
+Professional status is not a box to tick for convenience. It has tests for experience, trade size and wealth, and it removes protections. An offshore site that lets a UK retail customer trade perpetuals anyway has not found a loophole for you. It has told you how it treats rules.
+
+So use the funding, basis and perpetuals topics as study. Public funding data and a testnet teach the mechanics fully. Check the FCA's current position before ever assuming the live version is open to you.
+
+### Can I buy a crypto exchange-traded note instead?
+
+Yes, within limits. Since 8 October 2025 the FCA has allowed retail consumers to buy cETNs that trade on a UK exchange it recognises. Firms selling them must follow the financial promotion rules and the Consumer Duty. The FCA also says these products have no FSCS cover.
+
+A note gives you price exposure through an ordinary brokerage account, without holding coins. It does not recreate the trades in this deck. There is no funding to collect, and it trades in exchange hours while the coin trades all night. You also depend on the issuer, because a note is a debt.
+
+The tax wrapper has already changed once. GOV.UK says that from 6 April 2026 cETNs can no longer be newly held in a stocks and shares ISA, and belong in an innovative finance ISA instead. Check both the FCA and GOV.UK pages, and whether your provider offers that kind of account.
+
+### How do I check whether a crypto venue is allowed to deal with me?
+
+Start with the FCA's Firm Checker, reached by typing the address yourself, and match the firm's exact legal name and contact details. For restrictions on crypto firms, use the fuller Financial Services Register. Crypto exchanges doing business in the UK must be registered with the FCA under anti-money-laundering rules. That registration is a check on financial crime controls. It is not a promise that your money is safe.
+
+Then look at how it advertises. FCA rules on crypto promotions apply to any firm marketing to UK consumers, wherever it is based. A promotion must come from or be approved by an authorised firm, come from an FCA-registered crypto business, or fall under an exemption. You should see plain risk warnings, a cooling-off period for first-time customers, and no sign-up or refer-a-friend bonus. The FCA says that if the warnings are missing and you are offered an incentive, the firm is not following its rules and may be a scam.
+
+This is changing. A full authorisation regime for crypto firms is due to start on 25 October 2027, so expect names and permissions to move. Check again then.
+
+### What protects my money if the broker fails?
+
+For investments, the FSCS can pay up to £85,000 per person, per firm, if an authorised firm fails and your assets are missing. It never covers a bad trade. The FSCS says cover depends on the firm being authorised and on the specific activity being regulated, so ask the firm which scheme applies to your exact account.
+
+The answer can surprise you. Interactive Brokers says ordinary UK account assets are held with its US company, where the American scheme, SIPC, covers up to $500,000, including at most $250,000 of cash. For its ISA it points to the FSCS instead. Same broker, two schemes. Any account with a US broker needs the same question asked.
+
+Assume crypto has nothing behind it. The FCA says you are highly unlikely to be covered by the FSCS and should not expect compensation for crypto losses. If an exchange holding your coins collapses, you may simply be a creditor. Keep balances small and check the limits on the FSCS site, because they do change.
+
+### Does the US pattern day trader rule apply to a UK account?
+
+It could, because it follows the broker rather than your passport. The rule came from FINRA, the US brokers' regulator. It limited margin accounts under $25,000 to three day trades in five business days. Interactive Brokers says accounts with its UK company were subject to it, since they are carried by its US broker.
+
+The rule is now being retired. FINRA replaced it from 4 June 2026 with intraday margin requirements, which look at whether your account can support its positions and do not count trades. Brokers have until 20 October 2027 to switch. Alpaca says it has dropped the old limit. Interactive Brokers says accounts not yet moved across still follow the old one, and that its paper accounts simulate it.
+
+So if a paper order is rejected after a few quick round trips, this may be why. Older tutorials will describe the $25,000 rule as permanent. Ask your broker which regime your account is on. An account at a broker with no US link is a separate question for that broker.
+
+### What else in this deck assumes I am American?
+
+Three things to watch. First, US-listed funds. A backtest on a popular US ETF may describe something you cannot buy. Interactive Brokers says UK retail clients may not buy US-listed ETFs that lack the required disclosure document, and most do lack it. The FCA said in December 2025 that no US funds were recognised for marketing to UK retail investors. Look for a UK or European-listed equivalent, and test on that fund's own prices, since its hours, currency and costs differ.
+
+Second, transaction tax. GOV.UK says you usually pay 0.5% when you buy shares in a UK company electronically. That one line can kill a high-turnover UK share strategy, so put it in the cost model. It does not normally apply to foreign shares bought outside the UK.
+
+Third, wash sales. That is a US tax rule. The UK has its own answer to selling and quickly buying back, the 30-day matching rule, and it works differently. Check HMRC's guidance rather than translating American advice.
+
+### When does a trade create Capital Gains Tax?
+
+When you dispose of something at a gain, outside an ISA, and your total gains for the tax year exceed the annual exempt amount. GOV.UK gives that amount as £3,000 for individuals in 2026 to 2027, with rates of 18% and 24% depending on your income. The tax year runs from 6 April to 5 April. These figures have moved a lot: the exempt amount was £12,300 in 2022 to 2023.
+
+For crypto, HMRC counts more than selling for pounds. Swapping one token for another is a disposal, and so is spending tokens. Moving coins between your own wallets is not. A bot that rotates between coins all day is creating disposals all day, even if nothing ever reaches your bank.
+
+Losses can reduce gains, but they have to be reported to HMRC. This is not tax advice, and paper trades create none of it. Read the GOV.UK pages on tax when you sell shares and when you sell cryptoassets, and check the figures for the year you are in.
+
+### How do the same-day and 30-day rules change a bot's tax?
+
+They stop you choosing which units you sold. HMRC matches a sale first with units bought on the same day, then with units bought in the next 30 days, and only then with the pool at its average cost. The same order applies to shares and to tokens, with a separate pool for each.
+
+Take the case in the figure. You hold 200 shares that cost £4 each, and sell 100 for £600. You bought 20 that same day for £118, and buy back 30 two weeks later for £150. The cost is £118, plus £150, plus 50 from the pool at £4, which is £468. The gain is £132, not the £200 the pool average alone suggests.
+
+Two consequences for a bot. Selling to bank a loss and buying straight back does not work as people hope, because the sale is matched to the new purchase. And a sale's gain is not final until 30 days have passed. Compute tax from the full trade list, never trade by trade as you go. HMRC helpsheet HS284 and its cryptoassets manual have worked examples to test your code against.
+
+### What records should I be keeping?
+
+For every fill: the asset, the time, buy or sell, the quantity, the price, the fee, and the value in pounds on that date. For crypto, HMRC also lists the number of tokens left and the pooled cost before and after each disposal. It says exchange reports are not tax calculations and will not track your pooled costs, and that you must keep your own records.
+
+Do not wait for the exchange to help. Venues close, delete history and change their export formats. Save raw fills on the day they happen, in a file you own, and calculate everything else from that.
+
+Assume HMRC can see the activity. Since 1 January 2026, crypto service providers have had to collect identifying details from users, including a National Insurance number or tax reference for UK residents, and report under a framework shared between countries. HMRC says it uses this to link your activity to your tax record. Check the current record list on GOV.UK. Building the export during your paper year is good practice, even though paper trades never need reporting.
+
+### Could HMRC treat me as a trader rather than an investor?
+
+It is possible but unusual for an individual. HMRC's cryptoassets manual says it would expect individuals to be trading for tax purposes only in exceptional circumstances, judged by frequency, organisation and sophistication. For shares, its business income manual starts from the presumption that an individual speculating is not carrying on a trade.
+
+It matters because trading profits fall under Income Tax rather than Capital Gains Tax, with different rates, allowances and treatment of losses. Calling yourself a trader does not decide it, and neither does running a bot. HMRC says it is a question of fact.
+
+Automated, frequent and organised does describe a serious bedroom operation, though, so do not guess if real money is ever involved. Read manual pages CRYPTO20250 and BIM56850, which are written in fairly plain language, then ask a qualified adviser. Derivatives and spread bets have their own pages. This card only tells you that the question exists.
+
+### What does an ISA change for a systematic trader?
+
+It removes the tax calculation. GOV.UK says you pay no tax on income or capital gains from investments in an ISA, and need not declare them on a return. For a strategy with many small disposals, that means no pools and no 30-day matching. You can pay in up to £20,000 across your ISAs in a tax year, a figure to check each April.
+
+The limits matter as much. A stocks and shares ISA holds things like company shares, funds and bonds. Coins held directly are not on GOV.UK's list, and cETNs now belong in the innovative finance type. You cannot move shares you already own straight into an ISA, except from some employee schemes. Losses inside an ISA are no use against gains outside.
+
+For this deck, it points to an unexciting conclusion. The strategy a UK hobbyist could most sensibly run one day is probably a slow, long-only share or fund system inside an ISA. Trading 212 documents API access to its Stocks ISA. Confirm the account's current rules before you design around it.
+
+## Project 1: Pull and Clean a Year of Price Data
+
+### Summary
+
+**What this topic covers**
+This is the first of seven stages that build one small paper-trading project. By the end you will have pulled prices, tested one plain rule honestly, and run it as a bot that trades pretend money against public prices. The running example never changes: a moving-average crossover on daily bars of bitcoin against the US dollar. Crypto is used because its price history is public and needs no account. The same seven stages apply to shares; only the data source, the trading calendar and the split adjustments differ. This stage produces one local file of clean daily bars that every later stage reads.
+
+**Key terms**
+Bar (or candle): open, high, low, close and volume for one time slot. Bar time: on the exchange used here, the moment the slot opens, not when it closes. Closed bar: a slot that has finished, so its close can no longer move. UTC: the clock with no daylight saving that crypto exchanges use for daily bars. Pagination: asking for history in pages because one request has a row limit. Gap: a slot with no row. Grid: the full list of slots that should exist between the first bar and the last. ccxt: a free library that gives many exchanges one interface.
+
+**How it actually works**
+Work in one folder with a virtual environment holding `ccxt`, `pandas` and `numpy`. First, fetch: walk from the start date to the end date in fixed windows of 300 bars and append every row, touching nothing. Second, clean: drop repeated times, sort by time, and throw away the bar that is still open. Third, compare: build the grid of days that should exist and list the ones that do not. Fourth, sanity check: the low must not sit above the open or close, the high must not sit below them, and the close must be positive.
+
+Fifth, decide. If anything is missing or malformed the script stops and prints it, and you choose what to do. Last, store: write one CSV, read it back, and confirm it equals what you wrote. From then on the exchange is out of the picture. Every backtest reads the file, so two runs a month apart differ only because you changed the code.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Raw candles arrive with a duplicate, two out of order, an unfinished bar and a hole; clean() sorts them and reports the missing day" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">Six rows arrive, four are usable</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="44" text-anchor="start">What the pages give you</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="14" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="75.5" text-anchor="middle">day 1</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="76" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="75.5" text-anchor="middle">day 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="138" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="75.5" text-anchor="middle">day 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="200" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="227" y="75.5" text-anchor="middle">day 5</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="262" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="289" y="75.5" text-anchor="middle">day 4</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" stroke-dasharray="4 3" x="324" y="54" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="351" y="75.5" text-anchor="middle">day 6</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="105" text-anchor="middle">twice</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="258.0" y="105" text-anchor="middle">wrong order</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="351" y="105" text-anchor="middle">still open</text>
+  <defs><marker id="tk1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10Z" fill="currentColor"/></marker></defs>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#tk1a)" points="200,116 200,138"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="212" y="132" text-anchor="start">clean()</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="162" text-anchor="start">What is left</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="14" y="172" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="41" y="193.5" text-anchor="middle">day 1</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="76" y="172" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="103" y="193.5" text-anchor="middle">day 2</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" stroke-dasharray="4 3" x="138" y="172" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="165" y="193.5" text-anchor="middle">day 3</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="200" y="172" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="227" y="193.5" text-anchor="middle">day 4</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="262" y="172" width="54" height="34" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="289" y="193.5" text-anchor="middle">day 5</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="165" y="223" text-anchor="middle">missing</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="250" text-anchor="middle">Day 3 never arrived. The report names it and the run stops:</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="266" text-anchor="middle">you decide what goes in the hole, not a silent forward fill.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+Daily bars on a liquid pair are about the friendliest data in trading, and my pull came back spotless: 365 rows, nothing missing. That is luck of the draw, not a reason to skip the checks. Hourly bars from the same exchange over 18 months had six hours missing, five of them in a row on 25 October 2025. One exchange is also one opinion of the price. Another venue's close will differ slightly, so your numbers will not match mine to the decimal and do not need to.
+
+**Common mistakes**
+Keeping today's unfinished bar, whose close is just the latest price. Reading the bar's time as its closing time, which shifts everything by a day. Converting to local time, so that daylight saving moves the end of the day. Paging by row count and losing or repeating rows at the seam. Filling gaps silently, which turns missing data into invented calm. Fetching afresh on every run, so yesterday's result can never be reproduced.
+
+**The retail angle**
+Nothing here costs money, needs an account or puts you at a disadvantage to a fund. A daily history of a major pair is the same for everyone. What you are practising is the habit that separates a project from a pile of scripts: raw data goes in one end, a checked file comes out, and nothing downstream is allowed to touch the network. It is dull, it takes an evening, and most abandoned trading bots never had it.
+
+### What am I building in stage one, and why start with a file?
+
+One CSV of daily bars that you have checked and will not casually change. Everything later rests on it: the backtest, the cost sweep, the walk-forward test and the monthly review all read the same rows.
+
+It comes first because every other bug is easier to find when the data is above suspicion. If a backtest changes overnight and the data was refetched, you have two suspects. If the data is a file, you have one.
+
+### What does the fetch and clean code look like?
+
+This is `bars.py`. It uses Coinbase's public candles through `ccxt`, with no key. The later stages import `SYMBOL`, `exchange`, `fetch_bars` and `clean` from it, so keep the names.
+
+```python
+import ccxt
+import pandas as pd
+
+SYMBOL, TF = "BTC/USD", "1d"
+exchange = ccxt.coinbaseexchange()          # public prices, no key
+
+def fetch_bars(start, end, tf=TF, page=300):
+    step = exchange.parse_timeframe(tf) * 1000
+    since, stop = (int(pd.Timestamp(t, tz="UTC").timestamp() * 1000) for t in (start, end))
+    stop = min(stop, exchange.milliseconds())       # never ask for the future
+    rows = []
+    while since < stop:
+        rows += exchange.fetch_ohlcv(SYMBOL, tf, since, page)
+        since += page * step                # next window, even if this one was empty
+    cols = ["time", "open", "high", "low", "close", "volume"]
+    raw = pd.DataFrame(rows, columns=cols)
+    raw["time"] = pd.to_datetime(raw["time"], unit="ms", utc=True)
+    return raw[raw["time"] < pd.Timestamp(end, tz="UTC")]
+
+def clean(raw, tf=TF):
+    width = pd.Timedelta(seconds=exchange.parse_timeframe(tf))
+    bars = raw.drop_duplicates("time", keep="last").set_index("time").sort_index()
+    bars = bars[bars.index + width <= pd.Timestamp.now(tz="UTC")]   # closed bars only
+    grid = pd.date_range(bars.index[0], bars.index[-1], freq=width)
+    report = {
+        "rows": len(bars),
+        "duplicates": int(raw["time"].duplicated().sum()),
+        "out_of_order": int((raw["time"].diff() < pd.Timedelta(0)).sum()),
+        "missing": [str(t) for t in grid.difference(bars.index)],
+        "bad": int(((bars["low"] > bars[["open", "close"]].min(axis=1))
+                    | (bars["high"] < bars[["open", "close"]].max(axis=1))
+                    | (bars["close"] <= 0)).sum()),
+    }
+    return bars, report
+```
+
+`clean` returns two things: the bars and a report. It repairs what has one right answer (order, repeats, the open bar) and only reports what needs a decision (missing days, malformed prices).
+
+### How do I run the pull and store the result?
+
+A second short script, `make_file.py`. It is the only place that turns network data into the file.
+
+```python
+from bars import fetch_bars, clean
+import pandas as pd
+
+raw = fetch_bars("2025-12-01", "2026-12-01")
+bars, report = clean(raw)
+print(report)
+assert not report["missing"] and not report["bad"], "fix the data first"
+bars.to_csv("btc_1d.csv")
+
+again = pd.read_csv("btc_1d.csv", index_col="time", parse_dates=True)
+assert again.index.tz is not None and again.equals(bars)
+print(again[["open", "close"]].head(2), again.index[-1], sep="\n")
+```
+
+The last two checks matter more than they look. Reading the file back and comparing it proves that time zones and decimals survived the trip through text, which is where CSV files usually go wrong.
+
+### What should the first pull print?
+
+Mine printed this for the year to 30 November 2026:
+
+```
+{'rows': 365, 'duplicates': 0, 'out_of_order': 0, 'missing': [], 'bad': 0}
+                               open     close
+time
+2025-12-01 00:00:00+00:00  90364.00  86282.36
+2025-12-02 00:00:00+00:00  86282.35  91308.05
+2026-11-30 00:00:00+00:00
+```
+
+Look at two things. The `+00:00` says the times carry UTC, not a bare local time. And each open sits almost exactly on the previous close, as it should in a market that never shuts. Your prices will differ slightly on another exchange, and completely on other dates.
+
+### How do I know stage one is done?
+
+Four checks, each a yes or a no. The number of rows equals the number of days between your dates. `missing` is empty, or every entry in it has a written explanation. The last bar is a day that has already ended in UTC. Running `make_file.py` twice with the same dates gives the same file, which you can confirm by comparing checksums.
+
+Then do one by eye: pick three dates, open a public chart of the same exchange, and compare the closes. If they are one day out, you have read the bar's time as its closing time.
+
+### Why does the time on a bar say when it opened?
+
+Because that is the convention this exchange documents: the time is the start of the bucket. A daily bar marked 2 December covers the whole of 2 December and is not finished until midnight at the end of it. Its close is first knowable at 00:00 UTC on 3 December.
+
+This is where off-by-one errors are born. If you think the 2 December close was known at the start of 2 December, your backtest gets a full day of foresight. Some data sources stamp the close instead, so check the documentation of whichever source you use and write the answer at the top of your file.
+
+### What happens if I keep today's unfinished bar?
+
+You get a row that looks normal and is not. Its close is the latest trade, its high and low are still growing, and it will change every time you fetch. When I pulled a few days up to the present, six rows came back and only five were finished.
+
+In a backtest the harm is a wrong final row. In the bot it is worse: the rule can say buy at noon and sell at three from the same bar, and you trade on a signal that never existed at the close. The line in `clean` that compares bar time plus bar width with the clock is the fix, and it works for any bar size.
+
+### Where do duplicate and out-of-order bars come from?
+
+Mostly from your own paging. If each page starts at the last bar you received, that bar arrives twice. If a page fails and you retry it, a whole block can arrive twice. Some exchanges also return newest first, so rows run backwards inside each page until a library sorts them.
+
+I tested `clean` by damaging a good year on purpose: two rows deleted, two others copied onto the end. The report said two duplicates, one step backwards in time, and named the two missing dates. Do the same with your version. A checker that has never caught anything has not been tested.
+
+### What do I do when a day is missing?
+
+First find out why. Fetch that day on its own, then check a second exchange. A failed request is fixed by fetching again. A real outage, or a quiet market where nobody traded, is a fact about the world and should stay visible.
+
+If the hole is real, you have three honest choices: copy the row from another exchange and note it, leave the day out and accept that averages span a slightly longer period, or start your history after it. What you should not do is copy the previous close forward without a word. It creates a day with zero movement on which your simulated bot could happily trade.
+
+### Does it matter which hour my daily bar closes?
+
+Less than people fear, but it is a real choice. I built daily bars twice from the same hourly data: once ending at midnight UTC, once ending at 21:00 UTC. The two closes differed by 0.45% on average. The 20 and 100 day rule then gave a different answer on 1 day out of 448.
+
+A slow rule shrugs that off; a fast one would not. The point is to pick one boundary and use it everywhere. A backtest on UTC days and a bot that wakes at your local midnight are two different strategies.
+
+### Is one year of data enough for what comes next?
+
+No. A year is right for getting the plumbing correct, because it fetches in seconds and you can check it by eye. For testing it is hopeless: the rule in this project completed just two trades in my year.
+
+So once every check passes, change one line, set the start to `2018-01-01`, and run it again. Mine gave 3,256 rows with no gaps. That longer file is what the next three stages use. Keep the one-year version too, as a quick test when you change the code.
+
+### Why not fetch fresh prices every time I run the backtest?
+
+Because then you can never repeat a result. The newest bar changes, an exchange corrects an old one, a request fails halfway and returns less. Your number moves and you cannot say why.
+
+A file also saves you from hammering a free service. Coinbase's own documentation asks people not to poll historical prices frequently. Put the date range in the file name if you keep several, and treat an old file as read-only once you have quoted a result from it.
+
+### What if this exchange is not available where I live?
+
+Swap one line. `ccxt` gives other exchanges the same `fetch_ohlcv` call, so change the class name and check that the pair exists there. Then check the page limit and how far back history goes. Kraken, for example, gave me only the most recent 720 or so daily bars whatever start date I asked for, which is too short for the walk-forward stage.
+
+Access rules and data terms change by country and by year. Read the exchange's current terms yourself, and do not route around a block to get prices that another venue gives you freely.
+
+### What changes if I run this project on shares?
+
+Three things. The grid of expected days is the exchange's trading calendar, not every day of the week. Prices must be adjusted for splits and dividends, or a split looks like a crash. And the market shuts overnight, so the next open can sit well away from the last close, which matters when you assume a fill price in the next stage.
+
+Free share data also usually needs a sign-up and has more restrictive terms. That is why the running example is a crypto pair. Learn the shape here, then change the source.
+
+### What should I write down before moving to the backtest?
+
+Start a plain text notes file and keep it for all seven stages. For this one record: the exchange and pair, the first and last bar, the row count, that times are UTC and mark the open, any gaps and what you did about them, and the date you pulled the data.
+
+Six lines is enough. In three months, when a result looks strange, those lines answer the first five questions you will ask yourself.
+
+## Project 2: Write a Backtest You Can Trust
+
+### Summary
+
+**What this topic covers**
+Stage two turns the price file into a test of one rule: hold bitcoin while its 20 day average is above its 100 day average, and hold cash otherwise. You write about thirty lines of pandas, get an equity curve, and then break the test on purpose so you know what a leak looks like. Costs are left out until the next stage so that only one thing is new at a time. Nothing here is evidence that the rule makes money. The deliverable is a test you believe, whatever number it prints.
+
+**Key terms**
+Signal: what the rule wants after a bar has closed, here 1 for hold the coin and 0 for cash. Held: the position you actually have during a bar, which is the previous bar's signal. One-bar shift: the step that turns the first into the second. Growth: what one unit of money became, so 2.0 means it doubled. Sharpe: average return divided by its variability, scaled to a year. Max drawdown: the worst fall from a peak. Round trip: one buy and the sell that ends it. Peeking: using a price that was not yet known.
+
+**How it actually works**
+First, compute the signal on every row using closes up to and including that row. Second, shift it down one row to get what you held, because a decision made at Monday's close can only earn from then on. Third, multiply what you held by each bar's return. Fourth, compound those returns into an equity curve. Fifth, print a handful of figures: growth, Sharpe, worst drawdown, number of round trips and share of time in the market.
+
+Sixth, print the same figures for simply holding the coin, since that is the lazy alternative the rule has to justify itself against. Seventh, sabotage it. Remove the shift, run again, and look at how much better the result gets. Put the shift back. Finally, run a truncation test: cut the file at some past date, recompute, and confirm the signal on that date has not changed. If it has, the rule was reading beyond the cut.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Equity of the same crossover rule with and without the one-bar shift: 8.75 times against 192 times" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">One missing shift, 22 times the money</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,182.1 300,182.1"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="186.1" text-anchor="end">1x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,125.0 300,125.0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="129.0" text-anchor="end">10x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,67.9 300,67.9"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="71.9" text-anchor="end">100x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="44.0,182.1 47.7,179.9 51.4,184.5 55.1,182.9 58.8,184.7 62.6,187.6 66.3,190.3 70.0,191.3 73.7,194.3 77.4,193.2 81.1,186.8 84.8,177.0 88.5,174.5 92.2,176.2 95.9,177.2 99.7,179.5 103.4,177.5 107.1,174.0 110.8,167.4 114.5,168.6 118.2,163.2 121.9,163.5 125.6,158.3 129.3,148.0 133.0,139.4 136.8,136.6 140.5,137.8 144.2,143.4 147.9,136.2 151.6,137.8 155.3,132.0 159.0,134.3 162.7,135.1 166.4,139.2 170.1,139.7 173.9,143.4 177.6,144.6 181.3,147.4 185.0,153.2 188.7,148.3 192.4,147.5 196.1,143.3 199.8,148.7 203.5,148.4 207.2,149.1 211.0,145.0 214.7,140.2 218.4,141.0 222.1,128.4 225.8,135.0 229.5,134.9 233.2,136.2 236.9,135.8 240.6,135.5 244.3,127.1 248.1,128.8 251.8,129.8 255.5,126.3 259.2,126.3 262.9,124.6 266.6,125.8 270.3,127.8 274.0,129.2 277.7,129.6 281.4,131.6 285.2,129.4 288.9,130.6 292.6,127.5 296.3,128.3 300.0,128.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="44.0,182.1 47.7,179.6 51.4,184.0 55.1,180.8 58.8,180.9 62.6,179.6 66.3,181.4 70.0,182.1 73.7,182.4 77.4,181.2 81.1,173.7 84.8,163.5 88.5,157.8 92.2,159.1 95.9,159.8 99.7,161.0 103.4,159.1 107.1,155.5 110.8,148.7 114.5,147.5 118.2,142.1 121.9,142.3 125.6,136.3 129.3,125.5 133.0,112.0 136.8,107.0 140.5,108.2 144.2,111.7 147.9,104.0 151.6,104.8 155.3,98.7 159.0,100.5 162.7,101.5 166.4,103.1 170.1,102.9 173.9,104.7 177.6,103.9 181.3,106.1 185.0,107.1 188.7,102.2 192.4,99.7 196.1,95.9 199.8,99.3 203.5,96.5 207.2,96.8 211.0,92.5 214.7,87.7 218.4,88.6 222.1,76.2 225.8,78.5 229.5,76.7 233.2,74.9 236.9,73.8 240.6,72.3 244.3,63.8 248.1,63.7 251.8,62.8 255.5,59.1 259.2,59.6 262.9,57.2 266.6,57.4 270.3,59.2 274.0,59.2 277.7,59.9 281.4,58.9 285.2,56.5 288.9,56.0 292.6,51.2 296.3,51.7 300.0,51.7"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="306" y="55.7" text-anchor="start">192x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="71.7" text-anchor="start">no shift</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="132.3" text-anchor="start">8.75x</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="148.3" text-anchor="start">shifted</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44" y="222" text-anchor="start">2018</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="300" y="222" text-anchor="end">2026</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">5 and 20 day averages, no costs, log scale. The only change</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">is one missing shift(1). Nothing in the highlighted curve looks broken.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+The vectorised style is short and fast, and it sits one missing word away from nonsense. My honest run grew to 7.93 times over nearly nine years, against 4.42 for holding. Before that sounds like something, take out the single best trade: 1.82 times. Take out the best two and it lost money. Seventeen trades on one coin that rose enormously is a story about that coin, not proof of a rule. Your dates and exchange will give other numbers, and they will deserve the same suspicion.
+
+**Common mistakes**
+Leaving out the shift, or shifting twice because two functions each did it. Comparing the rule with zero rather than with holding. Reporting growth without the drawdown you would have sat through. Annualising with 252 days in a market that trades 365. Trying other averages the moment the first result disappoints, which is fitting before you have even started testing.
+
+**The retail angle**
+You will be tempted by libraries that do all of this in one call. Use them later. Thirty lines you wrote yourself can be read in a minute, and when the figure looks wrong you know where to look. This file is also reused: the paper bot in stage five imports the same `signal` function, so what you tested and what you run cannot drift apart. That single design choice removes a whole family of bugs.
+
+### What am I building in stage two, and what must it not claim?
+
+A small program that answers one question: had I followed this rule on these prices, what would have happened, before costs? It comes now because you have trustworthy data, and because everything after it (costs, walk-forward, the bot) is a change to this one file.
+
+It must not claim that the rule works. A backtest can only kill an idea or fail to kill it. Write that sentence at the top of your notes, because the output will be a pleasing number and you will want to forget it.
+
+### What does the backtest code look like?
+
+This is `backtest.py`. It reads the file from stage one, widened to start in 2018.
+
+```python
+import numpy as np
+import pandas as pd
+
+FAST, SLOW = 20, 100
+
+def load_bars(path="btc_1d.csv"):
+    return pd.read_csv(path, index_col="time", parse_dates=True)
+
+def signal(close, fast=FAST, slow=SLOW):
+    """1 = hold the coin, 0 = cash. Row t uses closes up to and including t."""
+    up = close.rolling(fast).mean() > close.rolling(slow).mean()
+    return up.astype(int)
+
+def backtest(close, sig, round_trip=0.0):
+    held = sig.shift(1).fillna(0)               # decided on bar t, held over t+1
+    gross = held * close.pct_change().fillna(0)
+    traded = held.diff().abs().fillna(held)     # 1 on every buy and every sell
+    net = gross - traded * round_trip / 2       # half the round trip each way
+    return pd.DataFrame({"held": held, "traded": traded, "net": net,
+                         "equity": (1 + net).cumprod()})
+
+def stats(run):
+    eq, net = run["equity"], run["net"]
+    out = {"growth": eq.iloc[-1],
+           "sharpe": net.mean() / net.std() * np.sqrt(365),
+           "max_dd": (eq / eq.cummax() - 1).min(),
+           "round_trips": (run["held"].diff() == 1).sum(),
+           "in_market": run["held"].mean()}
+    return {k: round(float(v), 2) for k, v in out.items()}
+
+if __name__ == "__main__":
+    close = load_bars()["close"]
+    print("rule    ", stats(backtest(close, signal(close))))
+    print("holding ", stats(backtest(close, signal(close) * 0 + 1)))
+```
+
+`round_trip` is already a parameter, set to zero. The next stage switches it on without touching anything else. Note that `held` is the only series that ever meets a return, so there is exactly one place where the timing can be wrong.
+
+### What should the first backtest print?
+
+Mine, for 1 January 2018 to 30 November 2026 with no costs:
+
+```
+rule     {'growth': 7.93, 'sharpe': 0.75, 'max_dd': -0.59, 'round_trips': 17.0, 'in_market': 0.51}
+holding  {'growth': 4.42, 'sharpe': 0.58, 'max_dd': -0.81, 'round_trips': 1.0, 'in_market': 1.0}
+```
+
+Read the ugly figures first. The rule fell 59% from a peak along the way, and it traded 17 times in almost nine years. A plausible crossover result is lumpy, spends about half its time in cash, and has a drawdown that would have hurt. If yours is smooth, go looking for the bug.
+
+### How do I know stage two is done?
+
+Three tests. First, set the signal to 1 on every row: growth must equal the last close divided by the first. Mine gives 4.42 both ways. Second, set it to 0: growth must be exactly 1. Third, the truncation test: for a spread of past dates, recompute the signal from only the rows up to that date and check that it matches the full run. I checked every 25th row and all agreed.
+
+Those three cover the arithmetic, the accounting and the timing. A fourth is optional but satisfying: pick one trade and work out its return by hand from the two closes.
+
+### Why is the signal shifted by exactly one bar?
+
+Because the signal on a row uses that row's close, and you cannot have earned the move that produced it. `held = sig.shift(1)` says that whatever the rule wanted at the end of yesterday is what you owned today. The return from yesterday's close to today's close is then fairly yours.
+
+Zero shifts is cheating. Two shifts is not cheating, but it tests a lazier trader who acts a day late, and it will disagree with your bot. Do the shift inside `backtest` and nowhere else, so that `signal` can be reused live, where the shift happens by itself: you decide now and the future has not arrived.
+
+### What does the deliberately broken version look like?
+
+This is `peek.py`. It runs the honest signal beside two leaks: one that cancels the shift, and one that simply reads tomorrow's close.
+
+```python
+from backtest import load_bars, signal, backtest, stats
+
+close = load_bars()["close"]
+honest = signal(close)
+
+no_shift = honest.shift(-1).fillna(0)      # cancels the shift inside backtest()
+tomorrow = (close.shift(-1) > close).astype(int)   # reads the next close outright
+
+for name, sig in [("honest", honest), ("no shift", no_shift), ("tomorrow", tomorrow)]:
+    print(f"{name:9}", stats(backtest(close, sig)))
+```
+
+My output, still without costs:
+
+```
+honest    {'growth': 7.93, 'sharpe': 0.75, 'max_dd': -0.59, 'round_trips': 17.0, 'in_market': 0.51}
+no shift  {'growth': 11.5, 'sharpe': 0.84, 'max_dd': -0.55, 'round_trips': 17.0, 'in_market': 0.51}
+tomorrow  {'growth': 1.5007340528592658e+16, 'sharpe': 10.52, 'max_dd': 0.0, 'round_trips': 869.0, 'in_market': 0.51}
+```
+
+### Why is the small leak more dangerous than the huge one?
+
+Nobody believes the third row. Fifteen quadrillion times your money with no drawdown announces itself as a bug. The second row does not. It says 11.5 instead of 7.93, with the same trades and a similar drawdown, and you would accept it without a blink.
+
+The damage also grows with trading speed. With 5 and 20 day averages, the honest version gave 8.75 times and the unshifted one 192, because it gains one free day on each of 93 round trips. So the rule of thumb "too good means a leak" catches the loud bugs only. The quiet ones are caught by the truncation test and by keeping the shift in one place.
+
+### Can I assume a fill at the close I just used?
+
+For this market, near enough. The bar closes at midnight UTC and the next opens in the same instant. Across my file the typical distance between a close and the next open was about a hundredth of a basis point, and the worst was 31 basis points. Rerunning the rule on open-to-open returns gave 7.92 instead of 7.93.
+
+For shares this assumption is wrong. The next open can be several percent away after overnight news. There you should trade at the next open and measure returns from that price. Check it on your own data instead of trusting either claim: it is a one-line change.
+
+### How many trades is this result really based on?
+
+Seventeen, of which seven made money. The best returned 336% and the second best 171%. Without the best one, growth drops from 7.93 to 1.82. Without the best two, it is 0.67, a loss.
+
+That is normal for trend rules, which lose small and often and win big and rarely. It also means the headline rests on whether you happened to be holding during two long rises. Always run this check. When a result depends on a couple of trades, say so in your notes beside the number.
+
+### What does a bad year look like in this backtest?
+
+My most recent year shows it. From December 2025 to November 2026 the rule traded twice and turned 1.00 into 0.72. Holding the coin gave 0.69. So the trend filter saved almost nothing in the exact conditions it is supposed to help with.
+
+Print your result year by year and look at the red ones before you go on. You are about to run this on paper for months. If you have already seen a year like that in the history, you will not mistake it for a broken bot when it happens in front of you.
+
+### Which mistakes show up at exactly this stage?
+
+Three, each with a fingerprint. A missing shift: results improve, and the improvement gets larger as the averages get shorter. A double shift: nothing looks wrong, but every trade is a day late and will disagree with the bot. In my run the extra day happened to raise growth from 7.93 to 10.96, which also shows how much of any such figure is luck in the timing. A misaligned index, usually from joining two series with different dates: rows of `NaN`, a flat stretch in the curve, or a trade count that makes no sense.
+
+One more is easy to miss. The first 99 rows have no 100 day average, and the comparison quietly returns false there, so the rule sits in cash. That is what you want, but you should know it is happening.
+
+### Why not try a few other averages while I am here?
+
+Because each one you try and remember is a small act of fitting. I ran three pairs while writing this and got 8.75, 10.12 and 7.93 before costs. The moment I say "10 and 50 looks best" I have chosen a parameter with the whole history in view, and no part of that history can test the choice any more.
+
+There is a proper place for this, two stages from now, where the choosing is done on one stretch and the judging on another. Until then stay with 20 and 100, which are ordinary round numbers picked before looking.
+
+### What should I note before I add costs?
+
+The rule in one sentence, the two averages, and that they were chosen in advance. The five figures for the rule and for holding. The growth without the best trade. The result of the three "done" tests, with the date. And a line saying costs are zero, so nobody, including you next month, quotes the figure as if it were net.
+
+Then save the script under version control. The next stage should change one argument, and you want to be able to prove that is all it changed.
+
+## Project 3: Add Fees and Slippage
+
+### Summary
+
+**What this topic covers**
+Stage three charges the backtest for trading. You set one number, the cost of a complete round trip, apply half of it at every buy and half at every sell, and rerun the same rule at several levels. Then you turn the question round and ask how high the cost could go before the profit is gone. That break-even figure is the most useful output of the stage, because it can be compared with a real fee table. It comes before any parameter choosing, so that fast rules never get to look good for free.
+
+**Key terms**
+Round-trip cost: everything lost by buying and then selling, as a share of the amount traded. Taker fee: the charge for trading immediately against someone else's order. Spread: the distance between the best buy price and the best sell price. Slippage: how much worse your price is than the one you saw. Basis point (bp): one hundredth of one percent. Turnover: how often you trade. Break-even cost: the round-trip cost at which the final result is no gain and no loss. Entry tier: the fee level a new, small account pays.
+
+**How it actually works**
+First, build the cost from its parts for one side: fee, plus half the spread, plus a slippage allowance. Double it for a round trip. For this project I assume a 0.10% fee and 0.05% slippage per side, with the spread on this pair too small to matter, so 0.30% for the round trip. Second, pass that figure to the `backtest` function you already have. It finds each bar where the position changes and subtracts half the round trip there.
+
+Third, rerun at three levels: zero, your best estimate, and a deliberately harsh one. Fourth, search for the break-even: try a cost, see whether any profit is left, and halve the interval until it settles. Fifth, look up the fee you would really be charged and write down how far below the break-even it sits. Last, freeze the estimate. The paper bot will use the same assumptions, and in stage six you will compare them with the fills it recorded.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Final growth against round-trip cost for a fast and a slow crossover; the fast rule breaks even at 2.3 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">What each round trip costs you</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,200.0 344,200.0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="204.0" text-anchor="end">0x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,148.3 344,148.3"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="152.3" text-anchor="end">3x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,96.7 344,96.7"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="100.7" text-anchor="end">6x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1" stroke-linejoin="round" points="44,45.0 344,45.0"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="38" y="49.0" text-anchor="end">9x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="4 3" points="44,182.8 344,182.8"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="44.0,49.2 56.0,74.8 68.0,96.1 80.0,113.8 92.0,128.5 104.0,140.7 116.0,150.8 128.0,159.2 140.0,166.2 152.0,172.0 164.0,176.8 176.0,180.7 188.0,184.0 200.0,186.8 212.0,189.1 224.0,190.9 236.0,192.5 248.0,193.8 260.0,194.9 272.0,195.8 284.0,196.5 296.0,197.1 308.0,197.6 320.0,198.0 332.0,198.4 344.0,198.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="44.0,63.5 56.0,68.1 68.0,72.5 80.0,76.8 92.0,81.0 104.0,85.0 116.0,88.9 128.0,92.6 140.0,96.2 152.0,99.8 164.0,103.2 176.0,106.4 188.0,109.6 200.0,112.7 212.0,115.7 224.0,118.5 236.0,121.3 248.0,124.0 260.0,126.6 272.0,129.1 284.0,131.5 296.0,133.9 308.0,136.2 320.0,138.4 332.0,140.5 344.0,142.5"/>
+  <circle fill="var(--accent)" cx="182.0" cy="182.8" r="4.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="250" y="88.1" text-anchor="start">20/100, 17 trips</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="106" y="120.5" text-anchor="start">5/20</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="106" y="135.5" text-anchor="start">93 trips</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="186.0" y="173.8" text-anchor="start">break-even 2.3%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="44.0" y="216" text-anchor="middle">0%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="104.0" y="216" text-anchor="middle">1%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="164.0" y="216" text-anchor="middle">2%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="224.0" y="216" text-anchor="middle">3%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="284.0" y="216" text-anchor="middle">4%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="344.0" y="216" text-anchor="middle">5%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="194" y="233" text-anchor="middle">cost of one round trip</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">Free, the fast rule wins. At 0.3% it has already lost the lead.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">Dashed: your money back. The slow rule crosses it at 11.8%.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+On the slow 20/100 rule, costs are a nuisance: growth went from 7.93 to 7.53 at 0.3% and to 6.34 at 1.3%. On a 5/20 rule over the same prices they decide everything: 8.75 at zero, 6.62 at 0.3% and 2.60 at 1.3%. The rules did not change, only how often they trade. Note what this does not show. Surviving costs is a hurdle, not a proof. The slow rule still rests on seventeen trades and two lucky holds.
+
+**Common mistakes**
+Charging the cost once per round trip when the figure was per side, or the other way round. Charging it on every day held instead of every change. Using the lowest fee on the exchange's table when a new account pays the highest. Testing one cost level and moving on. Adding costs at the very end, after choosing a fast rule that only looked good because trading was free.
+
+**The retail angle**
+You pay the worst fees in the market, and that is the honest reason to prefer slow rules. A firm trading huge volume can live on margins that would ruin you. What you can control is turnover: seventeen round trips in nine years makes even a poor fee table bearable. In a paper project no fee is ever charged, which makes it easy to be generous with yourself. Set the figure as if the money were real, then leave it alone.
+
+### What am I building in stage three, and why before choosing parameters?
+
+A cost sweep and a break-even search, both on the rule you already have. The backtest itself does not change, because the `round_trip` argument was there from the start.
+
+It has to come before the walk-forward stage. That stage picks the best averages from a list, and a picker working with free trades will lean towards fast rules. You would be training it to churn.
+
+### What does the cost code look like?
+
+This is `costs.py`. It imports everything from the previous stage and adds one function.
+
+```python
+from backtest import load_bars, signal, backtest, stats
+
+close = load_bars()["close"]
+sig = signal(close)
+
+def break_even(close, sig, floor=1.0, high=0.5):
+    """Round-trip cost at which final growth falls to `floor`."""
+    low = 0.0
+    for _ in range(50):
+        mid = (low + high) / 2
+        alive = backtest(close, sig, mid)["equity"].iloc[-1] > floor
+        low, high = (mid, high) if alive else (low, mid)
+    return low
+
+if __name__ == "__main__":
+    for cost in (0.0, 0.003, 0.013):
+        print(f"{cost:.1%}", stats(backtest(close, sig, cost)))
+    holding = close.iloc[-1] / close.iloc[0]
+    print(f"break-even {break_even(close, sig):.1%}, "
+          f"to match holding {break_even(close, sig, holding):.1%}")
+```
+
+`break_even` uses halving: if some profit is left at the middle cost, the answer lies above it, otherwise below. Fifty halvings is far more than you need and still takes a fraction of a second. The `floor` argument lets you ask a harder question, such as the cost at which the rule only matches holding the coin.
+
+### What should the cost sweep print?
+
+Mine, on the 2018 to 2026 file:
+
+```
+0.0% {'growth': 7.93, 'sharpe': 0.75, 'max_dd': -0.59, 'round_trips': 17.0, 'in_market': 0.51}
+0.3% {'growth': 7.53, 'sharpe': 0.74, 'max_dd': -0.6, 'round_trips': 17.0, 'in_market': 0.51}
+1.3% {'growth': 6.34, 'sharpe': 0.69, 'max_dd': -0.6, 'round_trips': 17.0, 'in_market': 0.51}
+break-even 11.8%, to match holding 3.4%
+```
+
+The trade count must be identical on every row, because cost does not change a decision here. Growth must fall steadily. If it rises anywhere, a sign is wrong. Your figures will differ with your dates; the shape should not.
+
+### How do I know stage three is done?
+
+Do the sum by hand. Seventeen round trips is 34 sides. At 0.3% per round trip each side costs 0.15%, so the total drag is 0.9985 multiplied by itself 34 times, which is 0.950. Then 7.93 times 0.950 is 7.53, and that is the figure printed. If your version matches this kind of check to two decimals, the cost is being charged in the right places and the right number of times.
+
+Also confirm that the backtest with zero cost still gives exactly the stage two result. If adding a feature changed the old answer, you changed more than you meant to.
+
+### Where do my 0.3% and 1.3% figures come from?
+
+They are assumptions with the working shown. The lower one is a 0.10% fee plus 0.05% slippage on each side. The higher one swaps in a 0.60% fee, which is the default taker rate `ccxt` listed for Coinbase's exchange on the day I ran this. That is entry-level pricing and it is several times what people quote from memory.
+
+Do not copy either number. Open the current fee page of the venue you would use, find the row for the smallest monthly volume, and take the taker column. Fees change, and they differ by country and by account type.
+
+### How wide is the spread on this pair, really?
+
+Tiny. When I asked for the public order book, the best buy price was 49,382.48 and the best sell price 49,382.49: one cent on nearly fifty thousand dollars. At that size the spread disappears next to the fee.
+
+Do not carry that over to other coins or to quiet hours. A small token can show a spread wider than this project's whole round trip. The way to know is to look: `exchange.fetch_order_book(SYMBOL)` returns both sides without an account. Take a reading at the hour your bot will trade, over several days, and use a bad one, not the best.
+
+### Why add slippage if the spread is one cent?
+
+Because the price moves between the moment you decide and the moment you trade. The bar closes, your program wakes, fetches, computes and looks at the book. Seconds have gone by, and the seconds after a daily close can be busy.
+
+A small paper position would not push this market, so the allowance is for delay, not size. I used 5 basis points a side as a cautious placeholder. The good news is that stage five records the price you decided on and the price you were filled at, so in stage six this guess can be replaced with your own measurement.
+
+### Why does the fast rule collapse and the slow one shrug?
+
+The number of trades. Over the same history the 5/20 rule made 93 round trips and the 20/100 rule 17. At 1.3% per trip, the fast one keeps only 30% of its pre-cost result and the slow one keeps 80%.
+
+So the fast rule wins at zero cost and loses badly at a realistic one, on the same prices. Its break-even was 2.3% per round trip and the slow one's 11.8%. Whenever you compare two rules, print the trade count beside the growth. If you see only the growth, you are looking at half of the result.
+
+### What does a break-even cost actually tell me?
+
+How much error your cost estimate can absorb. If the break-even is 11.8% and you expect to pay between 0.3% and 1.3%, being wrong by a factor of three does not matter. If it is 0.4% and you expect 0.3%, you have no result at all, only a bet on your fee estimate.
+
+Two limits. It says nothing about whether the profit was luck. And "break-even" here means getting your money back, which is a low bar. The harder version, matching the holder of the coin, came out at 3.4% for the slow rule and 0.7% for the fast one.
+
+### Which cost bugs appear at this stage, and how do they look?
+
+Charging every day the position is held: growth falls off a cliff. When I made that mistake on purpose, 7.93 became 0.05. Charging only the buy: the result is slightly too good, 7.73 in my test, and nothing looks odd. That quiet one is caught by the hand calculation, not by eye.
+
+The third is a mix of units: 0.3 where you meant 0.003. At 30% per round trip the account all but disappears over the test. Write costs as fractions everywhere, and print them as percentages so that you read them.
+
+### Should I test at double my expected cost?
+
+Yes, and write that result in your notes as the main one. Your estimate leaves out things that only ever go one way: a fee tier you misread, a wide spread on a violent day, a late wake-up. At 0.6% per round trip, twice my base figure, the slow rule gave 7.15 and the fast one 5.01.
+
+If doubling the cost changes your mind about a rule, the rule was marginal. Better to know now than after three months of paper trading.
+
+### Do these costs matter if the money is never real?
+
+They matter more. With real money the exchange would correct your optimism within a week. On paper nobody will. A bot that fills at the last price with no fee will report a pleasant result for months, and all it has tested is your willingness to believe it.
+
+The purpose of this project is to learn whether your process can tell a good idea from a bad one. Leaving out costs breaks the measuring instrument. Tax is the part you may leave out while no gain is real, but note that you did.
+
+### What should I write down before choosing parameters?
+
+The cost per side split into fee, spread and slippage, with the date you read the fee page. The three rows of the sweep. The break-even and the ratio between it and your estimate. The doubled-cost result.
+
+Then add one commitment: "the cost for the rest of this project is 0.3% per round trip" (or your own figure). From here on it only changes if measured fills say so. Lowering it because a result disappointed you is the same sin as picking new averages.
+
+## Project 4: Walk-Forward Test It
+
+### Summary
+
+**What this topic covers**
+Until now the averages were 20 and 100 because someone said so. Stage four asks what happens if you let the data choose, and does it without cheating. You split the history into a training window and the test window that follows, pick the best pair of averages using the training window only, trade that pair untouched through the test window, then roll both forward and repeat. The joined-up test windows are the only result that counts. This is the last stage that uses old data, and the point at which most ideas should be dropped.
+
+**Key terms**
+Training window: the stretch used to choose parameters. Test window: the stretch after it, used once, to judge the choice. Step: how far both windows move each time. Grid: the short list of parameter pairs you allow. Stitched result: all the test windows joined into one record. Train-to-test drop: how much worse the chosen pair does once it leaves the window that chose it. Warm-up: the first rows, where a long average does not exist yet. Regime: a long stretch with its own character, such as a steady rise or a sideways grind.
+
+**How it actually works**
+First, fix the grid and the window lengths in writing. Here that is fifteen pairs, two years of training, 180 days of testing and a step of 180 days. Second, compute the signal and the after-cost returns of every pair over the whole file. That is safe, because each row of a moving average uses only rows before it; what must not leak is the choice.
+
+Third, for each step, rank the pairs by Sharpe inside the training window and take the winner. Fourth, copy the winner's signal for the test window that follows. Fifth, move forward 180 days and do it again until the file runs out. Sixth, join the copied pieces into one signal and run it through the same `backtest`, so that switching from one pair to another also pays its costs. Finally, compare the joined result with two rivals over the same dates: the fixed 20/100 rule and plain holding.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Four rolling windows: each trains on 730 days, then trades the next 180 days untouched; test Sharpe runs from 4.34 to minus 1.40" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">Choose on the left, be judged on the right</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="42" text-anchor="start">train: pick the best pair</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="58" text-anchor="end">Sharpe</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="74" text-anchor="end">train</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="388" y="74" text-anchor="end">test</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="14.0" y="84" width="125.9" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="76.9" y="100.5" text-anchor="middle">30/50</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="139.9" y="84" width="31.0" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="100.5" text-anchor="end">1.18</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="100.5" text-anchor="end">4.34</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="45.0" y="116" width="125.9" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="108.0" y="132.5" text-anchor="middle">30/50</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="170.9" y="116" width="31.0" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="132.5" text-anchor="end">2.32</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="132.5" text-anchor="end">1.40</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="76.1" y="148" width="125.9" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="139.0" y="164.5" text-anchor="middle">30/50</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="201.9" y="148" width="31.0" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="164.5" text-anchor="end">1.84</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="164.5" text-anchor="end">0.70</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="107.1" y="180" width="125.9" height="24" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="170.0" y="196.5" text-anchor="middle">20/50</text>
+  <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.3" x="233.0" y="180" width="31.0" height="24" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="330" y="196.5" text-anchor="end">1.98</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="388" y="196.5" text-anchor="end">-1.40</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14" y="58" text-anchor="start">Highlighted: trade it untouched</text>
+  <defs><marker id="tk4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10Z" fill="currentColor"/></marker></defs>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#tk4a)" points="14,222 264,222"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="264" y="238" text-anchor="end">time</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">First four of thirteen steps, 2020 to 2022. Only the right</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="278" text-anchor="middle">column counts, and it can go either way.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+Here is what honest looks like. The winning pairs averaged a Sharpe of 1.35 in training and 0.30 in the windows that followed, and 5 of the 13 test windows lost money. The stitched record grew 4.93 times. Holding the coin over the same dates gave 6.46, with a deeper fall on the way. The original fixed pair gave 7.59. So all this machinery for choosing parameters did worse than not choosing. That is a common outcome, and finding it out on old data is the reason to do the stage.
+
+**Common mistakes**
+Choosing with the whole history in view and then "testing" on part of it. Restarting the averages at the start of each test window, which wastes months in warm-up. Leaving out the cost of switching pairs. Changing the window lengths until the stitched curve looks good, which is fitting at one remove. Quoting the training Sharpe to anyone, ever.
+
+**The retail angle**
+The computation takes seconds and the data is free, so nobody has an advantage over you here. What is scarce is the willingness to accept the answer. A fund has a committee to stop a manager rerunning the test until it passes. You have a notes file. Write the settings before you run, record every run, and treat a disappointing stitched curve as the stage having done its job.
+
+### What am I building in stage four, and why is it the last historical test?
+
+A loop that repeats one honest experiment many times: choose on the past, trade the unseen part, move on. It uses the backtest and the cost you already have.
+
+It comes last because it uses up the history. Once you have seen how every test window went, you know things about 2020 to 2026 that you cannot forget, and any new idea you have is coloured by it. After this, the only unseen data is the future, and collecting that is what the paper bot is for.
+
+### What does the walk-forward code look like?
+
+This is `walk.py`.
+
+```python
+from itertools import product
+import pandas as pd
+from backtest import load_bars, signal, backtest, stats
+
+GRID = [(f, s) for f, s in product((10, 20, 30, 50), (50, 100, 150, 200)) if f < s]
+TRAIN, TEST, COST = 730, 180, 0.003
+
+def sharpe(net):
+    return net.mean() / net.std() * 365 ** 0.5 if net.std() > 0 else 0.0
+
+def walk_forward(close):
+    sigs = {p: signal(close, *p) for p in GRID}     # each row uses only its past
+    nets = {p: backtest(close, sigs[p], COST)["net"] for p in GRID}
+    chosen, table = [], []
+    for start in range(max(s for _, s in GRID), len(close) - TRAIN - 30, TEST):
+        train = slice(start, start + TRAIN)
+        test = slice(start + TRAIN, start + TRAIN + TEST)
+        best = max(GRID, key=lambda p: sharpe(nets[p].iloc[train]))
+        chosen.append(sigs[best].iloc[test])
+        table.append((close.index[test.start].date(), best,
+                      round(sharpe(nets[best].iloc[train]), 2),
+                      round(sharpe(nets[best].iloc[test]), 2)))
+    joined = pd.concat(chosen)
+    run = backtest(close.loc[joined.index], joined, COST)   # pays for switches too
+    return run, pd.DataFrame(table, columns=["test_from", "best", "train", "test"])
+
+if __name__ == "__main__":
+    close = load_bars()["close"]
+    run, table = walk_forward(close)
+    print(table.to_string(index=False))
+    print("stitched", stats(run))
+    fixed = signal(close).loc[run.index]
+    print("20/100  ", stats(backtest(close.loc[run.index], fixed, COST)))
+```
+
+The important line is the one that computes `best`. It sees `nets[p].iloc[train]` and nothing later. Everything about the honesty of this file rests on that slice, so if you change one thing carelessly, do not let it be this.
+
+### What should the output look like?
+
+Mine, slightly shortened:
+
+```
+ test_from      best  train  test
+2020-07-19  (30, 50)   1.18  4.34
+2021-01-15  (30, 50)   2.32  1.40
+2022-01-10  (20, 50)   1.98 -1.40
+2022-07-09 (10, 100)   1.84 -1.66
+2024-06-28 (10, 200)   1.41  0.56
+2025-12-20 (50, 100)   1.11 -2.03
+stitched {'growth': 4.93, 'sharpe': 0.81, 'max_dd': -0.53, 'round_trips': 22.0, 'in_market': 0.54}
+20/100   {'growth': 7.59, 'sharpe': 0.97, 'max_dd': -0.43, 'round_trips': 13.0, 'in_market': 0.57}
+```
+
+The full table has thirteen rows. Expect the train column to be nearly all positive, since it holds winners by construction, and the test column to jump about. Your rows will differ with your dates and exchange.
+
+### How do I know stage four is done?
+
+Check that no test window overlaps another and that each starts the day after its training window ends. Print the first and last date of each slice for two steps and read them.
+
+Then try a trap. Change the last 180 closes in a copy of the file to nonsense and rerun. Every row of the table except the final ones must be identical. If an early row moves, the future is leaking into the past. Finally, confirm that the grid and windows in your notes are the ones in the code, and that you wrote them first.
+
+### Why is it safe to compute the signals on the whole file first?
+
+Because a moving average is backward-looking. The 100 day average on 1 March is the same number whether or not the file continues to December. The truncation test from stage two already proved that for your `signal` function.
+
+Computing them once also solves warm-up. Each test window begins with averages that are already full, exactly as a bot running continuously would have them. This would not be safe for anything that uses the whole series at once, such as scaling by the full-period average. If you add a feature like that, it has to be computed inside the loop.
+
+### What does a healthy drop from train to test look like?
+
+Smaller, but the same kind of thing. The test average stays positive, most windows do not lose, and the drawdown in testing resembles the one in training. The chosen parameters stay close together from step to step, because there is a broad area of settings that all roughly work.
+
+Some drop is guaranteed. You picked the best of fifteen, and part of being best is luck that does not come along to the next window. A test result equal to the training result is not a triumph; it is a reason to look for a leak.
+
+### What does an unhealthy drop look like?
+
+Large, with the winner changing all the time. Mine leans that way: 1.35 down to 0.30, and eight different pairs chosen in thirteen steps. That says the training window was mostly picking whichever pair had suited the last two years by chance.
+
+To see how little a good training figure means, I ran the same code on 100 made-up price series with bitcoin-like daily moves and no trend to find. The average training Sharpe of the winners was still 0.42, and the following windows averaged minus 0.28. Choosing the best of fifteen creates a positive number out of nothing.
+
+### Why did choosing parameters do worse than never choosing?
+
+Because the pairs are close relatives. Over the same test dates, every one of the fifteen had a Sharpe between 0.66 and 1.08 when simply left alone. The differences between them are mostly noise, so ranking them on two years of data is ranking noise, and each switch costs money and arrives late.
+
+The lesson is not that 20 and 100 are special. They were a lucky draw from that range as well. It is that when neighbours all behave alike, picking a sensible one and leaving it alone is a perfectly good method, and it has nothing to overfit.
+
+### How long should the two windows be?
+
+Long enough in training to hold several trades of the slowest pair, and long enough in testing for something to happen. With daily bars, one to three years of training and three to six months of testing is a normal range.
+
+Then be uncomfortable about it. I reran with four other combinations and the stitched growth ran from 1.17 to 7.08. Same rule, same prices, same code. A result that depends that much on an administrative choice is weak evidence whichever version you quote. Report the range, not the best one.
+
+### Did the walk-forward version at least beat holding?
+
+Not on growth: 4.93 against 6.46. On Sharpe they were level, 0.81 against 0.80. The one clear difference was the worst fall, 53% against 77%, because the rule spends nearly half of its time in cash.
+
+That is a fair summary of what a long-or-cash trend rule offers when it offers anything: a different ride, not a better destination. Whether you want that is a real question. It is also a much smaller claim than the training column was making, and none of it promises that the next six years will look like these.
+
+### How big should my list of parameters be?
+
+Small and boring. Four fast lengths and four slow ones, keeping only pairs where fast is shorter, gives fifteen. Spread them widely, because 20 and 21 days are the same idea and only add chances for luck.
+
+Every extra pair raises the best training score without raising the truth. If you feel the need for hundreds of combinations, the rule itself is not doing much. Record the size of the grid next to the result; a Sharpe that was the best of fifteen and one that was the best of five hundred are different facts.
+
+### Which mistakes happen at this stage, and how do I spot them?
+
+Three. An off-by-one in the slices, so that test starts on the last training day or a day is counted twice: check the total number of test rows against the dates. Joining returns instead of positions, which makes switching between pairs free: the stitched result is slightly better than it should be, and the trade count is missing the switches.
+
+The third is a person, not a bug. You rerun with new windows until the curve pleases you. It shows up as a settings line in your notes that was written after the result. If you find yourself doing it, stop and log every run you made, including the bad ones.
+
+### What result here should make me stop the project?
+
+Stop working on this rule if the stitched result is negative after costs, if most test windows lose, or if a sensible change of window length turns a gain into a loss. You have learned what you needed at no expense.
+
+There is one good reason to go on with a mediocre rule anyway, and I would take it: the remaining stages teach you to run, monitor and judge a bot, and a dull rule teaches that as well as a clever one. Just write down that you are continuing for the practice, not because the test passed.
+
+### What do I record before letting the bot loose?
+
+The grid, the windows, the cost, the whole table, the stitched figures and the two rivals. How many times you ran it with different settings. Then one decision: which rule goes to paper, with its exact parameters.
+
+For this project that is 20/100, the pair fixed before any testing. Write one line of expectation as well: roughly how often it should trade and how deep a fall would be ordinary. Mine is about two round trips a year, and drawdowns past 50% within its own history. You will need both when the paper results come in.
+
+## Project 5: Run It as a Paper Bot
+
+### Summary
+
+**What this topic covers**
+Stage five turns the tested rule into a program that runs by itself. It wakes when a bar closes, fetches public prices, applies the same `signal` function the backtest used, pretends to trade at the real bid or ask, writes one row to a log and goes back to sleep. It needs no account and no API key, because it never sends an order: it fills its own trades against the public order book. Nothing in it can spend money. What it produces is the first record of your rule on prices nobody had seen when you chose it.
+
+**Key terms**
+Loop: the wake, fetch, compute, decide, record, sleep cycle. Simulated fill: a pretend trade at a price you could plausibly have had. Bid and ask: the best price someone will pay, and the best price someone will sell at. Target: the position the rule wants now, 1 or 0. State: what the bot must remember between bars, here units and cash. Primary key: a database column that refuses a second row with the same value. Transaction: a group of writes that all happen or none do. Grace: a few seconds of waiting after the close so the bar can be published.
+
+**How it actually works**
+At start-up the bot opens a small SQLite file. It works out when the last bar should have closed, fetches about 200 recent bars, drops the unfinished one and checks that the newest closed bar is the one it expects. If not, it waits ten seconds and asks again. It then reads the best bid and ask from the public order book.
+
+Next it asks the log a question: is there already a row for this bar? If so, it does nothing. If not, it reads units and cash from the latest row, computes the target, and compares the two. Target 1 with no coins means buy at the ask plus slippage and fee. Target 0 with coins means sell at the bid minus the same. Anything else is a hold, which is still recorded. Decision, price and new balance go in as a single row. Then it sleeps until a few seconds after the next close.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A bot crashes after Monday's bar and restarts; it finds Monday's row in the log and does nothing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">The restart that does not buy twice</text>
+  <defs><marker id="tk5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10Z" fill="currentColor"/></marker></defs>
+  <defs><marker id="tk5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10Z" fill="var(--accent)"/></marker></defs>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#tk5a)" points="14,72 388,72"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="70,58 70,72"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="70" y="50" text-anchor="middle">Mon bar closes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="270,58 270,72"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="270" y="50" text-anchor="middle">Tue bar closes</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="170" y="92" text-anchor="middle">crash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round" points="164,66 176,78"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round" points="176,66 164,78"/>
+  <circle fill="var(--accent)" cx="82" cy="72" r="4.5"/>
+  <circle fill="var(--accent)" cx="215" cy="72" r="4.5"/>
+  <circle fill="var(--accent)" cx="282" cy="72" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="215" y="92" text-anchor="middle">restart</text>
+  <rect fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="14" y="126" width="372" height="78" rx="4"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="24" y="196" text-anchor="start">log, one row per bar</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="24" y="136" width="140" height="38" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="94" y="153" text-anchor="middle">Mon: BUY</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="94" y="168" text-anchor="middle">units and cash</text>
+  <rect fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" x="236" y="136" width="140" height="38" rx="4"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="306" y="153" text-anchor="middle">Tue: HOLD</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="168" text-anchor="middle">units and cash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#tk5a)" points="82,80 82,134"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#tk5a)" points="282,80 282,134"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tk5b)" points="215,98 215,155 168,155"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="200" y="228" text-anchor="middle">On restart: is there a row for Monday?</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="246" text-anchor="middle">Yes, so do nothing. The balance comes from that row too,</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="262" text-anchor="middle">so there is no memory to lose and no second buy.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+The fills are honest about spread, fee and a guess at delay, and nothing else. There is no queue and no partial fill, which is acceptable for a tiny order in a very liquid pair and wrong for a thin one. A daily rule is also dull to run: most days the log says HOLD. The real findings of this stage are about plumbing. On my first run the bot kept receiving a stale copy of the prices, for a reason I would never have met in a backtest.
+
+**Common mistakes**
+Rewriting the rule inside the bot, so the test and the bot slowly differ. Filling at the middle price or the last trade. Logging only trades, which leaves no proof the bot was awake on the other days. Keeping the position in a variable that a restart wipes. Acting on crossings, so that a crossing missed during an outage is missed for good. Swallowing every error to keep the loop alive.
+
+**The retail angle**
+A bot that acts once a day needs no special hardware. A laptop that is usually on is enough to begin with, and a very cheap server later. There is no race to win, so you can make the program slow, plain and suspicious. Running it on public prices also keeps the project safe by design: with no key in the file, no bug can place an order. Leave it that way for as long as you are learning.
+
+### What am I building in stage five, and why simulate my own fills?
+
+A small bot with its own pretend account. It comes after the walk-forward test because there is no point in running a rule for months before giving old data a chance to reject it.
+
+Simulating the fills yourself means no sign-up, no key and no surprise from someone else's simulator. You can read the exact line where a price is decided and make it as harsh as you like. It also means every fill can be checked later, because the bid and ask that produced it are in the log.
+
+### What does the decision and logging half look like?
+
+This is `paper.py`. It imports `signal` from the backtest, so there is only one copy of the rule.
+
+```python
+import sqlite3
+import pandas as pd
+from backtest import signal
+
+FEE, SLIP = 0.0010, 0.0005      # per side; the spread is paid by using bid and ask
+
+def open_log(path="paper.db"):
+    db = sqlite3.connect(path)
+    db.execute("""CREATE TABLE IF NOT EXISTS log (
+        bar TEXT PRIMARY KEY, seen_at TEXT, close REAL, target INTEGER, bid REAL,
+        ask REAL, side TEXT, price REAL, units REAL, cash REAL, equity REAL)""")
+    return db
+
+def fill(target, units, cash, bid, ask):
+    if target and not units:
+        price = ask * (1 + SLIP)
+        return "BUY", price, cash / (price * (1 + FEE)), 0.0
+    if units and not target:
+        price = bid * (1 - SLIP)
+        return "SELL", price, 0.0, units * price * (1 - FEE)
+    return "HOLD", None, units, cash
+
+def step(db, bars, bid, ask, start_cash=10_000.0):
+    bar = bars.index[-1].isoformat()
+    if db.execute("SELECT 1 FROM log WHERE bar = ?", (bar,)).fetchone():
+        return f"{bar} already decided"
+    last = db.execute("SELECT units, cash FROM log ORDER BY bar DESC LIMIT 1").fetchone()
+    units, cash = last or (0.0, start_cash)
+    target = int(signal(bars["close"]).iloc[-1])
+    side, price, units, cash = fill(target, units, cash, bid, ask)
+    row = (bar, pd.Timestamp.now(tz="UTC").isoformat(), float(bars["close"].iloc[-1]),
+           target, bid, ask, side, price, units, cash, cash + units * bid)
+    with db:                    # decision, fill and new balance land together or not at all
+        db.execute(f"INSERT INTO log VALUES ({','.join('?' * 11)})", row)
+    return f"{bar} target={target} {side} price={price} equity={row[-1]:.2f}"
+```
+
+The file knows nothing about clocks or networks. It takes bars and two prices, and writes a row. That split lets you feed it old bars at full speed to test it, which the next stage does.
+
+### What does the loop itself look like?
+
+This is `bot.py`. It handles time, fetching and failure, and passes the result to `step`.
+
+```python
+import sys
+import time
+import ccxt
+import pandas as pd
+from bars import SYMBOL, exchange, fetch_bars, clean
+from paper import open_log, step
+
+def run(tf="1d", turns=None, path="paper.db", grace=5):
+    width = pd.Timedelta(seconds=exchange.parse_timeframe(tf))
+    db = open_log(path)
+    while turns is None or turns > 0:
+        now = pd.Timestamp.now(tz="UTC")
+        due = now.floor(width)                      # when the last bar closed
+        start, end = now - 200 * width, now + pd.Timedelta(days=1)
+        try:
+            raw = fetch_bars(f"{start:%Y-%m-%d %H:%M}", f"{end:%Y-%m-%d}", tf)
+            bars, _ = clean(raw, tf)
+            if bars.index[-1] + width < due:
+                raise ccxt.NetworkError("newest bar not published yet")
+            book = exchange.fetch_order_book(SYMBOL)
+        except ccxt.NetworkError as err:            # timeouts, outages, rate limits
+            print("retrying:", err, flush=True)
+            time.sleep(10)
+            continue
+        print(step(db, bars, book["bids"][0][0], book["asks"][0][0]), flush=True)
+        turns = None if turns is None else turns - 1
+        if turns != 0:
+            wake = due + width + pd.Timedelta(seconds=grace)
+            time.sleep(max(0, (wake - pd.Timestamp.now(tz="UTC")).total_seconds()))
+
+if __name__ == "__main__":
+    demo = "demo" in sys.argv                       # one-minute bars, four turns
+    run("1m", 4, "demo.db") if demo else run()
+```
+
+Run `python bot.py demo` first. It uses one-minute bars and stops after four turns, so you can watch the whole cycle in about five minutes. Without the word `demo` it runs on daily bars until you stop it.
+
+### What should the demo print?
+
+Mine printed this, and then I started it again straight away:
+
+```
+2026-12-25T16:42:00+00:00 target=1 BUY price=49384.30981499999 equity=9985.02
+2026-12-25T16:43:00+00:00 target=1 HOLD price=None equity=9984.48
+2026-12-25T16:44:00+00:00 target=1 HOLD price=None equity=9979.85
+2026-12-25T16:45:00+00:00 target=1 HOLD price=None equity=9988.66
+--- restart
+2026-12-25T16:45:00+00:00 already decided
+```
+
+The account starts at 10,000. The first row drops to 9,985 because the buy paid a fee and slippage at once. If your first buy costs nothing, your fill model is not charging you. These are one-minute bars, so the trades mean nothing; you are testing the machine.
+
+### How do I know the bot works?
+
+Five checks on the demo. There is one row per bar and never two. The first buy lowers equity by about 0.15%. Stopping and restarting within the same bar prints "already decided". Stopping for a few minutes and restarting continues with the same units and cash. Pulling the network cable produces "retrying" lines, then normal service when it returns.
+
+Then switch to daily bars and look at it after two midnights UTC. Two new rows, each written shortly after midnight, means stage five is done. Delete the demo file before you begin the real run.
+
+### How is the simulated fill honest about the spread?
+
+It buys at the ask and sells at the bid, the way someone in a hurry does, instead of using the last price or the midpoint. It then makes the price 5 basis points worse to stand in for delay, and takes a 0.10% fee. Those match the 0.3% round trip in the backtest.
+
+Two things it does not model: the depth of the book and other people's reactions. For a few hundred pretend dollars in a major pair neither matters. If you point this at a small coin, check how much is on offer at the best price before you believe the fill.
+
+### Why log every bar and not only the trades?
+
+Because silence is ambiguous. If the log holds only trades and nothing appears for three weeks, you cannot tell a patient rule from a dead program. A HOLD row says: I was awake, I saw this close, I wanted this position, and nothing needed doing.
+
+Each row also carries the evidence: the close used, the bid and ask, the time it was seen, and the balance afterwards. One row a day is 365 rows a year, so there is no reason to be frugal. The next stage would be impossible without them.
+
+### How does a restart avoid trading twice?
+
+The bar's time is the primary key of the log, and `step` looks for it before doing anything. A restarted bot finds the row and stops. Even if two copies ran at once, the database would refuse the second row.
+
+The balance has the same protection. Units and cash are not kept in memory; they are read from the newest row each time. Because the decision and the new balance are one row in one transaction, there is no moment at which the bot has bought but not recorded it. A real exchange breaks that neatness, since the order and your database are separate systems, and then you need order IDs and reconciliation as well.
+
+### What happens to bars the bot slept through?
+
+They get no row, and that is deliberate. The bot does not pretend it was awake. When it returns, it looks at the newest closed bar only, asks what position the rule wants now, and moves there.
+
+This works because it trades towards a target instead of reacting to crossings. A version that says "buy when the averages cross" would miss a crossing that happened during an outage and then sit in the wrong position for weeks. The late trade happens at a worse or better price than the backtest assumed, and the missing rows explain why. You will meet exactly that in stage six.
+
+### Why did my bot keep saying the newest bar was not published?
+
+In my case it was a cache. My first version asked for candles with a start date but no time, so every request had an identical address. The exchange's response headers said the answer could be reused for 300 seconds, and I was handed the same stale page for minutes while the bot retried politely.
+
+Putting the current hour and minute into the start time made each wake-up a new request and cured it. The useful part is that the bot noticed. Without the check that the newest bar is the expected one, it would have decided on old data and logged it as if all were well.
+
+### Which errors should it survive and which should stop it?
+
+Survive what goes away by itself: timeouts, brief outages, rate limits. `ccxt` groups those under `NetworkError`, so the loop catches that class, waits and tries again.
+
+Stop on everything else. A symbol that no longer exists, a changed response, a bug in your own code: none of these improves with repetition, and a bot that catches every exception will loop for a month doing nothing while looking healthy. Let it crash with a full error message, let whatever runs it restart it, and make sure you see the message.
+
+### Where should I run it, and do I need the loop at all?
+
+Begin on your own machine and accept that sleep mode will cost you bars. The missing rows show how often. If it is more than the odd day, move it to a small always-on server.
+
+For daily bars you can also drop the waiting. Schedule a short script that calls `run(turns=1)` a minute after midnight UTC, and let the operating system do the waking. It is safe to schedule it twice, an hour apart, as insurance: the second call finds the row and exits. Check whether your scheduler uses UTC or local time before you trust it.
+
+### Which mistakes show up in the first week?
+
+Three common ones. The rows appear at the wrong hour, because the scheduler runs on local time: look at the `seen_at` column. The decision differs from the backtest for the same day, because the bot was started with too little history for the slow average: the target sits at 0 for no reason. And the log restarts from 10,000, because the program was launched from another folder and created a fresh database there.
+
+All three are visible in the table within days if you look. Open it every morning for the first week. After that, once a week is plenty.
+
+### What should I write down on the day the bot starts?
+
+The date and the first bar. The rule and its parameters. The fee and slippage settings. The starting balance. Where the log file lives. How you will be told if it stops.
+
+Then write the deciding rules from the last stage of this project now, before the first row exists. Read that topic today, not in six months. And note the promise that makes the rest worth doing: nothing about the rule changes until the review date, whatever the balance says.
+
+## Project 6: Review a Month of Paper Results
+
+### Summary
+
+**What this topic covers**
+After a month the bot has a log of about thirty rows. Stage six reads it properly. The question is not whether the balance went up, because a month cannot answer that. The question is whether the bot did what the backtest says it should have done on the same dates: same decisions, same trades, similar prices, similar result. You rebuild the backtest for exactly those days, lay the two side by side, explain every difference, and write a short note. You are checking the machine before you judge the strategy.
+
+**Key terms**
+Expected bars: the days that should have a row. Missed bar: a day with none. Decision mismatch: a day when the bot wanted one thing and the backtest another. Fill difference: how much worse your price was than the close the backtest assumed, in basis points. Tracking gap: the paper result minus the backtest result over the same dates. Replay: feeding old bars through the bot's code quickly, to test the review before real data exists. Weekly note: a few fixed lines written every week whether or not anything happened.
+
+**How it actually works**
+First, refresh the price file from stage one so that it covers the month. Second, load the log and recompute the signal for the same dates, using the same function. Third, count: how many bars were expected, which are missing. Fourth, compare decisions one day at a time. Any mismatch on a day the bot was awake is a bug until proven otherwise, because both sides use the same rule and should have used the same closes.
+
+Fifth, line up the trades. The number should match, and each fill should be a little worse than the close, by roughly the cost you assumed. Sixth, compare the final result with the backtest's, starting both flat on the first bar. If they differ, trace the gap to a cause: a missed bar, a late wake-up, a wrong cost. Only when the gap is explained do you look at the profit figure, and then only to write it down.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Price path for November 2026: the backtest sells on the 12th, the paper bot was down and sells on the 16th, turning minus 9 percent into minus 17 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">Same rule, four missed bars</text>
+  <rect fill="currentColor" fill-opacity=".1" x="128.8" y="46" width="41.0" height="154"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="149.3" y="42" text-anchor="middle">bot down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="20.0,72.6 30.3,82.0 40.7,78.0 51.0,59.4 61.4,86.2 71.7,87.6 82.1,87.5 92.4,93.5 102.8,90.4 113.1,99.8 123.4,98.4 133.8,113.8 144.1,132.6 154.5,157.3 164.8,150.1 175.2,153.1 185.5,152.8 195.9,164.1 206.2,170.5 216.6,189.1 226.9,181.5 237.2,175.0 247.6,174.9 257.9,183.6 268.3,179.7 278.6,179.0 289.0,182.8 299.3,186.1 309.7,182.4 320.0,184.8"/>
+  <circle fill="currentColor" cx="20.0" cy="72.6" r="4.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="14.0" y="108.6" text-anchor="start">both buy</text>
+  <circle fill="currentColor" cx="133.8" cy="113.8" r="4.5"/>
+  <circle fill="var(--accent)" cx="175.2" cy="153.1" r="4.5"/>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="192" y="116.8" text-anchor="start">backtest sells, 12 Nov: -9.05%</text>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="192" y="141.1" text-anchor="start">paper sells, 16 Nov: -17.41%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="20" y="217" text-anchor="start">1 Nov</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="320" y="217" text-anchor="end">30 Nov</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="241" text-anchor="middle">A replay of November 2026 with four bars missing on purpose.</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="257" text-anchor="middle">Trade counts match, two and two. The gap in the log explains</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="273" text-anchor="middle">8.4 points of result, and the strategy explains none of it.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+A month of a slow daily rule contains almost no trades. In my backtest, 71% of all 30 day stretches had none at all. So the profit for the month tells you about bitcoin, not about your rule. What a month can show is whether the bot woke every day, decided correctly and filled at believable prices, and thirty rows are plenty for that. If you want more trades sooner, run a second copy on hourly bars, purely as a test of the plumbing.
+
+**Common mistakes**
+Looking at the balance first. Comparing the month with the average month of a nine year backtest instead of with the same dates. Treating matching trade counts as proof that all is well. Explaining a gap as slippage without calculating it. Skipping the note in quiet weeks. Quietly repairing the log by hand, which destroys the only evidence you have.
+
+**The retail angle**
+Trading firms have people whose job is to reconcile what happened with what should have happened. You have half an hour a month and a script of thirty lines, which is enough for one rule on one coin. It is the least glamorous stage and the one hobby projects skip most often, and that is why so many people cannot tell you whether their bot failed or their idea did. After this stage you can.
+
+### What am I building in stage six, and why not just look at the balance?
+
+A reconciliation: one script that compares the paper log with the backtest for the same days. It comes before any judgement of the strategy, because you cannot judge a rule using a bot that did not follow it.
+
+The balance mixes three things together: what the market did, what the rule did, and what your program did. The review separates them. If the bot and the backtest agree, the program is fine and the rest is market and rule. If they disagree, the balance means nothing yet.
+
+### What does the review code look like?
+
+This is `review.py`. It reads the log and the price file, and changes neither.
+
+```python
+import sqlite3
+import pandas as pd
+from backtest import load_bars, signal, backtest
+
+COST = 0.003                                 # what the backtest charged, round trip
+
+def review(path="paper.db"):
+    log = pd.read_sql("SELECT * FROM log ORDER BY bar", sqlite3.connect(path))
+    log["bar"] = pd.to_datetime(log["bar"], utc=True)
+    log = log.set_index("bar")
+    close = load_bars()["close"]             # refreshed with bars.py first
+    sig = signal(close).loc[log.index[0]:log.index[-1]]
+    model = backtest(close.loc[sig.index], sig, COST)
+
+    both = log.join(sig.rename("model_target"), how="right")
+    missed = both.index[both["side"].isna()]
+    wrong = both.index[both["side"].notna() & (both["target"] != both["model_target"])]
+    fills = log[log["side"] != "HOLD"].copy()
+    way = fills["side"].map({"BUY": 1, "SELL": -1})
+    fills["worse_bps"] = way * (fills["price"] / fills["close"] - 1) * 1e4
+    print("bars expected", len(both), "| missed", [str(t.date()) for t in missed])
+    print("decisions that differ", [str(t.date()) for t in wrong])
+    print("trades: paper", len(fills), "| backtest", int(sig.diff().abs().sum() + sig.iloc[0]))
+    print(fills[["side", "close", "price", "worse_bps"]].round(1).to_string())
+    print(f"result: paper {log['equity'].iloc[-1] / 10_000 - 1:+.2%}"
+          f" | backtest {model['equity'].iloc[-1] - 1:+.2%}")
+
+if __name__ == "__main__":
+    review()
+```
+
+Refresh the price file first by running stage one's script with a later end date, and keep the old copy. The backtest column is computed on complete bars downloaded afterwards, so this also tests whether the closes your bot saw on the night were the final ones.
+
+### What should the review print when all is well?
+
+I cannot show you a real month, because you will be reading this before I could have waited for one. So I replayed November 2026 through the bot's own `step` function, one day at a time, with prices taken from the next bar's open and a small spread. It printed:
+
+```
+bars expected 30 | missed []
+decisions that differ []
+trades: paper 2 | backtest 2
+                           side    close    price  worse_bps
+bar
+2026-11-01 00:00:00+00:00   BUY  78230.6  78279.4        6.2
+2026-11-12 00:00:00+00:00  SELL  71369.9  71327.1        6.0
+result: paper -9.06% | backtest -9.05%
+```
+
+A loss of 9%, and a perfect review. Both halves of that sentence matter.
+
+### How do I know the monthly review is finished?
+
+When every line of the output is either clean or has a cause written beside it. No missed bars, or a reason for each one. No decisions that differ, or a bug found and fixed. The same trades. A tracking gap you can explain to within a few tenths of a percent.
+
+Test the review as well. Copy the log, delete four rows from the copy, change one target, and run it on the copy. The script should name exactly the days you touched. A review that says all is well on a damaged log has been telling you nothing.
+
+### What does a bad month look like when it is the bot's fault?
+
+I ran the same replay with the bot switched off for four days, 12 to 15 November, which happened to be when the rule wanted to sell. The paper result was minus 17.41% against the backtest's minus 9.05%. The strategy was identical. The whole 8.4 point difference came from a sale that happened four days late.
+
+Notice what did not give it away. The trade count still said two against two, no decision was marked as different, and the fills looked normal, because each was compared with its own day's close. Only the list of missed bars and the gap in the result showed it.
+
+### Why compare the same dates and not the backtest's average?
+
+Because the average month does not exist. In my backtest, 30 day results ran from minus 17% at the bad end to plus 36% at the good end, counting only the middle nine tenths. A real month can land anywhere in that range and look nothing like the average.
+
+Comparing the same dates removes the market from the question. Both sides lived through the same prices, so any difference belongs to your program, your fills or your assumptions. Those are the things you can fix.
+
+### How do I count trades properly, and what if there were none?
+
+Count the changes of position, not the rows. The script prints both sides. In a month with no trades the counts are 0 and 0, which is a valid review: thirty HOLD rows that agree with the backtest prove the bot was awake and thinking correctly.
+
+What you cannot do is learn anything about fills from it. If you go two months without a trade, use the hourly copy to exercise that part of the code. Give it its own log file and keep its results out of your judgement of the daily rule. It is a different strategy that happens to share the machinery.
+
+### How do I check a fill against the logged prices?
+
+Take the row, and do it by hand once. For a buy, the ask multiplied by 1.0005 should equal the price in the log. For a sell, the bid multiplied by 0.9995. Then compare the price with the close in the same row, which is the price the backtest assumed.
+
+In the replay my fills were about 6 basis points worse than the close, against 5 from the slippage setting plus a sliver of spread. In a live log the figure will jump around, sometimes in your favour, because the market moves between the close and the moment you look. What you want is an average close to your assumption, over many fills.
+
+### What if the bot's decision differs from the backtest's?
+
+Do not call it noise. Same rule, same closes, same answer. When it differs, compare the `close` in the log with the close in the refreshed file for that day. If they are different, the bot read a bar before it was final or the exchange corrected it later.
+
+If the closes agree, look at the amount of history. The bot loads about 200 bars, and a gap in them shifts the averages. If that is fine too, the averages may have been within a hair of each other, so that a tiny price correction flipped the answer. That is the only innocent case, and you should be able to show the two numbers.
+
+### How large a gap between paper and backtest is acceptable?
+
+For this rule, a few tenths of a percent a month when no bars were missed. The clean replay was out by 0.01 points. The assumptions are nearly the same on both sides, so there is little room for honest difference beyond a few basis points per fill.
+
+A gap that is steady and small on every trade means the cost guess is off, and you now have the data to correct it. A gap that arrives all in one day is an event: find the day. A gap in your favour deserves the same effort. Luck in the fills is still a sign that the model is wrong.
+
+### What goes into a short weekly review?
+
+Six lines, always the same ones, so that it takes ten minutes. Bars expected and seen. Trades made. Decisions that differed. Worst fill. Anything that broke and what you did about it. And one sentence on whether you were tempted to change something, and what.
+
+The last line is the valuable one. After three months you will have a record of every moment you wanted to interfere, with the date, and you can look up what would have happened. Leave the profit out of the weekly note. It is in the log if you need it, and it only invites you to react.
+
+### Can a month tell me whether the strategy works?
+
+No. In my backtest a third of all 30 day stretches lost money, about a third made money, and the rest were exactly flat because the rule was in cash. A losing month is therefore completely ordinary for a rule whose whole history ended up positive.
+
+Turn that round as well. A useless rule would also make money in a good share of its months. The evidence in thirty days is close to nothing in either direction. What the month settles is whether you may trust the next five months of data, and that is worth having.
+
+### Which mistakes do people make when reviewing?
+
+The first is starting the comparison on the wrong day. The backtest must begin flat on the bot's first bar, or it will include a position the bot never had: the gap is large from day one and never closes. The second is reviewing against an old price file, so the last days silently drop out: the number of expected bars is too low.
+
+The third is fixing the bot and keeping the old rows as if nothing had happened. If you repaired something that affects decisions, the record before the repair belongs to a different program. Mark the date, and start the count again from there.
+
+### What do I write down at the end of the month?
+
+One page. The printed review, pasted in full. A cause for each missed bar and each point of gap. The average fill difference so far, beside the figure you assumed. Changes to the program, with dates, and whether each one could have affected a decision. The profit or loss, on one line, with no comment.
+
+Finish with a verdict on the machine only: trusted, or not yet. If it is trusted, the clock on your real test keeps running. If not, say what must be true before you restart it.
+
+## Project 7: Keep, Change or Kill
+
+### Summary
+
+**What this topic covers**
+The last stage is a decision. You have a rule that was tested on old data, a bot that runs it on new data, and a review that says whether the bot can be trusted. Now you need to know what result means carry on, what means change one thing and begin again, and what means stop. The rules for that are written before the results exist, ideally on the day the bot starts. Afterwards you apply them like a checklist. The skill being practised is keeping a promise to yourself when the numbers are arguing with you.
+
+**Key terms**
+Deciding rules: conditions, limits and a date, written in advance. Decision date: the day you judge, and not before. Kill limit: a loss or fall so far outside the rule's own history that you stop at once. False alarm: a limit that trips although nothing is wrong. Restarting the clock: beginning a new record from zero after any change. Record: the unbroken stretch of results from one unchanged version. Fingerprint: a short code computed from your files that changes if a single character does. Tinkering: small changes made because of recent results.
+
+**How it actually works**
+First, look at the backtest in chunks the length of your trial. For six months, take every 180 day stretch in the history and see how bad an ordinary bad one was. Second, set the kill limits outside most of that range, so that normal misery does not trigger them. Third, choose the decision date. Fourth, put these in a small file with the date you wrote them, and store the fingerprint of the strategy files next to it.
+
+Then, at each monthly review, feed the facts in and read the answer. Problems with the machine come first, because results from a broken bot cannot be judged. The drawdown limit comes next, and it applies on any day. Then the gap between paper and backtest. If none of those trips, the answer before the decision date is always to wait. On the date itself you compare the result with the limit and get keep or kill. Keep means the same rules and a new date, not a promotion to anything.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Twelve random months: the full record ends negative while a record that restarts after each loss ends positive" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="196" y="15" text-anchor="middle">Every reset deletes a loss</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 3" points="30,112.5 306,112.5"/>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="25" y="116.5" text-anchor="end">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round" points="30,112.5 53,118.2 76,121.1 99,115.4 122,115.4 145,129.6 168,186.5 191,129.6 214,177.9 237,189.3 260,169.4 283,158.0 306,141.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="30,112.5 53,118.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="53,112.5 76,115.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="76,112.5 99,106.9 122,106.9 145,121.1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="145,112.5 168,169.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="168,112.5 191,55.7 214,104.0 237,115.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-opacity="1" stroke-width="2.2" stroke-linejoin="round" points="237,112.5 260,92.6 283,81.3 306,64.2"/>
+  <text fill="var(--accent)" font-size="12.5" font-weight="600" x="312" y="68.2" text-anchor="start">+17%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="84.2" text-anchor="start">what you show</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="312" y="145.0" text-anchor="start">-10%</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="312" y="161.0" text-anchor="start">what happened</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="30" y="214" text-anchor="start">month 0</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="306" y="214" text-anchor="end">month 12</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="238" text-anchor="middle">A made-up year with no edge. The highlighted line restarts</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="254" text-anchor="middle">at zero whenever the record goes negative and the rule is</text>
+  <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="200" y="270" text-anchor="middle">swapped. Same months, very different story.</text>
+</svg>
+```
+
+**Trade-offs & reality**
+Tight limits stop bad rules quickly and also stop decent ones for no reason. Loose limits do the opposite. In my history a limit of minus 10% would have killed this rule in 30% of all half-years, although the full record was positive. There is also a hard ceiling on what you can learn: at the backtest's own Sharpe of 0.74 it would take about seven years to be reasonably sure the rule is better than nothing. Six months can reject a rule. It cannot prove one.
+
+**Common mistakes**
+Writing the limits after seeing the curve. Judging early because it is going well. Changing two things at once, so that neither can be credited or blamed. Changing the rule and keeping the old record. Making the limit a feeling, such as "if it gets too bad". Calling a kill a failure and dragging the project on to avoid it.
+
+**The retail angle**
+Nobody will hold you to any of this. A professional has a risk manager who closes the position; you have a text file. That is a weakness and also a freedom: you can kill a rule on a Tuesday evening without a meeting, and since no money was at risk the loss is a few months of a cheap server. The end of this project is not a profitable bot. It is knowing that you can carry one idea from raw data to an honest verdict, and then do it again faster.
+
+### What am I building in the final stage, and when should I write it?
+
+A page of rules and a small function that applies them. It is the last stage in the list, but the page should be written on the day the bot starts, before the first row is in the log.
+
+The order matters because the limits have to come from the backtest, not from the paper result. Once you know the bot is down 18%, every limit you write will be either 15% or 20%, depending on how you feel about it.
+
+### What does the decision code look like?
+
+This is `verdict.py`. The limits are examples taken from my own backtest; replace them with yours.
+
+```python
+import hashlib
+from datetime import date
+from pathlib import Path
+
+# Written before the first paper bar. Changing a line restarts the clock.
+RULES = {
+    "decide_on": date(2027, 7, 5),    # not before this day, whatever the curve does
+    "max_missed": 0.02,               # share of bars with no row in the log
+    "max_gap": 0.02,                  # paper result against the backtest, same dates
+    "kill_drawdown": -0.55,           # from the backtest's own bad half-years
+    "kill_result": -0.40,
+}
+
+def verdict(today, bars, missed, wrong, paper, model, drawdown, r=RULES):
+    if wrong or missed / bars > r["max_missed"]:
+        return "CHANGE: fix the machine, restart the clock"
+    if drawdown <= r["kill_drawdown"]:
+        return "KILL: drawdown limit"
+    if abs(paper - model) > r["max_gap"]:
+        return "CHANGE: fix the cost or fill model, restart the clock"
+    if today < r["decide_on"]:
+        return "WAIT: no verdict before the date"
+    return "KILL: result limit" if paper <= r["kill_result"] else "KEEP: same rules, next date"
+
+def fingerprint(*names):
+    text = b"".join(Path(n).read_bytes() for n in names)
+    return hashlib.sha256(text).hexdigest()[:12]
+
+if __name__ == "__main__":
+    print("strategy", fingerprint("backtest.py", "paper.py", "verdict.py"))
+    early, due = date(2027, 2, 1), date(2027, 7, 5)
+    print(verdict(early, 28, 0, 0, 0.09, 0.09, -0.03))
+    print(verdict(due, 182, 0, 0, -0.08, -0.07, -0.16))
+    print(verdict(due, 182, 9, 0, 0.21, 0.12, -0.05))
+    print(verdict(due, 182, 1, 0, -0.43, -0.42, -0.47))
+```
+
+The order of the checks is the argument of the whole topic. The machine first, then the emergency stop, then the model, then patience, then the result. Notice how far down the profit comes.
+
+### What should the verdict print?
+
+I gave it four invented situations, and it printed:
+
+```
+strategy 259101b26780
+WAIT: no verdict before the date
+KEEP: same rules, next date
+CHANGE: fix the machine, restart the clock
+KILL: result limit
+```
+
+The first is up 9% after one month and is told to wait. The second is down 8% on the decision date and is kept, because the backtest is down 7% on the same dates and that is ordinary for this rule. The third is up 21% and gets no credit, because the bot missed 9 of 182 bars. The fourth lost 43%. Your fingerprint will differ from mine as soon as you change a single character.
+
+### How do I know the decision rules are finished?
+
+Hand the page to someone who knows nothing about trading, with a made-up result, and ask what the answer is. If they have to ask you anything, the rule is not written yet. "Poor performance" fails that test. "Down 40% or more on 5 July" passes.
+
+Also check that every possible result leads to exactly one answer, that the date is a real date, and that the file was saved before the first bar in the log. Putting it under version control gives you a timestamp you cannot argue with later.
+
+### How do I choose a kill limit that is not a guess?
+
+Take it from the rule's own past. I computed the result of every 180 day stretch in the after-cost backtest. One in twenty lost 39% or more, and the worst falls within a stretch ran past 53% at the same rate. So I set the limits at minus 40% for the result and minus 55% for the drawdown.
+
+A limit placed there says: this is worse than almost anything the rule did in nine years, so either it has changed or my backtest was wrong. The stretches overlap, so treat the figures as rough. And if you set the limit where the rule spends an ordinary bad spring, you have built a random stop button.
+
+### Those limits look enormous, so should I tighten them?
+
+Not by moving the limit. A 55% fall is what this rule's history contains when it puts the entire account into one coin. A tighter limit does not make that calmer; it just stops the test at a random time. In my history, minus 10% on the half-year would have tripped 30% of the time.
+
+If you would never sit through it, change the size instead. Put a quarter of the pretend account in the coin and leave the rest in cash, and the figures shrink with it: in my run the one-in-twenty bad half-year went from a 39% loss to about 10%, and the matching drawdown from 53% to 15%. Decide that before the start, run the backtest the same way, and derive the limits again.
+
+### What result means keep?
+
+That the machine worked, the paper result followed the backtest for the same dates, no limit was reached, and the decision date has arrived. That is all. The result itself may be negative.
+
+Keep is a dull answer on purpose. It means the same rule, the same settings and a new date in six months. It does not mean the rule is proven, and it does not mean real money. For a paper trader the reward for a keep is a longer unbroken record, and that is the only thing that gains value with time.
+
+### What result means change one thing and restart the clock?
+
+Two cases. The machine failed: too many missed bars or a decision that differed. Or the model failed: the bot ran properly, but paper and backtest drifted apart by more than you allowed, so the cost or fill assumption is wrong.
+
+Both are repairs to the test, not to the strategy, and that is why they are allowed. Fix one thing, note the date, rerun the backtest if the cost changed, take a new fingerprint and begin a new record at zero. A wish for a better result is not on the list. If you want different averages, that is a new project that starts at stage two.
+
+### What result means kill?
+
+A limit was reached: the drawdown on any day, or the result on the decision date. Kill also applies if the reason for the rule has gone, for example if the pair is delisted or the exchange stops publishing prices.
+
+Killing is a small administrative act. Stop the bot, keep the log, write a paragraph on what happened, and leave the rule alone for a while. Do not let it run on "just to see". A stopped rule that is still being watched has a way of being restarted in its first good week, and then your limit was only a suggestion.
+
+### Why does changing the strategy mid-run reset the test?
+
+Because the record then belongs to no single rule. Four months of one version and two of another tell you about neither, and the second was picked by someone who had seen the first four months.
+
+I simulated the usual habit. Take rules with no edge at all, look at a year of monthly results, and each time the running total goes below zero, swap the rule and start the count again. Of 20,000 such years, 84% ended with a positive current record and none with a negative one. Left alone, the same months were positive 50% of the time. The swapping added no skill. It deleted the losses.
+
+### Can I run a new version beside the old one?
+
+Yes, and it is the right way to deal with an idea you cannot let go of. Leave the first bot untouched. Start a second with its own folder, log, fingerprint, deciding rules and date. Its record begins on its first day.
+
+Keep the number small and count them all. If you run twelve worthless versions for a year, the best will show a Sharpe of about 1.6 by luck alone; with three it is about 0.85. So when you report the winner, report how many were in the race. For a first project, one bot and a list of ideas for later is better.
+
+### How do I keep myself from judging early?
+
+Make early judging impossible to do by accident. The function returns WAIT for every date before the deadline, however good the numbers are. Your weekly note leaves out the profit. The fingerprint shows if you have edited anything.
+
+Then expect the pull in both directions. After a good month you will want to declare victory, and after a bad one to rescue the rule. Write the urge down with the date and do nothing. The only early exit is the drawdown limit, and that is not a judgement, it is a fuse.
+
+### Is six months long enough to decide anything?
+
+It is long enough to reject, and not to confirm. Six months of this rule holds about one round trip, sometimes none. If the paper result follows the backtest, you have learned that your process is sound. You have not learned that the rule has an edge.
+
+The arithmetic is sobering. The uncertainty in a yearly Sharpe is about 1 divided by the square root of the number of years. For a true Sharpe of 0.74 to stand two of those units above zero takes about 7.3 years. Nobody waits that long, so treat every keep as provisional and never talk about it as proof.
+
+### What do I write down when it is over, and what next?
+
+One page to close the project: the rule, the settings, every stage's headline figure, the paper result beside the backtest, the verdict and the rule that produced it. Then three lines on what broke, what you would check sooner, and the moment you most wanted to cheat.
+
+After that, choose. If the rule was kept, let it run and look once a month. If it was killed, take a new idea back to stage two; the data, costs, walk-forward, bot and review are already written, so the second trip takes days, not weeks. That reusable pipeline is what you built. The crossover was only something to push through it.
