@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by WidgetViews.kt. The empty FrameLayouts share out the spare height.
+  Text inside the ring is in dp so that a large font setting cannot push it over the edge. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/drilly_widget_card_normal"
+  android:gravity="center"
+  android:orientation="vertical"
+  android:paddingStart="8dp"
+  android:paddingTop="14dp"
+  android:paddingEnd="8dp"
+  android:paddingBottom="12dp">
+
+  <LinearLayout
+    android:id="@+id/drilly_widget_header"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+      android:id="@+id/drilly_widget_flame"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginEnd="5dp"
+      android:contentDescription="@null" />
+
+    <TextView
+      android:id="@+id/drilly_widget_streak"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textStyle="bold"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="@color/drilly_widget_strong"
+      android:textSize="28dp" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/drilly_widget_label"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="2dp"
+    android:text="@string/drilly_widget_day_streak"
+    android:ellipsize="end"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textColor="@color/drilly_widget_muted"
+    android:textSize="12sp" />
+
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1" />
+
+  <FrameLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <ImageView
+      android:id="@+id/drilly_widget_ring"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:contentDescription="@null" />
+
+    <LinearLayout
+      android:id="@+id/drilly_widget_ring_text"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center"
+      android:gravity="center_horizontal"
+      android:orientation="vertical">
+
+      <TextView
+        android:id="@+id/drilly_widget_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/drilly_widget_strong"
+        android:textSize="22dp" />
+
+      <TextView
+        android:id="@+id/drilly_widget_quota"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/drilly_widget_muted"
+        android:textSize="11dp" />
+    </LinearLayout>
+  </FrameLayout>
+
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1" />
+
+  <TextView
+    android:id="@+id/drilly_widget_message"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textColor="@color/drilly_widget_text"
+    android:textSize="12sp" />
+</LinearLayout>

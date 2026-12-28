@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Drawn by WidgetViews.kt, which sets every text and image; the ones here are the
+  picker's preview. The pill is 56dp tall in the middle of a taller cell, and
+  fills a shorter one, because minHeight gives way to the space there is.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/drilly_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <LinearLayout
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:background="@drawable/drilly_widget_pill_normal"
+    android:gravity="center"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp">
+
+    <ImageView
+      android:id="@+id/drilly_widget_ring"
+      android:layout_width="40dp"
+      android:layout_height="40dp"
+      android:contentDescription="@null"
+      android:src="@drawable/drilly_widget_preview_ring" />
+
+    <LinearLayout
+      android:id="@+id/drilly_widget_words"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="10dp"
+      android:orientation="vertical">
+
+      <LinearLayout
+        android:id="@+id/drilly_widget_header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+          android:id="@+id/drilly_widget_streak"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/drilly_widget_sample_streak"
+          android:textStyle="bold"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="@color/drilly_widget_strong"
+          android:textSize="20dp" />
+
+        <TextView
+          android:id="@+id/drilly_widget_label"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="5dp"
+          android:text="@string/drilly_widget_day_streak"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="@color/drilly_widget_muted"
+          android:textSize="12sp" />
+      </LinearLayout>
+
+      <TextView
+        android:id="@+id/drilly_widget_message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:text="@string/drilly_widget_sample_message"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/drilly_widget_muted"
+        android:textSize="12sp" />
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

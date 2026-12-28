@@ -8,23 +8,32 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.view.View
-import android.widget.RemoteViews
+import android.os.Build
+import android.os.Bundle
 import java.util.Calendar
 import java.util.GregorianCalendar
 
 private const val PREFERENCES = "drilly_widget"
 private const val PAYLOAD_KEY = "payload"
 
-// Android wants one receiver class per entry in the widget picker.
-class SmallWidget : DrillyWidget()
-
-class WideWidget : DrillyWidget()
-
-abstract class DrillyWidget : AppWidgetProvider() {
+/**
+ * The one widget, at every size. The name is from 0.4.0, when it was the smaller
+ * of two; Android finds a placed widget by it, so renaming it would remove them.
+ */
+class SmallWidget : AppWidgetProvider() {
   // Also sent after a reboot, which clears the alarm.
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     drawWidgets(context)
+  }
+
+  // From Android 12 the launcher picks the new size's layout by itself.
+  override fun onAppWidgetOptionsChanged(
+    context: Context,
+    manager: AppWidgetManager,
+    id: Int,
+    options: Bundle
+  ) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) drawWidgets(context)
   }
 }
 
@@ -46,16 +55,19 @@ private fun preferences(context: Context) =
 internal fun drawWidgets(context: Context) {
   // Null on devices without widget support.
   val manager: AppWidgetManager = AppWidgetManager.getInstance(context) ?: return
-  val small = manager.getAppWidgetIds(ComponentName(context, SmallWidget::class.java))
-  val wide = manager.getAppWidgetIds(ComponentName(context, WideWidget::class.java))
-  if (small.isEmpty() && wide.isEmpty()) return
+  val ids = manager.getAppWidgetIds(ComponentName(context, SmallWidget::class.java))
+  if (ids.isEmpty()) return
 
   val now = GregorianCalendar()
   val state = preferences(context).getString(PAYLOAD_KEY, null)
     ?.let(::parsePayload)
     ?.let { widgetState(it, now) }
-  manager.updateAppWidget(small, smallViews(context, state))
-  manager.updateAppWidget(wide, wideViews(context, state))
+  val views = WidgetViews(context, state, now)
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    manager.updateAppWidget(ids, views.forEverySize())
+  } else {
+    ids.forEach { manager.updateAppWidget(it, views.forOptions(manager.getAppWidgetOptions(it))) }
+  }
   armNextDraw(context, now)
 }
 
@@ -73,71 +85,3 @@ private fun armNextDraw(context: Context, now: Calendar) {
   val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
   alarms.set(AlarmManager.RTC, nextBoundary(now).timeInMillis, redraw)
 }
-
-private fun smallViews(context: Context, state: WidgetState?): RemoteViews {
-  val views = baseViews(context, R.layout.drilly_widget_small, state)
-  val message = when (state?.status) {
-    null -> context.getString(R.string.drilly_widget_empty)
-    Status.IN_PROGRESS -> progressText(context, state)
-    Status.DONE -> context.getString(R.string.drilly_widget_done)
-    Status.STREAK_ENDS -> context.getString(R.string.drilly_widget_ends_short)
-    Status.FREEZE_USED -> context.getString(R.string.drilly_widget_freeze_short)
-  }
-  views.setTextViewText(R.id.drilly_widget_message, message)
-  return views
-}
-
-private fun wideViews(context: Context, state: WidgetState?): RemoteViews {
-  val views = baseViews(context, R.layout.drilly_widget_wide, state)
-  views.setViewVisibility(R.id.drilly_widget_streak_column, visibleIf(state != null))
-
-  val toSave = state?.let { context.getString(R.string.drilly_widget_to_save, it.quota) }
-  val (message, detail) = when (state?.status) {
-    null -> context.getString(R.string.drilly_widget_empty) to
-      context.getString(R.string.drilly_widget_empty_detail)
-    Status.IN_PROGRESS -> progressText(context, state) to null
-    Status.DONE -> context.getString(R.string.drilly_widget_done) to progressText(context, state)
-    Status.STREAK_ENDS -> context.getString(R.string.drilly_widget_ends) to toSave
-    Status.FREEZE_USED -> context.getString(R.string.drilly_widget_freeze) to toSave
-  }
-  views.setTextViewText(R.id.drilly_widget_message, message)
-  views.setTextViewText(R.id.drilly_widget_detail, detail)
-  views.setViewVisibility(R.id.drilly_widget_detail, visibleIf(detail != null))
-  return views
-}
-
-/** What both sizes share: the colours, the streak, the bar and the tap. */
-private fun baseViews(context: Context, layout: Int, state: WidgetState?): RemoteViews {
-  val (background, streakColor) = when (state?.status) {
-    null, Status.IN_PROGRESS -> R.drawable.drilly_widget_bg to R.color.drilly_widget_strong
-    Status.DONE -> R.drawable.drilly_widget_bg_done to R.color.drilly_widget_amber
-    Status.STREAK_ENDS, Status.FREEZE_USED ->
-      R.drawable.drilly_widget_bg_risk to R.color.drilly_widget_risk
-  }
-
-  // The launcher may apply this to the views it already shows, so set everything
-  // that differs between states, never only what this state changes.
-  return RemoteViews(context.packageName, layout).apply {
-    setInt(android.R.id.background, "setBackgroundResource", background)
-    setTextViewText(R.id.drilly_widget_streak, state?.streak?.toString() ?: "")
-    setTextColor(R.id.drilly_widget_streak, context.getColor(streakColor))
-    setProgressBar(R.id.drilly_widget_progress, state?.quota ?: 1, state?.count ?: 0, false)
-    setViewVisibility(R.id.drilly_widget_progress, visibleIf(state?.status == Status.IN_PROGRESS))
-    setOnClickPendingIntent(android.R.id.background, openApp(context))
-  }
-}
-
-private fun openApp(context: Context): PendingIntent? =
-  context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-    PendingIntent.getActivity(
-      context,
-      0,
-      it,
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-  }
-
-private fun progressText(context: Context, state: WidgetState): String =
-  context.getString(R.string.drilly_widget_progress, state.count, state.quota)
-
-private fun visibleIf(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE

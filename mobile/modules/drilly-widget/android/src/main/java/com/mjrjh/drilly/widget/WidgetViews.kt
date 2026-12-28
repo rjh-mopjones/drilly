@@ -1,0 +1,287 @@
+package com.mjrjh.drilly.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
+import java.util.Calendar
+
+private enum class Shape { PILL, TALL, WIDE }
+
+/**
+ * A layout and the smallest widget, in dp, that it fits. RemoteViews cannot
+ * measure, so what should grow with the widget is fixed per variant.
+ */
+private class Variant(
+  val shape: Shape,
+  val minWidth: Int,
+  val minHeight: Int,
+  val ring: Int,
+  /**
+   * Text heights in dp, not sp: a three-digit streak has to fit beside the ring,
+   * and the count inside it.
+   */
+  val streakSize: Int,
+  val countSize: Int = 0,
+  /** Whether there is room for everything the shape can show. */
+  val full: Boolean = true
+) {
+  val area get() = minWidth * minHeight
+}
+
+private val VARIANTS = listOf(
+  Variant(Shape.PILL, 40, 30, ring = 40, streakSize = 20, full = false),
+  Variant(Shape.PILL, 166, 30, ring = 40, streakSize = 20),
+  Variant(Shape.TALL, 90, 124, ring = 64, streakSize = 24, countSize = 18, full = false),
+  Variant(Shape.TALL, 100, 180, ring = 84, streakSize = 28, countSize = 22),
+  Variant(Shape.TALL, 130, 230, ring = 112, streakSize = 36, countSize = 30),
+  Variant(Shape.TALL, 164, 280, ring = 140, streakSize = 44, countSize = 38),
+  Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
+  Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.WIDE, 262, 236, ring = 112, streakSize = 48, countSize = 30),
+  Variant(Shape.WIDE, 290, 280, ring = 136, streakSize = 48, countSize = 36)
+)
+
+/** The RemoteViews for one state, at whatever size a widget is. */
+internal class WidgetViews(
+  private val context: Context,
+  private val state: WidgetState?,
+  private val now: Calendar
+) {
+  private val look = lookOf(state?.status)
+  // Variants share bitmaps, which are the bulk of what is sent to the launcher.
+  private val rings = mutableMapOf<Int, Bitmap>()
+
+  @RequiresApi(Build.VERSION_CODES.S)
+  fun forEverySize(): RemoteViews = RemoteViews(
+    VARIANTS.associate { SizeF(it.minWidth.toFloat(), it.minHeight.toFloat()) to draw(it) }
+  )
+
+  /** Before Android 12. The options hold the size in each orientation. */
+  fun forOptions(options: Bundle): RemoteViews {
+    val landscape = bestFit(
+      options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),
+      options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+    )
+    val portrait = bestFit(
+      options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+      options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    )
+    return RemoteViews(draw(landscape), draw(portrait))
+  }
+
+  /** The rule Android 12 applies: the largest that fits, or else the smallest. */
+  private fun bestFit(width: Int, height: Int): Variant =
+    VARIANTS.filter { it.minWidth <= width && it.minHeight <= height }.maxByOrNull { it.area }
+      ?: VARIANTS.minBy { it.area }
+
+  private fun draw(variant: Variant): RemoteViews {
+    // With no data there is nothing to put beside the ring of a wide card.
+    val shape = if (state == null && variant.shape == Shape.WIDE) Shape.TALL else variant.shape
+    val views = RemoteViews(context.packageName, layoutOf(shape))
+
+    // The launcher may apply this to the views it already shows, so set everything
+    // that differs between states, never only what this state changes.
+    val surface = if (shape == Shape.PILL) look.pill else look.card
+    views.setInt(android.R.id.background, "setBackgroundResource", surface)
+    views.setImageViewBitmap(R.id.drilly_widget_ring, ring(variant.ring))
+    views.setTextViewText(R.id.drilly_widget_streak, state?.streak?.toString() ?: "")
+    views.setTextViewTextSize(
+      R.id.drilly_widget_streak,
+      TypedValue.COMPLEX_UNIT_DIP,
+      variant.streakSize.toFloat()
+    )
+    views.setTextColor(R.id.drilly_widget_streak, context.getColor(look.streak))
+    views.setViewVisibility(R.id.drilly_widget_header, visibleIf(state != null))
+    views.setTextColor(R.id.drilly_widget_label, context.getColor(look.label))
+    views.setTextViewText(R.id.drilly_widget_message, message(shape))
+
+    if (shape == Shape.PILL) drawPill(views, variant) else drawCard(views, shape, variant)
+
+    val tapTarget = if (shape == Shape.PILL) R.id.drilly_widget_root else android.R.id.background
+    views.setOnClickPendingIntent(tapTarget, openApp())
+    return views
+  }
+
+  private fun drawPill(views: RemoteViews, variant: Variant) {
+    // The narrow pill has room for the number and one word.
+    val label = if (variant.full) R.string.drilly_widget_day_streak else R.string.drilly_widget_streak
+    views.setTextViewText(R.id.drilly_widget_label, context.getString(label))
+    views.setViewVisibility(R.id.drilly_widget_label, visibleIf(variant.full))
+    if (!variant.full && state != null) {
+      views.setTextViewText(R.id.drilly_widget_message, context.getString(label))
+    }
+    views.setViewVisibility(R.id.drilly_widget_words, visibleIf(variant.full || state != null))
+    val messageColor = if (state == null) R.color.drilly_widget_strong else look.label
+    views.setTextColor(R.id.drilly_widget_message, context.getColor(messageColor))
+  }
+
+  private fun drawCard(views: RemoteViews, shape: Shape, variant: Variant) {
+    val wide = shape == Shape.WIDE
+    val flame = flameBitmap(context, variant.streakSize * 0.64f, context.getColor(look.accent))
+    views.setImageViewBitmap(R.id.drilly_widget_flame, flame)
+    views.setViewVisibility(R.id.drilly_widget_label, visibleIf(state != null && (wide || variant.full)))
+    views.setViewVisibility(
+      R.id.drilly_widget_message,
+      visibleIf(state == null || wide || variant.full)
+    )
+
+    // The tick and the flame take the place of the count.
+    val showCount = state != null && state.status != Status.DONE
+    views.setViewVisibility(R.id.drilly_widget_ring_text, visibleIf(showCount))
+    views.setTextViewText(R.id.drilly_widget_count, "${state?.count ?: 0}")
+    views.setTextViewTextSize(
+      R.id.drilly_widget_count,
+      TypedValue.COMPLEX_UNIT_DIP,
+      variant.countSize.toFloat()
+    )
+    views.setTextViewText(
+      R.id.drilly_widget_quota,
+      context.getString(R.string.drilly_widget_of, state?.quota ?: 0)
+    )
+    if (wide) drawWeek(views, if (variant.full) state?.week else null)
+  }
+
+  private fun drawWeek(views: RemoteViews, week: String?) {
+    views.setViewVisibility(R.id.drilly_widget_week, visibleIf(week != null))
+    if (week == null) return
+
+    views.setContentDescription(
+      R.id.drilly_widget_week,
+      context.getString(
+        R.string.drilly_widget_week,
+        week.count { it == 'd' },
+        week.count { it == 'f' }
+      )
+    )
+    val today = now.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
+    week.forEachIndexed { i, status ->
+      // The last of the seven is today, which is also the letter seven days back.
+      val letter = WEEKDAYS[(today + 1 + i) % WEEKDAYS.length].toString()
+      val color = if (i == week.lastIndex) R.color.drilly_widget_strong else R.color.drilly_widget_muted
+      views.setImageViewResource(DAYS[i], dotOf(status))
+      views.setTextViewText(LETTERS[i], letter)
+      views.setTextColor(LETTERS[i], context.getColor(color))
+    }
+  }
+
+  private fun message(shape: Shape): String {
+    val wide = shape == Shape.WIDE
+    val left = state?.let { it.quota - it.count } ?: 0
+    return when (state?.status) {
+      null -> context.getString(R.string.drilly_widget_empty)
+      Status.IN_PROGRESS -> when (shape) {
+        Shape.PILL -> context.getString(R.string.drilly_widget_progress, state.count, state.quota)
+        Shape.TALL -> context.getString(R.string.drilly_widget_to_go, left)
+        Shape.WIDE -> context.resources.getQuantityString(
+          if (state.streak > 0) R.plurals.drilly_widget_to_keep else R.plurals.drilly_widget_to_start,
+          left,
+          left
+        )
+      }
+      Status.DONE -> context.getString(R.string.drilly_widget_done)
+      Status.STREAK_ENDS ->
+        context.getString(if (wide) R.string.drilly_widget_ends_long else R.string.drilly_widget_ends)
+      Status.FREEZE_USED ->
+        context.getString(if (wide) R.string.drilly_widget_freeze_long else R.string.drilly_widget_freeze)
+    }
+  }
+
+  private fun ring(size: Int): Bitmap = rings.getOrPut(size) {
+    val mark = when {
+      state?.status == Status.DONE -> Mark.TICK
+      state == null || size == PILL_RING -> Mark.FLAME
+      else -> Mark.NONE
+    }
+    val done = state?.let { it.count.toFloat() / it.quota } ?: 0f
+    ringBitmap(context, size, done, context.getColor(look.track), context.getColor(look.accent), mark)
+  }
+
+  private fun openApp(): PendingIntent? =
+    context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+      PendingIntent.getActivity(
+        context,
+        0,
+        it,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      )
+    }
+}
+
+/** The only ring too small to hold the count. */
+private const val PILL_RING = 40
+
+private const val WEEKDAYS = "SMTWTFS"
+
+private val DAYS = listOf(
+  R.id.drilly_widget_day_0, R.id.drilly_widget_day_1, R.id.drilly_widget_day_2,
+  R.id.drilly_widget_day_3, R.id.drilly_widget_day_4, R.id.drilly_widget_day_5,
+  R.id.drilly_widget_day_6
+)
+
+private val LETTERS = listOf(
+  R.id.drilly_widget_letter_0, R.id.drilly_widget_letter_1, R.id.drilly_widget_letter_2,
+  R.id.drilly_widget_letter_3, R.id.drilly_widget_letter_4, R.id.drilly_widget_letter_5,
+  R.id.drilly_widget_letter_6
+)
+
+private fun layoutOf(shape: Shape): Int = when (shape) {
+  Shape.PILL -> R.layout.drilly_widget_pill
+  Shape.TALL -> R.layout.drilly_widget_tall
+  Shape.WIDE -> R.layout.drilly_widget_wide
+}
+
+@DrawableRes
+private fun dotOf(status: Char): Int = when (status) {
+  'd' -> R.drawable.drilly_widget_day_done
+  'f' -> R.drawable.drilly_widget_day_frozen
+  't' -> R.drawable.drilly_widget_day_today
+  else -> R.drawable.drilly_widget_day_missed
+}
+
+private class Look(
+  @DrawableRes val pill: Int,
+  @DrawableRes val card: Int,
+  @ColorRes val track: Int,
+  @ColorRes val accent: Int,
+  @ColorRes val streak: Int,
+  @ColorRes val label: Int
+)
+
+private fun lookOf(status: Status?): Look = when (status) {
+  null, Status.IN_PROGRESS -> Look(
+    pill = R.drawable.drilly_widget_pill_normal,
+    card = R.drawable.drilly_widget_card_normal,
+    track = R.color.drilly_widget_track,
+    accent = R.color.drilly_widget_amber,
+    streak = R.color.drilly_widget_strong,
+    label = R.color.drilly_widget_muted
+  )
+  Status.DONE -> Look(
+    pill = R.drawable.drilly_widget_pill_done,
+    card = R.drawable.drilly_widget_card_done,
+    track = R.color.drilly_widget_track,
+    accent = R.color.drilly_widget_amber,
+    streak = R.color.drilly_widget_amber,
+    label = R.color.drilly_widget_text
+  )
+  Status.STREAK_ENDS, Status.FREEZE_USED -> Look(
+    pill = R.drawable.drilly_widget_pill_risk,
+    card = R.drawable.drilly_widget_card_risk,
+    track = R.color.drilly_widget_track_risk,
+    accent = R.color.drilly_widget_risk,
+    streak = R.color.drilly_widget_risk,
+    label = R.color.drilly_widget_text
+  )
+}
+
+private fun visibleIf(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE

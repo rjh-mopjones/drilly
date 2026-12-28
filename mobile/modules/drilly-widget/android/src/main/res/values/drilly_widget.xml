@@ -1,26 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="drilly_widget_bg">#0b0d12</color>
-  <color name="drilly_widget_border">#232938</color>
-  <color name="drilly_widget_done_bg">#1c1808</color>
-  <color name="drilly_widget_done_border">#5c4a17</color>
-  <color name="drilly_widget_strong">#ffffff</color>
-  <color name="drilly_widget_muted">#8a93a6</color>
+  <color name="drilly_widget_surface_normal">#111318</color>
+  <color name="drilly_widget_surface_done">#1c1808</color>
+  <color name="drilly_widget_surface_risk">#1f1411</color>
+  <color name="drilly_widget_track">#262b38</color>
+  <color name="drilly_widget_track_risk">#4a2a22</color>
   <color name="drilly_widget_amber">#fbbf24</color>
-  <color name="drilly_widget_risk">#e0795c</color>
+  <color name="drilly_widget_risk">#f0906f</color>
+  <color name="drilly_widget_frozen">#141a2e</color>
+  <color name="drilly_widget_frozen_edge">#7c9cff</color>
+  <color name="drilly_widget_strong">#ffffff</color>
+  <color name="drilly_widget_text">#d6dae4</color>
+  <color name="drilly_widget_muted">#aab2c3</color>
 
-  <string name="drilly_widget_small_name">Streak</string>
-  <string name="drilly_widget_wide_name">Streak and today</string>
+  <dimen name="drilly_widget_card_radius">26dp</dimen>
+  <!-- More than half of any height, which Android draws as round ends. -->
+  <dimen name="drilly_widget_pill_radius">100dp</dimen>
 
-  <string name="drilly_widget_streak">streak</string>
+  <string name="drilly_widget_name">Streak and today</string>
+  <string name="drilly_widget_description">Your streak and today\'s cards. Resize it for more.</string>
+
   <string name="drilly_widget_day_streak">day streak</string>
+  <string name="drilly_widget_streak">streak</string>
   <string name="drilly_widget_progress">%1$d of %2$d today</string>
+  <string name="drilly_widget_of">of %1$d</string>
+  <string name="drilly_widget_to_go">%1$d to go</string>
+  <plurals name="drilly_widget_to_keep">
+    <item quantity="one">%1$d card to keep the streak</item>
+    <item quantity="other">%1$d cards to keep the streak</item>
+  </plurals>
+  <plurals name="drilly_widget_to_start">
+    <item quantity="one">%1$d card to start a streak</item>
+    <item quantity="other">%1$d cards to start a streak</item>
+  </plurals>
   <string name="drilly_widget_done">Done for today</string>
-  <string name="drilly_widget_ends">Streak ends at midnight</string>
-  <string name="drilly_widget_ends_short">Ends at midnight</string>
-  <string name="drilly_widget_freeze">A freeze will be used at midnight</string>
-  <string name="drilly_widget_freeze_short">Freeze used at midnight</string>
-  <string name="drilly_widget_to_save">%1$d cards today to save it</string>
+  <string name="drilly_widget_ends">Ends at midnight</string>
+  <string name="drilly_widget_ends_long">Streak ends at midnight</string>
+  <string name="drilly_widget_freeze">Freeze tonight</string>
+  <string name="drilly_widget_freeze_long">Uses a freeze at midnight</string>
   <string name="drilly_widget_empty">Open Drilly</string>
-  <string name="drilly_widget_empty_detail">Your streak will show here</string>
+  <string name="drilly_widget_week">Last seven days: %1$d done, %2$d frozen</string>
+
+  <!-- Only in the widget picker. -->
+  <string name="drilly_widget_sample_streak" translatable="false">12</string>
+  <string name="drilly_widget_sample_message" translatable="false">38 of 100 today</string>
 </resources>

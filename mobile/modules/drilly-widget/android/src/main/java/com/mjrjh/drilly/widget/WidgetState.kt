@@ -3,6 +3,7 @@ package com.mjrjh.drilly.widget
 import java.util.Calendar
 import java.util.GregorianCalendar
 import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -11,6 +12,7 @@ internal const val RISK_HOUR = 18
 
 private const val PAYLOAD_VERSION = 1
 private const val STREAK_DAYS = 4
+private val WEEK = Regex("[dfmt]{7}")
 private val DAY_KEY = Regex("""\d{4}-\d{2}-\d{2}""")
 
 /** `WidgetPayload` in mobile/lib/daily.ts, which says what the fields mean. */
@@ -18,7 +20,9 @@ internal data class Payload(
   val day: String,
   val count: Int,
   val quota: Int,
-  val streaks: List<Int>
+  val streaks: List<Int>,
+  /** Null from a page older than 0.4.1, or if malformed. */
+  val weeks: List<String>?
 )
 
 /** Null unless the JSON is a complete payload of the version this app knows. */
@@ -31,7 +35,8 @@ internal fun parsePayload(json: String): Payload? {
       day = parsed.getString("day"),
       count = parsed.getInt("count"),
       quota = parsed.getInt("quota"),
-      streaks = List(streaks.length()) { streaks.getInt(it) }
+      streaks = List(streaks.length()) { streaks.getInt(it) },
+      weeks = parseWeeks(parsed.optJSONArray("weeks"))
     )
     val valid = DAY_KEY.matches(payload.day) &&
       payload.count >= 0 &&
@@ -44,13 +49,21 @@ internal fun parsePayload(json: String): Payload? {
   }
 }
 
+private fun parseWeeks(json: JSONArray?): List<String>? {
+  if (json == null) return null
+  val weeks = List(json.length()) { json.optString(it) }
+  return if (weeks.size == STREAK_DAYS && weeks.all(WEEK::matches)) weeks else null
+}
+
 internal enum class Status { IN_PROGRESS, DONE, STREAK_ENDS, FREEZE_USED }
 
 internal data class WidgetState(
   val status: Status,
   val streak: Int,
   val count: Int,
-  val quota: Int
+  val quota: Int,
+  /** The seven days ending today, or null when they are not known. */
+  val week: String?
 )
 
 /** What to show at `now`, which may be days after the payload was stored. */
@@ -67,7 +80,9 @@ internal fun widgetState(payload: Payload, now: Calendar): WidgetState {
     atRisk -> Status.FREEZE_USED
     else -> Status.IN_PROGRESS
   }
-  return WidgetState(status, streak, count, payload.quota)
+  // A payload from a day still to come has a week that does not end today.
+  val week = if (payload.day <= dayKey(now)) payload.weeks?.getOrNull(daysOld) else null
+  return WidgetState(status, streak, count, payload.quota, week)
 }
 
 /**
