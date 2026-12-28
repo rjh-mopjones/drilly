@@ -13,8 +13,8 @@ mock.module("@react-native-async-storage/async-storage", () => ({
 const { holdAutoSync, startAutoSync, syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
 const {
-  loadDayLog, loadPlan, loadResets, loadWidgetOptions, noteDecks, resetDeck, saveGrade,
-  startWidget, updatePlan, updateWidgetOptions,
+  loadDayLog, loadDrilledBetween, loadHistory, loadPlan, loadResets, loadWidgetOptions,
+  noteDecks, rememberTitles, resetDeck, saveGrade, startWidget, updatePlan, updateWidgetOptions,
 } = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
 const { connect, syncAll } = await import("./drillSync");
@@ -32,6 +32,7 @@ type Body = {
     plan: { active: string[]; graduated: string[]; at: number };
     resets?: Record<string, number>;
   };
+  history?: Record<string, Record<string, number>>;
 };
 
 /** Lets a sync that has started finish. Everything here resolves in microtasks. */
@@ -50,8 +51,8 @@ globalThis.fetch = (async (_url: string, init?: RequestInit) => {
   requests.push(method);
   await during(method);
   if (method === "GET") return Response.json({ exists: !!remote, ...remote });
-  const { data, daily } = JSON.parse(String(init?.body)) as Body;
-  remote = { data, daily };
+  const { data, daily, history } = JSON.parse(String(init?.body)) as Body;
+  remote = { data, daily, history };
   return Response.json({ ok: true });
 }) as typeof fetch;
 
@@ -83,6 +84,7 @@ test("first sync of a word that has cards but no daily blob", async () => {
   expect(remote).toEqual({
     data: { "deck::a": easy(NOW), "deck::b": easy(NOW) },
     daily: { log: { [TODAY]: 2 }, plan, resets: {} },
+    history: { [TODAY]: { deck: 2 } },
   });
   expect(await loadDeck("deck")).toEqual({ a: easy(NOW), b: easy(NOW) });
   expect(await loadDayLog()).toEqual({ [TODAY]: 2 });
@@ -147,8 +149,11 @@ test("a reset made during the push is kept for the next sync", async () => {
 });
 
 test("deck titles are never sent", async () => {
-  storage.set("daily:titles", JSON.stringify({ deck: "Deck title" }));
+  noteDecks([{ id: "deck", title: "Deck title", cards: [] }]);
+  await saveGrade("deck", "a", "easy", NOW);
+  expect(storage.get("daily:titles")).toContain("Deck title");
   await syncAll();
+  expect(remote?.history).toEqual({ [TODAY]: { deck: 1 } });
   expect(JSON.stringify(remote)).not.toContain("Deck title");
 });
 
@@ -355,4 +360,107 @@ test("a widget choice is posted at once, kept, and never synced", async () => {
     delete globals.__DRILLY_SHELL__;
     delete globals.ReactNativeWebView;
   }
+});
+
+const YESTERDAY = NOW - 24 * 60 * 60 * 1000;
+const label = (at: number) => JSON.stringify({ a: easy(at), b: easy(at) });
+
+test("the history starts from the labels, before the first grade replaces one", async () => {
+  storage.set("drill:deck", label(YESTERDAY));
+  await saveGrade("deck", "a", "easy", NOW);
+  const history = { [dayKey(YESTERDAY)]: { deck: 2 }, [TODAY]: { deck: 1 } };
+  expect(await loadHistory()).toEqual(history);
+
+  // Yesterday has one label left. Neither that nor a sync lowers its count.
+  await syncAll();
+  await syncAll();
+  expect(await loadHistory()).toEqual(history);
+  expect(remote?.history).toEqual(history);
+});
+
+test("a reset keeps the history, even one not yet worked out", async () => {
+  storage.set("drill:deck", label(YESTERDAY));
+  await resetDeck("deck", NOW);
+  await syncAll();
+  expect(await loadDeck("deck")).toEqual({});
+  expect(remote?.history).toEqual({ [dayKey(YESTERDAY)]: { deck: 2 } });
+});
+
+test("another device's reset keeps the days this one drilled", async () => {
+  storage.set("drill:deck", label(YESTERDAY));
+  const daily = { log: {}, plan: { active: [], graduated: [], at: 0 }, resets: { deck: NOW } };
+  remote = { data: {}, daily };
+  await syncAll();
+  expect(await loadDeck("deck")).toEqual({});
+  expect(await loadHistory()).toEqual({ [dayKey(YESTERDAY)]: { deck: 2 } });
+});
+
+test("two devices that drill one deck on one day converge on the cards both did", async () => {
+  remote = {
+    data: { "deck::b": easy(NOW), "deck::c": easy(NOW) },
+    history: { "2026-06-01": { gone: 7 }, [TODAY]: { deck: 2 } },
+  };
+  await saveGrade("deck", "a", "easy", NOW);
+  await syncAll();
+  const history = { "2026-06-01": { gone: 7 }, [TODAY]: { deck: 3 } };
+  expect(await loadHistory()).toEqual(history);
+  expect(remote?.history).toEqual(history);
+});
+
+test("a server with no history gets this device's, and their labels fill in the rest", async () => {
+  // Their label is older than ours, so the merge drops it but its day still counts.
+  remote = { data: { "deck::a": easy(YESTERDAY) } };
+  await saveGrade("deck", "a", "easy", NOW);
+  await syncAll();
+  expect(remote?.history).toEqual({ [dayKey(YESTERDAY)]: { deck: 1 }, [TODAY]: { deck: 1 } });
+});
+
+test("connecting with replace takes the remote history with its log", async () => {
+  await saveGrade("mine", "a", "easy", NOW);
+  const daily = { log: {}, plan: { active: [], graduated: [], at: 0 } };
+  remote = { data: {}, daily, history: { "2026-06-01": { theirs: 7 } } };
+  await connect(WORD, "replace");
+  expect(await loadHistory()).toEqual({ "2026-06-01": { theirs: 7 } });
+});
+
+test("a history too large for the server does not fail the sync", async () => {
+  const warn = spyOn(console, "warn").mockImplementation(() => {});
+  const reply = spyOn(globalThis, "fetch").mockImplementation((async (_: string, init?: RequestInit) =>
+    Response.json(init?.method === "POST" ? { ok: true, historyTooLarge: true } : { exists: false })
+  ) as unknown as typeof fetch);
+  await saveGrade("deck", "a", "easy", NOW);
+  expect(await syncAll()).toEqual({ cards: 1 });
+  expect(await getUnsynced()).toBeNull();
+  expect(warn).toHaveBeenCalledTimes(1);
+  reply.mockRestore();
+  warn.mockRestore();
+});
+
+test("history that cannot be read is not saved over", async () => {
+  await saveGrade("deck", "a", "easy", NOW);
+  const getItem = storage.get.bind(storage);
+  const read = spyOn(storage, "get").mockImplementation((k) => {
+    if (k === "daily:history") throw new Error("unreadable");
+    return getItem(k);
+  });
+  await expect(syncAll()).rejects.toThrow("unreadable");
+  read.mockRestore();
+  expect(await loadHistory()).toEqual({ [TODAY]: { deck: 1 } });
+});
+
+test("a drilled deck keeps its title after it leaves the plan and the manifest", async () => {
+  await updatePlan(() => ({ active: ["planned"], graduated: [], at: NOW }));
+  await saveGrade("planned", "a", "easy", NOW);
+  await rememberTitles([{ id: "planned", title: "Planned" }, { id: "unused", title: "Unused" }]);
+  // Drilled on its own page, so never in the plan.
+  noteDecks([{ id: "single", title: "Single", cards: [] }]);
+  await saveGrade("single", "a", "easy", NOW);
+  await saveGrade("single", "b", "easy", NOW);
+
+  await updatePlan(() => ({ active: [], graduated: [], at: NOW + 1 }));
+  expect(await rememberTitles([])).toEqual({ planned: "Planned", single: "Single" });
+  expect(await loadDrilledBetween(TODAY, TODAY)).toEqual([
+    { id: "single", title: "Single", cards: 2, days: { [TODAY]: 2 } },
+    { id: "planned", title: "Planned", cards: 1, days: { [TODAY]: 1 } },
+  ]);
 });

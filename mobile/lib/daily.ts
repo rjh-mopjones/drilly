@@ -109,6 +109,85 @@ export function recountLog(log: DayLog, decks: DeckRecords[]): DayLog {
 }
 
 // ---------------------------------------------------------------------------
+// Deck history
+// ---------------------------------------------------------------------------
+
+/**
+ * The day log split by deck: cards counted toward each day, by source id. Kept
+ * for good, whatever later happens to the deck, because a card's record holds only
+ * its latest grade.
+ */
+export type DeckHistory = Record<string, DayLog>;
+
+/** Counts a card for its deck exactly when `recordGrade` counts it for the day. */
+export function recordDeckGrade(
+  history: DeckHistory,
+  sourceId: string,
+  prev: Record_ | undefined,
+  now: number,
+): DeckHistory {
+  if (!countsTowardToday(prev, now)) return history;
+  const today = dayKey(now);
+  const decks = history[today] ?? {};
+  return { ...history, [today]: { ...decks, [sourceId]: (decks[sourceId] ?? 0) + 1 } };
+}
+
+/** The larger count per day and deck, so merging the same history twice changes nothing. */
+export function mergeHistories(a: DeckHistory, b: DeckHistory): DeckHistory {
+  const out: DeckHistory = { ...a };
+  for (const [day, decks] of Object.entries(b)) {
+    out[day] = mergeDayLogs(out[day] ?? {}, decks);
+  }
+  return out;
+}
+
+/**
+ * Raise each day and deck to at least the number of cards last graded then, as
+ * `recountLog` does for the day log. Fills in days from before the history was
+ * kept, and the cards two devices graded in one deck on one day.
+ */
+export function recountHistory(
+  history: DeckHistory,
+  decks: Record<string, DeckRecords>,
+): DeckHistory {
+  const graded: DeckHistory = {};
+  for (const [id, recs] of Object.entries(decks)) {
+    for (const [day, count] of Object.entries(recountLog({}, [recs]))) {
+      graded[day] = { ...graded[day], [id]: count };
+    }
+  }
+  return mergeHistories(history, graded);
+}
+
+export interface DrilledDeck {
+  /** Source id. */
+  id: string;
+  /** Cards counted between the two days. */
+  cards: number;
+  /** Cards per day, only for days with any. */
+  days: DayLog;
+}
+
+/** The decks drilled from one day to another, both included, most cards first. */
+export function drilledBetween(
+  history: DeckHistory,
+  from: string,
+  to: string,
+): DrilledDeck[] {
+  const byDeck = new Map<string, DrilledDeck>();
+  const days = Object.keys(history).filter((day) => day >= from && day <= to).sort();
+  for (const day of days) {
+    for (const [id, count] of Object.entries(history[day])) {
+      const deck = byDeck.get(id) ?? { id, cards: 0, days: {} };
+      deck.cards += count;
+      deck.days[day] = count;
+      byDeck.set(id, deck);
+    }
+  }
+  return [...byDeck.values()].sort((a, b) => b.cards - a.cards || (a.id < b.id ? -1 : 1));
+}
+
+// ---------------------------------------------------------------------------
 // Streak
 // ---------------------------------------------------------------------------
 
@@ -318,16 +397,16 @@ export function graduate(plan: DeckPlan, id: string, now: number): DeckPlan {
 export type DeckTitles = Record<string, string>;
 
 /**
- * A title for every deck in the plan: the manifest's, or the one stored when
- * the deck was last in it. Decks no longer in the plan are dropped.
+ * A title for each of the decks: the manifest's, or the one stored when the deck
+ * was last in it. Other decks are dropped.
  */
-export function plannedTitles(
-  plan: DeckPlan,
+export function titlesFor(
+  ids: string[],
   sources: { id: string; title: string }[],
   stored: DeckTitles,
 ): DeckTitles {
   const out: DeckTitles = {};
-  for (const id of [...plan.active, ...plan.graduated]) {
+  for (const id of ids) {
     const title = sources.find((s) => s.id === id)?.title ?? stored[id];
     if (title) out[id] = title;
   }

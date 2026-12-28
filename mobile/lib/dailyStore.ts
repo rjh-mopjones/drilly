@@ -1,21 +1,26 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  activeStandings, isDayKey, masteryPercent, plannedTitles, recordGrade, widgetPayload,
-  type DayLog, type DeckPlan, type DeckResets, type DeckTitles, type KnownDeck,
+  activeStandings, drilledBetween, isDayKey, masteryPercent, recordDeckGrade, recordGrade,
+  recountHistory, titlesFor, widgetPayload,
+  type DayLog, type DeckHistory, type DeckPlan, type DeckResets, type DeckTitles,
+  type DrilledDeck, type KnownDeck,
 } from "./daily";
-import { loadDeck, saveDeck, statsFor, type Card, type Label } from "./drill";
+import {
+  loadDeck, saveDeck, statsFor, type Card, type DeckRecords, type Label,
+} from "./drill";
 import { serialiser } from "./serialiser";
 import { onShellReady, postToShell, shellHas } from "./shell";
-import { localChange, markUnsynced } from "./syncState";
+import { localChange, markUnsynced, SYNCED_KEY, WORD_KEY } from "./syncState";
 import { parseWidgetOptions, type WidgetOptions } from "./widgetOptions";
 
 /**
  * Storage for the daily drill. The logic is in daily.ts.
  *
- * No key here may start with `drill:`: `localDeckIds()` in drillSync.ts treats every
- * key under it as a deck.
+ * No key here may start with `drill:`: `localDeckIds()` treats every key under it as
+ * a deck.
  */
 const LOG_KEY = "daily:log";
+const HISTORY_KEY = "daily:history";
 const PLAN_KEY = "daily:plan";
 const TITLES_KEY = "daily:titles";
 const RESETS_KEY = "sync:resets";
@@ -27,8 +32,8 @@ const WIDGET_OPTIONS_KEY = "widget:options";
 const emptyPlan = (): DeckPlan => ({ active: [], graduated: [], at: 0 });
 
 /**
- * Every read-then-write of labels, the day log, the plan or the resets runs through here,
- * from the screens and from sync alike, so none can write over another's change.
+ * Every read-then-write of labels, the day log, the deck history, the titles, the plan
+ * or the resets runs through here, from the screens and from sync alike, so none can write over another's change.
  */
 export const updateProgress = serialiser();
 
@@ -57,6 +62,70 @@ export async function saveDayLog(log: DayLog): Promise<void> {
   } catch {
     // As in saveDeck: a storage failure is not worth interrupting a drill for.
   }
+}
+
+/**
+ * Deck ids held locally, read from storage rather than the manifest so a deck
+ * whose source has since been renamed or dropped still syncs instead of being
+ * silently left behind. One getAllKeys per sync is fine; the
+ * per-card-key version this avoids is what would make it expensive.
+ */
+export async function localDeckIds(): Promise<string[]> {
+  const keys = await AsyncStorage.getAllKeys();
+  return keys
+    .filter((k) => k.startsWith("drill:") && k !== WORD_KEY && k !== SYNCED_KEY)
+    .map((k) => k.slice("drill:".length));
+}
+
+/** Keeps what is valid in a stored or synced deck history. */
+export function parseHistory(value: unknown): DeckHistory {
+  if (!value || typeof value !== "object") return {};
+  const out: DeckHistory = {};
+  for (const [day, stored] of Object.entries(value)) {
+    if (!isDayKey(day) || !stored || typeof stored !== "object") continue;
+    const decks = Object.entries(stored).filter(([, count]) => Number.isFinite(count));
+    out[day] = Object.fromEntries(decks) as DayLog;
+  }
+  return out;
+}
+
+/**
+ * The stored history. Until there is one, it is worked out from the labels, so
+ * whatever changes labels must load it first and save it, or those days are lost.
+ *
+ * Unlike the other loaders this rejects if storage cannot be read. Saving over a
+ * history that only looked empty would lose it for good.
+ */
+export async function loadHistory(): Promise<DeckHistory> {
+  const raw = await AsyncStorage.getItem(HISTORY_KEY);
+  if (raw) {
+    try {
+      return parseHistory(JSON.parse(raw));
+    } catch {
+      // Corrupt, so the labels are the only source left.
+    }
+  }
+  const decks: Record<string, DeckRecords> = {};
+  for (const id of await localDeckIds()) decks[id] = await loadDeck(id);
+  return recountHistory({}, decks);
+}
+
+export async function saveHistory(history: DeckHistory): Promise<void> {
+  try {
+    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // See saveDayLog.
+  }
+}
+
+/** What was drilled from one day to another, both included, as "YYYY-MM-DD". */
+export async function loadDrilledBetween(
+  from: string,
+  to: string,
+): Promise<(DrilledDeck & { title: string })[]> {
+  const [history, titles] = await Promise.all([loadHistory(), loadTitles()]);
+  return drilledBetween(history, from, to)
+    .map((deck) => ({ ...deck, title: titles[deck.id] ?? deck.id }));
 }
 
 interface DeckCards {
@@ -250,24 +319,40 @@ async function saveTitles(titles: DeckTitles): Promise<void> {
 }
 
 /**
- * Store the manifest's titles for the planned decks, and return them with the
- * stored ones for decks the manifest lacks: a private deck is not in it offline.
+ * Store the manifest's titles for the decks in the plan or the history, and return
+ * them with the stored ones for decks the manifest lacks: a private deck is not in it
+ * offline.
  *
  * Titles stay on this device, outside the plan, and are never deck content. The
  * plan is read back here because a screen under the current one may hold an old
  * copy, which would drop the title of a deck added since.
  */
-export async function rememberTitles(
+export function rememberTitles(
   sources: { id: string; title: string }[],
 ): Promise<DeckTitles> {
-  const [plan, stored] = await Promise.all([loadPlan(), loadTitles()]);
-  const titles = plannedTitles(plan, sources, stored);
-  await saveTitles(titles);
-  return titles;
+  return updateProgress(async () => {
+    const [plan, history, stored] = await Promise.all([
+      loadPlan(), loadHistory(), loadTitles(),
+    ]);
+    const drilled = Object.values(history).flatMap(Object.keys);
+    const ids = new Set([...plan.active, ...plan.graduated, ...drilled]);
+    const titles = titlesFor([...ids], sources, stored);
+    await saveTitles(titles);
+    return titles;
+  });
+}
+
+/** For a deck drilled outside the plan, whose title nothing else would store. */
+async function rememberDrilledTitle(sourceId: string): Promise<void> {
+  const title = deckCards.get(sourceId)?.title;
+  if (!title) return;
+  const titles = await loadTitles();
+  if (titles[sourceId] !== title) await saveTitles({ ...titles, [sourceId]: title });
 }
 
 /**
- * Save one grade: the card's label, and the day log it may count toward.
+ * Save one grade: the card's label, and the day log and deck history it may count
+ * toward.
  * Every drill session goes through here, so a card counts once a day however
  * it is drilled.
  *
@@ -286,16 +371,23 @@ export function saveGrade(
     await noteLocalChange();
     const recs = await loadDeck(sourceId);
     const log = recordGrade(await loadDayLog(), recs[cardKey], now);
+    const history = recordDeckGrade(await loadHistory(), sourceId, recs[cardKey], now);
     await saveDeck(sourceId, { ...recs, [cardKey]: { label, at: now } });
+    await saveHistory(history);
+    await rememberDrilledTitle(sourceId);
     await saveDayLog(log);
     return log;
   });
 }
 
-/** Clear a deck's labels, and record when, so that sync clears them elsewhere. */
+/**
+ * Clear a deck's labels, and record when, so that sync clears them elsewhere. The
+ * days it was drilled on stay in the history.
+ */
 export function resetDeck(sourceId: string, now: number): Promise<void> {
   return updateProgress(async () => {
     await noteLocalChange();
+    await saveHistory(await loadHistory());
     await saveResets({ ...(await loadResets()), [sourceId]: now });
     await saveDeck(sourceId, {});
     await postWidget();

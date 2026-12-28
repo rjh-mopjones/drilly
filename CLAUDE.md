@@ -329,19 +329,25 @@ label under 30 days old). Storage and side effects are `mobile/lib/dailyStore.ts
 - **The day log is the source of truth**: `Record<"YYYY-MM-DD", count>`. The
   streak is derived on read (`streakFor`), never stored, so two devices can merge
   logs (`mergeDayLogs`, then `recountLog` from the merged card records).
+- **The deck history is the day log split by deck** (`daily:history`,
+  `Record<day, Record<sourceId, count>>`), kept for good and never lowered. Labels
+  hold only the latest grade, so it cannot be rebuilt later: anything that changes
+  labels must `loadHistory` and `saveHistory` first (the first load works it out
+  from the labels). A reset keeps it. Read it with `loadDrilledBetween`.
 - **The daily queue is stateless** (`buildDailyQueue`): rebuilt from the labels
   each time, no session state to sync or resume.
 - **Storage keys never start with `drill:`** unless they are a deck:
   `localDeckIds()` treats every `drill:*` key as one. Daily keys are `daily:log`,
-  `daily:plan`, `daily:titles`, `daily:standings`, `sync:resets`, `widget:*`.
+  `daily:history`, `daily:plan`, `daily:titles`, `daily:standings`, `sync:resets`, `widget:*`.
 - **Every write goes through `updateProgress`** (one promise-chain serialiser), so
   a grade made while a sync is merging is not lost. Both drill screens save with
   `saveGrade`.
 - **Sync is lazy and local-first** (`drillSync.ts`, `autoSync.ts`,
   `syncState.ts`): start-up, 5 s after a local change, `online`, tab visible;
   held during a daily session. `api/drill-sync.ts` stores cards at
-  `drill:v1:<word>` and `{ log, plan, resets }` at `daily:v1:<word>`; the client
-  merges. A deck reset syncs as a marker (`sync:resets`), not as an empty deck.
+  `drill:v1:<word>`, `{ log, plan, resets }` at `daily:v1:<word>` and the deck
+  history at `history:v1:<word>` (over its cap it is skipped, and the sync still
+  succeeds); the client merges. A deck reset syncs as a marker (`sync:resets`), not as an empty deck.
 - Private deck content is never cached on the device, only its title
   (`daily:titles`), which is local and not synced.
 

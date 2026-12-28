@@ -16,7 +16,6 @@ import {
   mergeDayLogs,
   mergePlans,
   mergeResets,
-  plannedTitles,
   recordGrade,
   recordsFor,
   recordsSince,
@@ -26,7 +25,13 @@ import {
   streakFor,
   weekView,
   masteryPercent,
+  drilledBetween,
+  mergeHistories,
+  recordDeckGrade,
+  recountHistory,
+  titlesFor,
   widgetPayload,
+  type DeckHistory,
 } from "./daily";
 import { statsFromRecords, weakestFirst } from "./deckStats";
 import type { Card, DeckRecords, Label } from "./drill";
@@ -242,6 +247,54 @@ describe("streak", () => {
   });
 });
 
+describe("deck history", () => {
+  const [mon, tue, wed] = [15, 16, 17].map(juneKey);
+  const history: DeckHistory = { [mon]: { a: 10, b: 5 }, [tue]: { a: 3 } };
+  const rec = (at: number) => ({ label: "easy" as const, at });
+
+  test("counts a card for its deck exactly when the day log counts it", () => {
+    let log: DayLog = {};
+    let kept: DeckHistory = {};
+    const recs: Record<string, DeckRecords> = { a: { old: rec(YESTERDAY) }, b: {} };
+    // Two decks may share a card key; a repeat on one day counts once.
+    for (const [id, key] of [["a", "old"], ["a", "x"], ["b", "x"], ["a", "x"], ["b", "y"]]) {
+      log = recordGrade(log, recs[id][key], NOW);
+      kept = recordDeckGrade(kept, id, recs[id][key], NOW);
+      recs[id][key] = rec(NOW);
+    }
+    expect(kept).toEqual({ [juneKey(18)]: { a: 2, b: 2 } });
+    expect(log).toEqual({ [juneKey(18)]: 4 });
+  });
+
+  test("merging keeps the larger count, in either order and however often", () => {
+    const other: DeckHistory = { [mon]: { a: 4, b: 9, c: 1 }, [wed]: { c: 2 } };
+    const both = { [mon]: { a: 10, b: 9, c: 1 }, [tue]: { a: 3 }, [wed]: { c: 2 } };
+    expect(mergeHistories(history, other)).toEqual(both);
+    expect(mergeHistories(other, history)).toEqual(both);
+    expect(mergeHistories(both, other)).toEqual(both);
+  });
+
+  test("recounting fills in days from the labels and lowers nothing", () => {
+    const labels = {
+      a: { p: rec(june(15)), q: rec(june(17)), r: rec(june(17)) },
+      c: { p: rec(june(15)), undated: rec(0) },
+    };
+    const filled = { [mon]: { a: 10, b: 5, c: 1 }, [tue]: { a: 3 }, [wed]: { a: 2 } };
+    expect(recountHistory(history, labels)).toEqual(filled);
+    expect(recountHistory(filled, labels)).toEqual(filled);
+  });
+
+  test("reads the decks drilled between two days, most cards first", () => {
+    const kept = { ...history, [wed]: { b: 20 } };
+    expect(drilledBetween(kept, mon, tue)).toEqual([
+      { id: "a", cards: 13, days: { [mon]: 10, [tue]: 3 } },
+      { id: "b", cards: 5, days: { [mon]: 5 } },
+    ]);
+    expect(drilledBetween(kept, mon, wed).map((d) => [d.id, d.cards])).toEqual([["b", 25], ["a", 13]]);
+    expect(drilledBetween(kept, juneKey(18), juneKey(30))).toEqual([]);
+  });
+});
+
 describe("widgetPayload", () => {
   const streaks = (log: DayLog, now: number) => widgetPayload(log, now).streaks;
 
@@ -364,13 +417,13 @@ describe("deck plan", () => {
     expect(graduate(plan, "x", 2)).toEqual(plan);
   });
 
-  test("titles come from the manifest, then storage, for planned decks only", () => {
+  test("titles come from the manifest, then storage, for the given decks only", () => {
     const sources = [
       { id: "a", title: "New A" },
       { id: "unplanned", title: "Unplanned" },
     ];
     const stored = { a: "Old A", g: "Stored G", removed: "Removed" };
-    expect(plannedTitles(plan, sources, stored)).toEqual({ a: "New A", g: "Stored G" });
+    expect(titlesFor(["a", "b", "g"], sources, stored)).toEqual({ a: "New A", g: "Stored G" });
   });
 
   test("the newer plan wins whole", () => {

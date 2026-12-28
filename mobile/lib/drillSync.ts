@@ -1,21 +1,21 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  mergeDayLogs, mergePlans, mergeResets, recordsSince, recountLog,
-  type DayLog, type DeckPlan, type DeckResets,
+  mergeDayLogs, mergeHistories, mergePlans, mergeResets, recordsSince, recountHistory,
+  recountLog, type DayLog, type DeckHistory, type DeckPlan, type DeckResets,
 } from "./daily";
 import {
-  loadDayLog, loadPlan, loadResets, parseDayLog, parsePlan, parseResets,
-  saveDayLog, savePlan, saveResets, updateProgress,
+  loadDayLog, loadHistory, loadPlan, loadResets, localDeckIds, parseDayLog, parseHistory,
+  parsePlan, parseResets, saveDayLog, saveHistory, savePlan, saveResets, updateProgress,
 } from "./dailyStore";
 import { loadDeck, saveDeck, type DeckRecords, type Record_ } from "./drill";
 import { serialiser } from "./serialiser";
 import {
   clearUnsynced, getUnsynced, getWord, markUnsynced, normalise, progressMerged,
-  setLastSynced, setWord, SYNCED_KEY, WORD_KEY,
+  setLastSynced, setWord,
 } from "./syncState";
 
 /**
- * Sync Drill progress, the day log, the deck plan and deck resets under a memorable word.
+ * Sync Drill progress, the day log, the deck history, the deck plan and deck resets
+ * under a memorable word.
  *
  * The word is the only credential. It is normalised on every path so that
  * "Cache-Coherence" and " cache-coherence " are the same account rather than
@@ -40,6 +40,8 @@ export interface Remote {
   data?: Record<string, Record_>;
   /** Missing until a version of the app with the daily drill has synced. */
   daily?: { log?: unknown; plan?: unknown; resets?: unknown };
+  /** Missing until a version of the app with the deck history has synced. */
+  history?: unknown;
 }
 
 interface Progress {
@@ -47,6 +49,7 @@ interface Progress {
   log: DayLog;
   plan: DeckPlan;
   resets: DeckResets;
+  history: DeckHistory;
 }
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
@@ -68,7 +71,7 @@ export async function lookup(word: string): Promise<Remote> {
 
 async function push(
   word: string,
-  { decks, log, plan, resets }: Progress,
+  { decks, log, plan, resets, history }: Progress,
 ): Promise<void> {
   // One flat map across every deck: `sourceId::cardKey`. Flat keeps the merge
   // a single pass and the payload small.
@@ -82,9 +85,12 @@ async function push(
       word: normalise(word),
       data: flat,
       daily: { log, plan, resets },
+      history,
     }),
   });
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Sync failed");
+  const reply = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(reply.error ?? "Sync failed");
+  if (reply.historyTooLarge) console.warn("The deck history is too large to sync.");
 }
 
 /** Split a flat remote blob back into per-source records. */
@@ -110,21 +116,9 @@ function mergeRecords(mine: DeckRecords, theirs: DeckRecords): DeckRecords {
 }
 
 /**
- * Deck ids held locally, read from storage rather than the manifest so a deck
- * whose source has since been renamed or dropped still syncs instead of being
- * silently left behind. One getAllKeys per sync is fine; the
- * per-card-key version this avoids is what would make it expensive.
- */
-async function localDeckIds(): Promise<string[]> {
-  const keys = await AsyncStorage.getAllKeys();
-  return keys
-    .filter((k) => k.startsWith("drill:") && k !== WORD_KEY && k !== SYNCED_KEY)
-    .map((k) => k.slice("drill:".length));
-}
-
-/**
  * `merge` keeps the newer of each side. `replace` drops this device's labels and
- * resets for the remote ones, and its log and plan too when the remote has them.
+ * resets for the remote ones, and its log, plan and history too when the remote has a
+ * log and plan.
  */
 export type Strategy = "merge" | "replace";
 
@@ -135,13 +129,17 @@ async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progr
   const theirResets = parseResets(remote.daily?.resets);
   // Under `replace` a reset made here must not empty the deck being loaded.
   const resets = replace ? theirResets : mergeResets(await loadResets(), theirResets);
+
+  // Saved before any label changes, in case it is still to be worked out from them.
+  const myHistory = await loadHistory();
+  await saveHistory(myHistory);
+
+  const merged: Record<string, DeckRecords> = {};
   const decks: Record<string, DeckRecords> = {};
   for (const id of new Set([...(await localDeckIds()), ...Object.keys(theirs)])) {
     const mine = replace ? {} : await loadDeck(id);
-    decks[id] = mergeRecords(
-      recordsSince(mine, resets[id]),
-      recordsSince(theirs[id] ?? {}, resets[id]),
-    );
+    merged[id] = mergeRecords(mine, theirs[id] ?? {});
+    decks[id] = recordsSince(merged[id], resets[id]);
     await saveDeck(id, decks[id]);
   }
 
@@ -154,11 +152,18 @@ async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progr
     plan = replace ? theirPlan : mergePlans(plan, theirPlan);
   }
   log = recountLog(log, Object.values(decks));
+  // From the labels before the resets: a deck was still drilled on the days one forgets.
+  // Theirs count on their own too, as merging hides any this device has graded since.
+  const history = [theirs, merged].reduce(
+    recountHistory,
+    mergeHistories(replace && remote.daily ? {} : myHistory, parseHistory(remote.history)),
+  );
+  await saveHistory(history);
   await savePlan(plan);
   // After the labels and the plan, because it also updates the widget from them.
   await saveDayLog(log);
   await saveResets(resets);
-  return { decks, log, plan, resets };
+  return { decks, log, plan, resets, history };
 }
 
 /**
