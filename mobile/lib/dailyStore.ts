@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  isDayKey, plannedTitles, recordGrade,
+  isDayKey, plannedTitles, recordGrade, widgetPayload,
   type DayLog, type DeckPlan, type DeckResets, type DeckTitles,
 } from "./daily";
 import { loadDeck, saveDeck, type Label } from "./drill";
 import { serialiser } from "./serialiser";
+import { onShellReady, postToShell, shellHas } from "./shell";
 import { localChange, markUnsynced } from "./syncState";
 
 /**
@@ -47,9 +48,26 @@ export async function loadDayLog(): Promise<DayLog> {
 export async function saveDayLog(log: DayLog): Promise<void> {
   try {
     await AsyncStorage.setItem(LOG_KEY, JSON.stringify(log));
+    postWidget(log);
   } catch {
     // As in saveDeck: a storage failure is not worth interrupting a drill for.
   }
+}
+
+/** Does nothing outside an Android app that has the widget. */
+function postWidget(log: DayLog): void {
+  if (!shellHas("widget")) return;
+  postToShell({ type: "widget", payload: widgetPayload(log, Date.now()) });
+}
+
+/**
+ * Give the widget the stored day log at page start, which is all it gets on a day
+ * with no grades and no sync. Returns a function that stops waiting for the app.
+ */
+export function startWidget(): () => void {
+  const post = () => updateProgress(async () => postWidget(await loadDayLog()));
+  if (shellHas("widget")) post();
+  return onShellReady(post);
 }
 
 const stringsIn = (value: unknown): string[] =>

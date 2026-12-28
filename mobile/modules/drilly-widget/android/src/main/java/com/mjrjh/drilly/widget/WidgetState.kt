@@ -1,0 +1,106 @@
+package com.mjrjh.drilly.widget
+
+import java.util.Calendar
+import java.util.GregorianCalendar
+import java.util.Locale
+import org.json.JSONException
+import org.json.JSONObject
+
+/** From this hour, a day with no cards done puts the streak at risk. */
+internal const val RISK_HOUR = 18
+
+private const val PAYLOAD_VERSION = 1
+private const val STREAK_DAYS = 4
+private val DAY_KEY = Regex("""\d{4}-\d{2}-\d{2}""")
+
+/** `WidgetPayload` in mobile/lib/daily.ts, which says what the fields mean. */
+internal data class Payload(
+  val day: String,
+  val count: Int,
+  val quota: Int,
+  val streaks: List<Int>
+)
+
+/** Null unless the JSON is a complete payload of the version this app knows. */
+internal fun parsePayload(json: String): Payload? {
+  try {
+    val parsed = JSONObject(json)
+    if (parsed.getInt("v") != PAYLOAD_VERSION) return null
+    val streaks = parsed.getJSONArray("streaks")
+    val payload = Payload(
+      day = parsed.getString("day"),
+      count = parsed.getInt("count"),
+      quota = parsed.getInt("quota"),
+      streaks = List(streaks.length()) { streaks.getInt(it) }
+    )
+    val valid = DAY_KEY.matches(payload.day) &&
+      payload.count >= 0 &&
+      payload.quota > 0 &&
+      payload.streaks.size == STREAK_DAYS &&
+      payload.streaks.all { it >= 0 }
+    return if (valid) payload else null
+  } catch (e: JSONException) {
+    return null
+  }
+}
+
+internal enum class Status { IN_PROGRESS, DONE, STREAK_ENDS, FREEZE_USED }
+
+internal data class WidgetState(
+  val status: Status,
+  val streak: Int,
+  val count: Int,
+  val quota: Int
+)
+
+/** What to show at `now`, which may be days after the payload was stored. */
+internal fun widgetState(payload: Payload, now: Calendar): WidgetState {
+  val daysOld = daysSince(payload.day, now)
+  val count = if (daysOld == 0) payload.count else 0
+  val streak = payload.streaks.getOrElse(daysOld) { 0 }
+  val tomorrow = payload.streaks.getOrElse(daysOld + 1) { 0 }
+
+  val atRisk = now.get(Calendar.HOUR_OF_DAY) >= RISK_HOUR && count == 0 && tomorrow < streak
+  val status = when {
+    count >= payload.quota -> Status.DONE
+    atRisk && tomorrow == 0 -> Status.STREAK_ENDS
+    atRisk -> Status.FREEZE_USED
+    else -> Status.IN_PROGRESS
+  }
+  return WidgetState(status, streak, count, payload.quota)
+}
+
+/**
+ * Whole days from `day` to `now`, up to STREAK_DAYS, past which the streak is 0
+ * however old the payload is. A `day` still to come, after flying west or
+ * setting the clock back, counts as today.
+ *
+ * Steps back through the calendar because java.time needs Android 8.
+ */
+private fun daysSince(day: String, now: Calendar): Int {
+  val date = now.clone() as Calendar
+  for (days in 0 until STREAK_DAYS) {
+    if (dayKey(date) <= day) return days
+    date.add(Calendar.DAY_OF_MONTH, -1)
+  }
+  return STREAK_DAYS
+}
+
+/** Matches `dayKey` in mobile/lib/daily.ts. */
+private fun dayKey(date: Calendar): String = String.format(
+  Locale.US,
+  "%04d-%02d-%02d",
+  date.get(Calendar.YEAR),
+  date.get(Calendar.MONTH) + 1,
+  date.get(Calendar.DAY_OF_MONTH)
+)
+
+/** The next time the state can change by itself: 18:00, or else midnight. */
+internal fun nextBoundary(now: Calendar): Calendar {
+  val (year, month, day) = listOf(Calendar.YEAR, Calendar.MONTH, Calendar.DAY_OF_MONTH).map(now::get)
+  return if (now.get(Calendar.HOUR_OF_DAY) < RISK_HOUR) {
+    GregorianCalendar(year, month, day, RISK_HOUR, 0)
+  } else {
+    GregorianCalendar(year, month, day + 1)
+  }
+}

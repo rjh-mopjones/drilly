@@ -1,0 +1,38 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Not exported: these broadcasts come from the system, which may still send them. -->
+    <receiver
+      android:name=".SmallWidget"
+      android:exported="false"
+      android:label="@string/drilly_widget_small_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/drilly_widget_small_info" />
+    </receiver>
+
+    <receiver
+      android:name=".WideWidget"
+      android:exported="false"
+      android:label="@string/drilly_widget_wide_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/drilly_widget_wide_info" />
+    </receiver>
+
+    <!-- Also the target of the 18:00 and midnight alarm. -->
+    <receiver
+      android:name=".RedrawReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

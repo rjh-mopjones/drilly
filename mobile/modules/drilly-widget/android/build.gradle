@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.mjrjh.drilly.widget'
+version = '1.0.0'
+
+android {
+  namespace "com.mjrjh.drilly.widget"
+  // The Expo plugin fails the build without a version here.
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}

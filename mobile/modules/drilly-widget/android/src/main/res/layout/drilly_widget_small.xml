@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by Widgets.kt. The text here shows until the first draw and in the widget picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/drilly_widget_bg"
+  android:orientation="vertical"
+  android:padding="14dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+      android:layout_width="18dp"
+      android:layout_height="18dp"
+      android:contentDescription="@null"
+      android:src="@drawable/drilly_widget_flame" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="6dp"
+      android:text="@string/drilly_widget_streak"
+      android:textColor="@color/drilly_widget_muted"
+      android:textSize="13sp" />
+  </LinearLayout>
+
+  <!-- Before Android 8 the autoSize attributes are ignored and textSize applies. -->
+  <TextView
+    android:id="@+id/drilly_widget_streak"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:autoSizeMaxTextSize="52sp"
+    android:autoSizeMinTextSize="20sp"
+    android:autoSizeTextType="uniform"
+    android:fontFamily="monospace"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:textColor="@color/drilly_widget_strong"
+    android:textSize="36sp"
+    android:textStyle="bold" />
+
+  <ProgressBar
+    android:id="@+id/drilly_widget_progress"
+    style="@android:style/Widget.ProgressBar.Horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginBottom="6dp"
+    android:progressDrawable="@drawable/drilly_widget_bar"
+    android:visibility="gone" />
+
+  <TextView
+    android:id="@+id/drilly_widget_message"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxLines="2"
+    android:text="@string/drilly_widget_empty"
+    android:textColor="@color/drilly_widget_muted"
+    android:textSize="12sp" />
+</LinearLayout>

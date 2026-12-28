@@ -12,7 +12,7 @@ mock.module("@react-native-async-storage/async-storage", () => ({
 
 const { holdAutoSync, startAutoSync, syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
-const { loadDayLog, loadPlan, loadResets, resetDeck, saveGrade, updatePlan } = await import("./dailyStore");
+const { loadDayLog, loadPlan, loadResets, resetDeck, saveGrade, startWidget, updatePlan } = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
 const { connect, syncAll } = await import("./drillSync");
 const { getUnsynced, getWord, markUnsynced, setWord } = await import("./syncState");
@@ -261,5 +261,31 @@ test("a hold stops local changes from syncing until it ends", async () => {
     jest.useRealTimers();
     Reflect.deleteProperty(globalThis, "window");
     Reflect.deleteProperty(globalThis, "document");
+  }
+});
+
+test("the widget gets the day log at page start, after a grade and after a sync", async () => {
+  const globals = globalThis as Record<string, unknown>;
+  const posted: { type: string; payload: { count: number } }[] = [];
+  globals.ReactNativeWebView = { postMessage: (m: string) => posted.push(JSON.parse(m)) };
+  const counts = () => posted.map((m) => [m.type, m.payload.count]);
+  const now = Date.now();
+
+  try {
+    await saveGrade("java", "before", "easy", now);
+    startWidget()();
+    await settled();
+    expect(counts()).toEqual([]);
+
+    globals.__DRILLY_SHELL__ = { version: "1.0.0", build: "1", features: ["widget"] };
+    startWidget()();
+    await settled();
+    await saveGrade("java", "after", "easy", now);
+    remote = { data: { "java::elsewhere": easy(now) } };
+    await syncAll();
+    expect(counts()).toEqual([["widget", 1], ["widget", 2], ["widget", 3]]);
+  } finally {
+    delete globals.__DRILLY_SHELL__;
+    delete globals.ReactNativeWebView;
   }
 });

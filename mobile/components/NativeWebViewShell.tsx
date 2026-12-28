@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
 import * as Application from "expo-application";
 import { parseShellMessage, shellInfoScript, type ShellFeature } from "../lib/shell";
+import { setWidgetPayload } from "../modules/drilly-widget";
 
 /**
  * Native Android shell: a single full-screen WebView pointing at the
@@ -34,7 +35,7 @@ import { parseShellMessage, shellInfoScript, type ShellFeature } from "../lib/sh
 const REMOTE_URL = "https://drilly-delta-brown.vercel.app";
 const HOST = new URL(REMOTE_URL).host;
 
-const FEATURES: ShellFeature[] = [];
+const FEATURES: ShellFeature[] = ["widget"];
 
 const SHELL_INFO = shellInfoScript({
   version: Application.nativeApplicationVersion ?? "",
@@ -77,7 +78,9 @@ export function NativeWebViewShell() {
   const onMessage = ({ nativeEvent }: WebViewMessageEvent) => {
     if (!isOwnPage(nativeEvent.url)) return;
     const message = parseShellMessage(nativeEvent.data);
-    if (!message) return;
+    if (message?.type === "widget") {
+      setWidgetPayload(JSON.stringify(message.payload)).catch(() => {});
+    }
   };
 
   return (

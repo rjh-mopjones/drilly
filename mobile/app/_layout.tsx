@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Analytics } from "@vercel/analytics/react";
 import { startAutoSync } from "../lib/autoSync";
+import { startWidget } from "../lib/dailyStore";
 import { SettingsProvider, useSettings } from "../lib/settings";
 import { ThemeProvider, useTheme } from "../lib/theme";
 import { ManifestProvider } from "../lib/manifest";
@@ -92,6 +93,7 @@ function ThemedRoot() {
   const { layoutMode } = useSettings();
   const { width } = useWindowDimensions();
   useEffect(startAutoSync, []);
+  useEffect(startWidget, []);
   // Desktop layout: web only, wide-enough viewport. The sidebar replaces
   // mobile's stack-back-and-forth navigation with persistent lateral nav.
   // The Settings "Layout" override forces it on or off when auto-detection

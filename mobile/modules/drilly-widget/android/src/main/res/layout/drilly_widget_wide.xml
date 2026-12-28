@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by Widgets.kt. The text here shows until the first draw and in the widget picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/drilly_widget_bg"
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:padding="16dp">
+
+  <LinearLayout
+    android:id="@+id/drilly_widget_streak_column"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="16dp"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <TextView
+      android:id="@+id/drilly_widget_streak"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFamily="monospace"
+      android:maxLines="1"
+      android:textColor="@color/drilly_widget_strong"
+      android:textSize="40sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/drilly_widget_day_streak"
+      android:textColor="@color/drilly_widget_muted"
+      android:textSize="12sp" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+    <TextView
+      android:id="@+id/drilly_widget_message"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:maxLines="2"
+      android:text="@string/drilly_widget_empty"
+      android:textColor="@color/drilly_widget_strong"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/drilly_widget_detail"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:maxLines="2"
+      android:text="@string/drilly_widget_empty_detail"
+      android:textColor="@color/drilly_widget_muted"
+      android:textSize="12sp" />
+
+    <ProgressBar
+      android:id="@+id/drilly_widget_progress"
+      style="@android:style/Widget.ProgressBar.Horizontal"
+      android:layout_width="match_parent"
+      android:layout_height="6dp"
+      android:layout_marginTop="10dp"
+      android:progressDrawable="@drawable/drilly_widget_bar"
+      android:visibility="gone" />
+  </LinearLayout>
+</LinearLayout>
