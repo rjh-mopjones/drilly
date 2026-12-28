@@ -209,7 +209,18 @@ export interface WidgetPayload {
    * after `v` 1 shipped, so an app may not know it and must not require it.
    */
   weeks?: string[];
+  /** The active decks whose standing is known, in plan order. Added in 0.4.2. */
+  decks?: DeckStanding[];
 }
+
+export interface DeckStanding {
+  title: string;
+  /** Mastery, as `masteryPercent` gives it. */
+  pct: number;
+}
+
+/** Rounded down, so 80 is never shown for a deck still short of the 80% rule. */
+export const masteryPercent = (mastery: number) => Math.floor(mastery * 100 + 1e-9);
 
 const DAY_LETTERS: Record<DayStatus, string> = {
   done: "d",
@@ -222,6 +233,7 @@ export function widgetPayload(
   log: DayLog,
   now: number,
   quota: number = DAILY_QUOTA,
+  decks: DeckStanding[] = [],
 ): WidgetPayload {
   const days = [0, 1, 2, 3].map((ahead) => daysBefore(now, -ahead));
   return {
@@ -233,7 +245,29 @@ export function widgetPayload(
     weeks: days.map((day) =>
       weekView(log, day, quota).map((d) => DAY_LETTERS[d.status]).join(""),
     ),
+    decks: decks.map(({ title, pct }) => ({ title, pct })),
   };
+}
+
+export interface KnownDeck extends DeckStanding {
+  /** Source id. */
+  id: string;
+}
+
+/**
+ * The active decks' standings, in plan order: the ones just worked out, or else
+ * the last known. A deck with neither is left out.
+ */
+export function activeStandings(
+  plan: DeckPlan,
+  fresh: KnownDeck[],
+  known: KnownDeck[],
+): KnownDeck[] {
+  // A synced plan is not checked against the limit.
+  return plan.active.slice(0, MAX_ACTIVE).flatMap((id) => {
+    const isDeck = (deck: KnownDeck) => deck.id === id;
+    return fresh.find(isDeck) ?? known.find(isDeck) ?? [];
+  });
 }
 
 // ---------------------------------------------------------------------------

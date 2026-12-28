@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  activeStandings,
   addActive,
   buildDailyQueue,
   countsTowardToday,
@@ -24,6 +25,7 @@ import {
   sessionSize,
   streakFor,
   weekView,
+  masteryPercent,
   widgetPayload,
 } from "./daily";
 import { statsFromRecords, weakestFirst } from "./deckStats";
@@ -251,6 +253,7 @@ describe("widgetPayload", () => {
       quota: DAILY_QUOTA,
       streaks: [2, 2, 0, 0],
       weeks: ["mmmmddt", "mmmddft", "mmddmmt", "mddmmmt"],
+      decks: [],
     });
     expect(widgetPayload({}, NOW)).toMatchObject({ count: 0, streaks: [0, 0, 0, 0] });
   });
@@ -292,12 +295,45 @@ describe("widgetPayload", () => {
     }
   });
 
+  test("carries deck titles and percentages, and nothing else about a deck", () => {
+    const decks = [{ id: "a", title: "A", pct: 71 }];
+    expect(widgetPayload({}, NOW, DAILY_QUOTA, decks).decks).toEqual([{ title: "A", pct: 71 }]);
+  });
+
   test("uses the quota it is given", () => {
     expect(widgetPayload({ [juneKey(18)]: 5 }, NOW, 5)).toMatchObject({
       quota: 5,
       streaks: [1, 1, 1, 0],
     });
   });
+});
+
+describe("activeStandings", () => {
+  const plan = (...active: string[]): DeckPlan => ({ active, graduated: ["g"], at: 1 });
+  const at = (id: string, pct: number) => ({ id, title: id.toUpperCase(), pct });
+
+  test("follows the plan's order, and prefers what was just worked out", () => {
+    const fresh = [at("a", 10), at("b", 20)];
+    const known = [at("b", 5), at("c", 30)];
+    expect(activeStandings(plan("c", "b", "a"), fresh, known))
+      .toEqual([at("c", 30), at("b", 20), at("a", 10)]);
+  });
+
+  test("leaves out unknown decks and ones no longer active", () => {
+    expect(activeStandings(plan("a", "new"), [], [at("a", 10), at("g", 90)])).toEqual([at("a", 10)]);
+    expect(activeStandings(plan(), [at("a", 10)], [])).toEqual([]);
+  });
+
+  test("stops at the limit whatever a synced plan holds", () => {
+    const ids = ["a", "b", "c", "d", "e"];
+    expect(activeStandings(plan(...ids), ids.map((id) => at(id, 1)), [])).toHaveLength(MAX_ACTIVE);
+  });
+});
+
+test("mastery percent rounds down, but not past a whole number", () => {
+  expect(masteryPercent(0.799)).toBe(79);
+  expect(masteryPercent(0.29)).toBe(29);
+  expect([masteryPercent(0), masteryPercent(1)]).toEqual([0, 100]);
 });
 
 describe("deck plan", () => {

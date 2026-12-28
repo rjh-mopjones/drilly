@@ -1,9 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  isDayKey, plannedTitles, recordGrade, widgetPayload,
-  type DayLog, type DeckPlan, type DeckResets, type DeckTitles,
+  activeStandings, isDayKey, masteryPercent, plannedTitles, recordGrade, widgetPayload,
+  type DayLog, type DeckPlan, type DeckResets, type DeckTitles, type KnownDeck,
 } from "./daily";
-import { loadDeck, saveDeck, type Label } from "./drill";
+import { loadDeck, saveDeck, statsFor, type Card, type Label } from "./drill";
 import { serialiser } from "./serialiser";
 import { onShellReady, postToShell, shellHas } from "./shell";
 import { localChange, markUnsynced } from "./syncState";
@@ -18,6 +18,8 @@ const LOG_KEY = "daily:log";
 const PLAN_KEY = "daily:plan";
 const TITLES_KEY = "daily:titles";
 const RESETS_KEY = "sync:resets";
+/** Only on this device, like the titles. */
+const STANDINGS_KEY = "daily:standings";
 
 const emptyPlan = (): DeckPlan => ({ active: [], graduated: [], at: 0 });
 
@@ -48,24 +50,72 @@ export async function loadDayLog(): Promise<DayLog> {
 export async function saveDayLog(log: DayLog): Promise<void> {
   try {
     await AsyncStorage.setItem(LOG_KEY, JSON.stringify(log));
-    postWidget(log);
+    await postWidget();
   } catch {
     // As in saveDeck: a storage failure is not worth interrupting a drill for.
   }
 }
 
-/** Does nothing outside an Android app that has the widget. */
-function postWidget(log: DayLog): void {
-  if (!shellHas("widget")) return;
-  postToShell({ type: "widget", payload: widgetPayload(log, Date.now()) });
+interface DeckCards {
+  id: string;
+  title: string;
+  cards: Card[];
+}
+
+/** The decks whose cards have been loaded since the page opened. */
+const deckCards = new Map<string, DeckCards>();
+
+/** Call when decks' cards are loaded, so that the widget can show their mastery. */
+export function noteDecks(decks: DeckCards[]): void {
+  for (const deck of decks) deckCards.set(deck.id, deck);
+  updateProgress(postWidget);
 }
 
 /**
- * Give the widget the stored day log at page start, which is all it gets on a day
- * with no grades and no sync. Returns a function that stops waiting for the app.
+ * Worked out from the stored labels where the cards are loaded, as on Today, and
+ * otherwise as last stored: a page need not load any deck to post to the widget.
+ */
+async function deckStandings(): Promise<KnownDeck[]> {
+  const plan = await loadPlan();
+  const loaded = plan.active.flatMap((id) => deckCards.get(id) ?? []);
+  const fresh = await Promise.all(
+    loaded.map(async ({ id, title, cards }) => ({
+      id,
+      title,
+      pct: masteryPercent(statsFor(cards, await loadDeck(id)).mastery),
+    })),
+  );
+  const standings = activeStandings(plan, fresh, await loadStandings());
+  try {
+    await AsyncStorage.setItem(STANDINGS_KEY, JSON.stringify(standings));
+  } catch {
+    // See saveDayLog.
+  }
+  return standings;
+}
+
+async function loadStandings(): Promise<KnownDeck[]> {
+  try {
+    const stored = JSON.parse((await AsyncStorage.getItem(STANDINGS_KEY)) ?? "[]");
+    return Array.isArray(stored) ? stored.filter((deck) => typeof deck?.id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Does nothing outside an Android app that has the widget. */
+async function postWidget(): Promise<void> {
+  if (!shellHas("widget")) return;
+  const [log, decks] = await Promise.all([loadDayLog(), deckStandings()]);
+  postToShell({ type: "widget", payload: widgetPayload(log, Date.now(), undefined, decks) });
+}
+
+/**
+ * Give the widget what is stored at page start, which is all it gets on a day with
+ * no grades and no sync. Returns a function that stops waiting for the app.
  */
 export function startWidget(): () => void {
-  const post = () => updateProgress(async () => postWidget(await loadDayLog()));
+  const post = () => updateProgress(postWidget);
   if (shellHas("widget")) post();
   return onShellReady(post);
 }
@@ -135,6 +185,7 @@ export function updatePlan(
     const next = change(plan);
     if (next.at !== plan.at) await noteLocalChange();
     await savePlan(next);
+    await postWidget();
     return next;
   });
 }
@@ -218,5 +269,6 @@ export function resetDeck(sourceId: string, now: number): Promise<void> {
     await noteLocalChange();
     await saveResets({ ...(await loadResets()), [sourceId]: now });
     await saveDeck(sourceId, {});
+    await postWidget();
   });
 }

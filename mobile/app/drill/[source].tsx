@@ -9,7 +9,7 @@ import {
   cardsFor, filterCards, loadDeck, shuffle, statsFor,
   type Card, type DeckRecords, type Filter, type Label,
 } from "../../lib/drill";
-import { resetDeck, saveGrade } from "../../lib/dailyStore";
+import { noteDecks, resetDeck, saveGrade } from "../../lib/dailyStore";
 import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
 
 type Phase = "pick" | "card" | "done";
@@ -41,6 +41,10 @@ export default function DrillSession() {
 
   const cards = useMemo(() => (items ? cardsFor(items) : []), [items]);
   const stats = useMemo(() => statsFor(cards, recs), [cards, recs]);
+
+  useEffect(() => {
+    if (source && cards.length) noteDecks([{ id: source.id, title: source.title, cards }]);
+  }, [source, cards]);
 
   const start = useCallback(
     (f: Filter) => {

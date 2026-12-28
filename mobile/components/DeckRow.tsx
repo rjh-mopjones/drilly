@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import { masteryPercent } from "../lib/daily";
 import { seenCount } from "../lib/deckStats";
 import type { DeckStats } from "../lib/drill";
 import { useTheme, type Palette } from "../lib/theme";
@@ -12,8 +13,7 @@ export const progressText = (st: DeckStats) =>
 export const candidateText = (st: DeckStats) =>
   `${st.total} cards · ${seenCount(st) ? `${st.hard} hard so far` : "not started"}`;
 
-/** Rounded down, so 80% is never shown for a deck still short of the 80% rule. */
-export const percent = (mastery: number) => `${Math.floor(mastery * 100 + 1e-9)}%`;
+export const percent = (mastery: number) => `${masteryPercent(mastery)}%`;
 
 /** A deck's name and one line about it, with whatever can be done to it. */
 export function DeckRow({

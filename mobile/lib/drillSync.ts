@@ -154,8 +154,9 @@ async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progr
     plan = replace ? theirPlan : mergePlans(plan, theirPlan);
   }
   log = recountLog(log, Object.values(decks));
-  await saveDayLog(log);
   await savePlan(plan);
+  // After the labels and the plan, because it also updates the widget from them.
+  await saveDayLog(log);
   await saveResets(resets);
   return { decks, log, plan, resets };
 }

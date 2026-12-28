@@ -1,4 +1,5 @@
 import { recordsFor, type DailyDeck, type DeckPlan } from "./daily";
+import { noteDecks } from "./dailyStore";
 import { cardsFor, loadDeck } from "./drill";
 import type { SourceConfig } from "./parser";
 import { loadSourceItems } from "./useSourceItems";
@@ -47,6 +48,13 @@ export async function loadPlannedDecks(
     load(plan.active),
     load(withGraduated ? plan.graduated : []),
   ]);
+  noteDecks(
+    loadedDecks(active).map(({ sourceId: id, cards }) => ({
+      id,
+      title: sources.find((s) => s.id === id)?.title ?? id,
+      cards,
+    })),
+  );
   return { active, graduated };
 }
 

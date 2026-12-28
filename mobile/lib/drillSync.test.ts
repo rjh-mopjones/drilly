@@ -12,7 +12,7 @@ mock.module("@react-native-async-storage/async-storage", () => ({
 
 const { holdAutoSync, startAutoSync, syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
-const { loadDayLog, loadPlan, loadResets, resetDeck, saveGrade, startWidget, updatePlan } = await import("./dailyStore");
+const { loadDayLog, loadPlan, loadResets, noteDecks, resetDeck, saveGrade, startWidget, updatePlan } = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
 const { connect, syncAll } = await import("./drillSync");
 const { getUnsynced, getWord, markUnsynced, setWord } = await import("./syncState");
@@ -284,6 +284,48 @@ test("the widget gets the day log at page start, after a grade and after a sync"
     remote = { data: { "java::elsewhere": easy(now) } };
     await syncAll();
     expect(counts()).toEqual([["widget", 1], ["widget", 2], ["widget", 3]]);
+  } finally {
+    delete globals.__DRILLY_SHELL__;
+    delete globals.ReactNativeWebView;
+  }
+});
+
+test("the widget's decks follow grades, sync, resets and the plan", async () => {
+  const globals = globalThis as Record<string, unknown>;
+  const posted: { payload: { decks: { title: string; pct: number }[] } }[] = [];
+  const last = () => posted.at(-1)?.payload.decks;
+  globals.ReactNativeWebView = { postMessage: (m: string) => posted.push(JSON.parse(m)) };
+  globals.__DRILLY_SHELL__ = { version: "1.0.0", build: "1", features: ["widget"] };
+  const cards = ["a", "b"].map((key) => (
+    { key, question: key, answer: "", topic: "", number: "", itemId: 1 }
+  ));
+  const now = Date.now();
+  const other = { id: "other", title: "Other", pct: 40 };
+
+  try {
+    // Last known: this page has not loaded the deck.
+    storage.set("daily:standings", JSON.stringify([other]));
+    await updatePlan(() => ({ active: ["widget-deck", "other"], graduated: [], at: now }));
+    expect(last()).toEqual([{ title: "Other", pct: 40 }]);
+
+    noteDecks([{ id: "widget-deck", title: "Widget deck", cards }]);
+    await settled();
+    expect(last()).toEqual([{ title: "Widget deck", pct: 0 }, { title: "Other", pct: 40 }]);
+
+    await saveGrade("widget-deck", "a", "easy", now);
+    // A label whose card is gone counts for nothing, as on Today.
+    await saveGrade("widget-deck", "retitled", "easy", now);
+    expect(last()?.[0].pct).toBe(50);
+
+    remote = { data: { "widget-deck::b": easy(now) } };
+    await syncAll();
+    expect(last()?.[0].pct).toBe(100);
+
+    await resetDeck("widget-deck", now + 1);
+    expect(last()?.[0].pct).toBe(0);
+
+    await updatePlan((plan) => ({ ...plan, active: ["widget-deck"], at: now + 2 }));
+    expect(last()).toEqual([{ title: "Widget deck", pct: 0 }]);
   } finally {
     delete globals.__DRILLY_SHELL__;
     delete globals.ReactNativeWebView;
