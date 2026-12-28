@@ -17,6 +17,7 @@ import {
   plannedTitles,
   recordGrade,
   recordsFor,
+  recountLog,
   removeActive,
   sessionSize,
   streakFor,
@@ -110,6 +111,36 @@ describe("day log", () => {
     expect(merged).toEqual({ [juneKey(1)]: 10, [juneKey(2)]: 50, [juneKey(3)]: 5 });
     expect(mergeDayLogs(merged, b)).toEqual(merged);
     expect(mergeDayLogs(b, a)).toEqual(merged);
+  });
+
+  describe("recount", () => {
+    const records = (prefix: string, n: number, at: number): DeckRecords =>
+      Object.fromEntries(
+        times(n, "easy", at).map((record, i) => [`${prefix}${i}`, record]),
+      );
+
+    test("adds up different cards graded on two devices the same day", () => {
+      const merged = mergeDayLogs({ [juneKey(18)]: 60 }, { [juneKey(18)]: 60 });
+      const decks = [records("a", 60, NOW), records("b", 60, NOW)];
+      expect(recountLog(merged, decks)).toEqual({ [juneKey(18)]: 120 });
+    });
+
+    test("never lowers a day whose cards were graded again later", () => {
+      const log = { [juneKey(17)]: 100, [juneKey(18)]: 5 };
+      expect(recountLog(log, [records("a", 5, NOW)])).toEqual(log);
+    });
+
+    test("counts by local day, up to midnight", () => {
+      const lastMinute = new Date(2026, 5, 17, 23, 59, 59).getTime();
+      const midnight = new Date(2026, 5, 18).getTime();
+      const deck = { ...records("a", 2, lastMinute), ...records("b", 3, midnight) };
+      expect(recountLog({}, [deck])).toEqual({ [juneKey(17)]: 2, [juneKey(18)]: 3 });
+    });
+
+    test("ignores records with no usable time", () => {
+      const deck = { ...records("a", 1, 0), ...records("b", 1, 1e20) };
+      expect(recountLog({}, [deck])).toEqual({});
+    });
   });
 });
 

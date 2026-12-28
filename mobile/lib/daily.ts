@@ -34,6 +34,11 @@ export function dayKey(ts: number): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Whether a string has the shape `dayKey` produces. */
+export function isDayKey(s: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+
 /**
  * Noon, `days` calendar days before `ts`. Stepping by calendar day rather than
  * 24 hours keeps a clock change from skipping or repeating a date.
@@ -81,6 +86,24 @@ export function mergeDayLogs(a: DayLog, b: DayLog): DayLog {
     out[day] = Math.max(out[day] ?? 0, count);
   }
   return out;
+}
+
+/**
+ * Raise each day to at least the number of cards last graded on it.
+ *
+ * Two devices that grade different cards on one day each log only their own, and
+ * the larger count misses the rest. The merged records hold every card's latest
+ * grade, so together they show the cards both devices did.
+ */
+export function recountLog(log: DayLog, decks: DeckRecords[]): DayLog {
+  const graded: DayLog = {};
+  for (const { at } of decks.flatMap((recs) => Object.values(recs))) {
+    const day = dayKey(at);
+    // `at` is 0 when a stored record had none, and synced ones are unchecked.
+    if (at <= 0 || !isDayKey(day)) continue;
+    graded[day] = (graded[day] ?? 0) + 1;
+  }
+  return mergeDayLogs(log, graded);
 }
 
 // ---------------------------------------------------------------------------
