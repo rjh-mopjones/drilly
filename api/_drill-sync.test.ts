@@ -35,6 +35,8 @@ const daily = {
   plan: { active: ["deck"], graduated: [], at: 5 },
 };
 
+const history = { "2026-06-18": { deck: 40, other: 20 } };
+
 async function call(req: Partial<Req>) {
   const out = { status: 0, body: undefined as unknown };
   const res: Res = {
@@ -95,6 +97,52 @@ test("rejects an oversized daily blob without storing anything", async () => {
   const plan = { ...daily.plan, graduated: ["x".repeat(64 * 1024)] };
   expect((await post({ data, daily: { ...daily, plan } })).status).toBe(413);
   expect(store.size).toBe(0);
+});
+
+test("stores the deck history under its own key and returns it", async () => {
+  expect((await post({ data, daily, history })).status).toBe(200);
+  expect(store.get(`history:v1:${WORD}`)).toEqual(history);
+  expect(store.get(`daily:v1:${WORD}`)).toEqual(daily);
+  expect((await get()).body).toEqual({ exists: true, cards: 1, data, daily, history });
+});
+
+test("an older app that posts no history leaves the stored one in place", async () => {
+  await post({ data, daily, history });
+  await post({ data, daily });
+  await post({ data });
+  expect((await get()).body).toMatchObject({ history });
+});
+
+test.each([
+  null,
+  [],
+  { today: { deck: 1 } },
+  { "2026-06-18": 60 },
+  { "2026-06-18": [60] },
+  { "2026-06-18": { deck: "60" } },
+])("rejects a malformed history without storing anything: %j", async (bad) => {
+  expect((await post({ data, daily, history: bad })).status).toBe(400);
+  expect(store.size).toBe(0);
+});
+
+test("a history over its limit is left out, and the rest is still saved", async () => {
+  await post({ data: {}, daily, history });
+  const tooLarge = { "2026-06-19": { ["x".repeat(512 * 1024)]: 1 } };
+  const reply = await post({ data, daily, history: tooLarge });
+  expect(reply).toEqual({ status: 200, body: { ok: true, cards: 1, historyTooLarge: true } });
+  expect((await get()).body).toEqual({ exists: true, cards: 1, data, daily, history });
+});
+
+test("ten years of six decks a day fit", async () => {
+  const day = Object.fromEntries(
+    Array.from({ length: 6 }, (_, i) => [`typical-id-${i}`, 17]),
+  );
+  const years = Object.fromEntries(
+    Array.from({ length: 3650 }, (_, i) => [
+      new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), day,
+    ]),
+  );
+  expect((await post({ data, history: years })).body).toEqual({ ok: true, cards: 1 });
 });
 
 test("stays rate limited", async () => {
