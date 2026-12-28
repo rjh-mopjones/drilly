@@ -11,7 +11,7 @@ import {
 import { Stack, router, useFocusEffect } from "expo-router";
 import { useManifest } from "../../lib/manifest";
 import { loadDeck, statsFor, type DeckStats } from "../../lib/drill";
-import { useTheme, MONO_FONT, type Palette } from "../../lib/theme";
+import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
 
 /**
  * Drill deck list — every drillable source, weakest known first.
@@ -155,10 +155,6 @@ export default function DrillIndex() {
 // Sentinel rank for a deck with no labels at all, below every real weakness
 // score (the lowest of which is 0, an attempted deck graded entirely easy).
 const UNATTEMPTED = -1;
-
-export const HARD = "#f2777a";
-export const MEDIUM = "#fbbf24";
-export const EASY = "#6ee7a8";
 
 function Seg({ n, total, color }: { n: number; total: number; color: string }) {
   if (!n || !total) return null;

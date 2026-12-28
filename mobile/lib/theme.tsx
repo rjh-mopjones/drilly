@@ -26,6 +26,11 @@ export const UI_FONT =
 export const MONO_FONT =
   '"JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
 
+/** Drill label colours, the same in both schemes. */
+export const HARD = "#f2777a";
+export const MEDIUM = "#fbbf24";
+export const EASY = "#6ee7a8";
+
 export interface Palette {
   /** Primary surface — page background. */
   bg: string;
