@@ -161,6 +161,34 @@ function ThemedRoot() {
           animation: anim,
         }}
       />
+      <Stack.Screen
+        name="today/index"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
+      <Stack.Screen
+        name="today/session"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
+      <Stack.Screen
+        name="today/decks"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
+      <Stack.Screen
+        name="today/graduated/[source]"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
     </Stack>
   );
 
