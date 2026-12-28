@@ -22,6 +22,7 @@ import type { SourceConfig } from "../lib/parser";
 import { invalidateSourceItemsCache, useSourceItems } from "../lib/useSourceItems";
 import { syncAll } from "../lib/drillSync";
 import { ChevronsIcon } from "./ChevronsIcon";
+import { FlameIcon } from "./FlameIcon";
 import { useTheme, type Palette } from "../lib/theme";
 
 const SIDEBAR_WIDTH = 300;
@@ -242,6 +243,18 @@ export function DesktopSidebar() {
         </View>
       </View>
 
+      <Pressable
+        onPress={() => router.push("/today" as never)}
+        style={(s) => [
+          styles.todayRow,
+          isHot(s) && styles.sourceRowPressed,
+          pathname.startsWith("/today") && styles.sourceRowActive,
+        ]}
+      >
+        <FlameIcon size={16} color={palette.drill} />
+        <Text style={styles.sourceTitle}>Today</Text>
+      </Pressable>
+
       <View style={styles.collapseBar}>
         <Pressable
           onPress={collapseAll}
@@ -455,6 +468,15 @@ function makeStyles(p: Palette) {
       color: p.textMuted,
       fontSize: 18,
       lineHeight: 20,
+    },
+    todayRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      minHeight: 44,
+      paddingHorizontal: 16,
+      gap: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: p.border,
     },
     collapseBar: {
       flexDirection: "row",

@@ -16,6 +16,7 @@ import { useTheme, type Palette } from "../lib/theme";
 import { SourceCard } from "./SourceCard";
 import { RefreshAllButton } from "./RefreshAllButton";
 import { ChevronsIcon } from "./ChevronsIcon";
+import { TodayCard } from "./TodayCard";
 
 /**
  * Group manifest sources by their `category` field, preserving manifest
@@ -133,6 +134,8 @@ export function SourceLibrary() {
         </View>
       </View>
 
+      <TodayCard style={styles.today} />
+
       <View style={styles.collapseBar}>
         <Pressable
           onPress={collapseAll}
@@ -230,6 +233,7 @@ function makeStyles(p: Palette) {
     group: {
       marginTop: 12,
     },
+    today: { marginHorizontal: 16, marginTop: 16 },
     collapseBar: {
       flexDirection: "row",
       gap: 6,

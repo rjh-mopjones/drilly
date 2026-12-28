@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Stack, router } from "expo-router";
 import { LabelBar } from "../../components/LabelBar";
+import { TodayCard } from "../../components/TodayCard";
 import { seenCount, statsFromRecords } from "../../lib/deckStats";
 import { useDrillDecks } from "../../lib/useDrillDecks";
 import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
@@ -50,6 +51,7 @@ export default function DrillIndex() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
+        <TodayCard style={styles.today} />
         <Text style={styles.meta}>
           {decks.length} decks · {totalCards.toLocaleString()} cards
         </Text>
@@ -133,6 +135,7 @@ function makeStyles(p: Palette) {
       maxWidth: 720,
       alignSelf: "center",
     },
+    today: { marginBottom: 16 },
     meta: {
       color: p.textMuted,
       fontSize: 12,
