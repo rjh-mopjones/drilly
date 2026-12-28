@@ -66,8 +66,9 @@ private val WITHOUT_DECKS = NARROW + listOf(
 
 /**
  * The deck heights fit four decks, so the layout does not change as decks come and
- * go. The larger wide cards are left out: the largest that fits is the one shown, and
- * they would win over the decks. Android takes at most 16 sizes.
+ * go. The one nearest the widget's size is shown, so the larger wide cards are left out,
+ * and the decks go under the week from the same width as they go beside the ring: either
+ * would win over it. Android takes at most 16 sizes.
  */
 private val WITH_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
@@ -75,8 +76,8 @@ private val WITH_DECKS = NARROW + listOf(
   Variant(Shape.DECKS_BESIDE, 250, 152, ring = 64, streakSize = 24, countSize = 18, full = false),
   Variant(Shape.DECKS_BESIDE, 250, 180, ring = 84, streakSize = 28, countSize = 22),
   Variant(Shape.DECKS_BESIDE, 250, 230, ring = 96, streakSize = 32, countSize = 26),
-  Variant(Shape.DECKS_BELOW, 220, 300, ring = 64, streakSize = 32, countSize = 18),
-  Variant(Shape.DECKS_BELOW, 220, 340, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.DECKS_BELOW, 250, 300, ring = 64, streakSize = 32, countSize = 18),
+  Variant(Shape.DECKS_BELOW, 250, 340, ring = 84, streakSize = 40, countSize = 22),
   Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
 )
 
@@ -85,8 +86,8 @@ private val WITH_WEEK_OVER_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
   Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
   Variant(Shape.WIDE, 262, 236, ring = 112, streakSize = 48, countSize = 30),
-  Variant(Shape.DECKS_BELOW, 220, 300, ring = 64, streakSize = 32, countSize = 18),
-  Variant(Shape.DECKS_BELOW, 220, 340, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.DECKS_BELOW, 250, 300, ring = 64, streakSize = 32, countSize = 18),
+  Variant(Shape.DECKS_BELOW, 250, 340, ring = 84, streakSize = 40, countSize = 22),
   Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
 )
 
@@ -124,9 +125,13 @@ internal class WidgetViews(
     return RemoteViews(draw(landscape), draw(portrait))
   }
 
-  /** The rule Android 12 applies: the largest that fits, or else the smallest. */
+  /**
+   * The rule Android 12 applies: of those that fit, the nearest in size, or else the
+   * smallest. Its documentation says the largest, but its code does this.
+   */
   private fun bestFit(width: Int, height: Int): Variant =
-    variants.filter { it.minWidth <= width && it.minHeight <= height }.maxByOrNull { it.area }
+    variants.filter { it.minWidth <= width && it.minHeight <= height }
+      .minByOrNull { square(width - it.minWidth) + square(height - it.minHeight) }
       ?: variants.minBy { it.area }
 
   private fun draw(variant: Variant): RemoteViews {
@@ -353,5 +358,7 @@ private fun lookOf(status: Status?): Look = when (status) {
     label = R.color.drilly_widget_text
   )
 }
+
+private fun square(n: Int): Int = n * n
 
 private fun visibleIf(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
