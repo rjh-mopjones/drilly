@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
+  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -29,6 +30,7 @@ import { WebView, type WebViewNavigation } from "react-native-webview";
  */
 
 const REMOTE_URL = "https://drilly-delta-brown.vercel.app";
+const HOST = new URL(REMOTE_URL).host;
 
 /** Matches the dark theme's `bg` colour so the splash + safe-area flush. */
 const BG = "#0b0d12";
@@ -108,9 +110,12 @@ export function NativeWebViewShell() {
           // Anything off-host opens in the system browser instead.
           onShouldStartLoadWithRequest={(req) => {
             try {
-              const u = new URL(req.url);
-              const home = new URL(REMOTE_URL);
-              return u.host === home.host;
+              const { host, protocol } = new URL(req.url);
+              if (host === HOST) return true;
+              if (protocol === "https:" || protocol === "http:") {
+                Linking.openURL(req.url).catch(() => {});
+              }
+              return false;
             } catch {
               return true;
             }
