@@ -17,7 +17,15 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import java.util.Calendar
 
-private enum class Shape { PILL, TALL, WIDE }
+private enum class Shape {
+  PILL,
+  TALL,
+  WIDE,
+  /** A tall card with the decks beside it, in place of the week. */
+  DECKS_BESIDE,
+  /** A wide card with the decks under the week. */
+  DECKS_BELOW
+}
 
 /**
  * A layout and the smallest widget, in dp, that it fits. RemoteViews cannot
@@ -40,17 +48,36 @@ private class Variant(
   val area get() = minWidth * minHeight
 }
 
-private val VARIANTS = listOf(
+private val NARROW = listOf(
   Variant(Shape.PILL, 40, 30, ring = 40, streakSize = 20, full = false),
   Variant(Shape.PILL, 166, 30, ring = 40, streakSize = 20),
   Variant(Shape.TALL, 90, 124, ring = 64, streakSize = 24, countSize = 18, full = false),
   Variant(Shape.TALL, 100, 180, ring = 84, streakSize = 28, countSize = 22),
   Variant(Shape.TALL, 130, 230, ring = 112, streakSize = 36, countSize = 30),
-  Variant(Shape.TALL, 164, 280, ring = 140, streakSize = 44, countSize = 38),
+  Variant(Shape.TALL, 164, 280, ring = 140, streakSize = 44, countSize = 38)
+)
+
+private val WITHOUT_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
   Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
   Variant(Shape.WIDE, 262, 236, ring = 112, streakSize = 48, countSize = 30),
   Variant(Shape.WIDE, 290, 280, ring = 136, streakSize = 48, countSize = 36)
+)
+
+/**
+ * The deck heights fit four decks, so the layout does not change as decks come and
+ * go. The larger wide cards are left out: the largest that fits is the one shown, and
+ * they would win over the decks. Android takes at most 16 sizes.
+ */
+private val WITH_DECKS = NARROW + listOf(
+  Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
+  Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.DECKS_BESIDE, 250, 152, ring = 64, streakSize = 24, countSize = 18, full = false),
+  Variant(Shape.DECKS_BESIDE, 250, 180, ring = 84, streakSize = 28, countSize = 22),
+  Variant(Shape.DECKS_BESIDE, 250, 230, ring = 96, streakSize = 32, countSize = 26),
+  Variant(Shape.DECKS_BELOW, 220, 300, ring = 64, streakSize = 32, countSize = 18),
+  Variant(Shape.DECKS_BELOW, 220, 340, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
 )
 
 /** The RemoteViews for one state, at whatever size a widget is. */
@@ -60,12 +87,13 @@ internal class WidgetViews(
   private val now: Calendar
 ) {
   private val look = lookOf(state?.status)
+  private val variants = if (state?.decks.isNullOrEmpty()) WITHOUT_DECKS else WITH_DECKS
   // Variants share bitmaps, which are the bulk of what is sent to the launcher.
   private val rings = mutableMapOf<Int, Bitmap>()
 
   @RequiresApi(Build.VERSION_CODES.S)
   fun forEverySize(): RemoteViews = RemoteViews(
-    VARIANTS.associate { SizeF(it.minWidth.toFloat(), it.minHeight.toFloat()) to draw(it) }
+    variants.associate { SizeF(it.minWidth.toFloat(), it.minHeight.toFloat()) to draw(it) }
   )
 
   /** Before Android 12. The options hold the size in each orientation. */
@@ -83,8 +111,8 @@ internal class WidgetViews(
 
   /** The rule Android 12 applies: the largest that fits, or else the smallest. */
   private fun bestFit(width: Int, height: Int): Variant =
-    VARIANTS.filter { it.minWidth <= width && it.minHeight <= height }.maxByOrNull { it.area }
-      ?: VARIANTS.minBy { it.area }
+    variants.filter { it.minWidth <= width && it.minHeight <= height }.maxByOrNull { it.area }
+      ?: variants.minBy { it.area }
 
   private fun draw(variant: Variant): RemoteViews {
     // With no data there is nothing to put beside the ring of a wide card.
@@ -128,7 +156,7 @@ internal class WidgetViews(
   }
 
   private fun drawCard(views: RemoteViews, shape: Shape, variant: Variant) {
-    val wide = shape == Shape.WIDE
+    val wide = shape == Shape.WIDE || shape == Shape.DECKS_BELOW
     val flame = flameBitmap(context, variant.streakSize * 0.64f, context.getColor(look.accent))
     views.setImageViewBitmap(R.id.drilly_widget_flame, flame)
     views.setViewVisibility(R.id.drilly_widget_label, visibleIf(state != null && (wide || variant.full)))
@@ -151,6 +179,22 @@ internal class WidgetViews(
       context.getString(R.string.drilly_widget_of, state?.quota ?: 0)
     )
     if (wide) drawWeek(views, if (variant.full) state?.week else null)
+    if (shape != Shape.TALL) drawDecks(views, if (shape == Shape.WIDE) emptyList() else state?.decks.orEmpty())
+  }
+
+  private fun drawDecks(views: RemoteViews, decks: List<Deck>) {
+    views.setViewVisibility(R.id.drilly_widget_decks, visibleIf(decks.isNotEmpty()))
+    views.removeAllViews(R.id.drilly_widget_decks)
+    for (deck in decks) {
+      val row = RemoteViews(context.packageName, R.layout.drilly_widget_deck)
+      row.setTextViewText(R.id.drilly_widget_deck_title, deck.title)
+      row.setTextViewText(
+        R.id.drilly_widget_deck_percent,
+        context.getString(R.string.drilly_widget_percent, deck.percent)
+      )
+      row.setProgressBar(R.id.drilly_widget_deck_bar, 100, deck.percent, false)
+      views.addView(R.id.drilly_widget_decks, row)
+    }
   }
 
   private fun drawWeek(views: RemoteViews, week: String?) {
@@ -177,14 +221,14 @@ internal class WidgetViews(
   }
 
   private fun message(shape: Shape): String {
-    val wide = shape == Shape.WIDE
+    val wide = shape == Shape.WIDE || shape == Shape.DECKS_BELOW
     val left = state?.let { it.quota - it.count } ?: 0
     return when (state?.status) {
       null -> context.getString(R.string.drilly_widget_empty)
       Status.IN_PROGRESS -> when (shape) {
         Shape.PILL -> context.getString(R.string.drilly_widget_progress, state.count, state.quota)
-        Shape.TALL -> context.getString(R.string.drilly_widget_to_go, left)
-        Shape.WIDE -> context.resources.getQuantityString(
+        Shape.TALL, Shape.DECKS_BESIDE -> context.getString(R.string.drilly_widget_to_go, left)
+        Shape.WIDE, Shape.DECKS_BELOW -> context.resources.getQuantityString(
           if (state.streak > 0) R.plurals.drilly_widget_to_keep else R.plurals.drilly_widget_to_start,
           left,
           left
@@ -243,7 +287,8 @@ private val LETTERS = listOf(
 private fun layoutOf(shape: Shape): Int = when (shape) {
   Shape.PILL -> R.layout.drilly_widget_pill
   Shape.TALL -> R.layout.drilly_widget_tall
-  Shape.WIDE -> R.layout.drilly_widget_wide
+  Shape.WIDE, Shape.DECKS_BELOW -> R.layout.drilly_widget_wide
+  Shape.DECKS_BESIDE -> R.layout.drilly_widget_beside
 }
 
 @DrawableRes

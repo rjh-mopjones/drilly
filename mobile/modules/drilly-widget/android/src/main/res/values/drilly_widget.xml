@@ -24,6 +24,7 @@
   <string name="drilly_widget_streak">streak</string>
   <string name="drilly_widget_progress">%1$d of %2$d today</string>
   <string name="drilly_widget_of">of %1$d</string>
+  <string name="drilly_widget_percent">%1$d%%</string>
   <string name="drilly_widget_to_go">%1$d to go</string>
   <plurals name="drilly_widget_to_keep">
     <item quantity="one">%1$d card to keep the streak</item>

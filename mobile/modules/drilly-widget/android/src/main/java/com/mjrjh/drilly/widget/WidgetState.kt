@@ -12,6 +12,7 @@ internal const val RISK_HOUR = 18
 
 private const val PAYLOAD_VERSION = 1
 private const val STREAK_DAYS = 4
+private const val MAX_DECKS = 4
 private val WEEK = Regex("[dfmt]{7}")
 private val DAY_KEY = Regex("""\d{4}-\d{2}-\d{2}""")
 
@@ -22,8 +23,13 @@ internal data class Payload(
   val quota: Int,
   val streaks: List<Int>,
   /** Null from a page older than 0.4.1, or if malformed. */
-  val weeks: List<String>?
+  val weeks: List<String>?,
+  /** Empty from a page older than 0.4.2, or if malformed. */
+  val decks: List<Deck>
 )
+
+/** An active deck and its mastery, 0..100. */
+internal data class Deck(val title: String, val percent: Int)
 
 /** Null unless the JSON is a complete payload of the version this app knows. */
 internal fun parsePayload(json: String): Payload? {
@@ -36,7 +42,8 @@ internal fun parsePayload(json: String): Payload? {
       count = parsed.getInt("count"),
       quota = parsed.getInt("quota"),
       streaks = List(streaks.length()) { streaks.getInt(it) },
-      weeks = parseWeeks(parsed.optJSONArray("weeks"))
+      weeks = parseWeeks(parsed.optJSONArray("weeks")),
+      decks = parseDecks(parsed.optJSONArray("decks"))
     )
     val valid = DAY_KEY.matches(payload.day) &&
       payload.count >= 0 &&
@@ -55,6 +62,15 @@ private fun parseWeeks(json: JSONArray?): List<String>? {
   return if (weeks.size == STREAK_DAYS && weeks.all(WEEK::matches)) weeks else null
 }
 
+private fun parseDecks(json: JSONArray?): List<Deck> {
+  if (json == null) return emptyList()
+  val decks = List(minOf(json.length(), MAX_DECKS)) {
+    val deck = json.optJSONObject(it)
+    Deck(deck?.optString("title") ?: "", deck?.optInt("pct", -1) ?: -1)
+  }
+  return if (decks.all { it.title.isNotBlank() && it.percent in 0..100 }) decks else emptyList()
+}
+
 internal enum class Status { IN_PROGRESS, DONE, STREAK_ENDS, FREEZE_USED }
 
 internal data class WidgetState(
@@ -63,7 +79,8 @@ internal data class WidgetState(
   val count: Int,
   val quota: Int,
   /** The seven days ending today, or null when they are not known. */
-  val week: String?
+  val week: String?,
+  val decks: List<Deck>
 )
 
 /** What to show at `now`, which may be days after the payload was stored. */
@@ -82,7 +99,7 @@ internal fun widgetState(payload: Payload, now: Calendar): WidgetState {
   }
   // A payload from a day still to come has a week that does not end today.
   val week = if (payload.day <= dayKey(now)) payload.weeks?.getOrNull(daysOld) else null
-  return WidgetState(status, streak, count, payload.quota, week)
+  return WidgetState(status, streak, count, payload.quota, week, payload.decks)
 }
 
 /**
