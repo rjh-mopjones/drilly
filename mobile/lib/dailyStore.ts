@@ -1,8 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  plannedTitles, recordGrade, type DayLog, type DeckPlan, type DeckTitles,
+  isDayKey, plannedTitles, recordGrade, type DayLog, type DeckPlan, type DeckTitles,
 } from "./daily";
 import { loadDeck, saveDeck, type Label } from "./drill";
+import { serialiser } from "./serialiser";
+import { localChange, markUnsynced } from "./syncState";
 
 /**
  * Storage for the daily drill. The logic is in daily.ts.
@@ -14,21 +16,27 @@ const LOG_KEY = "daily:log";
 const PLAN_KEY = "daily:plan";
 const TITLES_KEY = "daily:titles";
 
-const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
-
 const emptyPlan = (): DeckPlan => ({ active: [], graduated: [], at: 0 });
+
+/**
+ * Every read-then-write of labels, the day log or the plan runs through here,
+ * from the screens and from sync alike, so none can write over another's change.
+ */
+export const updateProgress = serialiser();
+
+/** Keeps what is valid in a stored or synced day log. */
+export function parseDayLog(value: unknown): DayLog {
+  if (!value || typeof value !== "object") return {};
+  const out: DayLog = {};
+  for (const [day, count] of Object.entries(value)) {
+    if (isDayKey(day) && typeof count === "number") out[day] = count;
+  }
+  return out;
+}
 
 export async function loadDayLog(): Promise<DayLog> {
   try {
-    const raw = await AsyncStorage.getItem(LOG_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return {};
-    const out: DayLog = {};
-    for (const [day, count] of Object.entries(parsed as Record<string, unknown>)) {
-      if (DAY_KEY.test(day) && typeof count === "number") out[day] = count;
-    }
-    return out;
+    return parseDayLog(JSON.parse((await AsyncStorage.getItem(LOG_KEY)) ?? "null"));
   } catch {
     return {};
   }
@@ -45,17 +53,20 @@ export async function saveDayLog(log: DayLog): Promise<void> {
 const stringsIn = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((x) => typeof x === "string") : [];
 
+/** Keeps what is valid in a stored or synced plan. */
+export function parsePlan(value: unknown): DeckPlan {
+  if (!value || typeof value !== "object") return emptyPlan();
+  const { active, graduated, at } = value as Partial<Record<keyof DeckPlan, unknown>>;
+  return {
+    active: stringsIn(active),
+    graduated: stringsIn(graduated),
+    at: typeof at === "number" ? at : 0,
+  };
+}
+
 export async function loadPlan(): Promise<DeckPlan> {
   try {
-    const raw = await AsyncStorage.getItem(PLAN_KEY);
-    if (!raw) return emptyPlan();
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return emptyPlan();
-    return {
-      active: stringsIn(parsed.active),
-      graduated: stringsIn(parsed.graduated),
-      at: typeof parsed.at === "number" ? parsed.at : 0,
-    };
+    return parsePlan(JSON.parse((await AsyncStorage.getItem(PLAN_KEY)) ?? "null"));
   } catch {
     return emptyPlan();
   }
@@ -70,12 +81,22 @@ export async function savePlan(plan: DeckPlan): Promise<void> {
 }
 
 /** Change the stored plan, starting from what is stored now. */
-export async function updatePlan(
+export function updatePlan(
   change: (plan: DeckPlan) => DeckPlan,
 ): Promise<DeckPlan> {
-  const next = change(await loadPlan());
-  await savePlan(next);
-  return next;
+  return updateProgress(async () => {
+    const plan = await loadPlan();
+    const next = change(plan);
+    if (next.at !== plan.at) await noteLocalChange();
+    await savePlan(next);
+    return next;
+  });
+}
+
+/** Called before the write, so an app closed between the two still syncs. */
+async function noteLocalChange(): Promise<void> {
+  await markUnsynced();
+  localChange.emit();
 }
 
 async function loadTitles(): Promise<DeckTitles> {
@@ -119,8 +140,6 @@ export async function rememberTitles(
   return titles;
 }
 
-let lastSave: Promise<unknown> = Promise.resolve();
-
 /**
  * Save one grade: the card's label, and the day log it may count toward.
  * Every drill session goes through here, so a card counts once a day however
@@ -137,13 +156,12 @@ export function saveGrade(
   label: Label,
   now: number,
 ): Promise<DayLog> {
-  const save = lastSave.then(async () => {
+  return updateProgress(async () => {
+    await noteLocalChange();
     const recs = await loadDeck(sourceId);
     const log = recordGrade(await loadDayLog(), recs[cardKey], now);
     await saveDeck(sourceId, { ...recs, [cardKey]: { label, at: now } });
     await saveDayLog(log);
     return log;
   });
-  lastSave = save.catch(() => {});
-  return save;
 }

@@ -1,22 +1,28 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  mergeDayLogs, mergePlans, recountLog, type DayLog, type DeckPlan,
+} from "./daily";
+import {
+  loadDayLog, loadPlan, parseDayLog, parsePlan, saveDayLog, savePlan, updateProgress,
+} from "./dailyStore";
 import { loadDeck, saveDeck, type DeckRecords, type Record_ } from "./drill";
+import { serialiser } from "./serialiser";
+import {
+  clearUnsynced, getUnsynced, getWord, markUnsynced, normalise, progressMerged,
+  setLastSynced, setWord, SYNCED_KEY, WORD_KEY,
+} from "./syncState";
 
 /**
- * Sync Drill progress under a memorable word.
+ * Sync Drill progress, the day log and the deck plan under a memorable word.
  *
  * The word is the only credential. It is normalised on every path so that
  * "Cache-Coherence" and " cache-coherence " are the same account rather than
  * two, which would otherwise be a silent way to lose your progress.
  */
 
-const WORD_KEY = "drill:syncWord";
-const SYNCED_KEY = "drill:lastSynced";
 export const MIN_WORD = 8;
-
-/** Lowercase and trim. Must stay in step with the API's WORD regex. */
-export function normalise(w: string): string {
-  return w.trim().toLowerCase();
-}
+/** A request that never settles would hold up every later sync. */
+const TIMEOUT_MS = 30_000;
 
 export function wordError(w: string): string | null {
   const n = normalise(w);
@@ -26,27 +32,26 @@ export function wordError(w: string): string | null {
   return null;
 }
 
-export async function getWord(): Promise<string> {
-  return (await AsyncStorage.getItem(WORD_KEY)) ?? "";
-}
-export async function setWord(w: string): Promise<void> {
-  if (w) await AsyncStorage.setItem(WORD_KEY, normalise(w));
-  else await AsyncStorage.removeItem(WORD_KEY);
-}
-export async function getLastSynced(): Promise<number | null> {
-  const raw = await AsyncStorage.getItem(SYNCED_KEY);
-  return raw ? Number(raw) : null;
-}
-
 export interface Remote {
   exists: boolean;
   cards?: number;
   data?: Record<string, Record_>;
+  /** Missing until a version of the app with the daily drill has synced. */
+  daily?: { log?: unknown; plan?: unknown };
+}
+
+interface Progress {
+  decks: Record<string, DeckRecords>;
+  log: DayLog;
+  plan: DeckPlan;
 }
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
+  const abort = new AbortController();
+  setTimeout(() => abort.abort(), TIMEOUT_MS);
   return fetch(path, {
     ...init,
+    signal: abort.signal,
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
 }
@@ -58,26 +63,22 @@ export async function lookup(word: string): Promise<Remote> {
   return res.json();
 }
 
-export async function push(
-  word: string,
-  all: Record<string, DeckRecords>,
-): Promise<void> {
+async function push(word: string, { decks, log, plan }: Progress): Promise<void> {
   // One flat map across every deck: `sourceId::cardKey`. Flat keeps the merge
   // a single pass and the payload small.
   const flat: Record<string, Record_> = {};
-  for (const [sourceId, recs] of Object.entries(all)) {
+  for (const [sourceId, recs] of Object.entries(decks)) {
     for (const [k, v] of Object.entries(recs)) flat[`${sourceId}::${k}`] = v;
   }
   const res = await call("/api/drill-sync", {
     method: "POST",
-    body: JSON.stringify({ word: normalise(word), data: flat }),
+    body: JSON.stringify({ word: normalise(word), data: flat, daily: { log, plan } }),
   });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Sync failed");
-  await AsyncStorage.setItem(SYNCED_KEY, String(Date.now()));
 }
 
 /** Split a flat remote blob back into per-source records. */
-export function explode(flat: Record<string, Record_>): Record<string, DeckRecords> {
+function explode(flat: Record<string, Record_>): Record<string, DeckRecords> {
   const out: Record<string, DeckRecords> = {};
   for (const [k, v] of Object.entries(flat)) {
     const i = k.indexOf("::");
@@ -89,7 +90,7 @@ export function explode(flat: Record<string, Record_>): Record<string, DeckRecor
 }
 
 /** Last write wins per card, so two devices converge instead of clobbering. */
-export function mergeRecords(mine: DeckRecords, theirs: DeckRecords): DeckRecords {
+function mergeRecords(mine: DeckRecords, theirs: DeckRecords): DeckRecords {
   const out: DeckRecords = { ...theirs };
   for (const [k, v] of Object.entries(mine)) {
     const t = out[k];
@@ -101,7 +102,7 @@ export function mergeRecords(mine: DeckRecords, theirs: DeckRecords): DeckRecord
 /**
  * Deck ids held locally, read from storage rather than the manifest so a deck
  * whose source has since been renamed or dropped still syncs instead of being
- * silently left behind. One getAllKeys on an explicit refresh is fine; the
+ * silently left behind. One getAllKeys per sync is fine; the
  * per-card-key version this avoids is what would make it expensive.
  */
 async function localDeckIds(): Promise<string[]> {
@@ -112,8 +113,38 @@ async function localDeckIds(): Promise<string[]> {
 }
 
 /**
- * Two-way sync: pull, merge per card, then write the merged result to BOTH
- * sides. This is what the refresh button runs.
+ * `merge` keeps the newer of each side. `replace` drops this device's labels for
+ * the remote ones, and its log and plan too when the remote has them.
+ */
+export type Strategy = "merge" | "replace";
+
+/** Combine the pulled progress with what is stored here, and store the result. */
+async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progress> {
+  const replace = strategy === "replace";
+  const theirs = explode(remote.data ?? {});
+  const decks: Record<string, DeckRecords> = {};
+  for (const id of new Set([...(await localDeckIds()), ...Object.keys(theirs)])) {
+    const mine = replace ? {} : await loadDeck(id);
+    decks[id] = mergeRecords(mine, theirs[id] ?? {});
+    await saveDeck(id, decks[id]);
+  }
+
+  let log = await loadDayLog();
+  let plan = await loadPlan();
+  if (remote.daily) {
+    const theirLog = parseDayLog(remote.daily.log);
+    const theirPlan = parsePlan(remote.daily.plan);
+    log = replace ? theirLog : mergeDayLogs(log, theirLog);
+    plan = replace ? theirPlan : mergePlans(plan, theirPlan);
+  }
+  log = recountLog(log, Object.values(decks));
+  await saveDayLog(log);
+  await savePlan(plan);
+  return { decks, log, plan };
+}
+
+/**
+ * Two-way sync: pull, merge, then write the merged result to BOTH sides.
  *
  * It is deliberately not a bare push. Push alone is last-write-wins per
  * *device*: grade on the laptop, then refresh on the phone, and the phone's
@@ -121,27 +152,58 @@ async function localDeckIds(): Promise<string[]> {
  * Merging first means the two converge, which is the whole point of the
  * timestamp already stored on each label.
  *
+ * Only the merge holds up local saves, never the network. A grade made during
+ * the pull is read by the merge. One made later is saved on top of the merge,
+ * and sets the unsynced flag to a new value, so this sync leaves it set.
+ */
+async function syncWord(word: string, strategy: Strategy): Promise<{ cards: number }> {
+  const remote = await lookup(word);
+  const { seen, merged } = await updateProgress(async () => ({
+    seen: await getUnsynced(),
+    merged: await mergeIntoLocal(remote, strategy),
+  }));
+  progressMerged.emit();
+  await push(word, merged);
+  await setLastSynced(Date.now());
+  await updateProgress(() => clearUnsynced(seen));
+  const cards = Object.values(merged.decks).reduce(
+    (n, recs) => n + Object.keys(recs).length,
+    0,
+  );
+  return { cards };
+}
+
+const oneSyncAtATime = serialiser();
+let waiting: Promise<{ cards: number } | null> | null = null;
+
+/**
+ * Sync under this device's word. Both the automatic sync and the refresh and
+ * "Sync now" buttons run this. Calls made while a sync is running share one
+ * follow-up.
+ *
  * Returns null when no word is set. Drill is ephemeral by default and must not
  * touch the network in that state.
  */
-export async function syncAll(): Promise<{ cards: number } | null> {
-  const word = await getWord();
-  if (!word) return null;
+export function syncAll(): Promise<{ cards: number } | null> {
+  waiting ??= oneSyncAtATime(async () => {
+    waiting = null;
+    const word = await getWord();
+    if (!word) return null;
+    try {
+      return await syncWord(word, "merge");
+    } catch (e) {
+      await updateProgress(markUnsynced);
+      throw e;
+    }
+  });
+  return waiting;
+}
 
-  const remote = await lookup(word);
-  const theirs = explode((remote.data ?? {}) as Record<string, Record_>);
-
-  const ids = new Set([...(await localDeckIds()), ...Object.keys(theirs)]);
-  const merged: Record<string, DeckRecords> = {};
-  let cards = 0;
-  for (const id of ids) {
-    const next = mergeRecords(await loadDeck(id), theirs[id] ?? {});
-    const n = Object.keys(next).length;
-    if (!n) continue;
-    merged[id] = next;
-    cards += n;
-    await saveDeck(id, next);
-  }
-  await push(word, merged);
-  return { cards };
+/** Sync under a new word, and keep it as this device's word if that works. */
+export function connect(word: string, strategy: Strategy): Promise<{ cards: number }> {
+  return oneSyncAtATime(async () => {
+    const result = await syncWord(word, strategy);
+    await setWord(word);
+    return result;
+  });
 }

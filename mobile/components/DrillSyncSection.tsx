@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, Pressable, TextInput, StyleSheet, ActivityIndicator } from "react-native";
-import { loadDeck, saveDeck, type DeckRecords } from "../lib/drill";
+import { loadDeck } from "../lib/drill";
 import {
-  explode, getLastSynced, getWord, lookup, mergeRecords, normalise, push,
-  setWord, wordError, MIN_WORD,
+  connect, lookup, syncAll, wordError, MIN_WORD, type Strategy,
 } from "../lib/drillSync";
 import { useManifest } from "../lib/manifest";
+import { getLastSynced, getWord, normalise, setWord } from "../lib/syncState";
 import { useTheme, MONO_FONT, type Palette } from "../lib/theme";
 import { formatRelativeTime } from "../lib/storage";
 
@@ -37,17 +37,10 @@ export function DrillSyncSection() {
     [sources],
   );
 
-  const readAll = useCallback(async () => {
-    const all: Record<string, DeckRecords> = {};
+  const countCards = useCallback(async () => {
     let n = 0;
-    for (const id of deckIds) {
-      const r = await loadDeck(id);
-      if (Object.keys(r).length) {
-        all[id] = r;
-        n += Object.keys(r).length;
-      }
-    }
-    return { all, n };
+    for (const id of deckIds) n += Object.keys(await loadDeck(id)).length;
+    return n;
   }, [deckIds]);
 
   useEffect(() => {
@@ -55,7 +48,7 @@ export function DrillSyncSection() {
     (async () => {
       const w = await getWord();
       const s = await getLastSynced();
-      const { n } = await readAll();
+      const n = await countCards();
       if (cancelled) return;
       setSaved(w);
       setSynced(s);
@@ -63,7 +56,7 @@ export function DrillSyncSection() {
       setMode(w ? "on" : "off");
     })();
     return () => { cancelled = true; };
-  }, [readAll]);
+  }, [countCards]);
 
   // Debounced availability / existence check. One call serves both flows,
   // because with a single credential they are the same question.
@@ -84,28 +77,16 @@ export function DrillSyncSection() {
   }, [word, mode]);
 
   const finish = useCallback(
-    async (strategy: "merge" | "replace" | "new") => {
+    async (strategy: Strategy) => {
       const n = normalise(word);
       setBusy(true);
       setError(null);
       try {
-        if (strategy !== "new") {
-          const r = await lookup(n);
-          const theirs = explode((r.data ?? {}) as never);
-          for (const id of new Set([...deckIds, ...Object.keys(theirs)])) {
-            const mine = await loadDeck(id);
-            const next =
-              strategy === "replace" ? (theirs[id] ?? {}) : mergeRecords(mine, theirs[id] ?? {});
-            await saveDeck(id, next);
-          }
-        }
-        const { all, n: count } = await readAll();
-        await push(n, all);
-        await setWord(n);
+        const { cards } = await connect(n, strategy);
         // The word decides which private sources this device can see.
         void refreshManifest().catch(() => {});
         setSaved(n);
-        setLocalCards(count);
+        setLocalCards(cards);
         setSynced(Date.now());
         setMode("on");
         setWordInput("");
@@ -115,23 +96,23 @@ export function DrillSyncSection() {
         setBusy(false);
       }
     },
-    [word, deckIds, readAll, refreshManifest],
+    [word, refreshManifest],
   );
 
   const syncNow = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
-      const { all, n } = await readAll();
-      await push(saved, all);
-      setLocalCards(n);
+      const result = await syncAll();
+      if (!result) return;
+      setLocalCards(result.cards);
       setSynced(Date.now());
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
-  }, [saved, readAll]);
+  }, []);
 
   const n = normalise(word);
   const lenErr = wordError(word);
@@ -203,7 +184,7 @@ export function DrillSyncSection() {
           <View style={styles.row}>
             <Pressable
               disabled={!ready || busy || remote?.exists !== false}
-              onPress={() => finish("new")}
+              onPress={() => finish("merge")}
               style={[styles.button, styles.accent, (!ready || remote?.exists !== false) && styles.disabled]}
             >
               <Text style={[styles.buttonText, styles.accentText]}>Start tracking</Text>

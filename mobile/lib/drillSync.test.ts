@@ -1,0 +1,177 @@
+import { beforeEach, expect, mock, spyOn, test } from "bun:test";
+
+const storage = new Map<string, string>();
+mock.module("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async (k: string) => storage.get(k) ?? null,
+    setItem: async (k: string, v: string) => { storage.set(k, v); },
+    removeItem: async (k: string) => { storage.delete(k); },
+    getAllKeys: async () => [...storage.keys()],
+  },
+}));
+
+const { syncIfUnsynced } = await import("./autoSync");
+const { dayKey } = await import("./daily");
+const { loadDayLog, loadPlan, saveGrade, updatePlan } = await import("./dailyStore");
+const { loadDeck } = await import("./drill");
+const { connect, syncAll } = await import("./drillSync");
+const { getUnsynced, getWord, markUnsynced, setWord } = await import("./syncState");
+
+const WORD = "example-word";
+const NOW = new Date(2026, 5, 18, 12).getTime();
+const TODAY = dayKey(NOW);
+const easy = (at: number) => ({ label: "easy" as const, at });
+
+type Body = {
+  data: Record<string, { label: string; at: number }>;
+  daily: { log: Record<string, number>; plan: { active: string[]; graduated: string[]; at: number } };
+};
+
+/** What the server holds, and the requests it was sent, in order. */
+let remote: Partial<Body> | null;
+let requests: string[];
+/** Runs while a request is in flight, before the server acts on it. */
+let during: (method: string) => unknown;
+
+globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+  const method = init?.method ?? "GET";
+  requests.push(method);
+  await during(method);
+  if (method === "GET") return Response.json({ exists: !!remote, ...remote });
+  const { data, daily } = JSON.parse(String(init?.body)) as Body;
+  remote = { data, daily };
+  return Response.json({ ok: true });
+}) as typeof fetch;
+
+beforeEach(async () => {
+  storage.clear();
+  remote = null;
+  requests = [];
+  during = () => {};
+  await setWord(WORD);
+});
+
+test("without a word, nothing is sent and nothing is flagged", async () => {
+  await setWord("");
+  await saveGrade("deck", "a", "easy", NOW);
+  expect(await syncAll()).toBeNull();
+  await syncIfUnsynced();
+  expect(requests).toEqual([]);
+  expect(await getUnsynced()).toBeNull();
+});
+
+test("first sync of a word that has cards but no daily blob", async () => {
+  remote = { data: { "deck::b": easy(NOW) } };
+  await updatePlan(() => ({ active: ["deck"], graduated: [], at: NOW }));
+  await saveGrade("deck", "a", "easy", NOW);
+
+  expect(await syncAll()).toEqual({ cards: 2 });
+
+  const plan = { active: ["deck"], graduated: [], at: NOW };
+  expect(remote).toEqual({
+    data: { "deck::a": easy(NOW), "deck::b": easy(NOW) },
+    daily: { log: { [TODAY]: 2 }, plan },
+  });
+  expect(await loadDeck("deck")).toEqual({ a: easy(NOW), b: easy(NOW) });
+  expect(await loadDayLog()).toEqual({ [TODAY]: 2 });
+  expect(await loadPlan()).toEqual(plan);
+  expect(await getUnsynced()).toBeNull();
+});
+
+test("the newer plan and the larger counts win on both sides", async () => {
+  const theirs = { active: ["other"], graduated: ["deck"], at: NOW };
+  remote = { data: {}, daily: { log: { "2026-06-01": 100 }, plan: theirs } };
+  await updatePlan(() => ({ active: ["deck"], graduated: [], at: NOW - 1 }));
+  await syncAll();
+  expect(await loadPlan()).toEqual(theirs);
+  expect(await loadDayLog()).toEqual({ "2026-06-01": 100 });
+  expect(remote.daily).toEqual({ log: { "2026-06-01": 100 }, plan: theirs });
+});
+
+test("deck titles are never sent", async () => {
+  storage.set("daily:titles", JSON.stringify({ deck: "Deck title" }));
+  await syncAll();
+  expect(JSON.stringify(remote)).not.toContain("Deck title");
+});
+
+test("a grade made during the pull is merged and sent", async () => {
+  remote = { data: { "deck::b": easy(NOW) } };
+  during = (method) => method === "GET" && saveGrade("deck", "a", "hard", NOW);
+  await syncAll();
+  expect(Object.keys(await loadDeck("deck")).sort()).toEqual(["a", "b"]);
+  expect(remote?.data).toHaveProperty("deck::a");
+  expect(await getUnsynced()).toBeNull();
+});
+
+test("a grade queued while the merge runs is saved on top of it", async () => {
+  remote = { data: { "deck::b": easy(NOW) } };
+  let grade: Promise<unknown> | undefined;
+  const getItem = storage.get.bind(storage);
+  // The merge is the first to read the deck, so this lands inside it.
+  const read = spyOn(storage, "get").mockImplementation((k) => {
+    if (k === "drill:deck") grade ??= saveGrade("deck", "a", "hard", NOW);
+    return getItem(k);
+  });
+  await syncAll();
+  await grade;
+  read.mockRestore();
+  expect(Object.keys(await loadDeck("deck")).sort()).toEqual(["a", "b"]);
+  expect(await loadDayLog()).toEqual({ [TODAY]: 2 });
+  expect(await getUnsynced()).not.toBeNull();
+});
+
+test("a grade made during the push survives and stays flagged for the next sync", async () => {
+  await saveGrade("deck", "a", "easy", NOW);
+  during = (method) => method === "POST" && saveGrade("deck", "b", "hard", NOW);
+  await syncAll();
+  expect(Object.keys(await loadDeck("deck")).sort()).toEqual(["a", "b"]);
+  expect(remote?.data).not.toHaveProperty("deck::b");
+  expect(await getUnsynced()).not.toBeNull();
+
+  during = () => {};
+  await syncIfUnsynced();
+  expect(remote?.data).toHaveProperty("deck::b");
+  expect(await getUnsynced()).toBeNull();
+});
+
+test("calls during a sync share one follow-up, and syncs never overlap", async () => {
+  let more: Promise<unknown>[] = [];
+  during = () => { if (!more.length) more = [syncAll(), syncAll(), syncAll()]; };
+  await syncAll();
+  await Promise.all(more);
+  expect(requests).toEqual(["GET", "POST", "GET", "POST"]);
+});
+
+test("a failed sync flags the device, stays quiet, and the next one retries", async () => {
+  const warn = spyOn(console, "warn").mockImplementation(() => {});
+  during = () => { throw new Error("offline"); };
+  await expect(syncAll()).rejects.toThrow("offline");
+  expect(await getUnsynced()).not.toBeNull();
+  await syncIfUnsynced();
+  expect(warn).toHaveBeenCalledTimes(1);
+  warn.mockRestore();
+
+  during = () => {};
+  await syncIfUnsynced();
+  expect(remote).not.toBeNull();
+  expect(await getUnsynced()).toBeNull();
+});
+
+test("the unsynced flag is not taken for a deck", async () => {
+  await markUnsynced();
+  expect(await syncAll()).toEqual({ cards: 0 });
+  expect(remote?.data).toEqual({});
+});
+
+test("connecting with replace takes the remote progress whole", async () => {
+  await setWord("");
+  const plan = { active: ["other"], graduated: [], at: 1 };
+  remote = { data: { "deck::b": easy(NOW) }, daily: { log: {}, plan } };
+  await updatePlan(() => ({ active: ["deck"], graduated: [], at: NOW }));
+  await saveGrade("deck", "a", "hard", NOW);
+  await connect(WORD, "replace");
+  expect(await loadDeck("deck")).toEqual({ b: easy(NOW) });
+  expect(await loadPlan()).toEqual(plan);
+  expect(await loadDayLog()).toEqual({ [TODAY]: 1 });
+  expect(await getWord()).toBe(WORD);
+});

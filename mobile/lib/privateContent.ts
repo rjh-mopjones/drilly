@@ -1,4 +1,4 @@
-import { getWord } from "./drillSync";
+import { getWord } from "./syncState";
 import type { SourceConfig } from "./parser";
 
 /**
