@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import Markdown from "react-native-markdown-display";
 import * as Clipboard from "expo-clipboard";
 import { markdownRules } from "./CodeBlock";
@@ -54,7 +54,11 @@ export function DrillCard({ sourceId, card, onGrade, onExit }: Props) {
 
   // Same keyboard contract the reader already uses: Space reveals, and here
   // 1/2/3 grade and C copies. Guarded against text inputs exactly as ItemView does.
-  useEffect(() => {
+  //
+  // Only while the screen is focused: the stack keeps screens mounted under the
+  // current one, and a session left there would otherwise grade its own card on
+  // the same key press.
+  useFocusEffect(useCallback(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -70,7 +74,7 @@ export function DrillCard({ sourceId, card, onGrade, onExit }: Props) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [flipped, onGrade, onExit, copyCard]);
+  }, [flipped, onGrade, onExit, copyCard]));
 
   return (
     <>
