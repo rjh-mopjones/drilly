@@ -4,6 +4,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSource } from "../../lib/manifest";
 import { useSourceItems } from "../../lib/useSourceItems";
 import { DrillCard } from "../../components/DrillCard";
+import { LabelBar } from "../../components/LabelBar";
 import {
   cardsFor, filterCards, loadDeck, resetDeck, saveDeck, shuffle, statsFor,
   type Card, type DeckRecords, type Filter, type Label,
@@ -110,12 +111,7 @@ export default function DrillSession() {
             <Text style={styles.dim}>Loading…</Text>
           ) : (
             <>
-              <View style={styles.stack}>
-                {stats.hard > 0 && <View style={{ flex: stats.hard, backgroundColor: HARD }} />}
-                {stats.medium > 0 && <View style={{ flex: stats.medium, backgroundColor: MEDIUM }} />}
-                {stats.easy > 0 && <View style={{ flex: stats.easy, backgroundColor: EASY }} />}
-                {stats.unseen > 0 && <View style={{ flex: stats.unseen, backgroundColor: palette.border }} />}
-              </View>
+              <LabelBar stats={stats} style={styles.stack} />
               <Text style={styles.legend}>
                 {stats.hard} hard · {stats.medium} medium · {stats.easy} easy
                 {stats.unseen ? ` · ${stats.unseen} new` : ""}
@@ -252,10 +248,7 @@ function makeStyles(p: Palette) {
       alignSelf: "center",
     },
     dim: { color: p.textMuted, fontSize: 14 },
-    stack: {
-      flexDirection: "row", height: 7, borderRadius: 4, overflow: "hidden",
-      marginBottom: 6, backgroundColor: p.border,
-    },
+    stack: { marginBottom: 6 },
     legend: { color: p.textMuted, fontSize: 11.5, fontFamily: MONO_FONT, marginBottom: 18 },
     deckName: { color: p.textStrong, fontSize: 16, fontWeight: "600" },
     btn: {

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   View,
   Text,
@@ -8,79 +8,21 @@ import {
   Platform,
   useWindowDimensions,
 } from "react-native";
-import { Stack, router, useFocusEffect } from "expo-router";
-import { useManifest } from "../../lib/manifest";
-import { loadDeck, statsFor, type DeckStats } from "../../lib/drill";
+import { Stack, router } from "expo-router";
+import { LabelBar } from "../../components/LabelBar";
+import { seenCount, statsFromRecords } from "../../lib/deckStats";
+import { useDrillDecks } from "../../lib/useDrillDecks";
 import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
 
-/**
- * Drill deck list — every drillable source, weakest known first.
- *
- * Card totals come from `drillCards` in the manifest (see
- * scripts/backfill-drill-counts.ts) rather than from parsing: opening this
- * screen must not cost ~50 markdown parses. Sources without that field are not
- * question-shaped and never appear.
- */
+/** Drill deck list — every drillable source, weakest known first. */
 export default function DrillIndex() {
   const palette = useTheme();
   const styles = useMemo(() => makeStyles(palette), [palette]);
-  const { sources } = useManifest();
+  const { decks, stats } = useDrillDecks();
   const { width } = useWindowDimensions();
   // The desktop sidebar carries its own settings icon, so a second one in this
   // header is a duplicate. Same width check as app/settings.tsx.
   const isDesktop = Platform.OS === "web" && width >= 900;
-  const [stats, setStats] = useState<Record<string, DeckStats>>({});
-
-  const decks = useMemo(
-    () => sources.filter((s) => typeof s.drillCards === "number" && s.drillCards > 0),
-    [sources],
-  );
-
-  // Re-read on focus so returning from a session shows the new numbers.
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      (async () => {
-        const next: Record<string, DeckStats> = {};
-        for (const s of decks) {
-          const recs = await loadDeck(s.id);
-          const total = s.drillCards ?? 0;
-          let hard = 0, medium = 0, easy = 0;
-          for (const r of Object.values(recs)) {
-            if (r.label === "hard") hard++;
-            else if (r.label === "medium") medium++;
-            else easy++;
-          }
-          next[s.id] = {
-            total, hard, medium, easy,
-            unseen: Math.max(0, total - hard - medium - easy),
-            mastery: total ? (easy + medium * 0.5) / total : 0,
-          };
-        }
-        if (!cancelled) setStats(next);
-      })();
-      return () => { cancelled = true; };
-    }, [decks]),
-  );
-
-  // Weakest-first, but only among decks actually attempted. Ranking on mastery
-  // alone put untouched decks at the top: mastery is 0 both for a deck of
-  // all-hards and for one never opened, so the two tied and manifest order
-  // broke the tie. Weakness is instead the weighted count of what you got
-  // wrong (hard = 1, medium = 0.5), and an unattempted deck scores -1 so it
-  // sorts below every attempted one — there is nothing known to be weak in it.
-  const ordered = useMemo(() => {
-    const weakness = (id: string) => {
-      const st = stats[id];
-      if (!st) return UNATTEMPTED;
-      const seen = st.hard + st.medium + st.easy;
-      return seen ? st.hard + st.medium * 0.5 : UNATTEMPTED;
-    };
-    return decks
-      .map((s, i) => ({ s, i, w: weakness(s.id) }))
-      .sort((a, b) => b.w - a.w || a.i - b.i)
-      .map((x) => x.s);
-  }, [decks, stats]);
 
   const totalCards = decks.reduce((n, s) => n + (s.drillCards ?? 0), 0);
 
@@ -112,9 +54,9 @@ export default function DrillIndex() {
           {decks.length} decks · {totalCards.toLocaleString()} cards
         </Text>
 
-        {ordered.map((s) => {
-          const st = stats[s.id];
+        {decks.map((s) => {
           const total = s.drillCards ?? 0;
+          const st = stats[s.id] ?? statsFromRecords(total, {});
           return (
             <Pressable
               key={s.id}
@@ -125,14 +67,9 @@ export default function DrillIndex() {
                 <Text style={styles.deckName}>{s.title}</Text>
                 <Text style={styles.deckCount}>{total}</Text>
               </View>
-              <View style={styles.stack}>
-                <Seg n={st?.hard ?? 0} total={total} color={HARD} />
-                <Seg n={st?.medium ?? 0} total={total} color={MEDIUM} />
-                <Seg n={st?.easy ?? 0} total={total} color={EASY} />
-                <Seg n={st?.unseen ?? total} total={total} color={palette.border} />
-              </View>
+              <LabelBar stats={st} style={styles.stack} />
               <Text style={styles.legend}>
-                {st && st.hard + st.medium + st.easy > 0
+                {seenCount(st) > 0
                   ? `${st.hard} hard · ${st.medium} medium · ${st.easy} easy` +
                     (st.unseen ? ` · ${st.unseen} new` : "")
                   : `${total} not yet seen`}
@@ -150,15 +87,6 @@ export default function DrillIndex() {
       </ScrollView>
     </View>
   );
-}
-
-// Sentinel rank for a deck with no labels at all, below every real weakness
-// score (the lowest of which is 0, an attempted deck graded entirely easy).
-const UNATTEMPTED = -1;
-
-function Seg({ n, total, color }: { n: number; total: number; color: string }) {
-  if (!n || !total) return null;
-  return <View style={{ flex: n / total, backgroundColor: color }} />;
 }
 
 function Key({
@@ -216,15 +144,7 @@ function makeStyles(p: Palette) {
     deckTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
     deckName: { color: p.textStrong, fontSize: 15, fontWeight: "600", flexShrink: 1 },
     deckCount: { color: p.textMuted, fontSize: 12, fontFamily: MONO_FONT },
-    stack: {
-      flexDirection: "row",
-      height: 7,
-      borderRadius: 4,
-      overflow: "hidden",
-      marginTop: 8,
-      marginBottom: 6,
-      backgroundColor: p.border,
-    },
+    stack: { marginTop: 8, marginBottom: 6 },
     legend: { color: p.textMuted, fontSize: 11, fontFamily: MONO_FONT },
     key: {
       flexDirection: "row",

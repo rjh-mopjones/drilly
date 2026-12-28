@@ -22,6 +22,27 @@ export function invalidateSourceItemsCache(sourceId?: string) {
 }
 
 /**
+ * Load and parse a source's items, from the cache when they are there. Rejects
+ * if the source cannot be loaded. Concurrent calls share one load.
+ */
+export function loadSourceItems(source: SourceConfig): Promise<Pattern[]> {
+  const cached = itemCache.get(source.id);
+  if (cached) return Promise.resolve(cached);
+  let promise = inflight.get(source.id);
+  if (!promise) {
+    promise = (async () => {
+      const md = await loadSource(source);
+      const parsed = parseContent(md, source);
+      itemCache.set(source.id, parsed);
+      inflight.delete(source.id);
+      return parsed;
+    })();
+    inflight.set(source.id, promise);
+  }
+  return promise;
+}
+
+/**
  * Lazily load and parse a source's items. Returns `null` while loading,
  * `[]` on error, or the parsed Pattern[] when ready. Suppressed via
  * `enabled = false` so the sidebar only pays the parse cost for sources
@@ -44,18 +65,7 @@ export function useSourceItems(
       return;
     }
     let cancelled = false;
-    let promise = inflight.get(source.id);
-    if (!promise) {
-      promise = (async () => {
-        const md = await loadSource(source);
-        const parsed = parseContent(md, source);
-        itemCache.set(source.id, parsed);
-        inflight.delete(source.id);
-        return parsed;
-      })();
-      inflight.set(source.id, promise);
-    }
-    promise
+    loadSourceItems(source)
       .then((parsed) => {
         if (!cancelled) setItems(parsed);
       })
