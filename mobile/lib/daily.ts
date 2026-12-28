@@ -12,7 +12,7 @@ import type { WidgetOptions } from "./widgetOptions";
 
 export const DAILY_QUOTA = 100;
 /** Cards in a session started after the quota is met. */
-export const EXTRA_BATCH = 20;
+export const EXTRA_BATCH = 50;
 /** Share of the day's cards taken from graduated decks. */
 export const REVIEW_SHARE = 0.1;
 export const MAX_ACTIVE = 4;
