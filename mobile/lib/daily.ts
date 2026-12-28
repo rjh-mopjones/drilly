@@ -1,0 +1,374 @@
+import type { Card, DeckRecords, Label, Record_ } from "./drill";
+
+/**
+ * Daily drill: a quota of cards a day, a streak for meeting it, and decks that
+ * graduate once they are known.
+ *
+ * Everything here is pure. The clock and the randomness are parameters, and
+ * drill.ts is imported for its types only, because importing it at runtime pulls
+ * in AsyncStorage. Persistence lives in dailyStore.ts.
+ */
+
+export const DAILY_QUOTA = 100;
+/** Share of the day's cards taken from graduated decks. */
+export const REVIEW_SHARE = 0.1;
+export const MAX_ACTIVE = 4;
+export const FREEZES_PER_WEEK = 1;
+export const GRADUATION_MASTERY = 0.8;
+export const FRESH_DAYS = 30;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// ---------------------------------------------------------------------------
+// Days
+// ---------------------------------------------------------------------------
+
+/** The device-local calendar date, as "YYYY-MM-DD". */
+export function dayKey(ts: number): string {
+  const d = new Date(ts);
+  const year = String(d.getFullYear()).padStart(4, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Noon, `days` calendar days before `ts`. Stepping by calendar day rather than
+ * 24 hours keeps a clock change from skipping or repeating a date.
+ */
+function daysBefore(ts: number, days: number): number {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days, 12).getTime();
+}
+
+/** The Monday that starts the week containing `ts`. */
+function weekKey(ts: number): string {
+  const daysSinceMonday = (new Date(ts).getDay() + 6) % 7;
+  return dayKey(daysBefore(ts, daysSinceMonday));
+}
+
+// ---------------------------------------------------------------------------
+// Day log
+// ---------------------------------------------------------------------------
+
+/**
+ * Cards graded per local day. Stored instead of a streak counter because two
+ * devices cannot merge two counters, but can merge two logs.
+ */
+export type DayLog = Record<string, number>;
+
+/** `prev` is the card's record from before the grade being counted. */
+export function countsTowardToday(prev: Record_ | undefined, now: number): boolean {
+  return !prev || dayKey(prev.at) !== dayKey(now);
+}
+
+export function recordGrade(
+  log: DayLog,
+  prev: Record_ | undefined,
+  now: number,
+): DayLog {
+  if (!countsTowardToday(prev, now)) return { ...log };
+  const today = dayKey(now);
+  return { ...log, [today]: (log[today] ?? 0) + 1 };
+}
+
+/** The larger count per day, so merging the same log twice changes nothing. */
+export function mergeDayLogs(a: DayLog, b: DayLog): DayLog {
+  const out: DayLog = { ...a };
+  for (const [day, count] of Object.entries(b)) {
+    out[day] = Math.max(out[day] ?? 0, count);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Streak
+// ---------------------------------------------------------------------------
+
+export interface Streak {
+  /** Done days in the current run. Frozen days are not counted. */
+  current: number;
+  todayCount: number;
+  todayDone: boolean;
+  /** Missed days a freeze covered inside the current run, newest first. */
+  frozenDays: string[];
+}
+
+export function streakFor(
+  log: DayLog,
+  now: number,
+  quota: number = DAILY_QUOTA,
+): Streak {
+  const todayCount = log[dayKey(now)] ?? 0;
+  const todayDone = todayCount >= quota;
+
+  let current = todayDone ? 1 : 0;
+  const frozenDays: string[] = [];
+  // Freezes since the last done day. They only join the streak once an earlier
+  // done day is reached, so a freeze can never be the oldest day in it.
+  let pendingFreezes: string[] = [];
+  const freezesUsed: Record<string, number> = {};
+
+  for (let back = 1; ; back++) {
+    const ts = daysBefore(now, back);
+    const day = dayKey(ts);
+
+    if ((log[day] ?? 0) >= quota) {
+      current++;
+      frozenDays.push(...pendingFreezes);
+      pendingFreezes = [];
+      continue;
+    }
+
+    const week = weekKey(ts);
+    const used = freezesUsed[week] ?? 0;
+    if (used >= FREEZES_PER_WEEK) break;
+    freezesUsed[week] = used + 1;
+    pendingFreezes.push(day);
+  }
+
+  return { current, todayCount, todayDone, frozenDays };
+}
+
+export type DayStatus = "done" | "frozen" | "missed" | "today";
+
+export interface DayView {
+  day: string;
+  count: number;
+  status: DayStatus;
+}
+
+/** The last 7 local days, oldest first, ending today. */
+export function weekView(
+  log: DayLog,
+  now: number,
+  quota: number = DAILY_QUOTA,
+): DayView[] {
+  const { frozenDays } = streakFor(log, now, quota);
+  const today = dayKey(now);
+
+  const statusOf = (day: string, count: number): DayStatus => {
+    if (count >= quota) return "done";
+    if (day === today) return "today";
+    return frozenDays.includes(day) ? "frozen" : "missed";
+  };
+
+  return [6, 5, 4, 3, 2, 1, 0].map((back) => {
+    const day = dayKey(daysBefore(now, back));
+    const count = log[day] ?? 0;
+    return { day, count, status: statusOf(day, count) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Deck plan
+// ---------------------------------------------------------------------------
+
+export interface DeckPlan {
+  /** Source ids being drilled now, at most MAX_ACTIVE. */
+  active: string[];
+  /** Source ids known well enough to only trickle reviews. */
+  graduated: string[];
+  /** When the plan last changed. Decides which device's plan wins a merge. */
+  at: number;
+}
+
+const without = (ids: string[], id: string) => ids.filter((x) => x !== id);
+
+export function addActive(plan: DeckPlan, id: string, now: number): DeckPlan {
+  if (plan.active.includes(id) || plan.active.length >= MAX_ACTIVE) {
+    return { ...plan };
+  }
+  return {
+    active: [...plan.active, id],
+    graduated: without(plan.graduated, id),
+    at: now,
+  };
+}
+
+export function removeActive(plan: DeckPlan, id: string, now: number): DeckPlan {
+  if (!plan.active.includes(id)) return { ...plan };
+  return { ...plan, active: without(plan.active, id), at: now };
+}
+
+/** Move an active deck to graduated. */
+export function graduate(plan: DeckPlan, id: string, now: number): DeckPlan {
+  if (!plan.active.includes(id)) return { ...plan };
+  return {
+    active: without(plan.active, id),
+    graduated: [...without(plan.graduated, id), id],
+    at: now,
+  };
+}
+
+/** The newer plan wins whole: a blend of two could exceed MAX_ACTIVE. */
+export function mergePlans(a: DeckPlan, b: DeckPlan): DeckPlan {
+  return b.at > a.at ? { ...b } : { ...a };
+}
+
+// ---------------------------------------------------------------------------
+// Graduation
+// ---------------------------------------------------------------------------
+
+export interface GraduationStatus {
+  graduated: boolean;
+  rules: {
+    allSeen: boolean;
+    noHard: boolean;
+    mastery: boolean;
+    fresh: boolean;
+  };
+  /** 0..1, the same formula as `statsFor` in drill.ts. */
+  mastery: number;
+}
+
+/** `total` is how many cards the deck has, graded or not. */
+export function graduationStatus(
+  total: number,
+  recs: DeckRecords,
+  now: number,
+): GraduationStatus {
+  const records = Object.values(recs);
+  const countOf = (label: Label) => records.filter((r) => r.label === label).length;
+  const mastery =
+    total === 0 ? 0 : (countOf("easy") + 0.5 * countOf("medium")) / total;
+
+  const rules = {
+    allSeen: total > 0 && records.length >= total,
+    noHard: countOf("hard") === 0,
+    mastery: mastery >= GRADUATION_MASTERY,
+    fresh: records.every((r) => now - r.at <= FRESH_DAYS * DAY_MS),
+  };
+  const graduated = rules.allSeen && rules.noHard && rules.mastery && rules.fresh;
+  return { graduated, rules, mastery };
+}
+
+// ---------------------------------------------------------------------------
+// Daily queue
+// ---------------------------------------------------------------------------
+
+export interface DailyDeck {
+  sourceId: string;
+  cards: Card[];
+  recs: DeckRecords;
+}
+
+export interface QueuedCard {
+  sourceId: string;
+  card: Card;
+}
+
+export interface DailyQueueInput {
+  active: DailyDeck[];
+  graduated: DailyDeck[];
+  /** Cards still owed today. */
+  size: number;
+  /** Whether graduated decks contribute review cards. */
+  trickle: boolean;
+  now: number;
+  /** Returns a number in [0, 1), like Math.random. */
+  rng: () => number;
+}
+
+const REGRADE_ORDER: Record<Label, number> = { hard: 0, medium: 1, easy: 2 };
+
+/**
+ * Deal `slots` one at a time round the groups, skipping any that are full.
+ * Whatever a short group cannot use therefore goes to the others.
+ */
+function splitEvenly(slots: number, capacities: number[]): number[] {
+  const shares = capacities.map(() => 0);
+  const available = capacities.reduce((sum, n) => sum + n, 0);
+  let left = Math.min(slots, available);
+  while (left > 0) {
+    for (let i = 0; i < capacities.length && left > 0; i++) {
+      if (shares[i] >= capacities[i]) continue;
+      shares[i]++;
+      left--;
+    }
+  }
+  return shares;
+}
+
+function cardsLeftToday(deck: DailyDeck, now: number): Card[] {
+  return deck.cards.filter((c) => countsTowardToday(deck.recs[c.key], now));
+}
+
+/** Graded cards from every graduated deck, longest-unreviewed first. */
+function pickReviews(decks: DailyDeck[], slots: number, now: number): QueuedCard[] {
+  return decks
+    .flatMap((deck) =>
+      cardsLeftToday(deck, now)
+        .filter((card) => deck.recs[card.key])
+        .map((card) => ({
+          sourceId: deck.sourceId,
+          card,
+          at: deck.recs[card.key].at,
+        })),
+    )
+    .sort((a, b) => a.at - b.at)
+    .slice(0, slots)
+    .map(({ sourceId, card }) => ({ sourceId, card }));
+}
+
+/**
+ * Half unseen cards, half re-grades, so a pile of hard cards cannot starve new
+ * ones or the other way round.
+ */
+function pickFromActive(deck: DailyDeck, slots: number, now: number): QueuedCard[] {
+  const { sourceId, recs } = deck;
+  const cards = cardsLeftToday(deck, now);
+  const unseen = cards.filter((c) => !recs[c.key]);
+  const regrades = cards
+    .filter((c) => recs[c.key])
+    .sort((a, b) => {
+      const ra = recs[a.key];
+      const rb = recs[b.key];
+      return REGRADE_ORDER[ra.label] - REGRADE_ORDER[rb.label] || ra.at - rb.at;
+    });
+
+  const [unseenSlots, regradeSlots] = splitEvenly(slots, [
+    unseen.length,
+    regrades.length,
+  ]);
+  return [
+    ...unseen.slice(0, unseenSlots),
+    ...regrades.slice(0, regradeSlots),
+  ].map((card) => ({ sourceId, card }));
+}
+
+/** Fisher-Yates with an injected rng; the one in drill.ts uses Math.random. */
+function shuffleWith<T>(xs: T[], rng: () => number): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * The cards to drill next. Stateless: rebuilt from the records each time and
+ * never stored, so it cannot disagree with them.
+ */
+export function buildDailyQueue({
+  active,
+  graduated,
+  size,
+  trickle,
+  now,
+  rng,
+}: DailyQueueInput): QueuedCard[] {
+  if (size <= 0) return [];
+
+  const reviewSlots = trickle ? Math.round(size * REVIEW_SHARE) : 0;
+  const reviews = pickReviews(graduated, reviewSlots, now);
+
+  const shares = splitEvenly(
+    size - reviews.length,
+    active.map((deck) => cardsLeftToday(deck, now).length),
+  );
+  const fromActive = active.flatMap((deck, i) => pickFromActive(deck, shares[i], now));
+
+  return shuffleWith([...reviews, ...fromActive], rng);
+}
