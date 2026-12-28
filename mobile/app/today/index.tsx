@@ -20,6 +20,7 @@ import { useManifest } from "../../lib/manifest";
 import { useSettings, useSettingsReady } from "../../lib/settings";
 import { useTheme, MONO_FONT, type Palette } from "../../lib/theme";
 import { useDayLog } from "../../lib/useDayLog";
+import { useDeckTitles } from "../../lib/useDeckTitles";
 
 /** The daily drill: the streak, what is still owed, and the decks it comes from. */
 export default function Today() {
@@ -32,6 +33,7 @@ export default function Today() {
   const day = useDayLog();
   const [plan, setPlan] = useState<DeckPlan | null>(null);
   const [decks, setDecks] = useState<PlannedDecks | null>(null);
+  const titleOf = useDeckTitles(plan);
 
   useFocusEffect(
     useCallback(() => {
@@ -118,7 +120,7 @@ export default function Today() {
               {plan.active.map((id) => (
                 <ActiveDeck
                   key={id}
-                  title={sources.find((s) => s.id === id)?.title ?? id}
+                  title={titleOf(id)}
                   planned={decks?.active.find((d) => d.sourceId === id)}
                   now={day.now}
                   styles={styles}

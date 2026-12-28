@@ -13,6 +13,7 @@ import { loadPlan, updatePlan } from "../../lib/dailyStore";
 import { useManifest } from "../../lib/manifest";
 import { useSettings, useUpdateSettings } from "../../lib/settings";
 import { useTheme, MONO_FONT, type Palette } from "../../lib/theme";
+import { useDeckTitles } from "../../lib/useDeckTitles";
 import { useDrillDecks } from "../../lib/useDrillDecks";
 
 /** Suggestions shown before "Show all", so the sections below stay in reach. */
@@ -28,6 +29,7 @@ export default function DeckPicker() {
   const { keepGraduatedWarm } = useSettings();
   const updateSettings = useUpdateSettings();
   const [plan, setPlan] = useState<DeckPlan | null>(null);
+  const titleOf = useDeckTitles(plan);
   const [showAll, setShowAll] = useState(false);
 
   useFocusEffect(
@@ -42,7 +44,6 @@ export default function DeckPicker() {
 
   const change = async (edit: (p: DeckPlan) => DeckPlan) => setPlan(await updatePlan(edit));
 
-  const titleOf = (id: string) => decks.find((d) => d.id === id)?.title ?? id;
   const missingText = (id: string) =>
     ready && !decks.some((d) => d.id === id) ? "Unavailable offline" : "Loading…";
 

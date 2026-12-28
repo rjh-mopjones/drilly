@@ -62,7 +62,7 @@ export default function Graduation() {
         const status = graduationStatus(cards.length, recs, Date.now());
         if (!status.graduated) return backToToday();
         setDeck({
-          title: planned.title,
+          title: sources.find((s) => s.id === sourceId)?.title ?? sourceId,
           stats: statsFor(cards, recs),
           rules: status.rules,
           plan,

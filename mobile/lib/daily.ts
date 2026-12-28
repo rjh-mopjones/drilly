@@ -203,6 +203,26 @@ export function graduate(plan: DeckPlan, id: string, now: number): DeckPlan {
   };
 }
 
+/** Deck titles by source id. */
+export type DeckTitles = Record<string, string>;
+
+/**
+ * A title for every deck in the plan: the manifest's, or the one stored when
+ * the deck was last in it. Decks no longer in the plan are dropped.
+ */
+export function plannedTitles(
+  plan: DeckPlan,
+  sources: { id: string; title: string }[],
+  stored: DeckTitles,
+): DeckTitles {
+  const out: DeckTitles = {};
+  for (const id of [...plan.active, ...plan.graduated]) {
+    const title = sources.find((s) => s.id === id)?.title ?? stored[id];
+    if (title) out[id] = title;
+  }
+  return out;
+}
+
 /** The newer plan wins whole: a blend of two could exceed MAX_ACTIVE. */
 export function mergePlans(a: DeckPlan, b: DeckPlan): DeckPlan {
   return b.at > a.at ? { ...b } : { ...a };

@@ -14,6 +14,7 @@ import {
   MAX_ACTIVE,
   mergeDayLogs,
   mergePlans,
+  plannedTitles,
   recordGrade,
   recordsFor,
   removeActive,
@@ -212,6 +213,15 @@ describe("deck plan", () => {
     expect(graduate(plan, "a", 2)).toEqual({ active: ["b"], graduated: ["g", "a"], at: 2 });
     expect(removeActive(plan, "x", 2)).toEqual(plan);
     expect(graduate(plan, "x", 2)).toEqual(plan);
+  });
+
+  test("titles come from the manifest, then storage, for planned decks only", () => {
+    const sources = [
+      { id: "a", title: "New A" },
+      { id: "unplanned", title: "Unplanned" },
+    ];
+    const stored = { a: "Old A", g: "Stored G", removed: "Removed" };
+    expect(plannedTitles(plan, sources, stored)).toEqual({ a: "New A", g: "Stored G" });
   });
 
   test("the newer plan wins whole", () => {
