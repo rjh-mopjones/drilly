@@ -10,7 +10,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { WebView, type WebViewNavigation } from "react-native-webview";
+import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
+import * as Application from "expo-application";
+import { parseShellMessage, shellInfoScript, type ShellFeature } from "../lib/shell";
 
 /**
  * Native Android shell: a single full-screen WebView pointing at the
@@ -32,10 +34,26 @@ import { WebView, type WebViewNavigation } from "react-native-webview";
 const REMOTE_URL = "https://drilly-delta-brown.vercel.app";
 const HOST = new URL(REMOTE_URL).host;
 
+const FEATURES: ShellFeature[] = [];
+
+const SHELL_INFO = shellInfoScript({
+  version: Application.nativeApplicationVersion ?? "",
+  build: Application.nativeBuildVersion ?? "",
+  features: FEATURES,
+});
+
 /** Matches the dark theme's `bg` colour so the splash + safe-area flush. */
 const BG = "#0b0d12";
 const FG = "#e6e8ee";
 const MUTED = "#8a93a6";
+
+function isOwnPage(url: string): boolean {
+  try {
+    return new URL(url).host === HOST;
+  } catch {
+    return false;
+  }
+}
 
 export function NativeWebViewShell() {
   const webRef = useRef<WebView>(null);
@@ -55,6 +73,12 @@ export function NativeWebViewShell() {
   }, [canGoBack]);
 
   const reload = () => webRef.current?.reload();
+
+  const onMessage = ({ nativeEvent }: WebViewMessageEvent) => {
+    if (!isOwnPage(nativeEvent.url)) return;
+    const message = parseShellMessage(nativeEvent.data);
+    if (!message) return;
+  };
 
   return (
     <View style={styles.root}>
@@ -76,6 +100,12 @@ export function NativeWebViewShell() {
           scalesPageToFit={false}
           setBuiltInZoomControls={false}
           setDisplayZoomControls={false}
+          // Android runs the "before" script when a navigation starts, which can
+          // be too early for the new page to keep it. The second one, at load
+          // end, does nothing if the first worked.
+          injectedJavaScriptBeforeContentLoaded={SHELL_INFO}
+          injectedJavaScript={SHELL_INFO}
+          onMessage={onMessage}
           // Never show a bare black view: a spinner while the first
           // navigation is in flight, a retry screen if it fails outright.
           startInLoadingState
