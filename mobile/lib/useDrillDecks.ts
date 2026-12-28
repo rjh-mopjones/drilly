@@ -4,6 +4,7 @@ import { statsFromRecords, weakestFirst } from "./deckStats";
 import { loadDeck, type DeckStats } from "./drill";
 import { useManifest } from "./manifest";
 import type { SourceConfig } from "./parser";
+import { useMergeCount } from "./useMergeCount";
 
 export interface DrillDecks {
   /** Every drillable source, weakest known first. */
@@ -21,13 +22,15 @@ export interface DrillDecks {
 export function useDrillDecks(): DrillDecks {
   const { sources } = useManifest();
   const [stats, setStats] = useState<Record<string, DeckStats>>({});
+  const merges = useMergeCount();
 
   const drillable = useMemo(
     () => sources.filter((s) => typeof s.drillCards === "number" && s.drillCards > 0),
     [sources],
   );
 
-  // Re-read on focus so returning from a session shows the new numbers.
+  // Re-read on focus so returning from a session shows the new numbers, and
+  // after a sync.
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
@@ -39,7 +42,7 @@ export function useDrillDecks(): DrillDecks {
         if (!cancelled) setStats(next);
       })();
       return () => { cancelled = true; };
-    }, [drillable]),
+    }, [drillable, merges]),
   );
 
   const decks = useMemo(() => weakestFirst(drillable, stats), [drillable, stats]);

@@ -21,6 +21,7 @@ import { useSettings, useSettingsReady } from "../../lib/settings";
 import { useTheme, MONO_FONT, type Palette } from "../../lib/theme";
 import { useDayLog } from "../../lib/useDayLog";
 import { useDeckTitles } from "../../lib/useDeckTitles";
+import { useMergeCount } from "../../lib/useMergeCount";
 
 /** The daily drill: the streak, what is still owed, and the decks it comes from. */
 export default function Today() {
@@ -34,6 +35,7 @@ export default function Today() {
   const [plan, setPlan] = useState<DeckPlan | null>(null);
   const [decks, setDecks] = useState<PlannedDecks | null>(null);
   const titleOf = useDeckTitles(plan);
+  const merges = useMergeCount();
 
   useFocusEffect(
     useCallback(() => {
@@ -49,7 +51,7 @@ export default function Today() {
         if (!cancelled) setDecks(loaded);
       })();
       return () => { cancelled = true; };
-    }, [sources, ready, settingsReady, keepGraduatedWarm]),
+    }, [sources, ready, settingsReady, keepGraduatedWarm, merges]),
   );
 
   /** How many cards a session started now would hold; null while loading. */

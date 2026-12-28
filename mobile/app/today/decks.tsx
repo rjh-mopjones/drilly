@@ -15,6 +15,7 @@ import { useSettings, useUpdateSettings } from "../../lib/settings";
 import { useTheme, MONO_FONT, type Palette } from "../../lib/theme";
 import { useDeckTitles } from "../../lib/useDeckTitles";
 import { useDrillDecks } from "../../lib/useDrillDecks";
+import { useMergeCount } from "../../lib/useMergeCount";
 
 /** Suggestions shown before "Show all", so the sections below stay in reach. */
 const SUGGESTED = 5;
@@ -30,6 +31,7 @@ export default function DeckPicker() {
   const updateSettings = useUpdateSettings();
   const [plan, setPlan] = useState<DeckPlan | null>(null);
   const titleOf = useDeckTitles(plan);
+  const merges = useMergeCount();
   const [showAll, setShowAll] = useState(false);
 
   useFocusEffect(
@@ -37,7 +39,7 @@ export default function DeckPicker() {
       let cancelled = false;
       loadPlan().then((stored) => { if (!cancelled) setPlan(stored); });
       return () => { cancelled = true; };
-    }, []),
+    }, [merges]),
   );
 
   if (!plan) return <View style={daily.root} />;
