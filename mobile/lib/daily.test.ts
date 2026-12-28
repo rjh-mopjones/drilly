@@ -365,6 +365,29 @@ describe("daily queue", () => {
     expect(countFrom(cards, "a")).toBe(97);
   });
 
+  test("reviews take the slots active decks cannot fill, oldest first", () => {
+    const today = times(5, "easy", june(18, 1));
+    const graduated = [
+      deck("g1", 0, [...times(30, "easy", june(1)), ...today]),
+      deck("g2", 0, [...times(30, "easy", june(2)), ...times(60, "easy", june(10))]),
+    ];
+    const cards = queue({ active: [deck("a", 30)], graduated });
+    expect(cards).toHaveLength(100);
+    expect(countFrom(cards, "a")).toBe(30);
+    // All of 1 and 2 June, then 10 from 10 June; none graded today.
+    expect(countFrom(cards, "g1")).toBe(30);
+    expect(countFrom(cards, "g2")).toBe(40);
+    const ids = cards.map((c) => `${c.sourceId}/${c.card.key}`);
+    expect(new Set(ids).size).toBe(100);
+  });
+
+  test("reviews do not fill the gap when the trickle is off", () => {
+    const graduated = [deck("g", 0, times(90, "easy", YESTERDAY))];
+    const cards = queue({ active: [deck("a", 30)], graduated, trickle: false });
+    expect(cards).toHaveLength(30);
+    expect(countFrom(cards, "g")).toBe(0);
+  });
+
   test("a short deck gives its slack to the others", () => {
     const cards = queue({ active: [deck("a", 10), deck("b", 200), deck("c", 200)] });
     expect(countFrom(cards, "a")).toBe(10);

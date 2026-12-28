@@ -381,13 +381,17 @@ export function buildDailyQueue({
 }: DailyQueueInput): QueuedCard[] {
   if (size <= 0) return [];
 
-  const reviewSlots = trickle ? Math.round(size * REVIEW_SHARE) : 0;
-  const reviews = pickReviews(graduated, reviewSlots, now);
+  const capacities = active.map((deck) => cardsLeftToday(deck, now).length);
+  const activeCapacity = capacities.reduce((sum, n) => sum + n, 0);
 
-  const shares = splitEvenly(
-    size - reviews.length,
-    active.map((deck) => cardsLeftToday(deck, now).length),
+  // Reviews get their share, and any slots the active decks cannot fill.
+  const reviewSlots = Math.max(
+    Math.round(size * REVIEW_SHARE),
+    size - activeCapacity,
   );
+  const reviews = trickle ? pickReviews(graduated, reviewSlots, now) : [];
+
+  const shares = splitEvenly(size - reviews.length, capacities);
   const fromActive = active.flatMap((deck, i) => pickFromActive(deck, shares[i], now));
 
   return shuffleWith([...reviews, ...fromActive], rng);
