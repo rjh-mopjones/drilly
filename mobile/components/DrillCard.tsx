@@ -13,6 +13,8 @@ import {
 interface Props {
   sourceId: string;
   card: Card;
+  /** Shown with the topic after reveal, for a session that mixes decks. */
+  deckTitle?: string;
   onGrade: (label: Label) => void;
   /** Escape on web. */
   onExit: () => void;
@@ -27,7 +29,7 @@ interface Props {
  *
  * The revealed state lives here, so give each card in a queue its own `key`.
  */
-export function DrillCard({ sourceId, card, onGrade, onExit }: Props) {
+export function DrillCard({ sourceId, card, deckTitle, onGrade, onExit }: Props) {
   const palette = useTheme();
   const settings = useSettings();
   const styles = useMemo(() => makeStyles(palette), [palette]);
@@ -88,10 +90,15 @@ export function DrillCard({ sourceId, card, onGrade, onExit }: Props) {
               </Markdown>
             </View>
             <View style={styles.src}>
-              <Text style={styles.srcText} numberOfLines={1}>
-                {card.topic}
-                {card.number ? ` · ${card.number}` : ""}
-              </Text>
+              <View style={styles.srcFrom}>
+                {deckTitle && (
+                  <Text style={styles.srcDeck} numberOfLines={1}>{deckTitle}</Text>
+                )}
+                <Text style={styles.srcText} numberOfLines={1}>
+                  {card.topic}
+                  {card.number ? ` · ${card.number}` : ""}
+                </Text>
+              </View>
               <View style={styles.srcActions}>
                 <Pressable
                   onPress={copyCard}
@@ -179,7 +186,9 @@ function makeStyles(p: Palette) {
       flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12,
       marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: p.border,
     },
-    srcText: { color: p.textMuted, fontSize: 12, fontFamily: MONO_FONT, flexShrink: 1 },
+    srcFrom: { flexShrink: 1, gap: 3 },
+    srcDeck: { color: p.text, fontSize: 12, fontWeight: "600" },
+    srcText: { color: p.textMuted, fontSize: 12, fontFamily: MONO_FONT },
     srcActions: { flexDirection: "row", gap: 16, flexShrink: 0 },
     srcOpen: { color: p.accent, fontSize: 12 },
     reveal: {
