@@ -42,10 +42,12 @@ export function DeckRow({
 
 export function AddDeckButton({
   title,
+  label = "Add",
   full = false,
   onPress,
 }: {
   title: string;
+  label?: string;
   /** No slot is free. */
   full?: boolean;
   onPress: () => void;
@@ -57,7 +59,7 @@ export function AddDeckButton({
       onPress={onPress}
       disabled={full}
       role="button"
-      accessibilityLabel={full ? `Slots full, cannot add ${title}` : `Add ${title}`}
+      accessibilityLabel={full ? `Slots full, cannot add ${title}` : `${label} ${title}`}
       style={({ pressed }) => [
         styles.add,
         full && styles.addFull,
@@ -65,7 +67,7 @@ export function AddDeckButton({
       ]}
     >
       <Text style={[styles.addLabel, full && styles.addLabelFull]}>
-        {full ? "Slots full" : "Add"}
+        {full ? "Slots full" : label}
       </Text>
     </Pressable>
   );

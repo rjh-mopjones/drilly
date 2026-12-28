@@ -118,11 +118,13 @@ export default function DeckPicker() {
                 title={titleOf(id)}
                 meta={stats[id] ? `${stats[id].total} cards` : missingText(id)}
               >
-                {stats[id] && (
-                  <Text style={[styles.percent, styles.graduatedPercent]}>
-                    {percent(stats[id].mastery)}
-                  </Text>
-                )}
+                {stats[id] && <Text style={styles.percent}>{percent(stats[id].mastery)}</Text>}
+                <AddDeckButton
+                  title={titleOf(id)}
+                  label="Drill again"
+                  full={full}
+                  onPress={() => change((p) => addActive(p, id, Date.now()))}
+                />
               </DeckRow>
             ))}
           </View>
@@ -154,7 +156,6 @@ export default function DeckPicker() {
 function makeStyles(p: Palette) {
   return StyleSheet.create({
     percent: { color: p.text, fontSize: 13, fontFamily: MONO_FONT },
-    graduatedPercent: { marginRight: 6 },
     remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     removeGlyph: { color: p.textMuted, fontSize: 24, lineHeight: 26 },
     warm: { flexDirection: "row", alignItems: "center", gap: 12 },
