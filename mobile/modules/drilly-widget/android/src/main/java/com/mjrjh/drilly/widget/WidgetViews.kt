@@ -80,6 +80,16 @@ private val WITH_DECKS = NARROW + listOf(
   Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
 )
 
+/** As above, but where only one fits, the week shows and the decks do not. */
+private val WITH_WEEK_OVER_DECKS = NARROW + listOf(
+  Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
+  Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.WIDE, 262, 236, ring = 112, streakSize = 48, countSize = 30),
+  Variant(Shape.DECKS_BELOW, 220, 300, ring = 64, streakSize = 32, countSize = 18),
+  Variant(Shape.DECKS_BELOW, 220, 340, ring = 84, streakSize = 40, countSize = 22),
+  Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
+)
+
 /** The RemoteViews for one state, at whatever size a widget is. */
 internal class WidgetViews(
   private val context: Context,
@@ -87,7 +97,12 @@ internal class WidgetViews(
   private val now: Calendar
 ) {
   private val look = lookOf(state?.status)
-  private val variants = if (state?.decks.isNullOrEmpty()) WITHOUT_DECKS else WITH_DECKS
+  private val options = state?.options ?: Options()
+  private val variants = when {
+    !options.decks || state?.decks.isNullOrEmpty() -> WITHOUT_DECKS
+    options.week && options.weekOverDecks -> WITH_WEEK_OVER_DECKS
+    else -> WITH_DECKS
+  }
   // Variants share bitmaps, which are the bulk of what is sent to the launcher.
   private val rings = mutableMapOf<Int, Bitmap>()
 
@@ -162,7 +177,7 @@ internal class WidgetViews(
     views.setViewVisibility(R.id.drilly_widget_label, visibleIf(state != null && (wide || variant.full)))
     views.setViewVisibility(
       R.id.drilly_widget_message,
-      visibleIf(state == null || wide || variant.full)
+      visibleIf(state == null || (options.message && (wide || variant.full)))
     )
 
     // The tick and the flame take the place of the count.
@@ -178,7 +193,7 @@ internal class WidgetViews(
       R.id.drilly_widget_quota,
       context.getString(R.string.drilly_widget_of, state?.quota ?: 0)
     )
-    if (wide) drawWeek(views, if (variant.full) state?.week else null)
+    if (wide) drawWeek(views, if (variant.full && options.week) state?.week else null)
     if (shape != Shape.TALL) drawDecks(views, if (shape == Shape.WIDE) emptyList() else state?.decks.orEmpty())
   }
 
@@ -252,10 +267,14 @@ internal class WidgetViews(
     ringBitmap(context, size, done, context.getColor(look.track), context.getColor(look.accent), mark)
   }
 
-  /** Straight to the cards, or to Today when nothing is known yet. */
+  /** `pathForLink` in mobile/lib/shell.ts turns the link into a page. */
   private fun openApp(): PendingIntent {
-    val link = Uri.parse(if (state == null) "drilly://today" else "drilly://today/session")
-    val intent = Intent(Intent.ACTION_VIEW, link)
+    val link = when (options.tap) {
+      Tap.TODAY -> "drilly://today"
+      Tap.SESSION -> "drilly://today/session"
+      Tap.HOME -> "drilly://home"
+    }
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
       .setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return PendingIntent.getActivity(

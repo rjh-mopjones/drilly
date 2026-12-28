@@ -25,11 +25,24 @@ internal data class Payload(
   /** Null from a page older than 0.4.1, or if malformed. */
   val weeks: List<String>?,
   /** Empty from a page older than 0.4.2, or if malformed. */
-  val decks: List<Deck>
+  val decks: List<Deck>,
+  val options: Options
 )
 
 /** An active deck and its mastery, 0..100. */
 internal data class Deck(val title: String, val percent: Int)
+
+/** `WidgetOptions` in mobile/lib/widgetOptions.ts, with the same defaults. */
+internal data class Options(
+  val tap: Tap = Tap.TODAY,
+  val decks: Boolean = true,
+  val week: Boolean = true,
+  /** At a size with room for only one of them. */
+  val weekOverDecks: Boolean = false,
+  val message: Boolean = true
+)
+
+internal enum class Tap { TODAY, SESSION, HOME }
 
 /** Null unless the JSON is a complete payload of the version this app knows. */
 internal fun parsePayload(json: String): Payload? {
@@ -43,7 +56,8 @@ internal fun parsePayload(json: String): Payload? {
       quota = parsed.getInt("quota"),
       streaks = List(streaks.length()) { streaks.getInt(it) },
       weeks = parseWeeks(parsed.optJSONArray("weeks")),
-      decks = parseDecks(parsed.optJSONArray("decks"))
+      decks = parseDecks(parsed.optJSONArray("decks")),
+      options = parseOptions(parsed.optJSONObject("opts"))
     )
     val valid = DAY_KEY.matches(payload.day) &&
       payload.count >= 0 &&
@@ -71,6 +85,21 @@ private fun parseDecks(json: JSONArray?): List<Deck> {
   return if (decks.all { it.title.isNotBlank() && it.percent in 0..100 }) decks else emptyList()
 }
 
+private fun parseOptions(json: JSONObject?): Options {
+  if (json == null) return Options()
+  return Options(
+    tap = when (json.optString("tap")) {
+      "session" -> Tap.SESSION
+      "home" -> Tap.HOME
+      else -> Tap.TODAY
+    },
+    decks = json.optBoolean("decks", true),
+    week = json.optBoolean("week", true),
+    weekOverDecks = json.optString("wide") == "week",
+    message = json.optBoolean("message", true)
+  )
+}
+
 internal enum class Status { IN_PROGRESS, DONE, STREAK_ENDS, FREEZE_USED }
 
 internal data class WidgetState(
@@ -80,7 +109,8 @@ internal data class WidgetState(
   val quota: Int,
   /** The seven days ending today, or null when they are not known. */
   val week: String?,
-  val decks: List<Deck>
+  val decks: List<Deck>,
+  val options: Options
 )
 
 /** What to show at `now`, which may be days after the payload was stored. */
@@ -99,7 +129,7 @@ internal fun widgetState(payload: Payload, now: Calendar): WidgetState {
   }
   // A payload from a day still to come has a week that does not end today.
   val week = if (payload.day <= dayKey(now)) payload.weeks?.getOrNull(daysOld) else null
-  return WidgetState(status, streak, count, payload.quota, week, payload.decks)
+  return WidgetState(status, streak, count, payload.quota, week, payload.decks, payload.options)
 }
 
 /**
