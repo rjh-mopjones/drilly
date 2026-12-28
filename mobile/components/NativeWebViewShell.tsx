@@ -12,7 +12,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
 import * as Application from "expo-application";
-import { parseShellMessage, shellInfoScript, type ShellFeature } from "../lib/shell";
+import { installUpdate } from "../lib/installUpdate";
+import {
+  parseShellMessage,
+  shellInfoScript,
+  updateStatusScript,
+  type ShellFeature,
+} from "../lib/shell";
 import { setWidgetPayload } from "../modules/drilly-widget";
 
 /**
@@ -35,7 +41,10 @@ import { setWidgetPayload } from "../modules/drilly-widget";
 const REMOTE_URL = "https://drilly-delta-brown.vercel.app";
 const HOST = new URL(REMOTE_URL).host;
 
-const FEATURES: ShellFeature[] = ["widget"];
+/** The only file an update installs from; a message cannot name another. */
+const APK_URL = `${REMOTE_URL}/drilly.apk`;
+
+const FEATURES: ShellFeature[] = ["widget", "installUpdate"];
 
 const SHELL_INFO = shellInfoScript({
   version: Application.nativeApplicationVersion ?? "",
@@ -80,6 +89,11 @@ export function NativeWebViewShell() {
     const message = parseShellMessage(nativeEvent.data);
     if (message?.type === "widget") {
       setWidgetPayload(JSON.stringify(message.payload)).catch(() => {});
+    }
+    if (message?.type === "installUpdate") {
+      installUpdate(APK_URL, (status) =>
+        webRef.current?.injectJavaScript(updateStatusScript(status)),
+      );
     }
   };
 

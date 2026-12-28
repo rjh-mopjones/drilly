@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   Platform,
   ScrollView,
@@ -18,6 +18,8 @@ import {
   type ThemeMode,
 } from "../lib/settings";
 import { useTheme, type Palette } from "../lib/theme";
+import { getShell, onShellReady, shellHas } from "../lib/shell";
+import { AppUpdateSection } from "../components/AppUpdateSection";
 import { DrillSyncSection } from "../components/DrillSyncSection";
 
 export default function SettingsScreen() {
@@ -26,6 +28,7 @@ export default function SettingsScreen() {
   const settings = useSettings();
   const update = useUpdateSettings();
   const { width } = useWindowDimensions();
+  const shell = useSyncExternalStore(onShellReady, getShell);
   const showOwnHeader = !(Platform.OS === "web" && width >= 900);
 
   return (
@@ -135,22 +138,28 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Android app" palette={palette}>
-        <Pressable
-          onPress={() => Linking.openURL("/drilly.apk")}
-          style={({ pressed }) => [
-            styles.button,
-            pressed && styles.buttonPressed,
-          ]}
-          accessibilityLabel="Download the Android APK"
-        >
-          <Text style={styles.buttonText}>Download APK</Text>
-        </Pressable>
-        <Text style={styles.hint}>
-          Installs the offline reader. Enable “install from unknown
-          apps” for your browser, open the downloaded file, then open
-          the app online once — it caches itself, and refresh pulls
-          every primer down for offline.
-        </Text>
+        {shell && shellHas("installUpdate") ? (
+          <AppUpdateSection version={shell.version} />
+        ) : (
+          <>
+            <Pressable
+              onPress={() => Linking.openURL("/drilly.apk")}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+              ]}
+              accessibilityLabel="Download the Android APK"
+            >
+              <Text style={styles.buttonText}>Download APK</Text>
+            </Pressable>
+            <Text style={styles.hint}>
+              Installs the offline reader. Enable “install from unknown
+              apps” for your browser, open the downloaded file, then open
+              the app online once — it caches itself, and refresh pulls
+              every primer down for offline.
+            </Text>
+          </>
+        )}
       </Section>
       </ScrollView>
     </View>
