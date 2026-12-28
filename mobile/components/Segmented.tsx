@@ -6,23 +6,26 @@ interface SegmentedOption<T extends string | number> {
   label: string;
 }
 
-/** A row of choices, one of them selected. */
+/** A row of choices, or a column if `stacked`, one of them selected. */
 export function Segmented<T extends string | number>({
   value,
   options,
   onChange,
   palette,
   disabled = false,
+  stacked = false,
 }: {
   value: T;
   options: SegmentedOption<T>[];
   onChange: (next: T) => void;
   palette: Palette;
   disabled?: boolean;
+  /** For labels too long to share a phone's width. */
+  stacked?: boolean;
 }) {
   const styles = makeStyles(palette);
   return (
-    <View style={[styles.segmented, disabled && styles.segmentedDisabled]}>
+    <View style={[styles.segmented, stacked && styles.stacked, disabled && styles.segmentedDisabled]}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -31,7 +34,7 @@ export function Segmented<T extends string | number>({
             onPress={() => {
               if (!disabled) onChange(opt.value);
             }}
-            style={[styles.segment, active && styles.segmentActive]}
+            style={[!stacked && styles.shared, styles.segment, active && styles.segmentActive]}
           >
             <Text
               style={[
@@ -60,8 +63,13 @@ function makeStyles(p: Palette) {
     segmentedDisabled: {
       opacity: 0.5,
     },
-    segment: {
+    stacked: {
+      flexDirection: "column",
+    },
+    shared: {
       flex: 1,
+    },
+    segment: {
       paddingVertical: 10,
       alignItems: "center",
       backgroundColor: p.surface,

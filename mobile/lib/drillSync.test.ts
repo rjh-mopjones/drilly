@@ -348,7 +348,7 @@ test("a widget choice is posted at once, kept, and never synced", async () => {
 
   try {
     await Promise.all([updateWidgetOptions({ tap: "home" }), updateWidgetOptions({ week: false })]);
-    const chosen = { tap: "home", decks: true, week: false, wide: "decks", message: true };
+    const chosen = { tap: "home", decks: true, week: false, wide: "decks", message: true, colour: "accents" };
     expect(posted.map((m) => m.payload.opts)).toEqual([{ ...chosen, week: true }, chosen]);
     expect(await loadWidgetOptions()).toEqual(chosen as never);
     expect(await getUnsynced()).toBeNull();

@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { loadWidgetOptions, updateWidgetOptions } from "../lib/dailyStore";
 import { useTheme, type Palette } from "../lib/theme";
-import {
-  ignoresWidgetOptions, WIDGET_OPTIONS_SINCE, type WidgetOptions,
-} from "../lib/widgetOptions";
+import { widgetOptionsNote, type WidgetOptions } from "../lib/widgetOptions";
 import { Segmented } from "./Segmented";
 
 /** Settings → Widget, inside an app that has the widget. */
@@ -20,6 +18,8 @@ export function WidgetSection({ version }: { version: string }) {
   }, []);
 
   if (!options) return null;
+
+  const note = widgetOptionsNote(version);
 
   const change = (patch: Partial<WidgetOptions>) => {
     setOptions({ ...options, ...patch });
@@ -41,11 +41,7 @@ export function WidgetSection({ version }: { version: string }) {
 
   return (
     <View style={styles.root}>
-      {ignoresWidgetOptions(version) && (
-        <Text style={styles.hint}>
-          Your app is version {version}. These take effect from {WIDGET_OPTIONS_SINCE}.
-        </Text>
-      )}
+      {note && <Text style={styles.hint}>{note}</Text>}
       <Choice label="Tap opens" styles={styles}>
         <Segmented<WidgetOptions["tap"]>
           value={options.tap}
@@ -74,6 +70,21 @@ export function WidgetSection({ version }: { version: string }) {
         />
       </Choice>
       {toggle("message", "Show message")}
+      <Choice label="Colour" styles={styles}>
+        <Segmented<WidgetOptions["colour"]>
+          value={options.colour}
+          options={[
+            { value: "accents", label: "Accents" },
+            { value: "classic", label: "Classic" },
+            { value: "loud", label: "Loud until done" },
+            { value: "reward", label: "Reward when done" },
+            { value: "solid", label: "Solid" },
+          ]}
+          onChange={(colour) => change({ colour })}
+          palette={palette}
+          stacked
+        />
+      </Choice>
     </View>
   );
 }

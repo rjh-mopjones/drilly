@@ -16,6 +16,11 @@ export interface WidgetOptions {
   wide: "decks" | "week";
   /** Whether the cards say how many are left. The pill always gives its count. */
   message: boolean;
+  /**
+   * How the widget shows cards owed and a day done. The colours of each are in
+   * Palette.kt, and a new one needs a new app.
+   */
+  colour: "accents" | "classic" | "loud" | "reward" | "solid";
 }
 
 export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
@@ -24,6 +29,7 @@ export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
   week: true,
   wide: "decks",
   message: true,
+  colour: "accents",
 };
 
 /** Keeps what is valid in stored options, with the default for the rest. */
@@ -37,17 +43,26 @@ export function parseWidgetOptions(value: unknown): WidgetOptions {
     week: pick("week", [true, false]),
     wide: pick("wide", ["decks", "week"]),
     message: pick("message", [true, false]),
+    colour: pick("colour", ["accents", "classic", "loud", "reward", "solid"]),
   };
 }
 
-/** The first version of the Android app whose widget reads the options. */
-export const WIDGET_OPTIONS_SINCE = "0.4.3";
+/** The first versions of the Android app whose widget reads the options, and the colour. */
+const OPTIONS_SINCE = "0.4.3";
+const COLOUR_SINCE = "0.4.4";
 
-export function ignoresWidgetOptions(appVersion: string): boolean {
+/** Says which options the widget of an older app ignores, if any. */
+export function widgetOptionsNote(appVersion: string): string | null {
   try {
-    return isNewer(WIDGET_OPTIONS_SINCE, appVersion);
+    if (isNewer(OPTIONS_SINCE, appVersion)) {
+      return `Your app is version ${appVersion}. Colour takes effect from ${COLOUR_SINCE}, the rest from ${OPTIONS_SINCE}.`;
+    }
+    if (isNewer(COLOUR_SINCE, appVersion)) {
+      return `Your app is version ${appVersion}. Colour takes effect from ${COLOUR_SINCE}.`;
+    }
+    return null;
   } catch {
     // Not a version number, so there is nothing to say about it.
-    return false;
+    return null;
   }
 }
