@@ -12,7 +12,10 @@ mock.module("@react-native-async-storage/async-storage", () => ({
 
 const { holdAutoSync, startAutoSync, syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
-const { loadDayLog, loadPlan, loadResets, noteDecks, resetDeck, saveGrade, startWidget, updatePlan } = await import("./dailyStore");
+const {
+  loadDayLog, loadPlan, loadResets, loadWidgetOptions, noteDecks, resetDeck, saveGrade,
+  startWidget, updatePlan, updateWidgetOptions,
+} = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
 const { connect, syncAll } = await import("./drillSync");
 const { getUnsynced, getWord, markUnsynced, setWord } = await import("./syncState");
@@ -326,6 +329,28 @@ test("the widget's decks follow grades, sync, resets and the plan", async () => 
 
     await updatePlan((plan) => ({ ...plan, active: ["widget-deck"], at: now + 2 }));
     expect(last()).toEqual([{ title: "Widget deck", pct: 0 }]);
+  } finally {
+    delete globals.__DRILLY_SHELL__;
+    delete globals.ReactNativeWebView;
+  }
+});
+
+test("a widget choice is posted at once, kept, and never synced", async () => {
+  const globals = globalThis as Record<string, unknown>;
+  const posted: { payload: { opts: object } }[] = [];
+  globals.ReactNativeWebView = { postMessage: (m: string) => posted.push(JSON.parse(m)) };
+  globals.__DRILLY_SHELL__ = { version: "1.0.0", build: "1", features: ["widget"] };
+
+  try {
+    await Promise.all([updateWidgetOptions({ tap: "home" }), updateWidgetOptions({ week: false })]);
+    const chosen = { tap: "home", decks: true, week: false, wide: "decks", message: true };
+    expect(posted.map((m) => m.payload.opts)).toEqual([{ ...chosen, week: true }, chosen]);
+    expect(await loadWidgetOptions()).toEqual(chosen as never);
+    expect(await getUnsynced()).toBeNull();
+
+    await syncAll();
+    expect(JSON.stringify(remote)).not.toContain("widget");
+    expect(posted.at(-1)?.payload.opts).toEqual(chosen);
   } finally {
     delete globals.__DRILLY_SHELL__;
     delete globals.ReactNativeWebView;

@@ -93,13 +93,22 @@ export function updateStatusScript(status: UpdateStatus): string {
 }
 
 /**
- * The path on the site for a `drilly://` link, or null for any link the app does
- * not follow. Any other app can send one, so only the daily drill's pages open,
- * and nothing else in the link is kept.
+ * The pages a `drilly://` link can open, by what follows the scheme. The widget's
+ * links, in WidgetViews.kt, are the only ones the app sends itself.
+ */
+const LINKED_PAGES = new Map([
+  ["home", "/"],
+  ["today", "/today"],
+  ["today/session", "/today/session"],
+]);
+
+/**
+ * The path on the site for a link, or null for one the app does not follow. Any
+ * other app can send one, so nothing in it is used beyond looking it up.
  */
 export function pathForLink(link: string | null): string | null {
-  const path = link?.match(/^drilly:\/\/(today(?:\/[\w-]+)*)\/?$/)?.[1];
-  return path ? `/${path}` : null;
+  const page = link?.match(/^drilly:\/\/(.+?)\/?$/)?.[1];
+  return LINKED_PAGES.get(page ?? "") ?? null;
 }
 
 /** Goes to a page, or leaves it alone if it is the one already showing. */

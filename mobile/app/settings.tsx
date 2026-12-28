@@ -22,6 +22,7 @@ import { getShell, onShellReady, shellHas } from "../lib/shell";
 import { AppUpdateSection } from "../components/AppUpdateSection";
 import { DrillSyncSection } from "../components/DrillSyncSection";
 import { Segmented } from "../components/Segmented";
+import { WidgetSection } from "../components/WidgetSection";
 
 export default function SettingsScreen() {
   const palette = useTheme();
@@ -137,6 +138,12 @@ export default function SettingsScreen() {
       <Section title="Sync" palette={palette}>
         <DrillSyncSection />
       </Section>
+
+      {shell && shellHas("widget") && (
+        <Section title="Widget" palette={palette}>
+          <WidgetSection version={shell.version} />
+        </Section>
+      )}
 
       <Section title="Android app" palette={palette}>
         {shell && shellHas("installUpdate") ? (

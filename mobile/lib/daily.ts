@@ -1,4 +1,5 @@
 import type { Card, DeckRecords, Label, Record_ } from "./drill";
+import type { WidgetOptions } from "./widgetOptions";
 
 /**
  * Daily drill: a quota of cards a day, a streak for meeting it, and decks that
@@ -211,6 +212,8 @@ export interface WidgetPayload {
   weeks?: string[];
   /** The active decks whose standing is known, in plan order. Added in 0.4.2. */
   decks?: DeckStanding[];
+  /** What the user chose in Settings. Added in 0.4.3. */
+  opts?: Partial<WidgetOptions>;
 }
 
 export interface DeckStanding {

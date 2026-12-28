@@ -7,6 +7,7 @@ import { loadDeck, saveDeck, statsFor, type Card, type Label } from "./drill";
 import { serialiser } from "./serialiser";
 import { onShellReady, postToShell, shellHas } from "./shell";
 import { localChange, markUnsynced } from "./syncState";
+import { parseWidgetOptions, type WidgetOptions } from "./widgetOptions";
 
 /**
  * Storage for the daily drill. The logic is in daily.ts.
@@ -20,6 +21,8 @@ const TITLES_KEY = "daily:titles";
 const RESETS_KEY = "sync:resets";
 /** Only on this device, like the titles. */
 const STANDINGS_KEY = "daily:standings";
+/** Not synced: each device has its own widget. */
+const WIDGET_OPTIONS_KEY = "widget:options";
 
 const emptyPlan = (): DeckPlan => ({ active: [], graduated: [], at: 0 });
 
@@ -103,11 +106,37 @@ async function loadStandings(): Promise<KnownDeck[]> {
   }
 }
 
+export async function loadWidgetOptions(): Promise<WidgetOptions> {
+  try {
+    return parseWidgetOptions(
+      JSON.parse((await AsyncStorage.getItem(WIDGET_OPTIONS_KEY)) ?? "null"),
+    );
+  } catch {
+    return parseWidgetOptions(null);
+  }
+}
+
+/** Store a choice and redraw the widget with it. */
+export function updateWidgetOptions(patch: Partial<WidgetOptions>): Promise<void> {
+  return updateProgress(async () => {
+    const options = { ...(await loadWidgetOptions()), ...patch };
+    try {
+      await AsyncStorage.setItem(WIDGET_OPTIONS_KEY, JSON.stringify(options));
+    } catch {
+      // See saveDayLog.
+    }
+    await postWidget();
+  });
+}
+
 /** Does nothing outside an Android app that has the widget. */
 async function postWidget(): Promise<void> {
   if (!shellHas("widget")) return;
-  const [log, decks] = await Promise.all([loadDayLog(), deckStandings()]);
-  postToShell({ type: "widget", payload: widgetPayload(log, Date.now(), undefined, decks) });
+  const [log, decks, opts] = await Promise.all([
+    loadDayLog(), deckStandings(), loadWidgetOptions(),
+  ]);
+  const payload = { ...widgetPayload(log, Date.now(), undefined, decks), opts };
+  postToShell({ type: "widget", payload });
 }
 
 /**

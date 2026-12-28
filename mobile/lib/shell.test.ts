@@ -78,7 +78,8 @@ test("an install message carries nothing the page can choose", () => {
     .toEqual({ type: "installUpdate" });
 });
 
-test("a link opens the daily drill's pages", () => {
+test("a link opens the library and the daily drill's pages", () => {
+  expect(pathForLink("drilly://home")).toBe("/");
   expect(pathForLink("drilly://today")).toBe("/today");
   expect(pathForLink("drilly://today/")).toBe("/today");
   expect(pathForLink("drilly://today/session")).toBe("/today/session");
@@ -86,7 +87,8 @@ test("a link opens the daily drill's pages", () => {
 
 test("any other link is ignored", () => {
   for (const link of [
-    null, "", "drilly://", "drilly://settings", "drilly://todayish", "drilly:///today",
+    null, "", "drilly://", "drilly:///", "drilly://home/settings", "drilly://today/decks",
+    "drilly://settings", "drilly://todayish", "drilly:///today",
     "drilly://today/../settings", "drilly://today//example.com", "drilly://today@example.com",
     "drilly://today/session?next=https://example.com", "drilly://today/%2e%2e/settings",
     "drilly://example.com/today", "https://example.com/today", "other://today/session",
