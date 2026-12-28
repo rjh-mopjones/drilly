@@ -8,16 +8,20 @@ import {
   type DayLog,
   dayKey,
   type DeckPlan,
+  EXTRA_BATCH,
   graduate,
   graduationStatus,
   MAX_ACTIVE,
   mergeDayLogs,
   mergePlans,
   recordGrade,
+  recordsFor,
   removeActive,
+  sessionSize,
   streakFor,
   weekView,
 } from "./daily";
+import { statsFromRecords, weakestFirst } from "./deckStats";
 import type { Card, DeckRecords, Label } from "./drill";
 
 /** June 2026: the 1st, 8th, 15th and 22nd are Mondays. */
@@ -261,8 +265,51 @@ describe("graduation", () => {
     expect(status.rules).toEqual({ ...passing, fresh: false });
   });
 
+  test("the record of a card that no longer exists cannot block it", () => {
+    const { cards, recs } = deck("a", 0, times(10, "easy", YESTERDAY));
+    const withOrphan = { ...recs, retitled: { label: "hard" as const, at: 0 } };
+    expect(recordsFor(cards, withOrphan)).toEqual(recs);
+    expect(graduationStatus(10, withOrphan, NOW).graduated).toBe(false);
+    expect(graduationStatus(10, recordsFor(cards, withOrphan), NOW).graduated).toBe(true);
+  });
+
   test("an empty deck never graduates", () => {
     expect(statusOf(0, [])).toMatchObject({ graduated: false, mastery: 0 });
+  });
+});
+
+describe("deck ranking", () => {
+  const statsOf = (total: number, graded: { label: Label; at: number }[]) =>
+    statsFromRecords(total, deck("a", 0, graded).recs);
+
+  test("stats count labels against the manifest total", () => {
+    const graded = [...times(1, "hard", NOW), ...times(2, "medium", NOW), ...times(3, "easy", NOW)];
+    expect(statsOf(10, graded)).toEqual({
+      total: 10, hard: 1, medium: 2, easy: 3, unseen: 4, mastery: 0.4,
+    });
+    expect(statsOf(0, [])).toMatchObject({ unseen: 0, mastery: 0 });
+  });
+
+  test("weakest attempted deck first, unattempted last in the given order", () => {
+    const decks = ["new1", "known", "weak", "new2", "weakest"].map((id) => ({ id }));
+    const stats = {
+      new1: statsOf(10, []),
+      known: statsOf(10, times(10, "easy", NOW)),
+      weak: statsOf(10, times(4, "medium", NOW)),
+      weakest: statsOf(10, times(3, "hard", NOW)),
+    };
+    expect(weakestFirst(decks, stats).map((d) => d.id)).toEqual([
+      "weakest", "weak", "known", "new1", "new2",
+    ]);
+  });
+});
+
+describe("session size", () => {
+  test("is what the quota still needs, then a fixed extra batch", () => {
+    expect(sessionSize(0)).toBe(DAILY_QUOTA);
+    expect(sessionSize(DAILY_QUOTA - 1)).toBe(1);
+    expect(sessionSize(DAILY_QUOTA)).toBe(EXTRA_BATCH);
+    expect(sessionSize(DAILY_QUOTA + 7)).toBe(EXTRA_BATCH);
   });
 });
 

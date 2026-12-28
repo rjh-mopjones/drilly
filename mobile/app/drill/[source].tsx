@@ -6,9 +6,10 @@ import { useSourceItems } from "../../lib/useSourceItems";
 import { DrillCard } from "../../components/DrillCard";
 import { LabelBar } from "../../components/LabelBar";
 import {
-  cardsFor, filterCards, loadDeck, resetDeck, saveDeck, shuffle, statsFor,
+  cardsFor, filterCards, loadDeck, resetDeck, shuffle, statsFor,
   type Card, type DeckRecords, type Filter, type Label,
 } from "../../lib/drill";
+import { saveGrade } from "../../lib/dailyStore";
 import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
 
 type Phase = "pick" | "card" | "done";
@@ -24,7 +25,6 @@ export default function DrillSession() {
   const items = useSourceItems(source, true);
 
   const [recs, setRecs] = useState<DeckRecords>({});
-  const [hydrated, setHydrated] = useState(false);
   const [phase, setPhase] = useState<Phase>("pick");
   const [queue, setQueue] = useState<Card[]>([]);
   const [i, setI] = useState(0);
@@ -34,9 +34,7 @@ export default function DrillSession() {
     let cancelled = false;
     (async () => {
       const r = await loadDeck(sourceId);
-      if (cancelled) return;
-      setRecs(r);
-      setHydrated(true);
+      if (!cancelled) setRecs(r);
     })();
     return () => { cancelled = true; };
   }, [sourceId]);
@@ -62,14 +60,14 @@ export default function DrillSession() {
     (label: Label) => {
       const card = queue[i];
       if (!card) return;
-      const next = { ...recs, [card.key]: { label, at: Date.now() } };
-      setRecs(next);
-      if (hydrated) saveDeck(sourceId, next);
+      const at = Date.now();
+      setRecs((r) => ({ ...r, [card.key]: { label, at } }));
+      saveGrade(sourceId, card.key, label, at);
       setTally((t) => ({ ...t, [label]: t[label] + 1 }));
       if (i + 1 >= queue.length) setPhase("done");
       else setI(i + 1);
     },
-    [queue, i, recs, hydrated, sourceId],
+    [queue, i, sourceId],
   );
 
   if (!source) {

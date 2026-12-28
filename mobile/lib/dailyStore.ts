@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { DayLog, DeckPlan } from "./daily";
+import { recordGrade, type DayLog, type DeckPlan } from "./daily";
+import { loadDeck, saveDeck, type Label } from "./drill";
 
 /**
  * Storage for the daily drill. The logic is in daily.ts.
@@ -63,4 +64,42 @@ export async function savePlan(plan: DeckPlan): Promise<void> {
   } catch {
     // See saveDayLog.
   }
+}
+
+/** Change the stored plan, starting from what is stored now. */
+export async function updatePlan(
+  change: (plan: DeckPlan) => DeckPlan,
+): Promise<DeckPlan> {
+  const next = change(await loadPlan());
+  await savePlan(next);
+  return next;
+}
+
+let lastSave: Promise<unknown> = Promise.resolve();
+
+/**
+ * Save one grade: the card's label, and the day log it may count toward.
+ * Every drill session goes through here, so a card counts once a day however
+ * it is drilled.
+ *
+ * The deck is read back from storage rather than taken from the caller. Two
+ * sessions can be mounted at once, and writing one's copy would drop the
+ * other's grades and count its cards twice. Saves run one at a time for the
+ * same reason.
+ */
+export function saveGrade(
+  sourceId: string,
+  cardKey: string,
+  label: Label,
+  now: number,
+): Promise<DayLog> {
+  const save = lastSave.then(async () => {
+    const recs = await loadDeck(sourceId);
+    const log = recordGrade(await loadDayLog(), recs[cardKey], now);
+    await saveDeck(sourceId, { ...recs, [cardKey]: { label, at: now } });
+    await saveDayLog(log);
+    return log;
+  });
+  lastSave = save.catch(() => {});
+  return save;
 }

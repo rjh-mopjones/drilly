@@ -10,6 +10,8 @@ import type { Card, DeckRecords, Label, Record_ } from "./drill";
  */
 
 export const DAILY_QUOTA = 100;
+/** Cards in a session started after the quota is met. */
+export const EXTRA_BATCH = 20;
 /** Share of the day's cards taken from graduated decks. */
 export const REVIEW_SHARE = 0.1;
 export const MAX_ACTIVE = 4;
@@ -210,6 +212,16 @@ export function mergePlans(a: DeckPlan, b: DeckPlan): DeckPlan {
 // Graduation
 // ---------------------------------------------------------------------------
 
+/**
+ * Only the records whose card still exists. A retitled question leaves its old
+ * record behind, and one marked hard would block graduation for good.
+ */
+export function recordsFor(cards: Card[], recs: DeckRecords): DeckRecords {
+  return Object.fromEntries(
+    cards.filter((c) => recs[c.key]).map((c) => [c.key, recs[c.key]]),
+  );
+}
+
 export interface GraduationStatus {
   graduated: boolean;
   rules: {
@@ -246,6 +258,14 @@ export function graduationStatus(
 // ---------------------------------------------------------------------------
 // Daily queue
 // ---------------------------------------------------------------------------
+
+/** What a session started now should hold: the rest of the quota, or extra. */
+export function sessionSize(
+  todayCount: number,
+  quota: number = DAILY_QUOTA,
+): number {
+  return todayCount < quota ? quota - todayCount : EXTRA_BATCH;
+}
 
 export interface DailyDeck {
   sourceId: string;
