@@ -250,6 +250,7 @@ describe("widgetPayload", () => {
       count: 40,
       quota: DAILY_QUOTA,
       streaks: [2, 2, 0, 0],
+      weeks: ["mmmmddt", "mmmddft", "mmddmmt", "mddmmmt"],
     });
     expect(widgetPayload({}, NOW)).toMatchObject({ count: 0, streaks: [0, 0, 0, 0] });
   });
@@ -257,6 +258,20 @@ describe("widgetPayload", () => {
   test("a later miss that takes the week's freeze exposes an earlier one", () => {
     // Monday and Wednesday done, seen on Thursday.
     expect(streaks(doneOn(15, 17), june(18))).toEqual([2, 1, 0, 0]);
+  });
+
+  test("the weeks show the freeze moving with the streak", () => {
+    // Monday and Wednesday done: Tuesday is frozen until Thursday takes the freeze.
+    expect(widgetPayload(doneOn(15, 17), june(18)).weeks).toEqual([
+      "mmmdfdt",
+      "mmdmdft",
+      "mdmdmmt",
+      "dmdmmmt",
+    ]);
+  });
+
+  test("a week ends on a done day once the quota is met", () => {
+    expect(widgetPayload(doneOn(17, 18), june(18)).weeks?.[0]).toBe("mmmmmdd");
   });
 
   test("a new week brings a new freeze", () => {

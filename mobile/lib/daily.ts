@@ -203,20 +203,35 @@ export interface WidgetPayload {
    * its freeze covers, so from the fourth day on the streak is 0.
    */
   streaks: number[];
+  /**
+   * For each entry of `streaks`, the seven days ending on its day, oldest first:
+   * `d` done, `f` frozen, `m` missed, `t` that day, not done. Added in 0.4.1,
+   * after `v` 1 shipped, so an app may not know it and must not require it.
+   */
+  weeks?: string[];
 }
+
+const DAY_LETTERS: Record<DayStatus, string> = {
+  done: "d",
+  frozen: "f",
+  missed: "m",
+  today: "t",
+};
 
 export function widgetPayload(
   log: DayLog,
   now: number,
   quota: number = DAILY_QUOTA,
 ): WidgetPayload {
+  const days = [0, 1, 2, 3].map((ahead) => daysBefore(now, -ahead));
   return {
     v: 1,
     day: dayKey(now),
     count: log[dayKey(now)] ?? 0,
     quota,
-    streaks: [0, 1, 2, 3].map(
-      (ahead) => streakFor(log, daysBefore(now, -ahead), quota).current,
+    streaks: days.map((day) => streakFor(log, day, quota).current),
+    weeks: days.map((day) =>
+      weekView(log, day, quota).map((d) => DAY_LETTERS[d.status]).join(""),
     ),
   };
 }
