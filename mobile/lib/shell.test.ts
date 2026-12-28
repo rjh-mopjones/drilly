@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import {
-  getShell, parseShellMessage, postToShell, shellHas, shellInfoScript, updateStatusScript,
-  UPDATE_EVENT, type UpdateStatus,
+  getShell, openPageScript, parseShellMessage, pathForLink, postToShell, shellHas,
+  shellInfoScript, updateStatusScript, UPDATE_EVENT, type UpdateStatus,
 } from "./shell";
 
 const INFO = { version: "1.2.3", build: "4", features: ["widget"] };
@@ -76,4 +76,33 @@ test("ignores malformed and unknown messages", () => {
 test("an install message carries nothing the page can choose", () => {
   expect(parseShellMessage('{"type":"installUpdate","url":"https://example.com/x.apk"}'))
     .toEqual({ type: "installUpdate" });
+});
+
+test("a link opens the daily drill's pages", () => {
+  expect(pathForLink("drilly://today")).toBe("/today");
+  expect(pathForLink("drilly://today/")).toBe("/today");
+  expect(pathForLink("drilly://today/session")).toBe("/today/session");
+});
+
+test("any other link is ignored", () => {
+  for (const link of [
+    null, "", "drilly://", "drilly://settings", "drilly://todayish", "drilly:///today",
+    "drilly://today/../settings", "drilly://today//example.com", "drilly://today@example.com",
+    "drilly://today/session?next=https://example.com", "drilly://today/%2e%2e/settings",
+    "drilly://example.com/today", "https://example.com/today", "other://today/session",
+    " drilly://today", "drilly://today\n//example.com",
+  ]) {
+    expect(pathForLink(link)).toBeNull();
+  }
+});
+
+test("opening a page leaves it alone when it is already showing", () => {
+  const url = "https://example.com/today/session";
+  const visits = (href: string) => {
+    const visited: string[] = [];
+    run(openPageScript(url), { location: { href, assign: (to: string) => visited.push(to) } });
+    return visited;
+  };
+  expect(visits("https://example.com/settings")).toEqual([url]);
+  expect(visits(url)).toEqual([]);
 });

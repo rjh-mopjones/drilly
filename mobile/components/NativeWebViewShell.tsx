@@ -14,7 +14,9 @@ import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react
 import * as Application from "expo-application";
 import { installUpdate } from "../lib/installUpdate";
 import {
+  openPageScript,
   parseShellMessage,
+  pathForLink,
   shellInfoScript,
   updateStatusScript,
   type ShellFeature,
@@ -65,9 +67,32 @@ function isOwnPage(url: string): boolean {
   }
 }
 
+/** The page a link asks for, always on our own host. */
+function pageForLink(link: string | null): string | null {
+  const path = pathForLink(link);
+  return path && REMOTE_URL + path;
+}
+
 export function NativeWebViewShell() {
   const webRef = useRef<WebView>(null);
+  /** The first page. Null until the link that opened the app, if any, is known. */
+  const [startUrl, setStartUrl] = useState<string | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
+
+  // The widget opens the app with a link, whether or not it is already running.
+  useEffect(() => {
+    const start = (link: string | null) =>
+      setStartUrl((current) => current ?? pageForLink(link) ?? REMOTE_URL);
+    Linking.getInitialURL().then(start, () => start(null));
+
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      const page = pageForLink(url);
+      if (!page) return;
+      setStartUrl((current) => current ?? page);
+      webRef.current?.injectJavaScript(openPageScript(page));
+    });
+    return () => sub.remove();
+  }, []);
 
   // Android hardware back button. Return true to consume; false lets the
   // OS handle it (which exits the app from the root screen).
@@ -97,13 +122,15 @@ export function NativeWebViewShell() {
     }
   };
 
+  if (!startUrl) return <View style={styles.root} />;
+
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
         <WebView
           ref={webRef}
-          source={{ uri: REMOTE_URL }}
+          source={{ uri: startUrl }}
           style={styles.web}
           cacheEnabled
           cacheMode="LOAD_DEFAULT"

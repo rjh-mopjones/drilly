@@ -92,6 +92,22 @@ export function updateStatusScript(status: UpdateStatus): string {
   return `window.dispatchEvent(new CustomEvent(${JSON.stringify(UPDATE_EVENT)}, ${init})); true;`;
 }
 
+/**
+ * The path on the site for a `drilly://` link, or null for any link the app does
+ * not follow. Any other app can send one, so only the daily drill's pages open,
+ * and nothing else in the link is kept.
+ */
+export function pathForLink(link: string | null): string | null {
+  const path = link?.match(/^drilly:\/\/(today(?:\/[\w-]+)*)\/?$/)?.[1];
+  return path ? `/${path}` : null;
+}
+
+/** Goes to a page, or leaves it alone if it is the one already showing. */
+export function openPageScript(url: string): string {
+  const target = JSON.stringify(url);
+  return `if (window.location.href !== ${target}) window.location.assign(${target}); true;`;
+}
+
 /** Null for anything that is not a known message. The widget checks its payload. */
 export function parseShellMessage(data: string): ShellMessage | null {
   try {
