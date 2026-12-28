@@ -319,6 +319,71 @@ Hard-won facts:
 3. `bunx tsx scripts/build-diagram-layouts.ts` (or `build-web.sh`), open
    `/diagram/<id>` and its Deep dive on desktop and a phone viewport.
 
+## Daily drill
+
+`/today` is a daily quota of cards across up to four active decks, with a streak.
+The rules are pure functions in `mobile/lib/daily.ts` (constants at the top:
+quota 100, 4 active decks, 1 freeze a week, graduation at mastery 0.8 with every
+label under 30 days old). Storage and side effects are `mobile/lib/dailyStore.ts`.
+
+- **The day log is the source of truth**: `Record<"YYYY-MM-DD", count>`. The
+  streak is derived on read (`streakFor`), never stored, so two devices can merge
+  logs (`mergeDayLogs`, then `recountLog` from the merged card records).
+- **The daily queue is stateless** (`buildDailyQueue`): rebuilt from the labels
+  each time, no session state to sync or resume.
+- **Storage keys never start with `drill:`** unless they are a deck:
+  `localDeckIds()` treats every `drill:*` key as one. Daily keys are `daily:log`,
+  `daily:plan`, `daily:titles`, `daily:standings`, `sync:resets`, `widget:*`.
+- **Every write goes through `updateProgress`** (one promise-chain serialiser), so
+  a grade made while a sync is merging is not lost. Both drill screens save with
+  `saveGrade`.
+- **Sync is lazy and local-first** (`drillSync.ts`, `autoSync.ts`,
+  `syncState.ts`): start-up, 5 s after a local change, `online`, tab visible;
+  held during a daily session. `api/drill-sync.ts` stores cards at
+  `drill:v1:<word>` and `{ log, plan, resets }` at `daily:v1:<word>`; the client
+  merges. A deck reset syncs as a marker (`sync:resets`), not as an empty deck.
+- Private deck content is never cached on the device, only its title
+  (`daily:titles`), which is local and not synced.
+
+## Android shell, updater and widget
+
+The Android app is `NativeWebViewShell.tsx`: a WebView over the production site.
+A web change reaches the phone on the next online launch; only shell or widget
+code needs an APK.
+
+- **Bridge contract is `mobile/lib/shell.ts`, and it is additive only.** An
+  installed shell keeps its own copy for as long as that APK is installed, so
+  never rename or repurpose a message, a feature name or a payload field: add an
+  optional one. The shell injects `window.__DRILLY_SHELL__ = { version, build,
+  features }`; the page gates on `shellHas(feature)` and posts
+  `{ type: "widget" | "installUpdate" }`. The shell ignores messages from any
+  other host.
+- **Links in**: the `drilly://` scheme opens only the pages in `LINKED_PAGES`
+  (`shell.ts`). Any app can send one, so nothing in a link is used beyond that
+  lookup. `mobile/app/+native-intent.ts` keeps Expo Router on `/`; without it an
+  unknown link replaces the shell with the unmatched-route screen.
+- **Updater**: `appUpdate.ts` compares the installed version with the latest
+  GitHub release; the shell downloads `<site>/drilly.apk` and hands it to the
+  installer (`installUpdate.ts`). It needs the repo public and **every release to
+  bump `expo.version`** with a matching `vX.Y.Z` tag and a `drilly.apk` asset
+  signed with the same key.
+- **Widget** is a local Expo module, `mobile/modules/drilly-widget/` (autolinked,
+  own manifest and resources). One resizable provider; it keeps the class name
+  `SmallWidget` so widgets placed since 0.4.0 survive an update: do not rename it.
+  `WidgetViews.kt` picks a layout from the size (pill, tall, wide, wide with
+  decks); `WidgetState.kt` parses the payload.
+- **The widget computes nothing.** The page sends a precomputed table
+  (`widgetPayload` in `daily.ts`): today's count, the streak and week for today
+  and the next three days, the active decks' percentages, and `opts`. Every field
+  after the first release is optional with a default on the Kotlin side.
+- **Widget settings** (`widgetOptions.ts`, Settings → Widget) travel in `opts`.
+  An option that hides or rearranges what is already drawn is a web-only change
+  plus a default in `WidgetState.kt`; a new look needs an APK. Keep the two
+  default lists in step.
+- **Check widget changes on a device you started yourself.** Layouts are
+  RemoteViews, so tests and the web build say nothing about how they draw. Never
+  use an emulator that is already running: boot a throwaway AVD or ask.
+
 ## Standing user preferences
 
 - **Merge policy**: drilly only — once a change is approved, merge straight to `main` without re-asking. The user has explicitly opted into "always merge to main" for this repo.
