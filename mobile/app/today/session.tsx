@@ -4,7 +4,7 @@ import { Stack, router } from "expo-router";
 import { makeDailyStyles } from "../../components/dailyStyles";
 import { DrillCard } from "../../components/DrillCard";
 import { ScreenHeader } from "../../components/ScreenHeader";
-import { syncIfUnsynced } from "../../lib/autoSync";
+import { holdAutoSync } from "../../lib/autoSync";
 import {
   buildDailyQueue, DAILY_QUOTA, dayKey, sessionSize, type DayLog, type QueuedCard,
 } from "../../lib/daily";
@@ -56,8 +56,8 @@ export default function DailySession() {
     return () => { cancelled = true; };
   }, [queue, sources, ready, settingsReady, keepGraduatedWarm]);
 
-  // However the session ends, leaving the screen syncs it.
-  useEffect(() => () => { syncIfUnsynced(); }, []);
+  // One sync per session, when this screen is left, however that happens.
+  useEffect(holdAutoSync, []);
 
   const current = queue?.[i];
   const isLast = !!queue && i + 1 >= queue.length;

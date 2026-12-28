@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, spyOn, test } from "bun:test";
+import { beforeEach, expect, jest, mock, spyOn, test } from "bun:test";
 
 const storage = new Map<string, string>();
 mock.module("@react-native-async-storage/async-storage", () => ({
@@ -10,7 +10,7 @@ mock.module("@react-native-async-storage/async-storage", () => ({
   },
 }));
 
-const { syncIfUnsynced } = await import("./autoSync");
+const { holdAutoSync, startAutoSync, syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
 const { loadDayLog, loadPlan, loadResets, resetDeck, saveGrade, updatePlan } = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
@@ -29,6 +29,11 @@ type Body = {
     plan: { active: string[]; graduated: string[]; at: number };
     resets?: Record<string, number>;
   };
+};
+
+/** Lets a sync that has started finish. Everything here resolves in microtasks. */
+const settled = async () => {
+  for (let i = 0; i < 500; i++) await Promise.resolve();
 };
 
 /** What the server holds, and the requests it was sent, in order. */
@@ -225,4 +230,36 @@ test("connecting with replace takes the remote progress whole", async () => {
   expect(await loadPlan()).toEqual(plan);
   expect(await loadDayLog()).toEqual({ [TODAY]: 1 });
   expect(await getWord()).toBe(WORD);
+});
+
+test("a hold stops local changes from syncing until it ends", async () => {
+  const page = { addEventListener() {}, removeEventListener() {} };
+  Object.assign(globalThis, { window: page, document: page });
+  jest.useFakeTimers();
+  const stop = startAutoSync();
+  try {
+    await syncAll();
+    requests = [];
+
+    await saveGrade("deck", "a", "easy", NOW);
+    const release = holdAutoSync();
+    await saveGrade("deck", "b", "easy", NOW);
+    jest.advanceTimersByTime(60_000);
+    await settled();
+    expect(requests).toEqual([]);
+
+    release();
+    await settled();
+    expect(requests).toEqual(["GET", "POST"]);
+
+    await saveGrade("deck", "c", "easy", NOW);
+    jest.advanceTimersByTime(60_000);
+    await settled();
+    expect(requests).toEqual(["GET", "POST", "GET", "POST"]);
+  } finally {
+    stop();
+    jest.useRealTimers();
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "document");
+  }
 });
