@@ -24,6 +24,7 @@ import {
   sessionSize,
   streakFor,
   weekView,
+  widgetPayload,
 } from "./daily";
 import { statsFromRecords, weakestFirst } from "./deckStats";
 import type { Card, DeckRecords, Label } from "./drill";
@@ -236,6 +237,51 @@ describe("streak", () => {
       [juneKey(18), 40, "today"],
     ]);
     expect(weekView(doneOn(18), NOW).at(-1)?.status).toBe("done");
+  });
+});
+
+describe("widgetPayload", () => {
+  const streaks = (log: DayLog, now: number) => widgetPayload(log, now).streaks;
+
+  test("describes today", () => {
+    expect(widgetPayload({ ...doneOn(16, 17), [juneKey(18)]: 40 }, NOW)).toEqual({
+      v: 1,
+      day: juneKey(18),
+      count: 40,
+      quota: DAILY_QUOTA,
+      streaks: [2, 2, 0, 0],
+    });
+    expect(widgetPayload({}, NOW)).toMatchObject({ count: 0, streaks: [0, 0, 0, 0] });
+  });
+
+  test("a later miss that takes the week's freeze exposes an earlier one", () => {
+    // Monday and Wednesday done, seen on Thursday.
+    expect(streaks(doneOn(15, 17), june(18))).toEqual([2, 1, 0, 0]);
+  });
+
+  test("a new week brings a new freeze", () => {
+    // Saturday done, seen on Sunday: Sunday and Monday are in different weeks.
+    expect(streaks(doneOn(20), june(21))).toEqual([1, 1, 1, 0]);
+  });
+
+  test("counts today once it is done, whatever the time", () => {
+    for (const hour of [0, 12, 23]) {
+      expect(streaks(doneOn(17, 18), june(18, hour))).toEqual([2, 2, 2, 0]);
+    }
+  });
+
+  test("the streak is always 0 on the day after the table", () => {
+    for (let day = 15; day <= 21; day++) {
+      const log = doneOn(...Array.from({ length: day }, (_, i) => i + 1));
+      expect(streakFor(log, june(day + 4)).current).toBe(0);
+    }
+  });
+
+  test("uses the quota it is given", () => {
+    expect(widgetPayload({ [juneKey(18)]: 5 }, NOW, 5)).toMatchObject({
+      quota: 5,
+      streaks: [1, 1, 1, 0],
+    });
   });
 });
 

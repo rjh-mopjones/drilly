@@ -40,8 +40,9 @@ export function isDayKey(s: string): boolean {
 }
 
 /**
- * Noon, `days` calendar days before `ts`. Stepping by calendar day rather than
- * 24 hours keeps a clock change from skipping or repeating a date.
+ * Noon, `days` calendar days before `ts`, or after it if negative. Stepping
+ * by calendar day rather than 24 hours keeps a clock change from skipping or
+ * repeating a date.
  */
 function daysBefore(ts: number, days: number): number {
   const d = new Date(ts);
@@ -183,6 +184,41 @@ export function weekView(
     const count = log[day] ?? 0;
     return { day, count, status: statusOf(day, count) };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Home-screen widget
+// ---------------------------------------------------------------------------
+
+/** What the Android widget stores and draws from. It never works out a streak. */
+export interface WidgetPayload {
+  v: 1;
+  /** The local day the rest was worked out on. */
+  day: string;
+  count: number;
+  quota: number;
+  /**
+   * The streak on `day` and on each of the next three days if no more cards are
+   * done. Three missed days in a row always include two in one week, more than
+   * its freeze covers, so from the fourth day on the streak is 0.
+   */
+  streaks: number[];
+}
+
+export function widgetPayload(
+  log: DayLog,
+  now: number,
+  quota: number = DAILY_QUOTA,
+): WidgetPayload {
+  return {
+    v: 1,
+    day: dayKey(now),
+    count: log[dayKey(now)] ?? 0,
+    quota,
+    streaks: [0, 1, 2, 3].map(
+      (ahead) => streakFor(log, daysBefore(now, -ahead), quota).current,
+    ),
+  };
 }
 
 // ---------------------------------------------------------------------------
