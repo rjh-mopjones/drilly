@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,8 +13,6 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import androidx.annotation.ColorRes
-import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import java.util.Calendar
 
@@ -97,8 +96,8 @@ internal class WidgetViews(
   private val state: WidgetState?,
   private val now: Calendar
 ) {
-  private val look = lookOf(state?.status)
   private val options = state?.options ?: Options()
+  private val palette = paletteOf(options.colour, state?.status)
   private val variants = when {
     !options.decks || state?.decks.isNullOrEmpty() -> WITHOUT_DECKS
     options.week && options.weekOverDecks -> WITH_WEEK_OVER_DECKS
@@ -141,7 +140,7 @@ internal class WidgetViews(
 
     // The launcher may apply this to the views it already shows, so set everything
     // that differs between states, never only what this state changes.
-    val surface = if (shape == Shape.PILL) look.pill else look.card
+    val surface = if (shape == Shape.PILL) palette.surface.pill else palette.surface.card
     views.setInt(android.R.id.background, "setBackgroundResource", surface)
     views.setImageViewBitmap(R.id.drilly_widget_ring, ring(variant.ring))
     views.setTextViewText(R.id.drilly_widget_streak, state?.streak?.toString() ?: "")
@@ -150,9 +149,9 @@ internal class WidgetViews(
       TypedValue.COMPLEX_UNIT_DIP,
       variant.streakSize.toFloat()
     )
-    views.setTextColor(R.id.drilly_widget_streak, context.getColor(look.streak))
+    views.setTextColor(R.id.drilly_widget_streak, context.getColor(palette.streak))
     views.setViewVisibility(R.id.drilly_widget_header, visibleIf(state != null))
-    views.setTextColor(R.id.drilly_widget_label, context.getColor(look.label))
+    views.setTextColor(R.id.drilly_widget_label, context.getColor(palette.label))
     views.setTextViewText(R.id.drilly_widget_message, message(shape))
 
     if (shape == Shape.PILL) drawPill(views, variant) else drawCard(views, shape, variant)
@@ -171,19 +170,20 @@ internal class WidgetViews(
       views.setTextViewText(R.id.drilly_widget_message, context.getString(label))
     }
     views.setViewVisibility(R.id.drilly_widget_words, visibleIf(variant.full || state != null))
-    val messageColor = if (state == null) R.color.drilly_widget_strong else look.label
+    val messageColor = if (state == null) palette.strong else palette.label
     views.setTextColor(R.id.drilly_widget_message, context.getColor(messageColor))
   }
 
   private fun drawCard(views: RemoteViews, shape: Shape, variant: Variant) {
     val wide = shape == Shape.WIDE || shape == Shape.DECKS_BELOW
-    val flame = flameBitmap(context, variant.streakSize * 0.64f, context.getColor(look.accent))
+    val flame = flameBitmap(context, variant.streakSize * 0.64f, context.getColor(palette.accent))
     views.setImageViewBitmap(R.id.drilly_widget_flame, flame)
     views.setViewVisibility(R.id.drilly_widget_label, visibleIf(state != null && (wide || variant.full)))
     views.setViewVisibility(
       R.id.drilly_widget_message,
       visibleIf(state == null || (options.message && (wide || variant.full)))
     )
+    views.setTextColor(R.id.drilly_widget_message, context.getColor(palette.text))
 
     // The tick and the flame take the place of the count.
     val showCount = state != null && state.status != Status.DONE
@@ -194,6 +194,8 @@ internal class WidgetViews(
       TypedValue.COMPLEX_UNIT_DIP,
       variant.countSize.toFloat()
     )
+    views.setTextColor(R.id.drilly_widget_count, context.getColor(palette.strong))
+    views.setTextColor(R.id.drilly_widget_quota, context.getColor(palette.muted))
     views.setTextViewText(
       R.id.drilly_widget_quota,
       context.getString(R.string.drilly_widget_of, state?.quota ?: 0)
@@ -212,7 +214,11 @@ internal class WidgetViews(
         R.id.drilly_widget_deck_percent,
         context.getString(R.string.drilly_widget_percent, deck.percent)
       )
-      row.setProgressBar(R.id.drilly_widget_deck_bar, 100, deck.percent, false)
+      row.setTextColor(R.id.drilly_widget_deck_title, context.getColor(palette.text))
+      row.setTextColor(R.id.drilly_widget_deck_percent, context.getColor(palette.strong))
+      row.setInt(R.id.drilly_widget_deck_track, "setColorFilter", context.getColor(palette.markTrack))
+      row.setInt(R.id.drilly_widget_deck_bar, "setColorFilter", context.getColor(palette.mark))
+      row.setInt(R.id.drilly_widget_deck_bar, "setImageLevel", deck.percent * 100)
       views.addView(R.id.drilly_widget_decks, row)
     }
   }
@@ -233,11 +239,22 @@ internal class WidgetViews(
     week.forEachIndexed { i, status ->
       // The last of the seven is today, which is also the letter seven days back.
       val letter = WEEKDAYS[(today + 1 + i) % WEEKDAYS.length].toString()
-      val color = if (i == week.lastIndex) R.color.drilly_widget_strong else R.color.drilly_widget_muted
-      views.setImageViewResource(DAYS[i], dotOf(status))
+      val color = if (i == week.lastIndex) palette.strong else palette.muted
+      drawDay(views, DAYS[i], status)
       views.setTextViewText(LETTERS[i], letter)
       views.setTextColor(LETTERS[i], context.getColor(color))
     }
+  }
+
+  private fun drawDay(views: RemoteViews, day: Int, status: Char) {
+    val (dot, tint) = when (status) {
+      'd' -> R.drawable.drilly_widget_day to context.getColor(palette.mark)
+      't' -> R.drawable.drilly_widget_day_today to context.getColor(palette.mark)
+      'f' -> palette.frozenDay to Color.TRANSPARENT
+      else -> R.drawable.drilly_widget_day to context.getColor(palette.markTrack)
+    }
+    views.setImageViewResource(day, dot)
+    views.setInt(day, "setColorFilter", tint)
   }
 
   private fun message(shape: Shape): String {
@@ -269,7 +286,7 @@ internal class WidgetViews(
       else -> Mark.NONE
     }
     val done = state?.let { it.count.toFloat() / it.quota } ?: 0f
-    ringBitmap(context, size, done, context.getColor(look.track), context.getColor(look.accent), mark)
+    ringBitmap(context, size, done, context.getColor(palette.track), context.getColor(palette.accent), mark)
   }
 
   /** `pathForLink` in mobile/lib/shell.ts turns the link into a page. */
@@ -313,50 +330,6 @@ private fun layoutOf(shape: Shape): Int = when (shape) {
   Shape.TALL -> R.layout.drilly_widget_tall
   Shape.WIDE, Shape.DECKS_BELOW -> R.layout.drilly_widget_wide
   Shape.DECKS_BESIDE -> R.layout.drilly_widget_beside
-}
-
-@DrawableRes
-private fun dotOf(status: Char): Int = when (status) {
-  'd' -> R.drawable.drilly_widget_day_done
-  'f' -> R.drawable.drilly_widget_day_frozen
-  't' -> R.drawable.drilly_widget_day_today
-  else -> R.drawable.drilly_widget_day_missed
-}
-
-private class Look(
-  @DrawableRes val pill: Int,
-  @DrawableRes val card: Int,
-  @ColorRes val track: Int,
-  @ColorRes val accent: Int,
-  @ColorRes val streak: Int,
-  @ColorRes val label: Int
-)
-
-private fun lookOf(status: Status?): Look = when (status) {
-  null, Status.IN_PROGRESS -> Look(
-    pill = R.drawable.drilly_widget_pill_normal,
-    card = R.drawable.drilly_widget_card_normal,
-    track = R.color.drilly_widget_track,
-    accent = R.color.drilly_widget_amber,
-    streak = R.color.drilly_widget_strong,
-    label = R.color.drilly_widget_muted
-  )
-  Status.DONE -> Look(
-    pill = R.drawable.drilly_widget_pill_done,
-    card = R.drawable.drilly_widget_card_done,
-    track = R.color.drilly_widget_track,
-    accent = R.color.drilly_widget_amber,
-    streak = R.color.drilly_widget_amber,
-    label = R.color.drilly_widget_text
-  )
-  Status.STREAK_ENDS, Status.FREEZE_USED -> Look(
-    pill = R.drawable.drilly_widget_pill_risk,
-    card = R.drawable.drilly_widget_card_risk,
-    track = R.color.drilly_widget_track_risk,
-    accent = R.color.drilly_widget_risk,
-    streak = R.color.drilly_widget_risk,
-    label = R.color.drilly_widget_text
-  )
 }
 
 private fun square(n: Int): Int = n * n

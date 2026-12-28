@@ -14,7 +14,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
-    android:background="@drawable/drilly_widget_pill_normal"
+    android:background="@drawable/drilly_widget_pill_orange_outline"
     android:gravity="center"
     android:minHeight="56dp"
     android:orientation="horizontal"
@@ -50,7 +50,7 @@
           android:ellipsize="end"
           android:includeFontPadding="false"
           android:maxLines="1"
-          android:textColor="@color/drilly_widget_strong"
+          android:textColor="@color/drilly_widget_orange"
           android:textSize="20dp" />
 
         <TextView

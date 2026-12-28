@@ -6,12 +6,30 @@
   <color name="drilly_widget_track">#262b38</color>
   <color name="drilly_widget_track_risk">#4a2a22</color>
   <color name="drilly_widget_amber">#fbbf24</color>
-  <color name="drilly_widget_risk">#f0906f</color>
+  <color name="drilly_widget_orange">#f0906f</color>
+  <color name="drilly_widget_green">#4ade80</color>
+  <color name="drilly_widget_red">#ff5252</color>
   <color name="drilly_widget_frozen">#141a2e</color>
   <color name="drilly_widget_frozen_edge">#7c9cff</color>
   <color name="drilly_widget_strong">#ffffff</color>
   <color name="drilly_widget_text">#d6dae4</color>
   <color name="drilly_widget_muted">#aab2c3</color>
+
+  <!-- On a card of a solid colour. The text is at least 4.5:1 against it. -->
+  <color name="drilly_widget_on_amber">#1a1400</color>
+  <color name="drilly_widget_on_amber_text">#3d3000</color>
+  <color name="drilly_widget_on_amber_track">#d99a06</color>
+  <color name="drilly_widget_on_orange">#2a0f08</color>
+  <color name="drilly_widget_on_orange_text">#4a1d10</color>
+  <color name="drilly_widget_on_orange_track">#d0704f</color>
+  <color name="drilly_widget_on_green">#062a14</color>
+  <color name="drilly_widget_on_green_text">#0f4a25</color>
+  <color name="drilly_widget_on_green_track">#2fbf63</color>
+  <color name="drilly_widget_on_red">#2a0505</color>
+  <color name="drilly_widget_on_red_text">#3a0808</color>
+  <color name="drilly_widget_on_red_track">#cc3a3a</color>
+  <color name="drilly_widget_frozen_solid">#e4eaff</color>
+  <color name="drilly_widget_frozen_solid_edge">#2b43a8</color>
 
   <dimen name="drilly_widget_card_radius">26dp</dimen>
   <!-- More than half of any height, which Android draws as round ends. -->

@@ -386,6 +386,10 @@ code needs an APK.
   An option that hides or rearranges what is already drawn is a web-only change
   plus a default in `WidgetState.kt`; a new look needs an APK. Keep the two
   default lists in step.
+- **Widget colours** are a `Palette` per (colour option, status), looked up once in
+  `Palette.kt`; the drawing code names no colour. The launcher reuses views and
+  minSdk predates tint setters, so dots and deck bars are white shapes tinted with
+  `setColorFilter`, and each surface is its own drawable.
 - **Check widget changes on a device you started yourself.** Layouts are
   RemoteViews, so tests and the web build say nothing about how they draw. Never
   use an emulator that is already running: boot a throwaway AVD or ask.

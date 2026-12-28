@@ -39,10 +39,14 @@ internal data class Options(
   val week: Boolean = true,
   /** At a size with room for only one of them. */
   val weekOverDecks: Boolean = false,
-  val message: Boolean = true
+  val message: Boolean = true,
+  val colour: Colour = Colour.ACCENTS
 )
 
 internal enum class Tap { TODAY, SESSION, HOME }
+
+/** What each looks like is in Palette.kt. */
+internal enum class Colour { ACCENTS, CLASSIC, LOUD, REWARD, SOLID }
 
 /** Null unless the JSON is a complete payload of the version this app knows. */
 internal fun parsePayload(json: String): Payload? {
@@ -96,7 +100,14 @@ private fun parseOptions(json: JSONObject?): Options {
     decks = json.optBoolean("decks", true),
     week = json.optBoolean("week", true),
     weekOverDecks = json.optString("wide") == "week",
-    message = json.optBoolean("message", true)
+    message = json.optBoolean("message", true),
+    colour = when (json.optString("colour")) {
+      "classic" -> Colour.CLASSIC
+      "loud" -> Colour.LOUD
+      "reward" -> Colour.REWARD
+      "solid" -> Colour.SOLID
+      else -> Colour.ACCENTS
+    }
   )
 }
 
