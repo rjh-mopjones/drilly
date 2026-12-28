@@ -31,11 +31,15 @@ export function loadSourceItems(source: SourceConfig): Promise<Pattern[]> {
   let promise = inflight.get(source.id);
   if (!promise) {
     promise = (async () => {
-      const md = await loadSource(source);
-      const parsed = parseContent(md, source);
-      itemCache.set(source.id, parsed);
-      inflight.delete(source.id);
-      return parsed;
+      try {
+        const md = await loadSource(source);
+        const parsed = parseContent(md, source);
+        itemCache.set(source.id, parsed);
+        return parsed;
+      } finally {
+        // Also after a failure, so a source that was offline can be retried.
+        inflight.delete(source.id);
+      }
     })();
     inflight.set(source.id, promise);
   }

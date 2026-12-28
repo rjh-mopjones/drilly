@@ -49,6 +49,11 @@ export interface Settings {
    * dedicated e-reader optimisation.
    */
   eReaderMode: boolean;
+  /**
+   * Take a share of each daily drill from graduated decks, so they are
+   * reviewed now and then instead of forgotten. Default on.
+   */
+  keepGraduatedWarm: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -57,6 +62,7 @@ const DEFAULTS: Settings = {
   fontScale: 1.0,
   autoRevealSummary: false,
   eReaderMode: false,
+  keepGraduatedWarm: true,
 };
 
 const STORAGE_KEY = "drilly:settings";
