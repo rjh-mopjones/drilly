@@ -65,6 +65,12 @@ test("an older app that posts cards alone leaves the daily blob in place", async
   expect((await get()).body).toEqual({ exists: true, cards: 0, data: {}, daily });
 });
 
+test("stores and returns deck resets", async () => {
+  const withResets = { ...daily, resets: { deck: 7 } };
+  expect((await post({ data, daily: withResets })).status).toBe(200);
+  expect((await get()).body).toMatchObject({ daily: withResets });
+});
+
 test("a word with cards and no daily blob reads as it did before", async () => {
   store.set(`drill:v1:${WORD}`, data);
   expect((await get()).body).toEqual({ exists: true, cards: 1, data });
@@ -78,6 +84,8 @@ test.each([
   { ...daily, log: { "2026-06-18": "60" } },
   { ...daily, plan: { active: [1], graduated: [], at: 5 } },
   { ...daily, plan: { active: [], graduated: [] } },
+  { ...daily, resets: [1] },
+  { ...daily, resets: { deck: "7" } },
 ])("rejects a malformed daily blob without storing anything: %j", async (bad) => {
   expect((await post({ data, daily: bad })).status).toBe(400);
   expect(store.size).toBe(0);

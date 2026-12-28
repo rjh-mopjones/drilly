@@ -12,7 +12,7 @@ mock.module("@react-native-async-storage/async-storage", () => ({
 
 const { syncIfUnsynced } = await import("./autoSync");
 const { dayKey } = await import("./daily");
-const { loadDayLog, loadPlan, saveGrade, updatePlan } = await import("./dailyStore");
+const { loadDayLog, loadPlan, loadResets, resetDeck, saveGrade, updatePlan } = await import("./dailyStore");
 const { loadDeck } = await import("./drill");
 const { connect, syncAll } = await import("./drillSync");
 const { getUnsynced, getWord, markUnsynced, setWord } = await import("./syncState");
@@ -24,7 +24,11 @@ const easy = (at: number) => ({ label: "easy" as const, at });
 
 type Body = {
   data: Record<string, { label: string; at: number }>;
-  daily: { log: Record<string, number>; plan: { active: string[]; graduated: string[]; at: number } };
+  daily: {
+    log: Record<string, number>;
+    plan: { active: string[]; graduated: string[]; at: number };
+    resets?: Record<string, number>;
+  };
 };
 
 /** What the server holds, and the requests it was sent, in order. */
@@ -70,7 +74,7 @@ test("first sync of a word that has cards but no daily blob", async () => {
   const plan = { active: ["deck"], graduated: [], at: NOW };
   expect(remote).toEqual({
     data: { "deck::a": easy(NOW), "deck::b": easy(NOW) },
-    daily: { log: { [TODAY]: 2 }, plan },
+    daily: { log: { [TODAY]: 2 }, plan, resets: {} },
   });
   expect(await loadDeck("deck")).toEqual({ a: easy(NOW), b: easy(NOW) });
   expect(await loadDayLog()).toEqual({ [TODAY]: 2 });
@@ -85,7 +89,53 @@ test("the newer plan and the larger counts win on both sides", async () => {
   await syncAll();
   expect(await loadPlan()).toEqual(theirs);
   expect(await loadDayLog()).toEqual({ "2026-06-01": 100 });
-  expect(remote.daily).toEqual({ log: { "2026-06-01": 100 }, plan: theirs });
+  expect(remote.daily).toEqual({ log: { "2026-06-01": 100 }, plan: theirs, resets: {} });
+});
+
+test("a reset empties the deck on both sides and keeps the day's count", async () => {
+  await saveGrade("deck", "a", "easy", NOW);
+  await saveGrade("other", "c", "easy", NOW);
+  await syncAll();
+  // As left by a version of the app that did not store resets.
+  delete remote!.daily!.resets;
+
+  await resetDeck("deck", NOW + 1);
+  expect(await getUnsynced()).not.toBeNull();
+  await syncAll();
+
+  expect(await loadDeck("deck")).toEqual({});
+  expect(remote?.data).toEqual({ "other::c": easy(NOW) });
+  expect(remote?.daily?.resets).toEqual({ deck: NOW + 1 });
+  expect(await loadDayLog()).toEqual({ [TODAY]: 2 });
+});
+
+test("another device's reset drops only the cards graded before it", async () => {
+  const resets = { deck: NOW };
+  remote = { data: {}, daily: { log: {}, plan: { active: [], graduated: [], at: 0 }, resets } };
+  await saveGrade("deck", "before", "easy", NOW - 1);
+  await saveGrade("deck", "after", "easy", NOW + 1);
+  await syncAll();
+  expect(await loadDeck("deck")).toEqual({ after: easy(NOW + 1) });
+  expect(remote?.data).toEqual({ "deck::after": easy(NOW + 1) });
+  expect(await loadResets()).toEqual(resets);
+});
+
+test("a card graded elsewhere after this device's reset survives it", async () => {
+  remote = { data: { "deck::before": easy(NOW - 1), "deck::after": easy(NOW + 1) } };
+  await resetDeck("deck", NOW);
+  await syncAll();
+  expect(await loadDeck("deck")).toEqual({ after: easy(NOW + 1) });
+  expect(remote?.data).toEqual({ "deck::after": easy(NOW + 1) });
+});
+
+test("a reset made during the push is kept for the next sync", async () => {
+  await saveGrade("deck", "a", "easy", NOW);
+  during = (method) => method === "POST" && resetDeck("deck", NOW + 1);
+  await syncAll();
+  during = () => {};
+  await syncIfUnsynced();
+  expect(await loadDeck("deck")).toEqual({});
+  expect(remote?.data).toEqual({});
 });
 
 test("deck titles are never sent", async () => {
@@ -169,6 +219,7 @@ test("connecting with replace takes the remote progress whole", async () => {
   remote = { data: { "deck::b": easy(NOW) }, daily: { log: {}, plan } };
   await updatePlan(() => ({ active: ["deck"], graduated: [], at: NOW }));
   await saveGrade("deck", "a", "hard", NOW);
+  await resetDeck("deck", NOW + 1);
   await connect(WORD, "replace");
   expect(await loadDeck("deck")).toEqual({ b: easy(NOW) });
   expect(await loadPlan()).toEqual(plan);

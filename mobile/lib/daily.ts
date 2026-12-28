@@ -252,6 +252,36 @@ export function mergePlans(a: DeckPlan, b: DeckPlan): DeckPlan {
 }
 
 // ---------------------------------------------------------------------------
+// Deck resets
+// ---------------------------------------------------------------------------
+
+/**
+ * When each deck was last reset, by source id. Clearing the labels is not enough:
+ * the next sync would bring them back from the other side.
+ */
+export type DeckResets = Record<string, number>;
+
+/** The later reset per deck. */
+export function mergeResets(a: DeckResets, b: DeckResets): DeckResets {
+  const out: DeckResets = { ...a };
+  for (const [id, at] of Object.entries(b)) {
+    out[id] = Math.max(out[id] ?? at, at);
+  }
+  return out;
+}
+
+/** Drops the records graded at or before the deck's reset. */
+export function recordsSince(
+  recs: DeckRecords,
+  resetAt: number | undefined,
+): DeckRecords {
+  if (resetAt === undefined) return recs;
+  return Object.fromEntries(
+    Object.entries(recs).filter(([, r]) => r.at > resetAt),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Graduation
 // ---------------------------------------------------------------------------
 

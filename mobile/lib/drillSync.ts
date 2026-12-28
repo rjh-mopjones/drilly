@@ -1,9 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  mergeDayLogs, mergePlans, recountLog, type DayLog, type DeckPlan,
+  mergeDayLogs, mergePlans, mergeResets, recordsSince, recountLog,
+  type DayLog, type DeckPlan, type DeckResets,
 } from "./daily";
 import {
-  loadDayLog, loadPlan, parseDayLog, parsePlan, saveDayLog, savePlan, updateProgress,
+  loadDayLog, loadPlan, loadResets, parseDayLog, parsePlan, parseResets,
+  saveDayLog, savePlan, saveResets, updateProgress,
 } from "./dailyStore";
 import { loadDeck, saveDeck, type DeckRecords, type Record_ } from "./drill";
 import { serialiser } from "./serialiser";
@@ -13,7 +15,7 @@ import {
 } from "./syncState";
 
 /**
- * Sync Drill progress, the day log and the deck plan under a memorable word.
+ * Sync Drill progress, the day log, the deck plan and deck resets under a memorable word.
  *
  * The word is the only credential. It is normalised on every path so that
  * "Cache-Coherence" and " cache-coherence " are the same account rather than
@@ -37,13 +39,14 @@ export interface Remote {
   cards?: number;
   data?: Record<string, Record_>;
   /** Missing until a version of the app with the daily drill has synced. */
-  daily?: { log?: unknown; plan?: unknown };
+  daily?: { log?: unknown; plan?: unknown; resets?: unknown };
 }
 
 interface Progress {
   decks: Record<string, DeckRecords>;
   log: DayLog;
   plan: DeckPlan;
+  resets: DeckResets;
 }
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
@@ -63,7 +66,10 @@ export async function lookup(word: string): Promise<Remote> {
   return res.json();
 }
 
-async function push(word: string, { decks, log, plan }: Progress): Promise<void> {
+async function push(
+  word: string,
+  { decks, log, plan, resets }: Progress,
+): Promise<void> {
   // One flat map across every deck: `sourceId::cardKey`. Flat keeps the merge
   // a single pass and the payload small.
   const flat: Record<string, Record_> = {};
@@ -72,7 +78,11 @@ async function push(word: string, { decks, log, plan }: Progress): Promise<void>
   }
   const res = await call("/api/drill-sync", {
     method: "POST",
-    body: JSON.stringify({ word: normalise(word), data: flat, daily: { log, plan } }),
+    body: JSON.stringify({
+      word: normalise(word),
+      data: flat,
+      daily: { log, plan, resets },
+    }),
   });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Sync failed");
 }
@@ -113,8 +123,8 @@ async function localDeckIds(): Promise<string[]> {
 }
 
 /**
- * `merge` keeps the newer of each side. `replace` drops this device's labels for
- * the remote ones, and its log and plan too when the remote has them.
+ * `merge` keeps the newer of each side. `replace` drops this device's labels and
+ * resets for the remote ones, and its log and plan too when the remote has them.
  */
 export type Strategy = "merge" | "replace";
 
@@ -122,10 +132,16 @@ export type Strategy = "merge" | "replace";
 async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progress> {
   const replace = strategy === "replace";
   const theirs = explode(remote.data ?? {});
+  const theirResets = parseResets(remote.daily?.resets);
+  // Under `replace` a reset made here must not empty the deck being loaded.
+  const resets = replace ? theirResets : mergeResets(await loadResets(), theirResets);
   const decks: Record<string, DeckRecords> = {};
   for (const id of new Set([...(await localDeckIds()), ...Object.keys(theirs)])) {
     const mine = replace ? {} : await loadDeck(id);
-    decks[id] = mergeRecords(mine, theirs[id] ?? {});
+    decks[id] = mergeRecords(
+      recordsSince(mine, resets[id]),
+      recordsSince(theirs[id] ?? {}, resets[id]),
+    );
     await saveDeck(id, decks[id]);
   }
 
@@ -140,7 +156,8 @@ async function mergeIntoLocal(remote: Remote, strategy: Strategy): Promise<Progr
   log = recountLog(log, Object.values(decks));
   await saveDayLog(log);
   await savePlan(plan);
-  return { decks, log, plan };
+  await saveResets(resets);
+  return { decks, log, plan, resets };
 }
 
 /**

@@ -168,10 +168,6 @@ export async function saveDeck(
   }
 }
 
-export async function resetDeck(sourceId: string): Promise<void> {
-  await AsyncStorage.removeItem(DRILL_KEY(sourceId));
-}
-
 /** Fisher-Yates. A drill in document order would just be re-reading. */
 export function shuffle<T>(xs: T[]): T[] {
   const a = [...xs];

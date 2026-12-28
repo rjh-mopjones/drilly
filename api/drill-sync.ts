@@ -22,6 +22,8 @@ const MAX_DAILY_BYTES = 64 * 1024;
 interface Daily {
   log: Record<string, number>;
   plan: { active: string[]; graduated: string[]; at: number };
+  /** When each deck was last reset. Absent until one has been. */
+  resets?: Record<string, number>;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -32,14 +34,16 @@ const isStringArray = (v: unknown): v is string[] =>
 
 function isDaily(v: unknown): v is Daily {
   if (!isObject(v) || !isObject(v.log) || !isObject(v.plan)) return false;
-  const { log, plan } = v;
+  const { log, plan, resets = {} } = v;
   return (
     Object.entries(log).every(
       ([day, count]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(count),
     ) &&
     isStringArray(plan.active) &&
     isStringArray(plan.graduated) &&
-    Number.isFinite(plan.at)
+    Number.isFinite(plan.at) &&
+    isObject(resets) &&
+    Object.values(resets).every(Number.isFinite)
   );
 }
 

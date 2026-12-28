@@ -14,9 +14,11 @@ import {
   MAX_ACTIVE,
   mergeDayLogs,
   mergePlans,
+  mergeResets,
   plannedTitles,
   recordGrade,
   recordsFor,
+  recordsSince,
   recountLog,
   removeActive,
   sessionSize,
@@ -141,6 +143,25 @@ describe("day log", () => {
       const deck = { ...records("a", 1, 0), ...records("b", 1, 1e20) };
       expect(recountLog({}, [deck])).toEqual({});
     });
+  });
+});
+
+describe("deck resets", () => {
+  test("merging keeps the later reset per deck", () => {
+    const a = { one: 5, two: 9 };
+    const b = { two: 3, three: 1 };
+    expect(mergeResets(a, b)).toEqual({ one: 5, two: 9, three: 1 });
+    expect(mergeResets(b, a)).toEqual({ one: 5, two: 9, three: 1 });
+  });
+
+  test("a reset drops records at or before it and keeps later ones", () => {
+    const recs: DeckRecords = {
+      before: { label: "easy", at: NOW - 1 },
+      same: { label: "easy", at: NOW },
+      after: { label: "hard", at: NOW + 1 },
+    };
+    expect(recordsSince(recs, NOW)).toEqual({ after: recs.after });
+    expect(recordsSince(recs, undefined)).toEqual(recs);
   });
 });
 

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  isDayKey, plannedTitles, recordGrade, type DayLog, type DeckPlan, type DeckTitles,
+  isDayKey, plannedTitles, recordGrade,
+  type DayLog, type DeckPlan, type DeckResets, type DeckTitles,
 } from "./daily";
 import { loadDeck, saveDeck, type Label } from "./drill";
 import { serialiser } from "./serialiser";
@@ -9,17 +10,18 @@ import { localChange, markUnsynced } from "./syncState";
 /**
  * Storage for the daily drill. The logic is in daily.ts.
  *
- * The prefix must not be `drill:`: `localDeckIds()` in drillSync.ts treats every
+ * No key here may start with `drill:`: `localDeckIds()` in drillSync.ts treats every
  * key under it as a deck.
  */
 const LOG_KEY = "daily:log";
 const PLAN_KEY = "daily:plan";
 const TITLES_KEY = "daily:titles";
+const RESETS_KEY = "sync:resets";
 
 const emptyPlan = (): DeckPlan => ({ active: [], graduated: [], at: 0 });
 
 /**
- * Every read-then-write of labels, the day log or the plan runs through here,
+ * Every read-then-write of labels, the day log, the plan or the resets runs through here,
  * from the screens and from sync alike, so none can write over another's change.
  */
 export const updateProgress = serialiser();
@@ -75,6 +77,32 @@ export async function loadPlan(): Promise<DeckPlan> {
 export async function savePlan(plan: DeckPlan): Promise<void> {
   try {
     await AsyncStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+  } catch {
+    // See saveDayLog.
+  }
+}
+
+/** Keeps what is valid in stored or synced deck resets. */
+export function parseResets(value: unknown): DeckResets {
+  if (!value || typeof value !== "object") return {};
+  const out: DeckResets = {};
+  for (const [id, at] of Object.entries(value)) {
+    if (typeof at === "number") out[id] = at;
+  }
+  return out;
+}
+
+export async function loadResets(): Promise<DeckResets> {
+  try {
+    return parseResets(JSON.parse((await AsyncStorage.getItem(RESETS_KEY)) ?? "null"));
+  } catch {
+    return {};
+  }
+}
+
+export async function saveResets(resets: DeckResets): Promise<void> {
+  try {
+    await AsyncStorage.setItem(RESETS_KEY, JSON.stringify(resets));
   } catch {
     // See saveDayLog.
   }
@@ -163,5 +191,14 @@ export function saveGrade(
     await saveDeck(sourceId, { ...recs, [cardKey]: { label, at: now } });
     await saveDayLog(log);
     return log;
+  });
+}
+
+/** Clear a deck's labels, and record when, so that sync clears them elsewhere. */
+export function resetDeck(sourceId: string, now: number): Promise<void> {
+  return updateProgress(async () => {
+    await noteLocalChange();
+    await saveResets({ ...(await loadResets()), [sourceId]: now });
+    await saveDeck(sourceId, {});
   });
 }

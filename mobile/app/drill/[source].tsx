@@ -6,10 +6,10 @@ import { useSourceItems } from "../../lib/useSourceItems";
 import { DrillCard } from "../../components/DrillCard";
 import { LabelBar } from "../../components/LabelBar";
 import {
-  cardsFor, filterCards, loadDeck, resetDeck, shuffle, statsFor,
+  cardsFor, filterCards, loadDeck, shuffle, statsFor,
   type Card, type DeckRecords, type Filter, type Label,
 } from "../../lib/drill";
-import { saveGrade } from "../../lib/dailyStore";
+import { resetDeck, saveGrade } from "../../lib/dailyStore";
 import { useTheme, EASY, HARD, MEDIUM, MONO_FONT, type Palette } from "../../lib/theme";
 
 type Phase = "pick" | "card" | "done";
@@ -142,7 +142,7 @@ export default function DrillSession() {
 
               <Pressable
                 onPress={async () => {
-                  await resetDeck(sourceId);
+                  await resetDeck(sourceId, Date.now());
                   setRecs({});
                 }}
                 style={styles.reset}
