@@ -16,7 +16,7 @@ import { useTheme, type Palette } from "../lib/theme";
 import { SourceCard } from "./SourceCard";
 import { RefreshAllButton } from "./RefreshAllButton";
 import { ChevronsIcon } from "./ChevronsIcon";
-import { TodayCard } from "./TodayCard";
+import { StreakFlame } from "./StreakFlame";
 
 /**
  * Group manifest sources by their `category` field, preserving manifest
@@ -110,12 +110,15 @@ export function SourceLibrary() {
     >
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.brand}>DRILLY</Text>
-          <Text style={styles.brandSub}>
-            {sources.length} {sources.length === 1 ? "source" : "sources"}
-          </Text>
+          <RefreshAllButton>
+            <Text style={styles.brand}>DRILLY</Text>
+            <Text style={styles.brandSub}>
+              {sources.length} {sources.length === 1 ? "source" : "sources"}
+            </Text>
+          </RefreshAllButton>
         </View>
         <View style={styles.headerRight}>
+          <StreakFlame />
           <Pressable
             onPress={() => router.push("/drill" as never)}
             style={styles.cog}
@@ -123,7 +126,6 @@ export function SourceLibrary() {
           >
             <ChevronsIcon size={22} color={palette.drill} />
           </Pressable>
-          <RefreshAllButton />
           <Pressable
             onPress={() => router.push("/settings")}
             style={styles.cog}
@@ -133,8 +135,6 @@ export function SourceLibrary() {
           </Pressable>
         </View>
       </View>
-
-      <TodayCard style={styles.today} />
 
       <View style={styles.collapseBar}>
         <Pressable
@@ -233,7 +233,6 @@ function makeStyles(p: Palette) {
     group: {
       marginTop: 12,
     },
-    today: { marginHorizontal: 16, marginTop: 16 },
     collapseBar: {
       flexDirection: "row",
       gap: 6,

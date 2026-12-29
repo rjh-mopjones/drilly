@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Pressable,
   Text,
@@ -20,9 +20,10 @@ import { syncAll } from "../lib/drillSync";
 import { useTheme, type Palette } from "../lib/theme";
 
 /**
- * Home-header action: refreshes the manifest AND every source's markdown
- * in parallel. Shows a "Updated {relative}" label below the spinning icon
- * so the user can see at a glance when the library last reloaded.
+ * The library's name in the home header, and its refresh: a tap refreshes the
+ * manifest AND every source's markdown in parallel. `children` are the name and
+ * the source count; an "Updated {relative}" line sits under them so the user can
+ * see at a glance when the library last reloaded.
  *
  * Also runs a two-way Drill sync when a sync word is set, so "refresh" means
  * everything the library holds, not just its markdown. No-op when Drill is
@@ -34,7 +35,7 @@ import { useTheme, type Palette } from "../lib/theme";
  * sweep settles. The sync is the one failure NOT swallowed silently: a user
  * who believes their progress is backed up when it is not has been misled.
  */
-export function RefreshAllButton() {
+export function RefreshAllButton({ children }: { children: ReactNode }) {
   const palette = useTheme();
   const styles = useMemo(() => makeStyles(palette), [palette]);
   const { sources, refresh: refreshManifest } = useManifest();
@@ -118,10 +119,8 @@ export function RefreshAllButton() {
           : "Tap to refresh the manifest and every source."
       }
     >
-      <Animated.Text style={[styles.glyph, { transform: [{ rotate }] }]}>
-        ↻
-      </Animated.Text>
-      <View style={styles.labelWrap}>
+      {children}
+      <View style={styles.status}>
         <Text style={styles.label} numberOfLines={1}>
           {busy
             ? "Refreshing…"
@@ -131,6 +130,9 @@ export function RefreshAllButton() {
                 ? `Updated ${label}`
                 : "Never refreshed"}
         </Text>
+        <Animated.Text style={[styles.glyph, { transform: [{ rotate }] }]}>
+          ↻
+        </Animated.Text>
       </View>
     </Pressable>
   );
@@ -138,24 +140,17 @@ export function RefreshAllButton() {
 
 function makeStyles(p: Palette) {
   return StyleSheet.create({
-    wrapper: {
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      maxWidth: 130,
-    },
+    wrapper: { alignSelf: "flex-start" },
     pressed: { opacity: 0.6 },
+    status: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 },
     glyph: {
       color: p.textMuted,
-      fontSize: 22,
-      lineHeight: 26,
+      fontSize: 13,
+      lineHeight: 15,
     },
-    labelWrap: { marginTop: 2 },
     label: {
       color: p.textMuted,
-      fontSize: 10,
-      letterSpacing: 0.3,
+      fontSize: 11,
     },
   });
 }
