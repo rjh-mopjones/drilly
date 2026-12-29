@@ -45,13 +45,13 @@ export function isDayKey(s: string): boolean {
  * by calendar day rather than 24 hours keeps a clock change from skipping or
  * repeating a date.
  */
-function daysBefore(ts: number, days: number): number {
+export function daysBefore(ts: number, days: number): number {
   const d = new Date(ts);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days, 12).getTime();
 }
 
 /** The Monday that starts the week containing `ts`. */
-function weekKey(ts: number): string {
+export function weekKey(ts: number): string {
   const daysSinceMonday = (new Date(ts).getDay() + 6) % 7;
   return dayKey(daysBefore(ts, daysSinceMonday));
 }
