@@ -12,7 +12,10 @@ export interface WidgetOptions {
   decks: boolean;
   /** Whether the wide card shows the last seven days. */
   week: boolean;
-  /** Which of the two a wide card shows when it is too short for both. */
+  /**
+   * What a wide card shows when it is too short for the week above the decks: the
+   * decks, with the week under them if it fits, or only the week.
+   */
   wide: "decks" | "week";
   /** Whether the cards say how many are left. The pill always gives its count. */
   message: boolean;
@@ -47,20 +50,20 @@ export function parseWidgetOptions(value: unknown): WidgetOptions {
   };
 }
 
-/** The first versions of the Android app whose widget reads the options, and the colour. */
-const OPTIONS_SINCE = "0.4.3";
-const COLOUR_SINCE = "0.4.4";
+/** What each version of the Android app added to its widget. */
+const ADDED = [
+  ["0.4.3", "these options"],
+  ["0.4.4", "colour"],
+  ["0.4.5", "last seven days under the decks at 4x2"],
+] as const;
 
-/** Says which options the widget of an older app ignores, if any. */
+/** Says what the widget of an older app cannot do yet, if anything. */
 export function widgetOptionsNote(appVersion: string): string | null {
   try {
-    if (isNewer(OPTIONS_SINCE, appVersion)) {
-      return `Your app is version ${appVersion}. Colour takes effect from ${COLOUR_SINCE}, the rest from ${OPTIONS_SINCE}.`;
-    }
-    if (isNewer(COLOUR_SINCE, appVersion)) {
-      return `Your app is version ${appVersion}. Colour takes effect from ${COLOUR_SINCE}.`;
-    }
-    return null;
+    const missing = ADDED.filter(([since]) => isNewer(since, appVersion));
+    if (missing.length === 0) return null;
+    const list = missing.map(([since, what]) => `${what} (${since})`).join(", ");
+    return `Your app is version ${appVersion}. It needs an update for: ${list}.`;
   } catch {
     // Not a version number, so there is nothing to say about it.
     return null;

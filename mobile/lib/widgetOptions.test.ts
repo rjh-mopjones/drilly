@@ -21,8 +21,12 @@ test("replaces only the invalid choices, and drops unknown keys", () => {
   expect(parseWidgetOptions(stored)).toEqual({ ...WIDGET_OPTION_DEFAULTS, wide: "week" });
 });
 
-test("an older app is told only about the options it ignores", () => {
-  expect(widgetOptionsNote("0.4.2")).toContain("Colour takes effect from 0.4.4, the rest from 0.4.3");
-  expect(widgetOptionsNote("0.4.3")).toEndWith("0.4.3. Colour takes effect from 0.4.4.");
-  expect(["0.4.4", "0.5.0", "1.0.0", ""].map(widgetOptionsNote)).toEqual([null, null, null, null]);
+test("an older app is told only what it lacks", () => {
+  expect(widgetOptionsNote("0.4.2")).toEndWith(
+    "for: these options (0.4.3), colour (0.4.4), last seven days under the decks at 4x2 (0.4.5).",
+  );
+  expect(widgetOptionsNote("0.4.4")).toBe(
+    "Your app is version 0.4.4. It needs an update for: last seven days under the decks at 4x2 (0.4.5).",
+  );
+  expect(["0.4.5", "0.5.0", "1.0.0", ""].map(widgetOptionsNote)).toEqual([null, null, null, null]);
 });

@@ -60,8 +60,8 @@ export function WidgetSection({ version }: { version: string }) {
         <Segmented<WidgetOptions["wide"]>
           value={options.wide}
           options={[
-            { value: "decks", label: "Decks" },
-            { value: "week", label: "Last seven days" },
+            { value: "decks", label: "Decks and days" },
+            { value: "week", label: "Days only" },
           ]}
           onChange={(wide) => change({ wide })}
           palette={palette}
