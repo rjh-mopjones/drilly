@@ -13,14 +13,16 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import androidx.annotation.RequiresApi
 import java.util.Calendar
+import kotlin.math.ceil
 
 private enum class Shape {
   PILL,
   TALL,
   WIDE,
-  /** A tall card with the decks beside it, in place of the week. */
+  /** A tall card with the decks beside it, and the week under them. */
   DECKS_BESIDE,
   /** A wide card with the decks under the week. */
   DECKS_BELOW
@@ -63,6 +65,12 @@ private val WITHOUT_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 290, 280, ring = 136, streakSize = 48, countSize = 36)
 )
 
+/** Fits four decks beside the ring with the week under them, at the default font size. */
+private const val WEEK_UNDER_DECKS_HEIGHT = 168
+
+/** How much of that is text, which grows with the font size. */
+private const val WEEK_UNDER_DECKS_TEXT = 70
+
 /**
  * The deck heights fit four decks, so the layout does not change as decks come and
  * go. The one nearest the widget's size is shown, so the larger wide cards are left out,
@@ -73,6 +81,7 @@ private val WITH_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
   Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
   Variant(Shape.DECKS_BESIDE, 250, 152, ring = 64, streakSize = 24, countSize = 18, full = false),
+  Variant(Shape.DECKS_BESIDE, 250, WEEK_UNDER_DECKS_HEIGHT, ring = 64, streakSize = 24, countSize = 18),
   Variant(Shape.DECKS_BESIDE, 250, 180, ring = 84, streakSize = 28, countSize = 22),
   Variant(Shape.DECKS_BESIDE, 250, 230, ring = 96, streakSize = 32, countSize = 26),
   Variant(Shape.DECKS_BELOW, 250, 300, ring = 64, streakSize = 32, countSize = 18),
@@ -80,7 +89,7 @@ private val WITH_DECKS = NARROW + listOf(
   Variant(Shape.DECKS_BELOW, 262, 372, ring = 112, streakSize = 48, countSize = 30)
 )
 
-/** As above, but where only one fits, the week shows and the decks do not. */
+/** As above, but a card too short for the week above the decks shows only the week. */
 private val WITH_WEEK_OVER_DECKS = NARROW + listOf(
   Variant(Shape.WIDE, 220, 124, ring = 64, streakSize = 32, countSize = 18, full = false),
   Variant(Shape.WIDE, 220, 184, ring = 84, streakSize = 40, countSize = 22),
@@ -98,9 +107,14 @@ internal class WidgetViews(
 ) {
   private val options = state?.options ?: Options()
   private val palette = paletteOf(options.colour, state?.status)
+  private val weekUnderDecksHeight = WEEK_UNDER_DECKS_HEIGHT +
+    ceil(WEEK_UNDER_DECKS_TEXT * (context.resources.configuration.fontScale - 1).coerceAtLeast(0f)).toInt()
   private val variants = when {
     !options.decks || state?.decks.isNullOrEmpty() -> WITHOUT_DECKS
     options.week && options.weekOverDecks -> WITH_WEEK_OVER_DECKS
+    // With a large font the week fits from a height that is not in the list.
+    weekUnderDecksHeight > 180 -> WITH_DECKS +
+      Variant(Shape.DECKS_BESIDE, 250, weekUnderDecksHeight, ring = 84, streakSize = 28, countSize = 22)
     else -> WITH_DECKS
   }
   // Variants share bitmaps, which are the bulk of what is sent to the launcher.
@@ -200,15 +214,23 @@ internal class WidgetViews(
       R.id.drilly_widget_quota,
       context.getString(R.string.drilly_widget_of, state?.quota ?: 0)
     )
-    if (wide) drawWeek(views, if (variant.full && options.week) state?.week else null)
-    if (shape != Shape.TALL) drawDecks(views, if (shape == Shape.WIDE) emptyList() else state?.decks.orEmpty())
+    if (shape == Shape.TALL) return
+    val weekFits = variant.full &&
+      (shape != Shape.DECKS_BESIDE || variant.minHeight >= weekUnderDecksHeight)
+    drawWeek(views, shape, if (weekFits && options.week) state?.week else null)
+    drawDecks(views, shape, if (shape == Shape.WIDE) emptyList() else state?.decks.orEmpty())
   }
 
-  private fun drawDecks(views: RemoteViews, decks: List<Deck>) {
+  private fun drawDecks(views: RemoteViews, shape: Shape, decks: List<Deck>) {
     views.setViewVisibility(R.id.drilly_widget_decks, visibleIf(decks.isNotEmpty()))
     views.removeAllViews(R.id.drilly_widget_decks)
+    // Beside the ring the rows share out the height, so this is only the least between them.
+    val padding = Math.round(
+      (if (shape == Shape.DECKS_BESIDE) 2 else 4) * context.resources.displayMetrics.density
+    )
     for (deck in decks) {
       val row = RemoteViews(context.packageName, R.layout.drilly_widget_deck)
+      row.setViewPadding(R.id.drilly_widget_deck, 0, padding, 0, padding)
       row.setTextViewText(R.id.drilly_widget_deck_title, deck.title)
       row.setTextViewText(
         R.id.drilly_widget_deck_percent,
@@ -223,8 +245,9 @@ internal class WidgetViews(
     }
   }
 
-  private fun drawWeek(views: RemoteViews, week: String?) {
+  private fun drawWeek(views: RemoteViews, shape: Shape, week: String?) {
     views.setViewVisibility(R.id.drilly_widget_week, visibleIf(week != null))
+    views.removeAllViews(R.id.drilly_widget_week)
     if (week == null) return
 
     views.setContentDescription(
@@ -240,21 +263,25 @@ internal class WidgetViews(
       // The last of the seven is today, which is also the letter seven days back.
       val letter = WEEKDAYS[(today + 1 + i) % WEEKDAYS.length].toString()
       val color = if (i == week.lastIndex) palette.strong else palette.muted
-      drawDay(views, DAYS[i], status)
-      views.setTextViewText(LETTERS[i], letter)
-      views.setTextColor(LETTERS[i], context.getColor(color))
+      views.addView(R.id.drilly_widget_week, dayOf(shape, status, letter, color))
     }
   }
 
-  private fun drawDay(views: RemoteViews, day: Int, status: Char) {
+  private fun dayOf(shape: Shape, status: Char, letter: String, @ColorRes letterColor: Int): RemoteViews {
     val (dot, tint) = when (status) {
       'd' -> R.drawable.drilly_widget_day to context.getColor(palette.mark)
       't' -> R.drawable.drilly_widget_day_today to context.getColor(palette.mark)
       'f' -> palette.frozenDay to Color.TRANSPARENT
       else -> R.drawable.drilly_widget_day to context.getColor(palette.markTrack)
     }
-    views.setImageViewResource(day, dot)
-    views.setInt(day, "setColorFilter", tint)
+    val layout =
+      if (shape == Shape.DECKS_BESIDE) R.layout.drilly_widget_day_small else R.layout.drilly_widget_day
+    return RemoteViews(context.packageName, layout).apply {
+      setImageViewResource(R.id.drilly_widget_day_dot, dot)
+      setInt(R.id.drilly_widget_day_dot, "setColorFilter", tint)
+      setTextViewText(R.id.drilly_widget_day_letter, letter)
+      setTextColor(R.id.drilly_widget_day_letter, context.getColor(letterColor))
+    }
   }
 
   private fun message(shape: Shape): String {
@@ -312,18 +339,6 @@ internal class WidgetViews(
 private const val PILL_RING = 40
 
 private const val WEEKDAYS = "SMTWTFS"
-
-private val DAYS = listOf(
-  R.id.drilly_widget_day_0, R.id.drilly_widget_day_1, R.id.drilly_widget_day_2,
-  R.id.drilly_widget_day_3, R.id.drilly_widget_day_4, R.id.drilly_widget_day_5,
-  R.id.drilly_widget_day_6
-)
-
-private val LETTERS = listOf(
-  R.id.drilly_widget_letter_0, R.id.drilly_widget_letter_1, R.id.drilly_widget_letter_2,
-  R.id.drilly_widget_letter_3, R.id.drilly_widget_letter_4, R.id.drilly_widget_letter_5,
-  R.id.drilly_widget_letter_6
-)
 
 private fun layoutOf(shape: Shape): Int = when (shape) {
   Shape.PILL -> R.layout.drilly_widget_pill

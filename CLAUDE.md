@@ -390,6 +390,10 @@ code needs an APK.
   `Palette.kt`; the drawing code names no colour. The launcher reuses views and
   minSdk predates tint setters, so dots and deck bars are white shapes tinted with
   `setColorFilter`, and each surface is its own drawable.
+- **The 4x2 card** puts the week under the decks from 168dp tall
+  (`WEEK_UNDER_DECKS_HEIGHT`, more with a large font); below that the week goes,
+  never a deck. Android shows the variant nearest the widget's size, so check
+  every size again after adding one.
 - **Check widget changes on a device you started yourself.** Layouts are
   RemoteViews, so tests and the web build say nothing about how they draw. Never
   use an emulator that is already running: boot a throwaway AVD or ask.
