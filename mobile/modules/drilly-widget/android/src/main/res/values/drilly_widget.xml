@@ -34,6 +34,8 @@
   <dimen name="drilly_widget_card_radius">26dp</dimen>
   <!-- More than half of any height, which Android draws as round ends. -->
   <dimen name="drilly_widget_pill_radius">100dp</dimen>
+  <!-- How far the coloured line sits inside the widget's edge. -->
+  <dimen name="drilly_widget_outline_inset">2dp</dimen>
 
   <string name="drilly_widget_name">Streak and today</string>
   <string name="drilly_widget_description">Your streak and today\'s cards. Resize it for more.</string>

@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="@color/drilly_widget_surface_normal" />
-  <stroke android:width="2dp" android:color="@color/drilly_widget_red" />
-  <corners android:radius="@dimen/drilly_widget_card_radius" />
-</shape>
+<!-- The line sits in from the edge: launchers clip a widget to their own corner
+     shape, and a line drawn on the edge gets shaved by it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="@color/drilly_widget_surface_normal" />
+      <corners android:radius="@dimen/drilly_widget_card_radius" />
+    </shape>
+  </item>
+  <item
+    android:bottom="@dimen/drilly_widget_outline_inset"
+    android:left="@dimen/drilly_widget_outline_inset"
+    android:right="@dimen/drilly_widget_outline_inset"
+    android:top="@dimen/drilly_widget_outline_inset">
+    <shape android:shape="rectangle">
+      <stroke android:width="2dp" android:color="@color/drilly_widget_red" />
+      <corners android:radius="@dimen/drilly_widget_card_radius" />
+    </shape>
+  </item>
+</layer-list>
