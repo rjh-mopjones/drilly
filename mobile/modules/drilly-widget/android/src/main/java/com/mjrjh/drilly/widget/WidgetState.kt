@@ -40,7 +40,9 @@ internal data class Options(
   /** At a size with room for only one of them. */
   val weekOverDecks: Boolean = false,
   val message: Boolean = true,
-  val colour: Colour = Colour.ACCENTS
+  val colour: Colour = Colour.ACCENTS,
+  /** Only Accents has one. */
+  val outline: Boolean = true
 )
 
 internal enum class Tap { TODAY, SESSION, HOME }
@@ -107,7 +109,8 @@ private fun parseOptions(json: JSONObject?): Options {
       "reward" -> Colour.REWARD
       "solid" -> Colour.SOLID
       else -> Colour.ACCENTS
-    }
+    },
+    outline = json.optBoolean("outline", true)
   )
 }
 

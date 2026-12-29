@@ -72,6 +72,11 @@ private val ORANGE_OUTLINE = dark(Surface.ORANGE_OUTLINE, R.color.drilly_widget_
 private val GREEN_OUTLINE = dark(Surface.GREEN_OUTLINE, R.color.drilly_widget_green)
 private val RED_OUTLINE = dark(Surface.RED_OUTLINE, R.color.drilly_widget_red)
 
+/** Accents with the outline off: the same colours on the plain dark surface. */
+private val ORANGE_ACCENTS = dark(Surface.DARK, R.color.drilly_widget_orange)
+private val GREEN_ACCENTS = dark(Surface.DARK, R.color.drilly_widget_green)
+private val RED_ACCENTS = dark(Surface.DARK, R.color.drilly_widget_red)
+
 private val AMBER = solid(
   Surface.AMBER,
   R.color.drilly_widget_on_amber,
@@ -98,8 +103,10 @@ private val RED = solid(
 )
 
 /** No status, before there is any data, looks like cards owed. */
-internal fun paletteOf(colour: Colour, status: Status?): Palette = when (colour) {
-  Colour.ACCENTS -> pick(status, owed = ORANGE_OUTLINE, done = GREEN_OUTLINE, evening = RED_OUTLINE)
+internal fun paletteOf(colour: Colour, status: Status?, outline: Boolean): Palette = when (colour) {
+  Colour.ACCENTS ->
+    if (outline) pick(status, owed = ORANGE_OUTLINE, done = GREEN_OUTLINE, evening = RED_OUTLINE)
+    else pick(status, owed = ORANGE_ACCENTS, done = GREEN_ACCENTS, evening = RED_ACCENTS)
   Colour.CLASSIC -> pick(status, owed = DARK, done = TINTED_DONE, evening = TINTED_EVENING)
   Colour.LOUD -> pick(status, owed = AMBER, done = DARK_DONE, evening = TINTED_EVENING)
   Colour.REWARD -> pick(status, owed = DARK, done = AMBER, evening = TINTED_EVENING)

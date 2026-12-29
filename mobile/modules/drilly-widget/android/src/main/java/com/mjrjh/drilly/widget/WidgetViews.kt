@@ -106,7 +106,7 @@ internal class WidgetViews(
   private val now: Calendar
 ) {
   private val options = state?.options ?: Options()
-  private val palette = paletteOf(options.colour, state?.status)
+  private val palette = paletteOf(options.colour, state?.status, options.outline)
   private val weekUnderDecksHeight = WEEK_UNDER_DECKS_HEIGHT +
     ceil(WEEK_UNDER_DECKS_TEXT * (context.resources.configuration.fontScale - 1).coerceAtLeast(0f)).toInt()
   private val variants = when {

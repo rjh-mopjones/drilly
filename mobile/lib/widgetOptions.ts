@@ -24,6 +24,8 @@ export interface WidgetOptions {
    * Palette.kt, and a new one needs a new app.
    */
   colour: "accents" | "classic" | "loud" | "reward" | "solid";
+  /** Whether Accents draws its line round the widget. The others have none. */
+  outline: boolean;
 }
 
 export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
@@ -33,6 +35,7 @@ export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
   wide: "decks",
   message: true,
   colour: "accents",
+  outline: true,
 };
 
 /** Keeps what is valid in stored options, with the default for the rest. */
@@ -47,6 +50,7 @@ export function parseWidgetOptions(value: unknown): WidgetOptions {
     wide: pick("wide", ["decks", "week"]),
     message: pick("message", [true, false]),
     colour: pick("colour", ["accents", "classic", "loud", "reward", "solid"]),
+    outline: pick("outline", [true, false]),
   };
 }
 
@@ -55,6 +59,7 @@ const ADDED = [
   ["0.4.3", "these options"],
   ["0.4.4", "colour"],
   ["0.4.5", "last seven days under the decks at 4x2"],
+  ["0.4.7", "outline off"],
 ] as const;
 
 /** Says what the widget of an older app cannot do yet, if anything. */
