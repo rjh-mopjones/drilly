@@ -82,11 +82,17 @@ export default function Today() {
         onBack={() => router.push("/")}
         backLabel="Back to library"
       >
-        <View style={styles.streak}>
+        <Pressable
+          onPress={() => router.push("/today/stats" as never)}
+          style={styles.streak}
+          role="link"
+          accessibilityLabel={`${streak.current} day streak. Open stats`}
+        >
           <FlameIcon size={18} color={palette.drill} />
           <Text style={styles.streakN}>{streak.current}</Text>
           <Text style={styles.streakLabel}>day streak</Text>
-        </View>
+          <Text style={styles.streakMore}>›</Text>
+        </Pressable>
       </ScreenHeader>
 
       <ScrollView contentContainerStyle={daily.body}>
@@ -146,14 +152,6 @@ export default function Today() {
             </View>
           </>
         )}
-
-        <Pressable
-          onPress={() => router.push("/today/stats" as never)}
-          style={daily.linkButton}
-          role="link"
-        >
-          <Text style={daily.link}>Stats ›</Text>
-        </Pressable>
       </ScrollView>
     </View>
   );
@@ -234,6 +232,7 @@ function makeStyles(p: Palette) {
     },
     streakN: { color: p.drill, fontSize: 18, fontWeight: "700", fontFamily: MONO_FONT },
     streakLabel: { color: p.text, fontSize: 13 },
+    streakMore: { color: p.drill, fontSize: 16, lineHeight: 18 },
     progress: { flexDirection: "row", alignItems: "center", gap: 20, padding: 18, borderRadius: 16 },
     owed: { flex: 1, color: p.textStrong, fontSize: 16, fontWeight: "600", lineHeight: 22 },
     empty: { gap: 12, padding: 18 },
