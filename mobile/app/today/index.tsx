@@ -146,6 +146,14 @@ export default function Today() {
             </View>
           </>
         )}
+
+        <Pressable
+          onPress={() => router.push("/today/stats" as never)}
+          style={daily.linkButton}
+          role="link"
+        >
+          <Text style={daily.link}>Stats ›</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );

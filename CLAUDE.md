@@ -348,6 +348,14 @@ label under 30 days old). Storage and side effects are `mobile/lib/dailyStore.ts
   `drill:v1:<word>`, `{ log, plan, resets }` at `daily:v1:<word>` and the deck
   history at `history:v1:<word>` (over its cap it is skipped, and the sync still
   succeeds); the client merges. A deck reset syncs as a marker (`sync:resets`), not as an empty deck.
+- **Stats** (`/today/stats`) only reads. The sums are pure functions in
+  `mobile/lib/stats.ts`, on top of the quota, streak and freeze rules in `daily.ts`;
+  `useDeckData.ts` does the reading, and never through a helper that writes titles or
+  standings. The charts are SVG in `StatsCharts.web.tsx` with a native stub, and
+  their colours for both themes are in `statsColours.ts`. An active deck's colour is
+  its place in the plan. A deck whose card total is not in the manifest is left out of
+  "Where your cards stand", never estimated. The only keys it writes are its own
+  `stats:period` and `stats:chart`.
 - Private deck content is never cached on the device, only its title
   (`daily:titles`), which is local and not synced.
 

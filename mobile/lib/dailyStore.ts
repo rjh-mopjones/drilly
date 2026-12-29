@@ -166,7 +166,7 @@ async function deckStandings(): Promise<KnownDeck[]> {
   return standings;
 }
 
-async function loadStandings(): Promise<KnownDeck[]> {
+export async function loadStandings(): Promise<KnownDeck[]> {
   try {
     const stored = JSON.parse((await AsyncStorage.getItem(STANDINGS_KEY)) ?? "[]");
     return Array.isArray(stored) ? stored.filter((deck) => typeof deck?.id === "string") : [];
@@ -294,7 +294,7 @@ async function noteLocalChange(): Promise<void> {
   localChange.emit();
 }
 
-async function loadTitles(): Promise<DeckTitles> {
+export async function loadTitles(): Promise<DeckTitles> {
   try {
     const raw = await AsyncStorage.getItem(TITLES_KEY);
     if (!raw) return {};

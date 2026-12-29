@@ -188,6 +188,13 @@ function ThemedRoot() {
         }}
       />
       <Stack.Screen
+        name="today/stats"
+        options={{
+          headerShown: false,
+          animation: anim,
+        }}
+      />
+      <Stack.Screen
         name="today/graduated/[source]"
         options={{
           headerShown: false,
