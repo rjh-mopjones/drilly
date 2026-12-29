@@ -45,7 +45,7 @@ function groupByCategory(
 
 /**
  * Home screen — vertical list of source cards. Replaces the bottom chip
- * strip; tap a card to drill into that source's items, tap ⚙ to open
+ * strip; tap a card to drill into that source's items, hold the name to open
  * Settings. Pull-to-refresh refreshes only the manifest (cheap) — content
  * refresh stays on the per-source view.
  */
@@ -110,7 +110,7 @@ export function SourceLibrary() {
     >
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <RefreshAllButton>
+          <RefreshAllButton onLongPress={() => router.push("/settings")}>
             <Text style={styles.brand}>DRILLY</Text>
             <Text style={styles.brandSub}>
               {sources.length} {sources.length === 1 ? "source" : "sources"}
@@ -125,13 +125,6 @@ export function SourceLibrary() {
             accessibilityLabel="Drill"
           >
             <ChevronsIcon size={22} color={palette.drill} />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push("/settings")}
-            style={styles.cog}
-            accessibilityLabel="Settings"
-          >
-            <Text style={styles.cogText}>⚙</Text>
           </Pressable>
         </View>
       </View>
@@ -225,10 +218,6 @@ function makeStyles(p: Palette) {
       alignItems: "center",
       justifyContent: "center",
       borderRadius: 22,
-    },
-    cogText: {
-      color: p.textMuted,
-      fontSize: 22,
     },
     group: {
       marginTop: 12,
