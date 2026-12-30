@@ -397,8 +397,9 @@ code needs an APK.
 - **Widget colours** are a `Palette` per (colour option, status), looked up once in
   `Palette.kt`; the drawing code names no colour. The launcher reuses views and
   minSdk predates tint setters, so dots and deck bars are white shapes tinted with
-  `setColorFilter`, and each surface is its own drawable. Accents with `outline` off is
-  the same accents on the plain dark surface.
+  `setColorFilter`, and each surface is its own drawable. Accents without its outline
+  (`outline` off, or `outlineDone` off on a day that is done) is the same accents on
+  the plain dark surface.
 - **The 4x2 card** puts the week under the decks from 168dp tall
   (`WEEK_UNDER_DECKS_HEIGHT`, more with a large font); below that the week goes,
   never a deck. Android shows the variant nearest the widget's size, so check

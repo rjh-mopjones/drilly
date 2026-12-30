@@ -26,6 +26,8 @@ export interface WidgetOptions {
   colour: "accents" | "classic" | "loud" | "reward" | "solid";
   /** Whether Accents draws its line round the widget. The others have none. */
   outline: boolean;
+  /** Whether that line stays once the day is done. Off, it shows only what is owed. */
+  outlineDone: boolean;
 }
 
 export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
@@ -36,6 +38,7 @@ export const WIDGET_OPTION_DEFAULTS: WidgetOptions = {
   message: true,
   colour: "accents",
   outline: true,
+  outlineDone: true,
 };
 
 /** Keeps what is valid in stored options, with the default for the rest. */
@@ -51,6 +54,7 @@ export function parseWidgetOptions(value: unknown): WidgetOptions {
     message: pick("message", [true, false]),
     colour: pick("colour", ["accents", "classic", "loud", "reward", "solid"]),
     outline: pick("outline", [true, false]),
+    outlineDone: pick("outlineDone", [true, false]),
   };
 }
 
@@ -60,6 +64,7 @@ const ADDED = [
   ["0.4.4", "colour"],
   ["0.4.5", "last seven days under the decks at 4x2"],
   ["0.4.7", "outline off"],
+  ["0.4.8", "outline until done"],
 ] as const;
 
 /** Says what the widget of an older app cannot do yet, if anything. */

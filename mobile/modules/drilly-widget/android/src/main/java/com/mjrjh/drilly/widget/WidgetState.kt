@@ -42,7 +42,9 @@ internal data class Options(
   val message: Boolean = true,
   val colour: Colour = Colour.ACCENTS,
   /** Only Accents has one. */
-  val outline: Boolean = true
+  val outline: Boolean = true,
+  /** Whether that outline stays once the day is done. */
+  val outlineDone: Boolean = true
 )
 
 internal enum class Tap { TODAY, SESSION, HOME }
@@ -110,7 +112,8 @@ private fun parseOptions(json: JSONObject?): Options {
       "solid" -> Colour.SOLID
       else -> Colour.ACCENTS
     },
-    outline = json.optBoolean("outline", true)
+    outline = json.optBoolean("outline", true),
+    outlineDone = json.optBoolean("outlineDone", true)
   )
 }
 

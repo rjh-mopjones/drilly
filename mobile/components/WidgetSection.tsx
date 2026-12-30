@@ -5,6 +5,9 @@ import { useTheme, type Palette } from "../lib/theme";
 import { widgetOptionsNote, type WidgetOptions } from "../lib/widgetOptions";
 import { Segmented } from "./Segmented";
 
+/** One choice in Settings for the two outline options the widget is sent. */
+type Outline = "always" | "owed" | "never";
+
 /** Settings → Widget, inside an app that has the widget. */
 export function WidgetSection({ version }: { version: string }) {
   const palette = useTheme();
@@ -26,13 +29,12 @@ export function WidgetSection({ version }: { version: string }) {
     updateWidgetOptions(patch);
   };
 
-  const toggle = (key: "decks" | "week" | "message" | "outline", label: string, disabled = false) => (
-    <View style={[styles.row, disabled && styles.disabled]}>
+  const toggle = (key: "decks" | "week" | "message", label: string) => (
+    <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
       <Switch
         value={options[key]}
         onValueChange={(on) => change({ [key]: on })}
-        disabled={disabled}
         accessibilityLabel={label}
         trackColor={{ false: palette.border, true: palette.accent }}
         thumbColor={palette.surface}
@@ -86,8 +88,20 @@ export function WidgetSection({ version }: { version: string }) {
           stacked
         />
       </Choice>
-      {/* Only Accents has a line to take away. */}
-      {toggle("outline", "Show outline", options.colour !== "accents")}
+      <Choice label="Outline" styles={styles}>
+        <Segmented<Outline>
+          value={!options.outline ? "never" : options.outlineDone ? "always" : "owed"}
+          options={[
+            { value: "always", label: "Always" },
+            { value: "owed", label: "Until done" },
+            { value: "never", label: "Never" },
+          ]}
+          onChange={(when) => change({ outline: when !== "never", outlineDone: when === "always" })}
+          palette={palette}
+          // Only Accents has a line to take away.
+          disabled={options.colour !== "accents"}
+        />
+      </Choice>
     </View>
   );
 }
@@ -114,7 +128,6 @@ function makeStyles(p: Palette) {
     root: { gap: 16 },
     choice: { gap: 8 },
     row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-    disabled: { opacity: 0.45 },
     rowLabel: { color: p.textStrong, fontSize: 15, flexShrink: 1 },
     hint: { color: p.textMuted, fontSize: 12, lineHeight: 16 },
   });
