@@ -180,6 +180,38 @@ Key differences: a syscall **switches the mode bit**, saves user state, dispatch
 10. Wrapper returns the value to the caller.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A read call traps from user mode into the kernel, is checked, does its work and returns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One read() call, down and back</text>
+  <rect x="8" y="28" width="384" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">User mode</text>
+  <rect x="20" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">libc wrapper: number</text>
+  <rect x="220" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller gets n or error</text>
+  <rect x="8" y="124" width="384" height="134" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel mode</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,80.0 100.0,141.0"/>
+  <path d="M100.0,148.0L96.0,141.0L104.0,141.0Z" fill="var(--accent)"/>
+  <text x="108" y="108" text-anchor="start" font-size="11.5" fill="var(--accent)">trap</text>
+  <rect x="20" y="148" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">syscall table: sys_read</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,176.0 100.0,191.0"/>
+  <path d="M100.0,198.0L96.0,191.0L104.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="198" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">check fd, buf and n</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,212.0 213.0,212.0"/>
+  <path d="M220.0,212.0L213.0,216.0L213.0,208.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="198" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="216.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy data into buf</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,198.0 300.0,87.0"/>
+  <path d="M300.0,80.0L304.0,87.0L296.0,87.0Z" fill="var(--accent)"/>
+  <text x="292" y="108" text-anchor="end" font-size="11.5" fill="var(--accent)">return-from-trap</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data not in memory yet? Block, and run another process.</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The kernel trusts no argument until it has checked it.</text>
+</svg>
+```
+
 The two senior-level details: **validation** (the kernel treats every user pointer and argument as hostile) and **blocking** (a syscall can put the process to sleep and run another — the syscall boundary is also a scheduling point).
 
 ### Q5. Compare monolithic, microkernel, and hybrid kernel architectures.
@@ -232,6 +264,56 @@ A useful sixth: **networking** (protocol stacks, sockets) on any modern OS. Each
 
 The **TCB** is the set of hardware + software that *must* be correct for the system's security guarantees to hold. If code in the TCB has a bug, an attacker can potentially bypass all protection. The kernel is squarely in the TCB — it runs with full privilege, so a kernel vulnerability is game-over (privilege escalation, arbitrary memory access).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A monolithic kernel puts drivers, files and network in the trusted core; a microkernel moves them to user space" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What you have to trust</text>
+  <text x="98" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Monolithic</text>
+  <text x="302" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Microkernel</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="8.0,130.0 392.0,130.0"/>
+  <text x="200" y="125" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">user</text>
+  <text x="200" y="144" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">kernel</text>
+  <rect x="38" y="48" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Apps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,74.0 98.0,145.0"/>
+  <path d="M98.0,152.0L94.0,145.0L102.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="152" width="176" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="16" y="157" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Scheduler</text>
+  <rect x="100" y="157" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Files</text>
+  <rect x="16" y="191" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="210.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drivers</text>
+  <rect x="100" y="191" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="210.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Network</text>
+  <rect x="242" y="48" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Apps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,81.0 272.0,171.0"/>
+  <path d="M272.0,178.0L268.0,171.0L276.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M272.0,74.0L276.0,81.0L268.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="90" width="48" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Files</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,123.0 238.0,171.0"/>
+  <path d="M238.0,178.0L234.0,171.0L242.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M238.0,116.0L242.0,123.0L234.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="90" width="52" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drivers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,123.0 308.0,171.0"/>
+  <path d="M308.0,178.0L304.0,171.0L312.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M308.0,116.0L312.0,123.0L304.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="341" y="90" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Network</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="366.0,123.0 366.0,171.0"/>
+  <path d="M366.0,178.0L362.0,171.0L370.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M366.0,116.0L370.0,123.0L362.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="371" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">IPC</text>
+  <rect x="214" y="178" width="176" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tiny kernel</text>
+  <text x="98" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Large TCB: every driver is in</text>
+  <text x="302" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Small TCB: drivers are out</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A bug inside the highlighted kernel can break all protection.</text>
+</svg>
+```
+
 That's the core argument *for* microkernels: by moving drivers, file systems, and networking out of the kernel into unprivileged user-space servers, you shrink the TCB. A bug in a user-space driver can't directly corrupt kernel memory. seL4 pushes this to the limit — a tiny kernel small enough to *formally verify*. Monolithic kernels take the opposite bet: a large TCB (every driver runs privileged) in exchange for speed and simplicity. This same "shrink the trusted core" reasoning reappears in sandboxing, hypervisors, and container isolation.
 
 ### Q10. What is the difference between multiprogramming, multitasking, and multiprocessing?
@@ -239,6 +321,52 @@ That's the core argument *for* microkernels: by moving drivers, file systems, an
 - **Multiprogramming** — keep several jobs *resident* in memory so that when one blocks on I/O, the CPU switches to another. The goal is **CPU utilization** — never let an expensive CPU idle waiting for slow disks. Historically batch-oriented, no time-slicing.
 - **Multitasking (time-sharing)** — extend multiprogramming with a **timer** so the CPU rapidly switches between tasks on short quanta, giving each *interactive responsiveness*. The goal is **response time** — many users/programs each feel like they have the machine.
 - **Multiprocessing** — genuinely *multiple CPUs/cores* executing in parallel. The goal is **throughput/parallelism** — real simultaneous execution, not just the illusion of it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Timelines of two jobs under multiprogramming, multitasking and multiprocessing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three words, three goals</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Multiprogramming: switch when a job waits</text>
+  <text x="10" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU</text>
+  <rect x="60" y="50" width="80" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="140" y="50" width="130" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="270" y="50" width="90" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="140" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A waits for I/O</text>
+  <text x="270" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">B waits for I/O</text>
+  <text x="10" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Multitasking: a timer switches often</text>
+  <text x="10" y="143" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU</text>
+  <rect x="60" y="126" width="30" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="75.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="90" y="126" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="120" y="126" width="30" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="150" y="126" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="180" y="126" width="30" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="210" y="126" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="240" y="126" width="30" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="255.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="270" y="126" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="300" y="126" width="30" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="330" y="126" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <text x="10" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Multiprocessing: really at the same time</text>
+  <text x="10" y="205" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Core 1</text>
+  <text x="10" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Core 2</text>
+  <rect x="60" y="188" width="300" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="60" y="216" width="300" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Goals: a busy CPU, quick response, real parallelism.</text>
+</svg>
+```
 
 They stack: a modern OS is multiprogrammed (many jobs loaded), multitasking (time-sliced for interactivity), and multiprocessing (spread across cores). The distinction to nail in interviews: multitasking is *concurrency* (interleaving), multiprocessing is *parallelism* (simultaneity).
 
@@ -275,6 +403,32 @@ The one-liner: *a program is the recipe on disk; a process is the meal being coo
 ### Q13. What role do interrupts play — why are they called the OS's "heartbeat"?
 
 The kernel isn't a background loop constantly running; most of the time a *user* program owns the CPU. So how does the kernel ever regain control? **Interrupts.** An interrupt is a hardware signal that forces the CPU to stop what it's doing, switch to kernel mode, and run a handler.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="A timer interrupt returns control from a looping program to the kernel, which picks another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The timer hands the CPU back</text>
+  <text x="10" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">User</text>
+  <text x="10" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Kernel</text>
+  <rect x="104" y="46" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">endless loop</text>
+  <rect x="284" y="46" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another program</text>
+  <rect x="58" y="120" width="46" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="81.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <rect x="224" y="120" width="60" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="254.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">choose</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="81.0,120.0 81.0,62.0 97.0,62.0"/>
+  <path d="M104.0,62.0L97.0,66.0L97.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,62.0 244.0,62.0 244.0,113.0"/>
+  <path d="M244.0,120.0L240.0,113.0L248.0,113.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,120.0 266.0,62.0 277.0,62.0"/>
+  <path d="M284.0,62.0L277.0,66.0L277.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="236" y="100" text-anchor="end" font-size="11.5" fill="var(--accent)">timer fires</text>
+  <text x="81" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sets the timer</text>
+  <text x="254" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">picks who runs next</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the timer, the loop would own the CPU forever.</text>
+</svg>
+```
 
 The **timer interrupt** is the "heartbeat": the kernel programs a timer before dispatching a user process, and when it fires, control snaps back into the kernel — which can then re-schedule. Without it, a user program in an infinite loop would own the CPU forever (cooperative-only systems had exactly this problem). Other interrupts: **device interrupts** (disk done, packet arrived, key pressed) let slow devices notify the CPU asynchronously instead of being polled; **traps/exceptions** (page faults, divide-by-zero, syscalls) are synchronous.
 
@@ -475,6 +629,42 @@ The PCB is the anchor of a **context switch**: to pause a process you dump the l
                              (I/O or event wait)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="New to ready to running, then back to ready, to waiting, or to terminated" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process states</text>
+  <rect x="8" y="40" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="38.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New</text>
+  <rect x="134" y="40" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="176.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ready</text>
+  <rect x="302" y="40" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Running</text>
+  <rect x="206" y="150" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Waiting</text>
+  <rect x="302" y="100" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="118.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Terminated</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,55.0 127.0,55.0"/>
+  <path d="M134.0,55.0L127.0,59.0L127.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="101" y="49" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">admit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,48.0 295.0,48.0"/>
+  <path d="M302.0,48.0L295.0,52.0L295.0,44.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="260" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dispatch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,62.0 225.0,62.0"/>
+  <path d="M218.0,62.0L225.0,58.0L225.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="260" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">preempt</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,70.0 370.0,93.0"/>
+  <path d="M370.0,100.0L366.0,93.0L374.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="362" y="90" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">exit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,70.0 314.0,92.0 286.0,92.0 286.0,143.0"/>
+  <path d="M286.0,150.0L282.0,143.0L290.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="280" y="128" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">block</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="206.0,165.0 176.0,165.0 176.0,77.0"/>
+  <path d="M176.0,70.0L180.0,77.0L172.0,77.0Z" fill="var(--accent)"/>
+  <text x="168" y="128" text-anchor="end" font-size="11.5" fill="var(--accent)">wake: event done</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A woken process goes to Ready, never straight to Running.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It still has to wait for the scheduler to pick it.</text>
+</svg>
+```
+
 - **New** — being created; PCB set up, not yet admitted to the ready queue.
 - **Ready** — runnable, waiting only for a CPU. Lives in the **ready queue**.
 - **Running** — currently executing on a CPU (at most one per core).
@@ -540,6 +730,61 @@ Either one WRITES a page  -> page fault -> kernel copies THAT
                              continue.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Parent and child share read-only pages until one writes, then only that page is copied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Copy-on-write after fork()</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Right after fork(): every page shared</text>
+  <rect x="160" y="48" width="80" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,58.0 153.0,58.0"/>
+  <path d="M160.0,58.0L153.0,62.0L153.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,58.0 247.0,58.0"/>
+  <path d="M240.0,58.0L247.0,54.0L247.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="70" width="80" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,80.0 153.0,80.0"/>
+  <path d="M160.0,80.0L153.0,84.0L153.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,80.0 247.0,80.0"/>
+  <path d="M240.0,80.0L247.0,76.0L247.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="92" width="80" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,102.0 153.0,102.0"/>
+  <path d="M160.0,102.0L153.0,106.0L153.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,102.0 247.0,102.0"/>
+  <path d="M240.0,102.0L247.0,98.0L247.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="48" width="76" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent</text>
+  <rect x="310" y="48" width="76" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Child writes page 2: only that page is copied</text>
+  <rect x="14" y="148" width="76" height="76" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent</text>
+  <rect x="310" y="148" width="76" height="76" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <rect x="130" y="148" width="64" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,158.0 123.0,158.0"/>
+  <path d="M130.0,158.0L123.0,162.0L123.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,158.0 201.0,158.0"/>
+  <path d="M194.0,158.0L201.0,154.0L201.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="176" width="64" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,186.0 123.0,186.0"/>
+  <path d="M130.0,186.0L123.0,190.0L123.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="204" width="64" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="218.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,214.0 123.0,214.0"/>
+  <path d="M130.0,214.0L123.0,218.0L123.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,214.0 201.0,214.0"/>
+  <path d="M194.0,214.0L201.0,210.0L201.0,218.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="176" width="60" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">copy</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,186.0 289.0,186.0"/>
+  <path d="M282.0,186.0L289.0,182.0L289.0,190.0Z" fill="var(--accent)"/>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Shared pages are read-only, so a write faults into the kernel.</text>
+</svg>
+```
+
 So no memory is actually duplicated at fork time; pages are copied lazily, one at a time, and only when actually modified. Pages that are never written (like the read-only **text** segment) are shared forever. This makes `fork()` cheap and near-instant, and makes the extremely common **fork-then-exec** pattern essentially free — `exec` replaces the image before most pages are ever touched. COW is also a general VM technique (used for efficient snapshots and memory dedup), previewed here.
 
 ### Q8. Explain exec(). How does it differ from fork()?
@@ -575,6 +820,45 @@ if (pid == 0) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="The shell forks, the child sets up and execs ls, and the shell waits for its exit status" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How a shell runs ls -l</text>
+  <text x="90" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shell (parent)</text>
+  <text x="300" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <rect x="30" y="48" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. fork()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,62.0 208.0,62.0"/>
+  <path d="M215.0,62.0L208.0,66.0L208.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="215" y="48" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy of the shell</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,76.0 300.0,91.0"/>
+  <path d="M300.0,98.0L296.0,91.0L304.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="215" y="98" width="170" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. redirect files</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,126.0 300.0,141.0"/>
+  <path d="M300.0,148.0L296.0,141.0L304.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="215" y="148" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. exec: becomes ls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,176.0 300.0,191.0"/>
+  <path d="M300.0,198.0L296.0,191.0L304.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="215" y="198" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="216.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ls runs and exits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,76.0 90.0,91.0"/>
+  <path d="M90.0,98.0L86.0,91.0L94.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="98" width="120" height="128" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="90.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. waitpid()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,212.0 157.0,212.0"/>
+  <path d="M150.0,212.0L157.0,208.0L157.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="182" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,226.0 90.0,233.0"/>
+  <path d="M90.0,240.0L86.0,233.0L94.0,233.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="240" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="257.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5. next prompt</text>
+  <text x="272" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gap before exec is where</text>
+  <text x="272" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&gt; and | get wired up.</text>
+</svg>
+```
+
 The elegance: the **gap between fork and exec** is where the child, still running the shell's code but as a separate process, sets up the environment the new program should inherit — redirecting `>` to a file, wiring up pipes `|`, changing directory or user. *Then* it `exec`s. The parent shell `wait()`s so it knows when the command finished and with what exit code. This fork/exec/wait triad is the beating heart of every Unix shell and process launcher.
 
 ### Q10. What do wait() and exit status do, and why are they necessary?
@@ -596,6 +880,32 @@ child exits  -> becomes ZOMBIE (PCB kept, status stored)
 parent wait()-> status collected, PCB freed, zombie gone
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 208" role="img" aria-label="A child that has exited stays as a small record until its parent calls wait" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The zombie window</text>
+  <text x="10" y="62" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Parent</text>
+  <text x="10" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <rect x="64" y="44" width="212" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">busy, has not waited</text>
+  <rect x="276" y="44" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wait()</text>
+  <rect x="64" y="104" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="112.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <rect x="160" y="104" width="146" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="233.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">zombie</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,104.0 160.0,79.0"/>
+  <path d="M160.0,72.0L164.0,79.0L156.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="168" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">SIGCHLD</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,72.0 306.0,97.0"/>
+  <path d="M306.0,104.0L302.0,97.0L310.0,97.0Z" fill="var(--accent)"/>
+  <text x="314" y="92" text-anchor="start" font-size="11.5" fill="var(--accent)">reaps</text>
+  <text x="160" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exits: memory freed</text>
+  <text x="306" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PID freed</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A zombie keeps only its PID and exit status.</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the parent never waits, zombies pile up and PIDs run out.</text>
+</svg>
+```
+
 - **Created** whenever a child exits before its parent has `wait()`ed for it. A brief zombie window is *normal*.
 - **Problem** when a parent *never* waits — the zombies accumulate. Each holds a PID; enough of them exhaust the PID table and you can't fork new processes. It's a resource leak in the parent's logic.
 - **Cleanup**: the parent must `wait()`/`waitpid()` (often triggered by handling the `SIGCHLD` signal the kernel sends when a child dies). If the *parent itself* dies, the zombie is re-parented to init (PID 1), which reaps it — so zombies from a dead parent resolve automatically.
@@ -605,6 +915,37 @@ You can't `kill` a zombie — it's already dead. You fix the parent (or kill the
 ### Q12. What is an orphan process, and what happens to it?
 
 An **orphan** is a process whose **parent terminated first**, while the child is still running. The child is now parentless — but every process needs a parent to eventually reap it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="When a parent dies first, its running child is re-parented to PID 1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An orphan is adopted by PID 1</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent alive</text>
+  <rect x="50" y="50" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">init (PID 1)</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent dies first</text>
+  <rect x="250" y="50" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">init (PID 1)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,32.0 200.0,184.0"/>
+  <rect x="50" y="104" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent</text>
+  <rect x="50" y="156" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,78.0 100.0,97.0"/>
+  <path d="M100.0,104.0L96.0,97.0L104.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,132.0 100.0,149.0"/>
+  <path d="M100.0,156.0L96.0,149.0L104.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="216" y="104" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="256.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Parent</text>
+  <text x="256" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gone</text>
+  <rect x="300" y="156" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="334.0,78.0 334.0,149.0"/>
+  <path d="M334.0,156.0L330.0,149.0L338.0,149.0Z" fill="var(--accent)"/>
+  <text x="342" y="118" text-anchor="start" font-size="11.5" fill="var(--accent)">adopts</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The child keeps running. When it exits, init waits for it,</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it never becomes a stuck zombie.</text>
+</svg>
+```
 
 The OS handles this by **re-parenting**: the orphan is adopted by **init (PID 1)** (or a subreaper). When the orphan eventually exits, init `wait()`s for it and reaps it, so it never becomes a stuck zombie.
 
@@ -657,6 +998,47 @@ Each `fork()` **doubles** the number of processes. Start with 1 (the original):
 start:            1 process   (P)
 after 1st fork(): 2 processes (P, and child A)
 after 2nd fork(): 4 processes (all existing processes fork)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="One process becomes two after the first fork and four after the second" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fork(); fork(); makes four</text>
+  <text x="50" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">start: 1</text>
+  <text x="180" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1st fork: 2</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2nd fork: 4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="63.0,66.0 160.0,66.0"/>
+  <path d="M167.0,66.0L160.0,70.0L160.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="193.0,66.0 310.0,66.0"/>
+  <path d="M317.0,66.0L310.0,70.0L310.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="193.0,138.0 310.0,138.0"/>
+  <path d="M317.0,138.0L310.0,142.0L310.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,66.0 120.0,138.0 160.0,138.0"/>
+  <path d="M167.0,138.0L160.0,142.0L160.0,134.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="255.0,66.0 255.0,102.0 310.0,102.0"/>
+  <path d="M317.0,102.0L310.0,106.0L310.0,98.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="255.0,138.0 255.0,174.0 310.0,174.0"/>
+  <path d="M317.0,174.0L310.0,178.0L310.0,170.0Z" fill="var(--accent)"/>
+  <circle cx="50" cy="66" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <circle cx="180" cy="66" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <circle cx="180" cy="138" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="180" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="330" cy="66" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="330" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <circle cx="330" cy="102" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="330" cy="138" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="330" cy="174" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="352" y="70" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">original</text>
+  <text x="352" y="142" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">child</text>
+  <text x="352" y="106" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">child</text>
+  <text x="352" y="178" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">child</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After the first fork, both processes run the second one.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each fork doubles the count: n forks give 2ⁿ processes.</text>
+</svg>
 ```
 
 So **4 processes total exist** at the end — the original plus **3 new children**. The trick: after the first `fork()` there are *two* processes, and *both* execute the second `fork()`, each producing a child → 2 becomes 4.
@@ -883,11 +1265,77 @@ many-to-one (M:1)      one-to-one (1:1)       many-to-many (M:N)
 (1 kernel thread)   (1 kernel each)         (M user over N kernel)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Many-to-one, one-to-one and many-to-many mappings of user threads to kernel threads" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User threads onto kernel threads</text>
+  <text x="68" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many-to-one</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One-to-one</text>
+  <text x="332" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many-to-many</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="4.0,106.0 396.0,106.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="23.0,78.0 68.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,78.0 68.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="83.0,78.0 68.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="113.0,78.0 68.0,138.0"/>
+  <circle cx="23" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="23" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="53" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="53" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="83" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="83" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="113" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="113" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="68" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="68" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,78.0 165.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,78.0 200.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,78.0 235.0,138.0"/>
+  <circle cx="165" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="165" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="200" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="235" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="235" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="165" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="165" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <circle cx="200" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <circle cx="235" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="235" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="276.0,78.0 304.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,78.0 304.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,78.0 332.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,78.0 360.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="386.0,78.0 360.0,138.0"/>
+  <circle cx="276" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="276" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="304" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="304" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="332" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="332" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="360" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="360" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="386" cy="66" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="386" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <circle cx="304" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="304" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <circle cx="332" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="332" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <circle cx="360" cy="150" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="360" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <text x="68" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one block</text>
+  <text x="68" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stops them all</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Linux, Windows,</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">macOS today</text>
+  <text x="332" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Go's goroutines</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">U: user thread. K: kernel thread, which the OS schedules.</text>
+</svg>
+```
+
 - **Many-to-one** — many user threads multiplexed onto **one** kernel thread. Fast switching, but no multicore parallelism, and one blocking syscall blocks all. Mostly historical (early Java "green threads").
 - **One-to-one** — each user thread maps to its **own** kernel thread. True parallelism, independent blocking — this is what **Linux (NPTL), Windows, and macOS** use today. Cost: each thread consumes kernel resources, so very large numbers get expensive.
 - **Many-to-many (M:N)** — multiplex **M** user threads over **N** kernel threads (N ≤ M, often ≈ core count). Aims for the best of both: cheap user threads *and* real parallelism, with the runtime scheduling user threads onto a pool of kernel threads. Complex to implement; used by language runtimes (Go's goroutines are essentially M:N).
 
-The practical takeaway: mainstream OS threads are **1:1**; **M:N** lives in language runtimes (Go, older Java, Erlang) to make millions of lightweight tasks feasible.
+The practical takeaway: mainstream OS threads are **1:1**; **M:N** lives in language runtimes (Go, Java's virtual threads, Erlang) to make millions of lightweight tasks feasible.
 
 ### Q8. What is a thread pool, and why use one?
 
@@ -898,6 +1346,43 @@ tasks -> [ queue ] -> worker1
                    -> worker2   (fixed set of N workers,
                    -> worker3    reused across many tasks)
                    -> worker4
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Tasks wait in a shared queue and a fixed set of four workers take them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A thread pool</text>
+  <text x="94" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared queue of tasks</text>
+  <text x="320" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4 workers, reused</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="10.0,113.0 29.0,113.0"/>
+  <path d="M36.0,113.0L29.0,117.0L29.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="36" y="98" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="117.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="70" y="98" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="117.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="104" y="98" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="117.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="138" y="98" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="117.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">task</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,113.0 206.0,113.0 206.0,67.0 259.0,67.0"/>
+  <path d="M266.0,67.0L259.0,71.0L259.0,63.0Z" fill="var(--accent)"/>
+  <rect x="266" y="54" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,113.0 206.0,113.0 206.0,101.0 259.0,101.0"/>
+  <path d="M266.0,101.0L259.0,105.0L259.0,97.0Z" fill="var(--accent)"/>
+  <rect x="266" y="88" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,113.0 206.0,113.0 206.0,135.0 259.0,135.0"/>
+  <path d="M266.0,135.0L259.0,139.0L259.0,131.0Z" fill="var(--accent)"/>
+  <rect x="266" y="122" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker 3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,113.0 206.0,113.0 206.0,169.0 259.0,169.0"/>
+  <path d="M266.0,169.0L259.0,173.0L259.0,165.0Z" fill="var(--accent)"/>
+  <rect x="266" y="156" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker 4</text>
+  <text x="104" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">extra tasks wait here</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A finished worker comes back for the next task.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A spike makes the queue longer, not the thread count.</text>
+</svg>
 ```
 
 Why not just spawn a thread per task?
@@ -939,6 +1424,56 @@ So a same-process thread switch avoids the most costly parts of a process switch
 
 A **Global Interpreter Lock (GIL)** is a single lock in a language runtime that permits **only one thread to execute the interpreter's bytecode at a time**. CPython and Ruby MRI famously have one. Even on a 16-core machine with 16 threads, **only one runs Python bytecode at any instant** — the others wait for the GIL.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="CPU-bound threads take turns holding the lock, while I/O waits can overlap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two threads under a GIL</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CPU-bound: they take turns</text>
+  <text x="10" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 1</text>
+  <rect x="76" y="50" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="128" y="50" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="154.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="180" y="50" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="232" y="50" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="258.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="284" y="50" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="336" y="50" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="362.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <text x="10" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 2</text>
+  <rect x="76" y="80" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="102.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="128" y="80" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="154.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="180" y="80" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="206.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="232" y="80" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="258.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="284" y="80" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="310.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="336" y="80" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="362.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <text x="10" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">I/O-bound: the waits overlap</text>
+  <text x="10" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 1</text>
+  <rect x="76" y="150" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="116" y="150" width="190" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">network wait, GIL released</text>
+  <rect x="306" y="150" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <text x="10" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 2</text>
+  <rect x="116" y="180" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="136.0" y="196.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <rect x="156" y="180" width="190" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251.0" y="196.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">network wait, GIL released</text>
+  <rect x="346" y="180" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="366.0" y="196.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the thread holding the GIL runs bytecode.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Threads help when the time goes on waiting.</text>
+</svg>
+```
+
 Why it exists: it makes the interpreter's internals (reference-count-based memory management, built-in data structures) thread-safe *cheaply and simply*, without fine-grained locking everywhere.
 
 The consequence: for **CPU-bound** work, threads in CPython give you **concurrency but not parallelism** — they can't speed up computation because they can't run bytecode simultaneously. Adding threads to a CPU-bound Python program yields ~no speedup (sometimes a slowdown from GIL contention).
@@ -974,6 +1509,25 @@ Threads are not free speed. They fail to help (or backfire) when:
 - **Too many threads for the cores** — beyond ~core-count for CPU-bound work, extra threads just add context-switch overhead and cache thrashing with no parallelism gain.
 - **False sharing** — threads writing different variables that happen to sit on the **same cache line** ping-pong that line between cores' caches, silently killing performance even without logical sharing.
 - **The task is inherently sequential** — Amdahl's Law: if 90% of the work must be serial, no number of threads gets you past a ~10% speedup.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Speedup stays near 1.1 however many cores are added, far below the ideal line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When 90% of the work is serial</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,196.0 380.0,196.0"/>
+  <text x="380" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">16 cores</text>
+  <text x="40" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">speedup</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="56.0,186.9 356.0,50.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M56.0,186.9C59.3,186.8 69.3,186.5 76.0,186.4C82.7,186.3 89.3,186.3 96.0,186.2C102.7,186.2 109.3,186.2 116.0,186.1C122.7,186.1 129.3,186.1 136.0,186.1C142.7,186.1 149.3,186.1 156.0,186.0C162.7,186.0 169.3,186.0 176.0,186.0C182.7,186.0 189.3,186.0 196.0,186.0C202.7,186.0 209.3,186.0 216.0,186.0C222.7,186.0 229.3,186.0 236.0,186.0C242.7,186.0 249.3,186.0 256.0,186.0C262.7,186.0 269.3,186.0 276.0,186.0C282.7,186.0 289.3,185.9 296.0,185.9C302.7,185.9 309.3,185.9 316.0,185.9C322.7,185.9 329.3,185.9 336.0,185.9C342.7,185.9 352.7,185.9 356.0,185.9"/>
+  <text x="34" y="190.875" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="56.0" y="211" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="34" y="127.0" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="196.0" y="211" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="34" y="54.0" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="262.0" y="82.5" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">all the work splits</text>
+  <text x="356.0" y="176.9625" text-anchor="end" font-size="11.5" fill="var(--accent)">90% serial: about 1.1x</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The serial 90% takes just as long on any number of cores.</text>
+</svg>
+```
 
 The senior insight behind "why did adding threads slow it down?": **more threads ≠ more parallelism.** Parallelism is bounded by cores *and* by how much of the work is genuinely independent; contention, switching, and cache effects can make the parallel version slower than the serial one. Measure before threading.
 
@@ -1170,6 +1724,22 @@ So SJF is the theoretical yardstick; MLFQ approximates it *observationally* (sho
 
 Round-Robin is FCFS **plus preemption on a time quantum**. Each ready job runs for at most one quantum `q`; if it hasn't finished, it's preempted and sent to the back of the queue. It's the classic time-sharing policy: fair (everyone gets a turn) and responsive (short response time, bounded by `(n−1)·q`).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The share of CPU time lost to switching falls as the quantum grows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the quantum cannot be tiny</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,190.0 384.0,190.0"/>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU lost to switching</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,50.0C40.7,54.7 42.8,70.2 44.1,78.0C45.5,85.8 46.2,89.7 48.2,96.7C50.3,103.7 53.8,113.8 56.5,120.0C59.2,126.2 62.0,130.1 64.8,134.0C67.5,137.9 68.9,139.8 73.0,143.3C77.1,146.8 84.0,151.9 89.5,155.0C95.0,158.1 97.8,159.5 106.0,162.0C114.2,164.5 128.0,167.9 139.0,170.0C150.0,172.1 161.0,173.2 172.0,174.4C183.0,175.7 194.0,176.5 205.0,177.3C216.0,178.1 227.0,178.7 238.0,179.2C249.0,179.8 260.0,180.2 271.0,180.7C282.0,181.1 293.0,181.4 304.0,181.8C315.0,182.1 326.0,182.4 337.0,182.6C348.0,182.9 364.5,183.2 370.0,183.3"/>
+  <circle cx="56.5" cy="120.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="70.5" y="116.0" text-anchor="start" font-size="11.5" fill="var(--accent)">quantum = switch cost: half is lost</text>
+  <text x="34" y="124.0" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">50%</text>
+  <text x="42" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tiny quantum</text>
+  <text x="384" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">20 x the switch cost</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Too small wastes the CPU. Too large turns into FCFS.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drawn for one switch after every quantum.</text>
+</svg>
+```
+
 The **quantum size is the tuning knob**:
 - **Too large** → RR degrades toward **FCFS** (jobs finish within their slice, no rotation, convoy risk returns).
 - **Too small** → responsiveness is great but **context-switch overhead dominates** — if `q` approaches switch cost, a big fraction of CPU is spent switching, not working.
@@ -1179,6 +1749,43 @@ Rule of thumb: `q` should be large enough that ~80% of CPU bursts finish within 
 ### Q8. Work a Gantt-chart problem: compute average waiting and turnaround time.
 
 Given (all arrive at t=0): P1 burst 6, P2 burst 8, P3 burst 7, P4 burst 3. Use **SJF** (non-preemptive).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Gantt charts for shortest-job-first and first-come-first-served with average waits" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same four jobs, two orders</text>
+  <text x="14" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">SJF</text>
+  <text x="386" y="48" text-anchor="end" font-size="11.5" fill="var(--accent)">average wait 7</text>
+  <rect x="14.0" y="58" width="46.5" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="37.25" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <text x="14.0" y="103" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="60.5" y="58" width="93.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <text x="60.5" y="103" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="153.5" y="58" width="108.5" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.75" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <text x="153.5" y="103" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">9</text>
+  <rect x="262.0" y="58" width="124.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <text x="262.0" y="103" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="386.0" y="103" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">24</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FCFS</text>
+  <text x="386" y="128" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">average wait 10.25</text>
+  <rect x="14.0" y="138" width="93.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.5" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <text x="14.0" y="183" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="107.0" y="138" width="124.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <text x="107.0" y="183" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="231.0" y="138" width="108.5" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.25" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <text x="231.0" y="183" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">14</text>
+  <rect x="339.5" y="138" width="46.5" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="362.75" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <text x="339.5" y="183" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">21</text>
+  <text x="386.0" y="183" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">24</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each number is where a job starts, which is how long it waited.</text>
+</svg>
+```
 
 Order by burst: P4(3), P1(6), P3(7), P2(8).
 
@@ -1202,6 +1809,24 @@ For comparison, FCFS order P1,P2,P3,P4 would give average waiting = (0+6+14+21)/
 
 **Priority scheduling** assigns each job a priority and always runs the highest-priority ready job (preemptive or non-preemptive variants). SJF is a special case where priority = inverse of predicted burst.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A waiting job's priority rises until it passes the newly arriving high-priority jobs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Aging ends starvation</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,184.0 384.0,184.0"/>
+  <text x="384" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time waiting</text>
+  <text x="30" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">priority</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,84.0 376.0,84.0"/>
+  <text x="40" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new high-priority jobs keep arriving</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,166.0 376.0,166.0"/>
+  <text x="376" y="159" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no aging: may wait forever</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,166.0 312.0,72.0"/>
+  <circle cx="312" cy="72" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="322" y="72" text-anchor="start" font-size="11.5" fill="var(--accent)">it runs</text>
+  <text x="148" y="114" text-anchor="end" font-size="11.5" fill="var(--accent)">with aging</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The longer a job waits, the higher it climbs. Illustrative.</text>
+</svg>
+```
+
 The hazard is **starvation** (indefinite blocking): a stream of high-priority jobs can keep a low-priority job from ever running. The apocryphal MIT story: a low-priority job submitted in 1967 was found still waiting in 1973.
 
 The fix is **aging**: gradually raise a job's priority the longer it waits in the ready queue. Eventually even the lowest-priority job ages up to the top and runs, guaranteeing **bounded waiting**. Aging turns "eventually never" into "eventually soon".
@@ -1209,6 +1834,39 @@ The fix is **aging**: gradually raise a job's priority the longer it waits in th
 ### Q10. What are Multilevel Queue and Multilevel Feedback Queue (MLFQ) scheduling?
 
 **Multilevel Queue**: partition the ready set into *separate* queues by class (e.g. system > interactive > batch), each with its own policy, and schedule *between* queues (often fixed priority or time-slicing). Jobs are permanently assigned to a queue — rigid.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="New jobs enter the top queue, sink when they use a whole quantum, and are boosted back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MLFQ: behaviour sets the level</text>
+  <rect x="94" y="56" width="212" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="100" y="62" width="50" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300" y="77" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">short quantum</text>
+  <text x="88" y="77" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">High priority</text>
+  <rect x="94" y="116" width="212" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="100" y="122" width="90" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="137" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">longer</text>
+  <text x="88" y="137" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Middle</text>
+  <rect x="94" y="176" width="212" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="100" y="182" width="140" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="197" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">longest</text>
+  <text x="88" y="197" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Low priority</text>
+  <text x="125" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new job</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,44.0 125.0,49.0"/>
+  <path d="M125.0,56.0L121.0,49.0L129.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,90.0 180.0,109.0"/>
+  <path d="M180.0,116.0L176.0,109.0L184.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="188" y="107" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">used it all: down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,150.0 180.0,169.0"/>
+  <path d="M180.0,176.0L176.0,169.0L184.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="188" y="167" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">used it all: down</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,193.0 336.0,193.0 336.0,73.0 313.0,73.0"/>
+  <path d="M306.0,73.0L313.0,69.0L313.0,77.0Z" fill="var(--accent)"/>
+  <text x="342" y="130" text-anchor="start" font-size="11.5" fill="var(--accent)">periodic</text>
+  <text x="342" y="145" text-anchor="start" font-size="11.5" fill="var(--accent)">boost</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Jobs that yield early for I/O stay near the top.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The boost stops long jobs at the bottom from starving.</text>
+</svg>
+```
 
 **Multilevel Feedback Queue (MLFQ)**: multiple priority queues where **jobs move between queues based on observed behaviour**:
 - A new job enters the top (highest-priority, shortest quantum).
@@ -1233,6 +1891,41 @@ Several new concerns appear:
 - **Per-CPU run queues** — instead of one global ready queue (a lock-contention bottleneck), each core keeps its own queue and balances periodically. Reduces contention and improves affinity.
 - **NUMA awareness** — prefer scheduling a thread on a core near its memory node.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Each core has its own queue; an idle core pulls a thread from a busy one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A run queue per core</text>
+  <rect x="20" y="144" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 1</text>
+  <rect x="20" y="44" width="100" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="34" y="96" width="72" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <rect x="34" y="72" width="72" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <rect x="34" y="48" width="72" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,122.0 70.0,137.0"/>
+  <path d="M70.0,144.0L66.0,137.0L74.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="144" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 2</text>
+  <rect x="150" y="44" width="100" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="164" y="96" width="72" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,122.0 200.0,137.0"/>
+  <path d="M200.0,144.0L196.0,137.0L204.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="144" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 3</text>
+  <rect x="280" y="44" width="100" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,122.0 330.0,137.0"/>
+  <path d="M330.0,144.0L326.0,137.0L334.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="330" y="87" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">empty</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="106.0,58.0 134.0,58.0 134.0,37.0 330.0,37.0 330.0,65.0"/>
+  <path d="M330.0,72.0L326.0,65.0L334.0,65.0Z" fill="var(--accent)"/>
+  <text x="232" y="31" text-anchor="middle" font-size="11.5" fill="var(--accent)">idle core pulls work</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Balancing moves threads. Affinity wants them to stay,</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">because their data is warm in their old core's cache.</text>
+</svg>
+```
+
 The tension: load balancing wants to move threads around; affinity wants to keep them put. Schedulers balance the two.
 
 ### Q13. How does the Linux CFS scheduler work (and what is EEVDF)?
@@ -1244,6 +1937,41 @@ Since ~2024 Linux replaced CFS's core with **EEVDF (Earliest Eligible Virtual De
 ### Q14. Why does favouring I/O-bound jobs improve overall throughput?
 
 An **I/O-bound** job has short CPU bursts and spends most of its time waiting on devices; a **CPU-bound** job has long bursts and rarely waits. If you prioritise the I/O-bound job, it quickly does its little computation and then **issues its I/O and blocks** — releasing the CPU to a CPU-bound job while the device works in parallel.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Running the I/O job first keeps CPU and disk busy together; running it last leaves the disk idle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Run the I/O-bound job first</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">I/O-bound job first</text>
+  <text x="10" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU</text>
+  <text x="10" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Disk</text>
+  <rect x="56.0" y="52" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="68.2" y="52" width="47.9" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="117.1" y="52" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="129.3" y="52" width="47.9" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="178.2" y="52" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="190.4" y="52" width="47.9" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="68.2" y="80" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="129.3" y="80" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="190.4" y="80" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="10" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CPU-bound job first</text>
+  <text x="10" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU</text>
+  <text x="10" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Disk</text>
+  <rect x="56.0" y="150" width="145.7" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="202.7" y="150" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="263.8" y="150" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="324.9" y="150" width="11.2" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="214.9" y="178" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="276.0" y="178" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="337.1" y="178" width="47.9" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="246.66666666666666" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">both busy, done sooner</text>
+  <text x="129.33333333333331" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">disk idle</text>
+  <rect x="56" y="222" width="12" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="74" y="232" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">I/O-bound job</text>
+  <rect x="206" y="222" width="12" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="224" y="232" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU-bound job</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same work both times. Burst lengths are illustrative.</text>
+</svg>
+```
 
 That overlap is the win: the disk/network and the CPU are both busy at once. If instead you let the CPU-bound job run first, the I/O device sits idle the whole time, and the I/O-bound job can't even *start* its slow device operation. By keeping I/O-bound jobs' requests flowing, you maximise device utilisation *and* CPU utilisation simultaneously — higher total throughput. This is also why MLFQ boosting interactive/I/O jobs is a good default.
 
@@ -1499,6 +2227,44 @@ signal(mutex);
 signal(empty);         // one more free slot
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A producer takes a free slot and a consumer takes a filled one, with a mutex around the buffer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bounded buffer, three semaphores</text>
+  <rect x="6" y="62" width="82" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <rect x="312" y="62" width="82" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="353.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <rect x="116" y="62" width="34" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="150" y="62" width="34" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="184" y="62" width="34" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.0" y="83.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">item</text>
+  <rect x="218" y="62" width="34" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="235.0" y="83.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">item</text>
+  <rect x="252" y="62" width="34" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="269.0" y="83.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">item</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,79.0 109.0,79.0"/>
+  <path d="M116.0,79.0L109.0,83.0L109.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,79.0 305.0,79.0"/>
+  <path d="M312.0,79.0L305.0,83.0L305.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buffer of N slots: one thread at a time (mutex)</text>
+  <text x="150" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">empty = 2</text>
+  <text x="235" y="114" text-anchor="middle" font-size="11.5" fill="var(--accent)">full = 3</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <text x="214" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <text x="14" y="163" text-anchor="start" font-size="11.5" fill="var(--accent)">wait(empty)</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wait(mutex)</text>
+  <text x="14" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">add item</text>
+  <text x="14" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signal(mutex)</text>
+  <text x="14" y="223" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signal(full)</text>
+  <text x="214" y="163" text-anchor="start" font-size="11.5" fill="var(--accent)">wait(full)</text>
+  <text x="214" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wait(mutex)</text>
+  <text x="214" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">take item</text>
+  <text x="214" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signal(mutex)</text>
+  <text x="214" y="223" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signal(empty)</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Take the mutex first and you can sleep holding it: deadlock.</text>
+</svg>
+```
+
 Key points: `empty`/`full` are **counting** semaphores enforcing the capacity/availability limits; `mutex` is binary for the buffer update. **Order matters** — always `wait(empty/full)` *before* `wait(mutex)`. Reversing them (grab mutex, then block on full) causes **deadlock**: you'd sleep holding the lock nobody else can take.
 
 ### Q10. Explain the readers-writers problem and its starvation risk.
@@ -1517,6 +2283,52 @@ Fair solutions add a queue/turnstile so waiting writers eventually get priority 
 
 Five philosophers around a table, one fork between each pair; a philosopher needs **both** neighbouring forks to eat. Naive solution: each picks up the **left fork, then the right**. If *all five* grab their left fork simultaneously, everyone holds one fork and waits forever for the right — **deadlock via circular wait** (it hits all four Coffman conditions at once).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Each philosopher holds the left fork and waits for the right one, forming a ring" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Five philosophers, one fork each</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.4,54.1 225.7,55.4 230.9,57.0 236.1,58.9 241.1,61.0 246.0,63.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="179.6,54.1 174.6,55.3 169.7,56.8 164.9,58.5 160.1,60.5 161.8,59.7"/>
+  <path d="M155.5,62.7L160.1,56.1L163.5,63.3Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="297.5,139.8 297.9,145.2 298.0,150.7 297.8,156.2 297.3,161.6 296.5,167.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.9,101.0 282.2,96.6 279.3,92.4 276.2,88.3 272.8,84.4 274.1,85.8"/>
+  <path d="M269.3,80.7L277.0,83.0L271.2,88.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="239.9,239.5 234.8,241.6 229.6,243.4 224.4,244.9 219.0,246.1 213.6,247.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.8,215.6 276.2,211.7 279.3,207.6 282.2,203.4 284.9,199.0 284.0,200.6"/>
+  <path d="M287.3,194.5L287.5,202.6L280.5,198.7Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="127.2,215.6 123.6,211.4 120.3,207.0 117.3,202.5 114.5,197.8 111.9,193.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.1,239.5 164.9,241.5 169.7,243.2 174.6,244.7 179.6,245.9 177.8,245.5"/>
+  <path d="M184.7,246.8L177.1,249.5L178.5,241.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="115.1,101.0 118.0,96.3 121.1,91.8 124.5,87.5 128.1,83.4 131.9,79.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.5,139.8 102.1,144.9 102.0,150.0 102.1,155.1 102.5,160.2 102.3,158.4"/>
+  <path d="M103.2,165.3L98.3,158.9L106.3,157.9Z" fill="var(--accent)"/>
+  <circle cx="200.0" cy="52.0" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <circle cx="257.6" cy="70.7" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="257.6" y="74.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">1</text>
+  <circle cx="293.2" cy="119.7" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="293.2" y="123.9" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <circle cx="293.2" cy="180.3" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="293.2" y="184.3" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">2</text>
+  <circle cx="257.6" cy="229.3" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="257.6" y="233.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <circle cx="200.0" cy="248.0" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200.0" y="252.0" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <circle cx="142.4" cy="229.3" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="142.4" y="233.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <circle cx="106.8" cy="180.3" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="106.8" y="184.3" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">4</text>
+  <circle cx="106.8" cy="119.7" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="106.8" y="123.9" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P5</text>
+  <circle cx="142.4" cy="70.7" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="142.4" y="74.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="200" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">small circle: a fork</text>
+  <text x="200" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plain line: holds it</text>
+  <text x="200" y="170" text-anchor="middle" font-size="11.5" fill="var(--accent)">arrow: waits for it</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All five took the left fork, so the waits form a ring.</text>
+  <text x="200" y="293" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: everyone takes the lower-numbered fork first.</text>
+</svg>
+```
+
 Fixes (each breaks one condition):
 - **Resource ordering** — number the forks; everyone always picks up the **lower-numbered fork first**. This breaks circular wait: someone gets both. The canonical, cleanest fix.
 - **Limit diners** — allow at most **4** philosophers at the table (a counting semaphore initialised to 4); with 4 competing for 5 forks, at least one can always eat. Breaks hold-and-wait's cycle.
@@ -1529,6 +2341,46 @@ Dining philosophers is really a lesson about circular wait and lock ordering.
 
 **Busy-waiting (spinning)**: the thread loops testing a condition, staying on the CPU. Zero wake-up latency (you notice the moment it changes) but **wastes CPU** the whole time you wait.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="For a short wait spinning costs less than two context switches; for a long wait sleeping frees the CPU" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spin or sleep?</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Wait shorter than a switch: spin</text>
+  <text x="10" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Spin</text>
+  <rect x="56" y="52" width="56" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="68.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">spin</text>
+  <rect x="112" y="52" width="90" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="68.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">has the lock</text>
+  <text x="10" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Block</text>
+  <rect x="56" y="82" width="64" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="88.0" y="98.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">switch</text>
+  <rect x="120" y="82" width="64" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.0" y="98.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">switch</text>
+  <rect x="184" y="82" width="90" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="229.0" y="98.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">has the lock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="112.0,46.0 112.0,112.0"/>
+  <text x="116" y="122" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">lock freed</text>
+  <text x="10" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Long wait: block</text>
+  <text x="10" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Spin</text>
+  <rect x="56" y="160" width="210" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="176.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">spinning, CPU wasted</text>
+  <rect x="266" y="160" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="176.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">has lock</text>
+  <text x="10" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Block</text>
+  <rect x="56" y="190" width="64" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="88.0" y="206.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">switch</text>
+  <rect x="120" y="190" width="146" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="193.0" y="206.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">asleep, CPU free</text>
+  <rect x="266" y="190" width="64" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="206.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">switch</text>
+  <rect x="330" y="190" width="62" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="206.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">has lock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="266.0,154.0 266.0,220.0"/>
+  <text x="270" y="230" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">lock freed</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted time is CPU spent on waiting, not work.</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Spinning needs a second core for the lock holder.</text>
+</svg>
+```
+
 **Blocking (sleeping)**: the thread gives up the CPU and the OS puts it to sleep, waking it when the resource frees. No CPU wasted while waiting, but you pay **two context switches** (sleep + wake) and some latency.
 
 Choose by comparing **expected wait time to context-switch cost**:
@@ -1540,6 +2392,38 @@ Hybrid **adaptive** locks spin briefly, then block if the lock isn't released qu
 ### Q13. What is priority inversion, and how is it fixed? (Mars Pathfinder)
 
 **Priority inversion**: a **high**-priority thread H is blocked waiting on a lock held by a **low**-priority thread L. If a **medium**-priority thread M (that doesn't need the lock) preempts L, then L can't run to release the lock, so H — the highest priority — is indirectly blocked by M. Priorities are effectively inverted.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Without inheritance the medium thread delays the high one; with it the low thread finishes first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Priority inversion and its fix</text>
+  <text x="10" y="41" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No fix: M runs while H waits</text>
+  <text x="10" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">H</text>
+  <text x="10" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="10" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="125.4" y="50" width="190.9" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="220.85000000000002" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for the lock</text>
+  <rect x="30.0" y="102" width="71.6" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="101.6" y="50" width="23.9" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="125.4" y="102" width="23.9" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="149.3" y="76" width="119.3" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="268.6" y="102" width="47.7" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="316.3" y="50" width="47.7" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="208.9" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">M runs</text>
+  <text x="10" y="157" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inheritance: L borrows H's priority</text>
+  <text x="10" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">H</text>
+  <text x="10" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="10" y="234" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="125.4" y="166" width="71.6" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="161.2" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="30.0" y="218" width="71.6" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="101.6" y="166" width="23.9" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="125.4" y="218" width="71.6" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="197.0" y="166" width="47.7" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="244.7" y="192" width="119.3" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">L holds the lock H needs. M needs no lock, but beats L.</text>
+  <text x="200" y="275" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The faster L finishes with the lock, the sooner H runs.</text>
+</svg>
+```
 
 The famous case: **NASA's 1997 Mars Pathfinder** rover kept resetting on Mars. A high-priority bus-management task blocked on a mutex held by a low-priority meteorological task, while medium-priority tasks starved the low one; a watchdog timer saw the high task miss its deadline and reset the system. JPL diagnosed it remotely and patched it.
 
@@ -1556,6 +2440,66 @@ Nutshell: deadlock = stuck-together-forever; livelock = spinning-together-useles
 ### Q15. What is lock granularity, and how does it affect contention?
 
 **Granularity** = how much data one lock protects.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One lock over a whole hash map makes threads queue; a lock per bucket lets them work at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One big lock or many small ones</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Coarse: one lock</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fine: lock per bucket</text>
+  <rect x="14" y="98" width="172" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100" y="113" text-anchor="middle" font-size="11.5" fill="var(--accent)">lock</text>
+  <rect x="20" y="122" width="40" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="214" y="98" width="40" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="234" y="113" text-anchor="middle" font-size="10.5" fill="var(--accent)">lock</text>
+  <rect x="218" y="122" width="32" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="234.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="60" y="122" width="40" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="258" y="98" width="40" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278" y="113" text-anchor="middle" font-size="10.5" fill="var(--accent)">lock</text>
+  <rect x="262" y="122" width="32" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="100" y="122" width="40" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="302" y="98" width="40" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322" y="113" text-anchor="middle" font-size="10.5" fill="var(--accent)">lock</text>
+  <rect x="306" y="122" width="32" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="140" y="122" width="40" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="346" y="98" width="40" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="366" y="113" text-anchor="middle" font-size="10.5" fill="var(--accent)">lock</text>
+  <rect x="350" y="122" width="32" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="17" y="52" width="46" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T1</text>
+  <rect x="77" y="52" width="46" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T2</text>
+  <rect x="137" y="52" width="46" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="160.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,76.0 40.0,91.0"/>
+  <path d="M40.0,98.0L36.0,91.0L44.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="91" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both wait</text>
+  <rect x="215" y="52" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="234.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,76.0 234.0,91.0"/>
+  <path d="M234.0,98.0L230.0,91.0L238.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="303" y="52" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,76.0 322.0,91.0"/>
+  <path d="M322.0,98.0L318.0,91.0L326.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="347" y="52" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="366.0,76.0 366.0,91.0"/>
+  <path d="M366.0,98.0L362.0,91.0L370.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simple, few deadlocks,</text>
+  <text x="100" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">high contention</text>
+  <text x="300" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Scales, but complex, with</text>
+  <text x="300" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">more deadlock risk</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Boxes 0 to 3 are buckets of a hash map.</text>
+</svg>
+```
 
 - **Coarse-grained** — one big lock covers a large structure (e.g. a single lock for an entire hash map, or the old **Big Kernel Lock**). Simple, easy to reason about, deadlock-resistant (few locks), but **high contention**: threads serialise even when touching unrelated data, killing scalability on many cores.
 - **Fine-grained** — many small locks (e.g. one lock per hash bucket, or per row). **Low contention**, high parallelism — but complex, more overhead per operation, and **more deadlock risk** (multiple locks → ordering discipline required) plus subtle bugs.
@@ -1780,6 +2724,82 @@ P4      0 0 2      4 3 3       4 3 1
 Allocated total = (7,2,5); Available = total - allocated = (3,3,2)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Available units of A, B and C after each process in the safe sequence finishes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Banker's check: Available grows</text>
+  <rect x="58" y="143" width="13" height="33" fill="currentColor" fill-opacity="0.3"/>
+  <text x="64.5" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="64.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="73" y="143" width="13" height="33" fill="currentColor" fill-opacity="0.3"/>
+  <text x="79.5" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="79.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="88" y="154" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="94.5" y="150" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="94.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="79.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">start</text>
+  <rect x="115" y="121" width="13" height="55" fill="currentColor" fill-opacity="0.3"/>
+  <text x="121.5" y="117" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="121.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="130" y="143" width="13" height="33" fill="currentColor" fill-opacity="0.3"/>
+  <text x="136.5" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="136.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="145" y="154" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="151.5" y="150" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="151.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="136.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <text x="136.5" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 2 2</text>
+  <rect x="172" y="99" width="13" height="77" fill="currentColor" fill-opacity="0.3"/>
+  <text x="178.5" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="178.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="187" y="132" width="13" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <text x="193.5" y="128" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="193.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="202" y="143" width="13" height="33" fill="currentColor" fill-opacity="0.3"/>
+  <text x="208.5" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="208.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="193.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <text x="193.5" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 1 1</text>
+  <rect x="229" y="99" width="13" height="77" fill="currentColor" fill-opacity="0.3"/>
+  <text x="235.5" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="235.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="244" y="132" width="13" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <text x="250.5" y="128" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="250.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="259" y="121" width="13" height="55" fill="currentColor" fill-opacity="0.3"/>
+  <text x="265.5" y="117" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="265.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="250.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <text x="250.5" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 3 1</text>
+  <rect x="286" y="99" width="13" height="77" fill="currentColor" fill-opacity="0.3"/>
+  <text x="292.5" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="292.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="301" y="121" width="13" height="55" fill="currentColor" fill-opacity="0.3"/>
+  <text x="307.5" y="117" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="307.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="316" y="121" width="13" height="55" fill="currentColor" fill-opacity="0.3"/>
+  <text x="322.5" y="117" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="322.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="307.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P0</text>
+  <text x="307.5" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7 4 3</text>
+  <rect x="343" y="66" width="13" height="110" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="349.5" y="62" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="349.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="358" y="121" width="13" height="55" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="364.5" y="117" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="364.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="373" y="99" width="13" height="77" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="379.5" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="379.5" y="189" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="364.5" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <text x="364.5" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6 0 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,176.0 394.0,176.0"/>
+  <text x="6" y="210" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">finishes</text>
+  <text x="6" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">needed</text>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Units free after each process finishes</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every need fits what is free at its turn: the state is safe.</text>
+</svg>
+```
+
 Find a safe sequence — repeatedly pick a process whose `Need ≤ Available`, "finish" it, and add its allocation back to Available:
 
 ```text
@@ -1864,11 +2884,82 @@ It's the textbook demonstration that breaking *any single* Coffman condition suf
 
 **Single-instance** resources (one printer, one specific mutex): a resource is held by exactly one process. Here a **cycle in the resource-allocation / wait-for graph is exactly a deadlock** — necessary *and* sufficient. Detection is simple cycle-finding.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A cycle through a two-instance resource, where a process outside the cycle can release an instance" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A cycle that is not a deadlock</text>
+  <circle cx="70" cy="72" r="18" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="70" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <circle cx="270" cy="150" r="18" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <circle cx="362" cy="72" r="18" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="362" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <rect x="238" y="52" width="64" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="270" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">R2: two instances</text>
+  <circle cx="256" cy="72" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="284" cy="72" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="46" y="130" width="48" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">R1: one instance</text>
+  <circle cx="70" cy="150" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,90.0 70.0,123.0"/>
+  <path d="M70.0,130.0L66.0,123.0L74.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="78" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,150.0 245.0,150.0"/>
+  <path d="M252.0,150.0L245.0,154.0L245.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="173" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">held by</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,132.0 270.0,99.0"/>
+  <path d="M270.0,92.0L274.0,99.0L266.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="278" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,72.0 95.0,72.0"/>
+  <path d="M88.0,72.0L95.0,68.0L95.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="163" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">held by</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,72.0 337.0,72.0"/>
+  <path d="M344.0,72.0L337.0,76.0L337.0,68.0Z" fill="var(--accent)"/>
+  <text x="362" y="106" text-anchor="middle" font-size="11.5" fill="var(--accent)">not in</text>
+  <text x="362" y="120" text-anchor="middle" font-size="11.5" fill="var(--accent)">the cycle</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P3 waits for nothing, so it can finish and free its R2.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2 takes it, finishes, frees R1, and P1 can go on.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">If every resource had one instance, a cycle would be deadlock.</text>
+</svg>
+```
+
 **Multiple-instance** resources (a pool of N identical items — say 5 DB connections, or M memory frames): several processes can hold instances of the same type. Now a **cycle is necessary but not sufficient** for deadlock: a process outside the immediate cycle, or one holding a spare instance, might release an instance that satisfies a waiter and breaks the chain. So you can't just look for a cycle — you need a **detection algorithm** (Banker-style: repeatedly find a process whose current request can be satisfied from `Available`, pretend it finishes and releases, and see if everyone can complete). If some processes can never be satisfied, those are deadlocked. This is why the Banker's algorithm works over instance *counts*, not graph edges.
 
 ### Q14. How do databases handle deadlocks?
 
 Databases embrace **detection and recovery** rather than prevention, because concurrent transactions routinely take row/table locks in data-dependent orders that can't be globally ordered in advance, yet a transaction is **cheap to undo** (that's what transactions are for).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A cycle of three waiting transactions is broken by rolling one back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A database breaks the cycle</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Find a cycle of waits</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Roll back a victim</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,30.0 200.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.9,86.4 138.9,126.1"/>
+  <path d="M143.1,131.6L135.7,128.5L142.1,123.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,146.0 67.0,146.0"/>
+  <path d="M60.0,146.0L67.0,142.0L67.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.9,131.6 82.9,91.9"/>
+  <path d="M87.1,86.4L86.1,94.3L79.7,89.5Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="98" cy="72" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="98" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T1</text>
+  <circle cx="154" cy="146" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="154" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T2</text>
+  <circle cx="42" cy="146" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="42" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="312.9,86.4 342.9,126.1"/>
+  <path d="M347.1,131.6L339.7,128.5L346.1,123.7Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="302" cy="72" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="302" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T1</text>
+  <circle cx="358" cy="146" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="358" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T2</text>
+  <rect x="220" y="132" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="246.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T3</text>
+  <text x="302" y="180" text-anchor="middle" font-size="11.5" fill="var(--accent)">T3's locks are released</text>
+  <text x="98" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Arrow: waits for its lock</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T2 now gets its lock, then T1 gets its own.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T3 gets a deadlock error and usually retries.</text>
+</svg>
+```
 
 Mechanism:
 - The DB maintains a **wait-for graph** of transactions (Ti → Tj if Ti waits for a lock held by Tj).
@@ -2016,6 +3107,37 @@ Rule of thumb: **high-throughput bulk data on one machine → shared memory + se
 
 A **pipe** is a unidirectional, in-kernel byte stream with two ends: you write bytes into one end, read them out the other, FIFO order. It's a message-passing mechanism with an anonymous, buffered channel. Plain pipes work only between **related** processes (a parent creates the pipe, then `fork()`s — the child inherits the file descriptors).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="ls writes into a kernel pipe buffer and grep reads from it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ls | grep txt</text>
+  <rect x="12" y="52" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ls</text>
+  <rect x="312" y="52" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">grep</text>
+  <rect x="136" y="44" width="128" height="52" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="146" y="58" width="18" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="168" y="58" width="18" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="190" y="58" width="18" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="212" y="58" width="18" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="234" y="58" width="18" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="88.0,70.0 129.0,70.0"/>
+  <path d="M136.0,70.0L129.0,74.0L129.0,66.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="264.0,70.0 305.0,70.0"/>
+  <path d="M312.0,70.0L305.0,74.0L305.0,66.0Z" fill="var(--accent)"/>
+  <text x="200" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pipe buffer in the kernel</text>
+  <text x="12" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stdout goes to</text>
+  <text x="12" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the write end, fd[1]</text>
+  <text x="388" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">stdin comes from</text>
+  <text x="388" y="127" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">the read end, fd[0]</text>
+  <rect x="12" y="146" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Buffer full: ls blocks</text>
+  <rect x="208" y="146" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Buffer empty: grep blocks</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The blocking is automatic flow control.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bytes come out in the order they went in, one way only.</text>
+</svg>
+```
+
 The shell `|` is the canonical use. `ls | grep txt` runs like this:
 
 ```text
@@ -2106,6 +3228,47 @@ A **message queue** is a kernel-maintained queue of **discrete, typed messages**
 - **Messages can be typed/prioritized.** A receiver can ask for a specific message type or highest priority first, not just FIFO.
 - **Persistence & decoupling.** The queue exists in the kernel independent of any process; a sender can enqueue and exit, and a reader can pick it up later. It's named (by key or `/name`), so unrelated processes use it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A pipe may merge two writes into one read; a message queue delivers each message separately" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Byte stream or whole messages</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pipe: a stream of bytes</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Message queue: whole messages</text>
+  <rect x="14" y="52" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="68.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">10 bytes</text>
+  <rect x="14" y="82" width="104" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="98.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">20 bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,79.0 159.0,79.0"/>
+  <path d="M166.0,79.0L159.0,83.0L159.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="67" width="102" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="223.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30 bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,79.0 307.0,79.0"/>
+  <path d="M314.0,79.0L307.0,83.0L307.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="320" y="67" width="72" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="356.0" y="83.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">30 bytes</text>
+  <rect x="14" y="152" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="168.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">10 bytes</text>
+  <rect x="14" y="182" width="104" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="198.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">20 bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,179.0 159.0,179.0"/>
+  <path d="M166.0,179.0L159.0,183.0L159.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="167" width="36" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="190.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="214" y="167" width="60" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="244.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,179.0 307.0,179.0"/>
+  <path d="M314.0,179.0L307.0,183.0L307.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="320" y="152" width="36" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="320" y="182" width="70" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <text x="14" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">two writes</text>
+  <text x="392" y="122" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">one read may get it all</text>
+  <text x="14" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">two sends</text>
+  <text x="392" y="222" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">two receives, one message each</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the queue remembers where each message ends.</text>
+</svg>
+```
+
 Pipes are for a continuous byte stream between two cooperating processes (a shell pipeline). Message queues are for discrete, possibly prioritized units between decoupled producers and consumers.
 
 ### Q10. What are sockets, and why are they special among IPC mechanisms?
@@ -2121,6 +3284,35 @@ This is why network servers are socket-based: the abstraction scales from "two p
 
 `mmap()` maps a file's contents directly into a process's address space, so file bytes appear as memory you can read/write with ordinary pointers — the kernel pages data in on demand and writes dirty pages back to the file.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Both address spaces map the same physical pages, which are backed by a file" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two processes, one mapped file</text>
+  <text x="65" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process A</text>
+  <text x="335" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process B</text>
+  <rect x="20" y="48" width="90" height="104" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="290" y="48" width="90" height="104" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="26" y="84" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="65.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p[ ]</text>
+  <rect x="296" y="112" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p[ ]</text>
+  <text x="200" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Physical memory</text>
+  <rect x="150" y="80" width="100" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">same pages</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,99.0 143.0,99.0"/>
+  <path d="M150.0,99.0L143.0,103.0L143.0,95.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="296.0,127.0 272.0,127.0 272.0,106.0 257.0,106.0"/>
+  <path d="M250.0,106.0L257.0,102.0L257.0,110.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,131.0 200.0,153.0"/>
+  <path d="M200.0,160.0L196.0,153.0L204.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M200.0,124.0L204.0,131.0L196.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="160" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/tmp/shared</text>
+  <text x="268" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">file on disk</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A write by A is instantly visible to B.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">There is no built-in lock: add a semaphore or mutex.</text>
+</svg>
+```
+
 For IPC: if two processes `mmap` the **same file** with `MAP_SHARED`, the kernel maps the *same physical pages* into both address spaces. Now one process writing to that memory is instantly visible to the other — it's shared memory, backed by a file:
 
 ```c
@@ -2134,6 +3326,35 @@ It's effectively shared memory with a name (the file path) and optional persiste
 ### Q12. Briefly, what are eventfd and futex used for?
 
 Both are low-level Linux primitives that make cross-process/thread signaling cheap.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A lock tries a compare-and-swap in user space and calls the kernel only when it must wait" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why an uncontended lock is cheap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="8.0,142.0 392.0,142.0"/>
+  <text x="10" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">user space</text>
+  <text x="10" y="157" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel</text>
+  <rect x="14" y="60" width="70" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">lock()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,76.0 115.0,76.0"/>
+  <path d="M122.0,76.0L115.0,80.0L115.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="60" width="130" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="187.0" y="80.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">compare-and-swap</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,76.0 293.0,76.0"/>
+  <path d="M300.0,76.0L293.0,80.0L293.0,72.0Z" fill="var(--accent)"/>
+  <text x="276" y="68" text-anchor="middle" font-size="11.5" fill="var(--accent)">free</text>
+  <rect x="300" y="60" width="90" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="80.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">got the lock</text>
+  <text x="345" y="108" text-anchor="middle" font-size="11.5" fill="var(--accent)">no syscall at all</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="187.0,92.0 187.0,163.0"/>
+  <path d="M187.0,170.0L183.0,163.0L191.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">already held</text>
+  <rect x="112" y="170" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="187.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">futex: sleep</text>
+  <text x="270" y="189" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">until unlock wakes it</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only a thread that must wait, or wake another,</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pays for entering the kernel.</text>
+</svg>
+```
 
 **futex** ("fast userspace mutex") is the kernel building block under mutexes, semaphores, and condition variables. The idea: in the *uncontended* case, lock/unlock is a pure userspace atomic compare-and-swap with **no syscall at all**; the kernel is only invoked (via the `futex` syscall) when a thread actually has to *wait* or *wake* someone. That's why modern mutexes are fast — the common path never enters the kernel. Placed in shared memory, a futex synchronizes across processes.
 
@@ -2320,11 +3541,84 @@ else
 
 That single check delivers **relocation** (the process thinks it starts at 0; base slides it anywhere) and **protection** (anything ≥ limit is outside the process and traps, so it can't touch other processes). Context-switching just reloads base/limit for the next process.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The MMU compares a logical address with the limit, then adds the base to reach the process's block in RAM" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base and limit: one check, one add</text>
+  <rect x="14" y="40" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="59.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logical address</text>
+  <rect x="146" y="40" width="98" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">below limit?</text>
+  <rect x="280" y="40" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">add base</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,55.0 139.0,55.0"/>
+  <path d="M146.0,55.0L139.0,59.0L139.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,55.0 273.0,55.0"/>
+  <path d="M280.0,55.0L273.0,59.0L273.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="262" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,70.0 195.0,91.0"/>
+  <path d="M195.0,98.0L191.0,91.0L199.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="201" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="162" y="98" width="66" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TRAP</text>
+  <rect x="270" y="108" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="127.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other process</text>
+  <rect x="270" y="138" width="100" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">this process</text>
+  <rect x="270" y="184" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="320.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">free</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="370.0,55.0 386.0,55.0 386.0,161.0 377.0,161.0"/>
+  <path d="M370.0,161.0L377.0,157.0L377.0,165.0Z" fill="var(--accent)"/>
+  <text x="262" y="144" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <text x="262" y="188" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">base + limit</text>
+  <text x="14" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The process believes</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">it starts at address 0.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Base gives relocation, limit gives protection.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A context switch just reloads the two registers.</text>
+</svg>
+```
+
 The problem it creates (see Q5/Q6): as processes of different sizes come and go, free memory gets carved into scattered holes — **external fragmentation** — and a process can't be larger than a single contiguous free hole. That fatal limitation is what drives paging.
 
 ### Q5. What is the difference between internal and external fragmentation?
 
 This is the single most-confused pair in the topic, so be crisp:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Ten scattered free holes cannot hold a 15 MB request, and a 5 KB request wastes 3 KB of its 8 KB page" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Waste between blocks, or inside a block</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">External: 100 MB free, as ten 10 MB holes</text>
+  <rect x="20" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="38" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="56" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="74" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="92" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="128" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="146" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="164" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="182" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="200" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="218" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="236" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="254" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="272" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="290" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="308" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="326" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="344" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="362" y="50" width="18" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="20" y="92" width="27" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="55" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">needs 15 MB in one piece: no hole is big enough</text>
+  <text x="14" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed cells are free. The waste is between allocations.</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Internal: 5 KB asked for, one 8 KB page given</text>
+  <rect x="20" y="176" width="225" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="132.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5 KB used</text>
+  <rect x="245" y="176" width="135" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3 KB wasted</text>
+  <text x="14" y="226" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The waste is sealed inside the allocation.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Paging removes the first and accepts a little of the second.</text>
+</svg>
+```
 
 - **External fragmentation** — total free memory is sufficient, but it's split into **non-contiguous holes**, none big enough for the request. The waste is *between* allocations. Example: 100MB free but as ten scattered 10MB holes, and you need 15MB contiguous — you fail despite plenty of free memory. Afflicts contiguous allocation and segmentation.
 - **Internal fragmentation** — memory is handed out in **fixed-size chunks larger than requested**, and the leftover slack *inside* the chunk is wasted and unusable by anyone else. The waste is *within* an allocation. Example: you ask for 5KB, the system allocates a 8KB page, 3KB is dead. Afflicts fixed partitioning and paging (the last page).
@@ -2365,6 +3659,40 @@ When allocating from a list of free holes, which hole do you pick?
 | **Best-fit** | The *smallest* hole that fits | Minimizes leftover per allocation | Slow (scans all); leaves many *tiny* unusable slivers → often worse overall fragmentation |
 | **Worst-fit** | The *largest* hole | Leftover hole stays big enough to reuse | Slow; quickly consumes the big holes you'd want for large requests |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="First-fit takes the first hole that is big enough, best-fit the tightest, worst-fit the largest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which free hole gets the request?</text>
+  <rect x="14" y="36" width="36" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="58" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the request, and where each strategy puts it</text>
+  <rect x="14" y="84" width="40" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="54" y="84" width="70" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="54" y="84" width="36" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,142.0 89.0,125.0"/>
+  <path d="M89.0,118.0L93.0,125.0L85.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="89.0" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">First-fit</text>
+  <text x="89.0" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first that fits,</text>
+  <text x="89.0" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so a short scan</text>
+  <rect x="124" y="84" width="36" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="84" width="46" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="160" y="84" width="36" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="183.0,142.0 183.0,125.0"/>
+  <path d="M183.0,118.0L187.0,125.0L179.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="183.0" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Best-fit</text>
+  <text x="183.0" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tightest hole,</text>
+  <text x="183.0" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">leaves a sliver</text>
+  <rect x="206" y="84" width="36" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="242" y="84" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="242" y="84" width="36" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,142.0 294.0,125.0"/>
+  <path d="M294.0,118.0L298.0,125.0L290.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="294.0" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worst-fit</text>
+  <text x="294.0" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">largest hole,</text>
+  <text x="294.0" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">uses up big ones</text>
+  <rect x="346" y="84" width="40" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Best-fit's tiny slivers are often too small to ever use.</text>
+</svg>
+```
+
 The counterintuitive result: **best-fit is not best**. By always shaving the tightest hole it litters memory with fragments too small to ever use, and studies (and practice) show **first-fit** is usually as good or better on both speed and utilization. Worst-fit generally performs poorly. Interview takeaway: name first-fit as the pragmatic default, and be ready to explain *why* best-fit's local optimization backfires globally.
 
 ### Q8. What is segmentation?
@@ -2378,6 +3706,53 @@ logical (seg=2, offset=100)
    -> segment_table[2] = { base=8000, limit=400 }
    -> if 100 < 400:  physical = 8000 + 100 = 8100
    -> else: TRAP (out of segment bounds)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A segment number picks a base and a limit from the segment table, and the offset is checked and added" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Segmentation: look up, check, add</text>
+  <rect x="14" y="38" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">seg 2</text>
+  <rect x="84" y="38" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offset 100</text>
+  <text x="184" y="56" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">logical address</text>
+  <text x="96" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <text x="156" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">limit</text>
+  <rect x="40" y="110" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="66" y="110" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <rect x="126" y="110" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <rect x="40" y="136" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="66" y="136" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <rect x="126" y="136" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <rect x="40" y="162" width="26" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="66" y="162" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8000</text>
+  <rect x="126" y="162" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">400</text>
+  <text x="113" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">segment table</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,66.0 24.0,175.0 33.0,175.0"/>
+  <path d="M40.0,175.0L33.0,179.0L33.0,171.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,66.0 150.0,80.0 306.0,80.0 306.0,97.0"/>
+  <path d="M306.0,104.0L302.0,97.0L310.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="104" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 &lt; 400?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,175.0 206.0,175.0 206.0,118.0 219.0,118.0"/>
+  <path d="M226.0,118.0L219.0,122.0L219.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,132.0 306.0,153.0"/>
+  <path d="M306.0,160.0L302.0,153.0L310.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="313" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="226" y="160" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8000 + 100 = 8100</text>
+  <text x="306" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">physical address</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An offset at or past the limit traps instead.</text>
+</svg>
 ```
 
 Advantages: it matches the logical structure of a program (you can share just the code segment between processes, set the code segment read-execute and the data segment read-write), and segments can grow.
@@ -2403,6 +3778,53 @@ The decisive difference is **fixed vs variable size**. Because pages are all the
 Because they solve different problems and their weaknesses cancel. Segmentation gives you the **logical structure and protection** the programmer wants (distinct code/data/stack segments, per-segment permissions and sharing). Paging gives you **no external fragmentation and easy physical allocation**. Pure segmentation fragments externally; pure paging loses logical structure.
 
 **Segmented paging** does both: the address space is divided into logical segments, but each segment is then **paged** rather than being one contiguous physical block. So you keep segmentation's logical view and protection, but because each segment is broken into fixed-size pages, those pages can scatter across any free frames — killing external fragmentation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Code, data and stack segments are each split into pages that scatter over free physical frames" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Segmented paging: cut each segment into pages</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Logical view: three separate segments</text>
+  <rect x="14" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="36.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C0</text>
+  <rect x="58" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C1</text>
+  <text x="58" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code</text>
+  <rect x="132" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="154.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D0</text>
+  <rect x="176" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D1</text>
+  <rect x="220" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="242.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D2</text>
+  <text x="198" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="294" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S0</text>
+  <rect x="338" y="50" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="360.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S1</text>
+  <text x="338" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stack</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,127.0"/>
+  <path d="M200.0,134.0L196.0,127.0L204.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">page tables</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Physical frames: any page fits any free frame</text>
+  <rect x="15" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="33.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D1</text>
+  <rect x="52" y="160" width="37" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="89" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C0</text>
+  <rect x="126" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S1</text>
+  <rect x="163" y="160" width="37" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="200" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="218.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D0</text>
+  <rect x="237" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="255.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C1</text>
+  <rect x="274" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="292.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S0</text>
+  <rect x="311" y="160" width="37" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="348" y="160" width="37" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="366.5" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D2</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Segments keep the program's structure and protection.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fixed-size pages remove external fragmentation.</text>
+</svg>
+```
 
 The classic example is x86, which has a segmentation layer (segment selectors → linear address) feeding into a paging layer (linear → physical). In practice modern OSes (Linux, Windows) set segmentation up as a near no-op (flat segments covering the whole space) and rely almost entirely on paging — segmentation's logical benefits turned out not to be worth the complexity once paging was universal. So the honest interview answer: you *can* combine them to get both benefits, but the industry effectively chose "just paging."
 
@@ -2660,6 +4082,34 @@ Translate virtual address 0x00002ABC:
                    = 0x00007ABC
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The page number is replaced by a frame number and the offset is copied unchanged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Translating 0x00002ABC with 4 KB pages</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Virtual address</text>
+  <rect x="14" y="50" width="200" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page 0x00002</text>
+  <rect x="214" y="50" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="274.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offset 0xABC</text>
+  <text x="114" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20 bits</text>
+  <text x="244" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">12 bits</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,80.0 60.0,111.0"/>
+  <path d="M60.0,118.0L56.0,111.0L64.0,111.0Z" fill="var(--accent)"/>
+  <rect x="14" y="118" width="200" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page table: 2 → frame 7</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,148.0 60.0,177.0"/>
+  <path d="M60.0,184.0L56.0,177.0L64.0,177.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,80.0 290.0,177.0"/>
+  <path d="M290.0,184.0L286.0,177.0L294.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="298" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unchanged</text>
+  <text x="70" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">if the valid bit is 1</text>
+  <rect x="14" y="184" width="200" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">frame 0x00007</text>
+  <rect x="214" y="184" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="274.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offset 0xABC</text>
+  <text x="200" y="232" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Physical address 0x00007ABC</text>
+</svg>
+```
+
 Steps: (1) split the address; (2) index the page table with the page number to get the frame number (checking the valid bit — if invalid, page fault); (3) concatenate frame number with the untouched offset to form the physical address. In hardware this is a **TLB lookup first** (Q6); the page-table access only happens on a TLB miss. Note the offset is unchanged because the byte's position *within* a page is identical in the page and the frame — only the block's location moves.
 
 ### Q5. Why do we need multi-level page tables?
@@ -2674,7 +4124,68 @@ Because a single flat page table for a large address space would be enormous. Co
 CR3 -> L1 table -> L2 table -> L3 table -> L4 table -> frame
 ```
 
-The win: you only allocate the lower-level tables for regions of the address space that are actually used. A process touching a few gigabytes needs only a handful of second/third/fourth-level tables, not the full fan-out — the sparse, mostly-empty address space costs almost nothing.
+The win: you only allocate the lower-level tables for regions of the address space that are actually used. A process touching a few gigabytes needs only a few upper-level tables plus about 2 MB of last-level tables per gigabyte, not the full fan-out — the sparse, mostly-empty address space costs almost nothing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Only the slots in use lead to lower-level tables, so unused address space costs almost nothing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A four-level table is mostly not there</text>
+  <text x="82" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L1</text>
+  <text x="164" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L2</text>
+  <text x="246" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L3</text>
+  <text x="328" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L4</text>
+  <rect x="60" y="95" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="60" y="110" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="125" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="140" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="26" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CR3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,124.0 51.0,124.0"/>
+  <path d="M58.0,124.0L51.0,128.0L51.0,120.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="50" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="65" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="142" y="80" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="95" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="142" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="157" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="172" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="142" y="187" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="50" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="65" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="224" y="80" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="95" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="142" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="157" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="172" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="224" y="187" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="50" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="65" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="306" y="80" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="95" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="142" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="157" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="172" width="44" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="306" y="187" width="44" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,101.0 137.2,65.1"/>
+  <path d="M142.0,60.0L140.2,67.9L134.3,62.4Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,146.0 136.2,168.0"/>
+  <path d="M142.0,172.0L134.0,171.3L138.5,164.7Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.0,71.0 217.0,71.0"/>
+  <path d="M224.0,71.0L217.0,75.0L217.0,67.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.0,178.0 217.0,178.0"/>
+  <path d="M224.0,178.0L217.0,182.0L217.0,174.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,71.0 299.0,71.0"/>
+  <path d="M306.0,71.0L299.0,75.0L299.0,67.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,178.0 299.0,178.0"/>
+  <path d="M306.0,178.0L299.0,182.0L299.0,174.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="350.0,71.0 357.0,71.0"/>
+  <path d="M364.0,71.0L357.0,75.0L357.0,67.0Z" fill="var(--accent)"/>
+  <text x="380" y="75" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">page</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="350.0,178.0 357.0,178.0"/>
+  <path d="M364.0,178.0L357.0,182.0L357.0,174.0Z" fill="var(--accent)"/>
+  <text x="380" y="182" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">page</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Grey slots are empty: no table exists below them.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price is a walk of four memory accesses, one per level.</text>
+</svg>
+```
 
 The tradeoff: a page-table *walk* now takes **multiple memory accesses** (4 for x86-64, one per level) instead of one. That's exactly why the **TLB** matters so much — it caches the final translation so the multi-level walk is skipped on the common path.
 
@@ -2706,6 +4217,42 @@ TLB entries are translations for a *specific* process's address space — virtua
 The cost: after the flush, the newly scheduled process starts with a **cold TLB** — every early memory access misses and pays a full page-table walk until the TLB refills with its working set. That's a big hidden chunk of context-switch cost, on top of saving/restoring registers. Frequent context switching (or lots of processes) means constantly cold TLBs.
 
 **ASIDs / PCIDs** (Address Space IDs / Process-Context IDs on x86) fix this by **tagging each TLB entry with the process it belongs to**. The MMU only treats an entry as a hit if its ASID matches the current process. Now P1's and P2's translations can **coexist** in the TLB, so a context switch needn't flush — it just changes the current ASID. When you switch back to P1, its still-warm entries are valid again. This turns context switches from "TLB catastrophe" into "cheap," which is why modern CPUs and kernels use them (and why the Meltdown mitigation's forced TLB flushes were so costly on CPUs without PCID).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Without tags the TLB is flushed on a switch, with tags entries of both processes stay side by side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tagged TLB entries survive a context switch</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No tags: switching from P1 to P2 flushes</text>
+  <rect x="14" y="50" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1's translations</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,64.0 225.0,64.0"/>
+  <path d="M232.0,64.0L225.0,68.0L225.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="188" y="57" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flush</text>
+  <rect x="232" y="50" width="154" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="309.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">empty: a cold start</text>
+  <text x="14" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ASID tags: both stay, only the tag must match</text>
+  <text x="131" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tag</text>
+  <text x="211" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page</text>
+  <text x="321" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame</text>
+  <rect x="96" y="140" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="166" y="140" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page 5</text>
+  <rect x="256" y="140" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1's frame</text>
+  <rect x="96" y="170" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="131.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <rect x="166" y="170" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="211.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page 5</text>
+  <rect x="256" y="170" width="130" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2's frame</text>
+  <text x="48" y="159" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept warm</text>
+  <text x="46" y="189" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">now: P2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="76.0,185.0 89.0,185.0"/>
+  <path d="M96.0,185.0L89.0,189.0L89.0,181.0Z" fill="var(--accent)"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The same page number means a different frame in each process.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A switch only changes the current ASID, so nothing is flushed.</text>
+</svg>
+```
 
 ### Q8. What is demand paging?
 
@@ -2744,6 +4291,51 @@ A **page fault** is a trap raised by the MMU when a program accesses a page whos
    the access now succeeds.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="The kernel checks legality, finds a frame, reads the page, updates the tables and restarts the instruction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A page fault from trap to restart</text>
+  <rect x="14" y="32" width="176" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Valid bit is 0: trap</text>
+  <rect x="14" y="78" width="176" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is the address legal?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,60.0 102.0,71.0"/>
+  <path d="M102.0,78.0L98.0,71.0L106.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="124" width="176" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is a frame free?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,106.0 102.0,117.0"/>
+  <path d="M102.0,124.0L98.0,117.0L106.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="170" width="176" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Read page from disk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,152.0 102.0,163.0"/>
+  <path d="M102.0,170.0L98.0,163.0L106.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="216" width="176" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="234.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Update PTE and TLB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,198.0 102.0,209.0"/>
+  <path d="M102.0,216.0L98.0,209.0L106.0,209.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="262" width="176" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.0" y="280.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Restart the instruction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,244.0 102.0,255.0"/>
+  <path d="M102.0,262.0L98.0,255.0L106.0,255.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="110" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="110" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,92.0 231.0,92.0"/>
+  <path d="M238.0,92.0L231.0,96.0L231.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="238" y="78" width="148" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIGSEGV</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,138.0 231.0,138.0"/>
+  <path d="M238.0,138.0L231.0,142.0L231.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="238" y="124" width="148" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">evict a victim</text>
+  <text x="246" y="170" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">written back first</text>
+  <text x="246" y="184" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">if it is dirty</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,146.0 222.0,146.0 222.0,184.0 197.0,184.0"/>
+  <path d="M190.0,184.0L197.0,180.0L197.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">process sleeps, others run</text>
+</svg>
+```
+
 The three things interviewers want to hear: (1) the fault handler **first distinguishes a legal-but-not-resident page from an illegal access** (the latter is the segfault case); (2) it may have to **evict a victim** (write it back if dirty) to get a frame; (3) it **restarts the faulting instruction** so the program continues transparently. The whole thing is invisible to the program except as a time delay.
 
 ### Q10. What is the difference between a minor and a major page fault?
@@ -2778,7 +4370,25 @@ p = 0.001    -> EAT = 0.999*100 + 0.001*8,000,000 ≈ 100 + 8,000 = 8,100 ns   (
 p = 0.0000001 -> EAT ≈ 100 + 0.8 = 100.8 ns   (<1% slowdown)
 ```
 
-The lesson the numbers scream: because `pf` is so vast, even a **tiny** fault rate destroys performance. A 1-in-1000 fault rate makes memory 80× slower. To keep the slowdown under a few percent you need fault rates around 1-in-a-million or better — which is exactly what locality + a well-sized working set + the TLB deliver in practice. This is also the setup for the *thrashing* discussion in the next topic (what happens when RAM is too small to hold working sets and `p` explodes).
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Effective access time for three page-fault rates, drawn to scale" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Even one fault in 1,000 ruins memory speed</text>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">EAT = (1 - p) × 100 ns + p × 8,000,000 ns</text>
+  <text x="14" y="68" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">p = 0</text>
+  <rect x="14" y="74" width="3.7" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="25.703749429005295" y="85" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 ns</text>
+  <text x="14" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">p = 0.0000001</text>
+  <rect x="14" y="114" width="3.7" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="25.733379054062397" y="125" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100.8 ns</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">p = 0.001</text>
+  <rect x="14" y="154" width="300.0" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="322.0" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">8,100 ns</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars are to scale: the last is 81 times the first.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Disk service (8 ms) swamps the 100 ns memory access.</text>
+</svg>
+```
+
+The lesson the numbers scream: because `pf` is so vast, even a **tiny** fault rate destroys performance. A 1-in-1000 fault rate makes memory 80× slower. To keep the slowdown under about 10% you need fault rates around 1-in-a-million or better — which is exactly what locality + a well-sized working set + the TLB deliver in practice. This is also the setup for the *thrashing* discussion in the next topic (what happens when RAM is too small to hold working sets and `p` explodes).
 
 ### Q12. What are the tradeoffs of a larger page size?
 
@@ -2814,7 +4424,52 @@ Then, the first time *either* process **writes** a shared page:
 5. Restart the write. Now each process has its own copy of just that page.
 ```
 
-So only pages that are actually modified get copied, and only one page at a time, on demand. If the child `exec()`s immediately, essentially *nothing* gets copied. This is why `fork()` is fast on modern Unix. The same trick underlies efficient process snapshotting, `vfork` optimizations, and redis-style fork-based persistence. It's a beautiful example of the whole virtual-memory theme: because access goes through the page table, the OS can share, protect, and lazily copy pages invisibly to the program.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="After fork parent and child share both frames, and a write by the child copies only the page it writes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Copy-on-write: share now, copy on a write</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After fork(): same frames, marked read-only</text>
+  <rect x="14" y="50" width="80" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parent</text>
+  <rect x="306" y="50" width="80" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">child</text>
+  <rect x="155" y="50" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,64.0 148.0,64.0"/>
+  <path d="M155.0,64.0L148.0,68.0L148.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,64.0 252.0,64.0"/>
+  <path d="M245.0,64.0L252.0,60.0L252.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="155" y="82" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,96.0 148.0,96.0"/>
+  <path d="M155.0,96.0L148.0,100.0L148.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,96.0 252.0,96.0"/>
+  <path d="M245.0,96.0L252.0,92.0L252.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The child writes page B: fault, copy, retry</text>
+  <rect x="14" y="150" width="80" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parent</text>
+  <rect x="306" y="150" width="80" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">child</text>
+  <rect x="155" y="150" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,163.0 148.0,163.0"/>
+  <path d="M155.0,163.0L148.0,167.0L148.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,163.0 252.0,163.0"/>
+  <path d="M245.0,163.0L252.0,159.0L252.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="200" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page B</text>
+  <rect x="214" y="200" width="76" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">copy of B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,214.0 103.0,214.0"/>
+  <path d="M110.0,214.0L103.0,218.0L103.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,214.0 297.0,214.0"/>
+  <path d="M290.0,214.0L297.0,210.0L297.0,218.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="186.0,214.0 207.0,214.0"/>
+  <path d="M214.0,214.0L207.0,218.0L207.0,210.0Z" fill="var(--accent)"/>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only pages that are written get copied, one at a time.</text>
+</svg>
+```
+
+So only pages that are actually modified get copied, and only one page at a time, on demand. If the child `exec()`s immediately, essentially *nothing* gets copied. This is why `fork()` is fast on modern Unix. The same trick underlies efficient process snapshotting and redis-style fork-based persistence. It's a beautiful example of the whole virtual-memory theme: because access goes through the page table, the OS can share, protect, and lazily copy pages invisibly to the program.
 
 ### Q14. How are pages shared between processes?
 
@@ -2993,7 +4648,7 @@ faults = 8
 OPT (evict page used farthest in future):
 ref  7* 0* 1* 2* 0  3* 0  4* 2  3
  [7][7,0][7,0,1][2,0,1][2,0,1][2,0,3][2,0,3][2,4,3][2,4,3][2,4,3]
-faults = 7
+faults = 6
 ```
 
 Pattern to remember: **OPT ≤ LRU ≤ FIFO** on typical strings (OPT is optimal; LRU usually beats FIFO because recency predicts reuse). The interview move is to build the frame table column by column and mark faults — narrate the eviction choice at each fault.
@@ -3013,6 +4668,202 @@ Classic string `1 2 3 4 1 2 5 1 2 3 4 5`:
 ```text
 FIFO with 3 frames → 9 faults
 FIFO with 4 frames → 10 faults   ← more frames, MORE faults
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="FIFO takes nine faults with three frames and ten faults with four frames on one reference string" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Belady's anomaly: FIFO on the same string</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3 frames: 9 faults</text>
+  <text x="75.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="62" y="63" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="75.5" y="76.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="62" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="62" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="89" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="89" y="82" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.5" y="95.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="89" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="116" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="116" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="116" y="101" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="129.5" y="114.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="156.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="143" y="63" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.5" y="76.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="143" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="143" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="183.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="170" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="170" y="82" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="183.5" y="95.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="170" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="210.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="197" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="197" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="197" y="101" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.5" y="114.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="237.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="224" y="63" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="237.5" y="76.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="224" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="237.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="224" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="237.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="264.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="251" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="251" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="251" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="291.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="278" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="278" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="278" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="318.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="305" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="305" y="82" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.5" y="95.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="305" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="345.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="332" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="332" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="332" y="101" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.5" y="114.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="372.5" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="359" y="63" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="76.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="359" y="82" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="95.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="359" y="101" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="114.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="14" y="57" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ref</text>
+  <text x="14" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">frames</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">4 frames: 10 faults</text>
+  <text x="75.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="62" y="165" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="75.5" y="178.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="62" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="62" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="62" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="89" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="89" y="184" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.5" y="197.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="89" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="89" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="116" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="116" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="116" y="203" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="129.5" y="216.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="116" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="143" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="143" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="143" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="143" y="222" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.5" y="235.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="183.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="170" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="170" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="170" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="170" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="210.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="197" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="197" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="197" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="197" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="237.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="224" y="165" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="237.5" y="178.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="224" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="237.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="224" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="237.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="224" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="237.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="264.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="251" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="251" y="184" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="264.5" y="197.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="251" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="251" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="291.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="278" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="278" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="278" y="203" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="291.5" y="216.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="278" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="318.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="305" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="305" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="305" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="305" y="222" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.5" y="235.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="345.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="332" y="165" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.5" y="178.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="332" y="184" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="197.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="332" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="332" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="372.5" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="359" y="165" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="178.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="359" y="184" width="27" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="372.5" y="197.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="359" y="203" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="216.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="359" y="222" width="27" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="372.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="14" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ref</text>
+  <text x="14" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">frames</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A highlighted cell is a fault: that page was just loaded.</text>
+</svg>
 ```
 
 It happens because FIFO's eviction order isn't a subset relationship: the set of pages resident with N frames is not guaranteed to be a superset of the set resident with N−1 frames, so adding a frame can evict a page you were about to reuse. Algorithms that *don't* suffer it are **stack algorithms** (LRU, OPT), where the resident set with N frames always contains the resident set with N−1 frames — so more frames can never hurt. Belady's anomaly is essentially the reason "just use LRU/Clock, not FIFO."
@@ -3042,6 +4893,37 @@ On a fault needing a victim, starting at the hand:
     reference bit == 0  → this is the victim. Evict it. Advance hand.
     reference bit == 1  → give it a SECOND CHANCE:
                             clear the bit to 0, advance the hand, repeat.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="The hand clears reference bits of one and moves on until it finds a frame whose bit is zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clock: a set bit buys one more lap</text>
+  <circle cx="112.0" cy="60.0" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="112.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="162.9" cy="81.1" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="162.9" y="85.3" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="184.0" cy="132.0" r="15" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="184.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="162.9" cy="182.9" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="162.9" y="187.1" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="112.0" cy="204.0" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="112.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="61.1" cy="182.9" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="61.1" y="187.1" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="40.0" cy="132.0" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="61.1" cy="81.1" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="61.1" y="85.3" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.0,132.0 112.0,84.0"/>
+  <path d="M112.0,77.0L116.0,84.0L108.0,84.0Z" fill="var(--accent)"/>
+  <text x="112" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hand</text>
+  <text x="134" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1. bit is 1: clear it, move on</text>
+  <text x="186" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2. bit is 1: clear it, move on</text>
+  <text x="206" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">3. bit is 0: evict</text>
+  <text x="206" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">this page</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Any access sets the bit back to 1, so pages in use survive.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A page left alone for a whole lap is evicted.</text>
+</svg>
 ```
 
 A page that's been touched since the hand last passed (bit = 1) survives one sweep but has its bit cleared; if it isn't touched again before the hand returns, it gets evicted. This cheaply approximates LRU: recently-used pages keep resetting their bit and survive, cold pages get caught with bit = 0. It's called "clock" because the hand sweeps around like a clock face. Cost is O(1) amortised with only a single bit per frame — hence its ubiquity.
@@ -3084,6 +4966,71 @@ Two orthogonal decisions:
 
 The **working set** W(t, Δ) is the set of pages a process referenced in the last **Δ** memory accesses (the working-set window). By locality, this set is small and stable over short periods and drifts as the process moves between phases (e.g. init → main loop → shutdown).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A window over recent references gives each process's working set, and their sum is compared with RAM" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working sets decide who may run</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One process: pages used in the last Δ accesses</text>
+  <rect x="14" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="25.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="36" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="58" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="80" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="102" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="113.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="124" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="146" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="168" y="50" width="22" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="210" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="221.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="232" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="254" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="276" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="287.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="298" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="309.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="320" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="342" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="364" y="50" width="22" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="375.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="217.0,84.0 379.0,84.0"/>
+  <path d="M386.0,84.0L379.0,88.0L379.0,80.0Z" fill="var(--accent)"/>
+  <path d="M210.0,84.0L217.0,80.0L217.0,88.0Z" fill="var(--accent)"/>
+  <text x="298" y="100" text-anchor="middle" font-size="11.5" fill="var(--accent)">window Δ: {D, E}</text>
+  <text x="102" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier phase: {A, B, C}</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">All processes: add up the working sets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="254.0,146.0 254.0,248.0"/>
+  <text x="262" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">frames in RAM</text>
+  <rect x="14" y="168" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="84" y="168" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <rect x="174" y="168" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <text x="262" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">it fits: run them all</text>
+  <rect x="14" y="214" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="84" y="214" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <rect x="174" y="214" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <rect x="234" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="274.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <text x="322" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">too much:</text>
+  <text x="322" y="239" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">suspend</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Admit a process only while the total still fits in RAM.</text>
+</svg>
+```
+
 The model's prescription: **keep each process's entire working set resident**, and the process will fault rarely (only when its working set shifts). Summing working-set sizes across all runnable processes gives the total frame demand D. The admission rule: if D ≤ available frames, everyone fits — run them all. If **D > frames**, the system is over-committed → **suspend/swap out** a process to shrink demand. This is the theoretical basis for preventing thrashing: the scheduler admits processes only while their combined working sets fit in RAM. Choosing Δ matters — too small misses the true locality, too large includes stale pages.
 
 ### Q14. What is the page-fault-frequency (PFF) scheme?
@@ -3112,6 +5059,23 @@ CPU utilisation
    |      /              \        makes utilisation CRASH (thrashing)
    |    /                  \___________
    +--------------------------------------> degree of multiprogramming
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="CPU utilisation rises with the number of processes, then collapses once working sets no longer fit in RAM" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thrashing: past the peak, more is less</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,54.0 40.0,196.0 380.0,196.0"/>
+  <text x="380" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">degree of multiprogramming</text>
+  <text x="40" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU utilisation</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M48.5,170.0C51.3,166.5 59.8,155.4 65.5,149.2C71.2,143.0 76.8,137.6 82.5,132.6C88.2,127.6 93.8,123.2 99.5,119.2C105.2,115.3 110.8,111.8 116.5,108.6C122.2,105.4 127.8,102.6 133.5,100.1C139.2,97.5 144.8,95.3 150.5,93.3C156.2,91.2 161.8,89.4 167.5,87.8C173.2,86.2 178.8,84.8 184.5,83.4C190.2,82.1 198.7,80.5 201.5,80.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M201.5,80.0C204.3,80.3 212.8,78.7 218.5,81.7C224.2,84.8 229.8,91.2 235.5,98.5C241.2,105.8 246.8,118.8 252.5,125.6C258.2,132.4 263.8,135.5 269.5,139.1C275.2,142.7 280.8,145.0 286.5,147.2C292.2,149.5 297.8,151.1 303.5,152.7C309.2,154.2 314.8,155.4 320.5,156.5C326.2,157.7 331.8,158.6 337.5,159.4C343.2,160.3 348.8,161.0 354.5,161.7C360.2,162.4 368.7,163.2 371.5,163.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="201.5,196.0 201.5,86.0"/>
+  <text x="193.5" y="184" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">working sets fit</text>
+  <text x="291.5" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">thrashing</text>
+  <text x="291.5" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">waiting on paging</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Low CPU use tempts the scheduler to add yet more processes.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: suspend some. Illustrative curve.</text>
+</svg>
 ```
 
 The seductive-but-wrong feedback loop: CPU utilisation is low → scheduler thinks "add more processes to use the idle CPU" → more processes means less RAM each → working sets no longer fit → more faults → *even lower* CPU utilisation → scheduler adds *more* processes → collapse.
@@ -3256,6 +5220,43 @@ Per-process fd table        System-wide open-file table         Inode table
    fd 4 ───► entry: {offset=512, mode=w} ─► (same inode)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="File descriptors point to open-file entries that hold the offset, which point to one inode" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three tables behind a file descriptor</text>
+  <text x="60" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fd table</text>
+  <text x="60" y="55" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">per process</text>
+  <text x="208" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">open-file table</text>
+  <text x="208" y="55" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one entry per open()</text>
+  <text x="346" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inode</text>
+  <text x="346" y="55" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one per file</text>
+  <rect x="14" y="68" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fd 3</text>
+  <rect x="14" y="98" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fd 4 (dup)</text>
+  <rect x="14" y="158" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fd 4</text>
+  <text x="14" y="202" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">another process</text>
+  <rect x="142" y="83" width="132" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="208.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offset 0, read</text>
+  <rect x="142" y="158" width="132" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="208.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offset 512, write</text>
+  <rect x="306" y="118" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,82.0 135.3,90.1"/>
+  <path d="M142.0,92.0L134.2,94.0L136.3,86.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,112.0 135.3,103.9"/>
+  <path d="M142.0,102.0L136.3,107.7L134.2,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,172.0 135.0,172.0"/>
+  <path d="M142.0,172.0L135.0,176.0L135.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,97.0 300.9,122.2"/>
+  <path d="M306.0,127.0L298.2,125.1L303.6,119.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,172.0 300.7,148.6"/>
+  <path d="M306.0,144.0L303.4,151.6L298.1,145.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dup() and fork() share an entry, so they share its offset.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A separate open() gets its own entry and its own offset.</text>
+</svg>
+```
+
 - **fd table** (per process): the small integers your code uses (`0/1/2` = stdin/out/err). Each slot points into the open-file table.
 - **Open-file table** (system-wide): one entry per `open()` call, holding the current **file offset** and access mode, and a pointer to the inode. Two independent `open()`s of the same file get *separate* offsets; `dup()`/`fork()` *share* one entry (so they share an offset).
 - **Inode** (one per file): the actual metadata and block pointers, reference-counted so it stays alive while any fd or link references it.
@@ -3272,6 +5273,36 @@ A **directory** is just a special file whose contents are a table of `(name → 
 - **Acyclic graph** — allow shared subtrees via links, but forbid cycles (which would break reference counting and traversal).
 
 **Path resolution** walks the tree one component at a time. For `/home/alice/f`: start at the root inode (a known inode number), read its data to find `home`'s inode number, read *that* directory to find `alice`, then find `f`. An **absolute** path starts at `/` (root); a **relative** path starts at the process's current working directory. Every directory contains two special entries: **`.`** (itself) and **`..`** (its parent) — which is how `cd ..` works and how the resolver climbs back up.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Each directory maps the next name to an inode number until the file's inode is found" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Resolving /home/alice/f</text>
+  <rect x="14" y="36" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">directory /</text>
+  <rect x="130" y="36" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="192.0" y="54.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">home → inode no.</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,64.0 224.0,79.0"/>
+  <path d="M224.0,86.0L220.0,79.0L228.0,79.0Z" fill="var(--accent)"/>
+  <rect x="64" y="86" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="122.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">directory home</text>
+  <rect x="180" y="86" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="242.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice → inode no.</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="274.0,114.0 274.0,129.0"/>
+  <path d="M274.0,136.0L270.0,129.0L278.0,129.0Z" fill="var(--accent)"/>
+  <rect x="114" y="136" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">directory alice</text>
+  <rect x="230" y="136" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="292.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f → inode no.</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="324.0,164.0 324.0,179.0"/>
+  <path d="M324.0,186.0L320.0,179.0L328.0,179.0Z" fill="var(--accent)"/>
+  <rect x="204" y="186" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="289.0" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inode of f, then data</text>
+  <text x="262" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">start at the root</text>
+  <text x="100" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step reads</text>
+  <text x="100" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one directory.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A relative path starts at the current directory instead.</text>
+</svg>
+```
 
 ### Q5. What is an inode, and why isn't the filename in it?
 
@@ -3296,6 +5327,55 @@ So "a file" is really *an inode plus its data blocks*; names are external refere
 | If target is deleted | Data survives while link count > 0 | Link **dangles** — resolves to a missing path |
 | Extra inode? | No (shares the target's) | Yes (its own inode holding the path) |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A hard link still reaches the inode after the other name is deleted, a symbolic link is left dangling" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deleting the name a link was made from</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <rect x="14" y="48" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">name a</text>
+  <rect x="14" y="80" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hard link b</text>
+  <rect x="14" y="118" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">symlink s</text>
+  <rect x="170" y="60" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="225.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inode, links 2</text>
+  <rect x="316" y="60" width="70" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="351.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,77.0 309.0,77.0"/>
+  <path d="M316.0,77.0L309.0,81.0L309.0,73.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,61.0 163.1,70.0"/>
+  <path d="M170.0,71.0L162.5,73.9L163.7,66.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,93.0 163.1,84.0"/>
+  <path d="M170.0,83.0L163.7,88.0L162.5,80.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,131.0 163.0,131.0"/>
+  <path d="M170.0,131.0L163.0,135.0L163.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="118" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="135.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">text: path to a</text>
+  <text x="288" y="135" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">finds name a</text>
+  <text x="14" y="168" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After deleting name a</text>
+  <rect x="14" y="176" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="58.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name a</text>
+  <rect x="14" y="208" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hard link b</text>
+  <rect x="14" y="246" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="263.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">symlink s</text>
+  <rect x="170" y="188" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="225.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inode, links 1</text>
+  <rect x="316" y="188" width="70" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="351.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,205.0 309.0,205.0"/>
+  <path d="M316.0,205.0L309.0,209.0L309.0,201.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,221.0 163.1,212.0"/>
+  <path d="M170.0,211.0L163.7,216.0L162.5,208.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,259.0 163.0,259.0"/>
+  <path d="M170.0,259.0L163.0,263.0L163.0,255.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="246" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="263.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">text: path to a</text>
+  <text x="288" y="263" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">dangles</text>
+  <text x="200" y="289" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data is freed only when the link count reaches zero.</text>
+</svg>
+```
+
 **On deletion:** delete one hard-link name and the file's link count merely drops; as long as another hard link remains, the data is fully intact and reachable — there is no "original," all hard links are peers. Delete the target of a **symlink** and the symlink still exists but now points at nothing — a **dangling link** that fails on access. This asymmetry (hard links keep data alive; symlinks can dangle) is the classic interview payoff.
 
 ### Q7. Explain contiguous file allocation and its tradeoffs.
@@ -3316,6 +5396,62 @@ Because of these, general-purpose filesystems don't use it — but it lives on w
 
 **FAT (File Allocation Table)** is the important variant: it pulls the "next block" pointers *out* of the data blocks and into a single **table** at the front of the volume, indexed by block number. Random access improves (you can chase the chain in the in-memory FAT without reading data blocks), and the FAT can be cached wholesale. It's still a linked list, but a much more practical one — hence its long life in FAT16/FAT32 on removable media.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Plain linked allocation keeps the next pointer in each data block, FAT keeps all of them in one table" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Linked files: pointers in blocks, or in a table</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Linked: each block points to the next</text>
+  <rect x="14" y="50" width="56" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="70" y="50" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="52" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">block 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="90.0,65.0 105.0,65.0"/>
+  <path d="M112.0,65.0L105.0,69.0L105.0,61.0Z" fill="var(--accent)"/>
+  <rect x="112" y="50" width="56" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="168" y="50" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">block 5</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="188.0,65.0 203.0,65.0"/>
+  <path d="M210.0,65.0L203.0,69.0L203.0,61.0Z" fill="var(--accent)"/>
+  <rect x="210" y="50" width="56" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="266" y="50" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">block 3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,65.0 301.0,65.0"/>
+  <path d="M308.0,65.0L301.0,69.0L301.0,61.0Z" fill="var(--accent)"/>
+  <rect x="308" y="50" width="56" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="364" y="50" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">block 6</text>
+  <text x="14" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Reaching block N means reading every block before it.</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FAT: the same chain, in one table</text>
+  <text x="14" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">block</text>
+  <text x="14" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">next</text>
+  <text x="78" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="58" y="178" width="41" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="99" y="178" width="41" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="140" y="178" width="41" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="160.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <text x="201" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="181" y="178" width="41" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <text x="242" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="222" y="178" width="41" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="283" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="263" y="178" width="41" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="283.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="324" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="304" y="178" width="41" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.5" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">end</text>
+  <text x="365" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="345" y="178" width="41" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">File starts at 2, then: 2 → 5 → 3 → 6 → end</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The chain is followed in memory, without reading data blocks.</text>
+  <text x="200" y="269" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Block numbers are an example.</text>
+</svg>
+```
+
 ### Q9. Explain indexed allocation and the Unix inode's direct + indirect pointers.
 
 **Indexed allocation** gives each file an **index block** listing *all* its data-block numbers. This delivers **direct random access** (jump straight to the Nth pointer) with **no external fragmentation** and no chain to corrupt. The cost is the index block's space overhead, and a single index block caps file size.
@@ -3328,6 +5464,64 @@ inode block pointers:
    1 single-indirect ptr    → points to a block of pointers → data
    1 double-indirect ptr    → points to a block of (single-indirect) pointer blocks
    1 triple-indirect ptr    → points to a block of (double-indirect) pointer blocks
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Direct pointers reach data at once, and single, double and triple indirect pointers add one to three pointer blocks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inode pointers: small files direct, big ones deep</text>
+  <text x="59" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in the inode</text>
+  <rect x="14" y="48" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">12 direct</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,63.0 117.0,63.0"/>
+  <path d="M124.0,63.0L117.0,67.0L117.0,59.0Z" fill="var(--accent)"/>
+  <rect x="124" y="48" width="52" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <rect x="14" y="88" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1 single</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,103.0 117.0,103.0"/>
+  <path d="M124.0,103.0L117.0,107.0L117.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="124" y="88" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,103.0 185.0,103.0"/>
+  <path d="M192.0,103.0L185.0,107.0L185.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="88" width="52" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="218.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <rect x="14" y="128" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1 double</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,143.0 117.0,143.0"/>
+  <path d="M124.0,143.0L117.0,147.0L117.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="124" y="128" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,143.0 185.0,143.0"/>
+  <path d="M192.0,143.0L185.0,147.0L185.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="128" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,143.0 253.0,143.0"/>
+  <path d="M260.0,143.0L253.0,147.0L253.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="260" y="128" width="52" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="286.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <rect x="14" y="168" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1 triple</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,183.0 117.0,183.0"/>
+  <path d="M124.0,183.0L117.0,187.0L117.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="124" y="168" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,183.0 185.0,183.0"/>
+  <path d="M192.0,183.0L185.0,187.0L185.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="168" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,183.0 253.0,183.0"/>
+  <path d="M260.0,183.0L253.0,187.0L253.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="260" y="168" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,183.0 321.0,183.0"/>
+  <path d="M328.0,183.0L321.0,187.0L321.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="328" y="168" width="52" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <text x="186" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one lookup, most files</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrs is a block full of pointers.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each level multiplies the reach by the pointers per block.</text>
+</svg>
 ```
 
 Small files (the common case) use only the 12 direct pointers — one lookup, no indirect blocks. Large files progressively engage single → double → triple indirection, each level multiplying reach by the number of pointers per block. It's a beautifully economical design: O(1) access for small files, near-unbounded capacity for large ones.
@@ -3347,7 +5541,7 @@ triple:    P^3  = 1024^3      = 1,073,741,824 blocks
 total blocks ≈ 12 + 1024 + 1,048,576 + 1,073,741,824
              ≈ 1,074,791,436 blocks
 max size = blocks × 4 KB ≈ 1,074,791,436 × 4096
-         ≈ 4.4 TB   (dominated by the triple-indirect term ≈ 4 TB)
+         ≈ 4.4 TB   (dominated by the triple-indirect term, itself ≈ 4.4 TB)
 ```
 
 The method matters more than the number: **pointers-per-block = block size / pointer size**, then sum `direct + P + P² + P³` blocks and multiply by block size. The triple-indirect term dominates; the direct/single/double terms are rounding error. Change the block or pointer size and you rerun the same arithmetic.
@@ -3372,6 +5566,45 @@ A single logical operation (say, appending to a file) requires **several** indep
 2. commit  the journal transaction      (durable marker)
 3. apply   changes to real FS structures
 4. free    the journal entry
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A crash before the commit discards the change, and a crash after the commit replays it from the journal" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Journaling: when did the crash happen?</text>
+  <rect x="14" y="36" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. log</text>
+  <text x="56" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write change</text>
+  <text x="56" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to journal</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,51.0 103.0,51.0"/>
+  <path d="M110.0,51.0L103.0,55.0L103.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="36" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. commit</text>
+  <text x="152" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">durable</text>
+  <text x="152" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">marker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,51.0 199.0,51.0"/>
+  <path d="M206.0,51.0L199.0,55.0L199.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="36" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. apply</text>
+  <text x="248" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to the real</text>
+  <text x="248" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">structures</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,51.0 295.0,51.0"/>
+  <path d="M302.0,51.0L295.0,55.0L295.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="36" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. free</text>
+  <text x="344" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the journal</text>
+  <text x="344" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="196.0,110.0 196.0,178.0"/>
+  <text x="105" y="124" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crash before commit</text>
+  <rect x="22" y="134" width="166" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">discard the record</text>
+  <text x="293" y="124" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crash after commit</text>
+  <rect x="204" y="134" width="178" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="293.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">replay the record</text>
+  <text x="105" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">as if it never began</text>
+  <text x="293" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the change is completed</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Either way the file system is consistent, and recovery</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads only the journal, not the whole volume.</text>
+</svg>
 ```
 
 After a crash, recovery just scans the journal: transactions that were **committed but not yet applied** are **replayed**; transactions not yet committed are **discarded (rolled back)**. Either way the FS reaches a consistent state in seconds, not a full-volume scan.
@@ -3530,6 +5763,34 @@ access time = seek time + rotational latency + transfer time
   transfer time     = time to read/write the bits                  (usually smallest)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The head seeks to a track, waits for the sector to rotate under it, then transfers the data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the time goes in one disk access</text>
+  <circle cx="96" cy="122" r="76" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="96" cy="122" r="58" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="96" cy="122" r="40" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="96" cy="122" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M62.7,74.5C63.4,74.0 65.5,72.6 67.0,71.8C68.5,70.9 70.0,70.1 71.5,69.4C73.0,68.7 74.6,68.1 76.2,67.5C77.7,66.9 79.4,66.4 81.0,66.0C82.6,65.5 84.3,65.2 85.9,64.9C87.6,64.6 89.3,64.4 90.9,64.2C92.6,64.1 94.3,64.0 96.0,64.0C97.7,64.0 100.2,64.2 101.1,64.2"/>
+  <text x="36" y="42" text-anchor="middle" font-size="11.5" fill="var(--accent)">sector</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,47.0 70.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.2,110.0 82.2,102.3 91.8,98.4 102.2,98.8 111.4,103.6 117.8,111.9 120.0,122.0 117.8,132.1 111.4,140.4 108.4,141.9"/>
+  <path d="M102.2,145.2L106.6,138.4L110.3,145.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,200.0 155.4,146.8"/>
+  <path d="M150.5,141.8L158.3,144.0L152.6,149.6Z" fill="var(--accent)"/>
+  <text x="190" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">arm and head</text>
+  <text x="214" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. Seek</text>
+  <text x="214" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the arm moves the head</text>
+  <text x="214" y="77" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">to the right track</text>
+  <text x="214" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. Rotational latency</text>
+  <text x="214" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the sector turns under the</text>
+  <text x="214" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">head: half a turn on average</text>
+  <text x="214" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. Transfer</text>
+  <text x="214" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the bits are read,</text>
+  <text x="214" y="181" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">usually the smallest part</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For small random reads, seek and rotation dominate.</text>
+</svg>
+```
+
 For example, at 7200 RPM one revolution is ~8.3 ms, so **average rotational latency ≈ 4.15 ms**; an average seek is another several ms. The takeaway: for small random reads, **seek + rotational latency utterly dominate** transfer, which is exactly why reducing head movement (disk scheduling, contiguous layout) matters — and why SSDs, having neither seek nor rotation, win so decisively on random workloads.
 
 ### Q3. Why does disk scheduling exist, and what problem does it solve?
@@ -3575,6 +5836,30 @@ Head at **53**, queue `98, 183, 37, 122, 14, 124, 65, 67`, disk 0–199.
 (183-53) + (183-14) + (37-14) = 130 + 169 + 23 = 322 tracks
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="First come first served swings the head 640 tracks, SCAN sweeps down and back for 236" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Head travel for one queue, starting at track 53</text>
+  <text x="20.0" y="38" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,44.0 20.0,262.0"/>
+  <text x="115.87939698492463" y="38" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">53</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="115.9,44.0 115.9,262.0"/>
+  <text x="197.28643216080403" y="38" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">98</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="197.3,44.0 197.3,262.0"/>
+  <text x="351.05527638190955" y="38" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">183</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="351.1,44.0 351.1,262.0"/>
+  <text x="210" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FCFS: 640 tracks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="115.9,72.0 197.3,81.5 351.1,91.0 86.9,100.5 240.7,110.0 45.3,119.5 244.3,129.0 137.6,138.5 138.7,141.5"/>
+  <path d="M141.2,148.0L135.0,142.9L142.5,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="115.9" cy="72.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">SCAN: 236 tracks</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="115.9,176.0 86.9,185.5 45.3,195.0 20.0,204.5 137.6,214.0 141.2,223.5 197.3,233.0 240.7,242.5 244.3,252.0 344.1,260.9"/>
+  <path d="M351.1,261.5L343.7,264.9L344.4,256.9Z" fill="var(--accent)"/>
+  <circle cx="115.9" cy="176.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left to right is track 0 to 199, down the page is time.</text>
+  <text x="200" y="296" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On an SSD there is no head, so the order hardly matters.</text>
+</svg>
+```
+
 Method: order the requests per the algorithm's rule, sum the absolute differences between consecutive head positions. SSTF and SCAN crush FCFS here. On an **SSD**, none of this matters — every access costs the same regardless of "track," so you'd just serve FCFS with deep parallelism.
 
 ### Q6. What is RAID and what problem does it solve?
@@ -3590,6 +5875,112 @@ Method: order the requests per the algorithm's rule, sum the absolute difference
 | **RAID 5** | Striping + distributed parity | 3 | (N−1)/N | 1 disk | Good read speed; **write penalty** from parity |
 | **RAID 6** | Striping + *double* parity | 4 | (N−2)/N | **2 disks** | Survives 2 failures; heavier write penalty |
 | **RAID 10** | Mirror **then** stripe (1+0) | 4 | 50% | 1 per mirror (often more) | Fast + resilient; used for write-heavy DBs |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Block layout on the disks for RAID 0, 1, 5, 6 and 10 with parity blocks highlighted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where each RAID level puts its blocks</text>
+  <text x="49.0" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 0</text>
+  <rect x="22" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="49" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="22" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="49" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="22" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="49" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="49.0" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">none may fail</text>
+  <text x="169.0" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 1</text>
+  <rect x="142" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="169" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="142" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="169" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="142" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="169" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="169.0" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 may fail</text>
+  <text x="312.5" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 5</text>
+  <rect x="272" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="299" y="50" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.5" y="65.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="326" y="50" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="339.5" y="65.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="272" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="299" y="73" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.5" y="88.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="326" y="73" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.5" y="88.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="272" y="96" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="285.5" y="111.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="299" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="326" y="96" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.5" y="111.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="312.5" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 may fail</text>
+  <text x="94.0" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 6</text>
+  <rect x="40" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="67" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="94" y="174" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.5" y="189.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="121" y="174" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134.5" y="189.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Q</text>
+  <rect x="40" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="67" y="197" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.5" y="212.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="94" y="197" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.5" y="212.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Q</text>
+  <rect x="121" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="40" y="220" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.5" y="235.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P</text>
+  <rect x="67" y="220" width="27" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.5" y="235.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Q</text>
+  <rect x="94" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="121" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="94.0" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 may fail</text>
+  <text x="290.0" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 10</text>
+  <rect x="236" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="263" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="290" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="303.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="317" y="174" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.5" y="189.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="236" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="263" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="290" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="303.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="317" y="197" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="236" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="263" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="290" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="303.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="317" y="220" width="27" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.5" y="235.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="290.0" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 per mirror</text>
+</svg>
+```
 
 - **RAID 0** — pure speed, zero safety; use only for scratch/throwaway data.
 - **RAID 1** — mirror; every write goes to both disks, reads can be served from either. Costs half your capacity.
@@ -3608,6 +5999,40 @@ Parity means each stripe stores `parity = data_1 XOR data_2 XOR … XOR data_n`.
 4. WRITE the new data block
 5. WRITE the new parity block
    → 2 reads + 2 writes for a single logical write
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The old data and old parity are read, new parity is computed, and new data and new parity are written" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RAID 5: one small write costs four I/Os</text>
+  <rect x="14" y="44" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old data</text>
+  <rect x="14" y="104" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old parity</text>
+  <rect x="14" y="164" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new data</text>
+  <rect x="172" y="104" width="56" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XOR</text>
+  <rect x="282" y="104" width="104" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new parity</text>
+  <rect x="282" y="164" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,59.0 200.0,59.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,119.0 165.0,119.0"/>
+  <path d="M172.0,119.0L165.0,123.0L165.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,179.0 200.0,141.0"/>
+  <path d="M200.0,134.0L204.0,141.0L196.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,179.0 275.0,179.0"/>
+  <path d="M282.0,179.0L275.0,183.0L275.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="228.0,119.0 275.0,119.0"/>
+  <path d="M282.0,119.0L275.0,123.0L275.0,115.0Z" fill="var(--accent)"/>
+  <text x="66" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read 1</text>
+  <text x="66" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read 2</text>
+  <text x="66" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">from the caller</text>
+  <text x="334" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write 2</text>
+  <text x="334" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write 1</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RAID 10 just writes both mirrors: no reads, no parity.</text>
+</svg>
 ```
 
 So a small random write incurs ~4× the I/O of a plain disk — the **write penalty** — and it concentrates load on the parity operations. This is why RAID 5 is fine for read-heavy or large-sequential-write workloads but poor for small-random-write-heavy ones (e.g. transactional databases), where **RAID 10** — which just writes to both mirror members, no read-modify-write — is preferred. RAID 6, with two parity blocks, has an even heavier penalty (6 I/Os per small write).
@@ -3853,6 +6278,31 @@ data = data_reg;                    // one word
 | Best for | Very fast/frequent tiny transfers | Slow, sporadic devices | High-throughput bulk I/O |
 | Downside | Wastes CPU | Per-transfer overhead | Setup cost, needs a DMA engine |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Polling keeps the CPU busy, interrupts cost a little per unit, and DMA costs one setup and one interrupt" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the CPU does during a transfer</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Polling</text>
+  <rect x="14" y="48" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="16" y="50" width="368" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The CPU spins on the status register the whole time.</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Interrupt-driven</text>
+  <rect x="14" y="118" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="16" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="86.8" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="157.6" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="228.39999999999998" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="299.2" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="370.0" y="120" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">One interrupt for every unit that is ready.</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">DMA</text>
+  <rect x="14" y="188" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="16" y="190" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="370" y="190" width="14" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Set it up once, then one interrupt for the whole block.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Filled: CPU spent on this I/O. Empty: free for other threads.</text>
+</svg>
+```
+
 Rule of thumb: poll when the wait is shorter than an interrupt's overhead; interrupt when waits are long and unpredictable; DMA when you're moving kilobytes or megabytes.
 
 ### Q4. Why is busy-waiting on a disk read wasteful? What does the OS do instead?
@@ -3899,6 +6349,52 @@ The driver drives the device by reading and writing these registers. "Start a re
 - **Transfer-size mismatch** — the network delivers 1500-byte packets but the application reads 1 byte at a time; the buffer reassembles the stream.
 - **Copy semantics** — the kernel can copy the user's data into a buffer so the app can reuse its buffer immediately while the write is still in flight.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="With one buffer filling and processing alternate, with two buffers they overlap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Double buffering overlaps I/O and compute</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Single buffer: take turns</text>
+  <text x="14" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fill</text>
+  <rect x="74.0" y="48" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.42" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="175.68" y="48" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.1" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="277.36" y="48" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.78000000000003" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="14" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">process</text>
+  <rect x="124.84" y="78" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.26" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="226.51999999999998" y="78" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251.93999999999997" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="328.2" y="78" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.62" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Double buffer: swap A and B each step</text>
+  <text x="14" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fill</text>
+  <rect x="74.0" y="142" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.42" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="124.84" y="142" width="50.839999999999996" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.26" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="175.68" y="142" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.1" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="226.51999999999998" y="142" width="50.839999999999996" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251.93999999999997" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="277.36" y="142" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.78000000000003" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="14" y="189" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">process</text>
+  <rect x="124.84" y="172" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.26" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="175.68" y="172" width="50.839999999999996" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.1" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="226.51999999999998" y="172" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251.93999999999997" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="277.36" y="172" width="50.839999999999996" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.78000000000003" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="328.2" y="172" width="50.839999999999996" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.62" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">While one buffer is processed, the other is being filled.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Time runs left to right. Equal steps are illustrative.</text>
+</svg>
+```
+
 Flavors: **single buffer** (fill one, then process — producer stalls while consumer runs); **double buffering** (fill buffer B while consuming buffer A, then swap — overlaps I/O and compute); **circular/ring buffer** (a queue of buffers for continuous high-rate streams like audio or a NIC ring). Double and circular buffering are how the OS keeps a device continuously busy instead of stop-start.
 
 ### Q8. What's the difference between blocking, non-blocking, and asynchronous I/O?
@@ -3922,11 +6418,114 @@ async:         submit(read) → (do other work) ── completion event → data
 - **`select`/`poll`** — you pass the whole set of descriptors on *every* call; the kernel scans all of them → **O(n) per call**. Fine for dozens of fds, brutal at thousands.
 - **`epoll`** (Linux) / **`kqueue`** (BSD/macOS) — you *register* interest once; the kernel maintains the readiness state and hands you back **only the ready descriptors** → **O(ready)**, not O(total).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="select passes every descriptor on each call while epoll returns only the ready ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">select scans everything, epoll reports the ready</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">select / poll: O(n) on every call</text>
+  <rect x="17" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="43" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="69" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="95" y="74" width="26" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="121" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="147" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="199" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="225" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="251" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="277" y="74" width="26" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="303" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="329" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="355" y="74" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,54.0 30.0,67.0"/>
+  <path d="M30.0,74.0L26.0,67.0L34.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,54.0 56.0,67.0"/>
+  <path d="M56.0,74.0L52.0,67.0L60.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,54.0 82.0,67.0"/>
+  <path d="M82.0,74.0L78.0,67.0L86.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,54.0 108.0,67.0"/>
+  <path d="M108.0,74.0L104.0,67.0L112.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,54.0 134.0,67.0"/>
+  <path d="M134.0,74.0L130.0,67.0L138.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,54.0 160.0,67.0"/>
+  <path d="M160.0,74.0L156.0,67.0L164.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,54.0 186.0,67.0"/>
+  <path d="M186.0,74.0L182.0,67.0L190.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,54.0 212.0,67.0"/>
+  <path d="M212.0,74.0L208.0,67.0L216.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,54.0 238.0,67.0"/>
+  <path d="M238.0,74.0L234.0,67.0L242.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="264.0,54.0 264.0,67.0"/>
+  <path d="M264.0,74.0L260.0,67.0L268.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,54.0 290.0,67.0"/>
+  <path d="M290.0,74.0L286.0,67.0L294.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,54.0 316.0,67.0"/>
+  <path d="M316.0,74.0L312.0,67.0L320.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="342.0,54.0 342.0,67.0"/>
+  <path d="M342.0,74.0L338.0,67.0L346.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="368.0,54.0 368.0,67.0"/>
+  <path d="M368.0,74.0L364.0,67.0L372.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The kernel checks every descriptor, ready or not.</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">epoll / kqueue: O(ready)</text>
+  <rect x="17" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="43" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="69" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="95" y="164" width="26" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="121" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="147" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="199" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="225" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="251" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="277" y="164" width="26" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="303" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="329" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="355" y="164" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="108.0,190.0 108.0,205.0"/>
+  <path d="M108.0,212.0L104.0,205.0L112.0,205.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,190.0 290.0,205.0"/>
+  <path d="M290.0,212.0L286.0,205.0L294.0,205.0Z" fill="var(--accent)"/>
+  <text x="212" y="206" text-anchor="middle" font-size="11.5" fill="var(--accent)">only these are returned</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Interest is registered once and the kernel tracks readiness.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each cell is a socket. Highlighted ones have data.</text>
+</svg>
+```
+
 The **C10K problem** is "how do I serve 10,000 simultaneous connections on one box?" Thread-per-connection collapses under context-switch and memory overhead at that scale. `epoll`/`kqueue`-based event loops (nginx, Node.js, Redis) solve it: one (or a few) threads multiplex tens of thousands of mostly-idle connections cheaply. That's why the modern high-concurrency server is an event loop over `epoll`, not a thread pool of blocking reads.
 
 ### Q10. What is spooling, and how does it differ from buffering?
 
 **Spooling** (Simultaneous Peripheral Operations On-Line) buffers an *entire job* for a device that **cannot interleave** streams from multiple processes. The canonical example is a **printer**: if two processes wrote to it concurrently, you'd get interleaved garbage — half of Alice's document, half of Bob's. So each process's output is spooled to a per-job file/queue on disk, and a spooler daemon feeds complete jobs to the printer one at a time.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="Processes write complete jobs to a disk queue and a daemon feeds them to the printer one by one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spooling: whole jobs, one at a time</text>
+  <rect x="14" y="52" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alice's app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,67.0 127.0,67.0"/>
+  <path d="M134.0,67.0L127.0,71.0L127.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="52" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">job 1 file</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,67.0 236.1,84.2"/>
+  <path d="M242.0,88.0L234.0,87.5L238.3,80.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="108" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bob's app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,123.0 127.0,123.0"/>
+  <path d="M134.0,123.0L127.0,127.0L127.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="108" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="127.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">job 2 file</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,123.0 236.5,102.3"/>
+  <path d="M242.0,98.0L238.9,105.5L234.0,99.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queue on disk</text>
+  <rect x="242" y="76" width="66" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="275.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">daemon</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="308.0,93.0 323.0,93.0"/>
+  <path d="M330.0,93.0L323.0,97.0L323.0,89.0Z" fill="var(--accent)"/>
+  <rect x="330" y="76" width="58" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="359.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">printer</text>
+  <text x="200" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The printer cannot interleave jobs, so each waits its turn.</text>
+  <text x="200" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Buffering instead smooths a single stream, usually in memory.</text>
+</svg>
+```
 
 The distinction from plain buffering: **buffering** smooths a speed/size mismatch for a *single* stream and typically lives in memory; **spooling** *serializes whole jobs* from *multiple* producers to a device that must see them atomically, and is usually disk-backed. Print queues, batch job schedulers, and outgoing mail queues are spooling.
 
@@ -3983,6 +6582,31 @@ An ISR should run **fast** — it typically runs with interrupts disabled (or at
 
 - **Top half** — the actual ISR. Do the bare minimum: acknowledge the device (so it stops asserting the IRQ), grab the data or note what happened, and **schedule** the rest of the work. Return fast.
 - **Bottom half** — the deferred work, run later with interrupts *enabled*, at a lower priority. Linux implements this with **softirqs**, **tasklets**, and **workqueues**; the concept is "do the urgent acknowledgment now, do the heavy processing soon."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The top half acknowledges a network card and queues work that the bottom half finishes later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Top half now, bottom half soon</text>
+  <rect x="14" y="44" width="62" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NIC</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="76.0,61.0 105.0,61.0"/>
+  <path d="M112.0,61.0L105.0,65.0L105.0,57.0Z" fill="var(--accent)"/>
+  <text x="94" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IRQ</text>
+  <rect x="112" y="36" width="274" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Top half: the ISR</text>
+  <text x="249" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ack the device, raise a softirq, return</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="249.0,86.0 249.0,123.0"/>
+  <path d="M249.0,130.0L245.0,123.0L253.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="257" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a little later</text>
+  <rect x="112" y="130" width="274" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249" y="150" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bottom half: the softirq</text>
+  <text x="249" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pull packets, run the network stack</text>
+  <text x="56" y="112" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">typically with</text>
+  <text x="56" y="126" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">interrupts off</text>
+  <text x="56" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">interrupts on</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The top half must be short: while it runs,</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other interrupts are kept waiting.</text>
+</svg>
+```
 
 Example: a NIC's top half just says "packets arrived, ack the IRQ, raise a softirq"; the bottom half (softirq) actually pulls packets off the ring and pushes them up the network stack. This keeps interrupt latency low while still getting the work done, and it's why high-throughput drivers care a lot about the top/bottom split.
 
@@ -4102,6 +6726,47 @@ Two nuances. For an **interrupt**, step 1 finishes the current instruction (noth
 
 The **interrupt vector table** (on x86, the **IDT** — Interrupt Descriptor Table) is an array indexed by **interrupt/exception number** whose entries hold the **address of the corresponding handler** (plus, on x86, the privilege level and segment). It's the dispatch mechanism.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="An event produces a number that indexes a table of kernel handler addresses" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The vector number picks the handler</text>
+  <text x="62" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">event</text>
+  <text x="198" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">vector table</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kernel handler</text>
+  <rect x="14" y="54" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">divide by zero</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,69.0 153.0,69.0"/>
+  <path d="M160.0,69.0L153.0,73.0L153.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="48" width="76" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,69.0 267.0,69.0"/>
+  <path d="M274.0,69.0L267.0,73.0L267.0,65.0Z" fill="var(--accent)"/>
+  <rect x="274" y="54" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">divide error</text>
+  <rect x="14" y="96" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page not present</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,111.0 153.0,111.0"/>
+  <path d="M160.0,111.0L153.0,115.0L153.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="90" width="76" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">14</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,111.0 267.0,111.0"/>
+  <path d="M274.0,111.0L267.0,115.0L267.0,107.0Z" fill="var(--accent)"/>
+  <rect x="274" y="96" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">page fault</text>
+  <rect x="14" y="138" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">int 0x80</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,153.0 153.0,153.0"/>
+  <path d="M160.0,153.0L153.0,157.0L153.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="132" width="76" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0x80</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,153.0 267.0,153.0"/>
+  <path d="M274.0,153.0L267.0,157.0L267.0,149.0Z" fill="var(--accent)"/>
+  <rect x="274" y="138" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">syscall entry</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The kernel fills in the table at boot, so an event can only</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">enter the kernel at an address the kernel chose.</text>
+</svg>
+```
+
 When an interrupt or trap occurs, the hardware produces a number identifying it — IRQ 0 is the timer, IRQ 1 the keyboard, vector 14 is the page fault, vector 0 divide-by-zero, `int 0x80`/`syscall` routes to the system-call entry. The CPU uses that number to index the table and jumps to the stored handler address. The kernel sets up this table at boot and registers a handler per number. This indirection is what lets the same "an interrupt happened" hardware path fan out to hundreds of distinct handlers — the number *is* the routing key.
 
 ### Q4. Hardware interrupt vs software trap — give concrete examples of each.
@@ -4166,6 +6831,39 @@ Here's the problem it solves: once the CPU is running a user process, the OS isn
 
 The timer interrupt guarantees the OS periodically regains control **regardless of what the process does**: every tick, the timer fires, control traps into the kernel, and the scheduler runs — it can update time accounting, check if the running process has used its quantum, and **preempt** it in favor of another. So the timer interrupt is the precondition for Round-Robin, CFS, time slicing, and preemption in general. Turn it off and preemptive scheduling — and any guarantee of fairness or responsiveness — is gone.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Timer interrupts regularly return control to the kernel, which can switch to another process" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The timer takes the CPU back from a loop</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">P1 runs while(1){} and never makes a syscall</text>
+  <text x="14" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel</text>
+  <text x="14" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <rect x="156" y="70" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="166.0,172.0 166.0,109.0"/>
+  <path d="M166.0,102.0L170.0,109.0L162.0,109.0Z" fill="var(--accent)"/>
+  <text x="166" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tick</text>
+  <rect x="246" y="70" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,172.0 256.0,109.0"/>
+  <path d="M256.0,102.0L260.0,109.0L252.0,109.0Z" fill="var(--accent)"/>
+  <text x="256" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tick</text>
+  <rect x="336" y="70" width="20" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="346.0,172.0 346.0,109.0"/>
+  <path d="M346.0,102.0L350.0,109.0L342.0,109.0Z" fill="var(--accent)"/>
+  <text x="346" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tick</text>
+  <rect x="66" y="120" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="111.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="176" y="120" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="266" y="120" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <rect x="356" y="120" width="30" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="371.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <text x="166" y="64" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">carry on</text>
+  <text x="256" y="64" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">quantum used: switch</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every tick runs the scheduler, whatever the process is doing.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With no timer, this loop would freeze the whole machine.</text>
+</svg>
+```
+
 ### Q8. What's the difference between a library call and a system call?
 
 | | Library call | System call |
@@ -4193,6 +6891,37 @@ The analogy to hardware interrupts is deliberate: just as a hardware interrupt d
 | Delivery | Hardware wire → vector table | Software, checked on kernel→user return |
 
 Note the tie-in: some signals *originate* from hardware exceptions — a memory-protection **fault** the kernel can't fix becomes `SIGSEGV` delivered to your process. So "invalid pointer → CPU exception (trap) → kernel handler → deliver `SIGSEGV` to the process" is the full chain, and it shows the two levels connecting.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="An invalid access raises a CPU exception, the kernel cannot fix it and delivers a signal to the process" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From a bad pointer to SIGSEGV</text>
+  <rect x="110" y="34" width="260" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process uses an invalid pointer</text>
+  <text x="14" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">user mode</text>
+  <rect x="110" y="74" width="260" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CPU raises an exception</text>
+  <text x="14" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hardware</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,62.0 240.0,67.0"/>
+  <path d="M240.0,74.0L236.0,67.0L244.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="114" width="260" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel fault handler: cannot fix it</text>
+  <text x="14" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel mode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,102.0 240.0,107.0"/>
+  <path d="M240.0,114.0L236.0,107.0L244.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="154" width="260" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel delivers SIGSEGV</text>
+  <text x="14" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel mode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,142.0 240.0,147.0"/>
+  <path d="M240.0,154.0L236.0,147.0L244.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="194" width="260" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Its signal handler, or it dies</text>
+  <text x="14" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">user mode</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,182.0 240.0,187.0"/>
+  <path d="M240.0,194.0L236.0,187.0L244.0,187.0Z" fill="var(--accent)"/>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A hardware interrupt or exception goes to the kernel.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A signal goes to a process.</text>
+</svg>
+```
 
 ### Q10. Walk me through a `read()` system call from the application to the data and back.
 
@@ -4222,6 +6951,33 @@ Real machines get many interrupts, sometimes simultaneously, and some are more u
 - **Priorities** — each interrupt source has a priority level. A higher-priority interrupt can preempt a lower-priority handler; a lower-priority one waits.
 - **Masking** — the CPU can temporarily **disable** (mask) interrupts, e.g. while in a critical region of kernel code that must not be interrupted, or to block same/lower-priority interrupts while servicing one. **Maskable** interrupts can be deferred this way; a **non-maskable interrupt (NMI)** cannot — it's reserved for things you must never ignore (hardware failure, watchdog).
 - **Nesting** — if interrupts are left enabled during a handler, a higher-priority interrupt can fire *mid-handler*, nesting one ISR inside another (the state is saved on a stack, so it unwinds correctly).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A high-priority handler runs in the middle of a low-priority handler, then each resumes in turn" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nesting: a more urgent interrupt cuts in</text>
+  <text x="14" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">high ISR</text>
+  <text x="14" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">low ISR</text>
+  <text x="14" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">program</text>
+  <rect x="80" y="128" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="140" y="84" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="194" y="40" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="262" y="84" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="316" y="128" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,128.0 140.0,119.0"/>
+  <path d="M140.0,112.0L144.0,119.0L136.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="194.0,84.0 194.0,75.0"/>
+  <path d="M194.0,68.0L198.0,75.0L190.0,75.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="262.0,68.0 262.0,77.0"/>
+  <path d="M262.0,84.0L258.0,77.0L266.0,77.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,112.0 316.0,121.0"/>
+  <path d="M316.0,128.0L312.0,121.0L320.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="110" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <text x="351" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resumes</text>
+  <text x="272" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">finishes first</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">State is saved on a stack, so the handlers unwind in order.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A masked interrupt waits. An NMI cannot be masked.</text>
+</svg>
+```
 
 Why it matters: a slow ISR that runs with interrupts masked delays everything else (motivating the top/bottom-half split — see Q14). And masking is a real **synchronization tool** in the kernel: on a uniprocessor, disabling interrupts is one way to protect a data structure the interrupt handler also touches.
 
@@ -4264,6 +7020,38 @@ Protection rests on two hardware facts working together:
 
 1. **Kernel memory is protected.** The kernel's code and data are mapped with permissions that forbid user-mode access. If user code tries to *jump to* or read kernel memory directly, the MMU raises a fault — you can't just `call 0xffffffff81000000`.
 2. **The mode switch is welded to the vector table.** The only way to gain kernel privilege is a trap/interrupt, and when one fires the hardware jumps to an address the **kernel** chose (from the IDT), not one the user supplied. So user code enters the kernel *only* at sanctioned entry points — the syscall entry, the fault handlers — never in the middle of a function it picked.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="A direct jump into kernel memory faults, while a syscall trap lands at an entry point the kernel chose" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One guarded door into the kernel</text>
+  <text x="72" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user mode</text>
+  <text x="292" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kernel mode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,50.0 184.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,108.0 184.0,214.0"/>
+  <rect x="14" y="84" width="116" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="72.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">syscall</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,100.0 219.0,100.0"/>
+  <path d="M226.0,100.0L219.0,104.0L219.0,96.0Z" fill="var(--accent)"/>
+  <rect x="226" y="84" width="160" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fixed entry point</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,116.0 306.0,127.0"/>
+  <path d="M306.0,134.0L302.0,127.0L310.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="134" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate arguments</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,162.0 306.0,173.0"/>
+  <path d="M306.0,180.0L302.0,173.0L310.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="180" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">do the work</text>
+  <rect x="14" y="164" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">jump to address</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="130.0,180.0 175.0,180.0"/>
+  <path d="M182.0,180.0L175.0,184.0L175.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fault</text>
+  <text x="88" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the MMU blocks user access</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The trap raises privilege and jumps to the kernel's address</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in a single step, so user code never picks where it lands.</text>
+</svg>
+```
 
 Put together: a program can't "jump into the kernel" because (a) it can't reach kernel addresses without faulting, and (b) even the legitimate entry — the `syscall` trap — lands at a fixed kernel-controlled dispatcher, which then *validates the request and its arguments* before doing anything. This is why the **syscall interface is the entire controlled attack surface** between an untrusted program and the privileged kernel: it's the one narrow, guarded doorway, and everything about traps is designed to make it the *only* one.
 
@@ -4401,6 +7189,42 @@ Through **per-process page tables** plus the **MMU**. Each process has its own p
                    ┘                    └─ frame 5  (B's)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two processes map different physical frames, and one frame is mapped into both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Isolated by default, shared on request</text>
+  <text x="64" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A's page table</text>
+  <text x="336" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B's page table</text>
+  <rect x="14" y="106" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process A</text>
+  <rect x="286" y="106" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process B</text>
+  <rect x="155" y="36" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">frame 7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,108.0 151.0,55.7"/>
+  <path d="M155.0,50.0L154.2,58.0L147.7,53.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="155" y="72" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">frame 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,122.0 149.7,90.6"/>
+  <path d="M155.0,86.0L152.4,93.6L147.1,87.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="155" y="108" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shared</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,136.0 148.4,124.3"/>
+  <path d="M155.0,122.0L149.7,128.0L147.1,120.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,122.0 252.0,122.0"/>
+  <path d="M245.0,122.0L252.0,118.0L252.0,126.0Z" fill="var(--accent)"/>
+  <rect x="155" y="144" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">frame 9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,128.0 250.6,153.9"/>
+  <path d="M245.0,158.0L248.3,150.6L253.0,157.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="155" y="180" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">frame 5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,134.0 248.9,188.2"/>
+  <path d="M245.0,194.0L245.6,186.0L252.3,190.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No address in B reaches frame 7 or 3, so B cannot touch them.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">To share, the kernel maps one frame into both tables.</text>
+</svg>
+```
+
 Historically, before paging, the same isolation was done with **base and limit registers** — hardware bounds checked on every access, so a process could only touch `[base, base+limit)`. Paging is the modern, finer-grained version. Either way the enforcement is **hardware on every access**, so isolation can't be bypassed in software. Sharing is possible but must be *explicit*: the kernel maps the same frame into both page tables (shared-memory IPC). Default = isolated; sharing = opt-in and kernel-mediated.
 
 ### Q5. Compare monolithic, microkernel, and hybrid kernel architectures.
@@ -4452,9 +7276,44 @@ The **access matrix** is the general model of protection: a table where **rows a
   bob       r         r,w,own   -
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="An access matrix with a row read as capabilities and a column read as an access control list" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One access matrix, stored two ways</text>
+  <text x="100" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">file1</text>
+  <text x="172" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">file2</text>
+  <text x="244" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">printer</text>
+  <text x="54" y="75" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">alice</text>
+  <rect x="64" y="54" width="72" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r,w</text>
+  <rect x="136" y="54" width="72" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r</text>
+  <rect x="208" y="54" width="72" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="244.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w</text>
+  <text x="54" y="109" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">bob</text>
+  <rect x="64" y="88" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r</text>
+  <rect x="136" y="88" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r,w,own</text>
+  <rect x="208" y="88" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,71.0 299.0,71.0"/>
+  <path d="M306.0,71.0L299.0,75.0L299.0,67.0Z" fill="var(--accent)"/>
+  <text x="312" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one row:</text>
+  <text x="312" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice's keys</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,122.0 172.0,139.0"/>
+  <path d="M172.0,146.0L168.0,139.0L176.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="180" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one column: file2's list</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Capabilities, held by alice</text>
+  <text x="14" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">file1: rw,  file2: r,  printer: w</text>
+  <text x="14" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Access control list, kept on file2</text>
+  <text x="14" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice: r,  bob: rw, own</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A row answers what alice can do, a column who can use file2.</text>
+</svg>
+```
+
 The matrix is sparse, so real systems store it one of two ways:
 
-- **Access Control List (ACL)** — store the matrix **by column**: each *object* carries the list of who may do what (`file2: {alice:r, bob:rw}`). This is how Unix/Windows file permissions work. Easy to answer "who can access this object?" and to revoke by editing the object's list; harder to answer "what can this subject access?"
+- **Access Control List (ACL)** — store the matrix **by column**: each *object* carries the list of who may do what (`file2: {alice:r, bob:rw,own}`). This is how Unix/Windows file permissions work. Easy to answer "who can access this object?" and to revoke by editing the object's list; harder to answer "what can this subject access?"
 - **Capabilities** — store the matrix **by row**: each *subject* holds unforgeable tokens ("capabilities"), each naming an object plus rights (`alice holds: {file1:rw, file2:r, printer:w}`). Possessing the capability *is* the authorization — like a key. Easy to answer "what can this subject do?" and to delegate (hand over a capability); revocation is harder. Microkernels like seL4 are **capability-based**: every kernel operation requires presenting a capability, which makes authorization explicit and auditable.
 
 The tradeoff is essentially per-object vs per-subject bookkeeping, with mirror-image strengths in the "who/what can access" queries and in delegation vs revocation.
@@ -4479,6 +7338,37 @@ Running everything as **root** violates this catastrophically: if a root process
 
 Because of **where the buggy code runs and what it's isolated by**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A bad pointer in user mode kills one process, in kernel mode it takes the whole machine down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same bad pointer, two outcomes</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">In user mode</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">In kernel mode</text>
+  <rect x="14" y="52" width="52" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="40.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="74" y="52" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="134" y="52" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="214" y="52" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="240.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="274" y="52" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="334" y="52" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="360.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="14" y="100" width="172" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="121.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel runs on</text>
+  <rect x="214" y="100" width="172" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="300.0" y="121.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel panic</text>
+  <text x="100" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The MMU faults and the</text>
+  <text x="100" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel sends SIGSEGV to A.</text>
+  <text x="100" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B and C never notice.</text>
+  <text x="300" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No higher authority is</text>
+  <text x="300" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">there to contain it.</text>
+  <text x="300" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every process goes down.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed = gone.</text>
+</svg>
+```
+
 A user process runs in **user mode** inside its **own page table**. When it dereferences a bad pointer, the MMU raises a page fault, the kernel sees the access is illegal, and delivers **`SIGSEGV`** — the default action of which is to terminate *that one process*. Nothing else is affected, because the faulting code never had access to anything else: the hardware confined it. The rest of the system — other processes, the kernel — is fully isolated from it. That isolation is the entire point: untrusted code can crash *itself* and no more.
 
 A **kernel bug** is different in kind. Kernel code runs in **kernel mode** with **full privilege** and access to *all* physical memory and hardware. A bad pointer dereference or logic error in the kernel isn't caught by a higher authority — there *is* no higher authority. It can corrupt arbitrary memory, wedge a lock, or hit an unrecoverable fault, and the response is a **kernel panic / BSOD** — the whole machine goes down. There's nothing to isolate the kernel *from* itself.
@@ -4492,6 +7382,35 @@ The **syscall interface is the one sanctioned doorway** from untrusted user code
 - **Unvalidated arguments** — especially pointers and lengths. If a handler dereferences a user pointer without checking it (`copy_from_user`/`copy_to_user` exist for this), a process can trick the kernel into reading/writing kernel memory → info leak or privilege escalation.
 - **Bugs in handlers** — a memory-safety flaw in *any* of the hundreds of syscalls (or `ioctl` sub-commands) is a potential kernel exploit; historically a huge source of local privilege-escalation CVEs.
 - **Confused-deputy / TOCTOU** — the kernel acting on user-controlled state that changes between check and use.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="System calls meet a filter first and argument checks second before any kernel handler runs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Narrow the doorway, then harden it</text>
+  <rect x="14" y="78" width="84" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process</text>
+  <rect x="150" y="40" width="60" height="140" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">seccomp</text>
+  <text x="180" y="122" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">filter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,92.0 143.0,92.0"/>
+  <path d="M150.0,92.0L143.0,96.0L143.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,92.0 237.0,92.0"/>
+  <path d="M244.0,92.0L237.0,96.0L237.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="227" y="84" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">ok</text>
+  <rect x="244" y="66" width="142" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Check arguments</text>
+  <text x="315" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pointers, lengths</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,118.0 315.0,139.0"/>
+  <path d="M315.0,146.0L311.0,139.0L319.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="244" y="146" width="142" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel handler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="98.0,128.0 143.0,128.0"/>
+  <path d="M150.0,128.0L143.0,132.0L143.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ptrace, mount,</text>
+  <text x="14" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">arbitrary ioctls:</text>
+  <text x="14" y="198" text-anchor="start" font-size="11.5" fill="var(--accent)">stopped here</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Kernel code that cannot be reached cannot be exploited.</text>
+</svg>
+```
 
 Reductions:
 - **Rigorous argument validation** — never trust a user pointer; validate ranges, copy carefully.
@@ -4598,7 +7517,7 @@ Draw the stack twice. For a **VM**: hardware → **hypervisor** → [guest kerne
 - **Namespace** — Linux primitive isolating what a process can **see** (pid, net, mnt, uts, ipc, user).
 - **cgroup (control group)** — Linux primitive that **limits and accounts** what a process can **use** (CPU, memory, I/O, pids).
 - **Container image** — a layered, union/overlay filesystem bundling the app plus its user-space dependencies.
-- **microVM** — a lightweight VM (Firecracker, Kata, gVisor) that adds a hypervisor boundary back around container-like workloads.
+- **microVM** — a lightweight VM (Firecracker, Kata) that adds a hypervisor boundary back around container-like workloads.
 
 **Why interviewers ask this**
 
@@ -4629,6 +7548,34 @@ A **hypervisor** (or VMM, Virtual Machine Monitor) is the software layer that cr
 | Isolation | Stronger | Weaker |
 | Use case | Servers, data centers, cloud | Desktops, dev/test |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A type 1 hypervisor sits on hardware, a type 2 hypervisor sits on a host operating system" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What sits under the hypervisor</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Type 1: bare metal</text>
+  <rect x="14" y="172" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hardware</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Type 2: hosted</text>
+  <rect x="214" y="172" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hardware</text>
+  <rect x="14" y="88" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest OS</text>
+  <rect x="104" y="88" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest OS</text>
+  <rect x="14" y="130" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hypervisor</text>
+  <rect x="214" y="52" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest OS</text>
+  <rect x="304" y="52" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest OS</text>
+  <rect x="214" y="92" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hypervisor app</text>
+  <rect x="214" y="132" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Host OS</text>
+  <text x="100" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ESXi, Xen: servers, cloud</text>
+  <text x="300" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VirtualBox: desktops</text>
+</svg>
+```
+
 The one-liner: a **type-1** hypervisor *is* the lowest software layer (no host OS beneath it), giving the best performance and isolation for servers and cloud; a **type-2** runs as an application inside an ordinary OS, which is convenient on a laptop but slower.
 
 (*KVM is interesting — it turns the Linux kernel itself into a type-1 hypervisor, so it's often called a hybrid.)
@@ -4636,6 +7583,30 @@ The one-liner: a **type-1** hypervisor *is* the lowest software layer (no host O
 ### Q2. How does virtualization actually work at the CPU level? Why wasn't x86 originally virtualizable?
 
 The classic technique is **trap-and-emulate**: let the guest run natively on the real CPU for ordinary instructions, but when the guest tries a *privileged* instruction (one that only ring-0 code may run), the CPU **traps** into the hypervisor, which **emulates** the instruction's effect on the virtual hardware and returns. The guest kernel runs in a de-privileged mode and never notices.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A guest runs on the CPU until a privileged instruction traps to the hypervisor, which emulates it and returns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trap and emulate</text>
+  <text x="84" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Guest kernel</text>
+  <text x="250" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hypervisor</text>
+  <rect x="70" y="50" width="28" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="100" width="28" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="70" y="156" width="28" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,100.0 229.0,107.6"/>
+  <path d="M236.0,108.0L228.8,111.6L229.2,103.6Z" fill="var(--accent)"/>
+  <text x="166" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">trap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,154.0 105.0,161.6"/>
+  <path d="M98.0,162.0L104.8,157.6L105.2,165.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="166" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return</text>
+  <text x="106" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ordinary code runs straight on the CPU</text>
+  <text x="62" y="100" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">privileged</text>
+  <text x="272" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">emulates it on</text>
+  <text x="272" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">virtual hardware</text>
+  <text x="106" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">carries on, unaware</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Classic x86: some privileged instructions did not trap.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VT-x and AMD-V added a mode in which they do.</text>
+</svg>
+```
 
 The problem: **classic x86 was not virtualizable** (Popek-Goldberg sense). Some privileged instructions didn't trap when run un-privileged — they just silently did the wrong thing or leaked host state — so pure trap-and-emulate was impossible. Early solutions:
 
@@ -4651,6 +7622,38 @@ Without hardware help, the guest has its own page tables mapping guest-virtual �
 
 ```text
 guest-virtual --(guest page table)--> guest-physical --(EPT / nested page table)--> host-physical
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Nested page tables translate guest virtual to guest physical to host physical, replacing shadow tables" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two translations, done in hardware</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Nested page tables</text>
+  <rect x="14" y="72" width="100" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64" y="89" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Guest</text>
+  <text x="64" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">virtual</text>
+  <rect x="150" y="72" width="100" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="89" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Guest</text>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">physical</text>
+  <rect x="286" y="72" width="100" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336" y="89" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Host</text>
+  <text x="336" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">physical</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,92.0 143.0,92.0"/>
+  <path d="M150.0,92.0L143.0,96.0L143.0,88.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,92.0 279.0,92.0"/>
+  <path d="M286.0,92.0L279.0,96.0L279.0,88.0Z" fill="var(--accent)"/>
+  <text x="132" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">guest's own table</text>
+  <text x="268" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hypervisor's table</text>
+  <text x="200" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The guest edits its table freely, with no trap.</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: shadow page tables</text>
+  <rect x="14" y="170" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest virtual</text>
+  <rect x="276" y="170" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Host physical</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,185.0 269.0,185.0"/>
+  <path d="M276.0,185.0L269.0,189.0L269.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one merged table</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The hypervisor trapped every guest table update.</text>
+</svg>
 ```
 
 The guest manages its own page tables freely (no trap), and the hardware transparently applies the second (hypervisor-controlled) translation. This dramatically cut virtualization overhead. It's the memory-management analogue of VT-x for the CPU.
@@ -4697,6 +7700,40 @@ The key difference is the shared kernel: it makes containers cheap, but it also 
 ### Q6. How are containers built from Linux kernel primitives? (namespaces + cgroups)
 
 This is the crux. A container isn't a special object in the kernel — it's ordinary processes combined with two features, plus a filesystem trick:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Namespaces, cgroups, an overlay filesystem and seccomp each constrain ordinary processes on the host kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A container is ordinary processes, fenced in</text>
+  <rect x="14" y="34" width="180" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Namespaces</text>
+  <text x="104" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it can see:</text>
+  <text x="104" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pid, net, mnt, uts, ipc, user</text>
+  <rect x="206" y="34" width="180" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cgroups</text>
+  <text x="296" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it can use:</text>
+  <text x="296" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU, memory, I/O, pids</text>
+  <rect x="14" y="162" width="180" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="179" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OverlayFS</text>
+  <text x="104" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its root filesystem:</text>
+  <text x="104" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">image layers, one writable</text>
+  <rect x="206" y="162" width="180" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="179" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">seccomp, capabilities</text>
+  <text x="296" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it can ask for:</text>
+  <text x="296" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fewer syscalls, less root</text>
+  <rect x="110" y="110" width="180" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Container's processes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,90.0 140.0,103.0"/>
+  <path d="M140.0,110.0L136.0,103.0L144.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,90.0 260.0,103.0"/>
+  <path d="M260.0,110.0L256.0,103.0L264.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,162.0 140.0,149.0"/>
+  <path d="M140.0,142.0L144.0,149.0L136.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,162.0 260.0,149.0"/>
+  <path d="M260.0,142.0L264.0,149.0L256.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="230" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="247.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared host kernel</text>
+</svg>
+```
 
 **Namespaces — isolate what a process can SEE.** Each namespace virtualizes one global resource so the container gets its own view:
 - **pid** — its own process tree; the container's first process is PID 1, can't see host processes.
@@ -4755,6 +7792,42 @@ The mental default in 2026: containers for packaging and scaling, VMs (or microV
 
 Because a VM does a **real OS boot** and a container does not.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A virtual machine runs a full boot, a container needs only a few kernel calls" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What has to happen before your code runs</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VM: seconds</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Container: milliseconds</text>
+  <rect x="20" y="50" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Virtual hardware</text>
+  <rect x="20" y="86" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Firmware</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,76.0 100.0,86.0"/>
+  <rect x="20" y="122" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bootloader</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,112.0 100.0,122.0"/>
+  <rect x="20" y="158" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="175.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Guest kernel init</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,148.0 100.0,158.0"/>
+  <rect x="20" y="194" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="211.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">init, services</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,184.0 100.0,194.0"/>
+  <rect x="220" y="50" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Create namespaces</text>
+  <rect x="220" y="86" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Set cgroup limits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,76.0 300.0,86.0"/>
+  <rect x="220" y="122" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mount the overlay</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,112.0 300.0,122.0"/>
+  <rect x="220" y="158" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="175.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exec the process</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,148.0 300.0,158.0"/>
+  <rect x="220" y="194" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="211.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Host kernel: already up</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The container reuses a kernel that has already booted.</text>
+</svg>
+```
+
 Starting a VM: the hypervisor allocates virtual hardware, then the guest runs firmware → bootloader → **kernel initialization** (decompress kernel, set up paging, probe and initialize drivers) → **init** brings up services and the login target. That's the entire boot sequence — seconds at best.
 
 Starting a container: there's no kernel to boot — the host kernel is already running. The runtime just creates the namespaces, sets up cgroup limits, mounts the overlay filesystem, and `exec`s the container's process. That's a handful of syscalls — milliseconds.
@@ -4780,6 +7853,33 @@ A VM's entire state — CPU registers, RAM, virtual devices, disk — lives in t
 - **Snapshot** — freeze and save the VM's full state (memory + disk) to a file. You can roll back to it later, or clone it. Great for testing (snapshot, break things, restore).
 - **Live migration** — move a *running* VM to another physical host with near-zero downtime. The hypervisor **pre-copies** memory pages to the destination while the VM keeps running, iteratively re-copying pages that changed (dirty pages), then briefly pauses to copy the last delta and CPU state, and resumes on the new host. Used for load balancing and draining a host for maintenance without stopping services.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Rounds of memory copying shrink until a short pause moves the last changes to the new host" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Live migration: copy while it runs</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Memory pages sent</text>
+  <text x="386" y="42" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">The VM</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Round 1</text>
+  <rect x="64" y="52" width="150" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="139.0" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all pages</text>
+  <text x="386" y="67" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">runs on old host</text>
+  <text x="14" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Round 2</text>
+  <rect x="64" y="86" width="60" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="132" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pages changed since</text>
+  <text x="386" y="101" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">runs on old host</text>
+  <text x="14" y="135" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Round 3</text>
+  <rect x="64" y="120" width="24" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="96" y="135" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pages changed since</text>
+  <text x="386" y="135" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">runs on old host</text>
+  <text x="14" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Last</text>
+  <rect x="64" y="154" width="8" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="80" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">last delta, CPU state</text>
+  <text x="386" y="169" text-anchor="end" font-size="11.5" fill="var(--accent)">paused, briefly</text>
+  <text x="386" y="203" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">resumes on the new host</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each round resends only what changed during the one before.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar lengths are illustrative.</text>
+</svg>
+```
+
 Containers can be checkpoint/restored too (CRIU), but it's less mature — this encapsulation is a classic VM strength.
 
 ### Q13. What is paravirtualization and how does it differ from full virtualization?
@@ -4793,6 +7893,32 @@ In practice the two blend: even fully-virtualized guests use **paravirtualized d
 ### Q14. What does an overlay/union filesystem do for container images?
 
 A container image is built in **layers**, and a union/overlay filesystem (OverlayFS on Linux) stacks them into one view:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Two containers share read-only image layers and each has its own writable layer where changed files are copied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared layers below, one writable layer each</text>
+  <rect x="14" y="36" width="180" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="206" y="36" width="180" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Container 1</text>
+  <text x="104" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writable layer</text>
+  <text x="296" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Container 2</text>
+  <text x="296" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writable layer</text>
+  <rect x="14" y="114" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your app</text>
+  <rect x="14" y="146" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your dependencies</text>
+  <rect x="14" y="178" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base OS libraries</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,114.0 60.0,85.0"/>
+  <path d="M60.0,78.0L64.0,85.0L56.0,85.0Z" fill="var(--accent)"/>
+  <text x="68" y="100" text-anchor="start" font-size="11.5" fill="var(--accent)">write: copy the file up first</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,78.0 330.0,107.0"/>
+  <path d="M330.0,114.0L326.0,107.0L334.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="322" y="100" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">read</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The three image layers are read-only and stored once.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A read falls through to the layer that has the file.</text>
+</svg>
+```
 
 - Each image layer (base OS libs, then your dependencies, then your app) is a **read-only** layer.
 - Layers are **shared and deduplicated** across images and containers — if ten containers use the same base layer, it's stored once.
@@ -4923,6 +8049,37 @@ stored = hash(salt + password), with the salt stored alongside
 login:  hash(salt + entered) == stored ?
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The entered password and the stored salt are hashed and compared with the stored hash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Checking a password without storing it</text>
+  <rect x="14" y="48" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Password</text>
+  <text x="66" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entered</text>
+  <rect x="154" y="48" width="92" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Slow hash</text>
+  <rect x="286" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equal?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,65.0 147.0,65.0"/>
+  <path d="M154.0,65.0L147.0,69.0L147.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,65.0 279.0,65.0"/>
+  <path d="M286.0,65.0L279.0,69.0L279.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="336" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes: log in</text>
+  <rect x="130" y="126" width="256" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="154" y="136" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">salt</text>
+  <rect x="286" y="136" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash</text>
+  <text x="122" y="148" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">/etc/shadow</text>
+  <text x="122" y="164" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">root only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,136.0 200.0,89.0"/>
+  <path d="M200.0,82.0L204.0,89.0L196.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,136.0 332.0,89.0"/>
+  <path d="M332.0,82.0L336.0,89.0L328.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The plaintext is never stored, only salt and hash.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A salt per user: equal passwords still get different hashes.</text>
+</svg>
+```
+
 - **Hashing** — a one-way function; you can verify a guess but can't reverse the hash to the password. Use a *slow*, purpose-built function (bcrypt, scrypt, Argon2) so brute-forcing is expensive — not fast hashes like plain SHA-256.
 - **Salt** — a unique random value per user, mixed in before hashing. It defeats precomputed **rainbow tables** and ensures two users with the same password get different hashes.
 
@@ -5001,11 +8158,62 @@ They stop *injecting* code and start *reusing* it — **Return-Oriented Programm
 
 NX makes attacker-supplied data non-executable, but the program's own code (libc, the binary) is legitimately executable. In ROP, the attacker overwrites the stack with a chain of **return addresses** pointing at short existing instruction sequences ending in `ret` — called **gadgets**. Each gadget does a tiny operation (load a register, call a syscall) and returns to the next, so by chaining gadgets the attacker synthesizes arbitrary behavior **using only existing executable code** — no injected code, so NX never triggers.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A chain of return addresses on the stack points at short existing code sequences ending in ret" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ROP: a program made of someone else's code</text>
+  <text x="86" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Overwritten stack</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Existing program code</text>
+  <rect x="214" y="50" width="172" height="138" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="14" y="58" width="144" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="86.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return address 1</text>
+  <rect x="222" y="58" width="156" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load a register; ret</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,76.0 215.0,76.0"/>
+  <path d="M222.0,76.0L215.0,80.0L215.0,72.0Z" fill="var(--accent)"/>
+  <rect x="14" y="100" width="144" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="86.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return address 2</text>
+  <rect x="222" y="100" width="156" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load a register; ret</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,118.0 215.0,118.0"/>
+  <path d="M222.0,118.0L215.0,122.0L215.0,114.0Z" fill="var(--accent)"/>
+  <rect x="14" y="142" width="144" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="86.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return address 3</text>
+  <rect x="222" y="142" width="156" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call a syscall; ret</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,160.0 215.0,160.0"/>
+  <path d="M222.0,160.0L215.0,164.0L215.0,156.0Z" fill="var(--accent)"/>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each gadget's ret picks up the next address in the chain.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing is injected, so NX never triggers.</text>
+</svg>
+```
+
 This is the arms race: NX answered code injection, ROP answered NX, and **ASLR** answers ROP by hiding where the gadgets are — which is why attackers then chase **info leaks** to defeat ASLR, prompting finer-grained ASLR and control-flow integrity (CFI). The lesson for an interview: no single mitigation is sufficient; security is layered because every defense has a counter.
 
 ### Q10. What is privilege escalation, and what's the difference between vertical and horizontal?
 
 **Privilege escalation** is gaining rights you're not supposed to have.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Vertical escalation goes from a user to root or the kernel, horizontal goes from one user to another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Up a level, or across to a peer</text>
+  <rect x="60" y="40" width="280" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root, or the kernel</text>
+  <rect x="40" y="150" width="110" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alice</text>
+  <rect x="250" y="150" width="110" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bob</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,150.0 95.0,83.0"/>
+  <path d="M95.0,76.0L99.0,83.0L91.0,83.0Z" fill="var(--accent)"/>
+  <text x="105" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">vertical</text>
+  <text x="105" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a bug in a setuid-root binary,</text>
+  <text x="105" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a service run as root, or the kernel</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,168.0 243.0,168.0"/>
+  <path d="M250.0,168.0L243.0,172.0L243.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">horizontal</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Vertical gives total control.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Horizontal gains no level, but reads a peer's files or session.</text>
+</svg>
+```
 
 - **Vertical** — moving to a *higher* privilege level: user → root/admin, or user-space → kernel. Achieved by exploiting a bug in privileged code — a **setuid-root** binary, a kernel vulnerability reachable via a syscall, a service running as root. This is the dangerous one: it gives total control.
 - **Horizontal** — moving *sideways* to another peer's privileges at the same level: accessing user bob's files or session while logged in as alice. No new privilege *level*, but a breach of isolation between equals.
@@ -5047,6 +8255,42 @@ This is also why **seccomp** (restricting the set of reachable syscalls) is such
 They're **side-channel** attacks exploiting **speculative/out-of-order execution** — a hardware optimization — to leak data across isolation boundaries that software thought were airtight.
 
 The core idea: modern CPUs *speculatively* execute instructions ahead of knowing whether they should (past a branch or a permission check). Speculation is rolled back architecturally if wrong — but it leaves a **microarchitectural trace in the cache**. An attacker speculatively accesses secret memory (e.g. kernel memory), then uses a **cache-timing** side channel to read out the secret bit by bit from which cache lines are now fast to access — even though the illegal access was never "really" performed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A speculative read of kernel memory is rolled back but leaves one cache line warm, which timing reveals" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Meltdown: the read is undone, the trace is not</text>
+  <rect x="14" y="34" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Speculatively read a kernel secret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,62.0 200.0,69.0"/>
+  <path d="M200.0,76.0L196.0,69.0L204.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="76" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Touch the cache line the secret picks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,111.0"/>
+  <path d="M200.0,118.0L196.0,111.0L204.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="118" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Permission check fails: result discarded</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The cache still remembers</text>
+  <rect x="14.0" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37.25" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="60.5" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="83.75" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="107.0" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.25" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="153.5" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.75" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="200.0" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="223.25" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="246.5" y="178" width="46.5" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="269.75" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fast</text>
+  <rect x="293.0" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.25" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <rect x="339.5" y="178" width="46.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="362.75" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4. Time a read of every line: the fast one gives it away.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">KPTI unmaps kernel memory from user page tables,</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so there is nothing there to read ahead of the check.</text>
+</svg>
+```
 
 - **Meltdown** — reads **kernel memory** from a user process by racing the permission check with speculation.
 - **Spectre** — tricks another process (or the kernel) into speculatively leaking *its own* data across the isolation boundary.
@@ -5202,6 +8446,40 @@ The CPU starts in firmware because it's the only code guaranteed to be present a
 
 The **MBR (Master Boot Record)** is the very first **512-byte sector** of a BIOS boot disk. It packs three things into those 512 bytes: a tiny **stage-1 bootloader** (~446 bytes of code), the **partition table** (4 entries × 16 bytes), and a 2-byte boot signature.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The master boot record drawn to scale, and how its small first stage loads a larger second stage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The 512-byte sector BIOS boots from</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">MBR, to scale</text>
+  <rect x="14" y="50" width="324.0" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="339.0" y="50" width="44.5" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="384.5" y="50" width="1.5" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="176" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stage 1 code: 446 bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="361.0,100.0 361.0,93.0"/>
+  <path d="M361.0,86.0L365.0,93.0L357.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="114" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">partition table: 4 x 16, then 2-byte signature</text>
+  <rect x="14" y="138" width="108" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stage 1</text>
+  <text x="68" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finds and</text>
+  <text x="68" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loads stage 2</text>
+  <rect x="146" y="138" width="108" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stage 2: GRUB</text>
+  <text x="200" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads filesystems,</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shows a menu</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,169.0 139.0,169.0"/>
+  <path d="M146.0,169.0L139.0,173.0L139.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="138" width="108" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel</text>
+  <text x="332" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loaded with</text>
+  <text x="332" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its initramfs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,169.0 271.0,169.0"/>
+  <path d="M278.0,169.0L271.0,173.0L271.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,84.0 40.0,131.0"/>
+  <path d="M40.0,138.0L36.0,131.0L44.0,131.0Z" fill="var(--accent)"/>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">446 bytes cannot read a filesystem, so it fetches code that can.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">UEFI loads bootloaders as files, so it needs no stage 1.</text>
+</svg>
+```
+
 446 bytes is nowhere near enough code to understand a filesystem, show a menu, or load a Linux kernel. So BIOS boot is **multi-stage**:
 
 - **Stage 1** (in the MBR) — barely enough code to locate and load stage 2.
@@ -5228,6 +8506,42 @@ The **initramfs** (or older **initrd**) is a small, temporary **root filesystem 
 It exists to solve a **chicken-and-egg problem**:
 
 > To read the real root filesystem, the kernel needs the right driver (for the disk controller, RAID, LVM, encryption, or the filesystem type). But that driver lives *on* the root filesystem the kernel can't read yet.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="The kernel needs a driver that lives on the disk it cannot read, and an initramfs in RAM supplies it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">initramfs breaks the circle</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The problem</text>
+  <rect x="14" y="60" width="130" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real root on disk</text>
+  <rect x="256" y="60" width="130" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Its disk driver</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,69.0 249.0,69.0"/>
+  <path d="M256.0,69.0L249.0,73.0L249.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,85.0 151.0,85.0"/>
+  <path d="M144.0,85.0L151.0,81.0L151.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">needs, to be read</text>
+  <text x="200" y="103" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is stored on</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The way out</text>
+  <rect x="14" y="144" width="108" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bootloader</text>
+  <text x="68" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">puts initramfs</text>
+  <text x="68" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in RAM</text>
+  <rect x="146" y="144" width="108" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Temporary root</text>
+  <text x="200" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its init loads</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the driver</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,175.0 139.0,175.0"/>
+  <path d="M146.0,175.0L139.0,179.0L139.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="144" width="108" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real root</text>
+  <text x="332" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mounted, then</text>
+  <text x="332" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pivot to it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,175.0 271.0,175.0"/>
+  <path d="M278.0,175.0L271.0,179.0L271.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Memory needs no disk driver, so the kernel can always read it.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The kernel stays small: drivers ship in the initramfs.</text>
+</svg>
+```
 
 The initramfs breaks the cycle: the bootloader loads it into RAM (no disk driver needed — it's already in memory), the kernel mounts it as a temporary root, runs its init to **load the drivers** needed for the real root, then **pivots** to the actual root filesystem and continues booting.
 
@@ -5256,6 +8570,34 @@ By the end, all the mechanisms from earlier topics — paging, scheduling, drive
 - **Reaps orphans** — when a process's parent dies, the orphan is **reparented to PID 1**, whose duty is to `wait()` on such children so they don't linger as **zombies**. (Ties directly to the process-model topic.)
 - **If it dies, the system panics** — because it's the root of everything and the reaper of last resort, the kernel **panics** if PID 1 exits. It must run for the entire uptime of the system.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="When a parent process dies its child is reparented to PID 1, which waits for it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PID 1 adopts and reaps orphans</text>
+  <rect x="140" y="34" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel</text>
+  <rect x="140" y="78" width="120" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PID 1: init</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,71.0"/>
+  <path d="M200.0,78.0L196.0,71.0L204.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="142" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">services</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,112.0 70.6,139.7"/>
+  <path d="M64.0,142.0L69.3,135.9L71.9,143.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="142" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parent, dead</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,112.0 200.0,142.0"/>
+  <rect x="286" y="182" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">child</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="250.0,157.0 300.0,182.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="336.0,182.0 336.0,95.0 267.0,95.0"/>
+  <path d="M260.0,95.0L267.0,91.0L267.0,99.0Z" fill="var(--accent)"/>
+  <text x="328" y="122" text-anchor="end" font-size="11.5" fill="var(--accent)">reparented</text>
+  <text x="14" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">PID 1 calls wait() on it, so it</text>
+  <text x="14" y="215" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">does not linger as a zombie.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If PID 1 itself exits, the kernel panics.</text>
+</svg>
+```
+
 Implementations: **systemd** (modern Linux), **SysV init** (traditional), **launchd** (macOS). It's the handoff point from kernel to a running, usable system.
 
 ### Q9. systemd vs SysV init — what changed?
@@ -5269,6 +8611,36 @@ Both are **PID 1** implementations that bring up the system, but they differ in 
 | Dependencies | Implicit, via numbered ordering | Explicit dependency graph; socket/D-Bus activation |
 | Speed | Slower (serial) | Faster (parallel, lazy activation) |
 | Scope | Just starts services | Service manager: logging (journald), cgroups, timers, mounts |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="SysV init starts four services one after another, systemd overlaps those that do not depend on each other" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Starting services in order, or side by side</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">SysV init: one script after another</text>
+  <rect x="34" y="50" width="78" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="112" y="50" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="216" y="50" width="78" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="294" y="50" width="52" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">systemd: follow the dependency graph</text>
+  <rect x="34" y="112" width="78" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="112" y="140" width="104" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="164.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="112" y="168" width="78" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="151.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="216" y="196" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="242.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="268.0,108.0 268.0,224.0"/>
+  <text x="276" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ready</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="346.0,46.0 346.0,80.0"/>
+  <text x="346" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ready</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Here B and C need only A, and D needs B, so B and C overlap.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Service lengths are illustrative.</text>
+</svg>
+```
 
 **SysV init** runs numbered shell scripts sequentially for a given **runlevel** — simple but slow and serial. **systemd** models everything as **units** (services, sockets, mounts, timers) with an explicit dependency graph, so it starts independent services in **parallel** and can lazily activate a service on first socket connection. It boots faster and centralizes service supervision (restart-on-failure, resource control via cgroups, unified logging). It was controversial for absorbing so many responsibilities into PID 1, but it's now the default across most Linux distributions.
 
@@ -5454,7 +8826,7 @@ Read 1 MB from HDD            ~20 ms
 Packet CA -> Netherlands -> CA ~150 ms
 ```
 
-Why it matters: they let you sanity-check a design in your head. "This request does 100 random disk reads" — at 10ms each that's 1 second, obviously too slow, so batch or cache. "This is memory-bound at 100ns/access over a 1GB array" — that's ~10ms of RAM latency you can't wish away. The single most useful fact is the **RAM cliff** (~100x slower than cache) and the **disk cliff** (~10⁵x slower than RAM): whenever something drops off cache or out of RAM, you pay orders of magnitude. Performance work is largely about keeping the hot data in the fast tiers.
+Why it matters: they let you sanity-check a design in your head. "This request does 100 random disk reads" — at 10ms each that's 1 second, obviously too slow, so batch or cache. "This is memory-bound at 100ns/access over a 1GB array" — that's ~1.6s of RAM latency if every 64-byte line misses, which you can't wish away. The single most useful fact is the **RAM cliff** (~100x slower than cache) and the **disk cliff** (~10⁵x slower than RAM): whenever something drops off cache or out of RAM, you pay orders of magnitude. Performance work is largely about keeping the hot data in the fast tiers.
 
 ### Q2. What does a context switch actually cost, and why does excessive switching tank throughput?
 
@@ -5483,6 +8855,41 @@ Three mitigations:
 - **Buffering / batching**: read 64KB per syscall instead of 1 byte; buffered I/O in libc does this for you. Fewer crossings.
 - **vDSO** (virtual dynamic shared object): the kernel maps a page of read-only data + code into every process so calls like `gettimeofday()`/`clock_gettime()` execute **in user space** with no trap at all.
 - **io_uring**: submission/completion ring buffers shared between user space and kernel let you queue many I/O operations and reap results with *few or zero* syscalls — amortizing the crossing cost across thousands of operations. This is why high-performance servers moved from `epoll`+`read`/`write` to io_uring.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Submission and completion rings shared between user space and the kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">io_uring: queue work without a call each time</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">User space</text>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Kernel</text>
+  <rect x="110" y="32" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Application</text>
+  <rect x="110" y="180" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Does the I/O</text>
+  <rect x="60" y="98" width="130" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Submission ring</text>
+  <text x="125" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared memory</text>
+  <rect x="210" y="98" width="130" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="275" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Completion ring</text>
+  <text x="275" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared memory</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,120.0 56.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="194.0,120.0 206.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="344.0,120.0 386.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,60.0 135.0,91.0"/>
+  <path d="M135.0,98.0L131.0,91.0L139.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,142.0 135.0,173.0"/>
+  <path d="M135.0,180.0L131.0,173.0L139.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="265.0,180.0 265.0,149.0"/>
+  <path d="M265.0,142.0L269.0,149.0L261.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="265.0,98.0 265.0,67.0"/>
+  <path d="M265.0,60.0L269.0,67.0L261.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127" y="84" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">queue many</text>
+  <text x="273" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">collect results</text>
+  <text x="127" y="166" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">take requests</text>
+  <text x="273" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">post results</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Thousands of operations share few or zero syscalls,</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">where plain read() pays one crossing each.</text>
+</svg>
+```
 
 ### Q4. Minor vs major page fault — what's the cost difference, and how do you measure the fault rate?
 
@@ -5521,7 +8928,7 @@ Load average is the exponentially-weighted moving average (over 1, 5, 15 minutes
 
 So a load of 20 on a 4-core box could mean:
 - 20 CPU-hungry threads fighting over 4 cores (CPU-bound, run queue backed up), **or**
-- 4 threads computing + 16 threads stuck waiting on a slow disk (I/O-bound), with the **CPU nearly idle**.
+- 20 threads all stuck waiting on a slow disk (I/O-bound), with the **CPU nearly idle**.
 
 That's why "high load, idle CPU" is the classic diagnostic: it means the load is dominated by **D-state / iowait**, not computation. You confirm with `top`/`vmstat` (look at the `wa` iowait column and the `b`/blocked count) and `ps` for D-state processes. Compare load to core count: load ≈ cores is fully-utilized; load ≫ cores *with* high CPU% is CPU-saturated; load ≫ cores with *low* CPU% is I/O-bound.
 
@@ -5584,6 +8991,43 @@ The pattern: USE-method triage with vmstat/iostat/top to find the resource, then
 
 How it's safe and fast: you write a small program (often via **bcc** or **bpftrace**), a kernel **verifier** proves it can't crash or loop forever (bounded loops, no arbitrary memory access), it's **JIT-compiled** to native code, and it runs in-kernel aggregating data into maps that user space reads. Because it runs at the event source and aggregates in-kernel, overhead is tiny compared to `strace` (which traps on every syscall) or sampling.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A small program passes the verifier and JIT, attaches to a kernel event and fills a map that user space reads" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">eBPF: checked, compiled, run at the event</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">User space</text>
+  <rect x="110" y="32" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your program</text>
+  <rect x="266" y="32" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your tool</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,78.0 386.0,78.0"/>
+  <text x="14" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Kernel</text>
+  <rect x="110" y="98" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="170.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Verifier</text>
+  <rect x="110" y="144" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JIT compile</text>
+  <rect x="110" y="190" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Runs at event</text>
+  <rect x="266" y="190" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Map: totals</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,62.0 170.0,91.0"/>
+  <path d="M170.0,98.0L166.0,91.0L174.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,128.0 170.0,137.0"/>
+  <path d="M170.0,144.0L166.0,137.0L174.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,174.0 170.0,183.0"/>
+  <path d="M170.0,190.0L166.0,183.0L174.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,205.0 259.0,205.0"/>
+  <path d="M266.0,205.0L259.0,209.0L259.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,190.0 326.0,69.0"/>
+  <path d="M326.0,62.0L330.0,69.0L322.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="238" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no crashes,</text>
+  <text x="238" y="125" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loops bounded</text>
+  <text x="100" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">syscall, packet,</text>
+  <text x="100" y="217" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">scheduler...</text>
+  <text x="334" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reads</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Adding up inside the kernel is what keeps the overhead tiny.</text>
+</svg>
+```
+
 Why it's a revolution: before eBPF you were limited to what fixed tools and `/proc` counters exposed. Now you can answer *custom, ad-hoc* questions in production safely — "histogram of disk I/O latency by process," "which functions are causing off-CPU time," "count TCP retransmits per connection" — with a one-liner (`bpftrace`) and near-zero overhead. It underpins modern tools (Cilium networking, bcc's `biolatency`/`execsnoop`, continuous profilers). For interviews: it's the answer to "how would you debug this in production without adding overhead or a code change?"
 
 ### Q12. What is a flame graph and how do you read one?
@@ -5600,11 +9044,40 @@ A **flame graph** visualizes **sampled** stack traces. You profile by periodical
   |_________________main____________________|   <- base: always present
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Stacked bars whose width is the share of samples, with the widest exposed top marked as the hot code" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading a flame graph</text>
+  <rect x="40" y="150" width="346" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="213.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="40" y="120" width="346" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="213.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle_request</text>
+  <rect x="40" y="90" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parse</text>
+  <rect x="192" y="90" width="194" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="289.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">serialize</text>
+  <rect x="40" y="60" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">string_format</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="289.0,58.0 289.0,83.0"/>
+  <path d="M289.0,90.0L285.0,83.0L293.0,83.0Z" fill="var(--accent)"/>
+  <text x="289" y="38" text-anchor="middle" font-size="11.5" fill="var(--accent)">wide, nothing above it:</text>
+  <text x="289" y="53" text-anchor="middle" font-size="11.5" fill="var(--accent)">burns the CPU itself</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,178.0 24.0,67.0"/>
+  <path d="M24.0,60.0L28.0,67.0L20.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stack depth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="47.0,190.0 379.0,190.0"/>
+  <path d="M386.0,190.0L379.0,194.0L379.0,186.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M40.0,190.0L47.0,186.0L47.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="213" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">width = share of samples, not time order</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main is widest, but only because it calls everything else.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Widths are illustrative.</text>
+</svg>
+```
+
 You read it by scanning for **wide plateaus at the top** — a function that is wide *and* has little above it is spending CPU *itself* (the hot leaf), which is your optimization target. Wide towers deep down are just common call paths. This immediately answers "where is the CPU time going?" far better than a flat function list, because it shows the code path, not just totals. **Sampling** (this) is low-overhead and statistical; **instrumentation** (counting every call) is exact but perturbs timing — flame graphs are the sampling approach, and `perf` + eBPF both produce them.
 
 ### Q13. What causes tail latency (p99), and why isn't the average enough?
 
-The **average** hides the tail because most requests are fast; p99/p99.9 captures the slow 1%/0.1% that users actually notice (and that fan out badly — a page making 100 backend calls will hit its slowest backend's tail almost every time). Averages can look great while a real fraction of users has a terrible experience.
+The **average** hides the tail because most requests are fast; p99/p99.9 captures the slow 1%/0.1% that users actually notice (and that fan out badly — a page making 100 backend calls will hit at least one p99-slow call about 63% of the time). Averages can look great while a real fraction of users has a terrible experience.
 
 Common tail-latency causes — all things that *occasionally* stall an otherwise-fast request:
 - **GC pauses** — a stop-the-world collection freezes the request mid-flight.
@@ -5627,6 +9100,35 @@ As N -> infinity:  Speedup -> 1 / (1 - p)
 ```
 
 So if 10% of the work is serial (p = 0.9), the maximum possible speedup is 1/0.1 = **10x — no matter how many cores you throw at it.** Even with infinite processors the serial 10% dominates. This is why "just add more threads/cores" hits a wall: the serial fraction (locks, coordination, I/O barriers, the single-threaded setup phase) caps you.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Amdahl speedup for 90 percent parallel work flattens below 10 as cores double from 1 to 1024" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10% serial work caps speedup at 10x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,44.0 44.0,200.0 376.0,200.0"/>
+  <text x="44" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">speedup</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,60.0 376.0,60.0"/>
+  <text x="38" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">10x</text>
+  <text x="38" y="134" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">5x</text>
+  <text x="52" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit: 1 / 0.1</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,186.0C45.3,185.6 49.2,184.5 51.8,183.7C54.4,182.8 57.0,181.9 59.6,181.0C62.2,180.0 64.8,179.0 67.4,178.0C70.0,176.9 72.6,175.7 75.2,174.5C77.8,173.3 80.4,172.1 83.0,170.7C85.6,169.4 88.2,168.0 90.8,166.5C93.4,165.1 96.0,163.5 98.6,161.9C101.2,160.3 103.8,158.6 106.4,156.9C109.0,155.2 111.6,153.4 114.2,151.6C116.8,149.8 119.4,147.9 122.0,146.0C124.6,144.1 127.2,142.1 129.8,140.1C132.4,138.1 135.0,136.1 137.6,134.1C140.2,132.1 142.8,130.1 145.4,128.1C148.0,126.0 150.6,124.0 153.2,122.0C155.8,120.0 158.4,118.1 161.0,116.1C163.6,114.2 166.2,112.3 168.8,110.4C171.4,108.5 174.0,106.7 176.6,105.0C179.2,103.2 181.8,101.5 184.4,99.8C187.0,98.2 189.6,96.6 192.2,95.1C194.8,93.6 197.4,92.1 200.0,90.7C202.6,89.3 205.2,88.0 207.8,86.8C210.4,85.5 213.0,84.3 215.6,83.2C218.2,82.1 220.8,81.1 223.4,80.1C226.0,79.1 228.6,78.1 231.2,77.3C233.8,76.4 236.4,75.6 239.0,74.8C241.6,74.0 244.2,73.3 246.8,72.7C249.4,72.0 252.0,71.4 254.6,70.8C257.2,70.2 259.8,69.7 262.4,69.2C265.0,68.7 267.6,68.2 270.2,67.8C272.8,67.4 275.4,67.0 278.0,66.6C280.6,66.3 283.2,65.9 285.8,65.6C288.4,65.3 291.0,65.0 293.6,64.8C296.2,64.5 298.8,64.2 301.4,64.0C304.0,63.8 306.6,63.6 309.2,63.4C311.8,63.2 314.4,63.0 317.0,62.9C319.6,62.7 322.2,62.6 324.8,62.4C327.4,62.3 330.0,62.2 332.6,62.0C335.2,61.9 337.8,61.8 340.4,61.7C343.0,61.6 345.6,61.5 348.2,61.4C350.8,61.4 354.7,61.3 356.0,61.2"/>
+  <circle cx="106.4" cy="156.9230769230769" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="106.4" y="176.9230769230769" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3.1x</text>
+  <circle cx="168.8" cy="110.39999999999998" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="168.8" y="130.39999999999998" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6.4x</text>
+  <circle cx="231.2" cy="77.26027397260272" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="231.2" y="97.26027397260272" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8.8x</text>
+  <circle cx="356.0" cy="61.219748305905114" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="352.0" y="81.21974830590511" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9.9x</text>
+  <text x="44.0" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="106.4" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="168.8" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="231.2" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">64</text>
+  <text x="293.6" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">256</text>
+  <text x="356.0" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1024</text>
+  <text x="376" y="232" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">cores (each step is 4 times more)</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Speedup = 1 / (0.1 + 0.9 / N): the serial part never shrinks.</text>
+</svg>
+```
 
 Implications: (1) find and shrink the serial fraction — often it's a shared lock or a sequential I/O step, which ties back to lock contention and context-switch costs; (2) beyond a point, extra threads only add context-switch and contention overhead, actively *slowing* the program (see Q2); (3) contrast with **Gustafson's law**, which observes that in practice we scale the *problem size* with cores, so parallelism stays useful for larger workloads. For interviews, Amdahl's law is the crisp reason parallel speedup saturates.
 
@@ -5749,6 +9251,29 @@ The deep differences: NT has **no fork** (you construct a process directly, so t
 - **BSD layer** (on top of Mach): the **Unix** personality — the POSIX process model, users/permissions, signals, sockets, the **VFS**, and the BSD system-call interface. This is why macOS is a certified Unix and much Unix software builds on it.
 - **I/O Kit**: a C++ driver framework for writing device drivers in a structured, object-oriented way.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The BSD layer sits on the Mach core with I/O Kit for drivers, all in the kernel address space" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XNU: three lineages in one kernel</text>
+  <rect x="14" y="32" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">launchd and apps</text>
+  <text x="200" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user space above, kernel below</text>
+  <rect x="14" y="88" width="372" height="126" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="24" y="105" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">XNU</text>
+  <rect x="24" y="112" width="240" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BSD layer: the Unix face</text>
+  <text x="144" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">processes, users, sockets, VFS</text>
+  <rect x="24" y="162" width="240" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144" y="179" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mach core</text>
+  <text x="144" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tasks, memory, scheduling, ports</text>
+  <rect x="274" y="112" width="102" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325" y="146" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">I/O Kit</text>
+  <text x="325" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">drivers,</text>
+  <text x="325" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in C++</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mach is a microkernel design, but here it shares one address</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">space with BSD, for speed. That makes XNU a hybrid.</text>
+</svg>
+```
+
 Around the kernel: **Darwin** is the open-source core (XNU + BSD userland); **launchd** is the init/service manager (analogous to systemd); **APFS** is the modern copy-on-write filesystem (snapshots, cloning, encryption).
 
 So macOS is genuinely Unix under the hood (POSIX, fork/exec, everything-is-a-file via the BSD layer) but built on a Mach core, sharing **no kernel code with Linux** — they're relatives via the Unix/POSIX standard, not the same codebase. iOS uses the same XNU core with a heavily sandboxed, app-lifecycle userland on top.
@@ -5815,6 +9340,45 @@ Both schedule **periodic** real-time tasks (each task runs every period P with a
 
 **Earliest-Deadline-First (EDF)** — **dynamic** priority: at any instant, run the task whose **deadline is nearest**. Priorities change as deadlines approach. EDF is **optimal** for single-processor preemptive scheduling: it can schedule any task set with total utilization **≤ 100%**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The rate-monotonic utilization bound falls from 100 percent towards 69 percent as tasks are added, EDF stays at 100" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How much CPU each scheduler can promise</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,48.0 52.0,196.0 380.0,196.0"/>
+  <text x="14" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU use guaranteed schedulable</text>
+  <text x="46" y="200.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">60%</text>
+  <text x="46" y="131.99999999999997" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">80%</text>
+  <text x="46" y="64.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,60.0 380.0,60.0"/>
+  <text x="380" y="78.0" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">EDF: 100%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="52.0,164.3 380.0,164.3"/>
+  <text x="380" y="180.3299586096186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ln 2, about 69%</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M66.0,60.0C71.3,69.7 87.3,105.9 98.0,118.3C108.7,130.8 119.3,130.8 130.0,134.9C140.7,138.9 151.3,140.6 162.0,142.7C172.7,144.7 183.3,146.0 194.0,147.2C204.7,148.5 215.3,149.3 226.0,150.2C236.7,151.0 247.3,151.7 258.0,152.3C268.7,152.9 279.3,153.4 290.0,153.8C300.7,154.3 311.3,154.7 322.0,155.0C332.7,155.4 348.7,155.8 354.0,156.0"/>
+  <circle cx="66" cy="60.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="66" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <circle cx="98" cy="118.33477758629529" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="98" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <circle cx="130" cy="134.88052910722934" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <circle cx="162" cy="142.67832359629938" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="162" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <circle cx="194" cy="147.21279650504033" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="194" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <circle cx="226" cy="150.17742144887904" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="226" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <circle cx="258" cy="152.26695745632685" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="258" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <circle cx="290" cy="153.81896715049908" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="290" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <circle cx="322" cy="155.0171989895433" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="322" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <circle cx="354" cy="155.97022737660336" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="354" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="162" y="128.67832359629938" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Rate-Monotonic</text>
+  <text x="380" y="228" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">number of tasks</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RMS bound: n(2^(1/n) - 1). The axis starts at 60%.</text>
+</svg>
+```
+
 | | RMS | EDF |
 |---|---|---|
 | Priority | static (by period) | dynamic (by deadline) |
@@ -5839,6 +9403,36 @@ This famously nearly doomed the **Mars Pathfinder** mission (a watchdog kept res
 
 Fixes:
 - **Priority inheritance**: while a low-priority task holds a lock a high-priority task wants, the low task **temporarily inherits** the high priority — so it can't be preempted by medium tasks, finishes fast, and releases the lock. Priority drops back after. (This is what fixed Pathfinder.)
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The low task runs at high priority until it frees the lock, so the medium task cannot delay the high task" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Priority inheritance bounds the wait</text>
+  <text x="14" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">High</text>
+  <text x="14" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Medium</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Low</text>
+  <rect x="74" y="134" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holds L</text>
+  <rect x="144" y="134" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="186.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">boosted</text>
+  <rect x="144" y="46" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="186.0" y="64.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blocked on L</text>
+  <rect x="228" y="46" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="263.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs</text>
+  <rect x="168" y="90" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="233.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ready, must wait</text>
+  <rect x="298" y="90" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="152.0,74.0 152.0,127.0"/>
+  <path d="M152.0,134.0L148.0,127.0L156.0,127.0Z" fill="var(--accent)"/>
+  <text x="236" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">frees L, drops back</text>
+  <text x="236" y="161" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">to low priority</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,178.0 379.0,178.0"/>
+  <path d="M386.0,178.0L379.0,182.0L379.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Low inherits High's priority while High waits for its lock.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without it, Medium would preempt Low and keep High waiting.</text>
+</svg>
+```
+
 - **Priority ceiling protocol**: each lock has a "ceiling" = the priority of the highest task that may use it; a task holding the lock runs at that ceiling, preventing inversion and also avoiding deadlock.
 
 RTOS mutexes typically offer priority inheritance as an option precisely because bounded blocking is required for the worst-case guarantees.
@@ -5863,7 +9457,7 @@ Where it matters: safety- and security-critical systems — avionics, defense, m
 
 ### Q12. How do clouds and hypervisors relate to these kernels?
 
-Virtually all public cloud runs on **Linux + KVM**. **KVM** (Kernel-based Virtual Machine) turns the Linux kernel itself into a **type-1-like hypervisor**: with hardware virtualization support (Intel VT-x / AMD-V), the host Linux kernel schedules **virtual machines** as if they were processes, each running a full guest OS. So the "hypervisor" isn't separate — it's a Linux kernel module, with a userspace component (QEMU) emulating devices.
+Much of the public cloud runs on **Linux + KVM** (Azure, on Hyper-V, is the big exception). **KVM** (Kernel-based Virtual Machine) turns the Linux kernel itself into a **type-1-like hypervisor**: with hardware virtualization support (Intel VT-x / AMD-V), the host Linux kernel schedules **virtual machines** as if they were processes, each running a full guest OS. So the "hypervisor" isn't separate — it's a Linux kernel module, with a userspace component (QEMU) emulating devices.
 
 The stack:
 - **Type-1 (bare-metal) hypervisors** run directly on hardware (Xen, VMware ESXi, Hyper-V, and KVM-as-part-of-Linux) — used by clouds for strong VM isolation between tenants.
@@ -5901,6 +9495,38 @@ Developers want the Linux/POSIX toolchain (bash, gcc, the Unix syscall behavior)
 
 - **WSL 1**: a **translation layer** — a Windows subsystem that intercepted Linux syscalls and translated them to NT kernel calls in real time. Clever, but incomplete syscall coverage and slow filesystem behavior, because it was *emulating* Linux on the NT kernel.
 - **WSL 2** (current): runs a **real, actual Linux kernel** in a lightweight, highly-integrated **VM** (via Hyper-V). Full syscall compatibility (it *is* Linux), much faster, with seamless file and network integration with Windows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="WSL 1 translates Linux system calls to the NT kernel, WSL 2 runs a real Linux kernel in a virtual machine" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WSL 1 translated, WSL 2 runs Linux</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WSL 1</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WSL 2</text>
+  <rect x="14" y="52" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Linux programs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,80.0 100.0,91.0"/>
+  <path d="M100.0,98.0L96.0,91.0L104.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="52" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Linux programs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,80.0 300.0,91.0"/>
+  <path d="M300.0,98.0L296.0,91.0L304.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="98" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Translation layer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,126.0 100.0,137.0"/>
+  <path d="M100.0,144.0L96.0,137.0L104.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="144" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Windows NT kernel</text>
+  <rect x="214" y="98" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real Linux kernel</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,126.0 300.0,137.0"/>
+  <path d="M300.0,144.0L296.0,137.0L304.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="144" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Light VM on Hyper-V</text>
+  <text x="100" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some syscalls missing,</text>
+  <text x="100" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow file access</text>
+  <text x="300" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every syscall works,</text>
+  <text x="300" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">because it is Linux</text>
+</svg>
+```
 
 Why WSL exists at all traces back to Q4: Windows implements **Win32**, not POSIX, so Linux software doesn't run natively — you either translate the API (WSL 1) or run a genuine Linux kernel (WSL 2). Microsoft chose to ship real Linux rather than keep chasing translation completeness. It's the pragmatic bridge across the Unix/NT divide, and it's why "Linux on Windows" today means "a real Linux kernel in a tuned VM," not emulation.
 
@@ -6038,6 +9664,55 @@ A page fault is a **trap raised by the MMU** when a program touches a virtual ad
 4. Kernel returns; CPU RETRIES the faulting instruction -> now succeeds.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="The kernel sorts a page fault into invalid, minor or major, and valid ones retry the instruction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Page fault: three ways it can go</text>
+  <rect x="90" y="32" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Page not present: MMU traps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,69.0"/>
+  <path d="M200.0,76.0L196.0,69.0L204.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="76" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel classifies the fault</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,114.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,114.0 328.0,114.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,114.0 72.0,121.0"/>
+  <path d="M72.0,128.0L68.0,121.0L76.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="128" width="116" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Invalid</text>
+  <text x="72" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">address in no</text>
+  <text x="72" y="175" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mapped region</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,182.0 72.0,191.0"/>
+  <path d="M72.0,198.0L68.0,191.0L76.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="198" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="215.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SIGSEGV</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,114.0 200.0,121.0"/>
+  <path d="M200.0,128.0L196.0,121.0L204.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="128" width="116" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Minor</text>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page is already</text>
+  <text x="200" y="175" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in RAM</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,182.0 200.0,191.0"/>
+  <path d="M200.0,198.0L196.0,191.0L204.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="198" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="215.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fix the entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="328.0,114.0 328.0,121.0"/>
+  <path d="M328.0,128.0L324.0,121.0L332.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="128" width="116" height="54" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Major</text>
+  <text x="328" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page is on disk,</text>
+  <text x="328" y="175" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread blocks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="328.0,182.0 328.0,191.0"/>
+  <path d="M328.0,198.0L324.0,191.0L332.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="198" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="215.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read it in</text>
+  <text x="72" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">process killed</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 1 µs</text>
+  <text x="328" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 10 ms (HDD)</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After a minor or major fault the CPU retries the instruction,</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the program never knows.</text>
+</svg>
+```
+
 The crucial distinction is **minor** (in memory, ~1µs) vs **major** (disk read, ~10ms on HDD — a huge stall). A storm of major faults because the **working set** exceeds RAM is **thrashing**. Note the instruction is *restarted*, transparently to the program — demand paging is invisible except as latency.
 
 *Concept tested:* the MMU, demand paging, minor vs major cost, page replacement, and thrashing.
@@ -6053,6 +9728,32 @@ The crucial distinction is **minor** (in memory, ~1µs) vs **major** (disk read,
 | Switch cost | heavier (page-table/TLB) | lighter (same address space) |
 | Failure blast radius | isolated — a crash kills only it | **shared** — one crash/corruption can take down all threads |
 | Communication | IPC (pipes, shared mem, sockets) | shared memory directly (needs sync) |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Three threads share code, globals, heap and files, and each has its own stack and registers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Threads share the house, not the desk</text>
+  <rect x="14" y="32" width="372" height="150" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="24" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One process, one address space</text>
+  <rect x="24" y="60" width="352" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared by every thread</text>
+  <text x="200" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code, globals, heap, file descriptors</text>
+  <rect x="24" y="112" width="110" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 1</text>
+  <text x="79" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own stack,</text>
+  <text x="79" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">registers, PC</text>
+  <rect x="145" y="112" width="110" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 2</text>
+  <text x="200" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own stack,</text>
+  <text x="200" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">registers, PC</text>
+  <rect x="266" y="112" width="110" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 3</text>
+  <text x="321" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own stack,</text>
+  <text x="321" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">registers, PC</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sharing is cheap but needs locks, and a crash takes all.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A second process gets its own copy of everything,</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so a crash stays inside it, and sharing needs IPC.</text>
+</svg>
+```
 
 **Use processes** when you want **isolation and fault containment** — a crash or security compromise in one shouldn't touch the others (e.g. Chrome runs each tab in a process; a database with worker processes). You pay more to create/switch and must use IPC, but you get safety.
 
@@ -6114,7 +9815,44 @@ sem_post(&mutex);
 sem_post(&empty);        // signal: one more free slot
 ```
 
-`empty`/`full` are **counting** semaphores that do the blocking coordination (backpressure both ways); `mutex` is a **binary** semaphore protecting the buffer indices. **Order matters**: take the counting semaphore *before* the mutex — reversing them (`mutex` then `full`) deadlocks (a full-buffer producer would sleep holding the mutex, blocking consumers forever).
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A ring of eight slots with three items, and the semaphore calls a producer and a consumer make" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bounded buffer: two counts and a lock</text>
+  <rect x="24" y="72" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="68" y="72" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="112" y="72" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">item</text>
+  <rect x="156" y="72" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="178.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">item</text>
+  <rect x="200" y="72" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">item</text>
+  <rect x="244" y="72" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="288" y="72" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="332" y="72" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,128.0 134.0,111.0"/>
+  <path d="M134.0,104.0L138.0,111.0L130.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="141" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">out</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,128.0 266.0,111.0"/>
+  <path d="M266.0,104.0L270.0,111.0L262.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="266" y="141" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in</text>
+  <text x="200" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N = 8 slots, 5 items put in, 2 taken out</text>
+  <text x="200" y="60" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">empty = 5,  full = 3</text>
+  <rect x="14" y="152" width="180" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="168" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <text x="104" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. wait(empty)</text>
+  <text x="104" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. lock, use slot, unlock</text>
+  <text x="104" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. post(full)</text>
+  <rect x="206" y="152" width="180" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="168" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <text x="296" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. wait(full)</text>
+  <text x="296" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. lock, use slot, unlock</text>
+  <text x="296" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. post(empty)</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Producer sleeps when empty = 0, consumer when full = 0.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Wait on the count first: never sleep while holding the lock.</text>
+</svg>
+```
+
+`empty`/`full` are **counting** semaphores that do the blocking coordination (backpressure both ways); `mutex` is a **binary** semaphore protecting the buffer indices. **Order matters**: take the counting semaphore *before* the mutex — reversing them (`mutex` then `empty`) deadlocks (a full-buffer producer would sleep holding the mutex, blocking consumers forever).
 
 The **monitor** alternative wraps the buffer with a lock + two **condition variables** (`notFull`, `notEmpty`), `wait()`-ing and `signal()`-ing on them inside the lock — cleaner and how Java (`synchronized` + `wait/notify`) or a `BlockingQueue` does it.
 
@@ -6126,7 +9864,44 @@ Five philosophers around a table, one fork between each pair; each needs **both*
 
 **The deadlock**: if *all five* pick up their **left** fork simultaneously, every fork is held, and everyone waits forever for their right fork. This satisfies all four **Coffman conditions** — mutual exclusion (forks), hold-and-wait (holding left, waiting right), no preemption (can't steal a fork), and **circular wait** (P0→P1→P2→P3→P4→P0).
 
-Fixes all target **circular wait**, the breakable condition:
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Five philosophers each hold one fork and wait for the fork the next one holds, forming a cycle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Everyone holds left, everyone waits right</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.2,67.8 176.3,94.0"/>
+  <path d="M182.0,98.1L174.0,97.3L178.7,90.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="192.0,128.9 178.2,171.4"/>
+  <path d="M176.0,178.1L174.4,170.2L182.0,172.7Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="149.8,197.1 105.2,197.1"/>
+  <path d="M98.2,197.1L105.2,193.1L105.2,201.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="72.0,178.1 58.2,135.6"/>
+  <path d="M56.0,128.9L62.0,134.3L54.4,136.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,98.1 102.2,71.9"/>
+  <path d="M107.8,67.8L104.5,75.1L99.8,68.6Z" fill="var(--accent)"/>
+  <circle cx="124.0" cy="56.0" r="19" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="124.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P0</text>
+  <circle cx="198.2" cy="109.9" r="19" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="198.2" y="114.10000000000001" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <circle cx="169.8" cy="197.1" r="19" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="169.8" y="201.29999999999998" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <circle cx="78.2" cy="197.1" r="19" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="78.2" y="201.29999999999998" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <circle cx="49.8" cy="109.9" r="19" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="49.8" y="114.10000000000001" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <text x="124" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">arrow:</text>
+  <text x="124" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for</text>
+  <text x="238" y="62" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Deadlock</text>
+  <text x="238" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Pn holds fork n and</text>
+  <text x="238" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wants the next fork,</text>
+  <text x="238" y="111" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">held by its neighbour.</text>
+  <text x="238" y="146" text-anchor="start" font-size="12" font-weight="600" fill="currentColor">Fix: lowest fork first</text>
+  <text x="238" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">P4 needs forks 4 and 0.</text>
+  <text x="238" y="179" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">It now takes 0 before 4,</text>
+  <text x="238" y="195" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">so the ring has a gap.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One global order for all resources: a cycle cannot form.</text>
+</svg>
+```
+
+Most fixes target **circular wait**, the easiest condition to break (all-or-nothing breaks hold-and-wait instead):
 
 - **Resource ordering (best)**: number the forks; each philosopher always picks up the **lower-numbered fork first**. Now philosopher 4 grabs fork 0 before fork 4, breaking the cycle — someone always gets both.
 - **Limit concurrency**: allow at most **4** philosophers at the table at once (a counting semaphore = 4); with 4 competing for 5 forks, at least one can always eat.
@@ -6221,6 +9996,41 @@ The catch: if the **working set exceeds RAM**, you get constant faulting — **t
 
 By **time-slicing** (time-division multiplexing) — creating the *illusion* of concurrency by rapidly switching the few cores among many tasks.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four processes run while the other 96 are ready or blocked, moving between the three states" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 processes, 4 cores</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Running: 4, one per core</text>
+  <rect x="14" y="50" width="87" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.5" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 0</text>
+  <rect x="109" y="50" width="87" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.5" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 1</text>
+  <rect x="204" y="50" width="87" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="247.5" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 2</text>
+  <rect x="299" y="50" width="87" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.5" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core 3</text>
+  <rect x="14" y="146" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94" y="164" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ready queue</text>
+  <text x="94" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wants a core</text>
+  <rect x="226" y="146" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306" y="164" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Blocked</text>
+  <text x="306" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waiting on I/O</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,146.0 40.0,89.0"/>
+  <path d="M40.0,82.0L44.0,89.0L36.0,89.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,82.0 130.0,139.0"/>
+  <path d="M130.0,146.0L126.0,139.0L134.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,82.0 306.0,139.0"/>
+  <path d="M306.0,146.0L302.0,139.0L310.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,168.0 181.0,168.0"/>
+  <path d="M174.0,168.0L181.0,164.0L181.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="48" y="108" text-anchor="start" font-size="11.5" fill="var(--accent)">picked</text>
+  <text x="138" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time slice ends</text>
+  <text x="298" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">asks for I/O</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">I/O completes</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The other 96 sit in the two lower boxes.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Thousands of switches a second make them all seem to run.</text>
+</svg>
+```
+
 - Only **4 tasks truly run at any instant** (one per core). The other 96 are in the **ready queue** (runnable) or **blocked** (waiting on I/O).
 - The **scheduler** picks which ready task each core runs next. On a timer **interrupt** (say every few ms — the **time quantum**) or when a task **blocks** on I/O, the kernel performs a **context switch**: save the current task's registers/PC, pick another from the ready queue (Linux CFS picks the one with least virtual runtime for fairness), restore its state, resume it.
 - Because switches happen thousands of times per second, each task makes steady progress and *appears* continuous to the user — like a chef tending many pots, stirring each briefly in rotation.
@@ -6253,6 +10063,41 @@ A **container** is really just Linux processes with restricted views: **namespac
 
 Processes have **separate address spaces**, so they can't just share a variable — they need **IPC**. The main mechanisms, and when to use each:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Shared memory maps one physical page into two processes, a pipe copies bytes through the kernel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Share the page, or send it through the kernel</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Shared memory: fastest</text>
+  <rect x="14" y="52" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process A</text>
+  <rect x="290" y="52" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process B</text>
+  <rect x="142" y="52" width="116" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same page</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="117.0,68.0 135.0,68.0"/>
+  <path d="M142.0,68.0L135.0,72.0L135.0,64.0Z" fill="var(--accent)"/>
+  <path d="M110.0,68.0L117.0,64.0L117.0,72.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="283.0,68.0 265.0,68.0"/>
+  <path d="M258.0,68.0L265.0,64.0L265.0,72.0Z" fill="var(--accent)"/>
+  <path d="M290.0,68.0L283.0,72.0L283.0,64.0Z" fill="var(--accent)"/>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read and write directly. You add the locking.</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pipe, queue or socket: safer</text>
+  <rect x="14" y="148" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process A</text>
+  <rect x="290" y="148" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Process B</text>
+  <rect x="146" y="148" width="108" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel buffer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,164.0 139.0,164.0"/>
+  <path d="M146.0,164.0L139.0,168.0L139.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,164.0 283.0,164.0"/>
+  <path d="M290.0,164.0L283.0,168.0L283.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy in</text>
+  <text x="270" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy out</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The kernel does the syncing, at the cost of copies.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only sockets also reach another machine.</text>
+</svg>
+```
+
 - **Shared memory** — the OS maps the **same physical pages** into both address spaces; they read/write it directly. **Fastest** (no kernel copy after setup) but you must add your **own synchronization** (semaphores/mutexes) — it's just shared bytes. Use for high-bandwidth data exchange.
 - **Pipes / FIFOs** — a unidirectional byte stream; anonymous pipes between parent/child, named FIFOs between unrelated processes. Simple, the kernel handles buffering/sync. Use for streaming/producer-consumer.
 - **Message queues** — discrete messages with boundaries preserved, kernel-managed. Use for structured, decoupled messaging.
@@ -6275,6 +10120,41 @@ Both switch the CPU into kernel mode, but their **origin and timing** differ fun
 | Purpose | request a kernel service | notify the CPU of an external event |
 | Example | `read()`, `write()`, `open()` | disk done, packet arrived, timer tick, keypress |
 | Predictable? | yes — you called it | no — arrives whenever the device is ready |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A system call enters the kernel at a chosen instruction, an interrupt arrives from a device at any time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You ask, or the hardware tells</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">System call: synchronous</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Interrupt: asynchronous</text>
+  <rect x="14" y="52" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">program</text>
+  <rect x="276" y="52" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">program</text>
+  <rect x="140" y="86" width="120" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">does the read</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,65.0 132.0,65.0 132.0,99.0 133.0,99.0"/>
+  <path d="M140.0,99.0L133.0,103.0L133.0,95.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,99.0 268.0,99.0 268.0,65.0 269.0,65.0"/>
+  <path d="M276.0,65.0L269.0,69.0L269.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read() is right here in the code</text>
+  <rect x="14" y="160" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">program</text>
+  <rect x="276" y="160" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">program</text>
+  <rect x="140" y="194" width="120" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="211.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">device handler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,173.0 132.0,173.0 132.0,207.0 133.0,207.0"/>
+  <path d="M140.0,207.0L133.0,211.0L133.0,203.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,207.0 268.0,207.0 268.0,173.0 269.0,173.0"/>
+  <path d="M276.0,173.0L269.0,177.0L269.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the program is paused, then resumed, unaware</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,162.0 224.0,187.0"/>
+  <path d="M224.0,194.0L220.0,187.0L228.0,187.0Z" fill="var(--accent)"/>
+  <text x="224" y="156" text-anchor="middle" font-size="11.5" fill="var(--accent)">disk done</text>
+  <text x="14" y="103" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel mode</text>
+  <text x="14" y="211" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kernel mode</text>
+</svg>
+```
 
 A **system call** is a **trap** (a *synchronous* exception): your code deliberately executes a trap instruction to enter the kernel and ask for something. It happens exactly where you put it.
 

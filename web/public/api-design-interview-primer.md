@@ -184,7 +184,7 @@ Why it matters:
 Bad:
 
 ```json
-{ "usr_id": 42, "pwd_hash": "…", "flag7": 1, "created_ts": 1719792000 }
+{ "usr_id": 42, "pwd_hash": "…", "flag7": 1, "created_ts": 1782864000 }
 ```
 
 Good:
@@ -243,6 +243,44 @@ The mental test for any change: *"Would a client written against the previous ve
 
 API-first means you **design and agree the contract before writing implementation** — typically by authoring an OpenAPI (or GraphQL SDL / protobuf) spec, reviewing it with consumers, and only then building server and clients against it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A spec is reviewed and agreed, then clients and backend build in parallel against it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API-first: agree the contract, then build</text>
+  <rect x="14" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Write spec</text>
+  <rect x="140" y="32" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Review it</text>
+  <rect x="276" y="32" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Contract</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,46.0 133.0,46.0"/>
+  <path d="M140.0,46.0L133.0,50.0L133.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,46.0 269.0,46.0"/>
+  <path d="M276.0,46.0L269.0,50.0L269.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with consumers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,60.0 331.0,97.0"/>
+  <path d="M331.0,104.0L327.0,97.0L335.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,88.0 104.0,88.0 104.0,97.0"/>
+  <path d="M104.0,104.0L100.0,97.0L108.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="104" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="122.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Clients use a mock server</text>
+  <rect x="206" y="104" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="122.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Backend implements it</text>
+  <text x="200" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both at once: nobody waits.</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The same spec also generates</text>
+  <rect x="14" y="190" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="206.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">docs</text>
+  <rect x="141" y="190" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="206.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">server stubs</text>
+  <rect x="268" y="190" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="206.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">client SDKs</text>
+  <rect x="78" y="220" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="137.0" y="236.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mock servers</text>
+  <rect x="205" y="220" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="236.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">contract tests</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Disagreements surface in a cheap spec review.</text>
+</svg>
+```
+
 Why teams do it:
 
 - **Parallel work** — once the contract is frozen, frontend/mobile/partner teams build against a mock server while the backend implements; nobody waits.
@@ -284,6 +322,41 @@ The boundary decision is: **how much should a client have to know about your int
 
 Draw the boundary at **intent, not mechanism**. `POST /v1/payments` says what the caller wants; it hides whether you use Stripe or Adyen, one table or three, sync or a queued job. If instead you expose `POST /v1/insert_payment_row` or force the client to first call `/reserve`, then `/charge`, then `/commit`, you've coupled them to your implementation and every internal change ripples outward.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="A leaky API makes the client run three steps; an intent endpoint hides them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Draw the boundary at intent, not mechanism</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leaky: the client runs your workflow</text>
+  <rect x="14" y="82" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="210" y="52" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="265.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. /reserve</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,96.0 203.3,66.9"/>
+  <path d="M210.0,65.0L204.3,70.7L202.2,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="84" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="265.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. /charge</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,96.0 203.0,96.9"/>
+  <path d="M210.0,97.0L203.0,100.9L203.0,92.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="116" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="265.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. /commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,96.0 203.3,127.0"/>
+  <path d="M210.0,129.0L202.2,130.9L204.4,123.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Right height: the client says what it wants</text>
+  <rect x="14" y="200" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="122" y="200" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="187.0" y="218.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">POST /v1/payments</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,214.0 115.0,214.0"/>
+  <path d="M122.0,214.0L115.0,218.0L115.0,210.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,214.0 263.0,214.0"/>
+  <path d="M270.0,214.0L263.0,218.0L263.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="180" width="118" height="68" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="329" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stripe or Adyen</text>
+  <text x="329" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 table or 3</text>
+  <text x="329" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sync or queued</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Test: can you rewrite the dashed part unnoticed?</text>
+</svg>
+```
+
 Two failure modes:
 
 - **Too low-level (leaky):** the API mirrors internal steps/tables; clients orchestrate your workflow; you can't refactor.
@@ -322,12 +395,51 @@ The fix at scale isn't just patching endpoints — it's **governance**: a writte
 
 Sometimes you must break it — a security flaw in the shape, a legally required change, a design that's actively harmful. The goal isn't "never break," it's **never break clients silently or abruptly.**
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Prefer an additive change; otherwise version, announce, signal, wait, and only then remove" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Breaking a contract responsibly</text>
+  <rect x="14" y="32" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Can it be additive?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,46.0 229.0,46.0"/>
+  <path d="M236.0,46.0L229.0,50.0L229.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214" y="40" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="242" y="43" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">add the new field,</text>
+  <text x="242" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep the old one</text>
+  <text x="112" y="76" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,60.0 104.0,73.0"/>
+  <path d="M104.0,80.0L100.0,73.0L108.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="80" width="180" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ship /v2</text>
+  <text x="204" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep /v1 running, unchanged</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,104.0 104.0,117.0"/>
+  <path d="M104.0,124.0L100.0,117.0L108.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="124" width="180" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Announce, measure</text>
+  <text x="204" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">guide, and who is still on /v1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,148.0 104.0,161.0"/>
+  <path d="M104.0,168.0L100.0,161.0L108.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="168" width="180" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signal in-band</text>
+  <text x="204" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Deprecation, Sunset headers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,192.0 104.0,205.0"/>
+  <path d="M104.0,212.0L100.0,205.0L108.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="212" width="180" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="228.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wait</text>
+  <text x="204" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">public APIs: months to years</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,236.0 104.0,249.0"/>
+  <path d="M104.0,256.0L100.0,249.0L108.0,249.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="256" width="180" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="272.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Remove</text>
+  <text x="204" y="272" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">answer 410 Gone</text>
+</svg>
+```
+
 Responsible breaking, in order:
 
 1. **Prefer additive change** — can you achieve the goal by adding a new field/endpoint and leaving the old one working? Usually yes.
 2. **If truly breaking, version it** — introduce `/v2` (or a new media type) and keep `/v1` running. Don't mutate `/v1` semantics under existing clients.
 3. **Announce and instrument** — publish a changelog and migration guide, and measure who's still on the old path so you know the blast radius.
-4. **Signal deprecation in-band** — `Deprecation: true` and a `Sunset: <date>` header on the old responses so clients (and their monitoring) see it.
+4. **Signal deprecation in-band** — a `Deprecation: @<unix-time>` and a `Sunset: <date>` header on the old responses so clients (and their monitoring) see it.
 5. **Give a real timeline** — public APIs get months to years; partner APIs get negotiated windows; internal APIs can be days with coordination.
 6. **Only then remove**, ideally returning `410 Gone` for the retired resource so it's unambiguous.
 
@@ -336,6 +448,50 @@ The anti-pattern is the silent break: quietly changing a field's type or an endp
 ### Q15. How do you decide the right granularity for resources and endpoints?
 
 Granularity is a coupling/chattiness tradeoff. Too **fine-grained** (many tiny endpoints, or forcing several calls per task) makes clients chatty, slow over the network, and coupled to your workflow steps. Too **coarse-grained** (one mega-endpoint with dozens of flags) is hard to cache, hard to authorize, and astonishing to use.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Too fine needs five calls, too coarse is one flag-laden endpoint, the middle uses one call with expansion" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Granularity: count the calls per screen</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Too fine: chatty</text>
+  <rect x="14" y="60" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Screen</text>
+  <rect x="214" y="38" width="60" height="13" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,74.0 207.2,46.0"/>
+  <path d="M214.0,44.5L208.1,49.9L206.3,42.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="54" width="60" height="13" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,74.0 207.0,61.2"/>
+  <path d="M214.0,60.5L207.5,65.2L206.6,57.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="70" width="60" height="13" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,74.0 207.0,76.4"/>
+  <path d="M214.0,76.5L206.9,80.4L207.1,72.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="86" width="60" height="13" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,74.0 207.1,91.5"/>
+  <path d="M214.0,92.5L206.5,95.5L207.6,87.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="102" width="60" height="13" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,74.0 207.2,106.7"/>
+  <path d="M214.0,108.5L206.2,110.6L208.3,102.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="284" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5 sequential</text>
+  <text x="284" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">round trips</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Too coarse: one mega-endpoint</text>
+  <rect x="14" y="156" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Screen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,170.0 123.0,170.0"/>
+  <path d="M130.0,170.0L123.0,174.0L123.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="154" width="144" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dozens of flags</text>
+  <text x="284" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hard to cache</text>
+  <text x="284" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and authorize</text>
+  <text x="14" y="216" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Balanced: a noun, shaped on request</text>
+  <rect x="14" y="228" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Screen</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,242.0 123.0,242.0"/>
+  <path d="M130.0,242.0L123.0,246.0L123.0,238.0Z" fill="var(--accent)"/>
+  <rect x="130" y="228" width="184" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222.0" y="246.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">/orders?expand=customer</text>
+  <text x="324" y="246" text-anchor="start" font-size="11.5" fill="var(--accent)">one call</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Model what the consumer is doing, not your tables.</text>
+</svg>
+```
 
 Heuristics I use:
 
@@ -355,6 +511,30 @@ Both are half right, and the answer is to **name the two forces and pick per-sur
 - **Client-shaping** gives great DX for a specific consumer (one screen, one call, exactly the fields it needs). Its risk is a bespoke, un-reusable surface that couples the API to one UI and multiplies as clients multiply.
 
 Resolution: **keep a clean, domain-oriented, resource-based core API — and add client-shaped surfaces as a separate layer when a specific consumer needs it.** That layer is the **Backend-for-Frontend (BFF)** or a gateway that aggregates/reshapes the core resources for, say, the mobile app. The core stays reusable and evolvable; the BFF absorbs client-specific optimization and can change with the UI without polluting the shared contract.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A mobile backend-for-frontend reshapes a shared, domain-oriented core API" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Give each force its own layer</text>
+  <rect x="40" y="34" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mobile app</text>
+  <rect x="230" y="34" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="295.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Other clients</text>
+  <rect x="40" y="100" width="130" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mobile BFF</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,62.0 105.0,93.0"/>
+  <path d="M105.0,100.0L101.0,93.0L109.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="85" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">one call per screen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,130.0 105.0,165.0"/>
+  <path d="M105.0,172.0L101.0,165.0L109.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">aggregates, reshapes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,62.0 295.0,165.0"/>
+  <path d="M295.0,172.0L291.0,165.0L299.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="172" width="320" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core API: domain resources</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The BFF changes with its screen.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The core stays reusable and evolves on its own.</text>
+</svg>
+```
 
 The meta-point for the interviewer: don't resolve it by winning the argument, resolve it by recognizing they're optimizing different variables (reusability/evolvability vs per-client DX) and giving each its own layer. That's the same abstraction/coupling reasoning from the boundary question applied to team disagreement.
 
@@ -457,6 +637,36 @@ The practical payoff: because the interface is uniform and stateless, REST APIs 
 
 Statelessness means **the server keeps no per-client session state between requests** — each request carries its own auth and context, so the server can process it without remembering the last one. Note it does *not* mean the server is stateless overall; your database (resource state) is fine. What's forbidden is conversational/session state on the server tied to a specific client across calls.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Requests that carry their own context can go to any node, so a dead node loses nothing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stateless: any node can answer</text>
+  <rect x="14" y="92" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,107.0 175.0,107.0"/>
+  <path d="M182.0,107.0L175.0,111.0L175.0,103.0Z" fill="var(--accent)"/>
+  <text x="137" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every request:</text>
+  <text x="137" y="99" text-anchor="middle" font-size="11.5" fill="var(--accent)">token, params</text>
+  <rect x="182" y="76" width="66" height="62" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Load</text>
+  <text x="215" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">balancer</text>
+  <rect x="296" y="34" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node 1</text>
+  <rect x="296" y="93" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="341.0" y="111.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Node 2 down</text>
+  <rect x="296" y="152" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,90.0 290.6,54.5"/>
+  <path d="M296.0,50.0L293.2,57.6L288.1,51.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,124.0 290.6,159.5"/>
+  <path d="M296.0,164.0L288.1,162.6L293.2,156.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="248.0,107.0 289.0,107.0"/>
+  <path d="M296.0,107.0L289.0,111.0L289.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A node dies: no session is lost, the next one answers.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data in the database is fine. What is forbidden is</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one client's session kept in one server's memory.</text>
+</svg>
+```
+
 What it buys you:
 
 - **Horizontal scalability** — any server instance can handle any request, because none of them hold client-specific memory. You can add/remove nodes and load-balance freely without sticky sessions.
@@ -489,6 +699,25 @@ The elegance: a small fixed set of verbs applies to an unlimited set of nouns, s
 
 The RMM is a **0–3 ladder describing how fully an API uses REST's mechanisms** — a useful diagnostic, not a compliance score.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four levels from one endpoint up to hypermedia, with level two marked as where most APIs stop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The Richardson ladder</text>
+  <rect x="14" y="176" width="264" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="193" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0  One endpoint</text>
+  <text x="26" y="210" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">POST /api, the action is in the body</text>
+  <rect x="50" y="128" width="264" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62" y="145" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1  Resources</text>
+  <text x="62" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">many URIs, but still POST everything</text>
+  <rect x="86" y="80" width="264" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98" y="97" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2  Verbs and status codes</text>
+  <text x="98" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">GET, PUT, DELETE; 201, 404, 409</text>
+  <rect x="122" y="32" width="264" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134" y="49" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3  Hypermedia links</text>
+  <text x="134" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">responses say what you can do next</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Most good "REST" APIs stop at level 2, on purpose.</text>
+</svg>
+```
+
 - **Level 0 — The Swamp of POX (Plain Old XML/JSON).** One endpoint, one method; everything is `POST /api` with the action in the body. This is RPC tunneled over HTTP (SOAP-style). No resources, no HTTP semantics.
 - **Level 1 — Resources.** You break the surface into multiple resources with their own URIs (`/orders/9`, `/users/42`) instead of one endpoint — but you still `POST` everything. You've adopted nouns.
 - **Level 2 — HTTP verbs + status codes.** You use `GET`/`POST`/`PUT`/`PATCH`/`DELETE` with their proper semantics and return meaningful status codes (`201`, `404`, `409`). **This is where the vast majority of good "REST" APIs live** — Stripe, GitHub, etc., are essentially L2.
@@ -515,6 +744,34 @@ HATEOAS (Hypermedia As The Engine Of Application State) is REST level 3: **respo
 
 The theoretical appeal is real: clients become loosely coupled to URL structure (the server can move endpoints), and available actions are state-driven (a shipped order simply wouldn't include a `cancel` link).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A paid order offers a cancel link while a shipped order does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HATEOAS: the state decides the links</text>
+  <rect x="14" y="34" width="180" height="148" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order ord_9</text>
+  <text x="104" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status: paid</text>
+  <text x="28" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">_links</text>
+  <rect x="74" y="82" width="106" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="127.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">self</text>
+  <rect x="74" y="112" width="106" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="127.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refund</text>
+  <rect x="74" y="142" width="106" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="127.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cancel</text>
+  <rect x="206" y="34" width="180" height="148" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order ord_9</text>
+  <text x="296" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status: shipped</text>
+  <text x="220" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">_links</text>
+  <rect x="266" y="82" width="106" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">self</text>
+  <rect x="266" y="112" width="106" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refund</text>
+  <rect x="266" y="142" width="106" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="319.0" y="158.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no cancel link</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The client follows links instead of building URLs.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In practice most clients hardcode URLs and ignore them.</text>
+</svg>
+```
+
 Why almost nobody fully implements it:
 
 - **Clients don't consume it that way.** Most SDKs and frontends hardcode URLs from docs and ignore embedded links, so the decoupling benefit never materializes.
@@ -539,6 +796,35 @@ GET    /v1/orders/ord_9           # item
 PATCH  /v1/users/usr_42/profile   # singleton sub-resource (one profile per user)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A collection holds many items with ids; a singleton has exactly one instance and no id" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How many are there under the parent?</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">More than one</text>
+  <rect x="20" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v1/orders</text>
+  <text x="100" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET lists, POST creates</text>
+  <rect x="20" y="134" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/ord_9</text>
+  <rect x="106" y="134" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/ord_…</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.0,106.0 57.0,127.0"/>
+  <path d="M57.0,134.0L53.0,127.0L61.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="143.0,106.0 143.0,127.0"/>
+  <path d="M143.0,134.0L139.0,127.0L147.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each item needs an id</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exactly one</text>
+  <rect x="220" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v1/users/usr_42</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,80.0 300.0,127.0"/>
+  <path d="M300.0,134.0L296.0,127.0L304.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="134" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/settings</text>
+  <text x="300" y="182" text-anchor="middle" font-size="11.5" fill="var(--accent)">no id: GET, PUT</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/users/42/settings/1 forces an id onto</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">something that only ever has one instance.</text>
+</svg>
+```
+
 The decision rule: **is there naturally more than one under the parent?** More than one → collection with ids. Exactly one → singleton, no id. A common mistake is forcing an id onto something singular (`/users/42/settings/1`) or, conversely, treating a genuine collection as a singleton and cramming multiplicity into query flags. Pick the shape that matches the cardinality of the domain.
 
 ### Q7. How do you model relationships and nested resources? When should you NOT nest?
@@ -556,6 +842,34 @@ Nesting is right when the child **belongs to** the parent and you rarely need it
 - **Cap nesting at ~one level.** `/users/42/orders/9/items/3/refunds/2` is unusable and couples clients to the whole hierarchy. Once past one level, expose the child as a top-level resource: `GET /v1/orders/ord_9` directly, or `GET /v1/refunds/ref_2`.
 - **If the child is independently addressable, give it a top-level collection** and reference the parent by id or filter: `GET /v1/orders?user_id=usr_42` instead of (or alongside) `/users/42/orders`.
 - **Many-to-many** relationships are usually better as a top-level resource or a link, not nesting.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A four-level nested path is cut after one level; deeper children get their own top-level address" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nest one level, then go top-level</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Too deep</text>
+  <rect x="14" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/users/42</text>
+  <rect x="109" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/orders/9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,66.0 109.0,66.0"/>
+  <rect x="204" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="247.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/items/3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,66.0 204.0,66.0"/>
+  <rect x="299" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="342.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/refunds/2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,66.0 299.0,66.0"/>
+  <text x="200" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every client is tied to the whole chain.</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One level, for what the parent owns</text>
+  <rect x="14" y="138" width="250" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v1/orders/ord_9/line_items</text>
+  <text x="14" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Its own identity: its own address</text>
+  <rect x="14" y="202" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="220.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">/v1/refunds/ref_2</text>
+  <rect x="164" y="202" width="222" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="275.0" y="220.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v1/orders?user_id=usr_42</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Point back to the parent with an id or a filter.</text>
+</svg>
+```
 
 Rule of thumb: **nest to express clear ownership one level deep; link (by id/URL) or filter for everything else.** This keeps URIs short, resources independently retrievable, and the API evolvable — a resource with its own top-level URI can change owners without breaking its address.
 
@@ -647,6 +961,38 @@ REST is a great default but a poor fit in several cases, and knowing the boundar
 - **Streaming / real-time.** REST is request-response. For server push or continuous streams, use **WebSockets**, **Server-Sent Events**, or **gRPC streaming**; for high-throughput event flows, a message queue / pub-sub.
 - **Fire-and-forget / event-driven integration.** For "tell me when X happens" across systems, **webhooks** or an event bus (async) fit better than polling a REST endpoint.
 - **Complex transactions / actions that aren't resources.** A workflow-heavy, action-oriented domain can be more honestly modeled as RPC than contorted into fake resources.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="REST at the public edge, gRPC between internal services, webhooks for async events" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Often the answer is several styles</text>
+  <rect x="14" y="92" width="92" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Public,</text>
+  <text x="60" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">partners</text>
+  <rect x="170" y="36" width="104" height="164" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="222" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your system</text>
+  <rect x="178" y="98" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service A</text>
+  <rect x="178" y="160" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="106.0,114.0 171.0,114.0"/>
+  <path d="M178.0,114.0L171.0,118.0L171.0,110.0Z" fill="var(--accent)"/>
+  <text x="138" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">REST</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,137.0 222.0,153.0"/>
+  <path d="M222.0,160.0L218.0,153.0L226.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M222.0,130.0L226.0,137.0L218.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214" y="149" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">gRPC</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="266.0,114.0 301.0,114.0"/>
+  <path d="M308.0,114.0L301.0,118.0L301.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="308" y="92" width="80" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Other</text>
+  <text x="348" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">systems</text>
+  <text x="338" y="82" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">webhooks</text>
+  <text x="338" y="154" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">"tell me when</text>
+  <text x="338" y="169" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">X happens"</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Diverse client shapes: consider GraphQL.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Real-time push: WebSockets, SSE or gRPC streaming.</text>
+</svg>
+```
 
 The framing I'd give: REST optimizes for a uniform, cacheable, evolvable resource interface over a network you don't control (public/partner). When your constraints are *diverse client shapes* (→ GraphQL), *internal performance + typing* (→ gRPC), or *real-time/async* (→ streaming/webhooks/queues), pick the style that matches. Often the answer is "both": REST at the public edge, gRPC internally, webhooks for async events.
 
@@ -856,7 +1202,7 @@ These are the workhorse 4xx codes, and collapsing them into "just use 400" throw
 - **401 Unauthorized** — *unauthenticated*: no or invalid credentials. "I don't know who you are." Client should authenticate (or refresh the token). Missing/expired `Authorization` header.
 - **403 Forbidden** — *authenticated but not allowed*: "I know who you are, and you can't do this." Re-auth won't help. A viewer trying `DELETE /v1/orders/ord_9` they don't own.
 - **404 Not Found** — the resource doesn't exist (or you're deliberately hiding its existence from an unauthorized caller). `GET /v1/orders/ord_999`.
-- **409 Conflict** — the request conflicts with *current state*: a version mismatch (optimistic lock), a duplicate unique key, deleting something with dependents. `POST /v1/users` with an email that already exists, or a `PUT` whose `If-Match` version is stale.
+- **409 Conflict** — the request conflicts with *current state*: a version mismatch (optimistic lock), a duplicate unique key, deleting something with dependents. `POST /v1/users` with an email that already exists, or a `PUT` whose body carries a stale version number (a stale `If-Match` header is `412`).
 - **422 Unprocessable Entity** — the request is *well-formed and parseable but semantically invalid*: fails business validation. Syntax fine, meaning wrong. `POST /v1/orders { "quantity": -3 }` — valid JSON, invalid value.
 
 The `400` vs `422` line trips people up: **`400` = I couldn't parse it; `422` = I parsed it fine but the values are invalid.** And `401` vs `403`: **`401` = who are you; `403` = I know you, no.** Using the precise code lets the client branch correctly — re-auth on `401`, give up/escalate on `403`, fix-and-resend on `400`/`422`, resolve state on `409` — without parsing your prose.
@@ -898,6 +1244,37 @@ Three often-underused codes that make an API cleaner:
 POST /v1/videos/vid_3/transcode  → 202 Accepted
 Location: /v1/videos/vid_3/transcode-jobs/job_7
 # client later: GET /v1/.../job_7 → { "status": "processing" | "done" }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A client posts a job, gets 202 with a status address, and polls it until done" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">202 Accepted: not done yet, so poll</text>
+  <rect x="15.0" y="30" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,56.0 60.0,226.0"/>
+  <rect x="295.0" y="30" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,56.0 340.0,226.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,80.0 333.0,80.0"/>
+  <path d="M340.0,80.0L333.0,84.0L333.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST …/vid_3/transcode</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,110.0 67.0,110.0"/>
+  <path d="M60.0,110.0L67.0,106.0L67.0,114.0Z" fill="var(--accent)"/>
+  <text x="200.0" y="104" text-anchor="middle" font-size="11.5" fill="var(--accent)">202 Accepted, Location: …/job_7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,146.0 333.0,146.0"/>
+  <path d="M340.0,146.0L333.0,150.0L333.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET …/job_7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,170.0 67.0,170.0"/>
+  <path d="M60.0,170.0L67.0,166.0L67.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status: processing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,200.0 333.0,200.0"/>
+  <path d="M340.0,200.0L333.0,204.0L333.0,196.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET …/job_7, later</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,222.0 67.0,222.0"/>
+  <path d="M60.0,222.0L67.0,218.0L67.0,226.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status: done</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The Location is a status resource, not the finished result.</text>
+</svg>
 ```
 
 - **`204 No Content`** — "Success, and there's deliberately **no body** to return." Ideal for a `DELETE` that succeeded (`DELETE /v1/orders/ord_9 → 204`), or a `PUT`/`PATCH` where the client doesn't need the updated representation back. The client should send/expect no response body. (Don't use `204` if you *do* want to return the updated object — use `200` + body then.)
@@ -983,6 +1360,39 @@ If-None-Match: "v3"
 
 This saves transferring the body when nothing changed — the server only re-sends if the ETag no longer matches.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A conditional GET returns 304 with no body when the ETag still matches and 200 with a new ETag when it does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ETag: send the body only if it changed</text>
+  <rect x="15.0" y="30" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,56.0 60.0,252.0"/>
+  <rect x="295.0" y="30" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,56.0 340.0,252.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,78.0 333.0,78.0"/>
+  <path d="M340.0,78.0L333.0,82.0L333.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /v1/orders/ord_9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,102.0 67.0,102.0"/>
+  <path d="M60.0,102.0L67.0,98.0L67.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, ETag "v3", full body</text>
+  <text x="200" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Later, if nothing changed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,152.0 333.0,152.0"/>
+  <path d="M340.0,152.0L333.0,156.0L333.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET, If-None-Match: "v3"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,176.0 67.0,176.0"/>
+  <path d="M60.0,176.0L67.0,172.0L67.0,180.0Z" fill="var(--accent)"/>
+  <text x="200.0" y="170" text-anchor="middle" font-size="11.5" fill="var(--accent)">304 Not Modified, no body</text>
+  <text x="200" y="202" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Later, if it changed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,226.0 333.0,226.0"/>
+  <path d="M340.0,226.0L333.0,230.0L333.0,222.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET, If-None-Match: "v3"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,250.0 67.0,250.0"/>
+  <path d="M60.0,250.0L67.0,246.0L67.0,254.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, ETag "v4", new body</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On writes, If-Match turns the same tag into a version check.</text>
+</svg>
+```
+
 **2. Optimistic concurrency (lost-update prevention) — `If-Match`:**
 
 ```http
@@ -1015,6 +1425,46 @@ If-Match: "v3"
 { …full order… }       → 412 Precondition Failed
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Two clients read version 3; the first write succeeds, the second is rejected with 412" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">If-Match stops the silent overwrite</text>
+  <rect x="14.0" y="30" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="56.0,56.0 56.0,256.0"/>
+  <rect x="158.0" y="30" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ord_9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,56.0 200.0,256.0"/>
+  <rect x="302.0" y="30" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="344.0,56.0 344.0,256.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,80.0 63.0,80.0"/>
+  <path d="M56.0,80.0L63.0,76.0L63.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128.0" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ETag "v3"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,80.0 337.0,80.0"/>
+  <path d="M344.0,80.0L337.0,84.0L337.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="272.0" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ETag "v3"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,112.0 193.0,112.0"/>
+  <path d="M200.0,112.0L193.0,116.0L193.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128.0" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PUT If-Match v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,138.0 63.0,138.0"/>
+  <path d="M56.0,138.0L63.0,134.0L63.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128.0" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, now "v4"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,168.0 207.0,168.0"/>
+  <path d="M200.0,168.0L207.0,164.0L207.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="272.0" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PUT If-Match v3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,194.0 337.0,194.0"/>
+  <path d="M344.0,194.0L337.0,198.0L337.0,190.0Z" fill="var(--accent)"/>
+  <text x="272.0" y="188" text-anchor="middle" font-size="11.5" fill="var(--accent)">412: stale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,224.0 337.0,224.0"/>
+  <path d="M344.0,224.0L337.0,228.0L337.0,220.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="272.0" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">re-fetch: "v4"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,252.0 207.0,252.0"/>
+  <path d="M200.0,252.0L207.0,248.0L207.0,256.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="272.0" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PUT If-Match v4</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B re-applies its change on top of A's. Nothing is lost.</text>
+</svg>
+```
+
 Client B gets `412`, re-fetches (`v4`), reapplies its change on top, and retries. No update is silently lost — the second writer is forced to reconcile with the first.
 
 Why this over alternatives: **pessimistic locking** (client acquires a lock resource before editing) is heavier, requires lock lifecycle/timeout handling, and doesn't fit stateless REST well. `If-Match`/ETag is stateless, standard, and cache-friendly. The essentials to get right: the ETag must actually change whenever the resource changes (derive it from a version column or content hash), and you return `412 Precondition Failed` (or `428 Precondition Required` if you want to *mandate* clients send `If-Match`). This is the same ETag machinery as caching, reused for concurrency — one more example of leaning on HTTP semantics instead of hand-rolling a protocol.
@@ -1038,6 +1488,31 @@ ETag: "v7"
 
 When to make responses cacheable: **safe, `GET`-able, non-personalized, slowly-changing data** — product catalogs, reference data, public config. Cache those aggressively (`public, max-age=…`) and put a CDN in front. **Don't cache** (`no-store` or `private, no-cache`) for user-specific, sensitive, or rapidly-changing resources, and never cache non-safe methods.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="For 300 seconds the cache answers alone, then a cheap revalidation returns 304" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cache-Control: max-age=300 with an ETag</text>
+  <rect x="24" y="62" width="200" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="124.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fresh</text>
+  <rect x="224" y="62" width="150" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,112.0 381.0,112.0"/>
+  <path d="M388.0,112.0L381.0,116.0L381.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="24" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0 s</text>
+  <text x="224" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">300 s</text>
+  <text x="388" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">age</text>
+  <text x="124" y="48" text-anchor="middle" font-size="11.5" fill="var(--accent)">use the copy, no request</text>
+  <text x="299" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask the origin first</text>
+  <rect x="24" y="158" width="168" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If-None-Match: "v7"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,172.0 209.0,172.0"/>
+  <path d="M216.0,172.0L209.0,176.0L209.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="216" y="158" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">304: copy is still good</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">max-age means fewer requests. The ETag means</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">smaller responses once the copy is stale.</text>
+</svg>
+```
+
 The design mindset: caching is a first-class API feature, not an afterthought. Combining `Cache-Control: max-age` (freshness — skip the request entirely while fresh) with `ETag` + `If-None-Match` (validation — cheap `304` once stale) gives you both fewer requests and smaller responses. This sets up the performance/caching topic (CDN, compression, avoiding chatty APIs).
 
 ### Q14. Should a GET ever have side effects or a request body? Why does it matter?
@@ -1059,6 +1534,38 @@ These codes tell a client a resource has *moved* or *gone* — and the exact cod
 - **`301 Moved Permanently`** — the resource has a new canonical URI, permanently. Caches and clients should update their bookmarks/records to the `Location`. Use when you've genuinely relocated a resource or restructured URIs and want clients to migrate. `301` is cacheable and can be aggressively remembered, so only use it when it's truly permanent.
 - **`302 Found` / `307 Temporary Redirect`** — the resource is temporarily elsewhere; don't update stored URIs. Prefer **`307`** for APIs because it *preserves the method and body* (a `302` historically caused clients to switch a `POST` to a `GET` on redirect, which is a footgun for non-safe requests). `308 Permanent Redirect` is the method-preserving permanent version.
 - **`410 Gone`** — the resource *existed and has been intentionally removed*, permanently, and won't come back. Stronger and more informative than `404 Not Found` (which just says "not here," maybe never was). Use `410` to tell clients "stop asking — this is retired," e.g. a sunset endpoint after a deprecation window.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="After a 302 a client may resend a POST as a GET; a 307 keeps the method and body" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why APIs prefer 307 over 302</text>
+  <rect x="14" y="48" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">POST + body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,63.0 137.0,63.0"/>
+  <path d="M144.0,63.0L137.0,67.0L137.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="48" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">302 Found</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,63.0 263.0,63.0"/>
+  <path d="M270.0,63.0L263.0,67.0L263.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="48" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GET, no body</text>
+  <text x="200" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clients historically switched the method</text>
+  <rect x="14" y="138" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">POST + body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,153.0 137.0,153.0"/>
+  <path d="M144.0,153.0L137.0,157.0L137.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="138" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">307</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,153.0 263.0,153.0"/>
+  <path d="M270.0,153.0L263.0,157.0L263.0,149.0Z" fill="var(--accent)"/>
+  <rect x="270" y="138" width="116" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">POST + body</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">method and body are preserved</text>
+  <text x="64" y="38" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="328" y="38" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sent to the new URI</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">308 is the permanent version that keeps the method.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">410 means retired: stop asking.</text>
+</svg>
+```
 
 For API design specifically: automated clients don't "see" a redirect the way a user does, so redirects must be handled deliberately — many HTTP libraries follow `3xx` automatically, but not always preserving auth headers or method. So if you redirect API traffic, prefer method-preserving codes (`307`/`308`), and for a removed/deprecated endpoint, returning `410 Gone` (with a `Sunset`/deprecation note) is a cleaner, more honest signal than a bare `404`. This ties into the versioning/deprecation topic: `301`/`308` for "we moved it," `410` for "we retired it."
 
@@ -1111,6 +1618,37 @@ Content-Type: application/json
 
 # Retry after timeout: SAME key → server returns the SAME result, no new charge
 → 201 Created, Location: /v1/orders/ord_9, { "id":"ord_9", … }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="The first POST runs and stores its result; the retry with the same key gets the stored result" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An idempotency key makes the retry safe</text>
+  <rect x="14.0" y="30" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="56.0,56.0 56.0,232.0"/>
+  <rect x="208.0" y="30" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="250.0,56.0 250.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,80.0 243.0,80.0"/>
+  <path d="M250.0,80.0L243.0,84.0L243.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="153.0" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST, key 6f1c…</text>
+  <text x="262" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">create ord_9, charge</text>
+  <text x="262" y="112" text-anchor="start" font-size="11.5" fill="var(--accent)">save key and 201</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="250.0,124.0 167.0,124.0"/>
+  <path d="M160.0,124.0L167.0,120.0L167.0,128.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="148" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">✕</text>
+  <text x="152" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">201 lost: the client times out</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,182.0 243.0,182.0"/>
+  <path d="M250.0,182.0L243.0,186.0L243.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="153.0" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry, same key 6f1c…</text>
+  <text x="262" y="198" text-anchor="start" font-size="11.5" fill="var(--accent)">key seen: no charge,</text>
+  <text x="262" y="214" text-anchor="start" font-size="11.5" fill="var(--accent)">replay stored 201</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,226.0 63.0,226.0"/>
+  <path d="M56.0,226.0L63.0,222.0L63.0,230.0Z" fill="var(--accent)"/>
+  <text x="153.0" y="220" text-anchor="middle" font-size="11.5" fill="var(--accent)">201, ord_9</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two deliveries, one order, one charge.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the key, the retry is a second order.</text>
+</svg>
 ```
 
 Server-side mechanics: on receiving a request, look up the `Idempotency-Key`; if unseen, process and persist `(key → response)` atomically; if seen, return the stored response (or `409` if a request with that key is still in flight). Keys are scoped per endpoint/account and expire after a window (e.g. 24h).
@@ -1229,7 +1767,7 @@ Bad — mixed casing, float money, ambiguous date, leaked internals:
   "ID": 123,
   "Status": 2,
   "total": 49.99,
-  "created": 1719824764,
+  "created": 1782897164,
   "customerID": 456,
   "internal_fraud_score": 0.83,
   "_dbShardKey": "shard-7"
@@ -1270,6 +1808,38 @@ The distinction is load-bearing in `PATCH`. Consider:
 ```json
 { "nickname": null }   // clear the nickname
 {}                     // leave nickname untouched
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Sending null clears a stored nickname; leaving the key out keeps it; sending a value replaces it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PATCH: null and absent differ</text>
+  <text x="200" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stored before each request: nickname is "al"</text>
+  <text x="95" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PATCH body</text>
+  <text x="306" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stored after</text>
+  <rect x="14" y="74" width="162" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">{ "nickname": null }</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,88.0 219.0,88.0"/>
+  <path d="M226.0,88.0L219.0,92.0L219.0,84.0Z" fill="var(--accent)"/>
+  <rect x="226" y="74" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="261.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">empty</text>
+  <text x="306" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cleared</text>
+  <rect x="14" y="114" width="162" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">{ }</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,128.0 219.0,128.0"/>
+  <path d="M226.0,128.0L219.0,132.0L219.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="114" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="261.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"al"</text>
+  <text x="306" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">untouched</text>
+  <rect x="14" y="154" width="162" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">{ "nickname": "bo" }</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,168.0 219.0,168.0"/>
+  <path d="M226.0,168.0L219.0,172.0L219.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="154" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="261.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"bo"</text>
+  <text x="306" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replaced</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A parser that turns both into null cannot tell</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"clear this" from "leave it alone".</text>
+</svg>
 ```
 
 If you can't distinguish `null` from absent (many naive deserializers can't), you can't support "clear this field" vs "don't touch it." Document your stance per field, and be explicit in your schema (`nullable: true` in OpenAPI is separate from `required`).
@@ -1335,6 +1905,30 @@ Expanded:
   "id": "ord_123",
   "customer": { "id": "usr_456", "name": "alice", "email": "alice@acme.example.com" }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Without expansion the client makes two calls; with expand=customer it makes one larger call" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?expand trades round trips for size</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Default: small, cacheable, a second call</text>
+  <rect x="14" y="54" width="172" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="73" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: ord_123</text>
+  <text x="24" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">customer_id: usr_456</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,77.0 219.0,77.0"/>
+  <path d="M226.0,77.0L219.0,81.0L219.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="70" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GET</text>
+  <rect x="226" y="54" width="160" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236" y="73" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: usr_456</text>
+  <text x="236" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alice</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">?expand=customer: one call, bigger body</text>
+  <rect x="14" y="146" width="372" height="68" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: ord_123</text>
+  <text x="24" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">customer:</text>
+  <rect x="90" y="174" width="284" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: usr_456,  name: alice,  email: …</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cap the depth, or one request fans out</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">into unbounded queries behind it.</text>
+</svg>
 ```
 
 Design rules: cap expansion **depth** (one level, or an explicit allow-list like `expand=customer,customer.address`) to avoid unbounded fan-out and N+1 on your backend; keep the un-expanded form's field name predictable (`customer_id` → `customer`); and remember expansion couples cache lifetimes — the embedded customer may be staler or fresher than the order. For heavy aggregation across many relations, this is exactly where GraphQL starts to earn its keep.
@@ -1428,6 +2022,30 @@ Default to **flat**; nest only for genuine composition. Deep nesting hurts on th
 
 Nest when the child is **owned by and only meaningful within** the parent — `order.line_items`, `order.shipping_address`. Don't nest independent resources that have their own identity and lifecycle — a full `customer` object doesn't belong permanently inside every order; use `customer_id` + opt-in expansion instead.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="An order contains its line items and address, but only points to the customer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inline a value, link a reference</text>
+  <rect x="14" y="34" width="210" height="166" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order ord_123</text>
+  <rect x="28" y="66" width="182" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">line_items</text>
+  <rect x="28" y="106" width="182" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shipping_address</text>
+  <rect x="28" y="154" width="182" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="119.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">customer_id</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,169.0 269.0,169.0"/>
+  <path d="M276.0,169.0L269.0,173.0L269.0,165.0Z" fill="var(--accent)"/>
+  <rect x="276" y="146" width="110" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="165" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">customer</text>
+  <text x="331" y="182" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">own id, endpoint</text>
+  <text x="234" y="85" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no life outside</text>
+  <text x="234" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the order: nest it</text>
+  <text x="312" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">independent: link it,</text>
+  <text x="312" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">expand on demand</text>
+  <text x="119" y="248" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Default to flat.</text>
+</svg>
+```
+
 Rule of thumb: if a nested object has its own `id` and its own endpoint, it's a **reference** (link it, expand on demand); if it has no independent existence, it's a **value** (inline it). This keeps payloads shallow by default and lets clients pull depth only when they ask.
 
 ### Q13. Should a client be able to send fields your server doesn't recognize? How do you handle unknown fields?
@@ -1459,7 +2077,7 @@ Bad:
   "userId": 4021,
   "Name": "alice",
   "balance": 199.99,
-  "created": 1719824764,
+  "created": 1782897164,
   "passwordHash": "$2b$10$abc...",
   "is_deleted": false,
   "roles": "admin,user"
@@ -1492,6 +2110,35 @@ The verb dictates what the body means, which shapes the payload:
 | `PATCH` (partial) | Only the fields to change | Sparse — present keys are changed, absent keys untouched |
 
 The subtle one is `PUT` vs `PATCH` semantics around omission. `PUT` is a **replace** — if a client omits `nickname`, a strict `PUT` should treat it as cleared (that's what makes `PUT` idempotent). `PATCH` is a **merge** — an omitted `nickname` means "leave it alone," and `null` means "clear it." That's exactly why the null-vs-absent distinction (Q4) matters most in `PATCH`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The same body omits nickname; PUT clears it and PATCH keeps it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leave nickname out: PUT and PATCH differ</text>
+  <rect x="14" y="38" width="150" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89" y="32" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">stored</text>
+  <text x="24" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alice</text>
+  <text x="24" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nickname: al</text>
+  <rect x="236" y="38" width="150" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311" y="32" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">body sent</text>
+  <text x="246" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alicia</text>
+  <text x="246" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no nickname key</text>
+  <text x="89" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PUT: replace</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="89.0,128.0 89.0,143.0"/>
+  <path d="M89.0,150.0L85.0,143.0L93.0,143.0Z" fill="var(--accent)"/>
+  <rect x="14" y="150" width="150" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alicia</text>
+  <text x="24" y="190" text-anchor="start" font-size="11.5" fill="var(--accent)">nickname: null</text>
+  <text x="89" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">omitted means reset</text>
+  <text x="311" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PATCH: merge</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,128.0 311.0,143.0"/>
+  <path d="M311.0,150.0L307.0,143.0L315.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="150" width="150" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alicia</text>
+  <text x="246" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nickname: al</text>
+  <text x="311" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">omitted means keep</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So a PUT body must carry every writable field.</text>
+</svg>
+```
 
 ```http
 PATCH /v1/users/usr_456 HTTP/1.1
@@ -1634,6 +2281,40 @@ Content-Type: application/problem+json
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The fields of a problem+json body and who uses each one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One error body, several readers</text>
+  <rect x="14" y="30" width="164" height="190" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">problem+json</text>
+  <rect x="24" y="58" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">status</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,71.0 197.0,71.0"/>
+  <path d="M204.0,71.0L197.0,75.0L197.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">coarse handling</text>
+  <rect x="24" y="90" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="168.0,103.0 197.0,103.0"/>
+  <path d="M204.0,103.0L197.0,107.0L197.0,99.0Z" fill="var(--accent)"/>
+  <text x="210" y="107" text-anchor="start" font-size="11.5" fill="var(--accent)">the client branches on it</text>
+  <rect x="24" y="122" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">title, detail</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,135.0 197.0,135.0"/>
+  <path d="M204.0,135.0L197.0,139.0L197.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="139" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">shown to a human</text>
+  <rect x="24" y="154" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">errors[ ]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,167.0 197.0,167.0"/>
+  <path d="M204.0,167.0L197.0,171.0L197.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">which field, and why</text>
+  <rect x="24" y="186" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">request_id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,199.0 197.0,199.0"/>
+  <path d="M204.0,199.0L197.0,203.0L197.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="203" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quote to support, find in logs</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same shape everywhere, so a client writes one handler.</text>
+</svg>
+```
+
 The load-bearing parts: a **stable `code`** the client branches on; a human `detail`/`title` for display; the **HTTP status** for coarse handling; a `request_id` so a developer can quote it to support and I can find it in logs; and an **`errors` array** for field-level detail. Every endpoint returns this exact shape for every failure — that consistency is the whole point. A client writes one error handler, not one per endpoint.
 
 ### Q2. What is RFC 7807 (problem+json) and why use it instead of a homegrown format?
@@ -1659,6 +2340,33 @@ if (error.message == "Insufficient funds") { promptTopUp() }
 
 // Robust — branches on the stable code
 if (error.code == "insufficient_funds") { promptTopUp() }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Client logic reads the stable code; people read the message, which may be reworded or translated" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The code is a contract, the message is UI</text>
+  <rect x="14" y="52" width="172" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">insufficient_funds</text>
+  <text x="100" y="44" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.0,68.0 237.0,68.0"/>
+  <path d="M244.0,68.0L237.0,72.0L237.0,64.0Z" fill="var(--accent)"/>
+  <rect x="244" y="52" width="142" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">client logic</text>
+  <text x="200" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never changes, so the branch keeps working.</text>
+  <text x="100" y="134" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">message</text>
+  <rect x="14" y="142" width="172" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="157.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Insufficient funds"</text>
+  <rect x="14" y="169" width="172" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="184.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Not enough funds"</text>
+  <rect x="14" y="196" width="172" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="211.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Fonds insuffisants"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,180.0 237.0,180.0"/>
+  <path d="M244.0,180.0L237.0,184.0L237.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="244" y="164" width="142" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a person</text>
+  <text x="315" y="214" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">reworded, translated</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Match on the text and a typo fix breaks the client.</text>
+</svg>
 ```
 
 So: **codes are a versioned contract** (stable, enumerated, documented); **messages are UI** (mutable, localizable, human-facing). Publish the full list of codes per endpoint in your docs so clients know what to handle. This separation is also what makes localization clean — the code stays constant while the message varies by `Accept-Language`.
@@ -1710,7 +2418,7 @@ All three are 4xx, but they mean different things:
 
 The 400/422 line is "can I parse it?" — if the JSON is broken or a field has the wrong *type*, that's `400`; if it parses but breaks a *rule*, that's `422`. (Note: some APIs use `400` for both and reserve nothing for `422`; that's defensible, but `422` gives clients a cleaner signal that "your data structure is fine, your values aren't.")
 
-`409` is about **state**, not the payload: two clients update the same record concurrently (return `409` with the current version), or a client tries to create a resource that already exists. `409` often pairs with an `ETag`/`If-Match` optimistic-concurrency scheme.
+`409` is about **state**, not the payload: two clients update the same record concurrently (return `409` with the current version), or a client tries to create a resource that already exists. If the version travels in an `If-Match` header instead, a mismatch is `412 Precondition Failed`.
 
 ### Q7. How do you signal to a client that an error is retryable?
 
@@ -1730,6 +2438,36 @@ The anti-pattern is a client that retries everything (hammering you on permanent
 ### Q8. Why is leaking a stack trace in an error response a problem, and what do you return instead?
 
 A stack trace on the wire is an **information-disclosure vulnerability**. It reveals your framework and versions (fuel for known-CVE attacks), internal class/file paths and hostnames, SQL fragments and table names (aiding injection), and business logic structure. It's noise to the legitimate client and a map to an attacker.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The client gets a clean 500 with a request id; the stack trace stays in the logs under the same id" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same request_id, two very different records</text>
+  <rect x="130" y="32" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exception</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,46.0 84.0,46.0 84.0,81.0"/>
+  <path d="M84.0,88.0L80.0,81.0L88.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,46.0 316.0,46.0 316.0,81.0"/>
+  <path d="M316.0,88.0L312.0,81.0L320.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="140" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">To the client</text>
+  <text x="84" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">500, internal_error</text>
+  <text x="84" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">generic title</text>
+  <rect x="28" y="150" width="112" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="165.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">req_abc123</text>
+  <rect x="246" y="88" width="140" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">In your logs</text>
+  <text x="316" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stack trace, SQL,</text>
+  <text x="316" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full context</text>
+  <rect x="260" y="150" width="112" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="165.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">req_abc123</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="140.0,161.5 253.0,161.5"/>
+  <path d="M260.0,161.5L253.0,165.5L253.0,157.5Z" fill="var(--accent)"/>
+  <text x="200" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">client quotes</text>
+  <text x="200" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it, you look</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The developer still gets everything needed to debug,</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and an attacker gets no map of your internals.</text>
+</svg>
+```
 
 Instead, return a **clean, generic** problem+json body and put the detail server-side:
 
@@ -1837,6 +2575,36 @@ The one legitimate gray area is **partial success** in aggregate/batch or GraphQ
 
 The risk: if `GET /v1/orders/ord_999` returns `403` when the order exists-but-isn't-yours and `404` when it doesn't exist, an attacker can **enumerate** valid IDs by watching which status comes back — a form of BOLA/IDOR reconnaissance (OWASP API1).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Returning 403 for hidden and 404 for missing leaks existence; returning 404 for both does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two answers tell an attacker what exists</text>
+  <text x="228" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaky</text>
+  <text x="336" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Safe</text>
+  <text x="14" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Order exists,</text>
+  <text x="14" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">but is not yours</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,74.0 173.0,74.0"/>
+  <path d="M180.0,74.0L173.0,78.0L173.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="180" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">403</text>
+  <rect x="288" y="54" width="96" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">404</text>
+  <text x="14" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Order does</text>
+  <text x="14" y="137" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not exist</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,124.0 173.0,124.0"/>
+  <path d="M180.0,124.0L173.0,128.0L173.0,120.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="180" y="104" width="96" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">404</text>
+  <rect x="288" y="104" width="96" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">404</text>
+  <text x="228" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the difference</text>
+  <text x="228" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reveals valid IDs</text>
+  <text x="336" y="164" text-anchor="middle" font-size="11.5" fill="var(--accent)">same status,</text>
+  <text x="336" y="180" text-anchor="middle" font-size="11.5" fill="var(--accent)">same body</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Opaque IDs and rate limits slow the guessing further.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Internal APIs may still prefer the more honest 403.</text>
+</svg>
+```
+
 Mitigations:
 
 - **Return `404` for both** "doesn't exist" and "exists but you can't see it" — from the caller's perspective, a resource they can't access effectively doesn't exist. This hides existence.
@@ -1854,6 +2622,36 @@ Centralize it so no endpoint hand-rolls its own errors:
 - **A global exception handler / middleware** — a single layer maps exceptions to problem+json (Spring `@ControllerAdvice`, Express error middleware, an ASP.NET exception filter). Individual handlers throw typed exceptions; the middleware formats them. This guarantees no raw stack trace ever escapes.
 - **A published catalog of error codes** — a documented registry of every `code`, its status, meaning, and whether it's retryable, so clients know what to handle and teams don't invent overlapping codes.
 - **Contract tests + linting** — Spectral rules assert every endpoint documents `4xx`/`5xx` with the shared schema; contract tests assert real responses match.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Endpoints throw typed exceptions and a single middleware turns them into problem+json" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Handlers throw, one layer formats</text>
+  <rect x="14" y="40" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Endpoint 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,55.0 157.9,81.6"/>
+  <path d="M164.0,85.0L155.9,85.1L159.8,78.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="84" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Endpoint 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,99.0 157.0,99.0"/>
+  <path d="M164.0,99.0L157.0,103.0L157.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="128" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Endpoint 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,143.0 157.9,116.4"/>
+  <path d="M164.0,113.0L159.8,119.9L155.9,112.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="164" y="66" width="104" height="66" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216" y="95" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Error</text>
+  <text x="216" y="111" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">middleware</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,99.0 283.0,99.0"/>
+  <path d="M290.0,99.0L283.0,103.0L283.0,95.0Z" fill="var(--accent)"/>
+  <rect x="290" y="83" width="98" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.0" y="103.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">problem+json</text>
+  <text x="339" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one shape,</text>
+  <text x="339" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one client handler</text>
+  <text x="110" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">typed exceptions go in</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every error passes this layer, so no raw stack trace</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">escapes and no team invents its own shape.</text>
+</svg>
+```
 
 The failure mode without this is exactly what clients hate: `{"error": "..."}` on one endpoint, `{"message": "..."}` on another, a raw stack trace on a third. Consistency here is the difference between one client-side error handler and fifty.
 
@@ -2007,6 +2805,28 @@ The client just follows `links.next` until it's absent (or `has_more` is false);
 
 `OFFSET 100000 LIMIT 20` doesn't magically jump to row 100,000 — the database must **generate and discard the first 100,000 rows** in sort order to find where to start, then return the next 20. Cost grows linearly with the offset, so page 5,000 is dramatically slower than page 1 even though both return 20 rows. On a big table this turns into multi-second queries and table/index scans.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Offset reads and discards 100,000 rows to return 20; keyset seeks straight to the 20" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The work behind one deep page</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">OFFSET 100000 LIMIT 20</text>
+  <rect x="14" y="52" width="340" height="30" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="354" y="52" width="24" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="184" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100,000 rows read, then thrown away</text>
+  <text x="378" y="98" text-anchor="end" font-size="11.5" fill="var(--accent)">20 returned</text>
+  <text x="14" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost grows with depth</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">WHERE (created_at, id) &lt; last row seen</text>
+  <rect x="14" y="144" width="340" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,165.0 347.0,165.0"/>
+  <path d="M354.0,165.0L347.0,169.0L347.0,161.0Z" fill="var(--accent)"/>
+  <rect x="354" y="144" width="24" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="150" y="157" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">index seek</text>
+  <text x="378" y="190" text-anchor="end" font-size="11.5" fill="var(--accent)">20 read, 20 returned</text>
+  <text x="14" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">same cost at any depth</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Needs an index on (created_at, id). Not to scale.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price: next and previous only, no jump to page N.</text>
+</svg>
+```
+
 **Keyset (seek) pagination** replaces "skip N" with "seek past a value":
 
 ```sql
@@ -2028,7 +2848,36 @@ A **page token** is an opaque, usually base64-encoded blob that carries the pagi
 
 ```text
 Decoded cursor:  {"created_at":"2026-07-01T09:41:00Z","id":"ord_487","sort":"-created_at"}
-Encoded token:   eyJjcmVhdGVkX2F0IjoiMjAyNi0wNy0wMVQwOTo0MTowMFoiLCJpZCI6Im9yZF80ODcifQ
+Encoded token:   eyJjcmVhdGVkX2F0IjoiMjAyNi0wNy0wMVQwOTo0MTowMFoiLCJpZCI6Im9yZF80ODciLCJzb3J0IjoiLWNyZWF0ZWRfYXQifQ
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The server encodes its position into a token that the client passes back unchanged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The client carries the token, never reads it</text>
+  <rect x="14" y="40" width="150" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Server's position</text>
+  <text x="24" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">created_at: 09:41:00</text>
+  <text x="24" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: ord_487</text>
+  <text x="24" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sort: -created_at</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,62.0 247.0,62.0"/>
+  <path d="M254.0,62.0L247.0,66.0L247.0,58.0Z" fill="var(--accent)"/>
+  <text x="209" y="55" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">encode, sign</text>
+  <rect x="254" y="40" width="132" height="84" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">eyJjcmVh…</text>
+  <text x="320" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">opaque token</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,104.0 171.0,104.0"/>
+  <path d="M164.0,104.0L171.0,100.0L171.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="209" y="97" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">decode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="320.0,131.0 320.0,153.0"/>
+  <path d="M320.0,160.0L316.0,153.0L324.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M320.0,124.0L324.0,131.0L316.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="254" y="160" width="132" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <text x="244" y="172" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">only valid move:</text>
+  <text x="244" y="188" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">pass it back</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You can add a key or change the sort inside it,</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">because no client ever parsed it.</text>
+</svg>
 ```
 
 Why make it opaque rather than exposing `?after_created_at=...&after_id=...`:
@@ -2042,6 +2891,31 @@ The rule: the client's only valid operation on a token is "pass it back." Docume
 ### Q5. Should you return a total count? What are the costs?
 
 Not always — and often you shouldn't. An **exact** total (`COUNT(*)` over the filtered set) is expensive at scale: on a large table with a filter, it can require scanning a large index or the table itself, and it competes with the actual page query. On a live collection the count is also **stale the instant you return it**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Asking for limit plus one rows shows whether another page exists without counting" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has_more: fetch one extra row</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">limit = 20, so ask the database for 21</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">21 came back</text>
+  <rect x="14" y="76" width="220" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="236" y="76" width="11" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="124" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return these 20</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="247.0,90.0 269.0,90.0"/>
+  <path d="M276.0,90.0L269.0,94.0L269.0,86.0Z" fill="var(--accent)"/>
+  <rect x="276" y="76" width="112" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="94.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">has_more: true</text>
+  <text x="242" y="120" text-anchor="middle" font-size="11.5" fill="var(--accent)">the extra: drop it</text>
+  <text x="14" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">20 or fewer came back</text>
+  <rect x="14" y="154" width="132" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="80" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return them all</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,168.0 269.0,168.0"/>
+  <path d="M276.0,168.0L269.0,172.0L269.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="154" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="172.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">has_more: false</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nearly free. An exact COUNT(*) may scan the whole</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filtered set, and is stale as soon as you return it.</text>
+</svg>
+```
 
 Options, cheapest to most expensive:
 
@@ -2104,6 +2978,34 @@ The gotcha with pagination: **your sort key must be unique, or your cursor is am
 
 ```sql
 ORDER BY created_at DESC, id DESC   -- id breaks ties, makes the cursor unambiguous
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two rows share a timestamp at a page boundary; a time-only cursor skips one, a time and id cursor does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the sort key must be unique</text>
+  <text x="70" y="40" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">newest first</text>
+  <rect x="14" y="48" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">09:55   id 4</text>
+  <rect x="14" y="78" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">09:41   id 3</text>
+  <rect x="14" y="122" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">09:41   id 2</text>
+  <rect x="14" y="152" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">09:30   id 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,113.0 388.0,113.0"/>
+  <text x="134" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">page 1</text>
+  <text x="388" y="107" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">page 1 ends inside a tie</text>
+  <text x="200" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time &lt; 09:41</text>
+  <text x="328" y="134" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">(time, id) &lt; (09:41, 3)</text>
+  <rect x="146" y="142" width="108" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">starts at id 1</text>
+  <rect x="274" y="142" width="108" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">starts at id 2</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id 2 is skipped</text>
+  <text x="328" y="186" text-anchor="middle" font-size="11.5" fill="var(--accent)">nothing skipped</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Using &lt;= instead would show 09:41, id 3 twice.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ORDER BY created_at DESC, id DESC breaks the tie.</text>
+</svg>
 ```
 
 Also, **the sort must match the cursor** — you can't change `sort` mid-traversal, which is another reason to encode the sort inside the opaque cursor so a client can't mix an old cursor with a new sort order.
@@ -2229,6 +3131,39 @@ The key is **maximum encapsulation** so today's implementation isn't baked into 
 - **Sign/HMAC the token** — so clients can't forge or tamper with it, and I can trust its contents.
 - **Document it as opaque and short-lived** — clients must not persist or parse tokens; a token may expire (say, after the sort/data shifts materially), and the API returns a clean error telling them to restart. Publishing "tokens are opaque and may expire" up front prevents clients from building brittle assumptions.
 - **Server-provided `next` link** — hand clients the whole next URL so even the parameter names aren't part of what they construct.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Clients only see page_token while the storage behind the API can change" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One token, any store behind it</text>
+  <rect x="14" y="76" width="78" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="196" y="40" width="60" height="112" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="226" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,84.0 189.0,84.0"/>
+  <path d="M196.0,84.0L189.0,88.0L189.0,80.0Z" fill="var(--accent)"/>
+  <text x="144" y="77" text-anchor="middle" font-size="11.5" fill="var(--accent)">page_token</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,104.0 99.0,104.0"/>
+  <path d="M92.0,104.0L99.0,100.0L99.0,108.0Z" fill="var(--accent)"/>
+  <text x="144" y="119" text-anchor="middle" font-size="11.5" fill="var(--accent)">next_page_token</text>
+  <rect x="286" y="40" width="102" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Postgres offset</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,54.0 279.0,54.0"/>
+  <path d="M286.0,54.0L279.0,58.0L279.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="82" width="102" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="337.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keyset scan</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,96.0 279.0,96.0"/>
+  <path d="M286.0,96.0L279.0,100.0L279.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="124" width="102" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="337.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">search engine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,138.0 279.0,138.0"/>
+  <path d="M286.0,138.0L279.0,142.0L279.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="337" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">today, or later</text>
+  <text x="103" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the contract: pass it back</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A version number inside the token lets old ones still</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decode, or fail with a clear "restart pagination".</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What clients give up: jumping to an arbitrary page.</text>
+</svg>
+```
 
 This is exactly Google AIP-158's design: opaque `page_token` + `next_page_token`, no exposed offsets. It costs clients the ability to jump to arbitrary pages, but it buys you total freedom to change the backing store and pagination algorithm without ever shipping a breaking change. For a long-lived public API, that evolvability is worth far more than jump-to-page.
 
@@ -2409,6 +3344,32 @@ It matters because it's the client-side half of what makes additive evolution po
 { "id": "usr_123", "name": "alice", "loyalty_tier": "gold" }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A tolerant client ignores a new field and works; a strict one rejects the response" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same new field, two kinds of client</text>
+  <rect x="125" y="32" width="150" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id: usr_123</text>
+  <text x="135" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">name: alice</text>
+  <rect x="130" y="78" width="140" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="93.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loyalty_tier: gold</text>
+  <text x="284" y="94" text-anchor="start" font-size="11.5" fill="var(--accent)">new</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,69.0 84.0,69.0 84.0,125.0"/>
+  <path d="M84.0,132.0L80.0,125.0L88.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="275.0,69.0 316.0,69.0 316.0,125.0"/>
+  <path d="M316.0,132.0L312.0,125.0L320.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="132" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tolerant reader</text>
+  <rect x="246" y="132" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Strict parser</text>
+  <text x="84" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads id and name,</text>
+  <text x="84" y="194" text-anchor="middle" font-size="11.5" fill="var(--accent)">skips the rest: works</text>
+  <text x="316" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unknown field:</text>
+  <text x="316" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rejects it all</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With strict clients, even adding a field is breaking,</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and you lose your cheapest way to evolve.</text>
+</svg>
+```
+
 A tolerant reader that only reads `id` and `name` doesn't even notice. It's Postel's law ("be conservative in what you send, liberal in what you accept") applied to API consumers, and good SDKs default to it.
 
 ### Q6. Walk through deprecating an endpoint. What headers and process do you use?
@@ -2416,12 +3377,12 @@ A tolerant reader that only reads `id` and `name` doesn't even notice. It's Post
 Deprecation is a **process with a timeline**, not a flip of a switch:
 
 1. **Announce** in the changelog and docs, with a replacement and a removal date.
-2. **Signal in responses** so even clients who never read your docs find out. Emit the `Deprecation` header (RFC 8594's companion) and a `Sunset` date:
+2. **Signal in responses** so even clients who never read your docs find out. Emit the `Deprecation` header (RFC 9745) and a `Sunset` date:
 
 ```http
 HTTP/1.1 200 OK
-Deprecation: true
-Sunset: Wed, 31 Dec 2026 23:59:59 GMT
+Deprecation: @1782864000
+Sunset: Thu, 31 Dec 2026 23:59:59 GMT
 Link: <https://api.example.com/v2/orders>; rel="successor-version"
 Warning: 299 - "This endpoint is deprecated; migrate to /v2/orders by 2026-12-31"
 ```
@@ -2431,18 +3392,45 @@ Warning: 299 - "This endpoint is deprecated; migrate to /v2/orders by 2026-12-31
 5. **Brown-outs (optional)** — near the sunset date, briefly return errors for short windows to flush out clients who ignored every signal.
 6. **Remove**, returning `410 Gone` (not `404`) so callers get an unambiguous "this existed and is intentionally gone."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="An endpoint keeps answering through announcement and headers, with short brown-outs before removal" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deprecated still means working</text>
+  <rect x="14" y="96" width="250" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="139.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200 OK, with headers</text>
+  <rect x="272" y="96" width="10" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="290" y="96" width="10" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="308" y="96" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">410 Gone</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,72.0 20.0,89.0"/>
+  <path d="M20.0,96.0L16.0,89.0L24.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">announce, with a</text>
+  <text x="14" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replacement and date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,72.0 308.0,89.0"/>
+  <path d="M308.0,96.0L304.0,89.0L312.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="308" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sunset date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,154.0 286.0,137.0"/>
+  <path d="M286.0,130.0L290.0,137.0L282.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="286" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">brown-outs (optional):</text>
+  <text x="286" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">brief errors on purpose</text>
+  <text x="14" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Deprecation, Sunset, Link</text>
+  <text x="14" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">measure who still calls</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gaps flush out clients who ignored every signal.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For a public API the window is months to a year.</text>
+</svg>
+```
+
 The key discipline: keep it working the entire time. Deprecated means "please stop," not "it stopped."
 
 ### Q7. What is the `Sunset` header and how does it differ from `Deprecation`?
 
 Both are response headers that communicate lifecycle to clients programmatically:
 
-- **`Deprecation`** — says "this is deprecated *now*." Value is `true` or an HTTP-date of when it became deprecated.
+- **`Deprecation`** — says "this is deprecated *now*." Value is a Unix timestamp prefixed with `@`, saying when it became (or becomes) deprecated (RFC 9745).
 - **`Sunset`** (RFC 8594) — says "this will stop responding *after this date*." Value is an HTTP-date in the future.
 
 ```http
-Deprecation: Tue, 01 Jul 2026 00:00:00 GMT
-Sunset: Wed, 31 Dec 2026 23:59:59 GMT
+Deprecation: @1782864000
+Sunset: Thu, 31 Dec 2026 23:59:59 GMT
 Link: <https://developer.example.com/migrations/v2>; rel="deprecation"
 ```
 
@@ -2490,6 +3478,33 @@ Rollout pattern:
 5. **Track per-client `/v1` usage**; proactively contact the heavy holdouts.
 6. **Sunset `/v1`**, returning `410 Gone` after the announced date.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The v1 endpoint is a thin adapter over the v2 internals" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two versions, one code path</text>
+  <rect x="20" y="34" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">existing clients</text>
+  <rect x="230" y="34" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new clients</text>
+  <rect x="20" y="96" width="150" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v1 thin adapter</text>
+  <rect x="230" y="96" width="150" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/v2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,62.0 95.0,89.0"/>
+  <path d="M95.0,96.0L91.0,89.0L99.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,62.0 305.0,89.0"/>
+  <path d="M305.0,96.0L301.0,89.0L309.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="164" width="360" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v2 internals: one implementation</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,130.0 95.0,157.0"/>
+  <path d="M95.0,164.0L91.0,157.0L99.0,157.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,130.0 305.0,157.0"/>
+  <path d="M305.0,164.0L301.0,157.0L309.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="103" y="151" text-anchor="start" font-size="11.5" fill="var(--accent)">translate the shape</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/v1 behaviour is never changed in place.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">At sunset you delete the adapter, not a second stack.</text>
+</svg>
+```
+
 The cost you're signing up for is running two surfaces in parallel for months to years — which is exactly why you avoid `/v2` until additive evolution truly runs out.
 
 ### Q11. Is adding a new value to an enum a breaking change?
@@ -2498,6 +3513,32 @@ The cost you're signing up for is running two surfaces in parallel for months to
 
 - **Response enums** — if a client does an *exhaustive* match (`switch` with no default, or a strict deserialiser that rejects unknown enum members), a new value throws. So a new response enum value can break strict clients even though it's "just an addition."
 - **Request enums** — adding an accepted value is safe; you're only *widening* what you accept, and no existing request stops working.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A new value in a response can break an exhaustive client, while a new accepted request value cannot" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A new enum value: direction matters</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">In a response: may break</text>
+  <rect x="14" y="52" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,67.0 207.0,67.0"/>
+  <path d="M214.0,67.0L207.0,71.0L207.0,63.0Z" fill="var(--accent)"/>
+  <text x="154" y="60" text-anchor="middle" font-size="11.5" fill="var(--accent)">a new value</text>
+  <rect x="214" y="52" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">switch with no default</text>
+  <text x="300" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it throws</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">In a request: safe</text>
+  <rect x="14" y="144" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Old client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,159.0 223.0,159.0"/>
+  <path d="M230.0,159.0L223.0,163.0L223.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a known value</text>
+  <rect x="230" y="144" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API accepts more</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You only widened what you accept.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Defence: tell clients from day one to map any</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unknown value to a default bucket.</text>
+</svg>
+```
 
 Design defence: from day one, **document that clients must handle unknown enum values gracefully** (map to an `"unknown"`/default bucket rather than crashing), and prefer open string enums over closed ones in wire formats where feasible. This is a classic Hyrum's-law trap — technically additive, practically risky — so treat new response enum values with the same care as a schema change, not as a free addition.
 
@@ -2517,6 +3558,39 @@ message Order {
   reserved 3;              // removed 'legacy_status', tag retired
   string currency = 4;     // added later, safe
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Each field is keyed by tag; removed tag 3 is reserved and old clients ignore new tag 4" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Protobuf: the tag number is the contract</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">message Order</text>
+  <rect x="14" y="54" width="87" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.5" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="57.5" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.5,108.0 57.5,127.0"/>
+  <path d="M57.5,134.0L53.5,127.0L61.5,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="57.5" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads it</text>
+  <rect x="109" y="54" width="87" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.5" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="152.5" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">total</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.5,108.0 152.5,127.0"/>
+  <path d="M152.5,134.0L148.5,127.0L156.5,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="152.5" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads it</text>
+  <rect x="204" y="54" width="87" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="247.5" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="247.5" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reserved</text>
+  <text x="247.5" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never reuse</text>
+  <rect x="299" y="54" width="87" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.5" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="342.5" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">currency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="342.5,108.0 342.5,127.0"/>
+  <path d="M342.5,134.0L338.5,127.0L346.5,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="342.5" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">ignores it</text>
+  <rect x="14" y="134" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client built before tag 4 existed</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Renaming a field is safe on the wire.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Renumbering it, or changing its type, is not.</text>
+</svg>
 ```
 
 For a *major* break, gRPC convention is to version the **package/namespace** (`package acme.orders.v2;`) — the analogue of `/v2` in REST. So: additive field evolution mirrors REST's additive rules, and package versioning mirrors URL major versioning, but protobuf's tag-number discipline makes the "don't break the wire" rules mechanical rather than aspirational.
@@ -2563,6 +3637,33 @@ This is the canonical "can't be done in place" schema change; do it additively o
 **Phase 3 — deprecate `name`.** Mark it deprecated in the schema, emit `Deprecation` signalling, track who still reads/writes it.
 
 **Phase 4 — remove (major version only).** `name` disappears **only in `/v2`**; `/v1` keeps returning it until `/v1` itself sunsets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The old and new fields overlap for three phases and name disappears only in v2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Splitting name without breaking anyone</text>
+  <text x="109.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">1. Add</text>
+  <text x="109.5" y="57" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">all three</text>
+  <text x="188.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">2. Migrate</text>
+  <text x="188.5" y="57" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">writers</text>
+  <text x="267.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">3. Deprecate</text>
+  <text x="267.5" y="57" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">name</text>
+  <text x="346.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">4. Remove</text>
+  <text x="346.5" y="57" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">in /v2 only</text>
+  <text x="14" y="125" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">/v1</text>
+  <rect x="70" y="90" width="158" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="149.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">name</text>
+  <rect x="228" y="90" width="158" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="307.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">name, deprecated</text>
+  <rect x="70" y="124" width="316" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="228.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">first_name, last_name</text>
+  <text x="14" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">/v2</text>
+  <rect x="307" y="164" width="79" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346.5" y="182.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">first, last</text>
+  <text x="297" y="182" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no name field</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every step but the last is additive.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/v1 keeps returning name until /v1 itself sunsets.</text>
+</svg>
+```
 
 The point: a change that looks inherently breaking becomes a sequence of additive steps, and the actual removal is deferred to a real major-version boundary — nobody breaks along the way.
 
@@ -2692,6 +3793,36 @@ Rule of thumb: **API key for machine-to-machine, session for your own web app, O
 
 OAuth 2.0 solves **delegated authorization**: letting a user grant a *third-party application* scoped, revocable access to their resources **without sharing their password.** The classic example: an app wants to read your calendar — instead of you giving it your Google password, Google issues the app a scoped access token you can revoke anytime.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The user signs in at the provider, the app receives a short code and swaps it for tokens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Authorization Code: swap a code for a token</text>
+  <rect x="8.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="54.0,54.0 54.0,216.0"/>
+  <rect x="150.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="196.0,54.0 196.0,216.0"/>
+  <rect x="294.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,54.0 340.0,216.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.0,82.0 186.0,82.0"/>
+  <path d="M193.0,82.0L186.0,86.0L186.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="125.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. signs in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,114.0 330.0,114.0"/>
+  <path d="M337.0,114.0L330.0,118.0L330.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268.0" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. short code</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="337.0,146.0 206.0,146.0"/>
+  <path d="M199.0,146.0L206.0,142.0L206.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268.0" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="199.0,178.0 330.0,178.0"/>
+  <path d="M337.0,178.0L330.0,182.0L330.0,174.0Z" fill="var(--accent)"/>
+  <text x="268.0" y="172" text-anchor="middle" font-size="11.5" fill="var(--accent)">4. access token</text>
+  <text x="268.0" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scoped, revocable</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The app never sees the user's password.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PKCE protects apps that cannot keep a secret.</text>
+</svg>
+```
+
 Main grant types (flows):
 
 - **Authorization Code (+ PKCE)** — the default for user-facing apps (web, mobile, SPA). User authenticates at the provider, app gets a short code, exchanges it server-side for tokens. **PKCE** protects public clients that can't keep a secret.
@@ -2704,6 +3835,30 @@ The thing interviewers want you to say: **OAuth is about authorization delegatio
 ### Q4. What's the difference between OAuth 2.0 and OIDC?
 
 **OAuth 2.0 authorizes; OIDC authenticates.** OAuth gives an app an **access token** to *call APIs* on a user's behalf — but it deliberately says nothing standard about *who the user is*. Using an access token to "log a user in" is an anti-pattern (the token proves the app may call an API, not the identity of the human).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="OAuth yields an access token for calling an API and OIDC adds an ID token that says who the user is" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One flow, two tokens, two questions</text>
+  <rect x="80" y="30" width="240" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Authorization Code + PKCE</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,58.0 100.0,93.0"/>
+  <path d="M100.0,100.0L96.0,93.0L104.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="100" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">access_token</text>
+  <text x="100" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OAuth 2.0 authorizes</text>
+  <text x="100" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this app may call</text>
+  <text x="100" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/calendar, scope read</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,58.0 300.0,93.0"/>
+  <path d="M300.0,100.0L296.0,93.0L304.0,93.0Z" fill="var(--accent)"/>
+  <rect x="230" y="100" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">id_token (JWT)</text>
+  <text x="300" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OIDC authenticates</text>
+  <text x="300" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the user is</text>
+  <text x="300" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub=usr_123</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An access token does not prove who the human is.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sign in with Google needs the ID token.</text>
+</svg>
+```
 
 **OpenID Connect (OIDC)** is a thin standard layer on top of OAuth that adds an **ID token** — a JWT with verified identity claims (`sub`, `email`, `name`, issuer, audience) — so you can actually authenticate the user.
 
@@ -2738,6 +3893,31 @@ eyJhbGciOiJIUzI1NiJ9 . eyJzdWIiOiJ1c3JfMTIzIiwiZXhwIjoxNzUx...} . <signature>
 
 The problem: a JWT is **valid until it expires** because verification is purely cryptographic and local. There's no lookup, so there's no natural place to say "this specific token is now dead." If a user logs out, you disable an account, or a token leaks, the token **keeps working until `exp`** — the very statelessness that makes JWTs fast makes them hard to *un*-issue.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Timelines of a long-lived and a short-lived token after a leak at the same moment" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A leaked JWT works until it expires</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Long-lived token</text>
+  <rect x="20" y="72" width="356" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="130" y="72" width="246" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="253" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attacker can use it</text>
+  <text x="376" y="66" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">exp</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Short-lived tokens, renewed by refresh</text>
+  <rect x="20" y="156" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="66" y="156" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="112" y="156" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="130" y="156" width="24" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="158" y="156" width="218" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="267.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refresh refused</text>
+  <text x="154" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">exp</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,60.0 130.0,102.0"/>
+  <text x="124" y="66" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">leak</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,144.0 130.0,186.0"/>
+  <text x="124" y="150" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">leak</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The check is local, so nothing can say the token is dead.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Times are illustrative. A blocklist adds a lookup back.</text>
+</svg>
+```
+
 Mitigations, in rough order of preference:
 
 - **Short expiry + refresh tokens** — access tokens live minutes, not days; revocation happens by refusing to mint a new one at refresh time. Bounds the damage window.
@@ -2759,6 +3939,38 @@ The honest interview answer: **pure statelessness and instant revocation are in 
 | Best for | Scaled/microservice reads, low-latency | When revocation/control matters most |
 
 **JWT** trades revocability and size for **statelessness and speed** — no per-request auth-server call. **Opaque tokens** trade a lookup for **full server-side control** — revoke instantly, change permissions instantly, leak nothing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A client sends an opaque token to the gateway, which looks it up and passes a short-lived JWT to services" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Opaque outside, JWT inside</text>
+  <rect x="12" y="72" width="72" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="160" y="72" width="82" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <rect x="306" y="44" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service A</text>
+  <rect x="306" y="104" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,88.0 153.0,88.0"/>
+  <path d="M160.0,88.0L153.0,92.0L153.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">opaque</text>
+  <text x="122" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">token</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,82.0 274.0,82.0 274.0,58.0 299.0,58.0"/>
+  <path d="M306.0,58.0L299.0,62.0L299.0,54.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,94.0 274.0,94.0 274.0,118.0 299.0,118.0"/>
+  <path d="M306.0,118.0L299.0,122.0L299.0,114.0Z" fill="var(--accent)"/>
+  <text x="266" y="50" text-anchor="end" font-size="11.5" fill="var(--accent)">JWT</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="201.0,111.0 201.0,149.0"/>
+  <path d="M201.0,156.0L197.0,149.0L205.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M201.0,104.0L205.0,111.0L197.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="209" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">look up</text>
+  <rect x="146" y="156" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token record</text>
+  <text x="264" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">delete to revoke</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">At the edge: small, meaningless if leaked, revocable.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Inside: each service verifies locally, with no lookup.</text>
+</svg>
+```
 
 Common hybrid: opaque tokens at the public edge (revocable, small, safe to hand to browsers) that the **gateway exchanges/introspects into a short-lived JWT** for internal service-to-service calls. You get edge control *and* internal statelessness. Choose JWT when you're optimising for scale and latency and can live with short-lived tokens; choose opaque when instant revocation and minimal token exposure dominate.
 
@@ -2814,6 +4026,38 @@ In practice you **combine them**: RBAC for coarse operation-level gating (does t
 ### Q11. Where should authorization be enforced — gateway, service, or both?
 
 **Split by what each layer can know.** A gateway sees the request and the token; it does **not** know your domain objects' ownership. So:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="The gateway checks token and scope, the service checks who owns the object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two layers, two different checks</text>
+  <rect x="30" y="30" width="200" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client: GET ord_999</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,56.0 130.0,73.0"/>
+  <path d="M130.0,80.0L126.0,73.0L134.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="80" width="200" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130" y="99" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <text x="130" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">token valid?</text>
+  <text x="130" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scope for this route?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,111.0 269.0,111.0"/>
+  <path d="M276.0,111.0L269.0,115.0L269.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="253" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="282" y="115" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">401 / 403, early</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,142.0 130.0,159.0"/>
+  <path d="M130.0,166.0L126.0,159.0L134.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="166" width="200" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="130" y="185" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <text x="130" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">does the caller own it?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,189.0 269.0,189.0"/>
+  <path d="M276.0,189.0L269.0,193.0L269.0,185.0Z" fill="var(--accent)"/>
+  <text x="253" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="282" y="193" text-anchor="start" font-size="11.5" fill="var(--accent)">404 / 403</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,212.0 130.0,227.0"/>
+  <path d="M130.0,234.0L126.0,227.0L134.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="138" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="130" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order returned</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the service knows ord_999 belongs to bob.</text>
+</svg>
+```
 
 - **At the gateway/edge** — do **authentication** (validate the token/signature, reject anonymous) and **coarse authorization** (is the token valid, unexpired, and does it carry the required *scope* for this route). This offloads the cheap, universal checks and stops bad traffic early.
 - **In the service** — do **object-level authorization** (does *this caller* own/have-rights-to *this specific resource*), because only the service knows the data model. This is the BOLA-preventing check and it **cannot** be delegated to a gateway that has no idea `ord_999` belongs to bob.
@@ -3017,10 +4261,32 @@ next requests → rejected until refill: +2 tokens/sec
 after 1s: [##] → 2 more allowed
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Tokens stay at ten while idle, a burst of ten empties the bucket, and it refills at two per second" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token bucket: B = 10, R = 2 per second</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,46.0 44.0,190.0 384.0,190.0"/>
+  <text x="384" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">seconds</text>
+  <text x="44" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tokens</text>
+  <text x="38" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="38" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="90" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="136" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="320" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,60.0 90.0,60.0 90.0,190.0 320.0,60.0 366.0,60.0"/>
+  <text x="98" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">burst of 10:</text>
+  <text x="98" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all allowed</text>
+  <circle cx="136" cy="164" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="148" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after 1s: 2 more allowed</text>
+  <text x="240" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">refill at R</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Capacity B is the burst it forgives.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Refill rate R is the steady rate.</text>
+</svg>
+```
+
 - **Steady rate** = refill rate `R`.
 - **Burst tolerance** = bucket capacity `B`.
 
-This is the most popular general-purpose algorithm (used by AWS, Stripe-style APIs, and NGINX) because it's cheap (store just `tokens` + `last_refill_timestamp`, compute lazily on each request) and its two knobs map directly to intuitive product decisions: "sustained rate" and "how big a burst do we forgive." Contrast with leaky bucket, which does the opposite on bursts.
+This is the most popular general-purpose algorithm (used by AWS and Stripe-style APIs) because it's cheap (store just `tokens` + `last_refill_timestamp`, compute lazily on each request) and its two knobs map directly to intuitive product decisions: "sustained rate" and "how big a burst do we forgive." Contrast with leaky bucket, which does the opposite on bursts.
 
 ### Q3. Token bucket vs leaky bucket — what's the difference?
 
@@ -3039,6 +4305,44 @@ Token bucket:  idle → save tokens → allow a burst, then throttle
 Leaky bucket:  burst arrives → queued → released at constant rate (drip)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="A token bucket passes a burst of eight at once, a leaky bucket releases one per tick" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same burst through two buckets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,108.0 384.0,108.0"/>
+  <rect x="30" y="102" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="96" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="90" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="84" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="78" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="72" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="66" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="30" y="60" width="20" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="62" y="76" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Requests arriving</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,180.0 384.0,180.0"/>
+  <rect x="30" y="174" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="168" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="162" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="156" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="150" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="144" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="138" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30" y="132" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="62" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Token bucket output: burst allowed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,252.0 384.0,252.0"/>
+  <rect x="30" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="59" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="88" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="117" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="146" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="175" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="204" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="233" y="246" width="20" height="5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="62" y="220" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leaky bucket output: steady drip</text>
+  <text x="384" y="268" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="288" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: 8 requests, bucket of 8, drain of 1 per tick.</text>
+</svg>
+```
+
 **Token bucket permits a saved-up burst**; **leaky bucket enforces a constant output rate** no matter how bursty the input, buffering the excess in a queue and dropping on overflow. Pick token bucket when clients legitimately burst (a UI that fires several calls on page load) and you want to allow it. Pick leaky bucket when the thing you're protecting downstream *must* receive a smooth, constant rate (e.g. a fragile legacy system or a rate-limited third-party you call). Most public API rate limiters use token bucket; leaky bucket shows up more in traffic-shaping/queueing.
 
 ### Q4. Fixed window vs sliding window — and what's the boundary problem?
@@ -3052,6 +4356,26 @@ limit = 100/min
 12:00:59  → 100 requests (fills window 12:00)
 12:01:00  → 100 requests (fresh window 12:01)
 = 200 requests in ~1 second across the boundary
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="One hundred requests just before a window edge and one hundred just after both pass" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fixed window: the boundary problem</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,170.0 380.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,62.0 200.0,184.0"/>
+  <rect x="168" y="90" width="28" height="80" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="204" y="90" width="28" height="80" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,90.0 160.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="240.0,90.0 380.0,90.0"/>
+  <text x="20" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit 100</text>
+  <text x="160" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100 at 12:00:59</text>
+  <text x="240" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 at 12:01:00</text>
+  <text x="100" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">window 12:00</text>
+  <text x="300" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">window 12:01</text>
+  <text x="200" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">200 requests in about 1 second</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each window stays within its own limit, so all pass.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A sliding window counts across the edge. Not to scale.</text>
+</svg>
 ```
 
 **Sliding window** fixes this by measuring over a *moving* window:
@@ -3109,6 +4433,44 @@ Real systems **layer** them: per-IP on anonymous/auth endpoints, per-key/per-use
 ### Q7. How do you implement rate limiting across many servers? (distributed rate limiting)
 
 The problem: if each of N servers keeps a *local* counter and each allows the full limit, you actually permit **N× the intended rate**. You need a *global* view. Options, trading accuracy vs latency:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Three servers with local counters allow three times the limit, a shared Redis counter keeps it global" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Local counters multiply the limit</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Local counters, limit 100</text>
+  <rect x="14" y="52" width="84" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56" y="69" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server A</text>
+  <text x="56" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allows 100</text>
+  <rect x="106" y="52" width="84" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148" y="69" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server B</text>
+  <text x="148" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allows 100</text>
+  <rect x="198" y="52" width="84" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240" y="69" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server C</text>
+  <text x="240" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allows 100</text>
+  <text x="296" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">300 allowed:</text>
+  <text x="296" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3x the limit</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Shared counter, limit 100</text>
+  <rect x="14" y="136" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,149.0 179.3,173.0"/>
+  <path d="M186.0,175.0L178.2,176.9L180.4,169.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="172" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,185.0 179.0,185.0"/>
+  <path d="M186.0,185.0L179.0,189.0L179.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="208" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,221.0 179.3,197.0"/>
+  <path d="M186.0,195.0L180.4,200.8L178.2,193.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="186" y="162" width="84" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="228" y="181" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Redis</text>
+  <text x="228" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one count</text>
+  <text x="282" y="181" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">over 100:</text>
+  <text x="282" y="197" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">429</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The shared count is accurate and atomic.</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It costs a network hop per request.</text>
+</svg>
+```
 
 - **Centralised store (Redis).** All servers increment a shared counter/token bucket in Redis (often via an atomic Lua script so check-and-decrement is race-free). Accurate and simple; the cost is a network hop per request and Redis becoming a hot dependency. This is the most common production approach.
 - **Local buckets + approximation.** Each server enforces `limit / N` locally, or uses a local bucket synced periodically. No per-request hop (fast), but only approximately correct and unfair if load is uneven across servers.
@@ -3194,6 +4556,28 @@ The relationship: a rate limit is a *fixed* boundary you set in advance; backpre
 
 Rate limiting is the *first* line of this: by rejecting excess requests early with a cheap `429` (before they touch the database), you **shed load at the edge** and keep the core healthy for everyone within budget. It's controlled sacrifice — you drop the marginal request to protect the whole.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Four steps taken as overload grows, from cheap 429s at the edge to a 503 as last resort" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Degrade in steps, not all at once</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,36.0 20.0,197.0"/>
+  <path d="M20.0,204.0L16.0,197.0L24.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="36" y="34" width="162" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Reject at the edge</text>
+  <text x="208" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cheap 429</text>
+  <rect x="58" y="78" width="162" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Shed low priority</text>
+  <text x="230" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">anonymous first</text>
+  <rect x="80" y="122" width="162" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Serve stale cache</text>
+  <text x="252" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spare the backend</text>
+  <rect x="102" y="166" width="162" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Last resort</text>
+  <text x="274" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">503 + Retry-After</text>
+  <text x="12" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">overload grows</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Worse service for some beats a crash for everyone.</text>
+</svg>
+```
+
 Beyond hard limits, degradation techniques stack:
 
 - **Load shedding** — under extreme load, drop low-priority/anonymous traffic first, keep critical paths alive.
@@ -3250,6 +4634,49 @@ The narrative to deliver: token bucket per key, tiered by plan, enforced globall
 ### Q15. How do you rate limit unauthenticated endpoints like login or signup?
 
 These are the hardest to limit because you have **no trusted identity** yet — and they're exactly the endpoints attackers hammer (credential stuffing, brute force, signup spam). You layer imperfect signals:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A per-IP limit catches one address flooding, a per-account limit catches many addresses attacking one account" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Login limits: each one covers a gap</text>
+  <text x="98" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One IP, many accounts</text>
+  <text x="302" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many IPs, one account</text>
+  <rect x="12" y="90" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="37.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IP</text>
+  <rect x="312" y="90" width="76" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="350.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alice@</text>
+  <rect x="118" y="56" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">account</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,97.0 111.7,72.1"/>
+  <path d="M118.0,69.0L113.5,75.7L110.0,68.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="56" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,69.0 305.8,93.8"/>
+  <path d="M312.0,97.0L303.9,97.3L307.6,90.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="90" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">account</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,104.0 111.0,103.1"/>
+  <path d="M118.0,103.0L111.1,107.1L110.9,99.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="90" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,103.0 305.0,103.9"/>
+  <path d="M312.0,104.0L304.9,107.9L305.1,99.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="124" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">account</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,111.0 111.7,134.1"/>
+  <path d="M118.0,137.0L110.0,137.7L113.3,130.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="124" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,137.0 305.7,114.0"/>
+  <path d="M312.0,111.0L307.4,117.6L304.0,110.4Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="98" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">caught by the per-IP limit</text>
+  <text x="98" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20 attempts / 15 min</text>
+  <text x="302" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">caught per account</text>
+  <text x="302" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5 failed / 15 min</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,52.0 200.0,200.0"/>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither limit catches both attacks: use the two together.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After repeated failures, add delay or a CAPTCHA.</text>
+</svg>
+```
 
 - **Per-IP limiting** — the primary lever, since it's all you have pre-auth. Accept that it's blunt (shared NATs over-block, attackers rotate IPs) and set it generously enough not to lock out a corporate office but tight enough to slow a single attacker.
 - **Per-account/per-identifier limiting** — rate-limit attempts *against a given username/email* regardless of source IP. This catches distributed credential stuffing that IP limits miss ("5 failed logins for `alice@` per 15 min, from anywhere").
@@ -3428,6 +4855,45 @@ Client            Server                    DB
   |<--- 201 (replayed, no re-charge) ----------|
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The server looks up the idempotency key and picks one of four outcomes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One key, four possible answers</text>
+  <rect x="12" y="30" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="97.0" y="48.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">POST /v1/charges, key K</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,44.0 209.0,44.0"/>
+  <path d="M216.0,44.0L209.0,48.0L209.0,40.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="216" y="30" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Look up K</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,78.0 24.0,222.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="281.0,58.0 281.0,78.0 24.0,78.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,107.0 37.0,107.0"/>
+  <path d="M44.0,107.0L37.0,111.0L37.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="92" width="108" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Not seen</text>
+  <text x="162" y="111" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">save K, charge, store reply</text>
+  <text x="388" y="111" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">201</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,145.0 37.0,145.0"/>
+  <path d="M44.0,145.0L37.0,149.0L37.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="130" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Completed</text>
+  <text x="162" y="149" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replay stored reply, no charge</text>
+  <text x="388" y="149" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">201</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,183.0 37.0,183.0"/>
+  <path d="M44.0,183.0L37.0,187.0L37.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="168" width="108" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">In progress</text>
+  <text x="162" y="187" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">original still racing</text>
+  <text x="388" y="187" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">409</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,221.0 37.0,221.0"/>
+  <path d="M44.0,221.0L37.0,225.0L37.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="206" width="108" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Different body</text>
+  <text x="162" y="225" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">key reused: client bug</text>
+  <text x="388" y="225" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">422</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A retry with the same key and body never charges twice.</text>
+</svg>
+```
+
 Details that separate a good answer: keys have a **TTL** (e.g. 24h — after that the key may be reused); the key must be **client-generated** (a UUID) so it's stable across the client's own retries; and the record must be written **atomically with the charge** (same transaction, or the charge's own ID *is* the dedup key at the processor).
 
 ### Q4. What does "at-least-once delivery" mean and what does it demand of the receiver?
@@ -3464,6 +4930,59 @@ for attempt in 0..max:
   # "full jitter": random between 0 and the exponential ceiling
   delay = random(0, min(cap, base * 2**attempt))
   sleep(delay)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The maximum wait doubles from one second to a thirty second cap, and each client waits a random time below it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backoff raises the ceiling, jitter spreads</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,206.0 384.0,206.0"/>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wait (seconds)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,56.0 384.0,56.0"/>
+  <text x="50" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cap 30s</text>
+  <rect x="50" y="201" width="40" height="5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="70" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <circle cx="55" cy="204.4" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="65" cy="205.2" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="75" cy="202.7" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="85" cy="205.6" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="70" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="106" y="196" width="40" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="126" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <circle cx="111" cy="200.6" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="121" cy="202.3" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="131" cy="205.4" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="141" cy="200.9" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="126" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="162" y="186" width="40" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="182" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <circle cx="167" cy="205.3" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="177" cy="197.3" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="187" cy="204.6" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="197" cy="204.2" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="182" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="218" y="166" width="40" height="40" fill="currentColor" fill-opacity="0.3"/>
+  <text x="238" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <circle cx="223" cy="189.0" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="233" cy="172.9" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="243" cy="201.0" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="253" cy="197.1" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="238" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="274" y="126" width="40" height="80" fill="currentColor" fill-opacity="0.3"/>
+  <text x="294" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <circle cx="279" cy="155.8" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="289" cy="130.2" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="299" cy="159.8" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="309" cy="174.3" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="294" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="330" y="56" width="40" height="150" fill="currentColor" fill-opacity="0.3"/>
+  <circle cx="335" cy="59.6" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="345" cy="199.0" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="355" cy="77.2" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="365" cy="162.6" r="2.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="350" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="212" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attempt</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar: 2^attempt, capped. Dots: four clients' random waits.</text>
+</svg>
 ```
 
 Rules that make it correct:
@@ -3503,6 +5022,40 @@ If you *didn't* do this and just replayed the first response, the client would t
 ### Q8. Why is "exactly-once delivery" considered a myth, and what do you build instead?
 
 Exactly-once *delivery* is impossible over an unreliable network by the same argument as the Two Generals problem: the sender can't distinguish "message lost" from "message delivered but ack lost," so it must either risk re-sending (→ at-least-once) or risk never sending (→ at-most-once). There's no third option at the delivery layer.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Whether the message or the ack is lost, the sender sees the same silence" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The sender cannot tell these apart</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Message lost</text>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Delivered, ack lost</text>
+  <rect x="14" y="50" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sender</text>
+  <rect x="296" y="50" width="90" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Receiver</text>
+  <rect x="14" y="126" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sender</text>
+  <rect x="296" y="126" width="90" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Receiver</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,70.0 183.0,70.0"/>
+  <path d="M190.0,70.0L183.0,74.0L183.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="75" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">X</text>
+  <text x="212" y="74" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">nothing arrives</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,138.0 289.0,138.0"/>
+  <path d="M296.0,138.0L289.0,142.0L289.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,156.0 219.0,156.0"/>
+  <path d="M212.0,156.0L219.0,152.0L219.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="161" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">X</text>
+  <text x="148" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no ack</text>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Same silence, so pick a risk</text>
+  <rect x="14" y="206" width="180" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104" y="223" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Send again</text>
+  <text x="104" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">at least once: duplicates</text>
+  <rect x="206" y="206" width="180" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="223" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Do not send again</text>
+  <text x="296" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">at most once: losses</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Resend, and let the receiver drop duplicates by ID.</text>
+</svg>
+```
 
 What people *mean* when they say "exactly once" is exactly-once **processing / effect**, and you build it as:
 
@@ -3552,6 +5105,44 @@ This is the REST-native answer; gRPC would model the same thing with a server-st
 ### Q10. How do you prevent two concurrent updates from clobbering each other? Explain optimistic concurrency with ETags.
 
 Use **optimistic concurrency control**: don't lock, but detect conflicts using a version token (`ETag`). The client must prove it's updating the version it last saw.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Alice and Bob both read version three, Alice writes first, and Bob's write fails" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ETag: the stale write is refused</text>
+  <rect x="8.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alice</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="54.0,54.0 54.0,256.0"/>
+  <rect x="154.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,54.0 200.0,256.0"/>
+  <rect x="300.0" y="28" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bob</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="346.0,54.0 346.0,256.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.0,82.0 64.0,82.0"/>
+  <path d="M57.0,82.0L64.0,78.0L64.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ETag v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="203.0,82.0 336.0,82.0"/>
+  <path d="M343.0,82.0L336.0,86.0L336.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="273.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ETag v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.0,116.0 190.0,116.0"/>
+  <path d="M197.0,116.0L190.0,120.0L190.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127.0" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PUT, If-Match v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.0,146.0 64.0,146.0"/>
+  <path d="M57.0,146.0L64.0,142.0L64.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127.0" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, now v4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="343.0,180.0 210.0,180.0"/>
+  <path d="M203.0,180.0L210.0,176.0L210.0,184.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="273.0" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PUT, If-Match v3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="203.0,210.0 336.0,210.0"/>
+  <path d="M343.0,210.0L336.0,214.0L336.0,206.0Z" fill="var(--accent)"/>
+  <text x="273.0" y="204" text-anchor="middle" font-size="11.5" fill="var(--accent)">412, stale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="343.0,244.0 210.0,244.0"/>
+  <path d="M203.0,244.0L210.0,240.0L210.0,248.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="273.0" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">re-fetch v4, retry</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No locks: the server compares versions at write time.</text>
+  <text x="200" y="293" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bob learns of the conflict instead of erasing Alice's edit.</text>
+</svg>
+```
 
 Read returns an `ETag`:
 
@@ -3866,6 +5457,41 @@ Query.user ─► User ─┬─ User.name  ─► "Alice"
                     └─ User.posts ─► [Post] ─► Post.title (per post)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Resolvers run from the root field down, each receiving its parent's result" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Execution walks the query tree</text>
+  <rect x="120" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Query.user("alice")</text>
+  <rect x="20" y="104" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User.name</text>
+  <rect x="230" y="104" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User.posts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,60.0 86.3,100.9"/>
+  <path d="M80.0,104.0L84.5,97.3L88.0,104.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,60.0 284.4,99.9"/>
+  <path d="M290.0,104.0L282.0,103.1L286.7,96.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,132.0 80.0,151.0"/>
+  <path d="M80.0,158.0L76.0,151.0L84.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="80" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Alice"</text>
+  <rect x="176" y="176" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Post.title</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="266.0,132.0 215.5,171.7"/>
+  <path d="M210.0,176.0L213.0,168.5L218.0,174.8Z" fill="var(--accent)"/>
+  <rect x="250" y="176" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="284.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Post.title</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,132.0 284.9,169.1"/>
+  <path d="M284.0,176.0L281.0,168.5L288.9,169.6Z" fill="var(--accent)"/>
+  <rect x="324" y="176" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="358.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Post.title</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="314.0,132.0 353.1,171.1"/>
+  <path d="M358.0,176.0L350.2,173.9L355.9,168.2Z" fill="var(--accent)"/>
+  <text x="284" y="222" text-anchor="middle" font-size="11.5" fill="var(--accent)">one call per post</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow hands the parent's result to the child.</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Once per item is where the N+1 problem comes from.</text>
+</svg>
+```
+
 If a field has no explicit resolver, the engine uses a **default**: read the property of the same name off `parent`. This field-by-field model is exactly why the N+1 problem exists — `User.posts` returning N posts means `Post.author` (if requested) fires N times.
 
 ### Q4. Explain the N+1 problem in GraphQL and how DataLoader solves it.
@@ -3891,6 +5517,59 @@ const userLoader = new DataLoader(ids =>
 );
 // resolver:
 Post.author = (post, _args, ctx) => ctx.userLoader.load(post.authorId);
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Fifty author lookups run as fifty queries without DataLoader and as one batched query with it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+1, then DataLoader</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without: 1 + 50 = 51 queries</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With DataLoader: 1 + 1 = 2 queries</text>
+  <rect x="14" y="52" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 1</text>
+  <rect x="110" y="52" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 2</text>
+  <rect x="206" y="52" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <rect x="302" y="52" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 50</text>
+  <rect x="14" y="182" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 1</text>
+  <rect x="110" y="182" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 2</text>
+  <rect x="206" y="182" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <rect x="302" y="182" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post 50</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,76.0 56.0,105.0"/>
+  <path d="M56.0,112.0L52.0,105.0L60.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,206.0 56.0,219.0"/>
+  <path d="M56.0,226.0L52.0,219.0L60.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="152.0,76.0 152.0,105.0"/>
+  <path d="M152.0,112.0L148.0,105.0L156.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,206.0 152.0,219.0"/>
+  <path d="M152.0,226.0L148.0,219.0L156.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,76.0 248.0,105.0"/>
+  <path d="M248.0,112.0L244.0,105.0L252.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,206.0 248.0,219.0"/>
+  <path d="M248.0,226.0L244.0,219.0L252.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="344.0,76.0 344.0,105.0"/>
+  <path d="M344.0,112.0L340.0,105.0L348.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,206.0 344.0,219.0"/>
+  <path d="M344.0,226.0L340.0,219.0L348.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="63" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id=1</text>
+  <text x="159" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id=2</text>
+  <text x="255" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <text x="351" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">id=50</text>
+  <rect x="14" y="112" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">users table</text>
+  <rect x="14" y="226" width="372" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="242.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DataLoader collects the author IDs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,250.0 200.0,269.0"/>
+  <path d="M200.0,276.0L196.0,269.0L204.0,269.0Z" fill="var(--accent)"/>
+  <text x="208" y="267" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">WHERE id IN (1, 2, ..., 50)</text>
+  <rect x="14" y="276" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="292.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">users table</text>
+</svg>
 ```
 
 Two properties matter: it **batches** (collapses N loads into one `IN` query) and it **dedups within a request** (asking for author `7` twice hits the DB once). DataLoaders live on the per-request `context` so caching never leaks across requests/users. "How do you avoid N+1?" is the most common GraphQL follow-up — the answer is always DataLoader or an equivalent batching layer.
@@ -3947,6 +5626,39 @@ GraphQL responses can be **partially successful**. Unlike REST — where a reque
 
 Here `user.name` resolved fine but `user.posts` failed; the failed field is `null` and the `errors` array explains where (via `path`) and why (via `extensions.code`). Null propagation: if a *non-null* (`!`) field errors, the null bubbles up to the nearest nullable parent, which can null out a larger subtree — a reason to think carefully about where you put `!`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A failed nullable field becomes null alone, a failed non-null field makes its nullable parent null" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the null stops</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">posts is nullable</text>
+  <rect x="55" y="54" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,80.0 100.0,102.0"/>
+  <rect x="55" y="102" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="77.0,128.0 54.0,154.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="123.0,128.0 146.0,154.0"/>
+  <rect x="12" y="154" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Alice"</text>
+  <rect x="104" y="154" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="146.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">posts: null</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">posts is non-null (!)</text>
+  <rect x="255" y="54" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,80.0 300.0,102.0"/>
+  <rect x="255" y="102" width="90" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user: null</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="277.0,128.0 254.0,154.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="323.0,128.0 346.0,154.0"/>
+  <rect x="212" y="154" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="254.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name lost</text>
+  <rect x="304" y="154" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="346.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,50.0 200.0,186.0"/>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A non-null field cannot be null, so the null moves up</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to the nearest nullable parent (here, user).</text>
+</svg>
+```
+
 Design guidance: put **machine-readable codes** in `extensions.code` (like an error-code field in REST's RFC 7807) so clients can branch on `UNAUTHENTICATED`/`NOT_FOUND` rather than string-matching messages. Many teams also model *expected business errors* (validation, "insufficient funds") as part of the schema — a union or a `userErrors` field on the mutation payload — reserving the top-level `errors` array for *unexpected* failures.
 
 ### Q7. Why is caching harder in GraphQL than in REST?
@@ -3998,7 +5710,7 @@ GraphQL's design philosophy is **no versioning** — no `/v2/graphql`. You evolv
 **Safe (non-breaking) changes:**
 - Add a new type, field, or optional argument.
 - Add a value to an enum (with care — clients must handle unknown values).
-- Make a non-null output field nullable... actually that's breaking; see below.
+- Make a nullable output field non-null (clients that handle null still work).
 
 **Breaking changes to avoid:**
 - Removing or renaming a field/type.
@@ -4093,6 +5805,47 @@ Note there's no over-fetching (no `email`, no `id`, no `published`) and no under
 **Over-fetching** — an endpoint returns more than the caller needs. `GET /v1/users/alice` returns the full user (address, billing, timestamps, preferences) when the header bar needs only `name` and `avatarUrl`. Wasted bandwidth, especially painful on mobile.
 
 **Under-fetching** — one endpoint isn't enough, forcing several sequential round trips. To render a profile you call `GET /users/alice`, then `GET /users/alice/posts`, then per-post `GET /posts/{id}/comments`. Latency stacks up (the client's own N+1).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A profile screen takes several sequential REST calls or one GraphQL query" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Under-fetching: one screen, many trips</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">REST</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GraphQL</text>
+  <text x="34" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="34.0,64.0 34.0,240.0"/>
+  <text x="166" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="166.0,64.0 166.0,240.0"/>
+  <text x="236" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="236.0,64.0 236.0,240.0"/>
+  <text x="368" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="368.0,64.0 368.0,240.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="37.0,84.0 156.0,84.0"/>
+  <path d="M163.0,84.0L156.0,88.0L156.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100.0" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,100.0 44.0,100.0"/>
+  <path d="M37.0,100.0L44.0,96.0L44.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="37.0,134.0 156.0,134.0"/>
+  <path d="M163.0,134.0L156.0,138.0L156.0,130.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100.0" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">posts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,150.0 44.0,150.0"/>
+  <path d="M37.0,150.0L44.0,146.0L44.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="37.0,184.0 156.0,184.0"/>
+  <path d="M163.0,184.0L156.0,188.0L156.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100.0" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">comments</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,200.0 44.0,200.0"/>
+  <path d="M37.0,200.0L44.0,196.0L44.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">repeated per post</text>
+  <text x="302" y="84" text-anchor="middle" font-size="11.5" fill="var(--accent)">user + posts +</text>
+  <text x="302" y="99" text-anchor="middle" font-size="11.5" fill="var(--accent)">comments</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="239.0,106.0 358.0,106.0"/>
+  <path d="M365.0,106.0L358.0,110.0L358.0,102.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="365.0,124.0 246.0,124.0"/>
+  <path d="M239.0,124.0L246.0,120.0L246.0,128.0Z" fill="var(--accent)"/>
+  <text x="302" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only the named fields</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each REST call waits for the one before, so latency adds up.</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GraphQL moves that fan-out onto the server.</text>
+</svg>
+```
 
 GraphQL kills over-fetching because the **client names the exact fields**; the server returns nothing more. It kills under-fetching because the client **traverses the graph in one query**:
 
@@ -4379,6 +6132,50 @@ gRPC mandates **HTTP/2** because HTTP/2's features are exactly what a fast, stre
 - **Header compression (HPACK)** — repeated metadata (auth tokens, tracing headers) is compressed across requests, cutting overhead on chatty internal traffic.
 - **Long-lived connections** — one persistent connection avoids repeated TCP+TLS handshakes, lowering per-call latency.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="HTTP/1.1 uses a connection per in-flight call, HTTP/2 interleaves frames of many calls on one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HTTP/2: many calls, one connection</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/1.1: a connection per call in flight</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 1</text>
+  <rect x="66" y="52" width="320" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="76" y="57" width="60" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 2</text>
+  <rect x="66" y="80" width="320" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="76" y="85" width="60" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 3</text>
+  <rect x="66" y="108" width="320" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="76" y="113" width="60" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/2: one TCP connection, a stream per call</text>
+  <text x="14" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,176.0 66.0,186.0"/>
+  <text x="14" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,192.0 66.0,192.0"/>
+  <text x="14" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,208.0 66.0,198.0"/>
+  <rect x="66" y="174" width="320" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="74" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="108" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="123.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="142" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="176" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="210" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="244" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="278" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="293.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="312" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="346" y="180" width="30" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Frames from different calls interleave, so no call</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for another to finish at the HTTP layer.</text>
+</svg>
+```
+
 The flip side is the constraint that shapes gRPC's whole niche: because it leans on HTTP/2 framing and *trailers* (status is sent in HTTP/2 trailers after the body), it can't run over environments that only expose HTTP/1.1 semantics — including browser `fetch`/XHR, which don't give JavaScript access to trailers. That's precisely why browsers need **gRPC-web** and a translating proxy (Q7).
 
 ### Q4. Explain the four call types, especially streaming.
@@ -4392,6 +6189,69 @@ service ChatService {
   rpc UploadChunks(stream Chunk) returns (UploadResult);             // client streaming
   rpc Chat(stream Message) returns (stream Message);                 // bidirectional
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Unary, server streaming, client streaming and bidirectional calls shown by message counts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The four gRPC call shapes</text>
+  <text x="12" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Unary</text>
+  <text x="12" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">GetUser</text>
+  <rect x="134" y="30" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="352" y="30" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,43.0 345.0,43.0"/>
+  <path d="M352.0,43.0L345.0,47.0L345.0,39.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,63.0 175.0,63.0"/>
+  <path d="M168.0,63.0L175.0,59.0L175.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="246.0" y="36" width="14" height="14" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="246.0" y="56" width="14" height="14" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="12" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Server streaming</text>
+  <text x="12" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ListEvents</text>
+  <rect x="134" y="88" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="352" y="88" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,101.0 345.0,101.0"/>
+  <path d="M352.0,101.0L345.0,105.0L345.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="352.0,121.0 175.0,121.0"/>
+  <path d="M168.0,121.0L175.0,117.0L175.0,125.0Z" fill="var(--accent)"/>
+  <rect x="246.0" y="94" width="14" height="14" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="210.0" y="114" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="246.0" y="114" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="282.0" y="114" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="12" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Client streaming</text>
+  <text x="12" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">UploadChunks</text>
+  <rect x="134" y="146" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="352" y="146" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="168.0,159.0 345.0,159.0"/>
+  <path d="M352.0,159.0L345.0,163.0L345.0,155.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,179.0 175.0,179.0"/>
+  <path d="M168.0,179.0L175.0,175.0L175.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210.0" y="152" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="246.0" y="152" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="282.0" y="152" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="246.0" y="172" width="14" height="14" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="12" y="224" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bidirectional</text>
+  <text x="12" y="240" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Chat</text>
+  <rect x="134" y="204" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="352" y="204" width="34" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="168.0,217.0 345.0,217.0"/>
+  <path d="M352.0,217.0L345.0,221.0L345.0,213.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="352.0,237.0 175.0,237.0"/>
+  <path d="M168.0,237.0L175.0,233.0L175.0,241.0Z" fill="var(--accent)"/>
+  <rect x="210.0" y="210" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="246.0" y="210" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="282.0" y="210" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="210.0" y="230" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="246.0" y="230" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="282.0" y="230" width="14" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dots are messages. C is the client, S the server.</text>
+</svg>
 ```
 
 - **Unary** — one request → one response. The ordinary function call; 95% of RPCs. `GetUser(id) → User`.
@@ -4419,6 +6279,26 @@ resp, err := client.GetUser(ctx, &pb.GetUserRequest{Id: "alice"})
 ```
 
 What makes gRPC deadlines special — and interview-worthy — is **propagation across hops**. If service A calls B with a 300ms deadline and B calls C, the *remaining* budget travels with the call. C knows it has, say, 180ms left, not a fresh 300ms. This prevents the classic distributed failure where a slow leaf service holds work for every caller up the chain long after the top-level client has already given up.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A calls B with 300 milliseconds and C receives the 180 that remain, not a fresh 300" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The remaining budget travels with the call</text>
+  <text x="296.0" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">deadline</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="296.0,48.0 296.0,178.0"/>
+  <text x="14" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A calls B</text>
+  <rect x="92.0" y="58" width="204.00000000000003" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">300 ms</text>
+  <text x="14" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B calls C</text>
+  <rect x="173.60000000000002" y="98" width="122.4" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="234.8" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">180 ms left</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Not this</text>
+  <rect x="173.60000000000002" y="138" width="204.00000000000003" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="181.60000000000002" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a fresh 300 ms</text>
+  <text x="304.0" y="196" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">A has given up</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C stops at the same moment as everyone above it,</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with DEADLINE_EXCEEDED, instead of holding work.</text>
+</svg>
+```
 
 Why it matters:
 
@@ -4448,7 +6328,7 @@ Common ones:
 | `UNAVAILABLE` | Service down/unreachable (retryable) | 503 |
 | `INTERNAL` | Server bug | 500 |
 
-The important distinctions from HTTP: (1) gRPC codes are a *fixed, smaller* enumerated set designed for RPC semantics, so there's less ambiguity than HTTP's sprawling status list; (2) `UNAVAILABLE` and `DEADLINE_EXCEEDED` are explicitly **retryable** signals, which client middleware uses to drive automatic retry with backoff; and (3) the status rides in **trailers** after the (possibly streamed) response body — one of the reasons browsers can't consume raw gRPC. When mapping gRPC to REST at a gateway, you translate these codes to HTTP statuses.
+The important distinctions from HTTP: (1) gRPC codes are a *fixed, smaller* enumerated set designed for RPC semantics, so there's less ambiguity than HTTP's sprawling status list; (2) `UNAVAILABLE` is the explicitly **retryable** signal, which client middleware uses to drive automatic retry with backoff (`DEADLINE_EXCEEDED` is not: the call may already have completed); and (3) the status rides in **trailers** after the (possibly streamed) response body — one of the reasons browsers can't consume raw gRPC. When mapping gRPC to REST at a gateway, you translate these codes to HTTP statuses.
 
 ### Q7. Why is gRPC a poor fit for public and browser-facing APIs?
 
@@ -4489,6 +6369,41 @@ The senior soundbite: **gRPC for east-west (internal) traffic, REST/GraphQL for 
 ### Q9. How do you evolve a protobuf schema without breaking existing clients?
 
 The golden rule: **field numbers are the identity on the wire — never change or reuse them.** Field *names* are cosmetic (you can rename freely); the integer tags are what encode/decode against. Get this right and protobuf gives you clean backward/forward compatibility.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="An old message with field three as email is misread if three is reused and safe if three is reserved" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why a deleted number is never reused</text>
+  <text x="47" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="117" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="202" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="310" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Old message on the wire, by field number</text>
+  <rect x="14" y="68" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="84" y="68" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <rect x="154" y="68" width="96" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">email</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3 reused: old email read as the new field</text>
+  <rect x="14" y="132" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="84" y="132" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <rect x="154" y="132" width="96" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new field</text>
+  <text x="258" y="150" text-anchor="start" font-size="11.5" fill="var(--accent)">wrong data</text>
+  <text x="14" y="188" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3 reserved: the new field gets a new number</text>
+  <rect x="14" y="196" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="214.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="84" y="196" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="214.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <rect x="154" y="196" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="214.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reserved</text>
+  <rect x="254" y="196" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="214.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">primary_email</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The wire carries numbers, not names, so 3 always means email.</text>
+</svg>
+```
 
 **Safe (non-breaking) changes:**
 - **Add a new field** with a *new* number. Old clients ignore unknown fields; new fields on old messages read as defaults.
@@ -4791,6 +6706,50 @@ Use **webhooks** for real-time, event-driven integrations at scale (Stripe, GitH
 
 A production webhook system has to assume the consumer's endpoint is flaky. The must-haves:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="An event is queued and posted, retried with backoff on failure, and dead-lettered when attempts run out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Webhook delivery: retry, then park it</text>
+  <rect x="14" y="32" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Event</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,46.0 135.0,46.0"/>
+  <path d="M142.0,46.0L135.0,50.0L135.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="32" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Delivery queue</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="88" width="140" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker POSTs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,118.0 200.0,137.0"/>
+  <path d="M200.0,144.0L196.0,137.0L204.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="144" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2xx in time?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,159.0 297.0,159.0"/>
+  <path d="M304.0,159.0L297.0,163.0L297.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="286" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="304" y="145" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Delivered</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,174.0 200.0,193.0"/>
+  <path d="M200.0,200.0L196.0,193.0L204.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="191" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="130" y="200" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attempts left?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,215.0 64.0,215.0 64.0,103.0 123.0,103.0"/>
+  <path d="M130.0,103.0L123.0,107.0L123.0,99.0Z" fill="var(--accent)"/>
+  <text x="98" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="56" y="150" text-anchor="end" font-size="11.5" fill="var(--accent)">wait:</text>
+  <text x="8" y="166" text-anchor="start" font-size="11.5" fill="var(--accent)">backoff</text>
+  <text x="8" y="182" text-anchor="start" font-size="11.5" fill="var(--accent)">+ jitter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,215.0 293.0,215.0"/>
+  <path d="M300.0,215.0L293.0,219.0L293.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="284" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="300" y="201" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dead letter</text>
+  <text x="345" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inspect, replay</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Retries mean the same event can arrive twice,</text>
+  <text x="200" y="283" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so each carries a stable id for dedup.</text>
+</svg>
+```
+
 **Delivery + retries with backoff.** POST the event; if you don't get a `2xx` within a timeout, retry with **exponential backoff + jitter** (e.g. 1s, 10s, 1m, 10m, 1h up to ~24h). Cap attempts, then send to a **dead-letter** store the integrator can inspect and replay.
 
 **Signature verification.** Sign the raw body with an HMAC using a per-endpoint secret so the consumer can verify authenticity and integrity (see Q7).
@@ -4862,11 +6821,105 @@ HTTP/1.1 200 OK
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="The client submits a report, receives 202 with a location, polls the status, and gets a result link" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">202 Accepted, then a status resource</text>
+  <rect x="8" y="28" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="220" y="28" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="50.0,54.0 50.0,244.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="262.0,54.0 262.0,244.0"/>
+  <text x="350" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">status</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,82.0 252.0,82.0"/>
+  <path d="M259.0,82.0L252.0,86.0L252.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST /v1/reports</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="259.0,114.0 60.0,114.0"/>
+  <path d="M53.0,114.0L60.0,110.0L60.0,118.0Z" fill="var(--accent)"/>
+  <text x="156.0" y="108" text-anchor="middle" font-size="11.5" fill="var(--accent)">202, Location: .../rep_789</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,158.0 252.0,158.0"/>
+  <path d="M259.0,158.0L252.0,162.0L252.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /v1/reports/rep_789</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="259.0,184.0 60.0,184.0"/>
+  <path d="M53.0,184.0L60.0,180.0L60.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, not done yet</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,214.0 252.0,214.0"/>
+  <path d="M259.0,214.0L252.0,218.0L252.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /v1/reports/rep_789</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="259.0,240.0 60.0,240.0"/>
+  <path d="M53.0,240.0L60.0,236.0L60.0,244.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200, result_url</text>
+  <rect x="308" y="98" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pending</text>
+  <rect x="308" y="156" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">processing</text>
+  <rect x="308" y="214" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="350.0" y="231.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">completed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,124.0 350.0,149.0"/>
+  <path d="M350.0,156.0L346.0,149.0L354.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,182.0 350.0,207.0"/>
+  <path d="M350.0,214.0L346.0,207.0L354.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="350" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or failed</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No connection is held open while the work runs.</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A webhook can replace the polling.</text>
+</svg>
+```
+
 Key design points: return `202` (not `200` — the work isn't done), put the tracking URL in `Location`, expose a real resource with a `status` field (`pending` → `processing` → `completed`/`failed`), and give completed operations a link to the actual result. Offer a webhook so clients don't *have* to poll. Include a `Retry-After` hint on the status endpoint to guide poll frequency. This pattern turns a fragile 60-second blocking call into a robust, resumable, crash-tolerant flow — and it composes with everything else (the status resource is just REST).
 
 ### Q6. How do message queues and pub/sub differ, and when is each the right API model?
 
 Both decouple producers from consumers via a broker, but the delivery semantics differ:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A queue gives each message to one worker, pub/sub gives every subscriber each event" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Queue shares work, pub/sub copies it</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Queue: each message to one worker</text>
+  <rect x="14" y="70" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,84.0 105.0,84.0"/>
+  <path d="M112.0,84.0L105.0,88.0L105.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="112" y="70" width="32" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="144" y="70" width="32" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="176" y="70" width="32" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,78.0 245.2,68.7"/>
+  <path d="M252.0,67.0L246.2,72.6L244.2,64.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="54" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker A</text>
+  <text x="346" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gets 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,90.0 245.4,102.7"/>
+  <path d="M252.0,105.0L244.1,106.5L246.7,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="92" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker B</text>
+  <text x="346" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gets 2</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pub/sub: each event to every subscriber</text>
+  <rect x="14" y="190" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Publisher</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,204.0 123.0,204.0"/>
+  <path d="M130.0,204.0L123.0,208.0L123.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="190" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="169.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Topic: 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,197.0 245.6,179.9"/>
+  <path d="M252.0,177.0L247.3,183.5L244.0,176.3Z" fill="var(--accent)"/>
+  <rect x="252" y="164" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Email</text>
+  <text x="346" y="181" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gets 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,204.0 245.0,208.2"/>
+  <path d="M252.0,209.0L244.6,212.2L245.5,204.2Z" fill="var(--accent)"/>
+  <rect x="252" y="196" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Analytics</text>
+  <text x="346" y="213" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gets 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,211.0 246.2,237.1"/>
+  <path d="M252.0,241.0L244.0,240.4L248.5,233.8Z" fill="var(--accent)"/>
+  <rect x="252" y="228" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="245.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inventory</text>
+  <text x="346" y="245" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gets 1</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add workers to go faster. Add subscribers to react in new ways.</text>
+</svg>
+```
 
 **Message queue (point-to-point):** each message is consumed by **exactly one** worker. Used for **work distribution** — spread tasks across a pool. Think "process this payment," "resize this image." Competing consumers pull from the same queue; scaling out means adding workers.
 
@@ -4888,6 +6941,44 @@ Choose a **queue** when work must be done once and you're load-balancing. Choose
 ### Q7. How do you secure a webhook so the consumer can trust it? (Signature verification)
 
 The consumer's webhook URL is public, so anyone can POST fake events to it. Fix that with an **HMAC signature** over the raw request body using a shared secret.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Sender and consumer each compute an HMAC with the shared secret and the consumer compares them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Webhook signature: compute it twice</text>
+  <text x="98" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sender</text>
+  <text x="302" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <rect x="14" y="52" width="168" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timestamp + "." + raw body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,80.0 98.0,97.0"/>
+  <path d="M98.0,104.0L94.0,97.0L102.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="104" width="168" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HMAC-SHA256</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,132.0 98.0,157.0"/>
+  <path d="M98.0,164.0L94.0,157.0L102.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="218" y="52" width="168" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timestamp + "." + raw body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,80.0 302.0,97.0"/>
+  <path d="M302.0,104.0L298.0,97.0L306.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="218" y="104" width="168" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HMAC-SHA256</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,132.0 302.0,157.0"/>
+  <path d="M302.0,164.0L298.0,157.0L306.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,66.0 211.0,66.0"/>
+  <path d="M218.0,66.0L211.0,70.0L211.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,118.0 189.0,118.0"/>
+  <path d="M182.0,118.0L189.0,114.0L189.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,118.0 211.0,118.0"/>
+  <path d="M218.0,118.0L211.0,122.0L211.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="100" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">secret</text>
+  <text x="90" y="152" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">v1 in the</text>
+  <text x="106" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">header</text>
+  <text x="310" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">own result</text>
+  <rect x="14" y="164" width="372" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equal? Constant-time compare</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Not equal, or older than 5 minutes: 401, drop.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hash the raw bytes, before any JSON parsing.</text>
+</svg>
+```
 
 Sender computes and sends:
 
@@ -4929,11 +7020,48 @@ The senior answer: **design for at-least-once and make consumers idempotent.** A
 
 **Ordering** is separate and equally slippery. Across parallel consumers or partitions, messages arrive out of order. If you need order, you pay for it: route related messages to the **same partition via an ordering key** (e.g. all events for `order_123` on one partition), accept reduced parallelism, and even then only get per-key ordering, not global. Better still, make handlers **order-independent** — carry a version/sequence number and let the consumer discard stale updates.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="Events for one order share a partition and stay in order, and partitions are independent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ordering is per key, not global</text>
+  <rect x="12" y="82" width="88" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <text x="56" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">key = order</text>
+  <text x="150" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Partition 1: order_123</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,96.0 143.8,73.2"/>
+  <path d="M150.0,70.0L145.6,76.8L141.9,69.7Z" fill="var(--accent)"/>
+  <rect x="150" y="56" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="169.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="188" y="56" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="207.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="226" y="56" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="245.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="264.0,70.0 295.0,70.0"/>
+  <path d="M302.0,70.0L295.0,74.0L295.0,66.0Z" fill="var(--accent)"/>
+  <rect x="302" y="56" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <text x="344" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1, 2, 3</text>
+  <text x="150" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Partition 2: another order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,112.0 144.4,145.8"/>
+  <path d="M150.0,150.0L142.0,148.9L146.8,142.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="136" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="188" y="136" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,150.0 295.0,150.0"/>
+  <path d="M302.0,150.0L295.0,154.0L295.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="136" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <text x="344" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1, 2</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Order holds within a partition, never between them.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price is less parallelism.</text>
+</svg>
+```
+
 The interview trap is confidently promising "exactly once, in order." Don't. State the guarantee you actually provide (at-least-once, per-key ordering) and how the consumer compensates (idempotency, sequence numbers).
 
 ### Q9. What is AsyncAPI and why can't you just use OpenAPI for event-driven APIs?
 
-**AsyncAPI** is the OpenAPI-equivalent specification for **event-driven and message-based** APIs. OpenAPI describes request/response HTTP: paths, methods, status codes. That vocabulary doesn't fit a system where you *publish* and *subscribe* to messages on channels — there's no "GET /path returning 200." AsyncAPI models the right concepts: **channels** (topics/queues), **operations** (publish/subscribe), **messages** with payload **schemas**, and the **server/protocol** bindings (Kafka, AMQP, MQTT, WebSocket).
+**AsyncAPI** is the OpenAPI-equivalent specification for **event-driven and message-based** APIs. OpenAPI describes request/response HTTP: paths, methods, status codes. That vocabulary doesn't fit a system where you *publish* and *subscribe* to messages on channels — there's no "GET /path returning 200." AsyncAPI models the right concepts: **channels** (topics/queues), **operations** (send/receive), **messages** with payload **schemas**, and the **server/protocol** bindings (Kafka, AMQP, MQTT, WebSocket).
 
 ```yaml
 asyncapi: 3.0.0
@@ -5246,6 +7374,45 @@ Mobile app ──────┤              ├──→ orders, users, catalo
                  └──────────────┘
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Web and mobile apps each call their own backend, which aggregates the same services" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BFF: one backend per kind of client</text>
+  <rect x="14" y="32" width="174" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Web app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="101.0,60.0 101.0,93.0"/>
+  <path d="M101.0,100.0L97.0,93.0L105.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="94" y="78" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">richer data,</text>
+  <text x="94" y="92" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">more calls</text>
+  <rect x="14" y="100" width="174" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="101.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Web BFF</text>
+  <rect x="212" y="32" width="174" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mobile app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="299.0,60.0 299.0,93.0"/>
+  <path d="M299.0,100.0L295.0,93.0L303.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="292" y="78" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">small payload,</text>
+  <text x="292" y="92" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">few round trips</text>
+  <rect x="212" y="100" width="174" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="299.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mobile BFF</text>
+  <rect x="14" y="180" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Orders</text>
+  <rect x="145" y="180" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Users</text>
+  <rect x="276" y="180" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Catalog</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,154.0 386.0,154.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="101.0,130.0 101.0,154.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="299.0,130.0 299.0,154.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,154.0 69.0,173.0"/>
+  <path d="M69.0,180.0L65.0,173.0L73.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,154.0 200.0,173.0"/>
+  <path d="M200.0,180.0L196.0,173.0L204.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,154.0 331.0,173.0"/>
+  <path d="M331.0,180.0L327.0,173.0L335.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both use the same services and shape the answer</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for one screen. Domain rules stay in the services.</text>
+</svg>
+```
+
 Why: different clients have genuinely different needs. A **mobile** client wants few round-trips, tiny payloads, and screen-shaped responses (battery/bandwidth constrained). A **web** SPA can make more calls and wants richer data. A one-size API forces both into a compromise — mobile over-fetches, web is under-served — and every UI tweak requires negotiating a change to the shared API.
 
 Use a BFF when:
@@ -5290,6 +7457,38 @@ They govern **different traffic**:
 
 An **API gateway** is the single external entry point: it authenticates clients, rate-limits, and routes external requests to backends. A **service mesh** (Istio, Linkerd) is infrastructure that sits *between your own services* — typically as sidecar proxies — handling encryption (mTLS), retries, circuit breaking, load balancing, and observability for internal calls, transparently, without app code.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="The gateway handles client traffic entering the system, the mesh handles traffic between services" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway at the door, mesh inside</text>
+  <rect x="140" y="30" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mobile app</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,58.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="var(--accent)"/>
+  <text x="210" y="76" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">north-south</text>
+  <text x="210" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">client to system</text>
+  <rect x="100" y="104" width="200" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API gateway</text>
+  <text x="200" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">auth, rate limit, route</text>
+  <rect x="8" y="172" width="384" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,148.0 130.0,160.0 64.0,160.0 64.0,177.0"/>
+  <path d="M64.0,184.0L60.0,177.0L68.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="184" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order-svc</text>
+  <rect x="150" y="184" width="98" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">payment-svc</text>
+  <rect x="292" y="184" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ledger-svc</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="115.0,198.0 143.0,198.0"/>
+  <path d="M150.0,198.0L143.0,202.0L143.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M108.0,198.0L115.0,194.0L115.0,202.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,198.0 285.0,198.0"/>
+  <path d="M292.0,198.0L285.0,202.0L285.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M248.0,198.0L255.0,194.0L255.0,202.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Service mesh, east-west: mTLS, retries, tracing</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Different traffic, so many systems run both.</text>
+</svg>
+```
+
 They're **complementary**. A request from a mobile app enters through the **gateway** (north-south: authenticate, rate-limit, route), and once inside, the resulting service-to-service calls are managed by the **mesh** (east-west: mTLS, retry, trace).
 
 ```text
@@ -5320,6 +7519,31 @@ Risks to name in an interview:
 - **Business logic creep** — aggregation is orchestration, not domain logic. Keep merge/shape logic thin or it becomes a hidden monolith.
 - **Error semantics** — if one of five backends fails, is it a `200` with partial data, a `207`, or a `502`? Decide and document.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Chained calls add up, parallel calls finish with the slowest one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fan out in parallel, wait for the slowest</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Chained: the times add up</text>
+  <text x="14" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">profile</text>
+  <rect x="86" y="52" width="70" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">orders</text>
+  <rect x="156" y="74" width="90" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">recommend</text>
+  <rect x="246" y="96" width="130" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="376.0,48.0 376.0,124.0"/>
+  <text x="370" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">response</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Parallel: only the slowest counts</text>
+  <text x="14" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">profile</text>
+  <rect x="86" y="162" width="70" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">orders</text>
+  <rect x="86" y="184" width="90" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="218" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">recommend</text>
+  <rect x="86" y="206" width="130" height="15" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,158.0 216.0,228.0"/>
+  <text x="224" y="196" text-anchor="start" font-size="11.5" fill="var(--accent)">response</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative times. A timeout stops one slow branch hanging all.</text>
+</svg>
+```
+
 Aggregation is best done in a **BFF** (client-specific) or a purpose-built composition layer rather than bloating a generic gateway. GraphQL is a schema-driven alternative to hand-rolled aggregation.
 
 ### Q6. How and when should you cache at the gateway?
@@ -5343,6 +7567,43 @@ The gateway caches for 300s; subsequent requests are served from the edge, and i
 - **Never cache without keying on the auth/identity dimension** for personalised responses (and prefer `private` cache-control so shared caches don't store it at all).
 - **Never cache** responses to unsafe methods, or anything with `Cache-Control: no-store`.
 - **Vary correctly** — include `Authorization`, `Accept`, and version in the cache key where they change the response.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Keyed by URL alone, Bob receives Alice's cached data, and keyed by URL and identity he does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A shared cache needs identity in the key</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Key: GET /v1/me</text>
+  <rect x="14" y="54" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alice</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,67.0 127.0,67.0"/>
+  <path d="M134.0,67.0L127.0,71.0L127.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="90" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bob</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,103.0 127.0,103.0"/>
+  <path d="M134.0,103.0L127.0,107.0L127.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="54" width="116" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="192" y="82" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one entry:</text>
+  <text x="192" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice's data</text>
+  <text x="262" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice's data</text>
+  <text x="262" y="107" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">alice's data: leak</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Key: GET /v1/me + identity</text>
+  <rect x="14" y="160" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alice</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,173.0 127.0,173.0"/>
+  <path d="M134.0,173.0L127.0,177.0L127.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="196" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bob</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,209.0 127.0,209.0"/>
+  <path d="M134.0,209.0L127.0,213.0L127.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="160" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice's data</text>
+  <text x="262" y="177" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice's data</text>
+  <rect x="134" y="196" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="213.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bob's data</text>
+  <text x="262" y="213" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bob's data</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Better still, mark it private so shared caches skip it.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data that is the same for everyone is safe to share.</text>
+</svg>
+```
 
 Also decide **invalidation**: TTL-based expiry is simple but can serve stale data; event/tag-based purging is fresher but more complex. The gateway is the right place for *shared, public* caching; per-user caching usually belongs closer to the client (HTTP `private` caches) or not at all. The classic incident here is a mis-keyed edge cache leaking one user's response to another — treat personalised caching as a security decision, not just a performance one.
 
@@ -5651,6 +7912,35 @@ Recommendation: **schema-first for public, partner, or multi-team APIs** where t
 
 **Contract testing** verifies that a producer and a consumer **agree on the interface** — the shapes, fields, and status codes they exchange — *without* standing up the whole system.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="The consumer records its expectation as a contract and the provider is checked against it in its own CI" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each side tests against the contract alone</text>
+  <rect x="90" y="32" width="220" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Contract</text>
+  <text x="200" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 with id and status strings</text>
+  <rect x="14" y="126" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer's own CI</text>
+  <rect x="226" y="126" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider's own CI</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,126.0 110.0,85.0"/>
+  <path d="M110.0,78.0L114.0,85.0L106.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="102" y="98" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">records what</text>
+  <text x="102" y="113" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">it expects</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,78.0 290.0,119.0"/>
+  <path d="M290.0,126.0L286.0,119.0L294.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="298" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">verified</text>
+  <text x="298" y="113" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">against it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,156.0 306.0,177.0"/>
+  <path d="M306.0,184.0L302.0,177.0L310.0,177.0Z" fill="var(--accent)"/>
+  <rect x="222" y="184" width="168" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">status removed: fails</text>
+  <text x="14" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">No real services running,</text>
+  <text x="14" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no shared environment.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The failure appears before deploy,</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and it names the side that broke the contract.</text>
+</svg>
+```
+
 The difference from integration testing:
 
 | | Contract test | Integration test |
@@ -5668,6 +7958,40 @@ You still want *some* integration/E2E tests for genuine wiring and behaviour. Bu
 ### Q4. What is a consumer-driven contract (Pact) and when is it the right tool?
 
 A **consumer-driven contract (CDC)** flips who defines the interface: the **consumer** declares exactly what it needs from the provider, and the provider is tested against the union of all its consumers' expectations. **Pact** is the popular tool.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Consumers publish pacts to a broker and the provider's CI replays all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pact: consumers define the contract</text>
+  <rect x="10" y="38" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer A</text>
+  <rect x="10" y="98" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer B</text>
+  <rect x="168" y="68" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Broker</text>
+  <rect x="292" y="68" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider CI</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,53.0 190.0,53.0 190.0,61.0"/>
+  <path d="M190.0,68.0L186.0,61.0L194.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,113.0 190.0,113.0 190.0,105.0"/>
+  <path d="M190.0,98.0L194.0,105.0L186.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="148" y="47" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pact file</text>
+  <text x="148" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pact file</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,83.0 285.0,83.0"/>
+  <path d="M292.0,83.0L285.0,87.0L285.0,79.0Z" fill="var(--accent)"/>
+  <text x="268" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <text x="14" y="158" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What the provider returns</text>
+  <rect x="14" y="167" width="54" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="41.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">id</text>
+  <rect x="74" y="167" width="72" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">email</text>
+  <text x="156" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">in a pact: removing it fails CI</text>
+  <rect x="14" y="200" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="80.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">any other field</text>
+  <text x="156" y="217" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">in no pact: free to change</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The pacts answer: is anyone using this?</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Works for a known, finite set of consumers you control.</text>
+</svg>
+```
 
 How it works:
 
@@ -5697,6 +8021,35 @@ responses:
 ```
 
 Point the mock at this spec and `GET /v1/orders/order_1` returns that example (or a schema-conformant generated one).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Two timelines: without a mock the frontend waits for the backend, with one it builds in parallel" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A mock lets both teams start at once</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No mock</text>
+  <rect x="14" y="50" width="50" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spec</text>
+  <rect x="70" y="50" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backend built</text>
+  <rect x="70" y="82" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="155.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Frontend waits</text>
+  <rect x="246" y="82" width="140" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Frontend built</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mock generated from the spec</text>
+  <rect x="14" y="142" width="50" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spec</text>
+  <rect x="70" y="142" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backend built</text>
+  <rect x="70" y="174" width="140" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Frontend on mock</text>
+  <rect x="246" y="142" width="94" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="293.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Integrate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,214.0 379.0,214.0"/>
+  <path d="M386.0,214.0L379.0,218.0L379.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="230" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The mock proves the shape, not the behaviour.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Contract tests still check the real provider.</text>
+</svg>
+```
 
 Why bother:
 
@@ -5823,8 +8176,8 @@ Managed API platforms (Apigee, Kong, AWS API Gateway) provide portals out of the
 
 ```http
 HTTP/1.1 200 OK
-Deprecation: true
-Sunset: Wed, 31 Dec 2026 23:59:59 GMT
+Deprecation: @1782864000
+Sunset: Thu, 31 Dec 2026 23:59:59 GMT
 Link: <https://docs.example.com/migrate-v2>; rel="deprecation"
 ```
 
@@ -6060,6 +8413,35 @@ Security threads through every other API topic. Rate limiting appears here as a 
 
 BOLA (Broken Object-Level Authorization), historically called IDOR (Insecure Direct Object Reference), is when an API exposes an object identifier and fails to check that the *caller is allowed to access that specific object*. The request is authenticated — the attacker has a valid token — but the server never verifies ownership.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Alice requests Bob's order: a lookup by id returns it, a lookup by id and owner returns 404" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BOLA: valid token, someone else's order</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GET /v1/orders/1002</text>
+  <text x="200" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alice's valid token, Bob's order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,44.0 60.0,44.0 60.0,85.0"/>
+  <path d="M60.0,92.0L56.0,85.0L64.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,44.0 340.0,44.0 340.0,85.0"/>
+  <path d="M340.0,92.0L336.0,85.0L344.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="92" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">find by id</text>
+  <rect x="210" y="92" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">find by id and owner</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,120.0 60.0,145.0"/>
+  <path d="M60.0,152.0L56.0,145.0L64.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,120.0 340.0,145.0"/>
+  <path d="M340.0,152.0L336.0,145.0L344.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">row found</text>
+  <text x="330" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no matching row</text>
+  <rect x="10" y="152" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200: Bob's order</text>
+  <rect x="210" y="152" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">404</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Login passes on both sides. Only the right one asks</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">whose order it is, on every request.</text>
+</svg>
+```
+
 It tops the OWASP API list because it is ubiquitous and trivial to exploit: change a number in a URL.
 
 ```http
@@ -6091,6 +8473,37 @@ Key points: scope the query by owner (or check an explicit grant/ACL), do it on 
 ### Q2. What is the difference between authentication and authorization, and why does the distinction matter for API security?
 
 **Authentication** establishes *who the caller is* — validating a token, key, or credential. **Authorization** establishes *what that caller may do* — to which functions and which specific objects.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Authentication happens once at the edge, authorization happens in every handler" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One identity gate, many permission checks</text>
+  <text x="154" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Authentication</text>
+  <text x="154" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">who are you?</text>
+  <text x="311" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Authorization</text>
+  <text x="311" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">may you do this, to this?</text>
+  <rect x="10" y="114" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,129.0 105.0,129.0"/>
+  <path d="M112.0,129.0L105.0,133.0L105.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="112" y="66" width="84" height="126" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token</text>
+  <text x="154" y="141" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">valid?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,84.0 225.0,84.0"/>
+  <path d="M232.0,84.0L225.0,88.0L225.0,80.0Z" fill="var(--accent)"/>
+  <rect x="232" y="66" width="158" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">owns order_456?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,129.0 225.0,129.0"/>
+  <path d="M232.0,129.0L225.0,133.0L225.0,125.0Z" fill="var(--accent)"/>
+  <rect x="232" y="111" width="158" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">may delete a user?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,174.0 225.0,174.0"/>
+  <path d="M232.0,174.0L225.0,178.0L225.0,170.0Z" fill="var(--accent)"/>
+  <rect x="232" y="156" width="158" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">next handler's check</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The edge checks the token once. It does not know</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which object a request targets, so handlers must check.</text>
+</svg>
+```
 
 The distinction is the single most important idea in API security because the most common breaches (BOLA, BFLA) are authorization failures on *authenticated* requests. A valid bearer token proves identity; it says nothing about whether that identity owns `order_456` or may call `DELETE /v1/users/{id}`.
 
@@ -6177,6 +8590,36 @@ DELETE /v1/users/usr_999 HTTP/1.1
 Authorization: Bearer <regular user token>
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A regular user reaching another user's object is BOLA, reaching an admin function is BFLA" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BOLA reaches sideways, BFLA reaches up</text>
+  <rect x="214" y="42" width="176" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DELETE /v1/users/...</text>
+  <text x="302" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">admins only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="90.0,98.0 390.0,98.0"/>
+  <rect x="10" y="130" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Regular user</text>
+  <rect x="160" y="130" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Own order</text>
+  <rect x="290" y="130" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order_456</text>
+  <text x="205" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allowed</text>
+  <text x="340" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">someone else's</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,147.0 153.0,147.0"/>
+  <path d="M160.0,147.0L153.0,151.0L153.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,130.0 65.0,59.0 207.0,59.0"/>
+  <path d="M214.0,59.0L207.0,63.0L207.0,55.0Z" fill="var(--accent)"/>
+  <text x="140" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">BFLA</text>
+  <text x="140" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong function</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,164.0 65.0,194.0 340.0,194.0 340.0,171.0"/>
+  <path d="M340.0,164.0L344.0,171.0L336.0,171.0Z" fill="var(--accent)"/>
+  <text x="200" y="187" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">BOLA</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong object</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">BFLA needs a role or scope check on the operation,</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">BOLA an ownership check on the object.</text>
+</svg>
+```
+
 It often shows up when admin routes are "hidden" in the UI but not protected on the server, or when a `POST` is guarded but the parallel `DELETE`/`PUT` on the same resource is forgotten. Attackers enumerate HTTP methods and admin paths.
 
 Fix: enforce role/scope checks server-side on every privileged operation, default-deny, and prefer a declarative policy (RBAC/ABAC, or scopes on the token) checked in middleware per-route rather than ad-hoc `if (user.isAdmin)` scattered around. Test the matrix: for each role, which methods on which routes are allowed. Never rely on UI hiding.
@@ -6216,6 +8659,36 @@ Naming all five flaws — and that they are independent — is the signal the in
 ### Q8. How should CORS be configured, and what does it actually protect?
 
 CORS (Cross-Origin Resource Sharing) is a **browser** mechanism: it tells the browser which web origins are allowed to *read* cross-origin responses from your API. It is not an authorization mechanism and does nothing against non-browser clients (`curl`, mobile, server-to-server).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The browser hides a cross-origin response from a page, while curl reads the same response" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CORS binds browsers, nobody else</text>
+  <rect x="296" y="44" width="94" height="154" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <rect x="10" y="44" width="150" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85" y="65" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Page in a browser</text>
+  <text x="85" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">origin not allowed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,58.0 289.0,58.0"/>
+  <path d="M296.0,58.0L289.0,62.0L289.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="52" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,84.0 167.0,84.0"/>
+  <path d="M160.0,84.0L167.0,80.0L167.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">response</text>
+  <text x="10" y="113" text-anchor="start" font-size="11.5" fill="var(--accent)">browser will not let the page read it</text>
+  <rect x="10" y="142" width="150" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85" y="163" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">curl, mobile app,</text>
+  <text x="85" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">another server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,156.0 289.0,156.0"/>
+  <path d="M296.0,156.0L289.0,160.0L289.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,182.0 167.0,182.0"/>
+  <path d="M160.0,182.0L167.0,178.0L167.0,186.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">response</text>
+  <text x="10" y="211" text-anchor="start" font-size="11.5" fill="var(--accent)">reads it: CORS plays no part</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So CORS is not a security boundary for your data.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The server-side authorization checks are.</text>
+</svg>
+```
 
 Do it right — reflect from an allowlist, don't wildcard-with-credentials:
 
@@ -6333,6 +8806,40 @@ A reset flow is a magnet for security bugs; the design has to fail closed at eac
 3. POST /v1/password-reset/confirm { token, new_password }
      -> look up by hashed token, check TTL + unused, then rotate
      -> invalidate the token (single use) and all existing sessions
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Sequence: request a reset, get the same answer always, receive a one-time token, confirm once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Password reset that fails closed</text>
+  <rect x="10.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="58.0,56.0 58.0,230.0"/>
+  <rect x="152.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,56.0 200.0,230.0"/>
+  <rect x="294.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inbox</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="342.0,56.0 342.0,230.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,84.0 193.0,84.0"/>
+  <path d="M200.0,84.0L193.0,88.0L193.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="129.0" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. email address</text>
+  <text x="208" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep only a hash</text>
+  <text x="208" y="103" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and a short TTL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,110.0 65.0,110.0"/>
+  <path d="M58.0,110.0L65.0,106.0L65.0,114.0Z" fill="var(--accent)"/>
+  <text x="129.0" y="104" text-anchor="middle" font-size="11.5" fill="var(--accent)">202, always the same</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,142.0 335.0,142.0"/>
+  <path d="M342.0,142.0L335.0,146.0L335.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="271.0" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. one-time token</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,176.0 193.0,176.0"/>
+  <path d="M200.0,176.0L193.0,180.0L193.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="129.0" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. token, password</text>
+  <text x="208" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hash matches, in</text>
+  <text x="208" y="195" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time, not used?</text>
+  <text x="208" y="218" text-anchor="start" font-size="11.5" fill="var(--accent)">end all sessions</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Step 1 answers alike whether or not the account exists,</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so nobody can use it to find out who has one.</text>
+</svg>
 ```
 
 Pitfalls to avoid: **account enumeration** (step 1 must respond identically whether or not the email exists); **storing raw tokens** (store a hash so a DB leak doesn't grant resets); **long-lived or reusable tokens** (short TTL, single use); **weak entropy** (use a CSPRNG); **not invalidating sessions** after reset (a thief with an active session stays in); **rate limiting** the request endpoint (else it's a spam/enumeration vector); and **no secrets beyond the one-time token** in logs. This one flow exercises injection-free storage, enumeration defense, secret handling, and rate limiting at once — which is why interviewers like it.
@@ -6467,6 +8974,32 @@ Three layers, from far to near the client:
 | **CDN / edge** | Very fast, near user | Hard — purge APIs, TTLs | Public, cacheable, high-read responses |
 | **Client** (browser/app) | Instant, no network | Hardest — you can't reach it | Per-user data, offline, reducing requests |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Client, CDN and server caches: hits get faster towards the client, invalidation gets easier towards the server" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cache layers: speed against control</text>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="var(--accent)">faster, cheaper hit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="390.0,49.0 17.0,49.0"/>
+  <path d="M10.0,49.0L17.0,45.0L17.0,53.0Z" fill="var(--accent)"/>
+  <rect x="10" y="66" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <text x="68" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">browser or app</text>
+  <text x="68" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">out of your reach</text>
+  <rect x="142" y="66" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CDN / edge</text>
+  <text x="200" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">near the user</text>
+  <text x="200" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">purge API, TTLs</text>
+  <rect x="274" y="66" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server side</text>
+  <text x="332" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Redis, app cache</text>
+  <text x="332" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evict at once</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="10.0,156.0 383.0,156.0"/>
+  <path d="M390.0,156.0L383.0,160.0L383.0,152.0Z" fill="var(--accent)"/>
+  <text x="200" y="173" text-anchor="middle" font-size="11.5" fill="var(--accent)">easier to invalidate</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Put volatile data where you can evict it.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never let per-user data into the shared CDN cache.</text>
+</svg>
+```
+
 Tradeoff: the closer to the user, the faster and cheaper the hit, but the harder to invalidate — you can purge your Redis instantly, but you can't reach a value already in a user's browser (you can only set short TTLs / use revalidation). So put *volatile* data in server-side caches where you can evict, and use short `max-age` + `ETag` revalidation for client/edge layers. Never put per-user/authenticated data in a *shared* (CDN) cache without `private`/`Vary: Authorization`, or users see each other's data.
 
 ### Q4. Cache invalidation is famously hard. What strategies do you use?
@@ -6477,6 +9010,37 @@ The two workable strategies are **TTL (expiry)** and **explicit invalidation**, 
 - **Explicit purge** — on write, evict/update the affected keys (write-through or purge the CDN via its API). Precise, but you must know every key a change affects, and distributed purges have lag.
 - **Versioned keys / cache-busting** — bake a version into the key or URL so a new version is a new entry and the old one just ages out. Avoids the invalidation problem by never mutating a key.
 - **ETag revalidation** — don't prevent staleness; make checking cheap, so a stale entry costs one `304` to refresh.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Timelines: with a TTL the old value is served until expiry, with a purge only during the purge lag, a versioned key switches at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What readers see after a write</text>
+  <text x="170" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="170.0,43.0 170.0,226.0"/>
+  <text x="14" y="61" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">TTL only</text>
+  <text x="14" y="119" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Purge on write</text>
+  <text x="14" y="177" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Versioned key</text>
+  <rect x="14" y="66" width="154" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old value</text>
+  <rect x="172" y="66" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="232.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stale</text>
+  <rect x="296" y="66" width="94" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new value</text>
+  <text x="294" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">expires</text>
+  <rect x="14" y="124" width="154" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old value</text>
+  <rect x="172" y="124" width="18" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="194" y="124" width="196" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new value</text>
+  <text x="181" y="166" text-anchor="middle" font-size="11.5" fill="var(--accent)">lag</text>
+  <rect x="14" y="182" width="154" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key v1</text>
+  <rect x="172" y="182" width="218" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key v2, a new entry</text>
+  <text x="14" y="225" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">v1 just ages out</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TTL heals itself but is wrong until it expires.</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A purge is precise but must hit every affected key.</text>
+</svg>
+```
 
 In practice: short TTL as a safety net, explicit purge for correctness on writes, and `ETag` so revalidation is cheap. Accept that "instantly consistent everywhere" and "cached" are in tension — choose the staleness the domain tolerates.
 
@@ -6527,6 +9091,45 @@ GET /v1/orders/order_2    -> {...}                     (call 3)
 
 Each call pays full latency (DNS/TLS amortized, but round-trip + auth + serialization every time). On a 100ms-latency link, 21 sequential calls ≈ 2.1s.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="A time axis showing 21 sequential 100 ms calls taking 2.1 seconds against a single expanded call" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+1: 21 round trips or one</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">List, then 20 details in turn: 2.1 s</text>
+  <rect x="14.0" y="50" width="14.8" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="30.8" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="47.6" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="64.5" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="81.3" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="98.1" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="114.9" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="131.7" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="148.5" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="165.4" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="182.2" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="199.0" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="215.8" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="232.6" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="249.5" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="266.3" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="283.1" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="299.9" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="316.7" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="333.5" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="350.4" y="50" width="14.8" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One call with expand=customer,items</text>
+  <rect x="14" y="112" width="14.8" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="40" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one round trip, about 0.1 s of latency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,150.0 386.0,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,146.0 14.0,154.0"/>
+  <text x="20.0" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.2,146.0 182.2,154.0"/>
+  <text x="182.2" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.4,146.0 350.4,154.0"/>
+  <text x="350.4" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 s</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On a 100 ms link every call pays the latency again.</text>
+</svg>
+```
+
 Fixes, in order of preference:
 - **Return enough in the list** — include the fields the next view needs so the follow-ups vanish.
 - **Expansions / embedding** — `GET /v1/orders?expand=customer,items` returns related data in one response.
@@ -6571,6 +9174,48 @@ Under HTTP/1.1 each connection handles one request at a time, and opening a conn
 
 **HTTP/2** goes further with **multiplexing**: many concurrent requests share one connection, interleaved as independent streams, eliminating HTTP/1.1's head-of-line blocking at the app layer and the need for domain sharding / connection pools. It also adds header compression (HPACK) and server push (largely deprecated now). For a chatty client, HTTP/2 makes the N parallel calls far cheaper — though it does *not* remove the server-side N+1 work; it just removes the connection overhead.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="New connections repeat the setup, keep-alive pays it once, HTTP/2 also runs the requests side by side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three requests, three ways to connect</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">New connection per call</text>
+  <rect x="14" y="50" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="45.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">setup</text>
+  <rect x="78" y="50" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 1</text>
+  <rect x="136" y="50" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="167.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">setup</text>
+  <rect x="200" y="50" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="227.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 2</text>
+  <rect x="258" y="50" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="289.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">setup</text>
+  <rect x="322" y="50" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="349.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 3</text>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/1.1 keep-alive</text>
+  <rect x="14" y="112" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="45.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">setup</text>
+  <rect x="78" y="112" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 1</text>
+  <rect x="136" y="112" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="163.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 2</text>
+  <rect x="194" y="112" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">req 3</text>
+  <text x="262" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one at a time</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/2 multiplexing</text>
+  <rect x="14" y="174" width="62" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="45.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">setup</text>
+  <rect x="78" y="174" width="54" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="187.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">req 1</text>
+  <rect x="78" y="194" width="54" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="207.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">req 2</text>
+  <rect x="78" y="214" width="54" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="227.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">req 3</text>
+  <text x="144" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">streams share one connection</text>
+  <text x="386" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time runs left to right</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lengths are illustrative. The server still does</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the work of three requests in every case.</text>
+</svg>
+```
+
 Practical takeaways: enable keep-alive and HTTP/2 at the edge; on the client, reuse a connection pool / HTTP client rather than creating one per request; and know that HTTP/2 reduces the *penalty* of chatty APIs but batching/expansions still win because they cut server work and total bytes, not just connection cost.
 
 ### Q10. What is a latency budget and how do you reason about it?
@@ -6587,6 +9232,31 @@ A latency budget is the total time a user-facing request is allowed to take (say
   serialization + gzip      ~10ms
   --------------------------------
   ~190ms  (10ms headroom)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="A waterfall of six costs adding up to 190 ms of a 200 ms budget, with the DB and downstream call largest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where a 200 ms budget goes</text>
+  <text x="150" y="56" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">network round-trip 40 ms</text>
+  <rect x="158.0" y="44" width="44.0" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="150" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">gateway / auth 10 ms</text>
+  <rect x="202.0" y="68" width="11.0" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="150" y="104" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">service logic 20 ms</text>
+  <rect x="213.0" y="92" width="22.0" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="150" y="128" text-anchor="end" font-size="11.5" fill="var(--accent)">DB query (x2) 60 ms</text>
+  <rect x="235.0" y="116" width="66.0" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="150" y="152" text-anchor="end" font-size="11.5" fill="var(--accent)">downstream API 50 ms</text>
+  <rect x="301.0" y="140" width="55.0" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="150" y="176" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">serialize + gzip 10 ms</text>
+  <rect x="356.0" y="164" width="11.0" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="378.0,36.0 378.0,192.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,192.0 378.0,192.0"/>
+  <text x="158" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="378.0" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 ms</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">190 ms spent, 10 ms of headroom</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The DB and the downstream call dominate, so start there.</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Calls in turn add up; in parallel, only the slowest counts.</text>
+</svg>
 ```
 
 Reasoning this way tells you *where* to optimize: the DB and the downstream call dominate, so caching the downstream result or parallelizing the two DB queries buys the most; shaving serialization does little. It also exposes **fan-out risk** — if the request makes N sequential downstream calls, the budget is the *sum*; parallelize independent calls so it's the *max* instead. Track it with tail latency (p95/p99), not averages, because averages hide the slow requests users actually complain about. Budgets turn "make it fast" into a measurable, allocatable engineering problem — measure first, then spend effort where the milliseconds are.
@@ -6648,6 +9318,42 @@ Content-Type: application/json
 ```
 
 The bug: a **per-user, authenticated, sensitive** response is marked `public, max-age=3600`. That means a shared cache (CDN or corporate proxy) may store Alice's account and serve it to *the next user* who requests `/v1/me/account` — a serious data leak across users. It also caches PII/financial data on disk in intermediaries.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A shared cache stores Alice's account response and serves it to Bob, who asks for the same URL" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">public on a per-user response</text>
+  <rect x="10" y="42" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alice</text>
+  <rect x="10" y="150" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bob</text>
+  <rect x="156" y="36" width="116" height="156" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="214" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared cache</text>
+  <rect x="166" y="100" width="96" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alice's</text>
+  <text x="214" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">account</text>
+  <rect x="322" y="42" width="68" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,52.0 149.0,52.0"/>
+  <path d="M156.0,52.0L149.0,56.0L149.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="125" y="45" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. GET</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.0,68.0 101.0,68.0"/>
+  <path d="M94.0,68.0L101.0,64.0L101.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,52.0 315.0,52.0"/>
+  <path d="M322.0,52.0L315.0,56.0L315.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,68.0 279.0,68.0"/>
+  <path d="M272.0,68.0L279.0,64.0L279.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="330" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">public,</text>
+  <text x="330" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one hour</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,160.0 149.0,160.0"/>
+  <path d="M156.0,160.0L149.0,164.0L149.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="125" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. GET</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,176.0 101.0,176.0"/>
+  <path d="M94.0,176.0L101.0,172.0L101.0,180.0Z" fill="var(--accent)"/>
+  <text x="10" y="210" text-anchor="start" font-size="11.5" fill="var(--accent)">Bob receives Alice's balance and email</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both ask for /v1/me/account, so one stored copy serves</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both. private, no-store keeps it out of the cache.</text>
+</svg>
+```
 
 Fix:
 
@@ -6804,6 +9510,38 @@ Tradeoffs: webhooks give near-real-time delivery and eliminate wasteful empty po
 
 Because the network is unreliable, the provider can't know whether a failure happened *before* the consumer processed the event or *after* (e.g. the consumer processed it but its `200` response was lost). To guarantee the event is *not missed*, the provider **retries on any non-`2xx`/timeout** — which means a successfully-processed event can be delivered *again*. That's at-least-once: never lost, possibly duplicated.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The consumer handles an event but its 200 is lost, so the provider sends the same event again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why delivery is at-least-once</text>
+  <rect x="36.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="84.0,56.0 84.0,200.0"/>
+  <rect x="242.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="290.0,56.0 290.0,200.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,84.0 283.0,84.0"/>
+  <path d="M290.0,84.0L283.0,88.0L283.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="187.0" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evt_abc123</text>
+  <text x="298" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">handles it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,112.0 196.0,112.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="182.0,106.0 194.0,118.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="182.0,118.0 194.0,106.0"/>
+  <text x="243" y="106" text-anchor="middle" font-size="11.5" fill="var(--accent)">200</text>
+  <text x="172" y="116" text-anchor="end" font-size="11.5" fill="var(--accent)">lost</text>
+  <text x="76" y="136" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no 2xx</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,154.0 283.0,154.0"/>
+  <path d="M290.0,154.0L283.0,158.0L283.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="187.0" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evt_abc123 again</text>
+  <text x="298" y="151" text-anchor="start" font-size="11.5" fill="var(--accent)">ID seen:</text>
+  <text x="298" y="166" text-anchor="start" font-size="11.5" fill="var(--accent)">skip the work</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,184.0 91.0,184.0"/>
+  <path d="M84.0,184.0L91.0,180.0L91.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="187.0" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The provider cannot tell a lost event from a lost reply,</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it resends. The stable ID makes the repeat harmless.</text>
+</svg>
+```
+
 You cannot get true exactly-once over an unreliable network; "exactly-once" in practice is at-least-once delivery + consumer-side **deduplication**.
 
 This forces two things on the consumer:
@@ -6862,6 +9600,46 @@ function verify(rawBody, header, timestamp, secret) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Provider and consumer each compute an HMAC over timestamp and raw body with a shared secret and the consumer compares them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HMAC: both sides compute, then compare</text>
+  <text x="85" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider</text>
+  <text x="315" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <rect x="10" y="48" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">timestamp.raw body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,74.0 85.0,89.0"/>
+  <path d="M85.0,96.0L81.0,89.0L89.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="96" width="150" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="85.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HMAC with secret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,122.0 85.0,137.0"/>
+  <path d="M85.0,144.0L81.0,137.0L89.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="48" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">timestamp.raw body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,74.0 315.0,89.0"/>
+  <path d="M315.0,96.0L311.0,89.0L319.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="96" width="150" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HMAC with secret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,122.0 315.0,137.0"/>
+  <path d="M315.0,144.0L311.0,137.0L319.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="144" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X-Signature</text>
+  <rect x="240" y="144" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">expected value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,61.0 233.0,61.0"/>
+  <path d="M240.0,61.0L233.0,65.0L233.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST</text>
+  <rect x="150" y="192" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">equal?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,170.0 85.0,206.0 143.0,206.0"/>
+  <path d="M150.0,206.0L143.0,210.0L143.0,202.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,170.0 315.0,206.0 257.0,206.0"/>
+  <path d="M250.0,206.0L257.0,202.0L257.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="78" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">header</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Compare in constant time, and reject old timestamps.</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the shared secret nobody can forge a match.</text>
+</svg>
+```
+
 Critical details: sign the **raw** body (not the re-serialized JSON — key order changes the bytes); use **constant-time comparison** (`timingSafeEqual`), not `===`; include and check a **timestamp** to bound replay; support **secret rotation** (accept two secrets during rollover). HMAC beats IP allowlisting because it proves authenticity + integrity and survives IP changes. Consumers should also reject unsigned requests outright.
 
 ### Q5. How does a consumer safely handle duplicate webhook deliveries?
@@ -6890,6 +9668,34 @@ This is the same idempotency-key discipline used for safe POST retries, applied 
 ### Q6. Why is webhook ordering not guaranteed, and how should consumers cope?
 
 Ordering breaks for several reasons: retries (a failed `order.created` retries while `order.updated` sails through first), parallel delivery workers, and network variance. So even though you emitted `created` then `updated`, the consumer may receive `updated` first.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The first delivery of created fails, updated arrives, then the retry of created arrives late" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How updated overtakes created</text>
+  <rect x="18.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provider</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="66.0,56.0 66.0,186.0"/>
+  <rect x="198.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="246.0,56.0 246.0,186.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,86.0 160.0,86.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="162.0,80.0 174.0,92.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="162.0,92.0 174.0,80.0"/>
+  <text x="114" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order.created</text>
+  <text x="182" y="90" text-anchor="start" font-size="11.5" fill="var(--accent)">fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,122.0 239.0,122.0"/>
+  <path d="M246.0,122.0L239.0,126.0L239.0,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156.0" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order.updated</text>
+  <text x="254" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stores newer state</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,160.0 239.0,160.0"/>
+  <path d="M246.0,160.0L239.0,164.0L239.0,156.0Z" fill="var(--accent)"/>
+  <text x="156.0" y="154" text-anchor="middle" font-size="11.5" fill="var(--accent)">order.created, retried</text>
+  <text x="254" y="157" text-anchor="start" font-size="11.5" fill="var(--accent)">older than what it</text>
+  <text x="254" y="172" text-anchor="start" font-size="11.5" fill="var(--accent)">has: ignored</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Order by the event's own timestamp or sequence,</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never by when it arrived.</text>
+</svg>
+```
 
 Consumers must **not assume receipt order equals event order**. Strategies:
 
@@ -6968,7 +9774,7 @@ Good subscription management is a big part of webhook DX — consumers should be
 The cardinal rule: **acknowledge fast, process asynchronously.**
 
 ```javascript
-app.post('/webhooks', (req, res) => {
+app.post('/webhooks', async (req, res) => {
   if (!verifySignature(req)) return res.sendStatus(401); // verify first
   await queue.enqueue(req.body);   // hand off to a durable queue
   res.sendStatus(200);             // ack immediately (<~5s)
@@ -6977,6 +9783,32 @@ app.post('/webhooks', (req, res) => {
 ```
 
 Why: the provider has a delivery timeout (often a few seconds). If your handler does the full work synchronously — DB writes, downstream calls — and exceeds it, the provider records a failure and **retries**, so slow processing turns into *duplicate* processing and pile-ups. Instead: verify the signature, enqueue the event to a durable buffer, return `2xx` right away, and let a worker process it (idempotently, via event ID) out of band.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Working before the reply overruns the provider's timeout and triggers a retry, while queueing first replies in time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Acknowledge first, work later</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Work, then reply</text>
+  <text x="240" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider's timeout</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="240.0,42.0 240.0,184.0"/>
+  <rect x="14" y="54" width="282" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DB writes, downstream calls</text>
+  <text x="304" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">200, too late</text>
+  <rect x="244" y="86" width="146" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="317.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">retry: same work</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Queue, then reply</text>
+  <rect x="14" y="156" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">verify</text>
+  <rect x="74" y="156" width="66" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">enqueue</text>
+  <text x="148" y="173" text-anchor="start" font-size="11.5" fill="var(--accent)">200, in time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,182.0 107.0,203.0 123.0,203.0"/>
+  <path d="M130.0,203.0L123.0,207.0L123.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="190" width="260" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">worker does the work, once per event ID</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reply only after the event is safely queued:</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">once you say 200, the provider will not resend it.</text>
+</svg>
+```
 
 Response semantics: `2xx` = "received, stop retrying"; `4xx` (non-`429`) = "don't retry, it's bad"; `5xx`/`429`/timeout = "retry later." Don't return `2xx` before you've *durably* accepted the event (enqueued/persisted) — acking then losing it means the event is gone (the provider won't retry). Ack after durable receipt, not after full processing.
 
@@ -6989,6 +9821,36 @@ Attacker registers webhook url = http://169.254.169.254/latest/meta-data/   (clo
    or http://localhost:6379   (internal Redis)
    or http://10.0.0.5/admin   (internal service)
 -> your server dutifully POSTs to it -> data exfiltration / internal access
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An attacker registers an internal URL and the provider's own server posts to it from inside the network" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SSRF: your sender as the attacker's proxy</text>
+  <rect x="130" y="32" width="262" height="162" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="140" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your network</text>
+  <rect x="10" y="98" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="144" y="98" width="90" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sender</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,115.0 137.0,115.0"/>
+  <path d="M144.0,115.0L137.0,119.0L137.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="50" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">registers a</text>
+  <text x="50" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">webhook URL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="234.0,115.0 263.0,115.0"/>
+  <path d="M270.0,115.0L263.0,119.0L263.0,111.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="234.0,115.0 252.0,115.0 252.0,76.0 263.0,76.0"/>
+  <path d="M270.0,76.0L263.0,80.0L263.0,72.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,115.0 252.0,154.0 263.0,154.0"/>
+  <path d="M270.0,154.0L263.0,158.0L263.0,150.0Z" fill="var(--accent)"/>
+  <rect x="270" y="60" width="114" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cloud metadata</text>
+  <rect x="270" y="99" width="114" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">internal Redis</text>
+  <rect x="270" y="138" width="114" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">admin service</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The attacker cannot reach these. Your server can.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Resolve the host, block private ranges, pin the IP.</text>
+</svg>
 ```
 
 Mitigations (sender side):
@@ -7287,6 +10149,34 @@ Content-Type: application/json
 
 **Long-running work** — a synchronous call that would block for minutes (video transcode, bulk export). Return `202 Accepted` with a status resource, and notify via webhook or let the client poll the status URL.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="The API answers 202 with a status URL at once and later reports completion by webhook or status poll" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A job too long to wait for</text>
+  <rect x="22.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,56.0 70.0,226.0"/>
+  <rect x="272.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="320.0,56.0 320.0,226.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,82.0 313.0,82.0"/>
+  <path d="M320.0,82.0L313.0,86.0L313.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST: start the bulk export</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="320.0,108.0 77.0,108.0"/>
+  <path d="M70.0,108.0L77.0,104.0L77.0,112.0Z" fill="var(--accent)"/>
+  <text x="195.0" y="102" text-anchor="middle" font-size="11.5" fill="var(--accent)">202 Accepted + status URL</text>
+  <rect x="311" y="118" width="18" height="56" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302" y="150" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">works for minutes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="320.0,192.0 77.0,192.0"/>
+  <path d="M70.0,192.0L77.0,188.0L77.0,196.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195.0" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">webhook: it is done</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,218.0 313.0,218.0"/>
+  <path d="M320.0,218.0L313.0,222.0L313.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195.0" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or: GET the status URL</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No connection is held open while the work runs.</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The client is told, or asks when it wants to.</text>
+</svg>
+```
+
 Webhooks suit **partner/public integrations** (you push to their URL); an internal **message broker** (Kafka/SQS) suits **service decoupling** at scale (many consumers, replay, buffering). The tradeoff you accept: no immediate response, at-least-once delivery, out-of-order arrival, and the reliability engineering that follows (retries, signing, dedup).
 
 ### Q6. Give me a decision matrix for choosing an API style.
@@ -7362,6 +10252,31 @@ ETag: "a1b2c3"
 
 **GraphQL** typically sends everything as `POST /graphql`, which HTTP caches ignore, and each query shape is unique — so you cache at the resolver/field level (persisted queries, DataLoader, application caches) instead of at the HTTP layer. **gRPC** has no HTTP caching semantics at all; you build caching into the service.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A REST GET is answered by the CDN, while a GraphQL POST passes through to the service every time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What a CDN can answer for you</text>
+  <rect x="178" y="34" width="74" height="146" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CDN</text>
+  <rect x="318" y="34" width="72" height="146" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <text x="14" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">REST</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,76.0 171.0,76.0"/>
+  <path d="M178.0,76.0L171.0,80.0L171.0,72.0Z" fill="var(--accent)"/>
+  <text x="96" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /v1/products/42</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="178.0,94.0 21.0,94.0"/>
+  <path d="M14.0,94.0L21.0,90.0L21.0,98.0Z" fill="var(--accent)"/>
+  <text x="96" y="109" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cached copy</text>
+  <text x="215" y="89" text-anchor="middle" font-size="11.5" fill="var(--accent)">hit</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">GraphQL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,160.0 311.0,160.0"/>
+  <path d="M318.0,160.0L311.0,164.0L311.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="96" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST /graphql</text>
+  <text x="285" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">always</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HTTP caches ignore the POST, so GraphQL caches per field</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or resolver. gRPC has no HTTP caching at all.</text>
+</svg>
+```
+
 So if your workload is **read-heavy with cacheable resources served to many clients** (product catalog, content, public reference data), REST's free CDN caching is a strong reason to pick it. If reads are highly personalized or query shapes vary per client, the caching advantage shrinks and other axes decide.
 
 ### Q11. How do tooling and ecosystem maturity factor into the decision?
@@ -7378,6 +10293,39 @@ Chat is **streaming and bidirectional**, so a request-response style alone is a 
 - **History, profiles, room lists** — plain **REST** (`GET /v1/rooms/42/messages?before=cursor`), cacheable and paginated.
 - **Fan-out at scale** — a **message bus** behind the streaming layer to distribute messages across server instances.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Two clients hold open streams to different servers and a message bus passes messages between the servers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Chat: live messages over a stream</text>
+  <rect x="30" y="34" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client 1</text>
+  <rect x="30" y="100" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,71.0 95.0,93.0"/>
+  <path d="M95.0,100.0L91.0,93.0L99.0,93.0Z" fill="var(--accent)"/>
+  <path d="M95.0,64.0L99.0,71.0L91.0,71.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,137.0 95.0,159.0"/>
+  <path d="M95.0,166.0L91.0,159.0L99.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M95.0,130.0L99.0,137.0L91.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="34" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client 2</text>
+  <rect x="240" y="100" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="305.0,71.0 305.0,93.0"/>
+  <path d="M305.0,100.0L301.0,93.0L309.0,93.0Z" fill="var(--accent)"/>
+  <path d="M305.0,64.0L309.0,71.0L301.0,71.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,137.0 305.0,159.0"/>
+  <path d="M305.0,166.0L301.0,159.0L309.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M305.0,130.0L309.0,137.0L301.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="103" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">WebSocket</text>
+  <text x="297" y="86" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">WebSocket</text>
+  <rect x="30" y="166" width="340" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Message bus</text>
+  <text x="200" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fan-out</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bus carries a message to users on other servers.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">History, profiles and room lists stay plain REST.</text>
+</svg>
+```
+
 So it's hybrid: REST for the CRUD-ish surface, a streaming transport (WebSocket/gRPC/subscriptions) for live messages, and pub/sub internally. The wrong answer is "REST with the client polling every second" — that's the polling-vs-push anti-pattern, laggy and expensive. Naming the streaming requirement first is what signals seniority.
 
 ### Q13. "Design an API for an internal payments microservice mesh" — which style?
@@ -7392,6 +10340,50 @@ service Payments {
 ```
 
 Layer in **async messaging** (Kafka/SQS) for the events other services react to (`payment.authorized`, `payment.settled`) so you decouple the payment path from downstream consumers (ledger, notifications, fraud).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="REST and webhooks face merchants, gRPC connects internal services, and an event bus feeds downstream consumers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Payments: one style per boundary</text>
+  <rect x="10" y="32" width="380" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browsers, merchants, third parties</text>
+  <rect x="10" y="94" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">REST API</text>
+  <rect x="220" y="94" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Webhooks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,60.0 95.0,87.0"/>
+  <path d="M95.0,94.0L91.0,87.0L99.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="103" y="81" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">requests</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,94.0 305.0,67.0"/>
+  <path d="M305.0,60.0L309.0,67.0L301.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="297" y="81" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">notifies</text>
+  <rect x="10" y="156" width="170" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Payments service</text>
+  <rect x="220" y="156" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Event bus</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,122.0 95.0,149.0"/>
+  <path d="M95.0,156.0L91.0,149.0L99.0,149.0Z" fill="var(--accent)"/>
+  <text x="103" y="143" text-anchor="start" font-size="11.5" fill="var(--accent)">gRPC</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,170.0 213.0,170.0"/>
+  <path d="M220.0,170.0L213.0,174.0L213.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,156.0 305.0,129.0"/>
+  <path d="M305.0,122.0L309.0,129.0L301.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,184.0 305.0,211.0"/>
+  <path d="M305.0,218.0L301.0,211.0L309.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,201.0 200.0,201.0 200.0,211.0"/>
+  <path d="M200.0,218.0L196.0,211.0L204.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,201.0 70.0,201.0 70.0,211.0"/>
+  <path d="M70.0,218.0L66.0,211.0L74.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="218" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="236.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ledger</text>
+  <rect x="140" y="218" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="236.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Notifications</text>
+  <rect x="274" y="218" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="236.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fraud</text>
+  <text x="314" y="199" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">events</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gRPC is fast and typed where you own both ends.</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Outsiders get REST, and hear back through webhooks.</text>
+</svg>
+```
 
 At the **public/partner edge**, you'd still put a **REST** API in front (browsers and third parties can't call gRPC natively), plus **webhooks** to notify merchants. So: gRPC core, event bus for decoupling, REST + webhooks at the boundary. Answering "REST everywhere" here misses the internal performance and typing wins gRPC gives you.
 
@@ -7537,7 +10529,7 @@ extends: spectral:oas
 rules:
   paths-kebab-case:
     given: $.paths[*]~
-    then: { function: pattern, functionOptions: { match: "^(/[a-z0-9-]+)+$" } }
+    then: { function: pattern, functionOptions: { match: "^(/([a-z0-9-]+|{[a-zA-Z0-9_]+}))+$" } }
   operation-has-error-response:
     given: $.paths[*][*].responses
     then: { field: "400", function: truthy }
@@ -7598,7 +10590,7 @@ Deprecation is a *process*, not a delete. The sequence:
 
 ```http
 HTTP/1.1 200 OK
-Deprecation: true
+Deprecation: @1735689600
 Sunset: Sat, 31 Jan 2026 23:59:59 GMT
 Link: <https://api.example.com/v2/orders>; rel="successor-version"
 ```
@@ -7607,6 +10599,27 @@ Link: <https://api.example.com/v2/orders>; rel="successor-version"
 4. **Monitor usage** — track calls to the deprecated endpoint per consumer; you want it trending to zero before you flip it off.
 5. **Reach out to stragglers** — near the deadline, contact the remaining high-volume callers directly.
 6. **Retire** — return `410 Gone` (not `404`) so it's clear the resource intentionally no longer exists.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Calls to the old endpoint fall towards zero between the announcement and the sunset date, after which it returns 410" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deprecation is a slope, not a cliff</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,52.0 30.0,178.0 388.0,178.0"/>
+  <text x="30" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">calls to the old endpoint</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="90.0,60.0 90.0,178.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="300.0,60.0 300.0,178.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M30.0,76.0C40.0,76.0 73.3,73.7 90.0,76.0C106.7,78.3 115.8,82.7 130.0,90.0C144.2,97.3 160.0,110.7 175.0,120.0C190.0,129.3 205.8,138.8 220.0,146.0C234.2,153.2 246.7,158.5 260.0,163.0C273.3,167.5 293.3,171.3 300.0,173.0"/>
+  <text x="90" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">announce</text>
+  <text x="300" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sunset</text>
+  <text x="388" y="195" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="195" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">window: 6 to 24 months for a public API</text>
+  <text x="292" y="70" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">still works, with headers</text>
+  <text x="292" y="85" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Deprecation, Sunset</text>
+  <text x="345" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">410 Gone</text>
+  <text x="345" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not 404</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Curve is illustrative. Track calls per consumer and</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">contact the stragglers before the date.</text>
+</svg>
+```
 
 The whole point is *no surprises*: by sunset day, everyone was told, in-band and out-of-band, with time and a migration path. Yanking an endpoint with a `404` and no notice is how you lose developers permanently.
 
@@ -7648,6 +10661,31 @@ The metric to optimize is **time-to-first-call**: if a developer can't get a `20
 
 A **sandbox** lets developers integrate and test against realistic behavior **without touching production, real data, or real money**. It matters because it removes the two biggest fears during integration: breaking something live, and incurring real costs/side effects (charging a card, sending a real SMS). Lower fear means faster, more confident adoption.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A test key routes to the sandbox with fake data, a live key routes to production" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The key decides which world you are in</text>
+  <rect x="10" y="58" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="65.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sk_test_...</text>
+  <rect x="10" y="156" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sk_live_...</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,75.0 163.0,75.0"/>
+  <path d="M170.0,75.0L163.0,79.0L163.0,71.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,173.0 163.0,173.0"/>
+  <path d="M170.0,173.0L163.0,177.0L163.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="32" width="220" height="88" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="280" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sandbox</text>
+  <text x="280" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fake but realistic data</text>
+  <text x="280" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">magic values force a decline</text>
+  <text x="280" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">test webhooks are delivered</text>
+  <rect x="170" y="138" width="220" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="280" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production</text>
+  <text x="280" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real data, real charges,</text>
+  <text x="280" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real emails and shipments</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same features on both sides, so developers can try</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the unhappy paths without breaking anything live.</text>
+</svg>
+```
+
 Design principles:
 
 - **Separate credentials** — test keys (`sk_test_...`) that are visibly distinct from live keys (`sk_live_...`), routed to the sandbox automatically.
@@ -7668,6 +10706,42 @@ Keeping them in sync is the operational challenge, and the answer is **generate,
 - **Version the SDKs** independently but map them to API versions clearly.
 - Automate the release: spec change → CI regenerates and publishes SDKs across languages.
 - Hand-tune only the ergonomic layer (helper methods, pagination iterators), keeping the generated core untouched.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="One OpenAPI spec feeds a generator in CI that rebuilds the core of every SDK, under a thin hand-written layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Generate the SDK, tune only the top</text>
+  <rect x="14" y="32" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="89.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OpenAPI spec</text>
+  <rect x="236" y="32" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Generator in CI</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,47.0 229.0,47.0"/>
+  <path d="M236.0,47.0L229.0,51.0L229.0,43.0Z" fill="var(--accent)"/>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">change</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,62.0 311.0,82.0 77.0,82.0 77.0,97.0"/>
+  <path d="M77.0,104.0L73.0,97.0L81.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,82.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,82.0 323.0,82.0 323.0,97.0"/>
+  <path d="M323.0,104.0L319.0,97.0L327.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="104" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="77.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helpers</text>
+  <rect x="20" y="138" width="114" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="77.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">generated core</text>
+  <text x="77" y="192" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SDK 1</text>
+  <rect x="143" y="104" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helpers</text>
+  <rect x="143" y="138" width="114" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">generated core</text>
+  <text x="200" y="192" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SDK 2</text>
+  <rect x="266" y="104" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="323.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helpers</text>
+  <rect x="266" y="138" width="114" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="323.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">generated core</text>
+  <text x="323" y="192" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SDK 3</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Helper methods and page iterators are written by hand.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Everything under them comes from the spec: no drift.</text>
+</svg>
+```
 
 The anti-pattern is hand-maintaining five language SDKs against a hand-maintained API — they *will* drift, and consumers hit bugs the docs say shouldn't exist. Spec-driven generation is what makes multi-language SDKs sustainable.
 
@@ -7865,6 +10939,77 @@ HTTP/1.1 200 OK
 
 The client fetches the next page with `GET /v1/feed?limit=20&cursor=eyJ...`. The cursor is an **opaque, base64 token** encoding the keyset (e.g. `(created_at, id)` of the last item) — opaque so I can change its internals later without breaking clients. `next_cursor: null` / `has_more: false` signals the end.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="After a new post arrives, offset paging repeats post 7 while cursor paging continues after it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A new post shifts offsets, not cursors</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Page 1, limit 3: posts 9, 8, 7</text>
+  <rect x="50" y="48" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="86" y="48" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="122" y="48" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="158" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="194" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="230" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="266" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="302" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="338" y="48" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="14" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Post 10 arrives. Page 2 by offset 3:</text>
+  <rect x="14" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="50" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="86" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="122" y="106" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="158" y="106" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="176.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="194" y="106" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="212.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="230" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="266" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="302" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="338" y="106" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="14" y="148" text-anchor="start" font-size="11.5" fill="var(--accent)">skips three, so post 7 is shown twice</text>
+  <text x="14" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Page 2 by cursor, after post 7:</text>
+  <rect x="14" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="50" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="86" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="122" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="158" y="186" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="176.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="194" y="186" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="212.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="230" y="186" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="266" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="302" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="338" y="186" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="14" y="228" text-anchor="start" font-size="11.5" fill="var(--accent)">continues at post 6: no repeat, no gap</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An offset counts from a top that keeps moving.</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A cursor names the last item seen.</text>
+</svg>
+```
+
 Hard parts I'd raise: **stability** (new posts arriving mid-scroll shouldn't duplicate — keyset on an immutable sort handles this); **ranking** (a ranked feed complicates cursors — you may cache a materialized ordering per user); and **no total count** (feeds usually omit it — counting is expensive and pointless for infinite scroll). I'd explicitly reject offset here and explain why.
 
 ### Q3. Design an idempotent payment API. How do you prevent double-charges?
@@ -7886,6 +11031,38 @@ Server logic:
 2. **First time** — process the charge, then persist `{ key -> (response, status) }` before replying `201`.
 3. **Retry (same key seen)** — *don't* re-charge; return the **stored original response**, so the retry is a safe no-op that looks identical to success.
 4. Handle the **in-flight race** — if a second request with the same key arrives while the first is still processing, return `409 Conflict` (or block until the first completes) so concurrent retries don't both charge.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A charge succeeds but the reply is lost; the retry with the same key returns the stored response" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same key, one charge</text>
+  <rect x="12.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,56.0 60.0,214.0"/>
+  <rect x="188.0" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="236.0,56.0 236.0,214.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,84.0 229.0,84.0"/>
+  <path d="M236.0,84.0L229.0,88.0L229.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="148.0" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">charge, key 9f8a...</text>
+  <text x="244" y="81" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">key is new: charge,</text>
+  <text x="244" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">store the response</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,116.0 156.0,116.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="142.0,110.0 154.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="142.0,122.0 154.0,110.0"/>
+  <text x="198" y="110" text-anchor="middle" font-size="11.5" fill="var(--accent)">201</text>
+  <text x="132" y="120" text-anchor="end" font-size="11.5" fill="var(--accent)">lost</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,158.0 229.0,158.0"/>
+  <path d="M236.0,158.0L229.0,162.0L229.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="148.0" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry, key 9f8a...</text>
+  <text x="244" y="155" text-anchor="start" font-size="11.5" fill="var(--accent)">key found:</text>
+  <text x="244" y="170" text-anchor="start" font-size="11.5" fill="var(--accent)">do not charge</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,194.0 67.0,194.0"/>
+  <path d="M60.0,194.0L67.0,190.0L67.0,198.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="148.0" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the stored 201</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The client reuses the key for retries of one attempt.</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the first is still running, a second gets 409.</text>
+</svg>
+```
 
 Key design points: the client generates the key (a UUID per logical attempt, *reused* across retries of that same attempt); keys expire after a window (e.g. 24h); and the stored result includes the exact response body so retries are byte-identical. I'd note the honest caveat: this gives **effectively-once** semantics via dedup — true "exactly once" across a network doesn't exist; you get at-least-once delivery made safe by idempotency.
 
@@ -7947,6 +11124,28 @@ Rate limits are bound to the **API key's plan**, enforced per key, and communica
 | Free | 60 req/min | 100 |
 | Pro | 1,000 req/min | 2,000 |
 | Enterprise | custom / negotiated | custom |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Tokens in a bucket of 100 refilled at one per second, emptied by two bursts, the second partly rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token bucket on the free plan</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,54.0 40.0,186.0 388.0,186.0"/>
+  <text x="40" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tokens left</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,66.0 61.2,66.0 61.2,186.0 167.5,126.0 167.5,186.0 380.0,66.0"/>
+  <text x="36" y="70.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100</text>
+  <text x="36" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="40.0" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 s</text>
+  <text x="167.5" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">60 s</text>
+  <text x="295.0" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">120 s</text>
+  <text x="69.2" y="76.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 requests:</text>
+  <text x="69.2" y="92.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all pass</text>
+  <text x="173.5" y="86.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">80 requests:</text>
+  <text x="173.5" y="102.0" text-anchor="start" font-size="11.5" fill="var(--accent)">50 pass, 30 get 429</text>
+  <text x="388" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="214" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refills at 60 per minute, up to 100</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An idle client saves up a burst. A busy one is held</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to the refill rate.</text>
+</svg>
+```
 
 On every response I return the state so clients don't have to guess:
 
@@ -8090,6 +11289,49 @@ DELETE /v1/links/{code}       -> 204
 
 The **redirect** itself lives outside the JSON API — hitting `GET https://sho.rt/{code}` returns `301`/`302` to the target (I'd use `302` if I want to count clicks reliably and keep control; `301` caches better but bypasses my counter).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="With a 301 the browser may reuse the redirect and skip the shortener, with a 302 each click is counted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">301 or 302: who sees the second click</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">301: fast, but the counter misses clicks</text>
+  <text x="14" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">click 1</text>
+  <rect x="290" y="52" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target URL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,65.0 97.0,65.0"/>
+  <path d="M104.0,65.0L97.0,69.0L97.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="104" y="52" width="126" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sho.rt: counted</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,65.0 283.0,65.0"/>
+  <path d="M290.0,65.0L283.0,69.0L283.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="105" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">click 2</text>
+  <rect x="290" y="88" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target URL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="62.0,101.0 283.0,101.0"/>
+  <path d="M290.0,101.0L283.0,105.0L283.0,97.0Z" fill="var(--accent)"/>
+  <text x="176" y="95" text-anchor="middle" font-size="11.5" fill="var(--accent)">from the browser's cache</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">302: slower, and the counter is honest</text>
+  <text x="14" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">click 1</text>
+  <rect x="290" y="154" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target URL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,167.0 97.0,167.0"/>
+  <path d="M104.0,167.0L97.0,171.0L97.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="104" y="154" width="126" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sho.rt: counted</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,167.0 283.0,167.0"/>
+  <path d="M290.0,167.0L283.0,171.0L283.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">click 2</text>
+  <rect x="290" y="190" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target URL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,203.0 97.0,203.0"/>
+  <path d="M104.0,203.0L97.0,207.0L97.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="104" y="190" width="126" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sho.rt: counted</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,203.0 283.0,203.0"/>
+  <path d="M290.0,203.0L283.0,207.0L283.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A 301 can be cached, so later clicks bypass sho.rt.</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Choose 302 if you need the click stats.</text>
+</svg>
+```
+
 Tricky parts I'd raise: **idempotent creation** (retry shouldn't mint two codes — idempotency key, or dedup by URL); **alias collisions** → `409 Conflict` with a clear code; **validation** of the target URL (reject non-http, guard against SSRF/open-redirect abuse); **rate limiting** creation to stop spam; and **the redirect's cache tradeoff** (301 is cacheable and fast but you lose per-click tracking; 302 keeps the counter honest). Stats are eventually consistent — clicks aggregate async, so I wouldn't promise real-time counts.
 
 ### Q13. How would you evolve an existing v1 API when the business needs a breaking change?
@@ -8101,9 +11343,45 @@ I'd exhaust non-breaking options before ever cutting a version, because a new ve
 3. **If it's truly breaking** (removing a field, changing a type, restructuring a response), then `v2`:
    - Ship `v2` alongside a **fully-running `v1`** — never migrate anyone forcibly.
    - Publish a **migration guide** with concrete old→new mappings.
-   - **Deprecate `v1`** in-band and out-of-band: `Deprecation: true` + `Sunset: <date>` headers, changelog, email to affected consumers.
+   - **Deprecate `v1`** in-band and out-of-band: `Deprecation: @<unix-time>` + `Sunset: <date>` headers, changelog, email to affected consumers.
    - Give a **long window** (12+ months for public), **monitor `v1` usage** trending toward zero, and reach out to stragglers before the deadline.
    - Retire `v1` with `410 Gone`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Decision steps: make the change additive, else opt-in, and only then ship a v2 alongside v1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exhaust the cheap options first</text>
+  <rect x="14" y="32" width="190" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Can it be additive?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,47.0 233.0,47.0"/>
+  <path d="M240.0,47.0L233.0,51.0L233.0,43.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="41" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="246" y="51" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">add an optional field</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,62.0 109.0,79.0"/>
+  <path d="M109.0,86.0L105.0,79.0L113.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="78" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="86" width="190" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Can it be opt-in?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,101.0 233.0,101.0"/>
+  <path d="M240.0,101.0L233.0,105.0L233.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="246" y="105" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a flag, old by default</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,116.0 109.0,133.0"/>
+  <path d="M109.0,140.0L105.0,133.0L113.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="132" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="140" width="190" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Truly breaking: v2</text>
+  <text x="214" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a cost for every consumer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,170.0 109.0,183.0"/>
+  <path d="M109.0,190.0L105.0,183.0L113.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="190" width="280" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v1 still running, deprecated</text>
+  <rect x="300" y="190" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="345.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">410 Gone</text>
+  <rect x="14" y="222" width="376" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="239.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v2</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For a public API, v1 and v2 overlap for 12 months or more.</text>
+</svg>
+```
 
 The principle I'd emphasize: existing clients must **never break under them** — they migrate on a schedule they can plan. And I'd internally run `v1` as an adapter over the new implementation where possible, so I'm not maintaining two full stacks.
 
@@ -8155,5 +11433,47 @@ A deliberately broad prompt is testing whether I **scope before designing** — 
 3. **Model the core resources.** `rides` (the request→matched→in-progress→completed state machine), `drivers` (location, availability), maybe `quotes` (fare estimates).
 4. **Design the happy path**, then **surface the hard parts**: **idempotent ride creation** (a retried request-ride tap mustn't book two cars — idempotency key); **the real-time problem** (push, not poll); **object-level auth** (a rider can only see their own ride — BOLA); **state transitions** modeled explicitly; and **payment idempotency** at trip end.
 5. **Check in.** "Want me to go deeper on the matching/dispatch internals, or the real-time location channel?"
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Four ride states with the API concern that belongs to each part of the ride" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A ride is a state machine</text>
+  <rect x="6" y="40" width="82" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Requested</text>
+  <rect x="108" y="40" width="82" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="149.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Matched</text>
+  <rect x="210" y="40" width="82" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">In progress</text>
+  <rect x="312" y="40" width="82" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="353.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Completed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,56.0 101.0,56.0"/>
+  <path d="M108.0,56.0L101.0,60.0L101.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,56.0 203.0,56.0"/>
+  <path d="M210.0,56.0L203.0,60.0L203.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,56.0 305.0,56.0"/>
+  <path d="M312.0,56.0L305.0,60.0L305.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="47.0,104.0 47.0,79.0"/>
+  <path d="M47.0,72.0L51.0,79.0L43.0,79.0Z" fill="var(--accent)"/>
+  <rect x="6" y="104" width="96" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">POST</text>
+  <text x="54" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/v1/rides,</text>
+  <text x="54" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idempotent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="149.0,86.0 149.0,72.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,86.0 251.0,72.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="149.0,86.0 251.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,86.0"/>
+  <rect x="112" y="104" width="176" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Push, not poll:</text>
+  <text x="200" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">driver location and status</text>
+  <text x="200" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">WebSocket or SSE</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="353.0,104.0 353.0,79.0"/>
+  <path d="M353.0,72.0L357.0,79.0L349.0,79.0Z" fill="var(--accent)"/>
+  <rect x="298" y="104" width="96" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Payment,</text>
+  <text x="346" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">also</text>
+  <text x="346" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idempotent</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every read checks that the ride belongs to the rider.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A retried tap must not book two cars.</text>
+</svg>
+```
 
 The signal I'm sending: I turn ambiguity into a scoped, defensible design, and I drive the conversation rather than waiting to be told what to build.
