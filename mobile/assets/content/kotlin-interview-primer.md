@@ -35,7 +35,7 @@ The language primitives every Kotlin interviewer warms up on — the building bl
 
 **Mental model**
 
-Think of Kotlin as a deliberate reaction to two decades of Java pain. Every defaults inversion you'll see — `val` over `var`, `final` over `open`, non-null over nullable, `private` constructors, `internal` visibility — is the language betting on safety first and giving you syntax to escape when you need to. The second mental shift is that **everything is an expression**. `if`, `when`, `try`, `return` — all return values, which is why `val x = if (...) a else b` is idiomatic and ternary operators don't exist. The third shift is **structural sugar that compiles to plain JVM bytecode**. Data classes are POJOs with generated `equals`/`hashCode`/`copy`. Extension functions are static methods with the receiver as their first argument. Companion objects are singletons. Scope functions are inline higher-order functions. None of this is magic — it's careful syntax over the same JVM you already know.
+Think of Kotlin as a deliberate reaction to two decades of Java pain. Every defaults inversion you'll see — `val` over `var`, `final` over `open`, non-null over nullable — is the language betting on safety first and giving you syntax to escape when you need to. The second mental shift is that **most control flow is an expression**. `if`, `when`, `try` — all return values, which is why `val x = if (...) a else b` is idiomatic and ternary operators don't exist. The third shift is **structural sugar that compiles to plain JVM bytecode**. Data classes are POJOs with generated `equals`/`hashCode`/`copy`. Extension functions are static methods with the receiver as their first argument. Companion objects are singletons. Scope functions are inline higher-order functions. None of this is magic — it's careful syntax over the same JVM you already know.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Scope functions by receiver name and return value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -84,7 +84,7 @@ Three signals. (1) **Idiom check** — can you write `data class User(val id: In
 
 **Common confusions**
 
-- "`val` means immutable" — `val` means the *reference* cannot be reassigned. `val xs = mutableListOf<Int>(); xs.add(1)` is legal. For deep immutability, use `val` plus a read-only type like `List<T>`.
+- "`val` means immutable" — `val` means the *reference* cannot be reassigned. `val xs = mutableListOf<Int>(); xs.add(1)` is legal. For deep immutability, use `val` plus a truly immutable type such as `PersistentList<T>` from `kotlinx.collections.immutable`; `List<T>` is only a read-only view.
 - "Companion objects are Java `static`" — they're singletons with their own type, can implement interfaces, and can be referenced as `MyClass.Companion`. The bytecode is closer to a nested singleton instance than a static field.
 - "Extension functions are added to the class" — they're not. They compile to static methods with the receiver as the first argument. Member functions always win in dispatch; an extension with the same signature is shadowed.
 - "Sealed classes are like enums" — enums enumerate *instances*; sealed classes enumerate *subtypes*. Each sealed subtype can carry its own state and be a `data class`.
@@ -93,11 +93,11 @@ Three signals. (1) **Idiom check** — can you write `data class User(val id: In
 
 **What follows from this topic**
 
-Every later section assumes you can read this syntax fluently. Null Safety builds on properties and smart casts. Functions & Lambdas builds on `inline`, scope functions, and extension functions. Coroutines launches its builders from `companion object` singletons (`Dispatchers.IO`). DSL Design is just lambdas with receivers plus `@DslMarker`. If you stumble on `val` vs `var` in question one, the interviewer rarely makes it to coroutines.
+Every later section assumes you can read this syntax fluently. Null Safety builds on properties and smart casts. Functions & Lambdas builds on `inline`, scope functions, and extension functions. Coroutines picks its threads through an `object` singleton (`Dispatchers.IO`). DSL Design is just lambdas with receivers plus `@DslMarker`. If you stumble on `val` vs `var` in question one, the interviewer rarely makes it to coroutines.
 
 ### Q1. What is Kotlin and how does it relate to Java?
 
-Kotlin is a statically-typed language that compiles to JVM bytecode (or JavaScript/Native), designed for interoperability with Java while reducing boilerplate and improving safety. It runs on the JVM, shares the standard library, and code from both languages can coexist in the same project seamlessly. Kotlin's goals: conciseness, safety (null safety, extension functions), and performance without sacrificing readability.
+Kotlin is a statically-typed language that compiles to JVM bytecode (or JavaScript/Native), designed for interoperability with Java while reducing boilerplate and improving safety. It runs on the JVM, can use the whole Java standard library alongside its own, and code from both languages can coexist in the same project seamlessly. Kotlin's goals: conciseness, safety (null safety, extension functions), and performance without sacrificing readability.
 
 ### Q2. What is the difference between `val` and `var` in Kotlin?
 
@@ -165,7 +165,7 @@ Logger.log("Hello")
 
 ### Q7. Explain data classes in Kotlin.
 
-Data classes (`data class User(val id: Int, val name: String)`) auto-generate `equals()`, `hashCode()`, `toString()`, and `copy()` based on declared properties. Useful for value objects and DTOs. Kotlin enforces immutability by convention — declare properties as `val` and use `copy()` for modifications. Data classes must have at least one constructor parameter and cannot be abstract, open, sealed, or inner.
+Data classes (`data class User(val id: Int, val name: String)`) auto-generate `equals()`, `hashCode()`, `toString()`, and `copy()` based on the properties in the primary constructor. Useful for value objects and DTOs. Kotlin enforces immutability by convention — declare properties as `val` and use `copy()` for modifications. Data classes must have at least one constructor parameter and cannot be abstract, open, sealed, or inner.
 
 ### Q8. What are sealed classes and when should you use them?
 
@@ -227,7 +227,7 @@ Choose based on whether you want the object back and how you access it.
 
 ### Q12. What is a type alias and when is it useful?
 
-A type alias gives a new name to an existing type: `typealias Predicate<T> = (T) -> Boolean`. Used for: documenting intent (e.g., `typealias UserId = Int` is clearer than `Int` everywhere), shortening complex generic types (e.g., `typealias Network = suspend () -> Result`), and creating domain-specific types without runtime overhead. Type aliases are purely compile-time; they don't create new types at runtime.
+A type alias gives a new name to an existing type: `typealias Predicate<T> = (T) -> Boolean`. Used for: documenting intent (e.g., `typealias UserId = Int` is clearer than `Int` everywhere), shortening complex generic types (e.g., `typealias Network = suspend () -> Result`), and giving types domain names without runtime overhead. Type aliases are purely compile-time; they don't create new types, so a `UserId` and a plain `Int` are interchangeable. Use a `value class` for a distinct type.
 
 ### Q13. Explain Kotlin's smart cast feature.
 
@@ -363,7 +363,7 @@ Three signals. (1) **Can you actually use the feature you're selling?** Every Ko
 
 **What follows from this topic**
 
-Everything downstream leans on this. Collections distinguishes `List<T>` from `MutableList<T>` and the variance of each. Coroutines uses `Nothing` as the return type of `cancel(cause)` paths and `suspend fun <reified T>` patterns for type-preserving builders. Reflection & Metaprogramming depends on `KClass<T>` and reified generics. Java Interoperability is just "platform types, all the way down". If null safety and variance feel slippery, the rest of the primer will too.
+Everything downstream leans on this. Collections distinguishes `List<T>` from `MutableList<T>` and the variance of each. Coroutines uses `Nothing` as the return type of `awaitCancellation()` and `suspend inline fun <reified T>` patterns for type-preserving builders. Reflection & Metaprogramming depends on `KClass<T>` and reified generics. Java Interoperability is just "platform types, all the way down". If null safety and variance feel slippery, the rest of the primer will too.
 
 ### Q17. Explain Kotlin's null safety and nullable vs non-null types.
 
@@ -414,7 +414,7 @@ The `!!` operator (not-null assertion) converts a nullable type to non-nullable,
 
 ### Q20. What is platform-specific type and how does it relate to Java interop?
 
-When calling Java code from Kotlin, generic types without explicit nullability become platform types (marked with `!`): `String!` means "could be null or not." This is Kotlin's way of saying "I don't know from the Java signature whether this is nullable." You must decide: treat as `String?` or `String`. Platform types are unsafe — if you get it wrong, you get NPE at runtime. Always be explicit when wrapping Java code.
+When calling Java code from Kotlin, types without nullability annotations become platform types (marked with `!`): `String!` means "could be null or not." This is Kotlin's way of saying "I don't know from the Java signature whether this is nullable." You must decide: treat as `String?` or `String`. Platform types are unsafe — if you get it wrong, you get NPE at runtime. Always be explicit when wrapping Java code.
 
 ### Q21. Explain the `lateinit` keyword and when to use it.
 
@@ -435,7 +435,7 @@ Declaration-site variance (in interface): `interface Producer<out T> { fun get()
 
 ### Q24. What is a type projection and how does it differ from bounds?
 
-Type projection (`MutableList<out Number>`) limits what you can do with a type at the use site, whereas bounds (`<T : String>`) constrain the type at declaration. Projections are temporary — you can only read from `MutableList<out Number>`, because the exact element type is unknown there. Bounds commit: `<T : String>` means `T` is `String` or a subclass throughout the function. Use projections for maximum flexibility in consumers; use bounds when you need to call methods on the type.
+Type projection (`MutableList<out Number>`) limits what you can do with a type at the use site, whereas bounds (`<T : Number>`) constrain the type at declaration. Projections are temporary — you can only read from `MutableList<out Number>`, because the exact element type is unknown there. Bounds commit: `<T : Number>` means `T` is `Number` or a subclass throughout the function. Use projections for maximum flexibility in consumers; use bounds when you need to call methods on the type.
 
 ### Q25. Explain any vs Nothing.
 
@@ -538,7 +538,7 @@ Generic type information is erased at runtime — `List<Int>` and `List<String>`
 
 **What this topic covers**
 
-The functional programming surface area of Kotlin and the lambda mechanics underneath. Three concern areas live here: (1) the **function-as-value model** — function types like `(Int) -> Int`, lambdas with their `it` shorthand and trailing-lambda syntax, higher-order functions that take or return functions, and function references (`::name`); (2) **inlining and its escape hatches** — `inline fun` to eliminate lambda allocation, `crossinline` when the lambda crosses an indirect call boundary, `noinline` when you need to store or pass a lambda by reference, and `tailrec` for tail-call elimination on recursive functions; (3) **functional patterns layered on top** — lambdas with receivers (the DSL primitive), pure functions, immutability, composition over inheritance, currying, partial application, and the `Maybe`/`Option` pattern that Kotlin partially subsumes through nullable types. The 16 questions in this topic cover the syntax and the underlying compilation cost.
+The functional programming surface area of Kotlin and the lambda mechanics underneath. Three concern areas live here: (1) the **function-as-value model** — function types like `(Int) -> Int`, lambdas with their `it` shorthand and trailing-lambda syntax, higher-order functions that take or return functions, and function references (`::name`); (2) **inlining and its escape hatches** — `inline fun` to eliminate lambda allocation, `crossinline` when the lambda crosses an indirect call boundary, `noinline` when you need to store or pass a lambda by reference, and `tailrec` for tail-call elimination on recursive functions; (3) **functional patterns layered on top** — lambdas with receivers (the DSL primitive), pure functions, immutability, composition over inheritance, currying, partial application, and the `Maybe`/`Option` pattern that Kotlin partially subsumes through nullable types. The 15 questions in this topic cover the syntax and the underlying compilation cost.
 
 **Mental model**
 
@@ -590,11 +590,11 @@ Two ideas anchor everything. (1) **Functions are values, but only at the source 
 
 **Why interviewers ask this**
 
-Three signals. (1) **Cost awareness** — can you explain what `list.map { it * 2 }.filter { it > 10 }` actually costs? Junior candidates say "it makes a new list"; senior candidates name the two intermediate `ArrayList` allocations, the inlined lambda bodies, and the iterator overhead, then offer `asSequence()` as the alternative. (2) **Inline mastery** — `crossinline` and `noinline` are the questions that separate people who *use* the Kotlin stdlib from people who *write* libraries with it. Get them right and the interviewer knows you've shipped a Kotlin library. (3) **Functional fluency without dogma** — Kotlin shops are pragmatic; interviewers want candidates who can write functional pipelines for transforms and write loops with `var` when that's clearer. Memorising "immutability good, mutation bad" is a junior tell.
+Three signals. (1) **Cost awareness** — can you explain what `list.map { it * 2 }.filter { it > 10 }` actually costs? Junior candidates say "it makes a new list"; senior candidates name the two `ArrayList` allocations (one of them intermediate), the inlined lambda bodies, and the iterator overhead, then offer `asSequence()` as the alternative. (2) **Inline mastery** — `crossinline` and `noinline` are the questions that separate people who *use* the Kotlin stdlib from people who *write* libraries with it. Get them right and the interviewer knows you've shipped a Kotlin library. (3) **Functional fluency without dogma** — Kotlin shops are pragmatic; interviewers want candidates who can write functional pipelines for transforms and write loops with `var` when that's clearer. Memorising "immutability good, mutation bad" is a junior tell.
 
 **Common confusions**
 
-- "Lambdas are free" — they're not, unless they're inlined. Each non-inlined lambda is an object allocation per call. In tight loops this matters; in once-off code it doesn't.
+- "Lambdas are free" — they're not, unless they're inlined. Each non-inlined lambda is an object, and one that captures variables is allocated again on every call. In tight loops this matters; in once-off code it doesn't.
 - "`forEach` is the same as `map`" — `forEach` returns `Unit` and is for side effects; `map` returns a new collection. Using `forEach` when you want a transform is a code smell.
 - "`tailrec` works on any recursive function" — only when the recursive call is *literally* the last expression. `n * factorial(n-1)` is not tail-recursive; `factorial(n-1, acc * n)` is.
 - "`inline` is just an optimisation" — it's also a language feature. Non-local `return` from a lambda, `reified` type parameters, and zero-allocation higher-order functions all require `inline`.
@@ -603,7 +603,7 @@ Three signals. (1) **Cost awareness** — can you explain what `list.map { it * 
 
 **What follows from this topic**
 
-Collections & Sequences is this topic applied at scale. Coroutines builders (`launch`, `async`, `runBlocking`) are higher-order functions taking lambdas with receivers. DSL Design is lambdas with receivers plus `@DslMarker`. Spring on Kotlin uses lambdas-with-receivers for the `routes { }` DSL and for `beans { }` config. If you can't explain the cost of a lambda, you'll struggle to reason about coroutine and DSL performance later.
+Collections & Sequences is this topic applied at scale. Coroutines builders (`launch`, `async`, `runBlocking`) are higher-order functions taking lambdas with receivers. DSL Design is lambdas with receivers plus `@DslMarker`. Spring on Kotlin uses lambdas-with-receivers for the `router { }` DSL and for `beans { }` config. If you can't explain the cost of a lambda, you'll struggle to reason about coroutine and DSL performance later.
 
 ### Q27. What is a higher-order function and what is an example?
 
@@ -708,7 +708,7 @@ val adder: (Int, Int) -> Int = { a, b -> a + b }
 
 ### Q34. Explain Kotlin's DSL capabilities and why they're useful.
 
-Kotlin's syntax allows building Domain-Specific Languages (DSLs) through lambdas with receivers, extension functions, and infix operators. Example: HTML builder `html { body { h1 { +"Hello" } } }`. DSLs: make APIs more expressive and readable, enable declarative configuration, and reduce boilerplate. Kotlin's syntax is perfect for this: lambdas with receivers (`{ receiver -> ... }`), infix functions, operator overloading all work together. DSLs are everywhere in Kotlin: Gradle, Spring, Exposed (SQL).
+Kotlin's syntax allows building Domain-Specific Languages (DSLs) through lambdas with receivers, extension functions, and infix operators. Example: HTML builder `html { body { h1 { +"Hello" } } }`. DSLs: make APIs more expressive and readable, enable declarative configuration, and reduce boilerplate. Kotlin's syntax is perfect for this: lambdas with receivers (`T.() -> Unit`), infix functions, operator overloading all work together. DSLs are everywhere in Kotlin: Gradle, Spring, Exposed (SQL).
 
 ### Q35. What is a lambda with receiver and how does it differ from a normal lambda?
 
@@ -720,7 +720,7 @@ A lambda with receiver has access to the receiver object's members via `this`: `
 
 ### Q124. Explain pure functions and their benefits.
 
-Pure function: output depends only on inputs, no side effects (no mutation, I/O, time-dependent). Example: `fun add(a: Int, b: Int) = a + b` vs `fun add(a: Int, b: Int) { println("adding"); return a + b }` (side effect). Benefits: testable, composable, parallelizable, reasoned about. Functional programming encourages pure functions. Kotlin supports both (not purely functional like Haskell) — mix pure and effectful as needed. Mark pure functions explicitly or document them.
+Pure function: output depends only on inputs, no side effects (no mutation, I/O, time-dependent). Example: `fun add(a: Int, b: Int) = a + b` vs `fun add(a: Int, b: Int): Int { println("adding"); return a + b }` (side effect). Benefits: testable, composable, parallelizable, reasoned about. Functional programming encourages pure functions. Kotlin supports both (not purely functional like Haskell) — mix pure and effectful as needed. Mark pure functions explicitly or document them.
 
 ### Q125. Explain immutability and its relationship to functional programming.
 
@@ -728,7 +728,7 @@ Immutability: objects don't change after creation. `val` only stops the referenc
 
 ### Q126. Explain composition and why it's superior to inheritance in functional programming.
 
-Composition: build larger behavior from smaller functions (`f(g(x))`). Inheritance: share code through class hierarchy. Functional preference: composition (simpler, more flexible). Example: instead of `class LoggedRepository(val repo: Repository) : Repository by repo { override fun get() = { log(); repo.get() } }`, use `fun withLogging(repo: Repository) = Repository { log(); repo.get() }`. Composition is easier to test (less coupling), parallelize, and reason about. Functional languages heavily rely on composition.
+Composition: build larger behavior from smaller functions (`f(g(x))`). Inheritance: share code through class hierarchy. Functional preference: composition (simpler, more flexible). Example: instead of `class LoggedRepository(val repo: Repository) : Repository by repo { override fun get() = run { log(); repo.get() } }`, use `fun withLogging(repo: Repository) = Repository { log(); repo.get() }`. Composition is easier to test (less coupling), parallelize, and reason about. Functional languages heavily rely on composition.
 
 ### Q127. Explain currying and partial application in Kotlin.
 
@@ -778,7 +778,7 @@ The data-shaping vocabulary that almost every Kotlin codebase uses on every page
 
 **Mental model**
 
-Two ideas explain almost everything. (1) **`List` is not `Collections.unmodifiableList`**. Kotlin's read-only interfaces are a *type-level* contract, not a runtime wrapper. At runtime, `List<T>` and `MutableList<T>` are usually the same `java.util.ArrayList` instance — the read-only view simply hides the mutating methods from the type checker. This matters in Java interop: a Kotlin `List<T>` exposed to Java is fully mutable from the Java side. (2) **`List` is eager, `Sequence` is lazy**. `xs.map { f(it) }.filter { p(it) }` on a `List` allocates a new list after `map`, then iterates it again to produce the filtered list — two passes, one intermediate allocation. The same pipeline on a `Sequence` fuses into a single pass: for each element, apply `f`, then `p`, then emit if true. Sequences pay a per-element overhead (each operator wraps the iterator) but win on long chains and large inputs. Lists win on short chains, small inputs, and operations that need random access or size.
+Two ideas explain almost everything. (1) **`List` is not `Collections.unmodifiableList`**. Kotlin's read-only interfaces are a *type-level* contract, not a runtime wrapper. At runtime, `List<T>` and `MutableList<T>` are usually the same `java.util.ArrayList` instance — the read-only view simply hides the mutating methods from the type checker. This matters in Java interop: a Kotlin `List<T>` exposed to Java shows the mutating methods, and they work whenever the underlying object is mutable. (2) **`List` is eager, `Sequence` is lazy**. `xs.map { f(it) }.filter { p(it) }` on a `List` allocates a new list after `map`, then iterates it again to produce the filtered list — two passes, one intermediate allocation. The same pipeline on a `Sequence` fuses into a single pass: for each element, apply `f`, then `p`, then emit if true. Sequences pay a per-element overhead (each operator wraps the iterator) but win on long chains and large inputs. Lists win on short chains, small inputs, and operations that need random access or size.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Evaluation order: a list finishes map before filter; a sequence takes each element through both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -849,7 +849,7 @@ Two ideas explain almost everything. (1) **`List` is not `Collections.unmodifiab
 **Key terms**
 
 - **`List<T>` vs `MutableList<T>`** — read-only view vs read-write; the same underlying object on the JVM, distinguished only by interface.
-- **`mapOf` / `mutableMapOf` / `linkedMapOf` / `sortedMapOf`** — immutable, mutable, insertion-ordered, key-sorted map factories. `to` is the infix that produces `Pair`s.
+- **`mapOf` / `mutableMapOf` / `linkedMapOf` / `sortedMapOf`** — read-only, mutable, insertion-ordered, key-sorted map factories. `to` is the infix that produces `Pair`s.
 - **`buildList` / `buildMap`** — scoped builders that hand you a `MutableList`/`MutableMap`, then return an immutable result. Better than building-then-freezing manually.
 - **`map`** — one-to-one transformation; returns a new collection.
 - **`flatMap` vs `flatten`** — `flatMap` does `map` then `flatten` in one pass; `flatten` only flattens an already-nested collection.
@@ -859,7 +859,7 @@ Two ideas explain almost everything. (1) **`List` is not `Collections.unmodifiab
 - **`groupBy`** — partition into `Map<K, List<T>>` by a key function; `groupingBy` is the streaming variant for aggregations.
 - **`partition`** — split into a `Pair<List<T>, List<T>>` by a predicate; single pass, two outputs.
 - **`distinct` / `distinctBy`** — dedupe by `equals`/`hashCode` or by a selector; preserves first-occurrence order.
-- **`Sequence<T>`** — lazy, single-shot pipeline; created with `asSequence()`, `sequenceOf`, or `sequence { yield(...) }`.
+- **`Sequence<T>`** — lazy pipeline, run again by each terminal call; created with `asSequence()`, `sequenceOf`, or `sequence { yield(...) }`.
 
 **Why interviewers ask this**
 
@@ -884,7 +884,7 @@ Collections appears everywhere downstream. Coroutines uses `Flow` operators that
 
 ### Q38. What are the different ways to create a Map in Kotlin?
 
-- `mapOf(1 to "a", 2 to "b")` — immutable map with `to` infix function
+- `mapOf(1 to "a", 2 to "b")` — read-only map with `to` infix function
 - `mutableMapOf(1 to "a")` — mutable map
 - `linkedMapOf(...)` — maintains insertion order
 - `sortedMapOf(...)` — sorts by keys
@@ -1096,7 +1096,7 @@ Three ideas anchor everything. (1) **`suspend` is a compile-time transform, not 
 - **`suspend` function** — function the compiler may suspend at any call to another `suspend` function; can only be called from another suspend context.
 - **`CoroutineScope`** — the entry point for launching coroutines; bound to a lifetime via its `Job`.
 - **`Job`** — handle to a coroutine; supports `cancel`, `join`, `invokeOnCompletion`; forms a parent-child tree.
-- **`Dispatcher`** — chooses the thread or thread pool a coroutine resumes on; `Main`, `IO` (large pool, blocking-friendly), `Default` (CPU-bound, sized to cores), `Unconfined` (resumes on caller's thread).
+- **`Dispatcher`** — chooses the thread or thread pool a coroutine resumes on; `Main`, `IO` (large pool, blocking-friendly), `Default` (CPU-bound, sized to cores), `Unconfined` (starts on the caller's thread, resumes on whichever thread resumed it).
 - **`launch` vs `async` vs `withContext` vs `runBlocking`** — fire-and-forget, deferred result, context switch with a value, and thread-blocking bridge respectively.
 - **Structured concurrency** — every coroutine is a child of some scope; cancellation and failure propagate through the tree.
 - **`SupervisorJob`** — child failures don't cancel siblings; used for independent concurrent tasks (e.g. multiple network calls).
@@ -1115,7 +1115,7 @@ Three signals. (1) **Concurrency reasoning** — backend and Android both rely o
 - "`async` is for concurrency, `launch` is for sequential" — both are concurrent. The difference is `async` returns a `Deferred<T>` you `await` for a value; `launch` returns a `Job` with no result.
 - "`runBlocking` is fine in production" — almost never. `runBlocking` blocks an OS thread for the duration of the coroutine; in a server, this defeats the entire async model.
 - "Cancellation is automatic" — it's *cooperative*. A coroutine that runs a tight CPU loop without ever calling a suspension point cannot be cancelled. You must check `isActive` or call `yield()`/`ensureActive()`.
-- "`async` exceptions propagate automatically" — they propagate when you `await`, not when they're thrown. If you `async { throw ... }` and never `await`, the exception sits silently in the `Deferred` until the parent job collects it.
+- "`async` exceptions wait for `await()`" — only for a root `async` or a direct child of a supervisor, where the exception sits silently in the `Deferred` until you await it. Any other `async` that fails cancels its parent at once, awaited or not.
 - "`StateFlow` and `LiveData` are the same" — `StateFlow` is multiplatform, coroutine-native, and not lifecycle-aware. `LiveData` is Android-only and observes the `Lifecycle`. They overlap in role but differ in mechanism.
 
 **What follows from this topic**
@@ -1166,7 +1166,7 @@ A coroutine is a lightweight abstraction for concurrent code — many can run on
 
 ### Q49. Explain suspend functions and suspension points.
 
-A `suspend` function can be paused and resumed: `suspend fun fetchData(): String`. The `suspend` keyword marks that this function can call other suspend functions and be suspended. Suspension points are calls to other suspend functions (or explicit `suspendCancellableCoroutine`). When a coroutine hits a suspension point, it yields the thread to other work — the thread is not blocked. Suspension points are checked at compile time. You cannot call suspend functions from normal code; you need a `CoroutineScope`.
+A `suspend` function can be paused and resumed: `suspend fun fetchData(): String`. The `suspend` keyword marks that this function can call other suspend functions and be suspended. Suspension points are calls to other suspend functions (or explicit `suspendCancellableCoroutine`). When a coroutine hits a suspension point, it yields the thread to other work — the thread is not blocked. Suspension points are checked at compile time. You cannot call suspend functions from normal code; you need a coroutine or another `suspend` function.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="A coroutine suspends at a call, its thread does other work, and the coroutine resumes when the result is ready" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1292,7 +1292,7 @@ You specify via `launch(Dispatchers.IO) { ... }` or `withContext(Dispatchers.IO)
 
 ### Q53. What is withContext and when do you use it?
 
-`withContext(dispatcher)` suspends, switches to a different dispatcher, executes the block, then returns to the original dispatcher. Example: `val data = withContext(Dispatchers.IO) { fetchFromNetwork() }` fetches on IO thread, then resumes on the caller's dispatcher. Used for: context switching without spawning a new coroutine, atomic operations on different threads. Unlike `launch`, `withContext` returns a value and suspends, so it's useful for sequential operations requiring different dispatchers.
+`withContext(dispatcher)` suspends, switches to a different dispatcher, executes the block, then returns to the original dispatcher. Example: `val data = withContext(Dispatchers.IO) { fetchFromNetwork() }` fetches on IO thread, then resumes on the caller's dispatcher. Used for: context switching without launching a separate concurrent coroutine. Unlike `launch`, `withContext` returns a value and suspends, so it's useful for sequential operations requiring different dispatchers.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="The coroutine moves from Main to IO for the block and back to Main with the result" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1502,11 +1502,11 @@ Flow operators transform the stream:
 
 ### Q60. What is the difference between Flow.collect and Flow.launchIn?
 
-`collect { ... }` is a suspend function — it collects all emissions, blocks until flow completes. Must be called from a coroutine. `launchIn(scope)` launches collection in a background coroutine within the scope — returns immediately. Example: `stateFlow.launchIn(viewModelScope)` starts collection without blocking; `flow.collect { ... }` inside a coroutine waits for all emissions. Use `launchIn` for side effects (observation); use `collect` when you need sequential processing or a value afterwards.
+`collect { ... }` is a suspend function — it collects all emissions and suspends until the flow completes. Must be called from a coroutine. `launchIn(scope)` launches collection in a background coroutine within the scope — returns immediately. Example: `stateFlow.launchIn(viewModelScope)` starts collection without blocking; `flow.collect { ... }` inside a coroutine waits for all emissions. Use `launchIn` for side effects (observation); use `collect` when you need sequential processing or a value afterwards.
 
 ### Q101. Explain the job hierarchy and structured concurrency.
 
-Structured concurrency: parent-child job relationships ensure orderly cancellation and error handling. When you `launch { ... }` in a scope, the created job becomes a child. If parent is cancelled, all children cancel. If a child fails, parent is notified (default: cancels all siblings). Example: `GlobalScope.launch { }` has no parent (bad); `viewModelScope.launch { }` has viewModelScope as parent (good). This prevents resource leaks and ensures cleanup. Jobs form a tree; cancellation/failure propagates upward and sideways.
+Structured concurrency: parent-child job relationships ensure orderly cancellation and error handling. When you `launch { ... }` in a scope, the created job becomes a child. If parent is cancelled, all children cancel. If a child fails, parent is notified (default: cancels all siblings). Example: `GlobalScope.launch { }` has no parent (bad); `viewModelScope.launch { }` has viewModelScope as parent (good). This prevents resource leaks and ensures cleanup. Jobs form a tree; cancellation goes down to the children, while failure goes up to the parent and from there to the siblings.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Cancelling a parent cancels all its children, and a failing child reaches the parent and then its siblings" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1606,13 +1606,13 @@ By default, unhandled exceptions crash the coroutine and its scope. Use `Corouti
 
 ### Q106. Explain the `runBlocking` function and when to use it.
 
-`runBlocking` blocks the current thread, running a coroutine to completion, then returns. Example: `runBlocking { delay(1000); println("done") }` — blocks for 1 second. Used in: main functions (to bridge suspend to blocking), integration tests, demonstrations. Avoid in production async code — blocking defeats the purpose of coroutines. Used in examples because `main` isn't suspend. For tests, use `runTest` (kotlinx-coroutines-test) instead.
+`runBlocking` blocks the current thread, running a coroutine to completion, then returns. Example: `runBlocking { delay(1000); println("done") }` — blocks for 1 second. Used in: main functions (to bridge suspend to blocking), integration tests, demonstrations. Avoid in production async code — blocking defeats the purpose of coroutines. Used in examples because a plain `main` isn't suspend (`suspend fun main()` also works). For tests, use `runTest` (kotlinx-coroutines-test) instead.
 
 ### Q107. What is the difference between `launch`, `async`, and `runBlocking`?
 
-- `launch`: fire-and-forget, returns `Job`, called from coroutine or suspension point, non-blocking
-- `async`: returns result via `await()`, called from coroutine, non-blocking, returns `Deferred<T>`
-- `runBlocking`: blocks current thread, creates a bridge for suspend code, not a true coroutine builder
+- `launch`: fire-and-forget, returns `Job`, called on a `CoroutineScope`, non-blocking
+- `async`: returns result via `await()`, called on a `CoroutineScope`, non-blocking, returns `Deferred<T>`
+- `runBlocking`: blocks current thread, a coroutine builder that bridges blocking code to suspend code
 
 Use `launch` for side effects (logging, analytics). Use `async` for results you need to await. Use `runBlocking` only to bridge suspend to blocking code (main functions, tests). Mixing them: `launch { async { ... }.await() }` is valid but async's advantage is moot (you're not parallelizing).
 
@@ -1675,7 +1675,7 @@ val counter = actor<CounterMsg> {
 
 ### Q135. Explain backpressure and how to handle it in coroutines.
 
-Backpressure: producer is faster than consumer, so messages pile up (memory issue). Solutions: buffer (bounded, slow producer when full), drop (drop old messages), suspend (producer waits for consumer). `Channel<T>(capacity)` sets buffer size. `Channel(UNLIMITED)` buffers everything (careful!), `Channel(RENDEZVOUS)` has no buffer (producer waits). `Flow` has built-in backpressure — it's cold, so producer doesn't emit until consumer collects. Hot flows (`SharedFlow`, `StateFlow`) with bounded buffers can handle backpressure via drop/buffer strategies.
+Backpressure: producer is faster than consumer, so messages pile up (memory issue). Solutions: buffer (bounded, slow producer when full), drop (drop old messages), suspend (producer waits for consumer). `Channel<T>(capacity)` sets buffer size. `Channel(UNLIMITED)` buffers everything (careful!), `Channel(RENDEZVOUS)` has no buffer (producer waits). `Flow` has built-in backpressure — `emit` suspends until the collector has processed the value. Hot flows (`SharedFlow`, `StateFlow`) with bounded buffers can handle backpressure via drop/buffer strategies.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A fast producer fills the buffer before a slow consumer, with four ways to handle it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1734,7 +1734,7 @@ Mutex: mutual exclusion lock for coroutines (non-blocking). `val lock = Mutex();
 
 ### Q138. Explain the `yield` function and cooperative cancellation.
 
-`yield()` is a suspension point: coroutine can be cancelled here. Also yields the thread to other work (scheduler point). Use in loops to allow cancellation: `while (isActive) { work(); yield() }` checks for cancellation and lets scheduler run other coroutines. Without `yield()`, a long-running coroutine blocks others (busy loop). Suspension functions like `delay()` and `suspendCancellableCoroutine` include yield implicitly. Manual yielding is a cooperative concurrency pattern — essential for large computations.
+`yield()` is a suspension point: coroutine can be cancelled here. Also yields the thread to other work (scheduler point). Use in loops to allow cancellation: `while (isActive) { work(); yield() }` checks for cancellation and lets scheduler run other coroutines. Without `yield()`, a long-running coroutine blocks others (busy loop). Suspension functions like `delay()` and `suspendCancellableCoroutine` also respond to cancellation. Manual yielding is a cooperative concurrency pattern — essential for large computations.
 
 ---
 
@@ -1744,7 +1744,7 @@ Mutex: mutual exclusion lock for coroutines (non-blocking). `val lock = Mutex();
 
 **What this topic covers**
 
-The object-oriented machinery Kotlin inherits from Java plus the operator and delegation features that distinguish it. Three concern areas live here: (1) the **classical OOP refresher** — abstract classes vs interfaces, overriding vs overloading, the Liskov substitution principle, interface segregation, composition vs inheritance, the template method pattern, and the factory pattern as Kotlin reshapes it with companion-object `invoke`; (2) **delegation** — class delegation via `by` to forward an interface to a backing object, property delegation via `by` to a delegate that implements `getValue`/`setValue`, and the standard delegate suite (`lazy`, `observable`, `vetoable`, `notNull`, `Delegates.map`); (3) **operator overloading** — `plus`, `minus`, `times`, `div`, `rem`, `compareTo`, `equals`, `get`/`set` for `[]`, `invoke` for `()`, `rangeTo` for `..`, `iterator` for `for`, plus the `componentN` operators that power destructuring. The 14 questions in this topic cover the OO design vocabulary every senior interviewer expects.
+The object-oriented machinery Kotlin inherits from Java plus the operator and delegation features that distinguish it. Three concern areas live here: (1) the **classical OOP refresher** — abstract classes vs interfaces, overriding vs overloading, the Liskov substitution principle, interface segregation, composition vs inheritance, the template method pattern, and the factory pattern as Kotlin reshapes it with companion-object `invoke`; (2) **delegation** — class delegation via `by` to forward an interface to a backing object, property delegation via `by` to a delegate that implements `getValue`/`setValue`, and the standard delegate suite (`lazy`, `observable`, `vetoable`, `notNull`, and a `Map` as the delegate); (3) **operator overloading** — `plus`, `minus`, `times`, `div`, `rem`, `compareTo`, `equals`, `get`/`set` for `[]`, `invoke` for `()`, `rangeTo` for `..`, `iterator` for `for`, plus the `componentN` operators that power destructuring. The 13 questions in this topic cover the OO design vocabulary every senior interviewer expects.
 
 **Mental model**
 
@@ -1794,7 +1794,7 @@ Two ideas explain almost everything. (1) **Delegation is composition with syntax
 - **Property delegation (`by`)** — replaces a property's backing field with a delegate object implementing `getValue`/`setValue` (or `ReadOnlyProperty`/`ReadWriteProperty`).
 - **`lazy`** — standard delegate; computes once on first access, caches the result, thread-safe by default (configurable).
 - **`observable`/`vetoable`** — delegates that fire callbacks on assignment; `vetoable` can reject the new value.
-- **Abstract class vs interface** — abstract classes can hold state and have a constructor; interfaces can have default methods but no state (only abstract `val`s with no backing field).
+- **Abstract class vs interface** — abstract classes can hold state and have a constructor; interfaces can have default methods but no state (their properties have no backing field).
 - **`override` / `open` / `final`** — Kotlin requires explicit `open` to allow overriding, and explicit `override` when subclassing. Overriding a method preserves `open` by default; mark it `final override` to stop the chain.
 - **Liskov substitution** — a subclass must be usable wherever the superclass is expected; Kotlin's variance, immutability, and explicit `override` reinforce this.
 - **Operator function** — a method named after an operator and prefixed `operator`; the compiler resolves `a OP b` to the corresponding call.
@@ -1818,7 +1818,7 @@ Three signals. (1) **OO design taste** — composition vs inheritance, ISP, and 
 
 **What follows from this topic**
 
-DSL Design layers on top of operator overloading (especially `invoke`, `get`, `rangeTo`) and lambdas with receivers. Spring on Kotlin uses constructor injection plus `by lazy` for expensive beans. Android & Platform Context uses `by viewModels()`, `by viewBinding()`, `by navArgs()` — all property delegates. Advanced Concepts revisits `by` for the decorator pattern. If delegation feels unfamiliar, the Spring and Android sections will read like magic.
+DSL Design layers on top of operator overloading (especially `invoke`, `get`, `rangeTo`) and lambdas with receivers. Spring on Kotlin uses constructor injection plus `by lazy` for expensive beans. Android & Platform Context uses `by viewModels()`, `by navArgs()`, `by lazy` — all property delegates. Advanced Concepts revisits `by` for the decorator pattern. If delegation feels unfamiliar, the Spring and Android sections will read like magic.
 
 ### Q61. Explain delegation in Kotlin and the `by` keyword.
 
@@ -1902,7 +1902,7 @@ class User {
 
 ### Q63. What is an abstract class vs an interface in Kotlin?
 
-Abstract classes can have mutable state, constructors, and non-abstract methods. Interfaces cannot have mutable state (only `val`), constructors, but can have default methods. Use abstract class for: shared mutable state, constructor initialization, template methods. Use interface for: capability contracts, multiple inheritance, extension function entry points. With default methods (Java 8, Kotlin always), the gap narrowed. Default: prefer interfaces; use abstract classes only when you need state or constructor.
+Abstract classes can have mutable state, constructors, and non-abstract methods. Interfaces cannot have state (their `val` and `var` properties have no backing field) or constructors, but can have default methods. Use abstract class for: shared mutable state, constructor initialization, template methods. Use interface for: capability contracts, multiple inheritance, extension function entry points. With default methods (Java 8, Kotlin always), the gap narrowed. Default: prefer interfaces; use abstract classes only when you need state or constructor.
 
 ### Q64. Explain method overriding and how it differs from overloading.
 
@@ -1910,7 +1910,7 @@ Overriding replaces a parent's method with a child's implementation (virtual dis
 
 ### Q65. What is the liskov substitution principle and how does Kotlin enforce it?
 
-LSP states: a subclass can replace a parent without breaking code. Kotlin enforces this via type safety — you cannot override a method with an incompatible signature. Variance (`out`/`in`) also enforces LSP for generics. Example: if parent returns `Any`, child can return `String` (covariance) but not vice versa. Immutability helps — since data classes are `val` by default, you cannot accidentally create mutable subclasses. Kotlin's design encourages LSP-safe code.
+LSP states: a subclass can replace a parent without breaking code. Kotlin enforces this via type safety — you cannot override a method with an incompatible signature. Variance (`out`/`in`) also enforces LSP for generics. Example: if parent returns `Any`, child can return `String` (covariance) but not vice versa. Immutability helps — data classes are final, so nobody can subclass one and add mutable state. Kotlin's design encourages LSP-safe code.
 
 ### Q66. Explain the factory pattern and how Kotlin simplifies it.
 
@@ -1930,7 +1930,7 @@ Interface segregation: prefer many specific interfaces over one bloated interfac
 
 ### Q68. What is composition and how does it relate to inheritance?
 
-Composition: `class A { val b = B() }` — A owns a B. Inheritance: `class A : B` — A is a B. Prefer composition to inheritance (more flexible, easier to test). Kotlin's `by` keyword makes delegation (a composition pattern) idiomatic. Example: `class LoggedList<T> : MutableList<T> by list` is composition under the hood. Inheritance is more rigid — if B changes, A breaks. Composition is flexible — you can replace B with a mock in tests.
+Composition: `class A { val b = B() }` — A owns a B. Inheritance: `class A : B` — A is a B. Prefer composition to inheritance (more flexible, easier to test). Kotlin's `by` keyword makes delegation (a composition pattern) idiomatic. Example: `class LoggedList<T>(val list: MutableList<T>) : MutableList<T> by list` is composition under the hood. Inheritance is more rigid — if B changes, A breaks. Composition is flexible — you can replace B with a mock in tests.
 
 ### Q69. Explain the template method pattern and how Kotlin simplifies it.
 
@@ -1969,7 +1969,7 @@ Template method: define a skeleton in a parent, let children fill in details. Ex
 
 ### Q115. Explain operator overloading and common operators.
 
-Operator overloading: implement operator methods. Example: `operator fun plus(other: Complex) = Complex(real + other.real, imag + other.imag)` lets `a + b` call `a.plus(b)`. Common: `+` (plus), `-` (minus), `*` (times), `/` (div), `%` (mod), `==` (equals), `<` (compareTo), `[]` (get/set), `()` (invoke), `..` (rangeTo). Useful for: DSLs, domain-specific values. Don't overload if it's confusing — `+` should mean addition, not something weird.
+Operator overloading: implement operator methods. Example: `operator fun plus(other: Complex) = Complex(real + other.real, imag + other.imag)` lets `a + b` call `a.plus(b)`. Common: `+` (plus), `-` (minus), `*` (times), `/` (div), `%` (rem), `==` (equals), `<` (compareTo), `[]` (get/set), `()` (invoke), `..` (rangeTo). Useful for: DSLs, domain-specific values. Don't overload if it's confusing — `+` should mean addition, not something weird.
 
 ```kotlin
 data class Complex(val real: Double, val imag: Double) {
@@ -2001,7 +2001,7 @@ The intersection of Spring's enterprise machinery and Kotlin's ergonomic upgrade
 
 **Mental model**
 
-Two ideas explain the section. (1) **Spring loves Kotlin more than Kotlin loves Spring**. Spring 5+ added first-class Kotlin support: constructor injection without `@Autowired`, null-safe types in `@RequestMapping`, the `beans { }` and `routes { }` Kotlin DSLs, `runBlocking`/`suspend` interop in MVC and WebFlux. The combination is genuinely good — Kotlin trims Spring's verbosity by half. But Spring's runtime is still classpath-scanning, proxy-based, and reflection-heavy, which fights Kotlin's compile-time bias. (2) **The `final` default is the friction point**. Kotlin classes are `final` unless declared `open`; Spring's proxies need to subclass at runtime. The `kotlin-spring` Gradle plugin makes `@Component`, `@Service`, `@Repository`, `@Configuration`, `@Controller`, and `@Bean` classes implicitly `open`. Without it, every Spring class needs an explicit `open` keyword. Similar plugins exist for JPA (`kotlin-jpa` for no-arg constructors) and Allopen (custom annotation-driven opening). Knowing about these plugins is a strong senior signal.
+Two ideas explain the section. (1) **Spring loves Kotlin more than Kotlin loves Spring**. Spring 5+ added first-class Kotlin support: null-safe types in `@RequestMapping`, the `beans { }` and `router { }` Kotlin DSLs, `suspend` handler methods in MVC and WebFlux. The combination is genuinely good — Kotlin trims Spring's verbosity by half. But Spring's runtime is still classpath-scanning, proxy-based, and reflection-heavy, which fights Kotlin's compile-time bias. (2) **The `final` default is the friction point**. Kotlin classes are `final` unless declared `open`; Spring's proxies need to subclass at runtime. The `kotlin-spring` Gradle plugin makes `@Component`, `@Service`, `@Repository`, `@Configuration`, `@Controller`, and `@Transactional` classes implicitly `open`. Without it, every class Spring proxies needs an explicit `open` keyword. Similar plugins exist for JPA (`kotlin-jpa` for no-arg constructors) and Allopen (custom annotation-driven opening). Knowing about these plugins is a strong senior signal.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A Spring proxy must subclass the bean; final blocks it until kotlin-spring opens the class" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2040,12 +2040,12 @@ Two ideas explain the section. (1) **Spring loves Kotlin more than Kotlin loves 
 - **`@Component` / `@Service` / `@Repository`** — class-level stereotypes; all register a bean. `@Repository` adds DataAccessException translation; the others are pure semantic markers.
 - **`@Configuration`** — marks a class containing `@Bean` factories; Spring CGLIB-proxies the class so inter-`@Bean` calls return cached singletons.
 - **Constructor injection** — primary constructor parameters as dependencies; idiomatic in Kotlin, no `@Autowired` needed since Spring 4.3.
-- **`@Transactional`** — proxy-based transaction boundary; only intercepts external calls on public methods. Self-invocation bypasses the proxy.
+- **`@Transactional`** — proxy-based transaction boundary; only intercepts external calls, and never private methods. Self-invocation bypasses the proxy.
 - **Spring Data repository** — interface declaring queries; Spring generates the implementation. Kotlin extensions like `findByIdOrNull` smooth the `Optional<T>` returns.
 - **`kotlin-spring` compiler plugin** — makes Spring-annotated classes implicitly `open` so the proxy machinery works.
 - **`kotlin-jpa` compiler plugin** — synthesises no-arg constructors for `@Entity` classes, which Hibernate requires.
 - **Named & default arguments** — replace many `*Builder` patterns; combine cleanly with constructor injection and `@Bean` factories.
-- **Exposed** — Kotlin-first SQL library with a typed DSL (`Users.select { Users.age greater 18 }`) and an optional DAO layer. No reflection, no proxies.
+- **Exposed** — Kotlin-first SQL library with a typed DSL (`Users.selectAll().where { Users.age greater 18 }`) and an optional DAO layer. No reflection, no proxies.
 - **Ktor** — JetBrains' coroutine-native web framework; route DSL, lightweight startup, designed for `suspend` end-to-end.
 - **`beans { }` DSL** — Spring 5 Kotlin DSL for registering beans without annotations or reflection; used for functional bean definition.
 
@@ -2056,7 +2056,7 @@ Three signals. (1) **Real-world wiring** — Spring is the dominant Kotlin backe
 **Common confusions**
 
 - "Constructor injection requires `@Autowired`" — not since Spring 4.3 on single-constructor classes. Kotlin's primary-constructor syntax makes this the default.
-- "`@Transactional` on a private method works" — it doesn't. Spring's proxy intercepts only public, externally-invoked calls. Self-invocation (`this.foo()`) bypasses the proxy entirely.
+- "`@Transactional` on a private method works" — it doesn't. Spring's proxy intercepts only external calls to methods it can override. Self-invocation (`this.foo()`) bypasses the proxy entirely.
 - "Data classes work fine as JPA entities" — they often don't. JPA requires a no-arg constructor and mutable fields; data classes have neither by default. Use the `kotlin-jpa` plugin and switch to `var`, or model entities as regular classes.
 - "Spring is the only option" — Ktor is a real alternative, especially for microservices and coroutine-first designs. Exposed beats JPA for many Kotlin teams.
 - "`@Repository` is mandatory" — Spring Data auto-detects repository interfaces; you can omit `@Repository` and it still works. The annotation adds exception translation, not detection.
@@ -2068,7 +2068,7 @@ Spring on Kotlin builds on every prior topic — null safety in request/response
 
 ### Q70. Explain Spring's @Bean annotation and how it works in Kotlin.
 
-`@Bean` marks a method that produces a bean — Spring calls it and registers the return value as a singleton bean. Example: `@Bean fun myService() = MyService()`. Kotlin often uses constructor injection (`@Autowired` constructor or Kotlin synthetic params) instead. `@Bean` is useful for: third-party objects (can't annotate the class), conditional beans, complex initialization. Return type is the bean type. Multiple beans of the same type need `@Qualifier` or unique names. In Kotlin, prefer constructor injection and extension functions for creating beans.
+`@Bean` marks a method that produces a bean — Spring calls it and registers the return value as a singleton bean. Example: `@Bean fun myService() = MyService()`. Kotlin often uses constructor injection (primary constructor parameters) instead. `@Bean` is useful for: third-party objects (can't annotate the class), conditional beans, complex initialization. Return type is the bean type. Multiple beans of the same type need `@Qualifier` or unique names. In Kotlin, prefer constructor injection and extension functions for creating beans.
 
 ### Q71. What is constructor injection and how does Kotlin make it ergonomic?
 
@@ -2116,7 +2116,7 @@ Spring treats them identically for autowiring; the name is convention for readab
 
 ### Q74. What is the difference between @Transactional and manual transaction management?
 
-`@Transactional` starts a transaction, runs the method, then commits (or rolls back on exception). Declarative and clean. Manual: `transactionManager.getTransaction(...); try { ... } finally { transactionManager.commit/rollback(); }` — verbose but explicit. Spring also supports programmatic: `TransactionTemplate.execute { ... }`. Declarative is preferred — cleaner, less error-prone. Caveat: `@Transactional` only works on public methods (proxied by Spring), not private; also doesn't apply to `@Transactional` methods called from other methods in the same class (proxy issue).
+`@Transactional` starts a transaction, runs the method, then commits (or rolls back on exception). Declarative and clean. Manual: `transactionManager.getTransaction(...); try { ... } finally { transactionManager.commit/rollback(); }` — verbose but explicit. Spring also supports programmatic: `TransactionTemplate.execute { ... }`. Declarative is preferred — cleaner, less error-prone. Caveat: `@Transactional` only works on methods the Spring proxy can override (public, and also protected since Spring 6), not private; also doesn't apply to `@Transactional` methods called from other methods in the same class (proxy issue).
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Calls from outside pass through the proxy that opens a transaction, calls inside the class skip it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2156,7 +2156,7 @@ Spring Data abstracts away boilerplate database code — you define repository i
 
 ### Q77. What is Kotlin's Exposed framework and how does it compare to JPA?
 
-Exposed is a Kotlin-first SQL framework (alternative to JPA/Hibernate). Two APIs: DAO (ORM-like) and DSL (SQL-like). Example DSL: `Users.select().where { age > 18 }.forEach { ... }`. Advantages: type-safe SQL, simpler than JPA, no reflection needed, composable queries. JPA is more mature, widely used, supports multiple databases easier. Exposed is lighter and more Kotlin-idiomatic but less battle-tested. Use Exposed for new Kotlin projects valuing simplicity; use JPA/Hibernate if you need industry standard or complex relational models.
+Exposed is a Kotlin-first SQL framework (alternative to JPA/Hibernate). Two APIs: DAO (ORM-like) and DSL (SQL-like). Example DSL: `Users.selectAll().where { Users.age greater 18 }.forEach { ... }`. Advantages: type-safe SQL, simpler than JPA, no reflection needed, composable queries. JPA is more mature, widely used, supports multiple databases easier. Exposed is lighter and more Kotlin-idiomatic but less battle-tested. Use Exposed for new Kotlin projects valuing simplicity; use JPA/Hibernate if you need industry standard or complex relational models.
 
 ### Q78. Explain Ktor as an alternative to Spring for Kotlin.
 
@@ -2208,7 +2208,7 @@ Two ideas explain the section. (1) **Tests test behaviour, not implementation**.
 - **Mock** — a fake that both returns canned data and records calls; you can verify invocations after the fact.
 - **Spy** — a real object with selectively-mocked methods; useful when most behaviour is fine but one path needs intercepting.
 - **MockK** — Kotlin-first mocking library; handles `final` classes natively, supports `coEvery`/`coVerify` for coroutines, mocks extension functions, top-level functions, and `object` singletons.
-- **Mockito-Kotlin** — Mockito wrapper with Kotlin syntax; requires the `mockito-inline` engine to mock `final` classes (which Kotlin produces by default).
+- **Mockito-Kotlin** — Mockito wrapper with Kotlin syntax; mocks `final` classes (which Kotlin produces by default) since Mockito 5; older versions need the `mockito-inline` engine.
 - **kotlin.test** — multiplatform assertion library; `assertEquals`, `assertTrue`, `assertFailsWith`, `assertNotNull` etc. Wraps the underlying runner (JUnit, JS test framework, etc.).
 - **Kotest** — alternative testing framework with BDD-style describe/should blocks, property-based testing, and rich assertion DSL.
 - **`runTest`** — coroutine test runner from `kotlinx-coroutines-test`; uses a virtual `TestDispatcher` and skips `delay()` calls to keep tests fast.
@@ -2222,7 +2222,7 @@ Three signals. (1) **Production discipline** — anyone can write a happy-path t
 **Common confusions**
 
 - "Mocks and stubs are the same thing" — stubs return canned data; mocks also record calls so you can verify invocations. A `spy` is a real object with some methods overridden.
-- "MockK and Mockito-Kotlin are interchangeable" — MockK is Kotlin-native and handles `final` classes, coroutines, and extension functions out of the box. Mockito-Kotlin requires extra setup for these.
+- "MockK and Mockito-Kotlin are interchangeable" — MockK is Kotlin-native and handles `final` classes, coroutines, and extension functions out of the box. Mockito-Kotlin mocks `final` classes only since Mockito 5, and needs static mocking for extension functions.
 - "Coroutines tests should use `runBlocking`" — they shouldn't. `runBlocking` waits in real time; `runTest` uses virtual time and skips `delay()`. Tests run in milliseconds instead of seconds.
 - "Spring tests must be `@SpringBootTest`" — for a controller test, `@WebMvcTest` or `@WebFluxTest` boots only the web layer and is dramatically faster. Full `@SpringBootTest` is the heavyweight, last-resort option.
 - "Private methods need direct testing" — if a private method has behaviour worth testing in isolation, it's a public method on a different class. Test the public surface; let private methods be covered by it.
@@ -2280,7 +2280,7 @@ The everyday small-syntax decisions a Kotlin engineer makes hundreds of times a 
 
 **Mental model**
 
-Two ideas anchor everything. (1) **Kotlin's idioms are opinions, not syntax**. `val` over `var`, `?.` over `!!`, `data class` with all-`val` properties, `require` at the top of a function — none of these are mandated by the compiler, but every well-run Kotlin codebase enforces them via convention, code review, or detekt rules. Knowing the syntax is junior-level; knowing the *defaults* and *escape conditions* is the seniority signal. (2) **The spot-the-bug questions all share a pattern: they look correct because they compile**. Kotlin's type system catches a vast class of bugs, which conditions readers to trust compiling code. The bugs that remain are the ones the type system *can't* catch — runtime nullability via `!!`, race conditions across dispatchers, `lateinit` before init, member-shadowing of extensions, hash invariants violated by mutation. The skill is reading code with the type checker turned off in your head.
+Two ideas anchor everything. (1) **Kotlin's idioms are opinions, not syntax**. `val` over `var`, `?.` over `!!`, `data class` with all-`val` properties, `require` at the top of a function — none of these are mandated by the compiler, but every well-run Kotlin codebase enforces them via convention, code review, or detekt rules. Knowing the syntax is junior-level; knowing the *defaults* and *escape conditions* is the seniority signal. (2) **Most real bugs share a pattern: they look correct because they compile**. Kotlin's type system catches a vast class of bugs, which conditions readers to trust compiling code. The bugs that remain are the ones the type system *can't* catch — runtime nullability via `!!`, race conditions across dispatchers, `lateinit` before init, member-shadowing of extensions, hash invariants violated by mutation. The skill is reading code with the type checker turned off in your head.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Mutating a data class after adding it to a HashSet sends the lookup to the wrong bucket" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2355,11 +2355,11 @@ This section is the cumulative pressure test. It folds in null safety (Q17–Q26
 
 ### Q81. Explain destructuring in for loops.
 
-Destructuring in for loops unpacks components: `for ((key, value) in map) { ... }` unpacks map entries. Works on: data classes with `componentN()`, `Pair`, `Triple`, custom objects with `operator fun componentN()`. Example: `for ((index, value) in list.withIndex()) { ... }` unpacks index and value. Reduces intermediate variables and improves readability. Watch out: wrong number of variables causes compilation error; if you don't need all components, use `_` to ignore: `for ((_, value) in map) { ... }`.
+Destructuring in for loops unpacks components: `for ((key, value) in map) { ... }` unpacks map entries. Works on: data classes with `componentN()`, `Pair`, `Triple`, custom objects with `operator fun componentN()`. Example: `for ((index, value) in list.withIndex()) { ... }` unpacks index and value. Reduces intermediate variables and improves readability. Watch out: too many variables cause a compilation error; if you don't need all components, use `_` to ignore: `for ((_, value) in map) { ... }`.
 
 ### Q82. Explain the `to` infix function and Pair.
 
-`to` creates a `Pair`: `1 to "a"` is `Pair(1, "a")`. Syntax sugar for `Pair(1, "a")`. Useful in contexts: `mapOf(1 to "a", 2 to "b")`, `Triple`s, any tuple. Access via `.first` and `.second`. Kotlin also supports destructuring: `val (a, b) = 1 to "a"`. The real value is readability — `1 to "a"` is clearer than `Pair(1, "a")`. Infix functions in Kotlin allow `a to b` instead of `to(a, b)`.
+`to` creates a `Pair`: `1 to "a"` is `Pair(1, "a")`. Syntax sugar for `Pair(1, "a")`. Useful in contexts: `mapOf(1 to "a", 2 to "b")` and anywhere a `Pair` is needed. It cannot build a `Triple`: `1 to 2 to 3` is a nested `Pair`. Access via `.first` and `.second`. Kotlin also supports destructuring: `val (a, b) = 1 to "a"`. The real value is readability — `1 to "a"` is clearer than `Pair(1, "a")`. Infix functions in Kotlin allow `a to b` instead of `a.to(b)`.
 
 ### Q83. What is the `require` function and when should you use it?
 
@@ -2390,7 +2390,7 @@ fun setAge(age: Int) {
 
 ### Q88. Explain string templates and formatting.
 
-String templates: `"Hello $name"` interpolates the variable. Complex expressions: `"Result: ${x + 1}"`. Raw strings: `""" line 1 | line 2 """` preserves newlines. No built-in `String.format` equivalent in Kotlin, but you can call Java's: `"%s %d".format(name, age)`. String templates are cleaner than concatenation and Java's `.format()`. For logging/DSLs, use string templates; for user-facing messages, consider i18n.
+String templates: `"Hello $name"` interpolates the variable. Complex expressions: `"Result: ${x + 1}"`. Raw strings: `""" line 1 | line 2 """` preserves newlines. For format specifiers, the standard library wraps Java's `String.format` on the JVM: `"%s %d".format(name, age)`. String templates are cleaner than concatenation and Java's `.format()`. For logging/DSLs, use string templates; for user-facing messages, consider i18n.
 
 ```kotlin
 val msg = "Hello $name, you are ${age + 1} next year"
@@ -2403,7 +2403,7 @@ val name: String? = null
 val length = name.length  // Bug: name is nullable, .length is not safe
 ```
 
-**Fix**: `val length = name?.length ?: 0` (safe call + Elvis) or `val length = name?.length` (nullable result) or guard: `if (name != null) val length = name.length`.
+**Fix**: `val length = name?.length ?: 0` (safe call + Elvis) or `val length = name?.length` (nullable result) or guard: `if (name != null) { val length = name.length }`.
 
 ### Q148. Spot the bug: mutable default argument
 
@@ -2421,10 +2421,10 @@ fun createUser(tags: MutableList<String> = mutableListOf()) {
 ```kotlin
 class Service {
   lateinit var name: String
-  fun getName() = name  // Bug: name might not be initialized
+  fun readName() = name  // Bug: name might not be initialized
 }
 val s = Service()
-println(s.getName())  // UninitializedPropertyAccessException at runtime
+println(s.readName())  // UninitializedPropertyAccessException at runtime
 ```
 
 **Fix**: Check `::name.isInitialized` before use, or guarantee init before access, or use `String? = null` + null check.
@@ -2517,7 +2517,7 @@ val length = name!!.length  // Bug: name is null, !! throws NPE
 ```kotlin
 data class Point(var x: Int, var y: Int)
 val p = Point(1, 2)
-val s = setOf(p)
+val s = hashSetOf(p)
 p.x = 3  // Bug: mutating point changes its hash, breaks set invariant
 s.contains(p)  // May not find p (set uses old hash)
 ```
@@ -2563,7 +2563,7 @@ The Android platform vocabulary that distinguishes a Kotlin engineer who has shi
 
 **Mental model**
 
-Two ideas explain the section. (1) **Android has its own lifecycle model and Kotlin coroutines bolt onto it via scopes**. `viewModelScope` is cancelled when the `ViewModel` is cleared; `lifecycleScope` is cancelled when the owner's lifecycle reaches `DESTROYED`. Launching coroutines from these scopes is the canonical way to avoid the classic Android leak (a background task outliving the `Activity` it was supposed to update). `GlobalScope.launch { ... }` in an Activity is the bug everyone writes once and then never writes again. (2) **Compose is React with a Kotlin compiler plugin**. `@Composable` functions describe UI as a function of state; when state changes, the framework recomposes the affected subtree. The mental model is functional and declarative — the same intuitions that apply to React with hooks apply to Compose with `remember`. The catch is that Compose's correctness depends on its compiler plugin, on the discipline of keeping state inside `remember`, and on understanding that recomposition can run many times per frame.
+Two ideas explain the section. (1) **Android has its own lifecycle model and Kotlin coroutines bolt onto it via scopes**. `viewModelScope` is cancelled when the `ViewModel` is cleared; `lifecycleScope` is cancelled when the owner's lifecycle reaches `DESTROYED`. Launching coroutines from these scopes is the canonical way to avoid the classic Android leak (a background task outliving the `Activity` it was supposed to update). `GlobalScope.launch { ... }` in an Activity is the bug everyone writes once and then never writes again. (2) **Compose is React with a Kotlin compiler plugin**. `@Composable` functions describe UI as a function of state; when state changes, the framework recomposes the affected subtree. The mental model is functional and declarative — the same intuitions that apply to React with hooks apply to Compose with `remember`. The catch is that Compose's correctness depends on its compiler plugin, on the discipline of keeping state inside `remember`, and on understanding that recomposition can run on every frame.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="The ViewModel outlives a rotation; its scope is cancelled when it is cleared; a GlobalScope job leaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2602,15 +2602,15 @@ Two ideas explain the section. (1) **Android has its own lifecycle model and Kot
 - **`ViewModel`** — survives configuration changes (rotation, theme change); cleared when the owning scope is permanently destroyed.
 - **`viewModelScope`** — `CoroutineScope` bound to the `ViewModel`'s lifetime; cancels on `onCleared()`.
 - **`lifecycleScope`** — `CoroutineScope` bound to a `LifecycleOwner`; cancels at `DESTROYED`. Variants like `launchWhenStarted` pause coroutines while the lifecycle is below the threshold.
-- **`LiveData`** — lifecycle-aware observable; only emits to active observers. Pre-coroutines; being phased out in favour of `StateFlow` + `repeatOnLifecycle`.
+- **`LiveData`** — lifecycle-aware observable; only emits to active observers. Pre-coroutines and not deprecated; new Kotlin code usually prefers `StateFlow` + `repeatOnLifecycle`.
 - **`StateFlow`** — coroutine-native hot flow with a current value; combine with `lifecycleScope.launch { repeatOnLifecycle(STARTED) { ... } }` for lifecycle-aware collection.
 - **Jetpack Compose** — declarative UI framework; `@Composable` functions, automatic recomposition driven by state changes.
 - **`remember { mutableStateOf(...) }`** — composable-scoped state that survives recomposition; lost on configuration change unless promoted to `rememberSaveable` or a `ViewModel`.
 - **Recomposition** — Compose re-runs the affected `@Composable` functions when their inputs change; smart enough to skip unaffected branches.
 - **Intent** — message object for starting components or broadcasting events; explicit (target class named) or implicit (action + data).
-- **Fragment** — reusable UI piece with its own lifecycle; Kotlin extensions like `by viewModels()`, `by navArgs()`, and `by viewBinding()` make boilerplate disappear.
+- **Fragment** — reusable UI piece with its own lifecycle; Kotlin extensions like `by viewModels()` and `by navArgs()` make boilerplate disappear.
 - **`by lazy`** — common in Android for expensive objects (SharedPreferences, ViewBinding, ViewModelProvider) that should be initialised on first access.
-- **DataStore** — coroutine-native, type-safe replacement for SharedPreferences; supports `Preferences` and `Proto` flavours.
+- **DataStore** — coroutine-native replacement for SharedPreferences; comes in `Preferences` (key-value) and `Proto` (typed schema) flavours.
 
 **Why interviewers ask this**
 
@@ -2621,13 +2621,13 @@ Three signals. (1) **Lifecycle discipline** — leaks are the most common Androi
 - "`GlobalScope.launch` in a ViewModel is fine because the ViewModel manages it" — it isn't. `GlobalScope` has no parent; it survives the ViewModel and leaks. Use `viewModelScope`.
 - "`LiveData` and `StateFlow` are interchangeable" — they overlap but `LiveData` is Android-only and lifecycle-aware; `StateFlow` is multiplatform and dispatcher-driven. Collection from a `StateFlow` needs `repeatOnLifecycle` for lifecycle awareness.
 - "Compose replaces ViewModel" — it doesn't. `ViewModel` still owns business state and survives configuration changes; Compose owns the UI rendering. They coexist.
-- "Recomposition runs once per state change" — recomposition can run many times per frame, sometimes per pixel during animation. Side effects inside `@Composable` functions must be wrapped in `LaunchedEffect`, `DisposableEffect`, or `SideEffect`.
+- "Recomposition runs once per state change" — recomposition can run as often as every frame during an animation. Side effects inside `@Composable` functions must be wrapped in `LaunchedEffect`, `DisposableEffect`, or `SideEffect`.
 - "Fragments are deprecated" — they aren't. They're heavily used, especially with the Navigation component. Compose-only apps may skip them, but Fragment + Compose hybrids are common.
-- "SharedPreferences is fine" — for new code, DataStore is the recommended replacement: type-safe, coroutine-native, supports transactional updates.
+- "SharedPreferences is fine" — for new code, DataStore is the recommended replacement: coroutine-native, type-safe in its Proto flavour, supports transactional updates.
 
 **What follows from this topic**
 
-Android pulls together every prior topic into one platform. Coroutines provides `viewModelScope` and the structured-concurrency story. Null Safety governs every Android API call (most returns are nullable). OOP & Delegation gives you `by viewModels()`, `by navArgs()`, `by viewBinding()`. DSL Design appears in Compose's nested `@Composable` functions, which feel like a DSL. If a candidate cannot reason about lifecycle and structured concurrency together, the Android section reveals it instantly.
+Android pulls together every prior topic into one platform. Coroutines provides `viewModelScope` and the structured-concurrency story. Null Safety governs every Android API call (most returns are nullable). OOP & Delegation gives you `by viewModels()` and `by navArgs()`. DSL Design appears in Compose's nested `@Composable` functions, which feel like a DSL. If a candidate cannot reason about lifecycle and structured concurrency together, the Android section reveals it instantly.
 
 ### Q89. What is a ViewModel and how does Kotlin make it ergonomic?
 
@@ -2656,7 +2656,7 @@ Android pulls together every prior topic into one platform. Coroutines provides 
 
 ### Q90. What is LiveData and when do you use it vs StateFlow?
 
-`LiveData<T>` is an observable data holder, lifecycle-aware (only notifies active observers). Used heavily pre-Kotlin Coroutines. `StateFlow<T>` is a coroutine-based hot flow, simpler API, no lifecycle awareness. LiveData is Android-specific; StateFlow is multiplatform. Modern choice: `StateFlow` collected inside `repeatOnLifecycle(Lifecycle.State.STARTED)` for lifecycle awareness. LiveData is still valid (widely supported) but being phased out. If starting a new Android project, prefer `StateFlow` + coroutines.
+`LiveData<T>` is an observable data holder, lifecycle-aware (only notifies active observers). Used heavily pre-Kotlin Coroutines. `StateFlow<T>` is a coroutine-based hot flow, simpler API, no lifecycle awareness. LiveData is Android-specific; StateFlow is multiplatform. Modern choice: `StateFlow` collected inside `repeatOnLifecycle(Lifecycle.State.STARTED)` for lifecycle awareness. LiveData is still valid (widely supported, not deprecated), but new Kotlin code usually prefers flows. If starting a new Android project, prefer `StateFlow` + coroutines.
 
 ### Q91. What is Compose and how does it differ from XML layouts?
 
@@ -2710,7 +2710,7 @@ Fragment is a reusable piece of UI (like a subsection of an activity). Fragments
 
 ### Q96. Explain shared preferences and how to access them in Kotlin.
 
-Shared Preferences store small key-value data (app settings). Access: `getSharedPreferences("name", MODE_PRIVATE).edit { putString("key", value); apply() }`. Kotlin shortcuts: `context.getSharedPreferences(...).edit { ... }` with apply block. Modern: `DataStore` (Kotlin-first replacement for SharedPrefs) using coroutines. `DataStore` is simpler, type-safe, and handles migrations. If starting new Android projects, use DataStore; SharedPrefs are legacy but still widely used.
+Shared Preferences store small key-value data (app settings). Access: `getSharedPreferences("name", MODE_PRIVATE).edit { putString("key", value) }`. Kotlin shortcuts: `context.getSharedPreferences(...).edit { ... }` with apply block. Modern: `DataStore` (Kotlin-first replacement for SharedPrefs) using coroutines. `DataStore` is simpler, type-safe in its Proto flavour, and handles migrations. If starting new Android projects, use DataStore; SharedPrefs are legacy but still widely used.
 
 ---
 
@@ -2720,11 +2720,11 @@ Shared Preferences store small key-value data (app settings). Access: `getShared
 
 **What this topic covers**
 
-The collection of language features that lets Kotlin be used to build Domain-Specific Languages — small, readable, type-safe vocabularies that look like they're part of the language but are really just regular Kotlin code. Three concern areas live here: (1) the **DSL primitives** — lambdas with receivers (`T.() -> R`) so that inside a block `this` is the target type, extension functions to add fluent methods, infix functions to drop the dot, operator overloading (especially `invoke`, `get`, `rangeTo`, `plus`), and `inline` functions to make all this allocation-free; (2) **safety mechanics** — `@DslMarker` annotations that prevent accidental nested scope resolution (so you can't write a `<div>` inside a `<head>` and have the compiler accept it), sealed hierarchies for restricting valid children, and builder return types that constrain what can be called where; (3) **the canonical DSL families** — HTML builders (kotlinx.html), SQL builders (Exposed), Gradle's Kotlin DSL, Spring's `routes { }` and `beans { }`, Compose's UI tree, Ktor's routing, Anko (deprecated but historically important), and the test DSLs of Kotest and Spek. The 6 questions in this topic survey the design vocabulary.
+The collection of language features that lets Kotlin be used to build Domain-Specific Languages — small, readable, type-safe vocabularies that look like they're part of the language but are really just regular Kotlin code. Three concern areas live here: (1) the **DSL primitives** — lambdas with receivers (`T.() -> R`) so that inside a block `this` is the target type, extension functions to add fluent methods, infix functions to drop the dot, operator overloading (especially `invoke`, `get`, `rangeTo`, `plus`), and `inline` functions to make all this allocation-free; (2) **safety mechanics** — `@DslMarker` annotations that prevent accidental nested scope resolution (so you can't write a `<body>` inside a `<head>` and have the compiler accept it), sealed hierarchies for restricting valid children, and builder return types that constrain what can be called where; (3) **the canonical DSL families** — HTML builders (kotlinx.html), SQL builders (Exposed), Gradle's Kotlin DSL, Spring's `router { }` and `beans { }`, Compose's UI tree, Ktor's routing, Anko (deprecated but historically important), and the test DSLs of Kotest and Spek. The 6 questions in this topic survey the design vocabulary.
 
 **Mental model**
 
-Two ideas explain DSL design entirely. (1) **A Kotlin DSL is a tree of nested lambdas-with-receivers**. The outer block sets the root receiver (`html { }` — receiver is `Html`); inside it, calling `body { }` invokes a member function of `Html` that itself takes a `Body.() -> Unit` lambda; inside that, `h1 { }` calls a member of `Body` taking `H1.() -> Unit`; and so on. The DSL is just method calls, with the lambda-with-receiver mechanic making each level feel like its own mini-language. (2) **`@DslMarker` exists because lambda-with-receiver leaks scope**. By default, inside a nested lambda you have access to all enclosing receivers via implicit `this`. That means inside `body { ... }` you could accidentally call `html { ... }` again, nesting an HTML root inside a body. `@DslMarker` shuts this down: applying it to a marker annotation, then annotating each receiver class with that marker, tells the compiler "only the innermost receiver is accessible implicitly". This single annotation is what makes typed DSLs safe.
+Two ideas explain DSL design entirely. (1) **A Kotlin DSL is a tree of nested lambdas-with-receivers**. The outer block sets the root receiver (`html { }` — receiver is `Html`); inside it, calling `body { }` invokes a member function of `Html` that itself takes a `Body.() -> Unit` lambda; inside that, `h1 { }` calls a member of `Body` taking `H1.() -> Unit`; and so on. The DSL is just method calls, with the lambda-with-receiver mechanic making each level feel like its own mini-language. (2) **`@DslMarker` exists because lambda-with-receiver leaks scope**. By default, inside a nested lambda you have access to all enclosing receivers via implicit `this`. That means inside `body { ... }` you could accidentally call `head { ... }`, nesting a document head inside a body. `@DslMarker` shuts this down: applying it to a marker annotation, then annotating each receiver class with that marker, tells the compiler "only the innermost receiver is accessible implicitly". This single annotation is what makes typed DSLs safe.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Nested receivers: with DslMarker only the innermost is implicit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2755,11 +2755,11 @@ Two ideas explain DSL design entirely. (1) **A Kotlin DSL is a tree of nested la
 - **`@DslMarker`** — meta-annotation; annotate a custom annotation with it, then annotate your DSL receiver classes. Prevents implicit access to outer receivers in nested scopes.
 - **Builder pattern, Kotlin-style** — a function that creates an instance, applies a configuration lambda-with-receiver to it, and returns it. `buildString { append(...) }` is the stdlib example; `buildList`, `buildMap`, `buildSet` are the others.
 - **`apply` / `also` / `run` / `let` / `with`** — the scope-function family; each is a tiny DSL primitive for object configuration, side effects, or scoped computation.
-- **Infix function** — declared `infix fun` and callable as `a name b` without dots or parentheses; powers `1 to "a"`, `key shouldEqual value`, `Users select Users.name`.
-- **Operator overloading in DSLs** — `invoke` lets `route("/users") { }` look like a function call; `get`/`set` enable map-like indexing; `rangeTo` enables `1..10`-style ranges; `plus`/`minus` build expression DSLs.
+- **Infix function** — declared `infix fun` and callable as `a name b` without dots or parentheses; powers `1 to "a"`, `key shouldEqual value`, `Users.age greater 18`.
+- **Operator overloading in DSLs** — `invoke` on `String` lets `"/users" { }` open a block; `get`/`set` enable map-like indexing; `rangeTo` enables `1..10`-style ranges; `plus`/`minus` build expression DSLs.
 - **`inline fun` in DSLs** — eliminates the lambda allocation cost, allows non-local `return` from DSL blocks, and enables `reified` for type-driven dispatch.
 - **kotlinx.html** — official HTML DSL with type-safe nesting (compile error if you try to put a `<p>` directly inside an `<html>` element).
-- **Exposed** — SQL DSL with two layers: a typed query DSL (`Users.select { Users.age greater 18 }`) and a higher-level DAO.
+- **Exposed** — SQL DSL with two layers: a typed query DSL (`Users.selectAll().where { Users.age greater 18 }`) and a higher-level DAO.
 - **Gradle Kotlin DSL** — the build script DSL itself; replaces Groovy with type-safe, IDE-friendly Kotlin.
 - **Sealed hierarchy for AST nodes** — common DSL pattern; each node type is a sealed subtype and the `when` over them is exhaustive.
 - **Type-safe builder** — colloquial term for the whole pattern: nested lambdas-with-receivers + `@DslMarker` + sealed children = compile-time-checked syntax tree.
@@ -2779,11 +2779,11 @@ Three signals. (1) **Language-level reasoning** — DSLs combine almost every Ko
 
 **What follows from this topic**
 
-DSL Design is where almost every prior topic converges. Functions & Lambdas provides the lambda machinery; OOP & Operators provides `invoke` and `get`; Spring on Kotlin uses the `routes { }` and `beans { }` DSLs; Android & Platform Context uses Compose, which is the largest and most ambitious DSL in the Kotlin ecosystem. If you can design a small DSL, you have demonstrated mastery of the entire language. Most senior interviews end with a DSL design question for exactly this reason.
+DSL Design is where almost every prior topic converges. Functions & Lambdas provides the lambda machinery; OOP & Operators provides `invoke` and `get`; Spring on Kotlin uses the `router { }` and `beans { }` DSLs; Android & Platform Context uses Compose, which is the largest and most ambitious DSL in the Kotlin ecosystem. If you can design a small DSL, you have demonstrated mastery of the entire language. Most senior interviews end with a DSL design question for exactly this reason.
 
 ### Q108. Explain lambda receivers and DSL design patterns.
 
-Lambda with receiver (`String.() -> Int`) has implicit access to String methods: `val len = { length }` calls String.length implicitly. Used in DSLs to enable fluent, natural syntax. Example: `html { body { h1 { +"Hello" } } }` — each lambda receives its element implicitly. Without receivers: `html(body(h1(+"Hello")))` is nested and unreadable. Receivers make DSLs feel like language extensions. Gradle, Spring, HTML builders all use this pattern.
+Lambda with receiver (`String.() -> Int`) has implicit access to String methods: `val len: String.() -> Int = { length }` calls String.length implicitly. Used in DSLs to enable fluent, natural syntax. Example: `html { body { h1 { +"Hello" } } }` — each lambda receives its element implicitly. Without receivers: `html(body(h1(+"Hello")))` is nested and unreadable. Receivers make DSLs feel like language extensions. Gradle, Spring, HTML builders all use this pattern.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Nested html, body and h1 blocks, each with a different this" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -2824,14 +2824,14 @@ Infix functions: `infix fun String.to(other: String) = Pair(this, other)`. Call 
 
 ### Q139. Explain HTML DSL and its type safety.
 
-HTML builders are type-safe DSLs: `html { body { h1 { +"Hello" } } }` — compiler ensures valid nesting (h1 is valid in body, not vice versa). Implemented with sealed classes and lambdas with receivers: each element type has restricted children. Benefits: invalid HTML is caught at compile time, IDE autocomplete, readable syntax. Example: the `html {}` builder in the kotlinx.html library. Type safety prevents entire categories of bugs.
+HTML builders are type-safe DSLs: `html { body { h1 { +"Hello" } } }` — compiler ensures valid nesting (h1 is valid in body, not vice versa). Implemented with one class per tag, content interfaces such as `FlowContent`, and lambdas with receivers: each element type has restricted children. Benefits: invalid HTML is caught at compile time, IDE autocomplete, readable syntax. Example: the `html {}` builder in the kotlinx.html library. Type safety prevents entire categories of bugs.
 
 ### Q140. Explain SQL DSLs and the Exposed framework.
 
-Exposed provides two DSLs: DAO (ORM-like, object-oriented) and DSL (SQL-like, functional). DSL example: `Users.select().where { age > 18 }` is type-safe SQL. Type safety: column types are checked, joins are validated. Benefits over raw SQL: no string injection, compile-time checking, refactoring-safe. Exposed's DSL is more idiomatic for Kotlin than raw SQL. Less mature than Hibernate but cleaner and more Kotlin-like.
+Exposed provides two DSLs: DAO (ORM-like, object-oriented) and DSL (SQL-like, functional). DSL example: `Users.selectAll().where { Users.age greater 18 }` is type-safe SQL. Type safety: column types are checked, joins are validated. Benefits over raw SQL: no string injection, compile-time checking, refactoring-safe. Exposed's DSL is more idiomatic for Kotlin than raw SQL. Less mature than Hibernate but cleaner and more Kotlin-like.
 
 ```kotlin
-(Users select Users.name where { Users.age > 18 }).toList()
+Users.select(Users.name).where { Users.age greater 18 }.toList()
 ```
 
 ---
@@ -2842,7 +2842,7 @@ Exposed provides two DSLs: DAO (ORM-like, object-oriented) and DSL (SQL-like, fu
 
 **What this topic covers**
 
-The mechanisms Kotlin offers for working with types, classes, and properties at compile time and at runtime — the advanced territory most senior interviews probe at least once. Three concern areas live here: (1) **Kotlin reflection** — the `kotlin-reflect` library and the `KClass`, `KProperty`, `KFunction`, `KType` hierarchy that wraps Java's `Class`, `Field`, and `Method` with Kotlin-aware metadata (nullability, properties as first-class entities, default parameters, visibility); (2) the **reified-generic trick and serialisation** — `inline fun <reified T>` to preserve a generic type through type erasure, kotlinx.serialization as the compile-time alternative to reflection-based Jackson/Gson, the cost of reflection (slow, large jar) vs codegen (fast, fixed at build time); (3) **compiler-time metaprogramming** — annotation processing via KAPT and KSP (Kotlin Symbol Processing), the Kotlin compiler plugin API used by kotlinx.serialization, Compose, Parcelize, and AllOpen, `@OptIn` for experimental APIs, `@Retention` semantics, and Kotlin Multiplatform's `expect`/`actual` for per-platform implementations of shared APIs. The 7 questions in this topic survey the most advanced corner of the language.
+The mechanisms Kotlin offers for working with types, classes, and properties at compile time and at runtime — the advanced territory most senior interviews probe at least once. Three concern areas live here: (1) **Kotlin reflection** — the `kotlin-reflect` library and the `KClass`, `KProperty`, `KFunction`, `KType` hierarchy that wraps Java's `Class`, `Field`, and `Method` with Kotlin-aware metadata (nullability, properties as first-class entities, default parameters, visibility); (2) the **reified-generic trick and serialisation** — `inline fun <reified T>` to preserve a generic type through type erasure, kotlinx.serialization as the compile-time alternative to reflection-based Jackson/Gson, the cost of reflection (slow, large jar) vs codegen (fast, fixed at build time); (3) **compiler-time metaprogramming** — annotation processing via KAPT and KSP (Kotlin Symbol Processing), the Kotlin compiler plugin API used by kotlinx.serialization, Compose, Parcelize, and AllOpen, `@OptIn` for experimental APIs, `@Retention` semantics, and Kotlin Multiplatform's `expect`/`actual` for per-platform implementations of shared APIs. The 6 questions in this topic survey the most advanced corner of the language.
 
 **Mental model**
 
@@ -2889,7 +2889,7 @@ Two ideas explain everything. (1) **There are two ways to do metaprogramming on 
 
 - **`KClass<T>`** — Kotlin's reflection root; obtained via `T::class` or `obj::class`. Distinct from `java.lang.Class<T>` (bridge with `.java`).
 - **`KProperty<T>` / `KFunction<T>`** — first-class references to properties and functions; created with `::name`, `Class::name`, or `obj::name`.
-- **`memberProperties` / `members`** — reflective listing of a class's declared properties and methods, including Kotlin-specific metadata like nullability and default parameters.
+- **`memberProperties` / `members`** — reflective listing of a class's properties and methods, inherited ones included, including Kotlin-specific metadata like nullability and default parameters.
 - **`kotlin-reflect`** — the reflection library; ~3MB jar, opt-in (most projects don't pull it transitively). Required for full `KClass`/`KProperty` introspection.
 - **`reified` type parameter** — only valid in `inline` functions; substitutes the actual type at the call site so `T::class` and `is T` work despite JVM erasure.
 - **kotlinx.serialization** — official compile-time serialisation framework; `@Serializable` triggers the compiler plugin to generate `KSerializer` implementations.
@@ -2915,7 +2915,7 @@ Three signals. (1) **Performance and AOT awareness** — production Kotlin incre
 
 **What follows from this topic**
 
-Reflection and metaprogramming are the most senior territory. Spring on Kotlin's proxy magic is reflection. Testing in Kotlin's MockK uses both reflection (to intercept calls) and compiler-time code generation (for inline mocks). Performance & GC returns to the cost of reflection vs codegen. If you can answer `reified` clearly and name two compiler plugins you've used, you've covered the most senior corner of the primer.
+Reflection and metaprogramming are the most senior territory. Spring on Kotlin's proxy magic is reflection. Testing in Kotlin's MockK uses reflection plus bytecode instrumentation at run time (to intercept calls). Performance & GC returns to the cost of reflection vs codegen. If you can answer `reified` clearly and name two compiler plugins you've used, you've covered the most senior corner of the primer.
 
 ### Q112. What is Kotlin reflection and how does it differ from Java reflection?
 
@@ -2927,7 +2927,7 @@ Serialization (object -> bytes/JSON) requires accessing object state. Kotlin com
 
 ### Q114. Explain inline reified with reflection.
 
-Combining `inline` + `reified` with reflection: `inline fun <reified T> getProperty(obj: Any, name: String) = obj::class.memberProperties.first { it.name == name }`. `reified` preserves type info, then `T::class` accesses class metadata. Use case: generic serialization, ORM mapping. This is advanced — most code uses libraries that handle it. Understanding it is interview material for senior roles.
+Combining `inline` + `reified` with reflection: `inline fun <reified T : Any> getProperty(name: String) = T::class.memberProperties.first { it.name == name }`. `reified` preserves type info, then `T::class` accesses class metadata. Use case: generic serialization, ORM mapping. This is advanced — most code uses libraries that handle it. Understanding it is interview material for senior roles.
 
 ### Q141. Explain compiler plugins and their use cases.
 
@@ -2964,7 +2964,7 @@ Compiler plugins intercept compilation and modify the AST (abstract syntax tree)
 
 ### Q142. Explain annotation processing and @Retention.
 
-Annotation processing runs during compilation, reading annotations and generating code. `@Retention(RUNTIME)` keeps annotation in runtime bytecode (reflection visible). `@Retention(SOURCE)` removes it after compilation (docs only). Processing happens in rounds: read annotations, generate files, repeat. Used in: Dagger DI (generates component implementations), Lombok (generates getters/setters), KAPT (Kotlin annotation processing). Kotlin-native approach: compiler plugins (better than Java's annotation processing). KAPT (Kotlin Annotation Processing Tool) allows Java annotation processors to work with Kotlin.
+Annotation processing runs during compilation, reading annotations and generating code. `@Retention(RUNTIME)` keeps annotation in runtime bytecode (reflection visible). `@Retention(SOURCE)` removes it after compilation (compile-time tools only). Processing happens in rounds: read annotations, generate files, repeat. Used in: Dagger DI (generates component implementations), Lombok (generates getters/setters), KAPT (Kotlin annotation processing). Kotlin-native approach: compiler plugins (better than Java's annotation processing). KAPT (Kotlin Annotation Processing Tool) allows Java annotation processors to work with Kotlin.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The processor reads annotations and generates files, and repeats until there are no new files" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -3034,20 +3034,20 @@ The performance-aware corner of Kotlin — the cost model behind the syntax, the
 
 **Mental model**
 
-Two ideas explain everything. (1) **Kotlin is a thin layer over the JVM's allocation and GC model**. Every `data class` instance is a heap object. Every `mapOf(...)` is an `ArrayList<Pair<...>>` of `Pair` objects feeding a hash map. Every lambda you write, unless inlined, is a `Function1` allocation. Every `Int` boxed into a `List<Int>` is an `Integer`. Kotlin's syntactic sugar doesn't change the cost — it changes whether you notice it. Profiling tools (JFR, async-profiler, VisualVM) reveal what the language hides. (2) **`inline` and primitive arrays are the main escape hatches**. `inline` removes function-call overhead and lambda allocation for higher-order functions. `IntArray`, `LongArray`, `DoubleArray` etc. give you flat, unboxed storage for primitives — `IntArray(n)` is one allocation of `n * 4` bytes, while `Array<Int>` is one allocation of `n` references plus `n` boxed `Integer` objects. For hot, primitive-heavy code, the difference is order-of-magnitude.
+Two ideas explain everything. (1) **Kotlin is a thin layer over the JVM's allocation and GC model**. Every `data class` instance is a heap object. Every multi-entry `mapOf(...)` is an array of `Pair` objects feeding a `LinkedHashMap`. Every lambda that captures a variable, unless inlined, is a `Function` object allocation. Every `Int` boxed into a `List<Int>` is an `Integer`. Kotlin's syntactic sugar doesn't change the cost — it changes whether you notice it. Profiling tools (JFR, async-profiler, VisualVM) reveal what the language hides. (2) **`inline` and primitive arrays are the main escape hatches**. `inline` removes function-call overhead and lambda allocation for higher-order functions. `IntArray`, `LongArray`, `DoubleArray` etc. give you flat, unboxed storage for primitives — `IntArray(n)` is one allocation of `n * 4` bytes, while `Array<Int>` is one allocation of `n` references plus `n` boxed `Integer` objects. For hot, primitive-heavy code, the difference is order-of-magnitude.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="IntArray is one flat block; Array&lt;Int&gt; is references to boxed Integer objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <text fill="currentColor" font-size="12.5" font-weight="600" x="200" y="15" text-anchor="middle">The same four numbers in memory</text>
   <text fill="currentColor" font-size="12.5" font-weight="600" x="14" y="46" text-anchor="start">IntArray</text>
   <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="14" y="56" width="56" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="76.1" text-anchor="middle">7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="42" y="76.1" text-anchor="middle">700</text>
   <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="70" y="56" width="56" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="76.1" text-anchor="middle">8</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="98" y="76.1" text-anchor="middle">800</text>
   <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="126" y="56" width="56" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="76.1" text-anchor="middle">9</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="154" y="76.1" text-anchor="middle">900</text>
   <rect fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.4" x="182" y="56" width="56" height="32" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="76.1" text-anchor="middle">10</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="210" y="76.1" text-anchor="middle">1000</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="69" text-anchor="start">one allocation,</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="84" text-anchor="start">n * 4 bytes, flat</text>
   <polyline stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" fill="none" points="14,108 386,108"/>
@@ -3057,28 +3057,28 @@ Two ideas explain everything. (1) **Kotlin is a thin layer over the JVM's alloca
   <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="42,174 44.2,196"/>
   <path fill="currentColor" fill-opacity=".8" d="M45,204L39.7,196.5L48.7,195.6Z"/>
   <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="14" y="206" width="62" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="45" y="220.6" text-anchor="middle">7</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="45" y="220.6" text-anchor="middle">700</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="45" y="235.6" text-anchor="middle">Integer</text>
   <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="70" y="142" width="56" height="32" rx="8"/>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="98" y="162.1" text-anchor="middle">ref</text>
   <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="98,174 112.7,197.2"/>
   <path fill="currentColor" fill-opacity=".8" d="M117,204L108.9,199.6L116.5,194.8Z"/>
   <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="86" y="206" width="62" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="117" y="220.6" text-anchor="middle">8</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="117" y="220.6" text-anchor="middle">800</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="117" y="235.6" text-anchor="middle">Integer</text>
   <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="126" y="142" width="56" height="32" rx="8"/>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="154" y="162.1" text-anchor="middle">ref</text>
   <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="154,174 182.9,198.8"/>
   <path fill="currentColor" fill-opacity=".8" d="M189,204L180,202.2L185.9,195.4Z"/>
   <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="158" y="206" width="62" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="220.6" text-anchor="middle">9</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="189" y="220.6" text-anchor="middle">900</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="189" y="235.6" text-anchor="middle">Integer</text>
   <rect fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" x="182" y="142" width="56" height="32" rx="8"/>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="210" y="162.1" text-anchor="middle">ref</text>
   <polyline stroke="currentColor" stroke-opacity=".8" stroke-width="1.8" fill="none" points="210,174 254.1,199.9"/>
   <path fill="currentColor" fill-opacity=".8" d="M261,204L251.8,203.8L256.4,196.1Z"/>
   <rect fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3" x="230" y="206" width="62" height="36" rx="8"/>
-  <text fill="currentColor" font-size="12.5" font-weight="600" x="261" y="220.6" text-anchor="middle">10</text>
+  <text fill="currentColor" font-size="12.5" font-weight="600" x="261" y="220.6" text-anchor="middle">1000</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="261" y="235.6" text-anchor="middle">Integer</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="155" text-anchor="start">the references, plus</text>
   <text fill="currentColor" fill-opacity=".85" font-size="11.5" x="250" y="170" text-anchor="start">n separate objects</text>
@@ -3113,7 +3113,7 @@ Three signals. (1) **Profiling instinct** — interviewers want candidates who r
 - "Data classes are slow" — they're not, unless you're using them as values in extremely hot loops. The generated `hashCode` and `equals` are linear in property count; for a 3-field data class this is a handful of nanoseconds.
 - "`==` and `===` are interchangeable" — `==` calls `equals`; `===` is reference identity. For strings, primitives, and value classes, `==` is what you want. `===` is rarely correct.
 - "Weak references solve memory leaks" — they prevent retention, but introduce nullability. Misusing them gives you spurious `null`s instead of leaks. Use carefully and always handle the null case.
-- "Soft references are like weak references but better" — they're different. Soft references resist collection under memory pressure but eventually yield; weak references are collected at the next GC if otherwise unreachable.
+- "Soft references are like weak references but better" — they're different. Soft references resist collection until memory runs short; weak references are collected at the next GC if otherwise unreachable.
 
 **What follows from this topic**
 
@@ -3153,7 +3153,7 @@ Performance & GC tightens up almost every previous topic. Collections returns he
 
 ### Q120. Explain object allocation and garbage collection in Kotlin.
 
-Kotlin objects are allocated on the heap, garbage collected when unreachable. Collections (List, Map) allocate objects for each entry. Excessive allocation causes GC pressure, pauses. Optimization: reuse objects (e.g., object pools), use primitives (Int vs Integer via autoboxing), avoid intermediate collections (`sequence` instead of `list` chains). The standard library does not do this for you: `map { }.filter { }` on a List builds a new list at each step unless you call `asSequence()`. Profile before optimizing.
+Kotlin objects are allocated on the heap, garbage collected when unreachable. A hash map allocates a node for each entry; an `ArrayList` allocates only its array, plus a box for each primitive. Excessive allocation causes GC pressure, pauses. Optimization: reuse objects (e.g., object pools), use primitives (Int vs Integer via autoboxing), avoid intermediate collections (`sequence` instead of `list` chains). The standard library does not do this for you: `map { }.filter { }` on a List builds a new list at each step unless you call `asSequence()`. Profile before optimizing.
 
 ### Q121. What are data classes and their performance characteristics?
 
@@ -3161,7 +3161,7 @@ Data classes auto-generate `equals()`, `hashCode()`, `toString()`, `copy()`. Adv
 
 ### Q122. Explain sequence vs list performance tradeoffs.
 
-`Sequence` is lazy — intermediate operations don't create collections. `list.map { }.filter { }` creates two lists (intermediate); `sequence().map { }.filter { }` chains without allocation. Benefit: for large collections or many transformations, sequences are faster. Cost: some operations (size, sorting, random access) require materialization (toList()). Benchmark: sequences are faster for long chains, lists are faster for small collections or when you need multiple passes. Modern Kotlin often prefers sequences.
+`Sequence` is lazy — intermediate operations don't create collections. `list.map { }.filter { }` creates two lists (intermediate); `list.asSequence().map { }.filter { }` chains without intermediate lists. Benefit: for large collections or many transformations, sequences are faster. Cost: some operations (size, sorting, random access) require materialization (toList()). Benchmark: sequences are faster for long chains, lists are faster for small collections or when you need multiple passes. Modern Kotlin often prefers sequences.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A list builds a whole new list at every step, a sequence passes one element at a time through all steps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -3232,7 +3232,7 @@ String interning: JVM caches string literals (and strings you call `intern()` on
 
 ### Q144. Explain boxing and autoboxing.
 
-Primitives (Int, Long, Boolean) are unboxed (stack, efficient). Generics require objects, so `List<Int>` boxes ints into `Integer` objects. Each box allocation is memory overhead; unboxing back to primitive is CPU overhead. Kotlin can optimize: the compiler sometimes avoids boxing (primitive specialization in newer versions). Multiplatform Kotlin (Native, JS) handles this differently. For hot paths with millions of elements, be aware of boxing (use specialized collections, primitive arrays).
+Primitives (Int, Long, Boolean) are unboxed (stack, efficient). Generics require objects, so `List<Int>` boxes ints into `Integer` objects. Each box allocation is memory overhead; unboxing back to primitive is CPU overhead. Kotlin can optimize: the compiler sometimes avoids boxing (it drops redundant box and unbox pairs, but does not specialise generics). Multiplatform Kotlin (Native, JS) handles this differently. For hot paths with millions of elements, be aware of boxing (use specialized collections, primitive arrays).
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="An IntArray holds the numbers themselves, a List of Int holds references to Integer objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -3272,7 +3272,7 @@ Primitives (Int, Long, Boolean) are unboxed (stack, efficient). Generics require
 
 ### Q145. Explain weak references and their use cases.
 
-Weak references don't prevent garbage collection. `val ref = WeakReference(obj)` — if obj is unreachable otherwise, GC collects it despite the weak ref. Use cases: caches (cache entries shouldn't keep objects alive), observers (listeners shouldn't keep subjects alive). Example: Android's context leaks — listeners holding context refs prevent GC. Weak refs: `ref.get()` returns the object or null if collected. Java has `WeakHashMap` (uses weak keys). Kotlin: use with care (unexpected nulls) but useful for memory-efficient patterns.
+Weak references don't prevent garbage collection. `val ref = WeakReference(obj)` — if obj is unreachable otherwise, GC collects it despite the weak ref. Use cases: caches (cache entries shouldn't keep objects alive), observers (subjects shouldn't keep listeners alive). Example: Android's context leaks — listeners holding context refs prevent GC. Weak refs: `ref.get()` returns the object or null if collected. Java has `WeakHashMap` (uses weak keys). Kotlin: use with care (unexpected nulls) but useful for memory-efficient patterns.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="While a strong reference exists the object stays, with only a weak one left it can be collected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -3316,7 +3316,7 @@ Soft references are like weak refs but hint to GC: "collect this if you need mem
 
 **What this topic covers**
 
-The set of mechanisms that let Kotlin and Java coexist in the same project — and the seams where the two languages don't quite agree. Three concern areas live here: (1) **calling Java from Kotlin** — platform types (`String!`) where Java's null-unaware signatures meet Kotlin's null-aware type system, the absence of checked exceptions in Kotlin, SAM (Single Abstract Method) conversion that lets Kotlin lambdas implement Java functional interfaces transparently, and the way `void`/`Unit` are mapped automatically; (2) **calling Kotlin from Java** — the `@JvmName`, `@JvmStatic`, `@JvmField`, `@JvmOverloads`, `@JvmDefault`/`@JvmDefaultWithCompatibility`, and `@Throws` annotations that control the JVM-side signatures Kotlin emits, top-level functions ending up in a `FooKt` synthetic class by default, and the boilerplate that Java callers face when consuming Kotlin features like default arguments and extension functions; (3) the **type mapping table at the language boundary** — `Unit` vs `void`, Kotlin's `String?` vs Java's nullable `@Nullable String`, Kotlin's `IntArray` vs Java's `int[]` vs `Integer[]`, Kotlin's `List<T>` vs Java's `List<T>` (mutable from Java even when declared read-only in Kotlin). The 5 questions in this topic survey the interop surface.
+The set of mechanisms that let Kotlin and Java coexist in the same project — and the seams where the two languages don't quite agree. Three concern areas live here: (1) **calling Java from Kotlin** — platform types (`String!`) where Java's null-unaware signatures meet Kotlin's null-aware type system, the absence of checked exceptions in Kotlin, SAM (Single Abstract Method) conversion that lets Kotlin lambdas implement Java functional interfaces transparently, and the way `void`/`Unit` are mapped automatically; (2) **calling Kotlin from Java** — the `@JvmName`, `@JvmStatic`, `@JvmField`, `@JvmOverloads`, `@JvmDefaultWithCompatibility`/`@JvmDefaultWithoutCompatibility`, and `@Throws` annotations that control the JVM-side signatures Kotlin emits, top-level functions ending up in a `FooKt` synthetic class by default, and the boilerplate that Java callers face when consuming Kotlin features like default arguments and extension functions; (3) the **type mapping table at the language boundary** — `Unit` vs `void`, Kotlin's `String?` vs Java's nullable `@Nullable String`, Kotlin's `IntArray` vs Java's `int[]` vs `Integer[]`, Kotlin's `List<T>` vs Java's `List<T>` (mutable from Java even when declared read-only in Kotlin). The 5 questions in this topic survey the interop surface.
 
 **Mental model**
 
@@ -3363,14 +3363,14 @@ Two ideas explain almost everything. (1) **The compiler bends backwards to make 
 - **`@JvmName("...")`** — overrides the JVM-visible name of a function, property, or top-level declaration. Useful for resolving signature clashes or producing Java-friendly names.
 - **`@JvmStatic`** — emits a real static method on the enclosing class for a member of a `companion object` or `object`. Without it, Java has to go through `Foo.Companion.bar()`.
 - **`@JvmField`** — exposes a property as a public field with no getter/setter, useful for plain constants visible to Java.
-- **`@JvmOverloads`** — generates overloaded JVM methods for each default argument combination, so Java callers don't have to pass every parameter.
-- **`@Throws`** — declares checked exceptions in the JVM signature so Java callers can catch them without unchecked-cast workarounds.
+- **`@JvmOverloads`** — generates one extra JVM overload per default argument, dropping them from the right, so Java callers can leave out trailing ones.
+- **`@Throws`** — declares checked exceptions in the JVM signature so Java callers can catch them (`javac` rejects a `catch` for a checked exception that nothing declares).
 - **`@file:JvmName("Foo")`** — file-level annotation that changes the synthetic class name for top-level declarations (default would be `FooKt`).
 - **`FileKt` synthetic class** — when you put top-level functions in `Foo.kt`, Java sees them as static methods on `FooKt`. Rename with `@file:JvmName`.
 
 **Why interviewers ask this**
 
-Three signals. (1) **Real-world fluency** — almost no Kotlin project is pure Kotlin. Spring is Java. JDBC is Java. AWS SDK is Java. Most logging frameworks are Java. Interviewers ask about platform types because they predict whether the candidate will write safe code at the Java boundary or scatter NPEs through the codebase. (2) **Library author thinking** — `@JvmStatic`, `@JvmField`, `@JvmOverloads`, `@JvmName` are the toolkit for publishing Kotlin libraries that Java callers can use without rage. Naming them shows the candidate has shipped a library or maintained one. (3) **The collection-mutability surprise** — Kotlin's `List<T>` is read-only at the type level, but the underlying object is mutable from Java. A senior interview probe is "what happens if you return a Kotlin `List<T>` to Java code that calls `.add(...)`?" The answer is: it works, because the runtime object is `ArrayList`. Defensive copying at the boundary is the fix.
+Three signals. (1) **Real-world fluency** — almost no Kotlin project is pure Kotlin. Spring is Java. JDBC is Java. AWS SDK is Java. Most logging frameworks are Java. Interviewers ask about platform types because they predict whether the candidate will write safe code at the Java boundary or scatter NPEs through the codebase. (2) **Library author thinking** — `@JvmStatic`, `@JvmField`, `@JvmOverloads`, `@JvmName` are the toolkit for publishing Kotlin libraries that Java callers can use without rage. Naming them shows the candidate has shipped a library or maintained one. (3) **The collection-mutability surprise** — Kotlin's `List<T>` is read-only at the type level, but the underlying object may be mutable from Java. A senior interview probe is "what happens if you return a Kotlin `List<T>` to Java code that calls `.add(...)`?" The answer is: it compiles, then depends on the runtime object. An `ArrayList` is changed; a `listOf(...)` result throws `UnsupportedOperationException`. Defensive copying at the boundary is the fix.
 
 **Common confusions**
 
@@ -3550,11 +3550,11 @@ Tail call: function's last operation is a recursive call. Example: `tailrec fun 
 
 ### Q157. Explain `by` property delegation with an example.
 
-Property delegation lets you customize property access without boilerplate. Example: `val name: String by observable("") { _, _, new -> log("Changed to $new") }`. The `observable` delegate handles getting and setting, triggering a callback. Standard delegates: `lazy`, `observable`, `vetoable`, `notNull`. Custom: implement `ReadOnlyProperty<C, T>` or `ReadWriteProperty<C, T>` with `getValue`/`setValue`. Cleaner than overriding `get`/`set` for complex logic.
+Property delegation lets you customize property access without boilerplate. Example: `var name: String by observable("") { _, _, new -> log("Changed to $new") }`. The `observable` delegate handles getting and setting, triggering a callback. Standard delegates: `lazy`, `observable`, `vetoable`, `notNull`. Custom: implement `ReadOnlyProperty<C, T>` or `ReadWriteProperty<C, T>` with `getValue`/`setValue`. Cleaner than overriding `get`/`set` for complex logic.
 
 ### Q158. Explain the @OptIn annotation and experimental APIs.
 
-`@OptIn` marks code as using experimental/unstable APIs. Example: `@OptIn(ExperimentalCoroutinesApi::class) fun foo() { ... }` uses experimental coroutines. Stability guarantees: `Experimental` = might change, `Alphas` = early preview, `Beta` = mostly stable, `ReleaseCandidate` = very stable, no marker = stable API. Use `@OptIn` when you need experimental features; document the reason. Kotlin team uses this to evolve the language without breaking stable code.
+`@OptIn` marks code as using experimental/unstable APIs. Example: `@OptIn(ExperimentalCoroutinesApi::class) fun foo() { ... }` uses experimental coroutines. Stability guarantees: `Experimental` = might change, `Alphas` = early preview, `Beta` = mostly stable, no marker = stable API. Use `@OptIn` when you need experimental features; document the reason. Kotlin team uses this to evolve the language without breaking stable code.
 
 ### Q159. Explain typealias vs data class.
 
@@ -3660,7 +3660,7 @@ Repository pattern: abstract database access behind an interface. Example: `inte
 
 ### Q164. Explain the decorator pattern in Kotlin.
 
-Decorator pattern: wrap an object to add behavior. Example: `class LoggedRepository(val repo: Repository) : Repository by repo { override fun get(id: Long) = { log("get $id"); repo.get(id) } }`. Delegation (`by repo`) forwards most calls; override specific methods to add logging. Advantages over inheritance: composed dynamically, don't modify original class. Kotlin's `by` keyword makes decorators idiomatic and concise.
+Decorator pattern: wrap an object to add behavior. Example: `class LoggedRepository(val repo: Repository) : Repository by repo { override fun get(id: Long) = run { log("get $id"); repo.get(id) } }`. Delegation (`by repo`) forwards most calls; override specific methods to add logging. Advantages over inheritance: composed dynamically, don't modify original class. Kotlin's `by` keyword makes decorators idiomatic and concise.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="A logged repository adds logging to get and forwards every other call to the wrapped repository" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -3690,7 +3690,7 @@ Decorator pattern: wrap an object to add behavior. Example: `class LoggedReposit
 
 ### Q165. Explain the difference between @Transactional on a class vs method.
 
-`@Transactional` on a class applies to all public methods (Spring proxy intercepts). On a method: only that method is transactional. Class-level is simpler if all methods are transactional; method-level is more precise (only the few methods that need transactions). Caveat: non-public methods and calls from within the class don't get transactional proxy. Best practice: method-level for clarity (explicit which methods are transactional).
+`@Transactional` on a class applies to all public methods (Spring proxy intercepts). On a method: only that method is transactional. Class-level is simpler if all methods are transactional; method-level is more precise (only the few methods that need transactions). Caveat: private methods and calls from within the class don't get transactional proxy. Best practice: method-level for clarity (explicit which methods are transactional).
 
 ### Q166. Explain the use of `crossinline` in inline functions.
 
@@ -3702,7 +3702,7 @@ Decorator pattern: wrap an object to add behavior. Example: `class LoggedReposit
 
 ### Q168. Explain Kotlin's `value` modifier and inline classes.
 
-Inline classes (Kotlin 1.3+, now `value classes`): `value class UserId(val id: Int)` wraps a value with no runtime overhead. At runtime, just `Int` (not a separate object). Use cases: type-safe wrappers (UserId ≠ Int semantically), domain-driven design. Compiler optimizes away the class. Constraints: single property, no inheritance, must be immutable. Useful for: IDs, units of measurement. Replaces the old `typealias` for safety.
+Inline classes (Kotlin 1.3+, now `value classes`): `@JvmInline value class UserId(val id: Int)` wraps a value with no runtime overhead. At runtime, just `Int` (not a separate object). Use cases: type-safe wrappers (UserId ≠ Int semantically), domain-driven design. Compiler optimizes away the class. Constraints: single property, no inheritance, must be immutable. Useful for: IDs, units of measurement. Replaces the old `typealias` for safety.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="In source a UserId wraps an Int, at runtime a value class is just the Int while a data class is an object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
