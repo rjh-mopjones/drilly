@@ -152,6 +152,50 @@ The flow is front → middle → back: the front office does a deal, the middle 
 
 Two flows run in parallel: the **data/event flow** and the **actual money/asset flow**, and they happen at different times.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The data flow runs on trade date and the money flow follows, with settlement one or two business days after the trade" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trade, two flows</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Data: fast, front to back</text>
+  <rect x="14" y="52" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order</text>
+  <text x="53" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">intent</text>
+  <rect x="112" y="52" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade</text>
+  <text x="151" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fills</text>
+  <rect x="210" y="52" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Validate</text>
+  <text x="249" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">risk, P&amp;L</text>
+  <rect x="308" y="52" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Enrich</text>
+  <text x="347" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">book, confirm</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,66.0 105.0,66.0"/>
+  <path d="M112.0,66.0L105.0,70.0L105.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,66.0 203.0,66.0"/>
+  <path d="M210.0,66.0L203.0,70.0L203.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,66.0 301.0,66.0"/>
+  <path d="M308.0,66.0L301.0,70.0L301.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="347.0,104.0 347.0,118.0 53.0,118.0 53.0,149.0"/>
+  <path d="M53.0,156.0L49.0,149.0L57.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="194" y="216" text-anchor="middle" font-size="11.5" fill="var(--accent)">T+1 or T+2, business days</text>
+  <text x="70" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Money: slow, days later</text>
+  <rect x="14" y="156" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clear</text>
+  <text x="59.0" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CCP nets</text>
+  <rect x="144" y="156" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="194.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Settle</text>
+  <text x="194.0" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash for securities</text>
+  <rect x="286" y="156" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reconcile</text>
+  <text x="336.0" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">find breaks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,170.0 137.0,170.0"/>
+  <path d="M144.0,170.0L137.0,174.0L137.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,170.0 279.0,170.0"/>
+  <path d="M286.0,170.0L279.0,174.0L279.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">must model pending, unsettled and failed.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The trade is recorded before any money moves, so systems</text>
+</svg>
+```
+
 **Data flow (fast, front-to-back):**
 1. Front office decides and places an **order** (intent).
 2. It's executed in the market → one or more **fills** → a **trade** (a done deal, an immutable event).
@@ -180,6 +224,40 @@ trades (events, append-only):
   -30  @ 12   -->  position 120  (balance as-of now)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Three trades fold into running positions of 100, 150 and 120" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Position is a fold over trades</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Trades: events, append-only</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Position</text>
+  <rect x="14" y="52" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+100 @ 10</text>
+  <rect x="14" y="136" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,82.0 92.0,129.0"/>
+  <path d="M92.0,136.0L88.0,129.0L96.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="52" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+50 @ 11</text>
+  <rect x="144" y="136" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">150</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,82.0 222.0,129.0"/>
+  <path d="M222.0,136.0L218.0,129.0L226.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,151.0 137.0,151.0"/>
+  <path d="M144.0,151.0L137.0,155.0L137.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="52" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-30 @ 12</text>
+  <rect x="274" y="136" width="104" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,82.0 352.0,129.0"/>
+  <path d="M352.0,136.0L348.0,129.0L356.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,151.0 267.0,151.0"/>
+  <path d="M274.0,151.0L267.0,155.0L267.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="326" y="184" text-anchor="middle" font-size="11.5" fill="var(--accent)">balance as of now</text>
+  <text x="196" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">as of trade 2</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing is updated in place.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Replay to any point to answer an as-of question.</text>
+</svg>
+```
+
 **Why it matters:** if you store position as an editable column and `UPDATE` it on each trade, you have no audit trail, you can't answer "what was my position as of last Tuesday," and any bug corrupts truth irrecoverably. If instead trades are the source of truth and position is a derived fold, you can rebuild state from the log, run as-of queries, and corrections become new compensating events rather than destructive edits. This is event sourcing, and finance is its natural home. See **Positions, P&L & NAV** for the full treatment.
 
 ### Q5. What does "long" and "short" mean, and what's the classic misconception?
@@ -187,6 +265,25 @@ trades (events, append-only):
 **Long** = you own the asset (or otherwise profit if the price rises). If you buy 100 shares of ACME, you're *long* 100 ACME.
 
 **Short** = you've sold something you don't own — typically borrowed it to sell — and profit if the price *falls*; you buy it back cheaper later to return it. A short position is a *negative* holding.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Profit rises with price for a long and falls with price for a short" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Long and short are directions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,120.0 340.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,192.0 50.0,48.0"/>
+  <text x="50" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Profit</text>
+  <text x="50" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Loss</text>
+  <text x="396" y="138" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">price change</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,180.0 305.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="65.0,60.0 305.0,180.0"/>
+  <text x="311" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Long +100</text>
+  <text x="311" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Short -100</text>
+  <text x="120" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price falls</text>
+  <text x="260" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price rises</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It says nothing about how long you hold.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The sign of the quantity is the direction.</text>
+</svg>
+```
 
 **The classic misconception:** long/short is about *duration*. It is not. It is about **direction** — which way you're betting. A short position can be held for months ("a long-term short"); a long position can be flipped in seconds. The words describe your exposure sign, not your time horizon.
 
@@ -239,7 +336,7 @@ They look like CRUD apps and are emphatically not. Four differences dominate:
 -- position is a query, not a stored column
 SELECT portfolio_id, instrument_id,
        SUM(signed_qty)                       AS net_qty,
-       SUM(signed_qty * price) / SUM(signed_qty) AS avg_cost
+       SUM(signed_qty * price)               AS net_cash_paid  -- not avg cost once there are sells
 FROM trades
 WHERE portfolio_id = :p
 GROUP BY portfolio_id, instrument_id;
@@ -278,6 +375,23 @@ Because binary floating point literally cannot represent common decimal money va
 
 They can be wildly different. That $10m-notional swap might have a present value of near **zero** at inception (both legs are worth the same) and only drift to a few thousand dollars as rates move. The notional never changes; the market value moves every day.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Notional stays at ten million dollars while market value sits close to zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Notional and market value, same scale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,46.0 60.0,176.0 370.0,176.0"/>
+  <text x="370" y="192" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,66.0 360.0,66.0"/>
+  <text x="66" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Notional: $10m, never changes</text>
+  <text x="54" y="70" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$10m</text>
+  <text x="54" y="180" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,175.0 360.0,175.0"/>
+  <text x="66" y="148" text-anchor="start" font-size="11.5" fill="var(--accent)">Market value: near zero at inception, then a</text>
+  <text x="66" y="164" text-anchor="start" font-size="11.5" fill="var(--accent)">few thousand dollars as rates move</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cannot be told apart from zero.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both describe the same swap. At this scale its worth</text>
+</svg>
+```
+
 **Engineer angle:** these are **two different columns** and you must never reuse one for the other. Risk limits are often set on *notional* (exposure size); P&L and NAV use *market value*. If your schema stores one and labels it the other, your risk reports and your valuations both lie. Store notional as a static attribute of the deal and market value as a time-varying, mark-dependent figure with its price source and timestamp. Same discipline as never conflating trade (event) with position (derived).
 
 ### Q13. Why does this domain reuse ordinary English words (order, fill, book, long) with precise meanings — and why should an engineer care?
@@ -296,6 +410,37 @@ They're distinct post-trade stages that happen at different times and mean diffe
 - **Settlement** — the **actual exchange** of cash for securities (delivery-versus-payment), typically **T+1 or T+2** business days after the trade. This is when ownership and money genuinely change hands.
 
 **Why they can't be one step:** between execution and settlement, a trade lives in intermediate states — *cleared but not settled*, or *failed to settle*. If your model collapses "trade done" into "money moved," you can't represent a settlement **fail** (securities didn't arrive on time) or a pending obligation, and your cash projections will be wrong.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A trade moves from executed to cleared to settled, with pending and failed branches" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Settlement is a state machine</text>
+  <rect x="14" y="50" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">executed</text>
+  <rect x="150" y="50" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cleared</text>
+  <rect x="286" y="50" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">settled</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,65.0 143.0,65.0"/>
+  <path d="M150.0,65.0L143.0,69.0L143.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,65.0 279.0,65.0"/>
+  <path d="M286.0,65.0L279.0,69.0L279.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CCP nets, guarantees</text>
+  <text x="336" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">money moves</text>
+  <rect x="150" y="128" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pending</text>
+  <rect x="286" y="128" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="336.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">failed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,80.0 200.0,121.0"/>
+  <path d="M200.0,128.0L196.0,121.0L204.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,143.0 279.0,143.0"/>
+  <path d="M286.0,143.0L279.0,147.0L279.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="225.0,128.0 225.0,104.0 320.0,104.0 320.0,87.0"/>
+  <path d="M320.0,80.0L324.0,87.0L316.0,87.0Z" fill="var(--accent)"/>
+  <text x="192" y="108" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">awaiting T+1 or T+2</text>
+  <text x="336" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">did not arrive</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A settled yes/no flag cannot hold the states in between.</text>
+</svg>
+```
 
 **Engineer angle:** model settlement as an explicit **state machine** — `executed → cleared → settled`, with `pending` and `failed` branches — not a boolean `settled` flag. And **T+2 uses *business* days**: you need a holiday calendar per market, not `trade_date + INTERVAL '2 days'`, or you'll settle on a weekend that doesn't exist.
 
@@ -491,6 +636,31 @@ A **bond is a loan** to an issuer (a government or company). You lend them money
 
 So a bond's payoff is a **schedule of cash flows**: coupons on set dates, then par at maturity.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Equal small coupons at regular dates and par repaid with the last one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A bond is a schedule of cash flows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,176.0 377.0,176.0"/>
+  <path d="M384.0,176.0L377.0,180.0L377.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="49" y="162" width="22" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="60" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">$25</text>
+  <rect x="109" y="162" width="22" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="120" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">$25</text>
+  <rect x="169" y="162" width="22" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="180" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">$25</text>
+  <rect x="279" y="162" width="22" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="290" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">$25</text>
+  <rect x="339" y="162" width="22" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="339" y="58" width="22" height="104" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="332" y="90" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">Par $1,000</text>
+  <text x="332" y="106" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">principal back</text>
+  <text x="235" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <text x="120" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon every six months</text>
+  <text x="350" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">maturity</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars are not to scale.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5% on $1,000 par is $50 a year, paid as two of $25.</text>
+</svg>
+```
+
 **Engineer angle:** the defining data is the **schedule**. To hold a bond correctly you store issuer, coupon rate, coupon frequency, day-count convention, maturity, par, and currency — and you often materialise the *cash-flow schedule* (which dates pay what). Note the false-friend: **par ≠ market price**. A bond trades above or below par depending on rates, but par is a fixed contractual attribute. Store par as a static term and price as a time-varying mark. And the coupon payment dates need a **business-day calendar** — payments roll off weekends/holidays.
 
 ### Q3. What's the difference between a future and an option — and why does it change the data you store?
@@ -499,6 +669,30 @@ The core difference is **obligation vs right**:
 
 - A **future** *obligates* both parties: at expiry, the buyer *must* buy and the seller *must* sell the underlying at the agreed price. There's no choice.
 - An **option** gives the holder a **right, not an obligation**: a **call** is the right to *buy* at the strike; a **put** is the right to *sell* at the strike. The holder exercises only if it's favourable; otherwise it expires worthless. The seller (writer) is obligated if the holder exercises.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A future gains or loses with the underlying, a call never pays less than zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Obligation and right, at expiry</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Future: must buy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,130.0 186.0,130.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,54.0 20.0,200.0"/>
+  <text x="25" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pays</text>
+  <text x="25" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">costs</text>
+  <text x="296" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Call: may buy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,130.0 380.0,130.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,54.0 214.0,200.0"/>
+  <text x="219" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pays</text>
+  <text x="219" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">costs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.0,188.0 154.0,66.0"/>
+  <text x="98" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">agreed price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,130.0 284.0,130.0 348.0,66.0"/>
+  <text x="284" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">strike</text>
+  <text x="299" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">below the strike:</text>
+  <text x="299" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">let it expire worthless</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price of the underlying at expiry, left to right</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Before the premium the call holder paid up front.</text>
+</svg>
+```
 
 **Why the data differs:**
 
@@ -590,6 +784,34 @@ The tension: all instruments share a small common core (id, type, currency, issu
 -- option_details(instrument_id PK/FK, underlying_id, strike, expiry, call_put, style)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="An instrument table with bond and option detail tables joined by instrument id" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared core, one detail table per type</text>
+  <rect x="120" y="34" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instrument</text>
+  <text x="200" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">id, type, currency, issuer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,86.0 200.0,102.0 100.0,102.0 100.0,115.0"/>
+  <path d="M100.0,122.0L96.0,115.0L104.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,102.0 300.0,102.0 300.0,115.0"/>
+  <path d="M300.0,122.0L296.0,115.0L304.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">instrument id</text>
+  <rect x="20" y="122" width="160" height="94" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bond_details</text>
+  <text x="100" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon</text>
+  <text x="100" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frequency</text>
+  <text x="100" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">maturity</text>
+  <text x="100" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">par</text>
+  <rect x="220" y="122" width="160" height="94" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">option_details</text>
+  <text x="300" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">underlying</text>
+  <text x="300" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">strike, expiry</text>
+  <text x="300" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call or put</text>
+  <text x="300" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">style</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Prices and Greeks live elsewhere, in market data.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An option row must have a strike, a bond row a maturity.</text>
+</svg>
+```
+
 **My default:** class-table inheritance for the well-known types (you get real integrity — an option row *must* have a strike, a bond *must* have a maturity), with a typed-attribute escape hatch for genuinely exotic OTC instruments. The canonical instrument id is the foreign key everywhere; type-specific detail hangs off it.
 
 **Engineer angle:** the design goal is *type-specific integrity* — invalid instruments (option with no strike) should be unrepresentable — while keeping a stable canonical id that trades and positions reference. Prices and Greeks are *not* in this model; they live in market data.
@@ -638,6 +860,36 @@ Consider a call option on ACME stock. The option's terms are strike, expiry, cal
 ```
 
 The underlying might be another instrument (a stock, a bond) or a market reference (an index, an interest-rate benchmark) — so sometimes the FK points at another `instrument`, sometimes at a reference-data entity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Links from an ACME call to ACME stock and from an option to a future to an index" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Derivatives point at an underlying</text>
+  <rect x="30" y="40" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME call</text>
+  <rect x="250" y="40" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME stock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,55.0 243.0,55.0"/>
+  <path d="M250.0,55.0L243.0,59.0L243.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="48" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">underlying_id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,88.0 310.0,77.0"/>
+  <path d="M310.0,70.0L314.0,77.0L306.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="310" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">split arrives here</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="238.0,98.0 90.0,98.0 90.0,77.0"/>
+  <path d="M90.0,70.0L94.0,77.0L86.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="164" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the call's terms adjust</text>
+  <rect x="14" y="144" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Option</text>
+  <rect x="154" y="144" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Future</text>
+  <rect x="294" y="144" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,159.0 147.0,159.0"/>
+  <path d="M154.0,159.0L147.0,163.0L147.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,159.0 287.0,159.0"/>
+  <path d="M294.0,159.0L287.0,163.0L287.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Links can chain: an option on a future on an index.</text>
+</svg>
+```
 
 **Engineer angle:**
 - **Derivatives form a graph, not a flat list.** An option on a future on an index is a chain of links. Model the edges explicitly.
@@ -825,6 +1077,34 @@ buy before ex-date  --> entitled --> on record date you're a holder --> paid on 
 buy on/after ex-date --> NOT entitled (price already dropped)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A timeline of ex-date, record date and pay date" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dividend dates: who gets paid, and when</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,120.0 383.0,120.0"/>
+  <path d="M390.0,120.0L383.0,124.0L383.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,110.0 150.0,130.0"/>
+  <text x="150" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Ex-date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,110.0 228.0,130.0"/>
+  <text x="228" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Record date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,110.0 340.0,130.0"/>
+  <text x="340" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pay date</text>
+  <rect x="14" y="44" width="132" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80" y="61" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy before</text>
+  <text x="80" y="77" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entitled</text>
+  <rect x="154" y="44" width="232" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="270" y="61" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy on or after</text>
+  <text x="270" y="77" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not entitled, the seller keeps it</text>
+  <text x="150" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price drops by</text>
+  <text x="150" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about the dividend</text>
+  <text x="340" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash arrives</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,172.0 150.0,194.0 340.0,194.0 340.0,163.0"/>
+  <path d="M340.0,156.0L344.0,163.0L336.0,163.0Z" fill="var(--accent)"/>
+  <text x="245" y="188" text-anchor="middle" font-size="11.5" fill="var(--accent)">receivable in the ledger</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">They are different dates, so store all three.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ex-date decides entitlement. Pay date moves the cash.</text>
+</svg>
+```
+
 **Engineer angle:** these are three *different* dates and you must model all three. Entitlement is determined by the **ex-date/record-date** (based on when you held), but the **cash movement** happens on the **pay-date** — so your ledger accrues a receivable at ex-date and settles it at pay-date. Conflating them mis-attributes dividends (paying the wrong holder) and mis-times cash. And the ex-date price drop is *expected* — don't flag it as a P&L loss.
 
 ### Q3. What is a corporate action, and why is it fundamentally a data event for engineers?
@@ -843,6 +1123,27 @@ corporate action feed --> validate --> apply (adjust positions + reference data)
 ### Q4. Walk through a 2-for-1 stock split as a data operation. What changes and what doesn't?
 
 A **2-for-1 split**: every 1 share becomes 2, and the price halves. Crucially, **total value is unchanged** — it's a re-denomination, not a gain or loss. Holding 100 shares at $50 (= $5,000) becomes 200 shares at $25 (= $5,000).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="A holding drawn as shares times price keeps its area after a split" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A 2-for-1 split: same area, new shape</text>
+  <rect x="50" y="66" width="80" height="120" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="126" width="160" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$5,000</text>
+  <text x="300" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$5,000</text>
+  <text x="44" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$50</text>
+  <text x="214" y="160" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$25</text>
+  <text x="90" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100 shares</text>
+  <text x="300" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 shares</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,86.0 203.0,86.0"/>
+  <path d="M210.0,86.0L203.0,90.0L203.0,82.0Z" fill="var(--accent)"/>
+  <text x="175" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ratio 2</text>
+  <text x="90" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <text x="300" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Average cost per share halves too: $50 to $25.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Width is shares, height is price, area is value.</text>
+</svg>
+```
 
 **What changes:**
 - **Position quantity** — multiplied by the split ratio (×2). 100 → 200 shares.
@@ -874,6 +1175,41 @@ Concretely, `UPDATE positions SET qty = qty * 2 WHERE instrument = X` fails on e
 - **P&L and returns corrupt.** If historical *prices* aren't adjusted consistently with the quantity, the return series shows a fake 50% drop on the split date.
 - **No audit trail.** Regulators require you to reconstruct *what changed, when, and why*. A bare `UPDATE` records none of that.
 - **Not idempotent.** If the corporate-action feed is re-sent (they are), you double-adjust to 400 shares.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A bare update doubles the quantity twice while an event applies once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same split arrives twice</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">UPDATE qty = qty * 2</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dated event with a business key</text>
+  <rect x="14" y="54" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="156" y="54" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,69.0 149.0,69.0"/>
+  <path d="M156.0,69.0L149.0,73.0L149.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="298" y="54" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="341.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">400</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,69.0 291.0,69.0"/>
+  <path d="M298.0,69.0L291.0,73.0L291.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">split applied</text>
+  <text x="270" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feed re-sent</text>
+  <rect x="14" y="146" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="156" y="146" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,161.0 149.0,161.0"/>
+  <path d="M156.0,161.0L149.0,165.0L149.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="298" y="146" width="86" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,161.0 291.0,161.0"/>
+  <path d="M298.0,161.0L291.0,165.0L291.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">split applied</text>
+  <text x="270" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feed re-sent</text>
+  <text x="316" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong</text>
+  <text x="316" y="192" text-anchor="start" font-size="11.5" fill="var(--accent)">already seen</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The event also keeps the 100, so past reports still match.</text>
+</svg>
+```
 
 **The right way:** record the corporate action as a **first-class, dated event** (instrument, type=split, ratio, ex-date, source), apply it as an **adjustment** that transforms the current position *while preserving the pre-action state*, keep both as-reported and adjusted price series, and make application **idempotent** on the action's business key. Then "as of last Tuesday" still returns 100 shares, today returns 200, and both are correct and reconcilable.
 
@@ -913,6 +1249,32 @@ The key insight: a **symbol change is not a rename of a string** — the *identi
 -- NEW: effective_from = change_date
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Two effective-dated tickers map to one canonical id that trades point at" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The symbol changes, the instrument does not</text>
+  <rect x="14" y="40" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ticker OLD</text>
+  <text x="89" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">until the change date</text>
+  <rect x="14" y="112" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ticker NEW</text>
+  <text x="89" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">from the change date</text>
+  <rect x="236" y="68" width="150" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Canonical id</text>
+  <text x="311" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never changes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,55.0 200.0,55.0 200.0,82.0 229.0,82.0"/>
+  <path d="M236.0,82.0L229.0,86.0L229.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,127.0 200.0,127.0 200.0,100.0 229.0,100.0"/>
+  <path d="M236.0,100.0L229.0,104.0L229.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="164" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trades, positions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,164.0 311.0,121.0"/>
+  <path d="M311.0,114.0L315.0,121.0L307.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="304" y="143" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">keyed on the id</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">because nothing in the books is keyed on the ticker.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A trade booked last year under OLD is still found,</text>
+</svg>
+```
+
 So a trade booked last year under the old ticker still points at the same canonical id; a query "show all history for this security" joins through the canonical id and finds everything, regardless of which symbol was current at the time.
 
 **Engineer angle:** this is the payoff of *never keying business data on a raw ticker*. Symbol changes (and reused/recycled tickers — an old symbol later assigned to a *different* company) are precisely why a security master with effective-dated identifiers is mandatory. Orphaned history from a naive ticker-keyed schema is one of the classic security-master bugs; the canonical-id + effective-dated-mapping pattern is the standard fix.
@@ -929,6 +1291,33 @@ Both are corporate actions that **restructure what you hold** — they rewrite p
 **Spin-off** — a company carves out a subsidiary into a separate listed entity. Existing holders **receive shares in the new entity** while keeping their original shares, per a distribution ratio (e.g. "1 new SPINCO share per 4 ACME shares held"). To your system:
 - A **new instrument** appears in the security master.
 - Positions **gain** a holding in the new entity; the original position's cost basis is typically **split** between parent and spun-off entity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="What a holder of 100 ACME owns after a merger and after a spin-off" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merger replaces, spin-off adds</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Merger: 1 ACME becomes 0.5 BIGCO + $10</text>
+  <rect x="14" y="60" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="69.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 ACME</text>
+  <text x="69" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retired</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,75.0 193.0,75.0"/>
+  <path d="M200.0,75.0L193.0,79.0L193.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="200" y="52" width="130" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50 BIGCO</text>
+  <rect x="200" y="80" width="130" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$1,000 cash</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Spin-off: 1 SPINCO per 4 ACME held</text>
+  <rect x="14" y="158" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 ACME</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,173.0 193.0,173.0"/>
+  <path d="M200.0,173.0L193.0,177.0L193.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="200" y="150" width="130" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="265.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 ACME</text>
+  <rect x="200" y="178" width="130" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">25 SPINCO</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a spin-off the cost basis is split across the two.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both rewrite positions and the security master at once.</text>
+</svg>
+```
 
 **Engineer angle:** these are **multi-instrument, terms-driven transformations** — far richer than a split. Model them as **dated events with structured terms** (source instrument, target instrument(s), ratios, cash component), applied as adjustments that create/retire positions and instruments while preserving history. They touch the security master (new/retired instruments) *and* positions *and* cash — the hardest corporate actions to get right, and a top source of breaks when one system applies the terms differently from another.
 
@@ -951,6 +1340,24 @@ When a corporate action re-bases a stock (a split, or a dividend), you end up ne
 
 - **As-reported (raw) prices** — the actual traded prices on each historical date, *as they were quoted at the time*. Pre-split, the stock really traded at $50.
 - **Adjusted prices** — historical prices **restated** to be continuous with today's basis, so a split doesn't show up as a discontinuity. After a 2-for-1 split, the historical $50 is shown as $25 in the adjusted series.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The as-reported price steps from 50 to 25 at the split while the adjusted price stays at 25" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">As-reported and adjusted prices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,52.0 50.0,190.0 380.0,190.0"/>
+  <text x="380" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">date</text>
+  <text x="44" y="134.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">25</text>
+  <text x="44" y="74.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">50</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,70.0 215.0,70.0 215.0,127.0 370.0,127.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="50.0,130.0 370.0,130.0"/>
+  <text x="60" y="62.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">As-reported: what traded</text>
+  <text x="60" y="148.0" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Adjusted: restated to today's basis</text>
+  <text x="224" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2-for-1 split:</text>
+  <text x="224" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">looks like a 50% drop</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what a past report showed. Keep both.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use adjusted for returns and charts, as-reported for</text>
+</svg>
+```
 
 **Why keep both:**
 - **Adjusted prices** are what you need for **continuous return/performance calculations and charts** — otherwise the split date shows a fake 50% drop that isn't a real loss.
@@ -1166,6 +1573,23 @@ The trap: **par and coupon are fixed; price and yield float.** A 1,000-par bond 
 
 Conceptually: a bond's future cash flows are fixed (coupons + par). **Yield** is just the return those fixed cash flows represent given what you pay today. If the price you pay goes **down**, the same fixed cash flows represent a **higher** return — yield up. If price goes up, yield down. They're two ways of quoting the same thing.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The price of a fixed-coupon bond falls along a convex curve as its yield rises" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Price down, yield up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,48.0 50.0,196.0 380.0,196.0"/>
+  <text x="380" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">yield</text>
+  <text x="50" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M50.0,57.3C52.3,58.8 59.4,63.3 64.1,66.2C68.8,69.1 73.5,71.9 78.2,74.6C82.9,77.3 87.6,80.0 92.3,82.6C97.0,85.2 101.7,87.7 106.4,90.2C111.1,92.7 115.8,95.1 120.5,97.4C125.2,99.8 129.8,102.1 134.5,104.3C139.2,106.6 143.9,108.7 148.6,110.9C153.3,113.0 158.0,115.1 162.7,117.1C167.4,119.1 172.1,121.1 176.8,123.1C181.5,125.0 186.2,126.9 190.9,128.7C195.6,130.6 200.3,132.4 205.0,134.1C209.7,135.9 214.4,137.6 219.1,139.3C223.8,141.0 228.5,142.6 233.2,144.2C237.9,145.8 242.6,147.3 247.3,148.9C252.0,150.4 256.7,151.9 261.4,153.3C266.1,154.8 270.8,156.2 275.5,157.6C280.2,159.0 284.8,160.4 289.5,161.7C294.2,163.0 298.9,164.3 303.6,165.6C308.3,166.9 313.0,168.1 317.7,169.3C322.4,170.5 327.1,171.7 331.8,172.9C336.5,174.0 341.2,175.2 345.9,176.3C350.6,177.4 357.7,179.0 360.0,179.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="50.0,117.1 162.7,117.1 162.7,196.0"/>
+  <text x="44" y="121.11111111111111" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">par</text>
+  <text x="162.72727272727275" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon rate</text>
+  <text x="188" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Pay less for the same cash</text>
+  <text x="188" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">flows and the return is higher</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One fact, two views: store one and derive the other.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Computed for an illustrative 10-year bond, 5% coupon.</text>
+</svg>
+```
+
 No maths needed for the engineering angle — the point is that **price and yield are inverse views of one instrument**, so your system should store one authoritative number (usually price, as market data) and treat yield as derived, or vice versa. Storing both as independent editable fields invites them to disagree.
 
 The pricing/curve maths that turns a yield into a price is the quant desk's concern, not yours. You store and serve the numbers.
@@ -1175,6 +1599,28 @@ The pricing/curve maths that turns a yield into a price is the quant desk's conc
 Between coupon dates the bondholder is continuously *earning* coupon they haven't been paid yet. That earned-but-unpaid amount is **accrued interest**.
 
 It matters because when a bond is sold mid-period, the seller has earned part of the upcoming coupon but the buyer will receive the whole coupon on the next payment date. To make it fair, the **buyer pays the seller the accrued portion at settlement**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The seller earned the coupon up to settlement and the buyer after it, but the buyer is paid all of it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who earned the next coupon?</text>
+  <rect x="40" y="62" width="190" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="230" y="62" width="130" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="135" y="83" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">seller earned this</text>
+  <text x="295" y="83" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">buyer earns this</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,104.0 376.0,104.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,98.0 40.0,110.0"/>
+  <text x="40" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">last coupon</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,98.0 230.0,110.0"/>
+  <text x="230" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settlement</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,98.0 360.0,110.0"/>
+  <text x="350" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next coupon</text>
+  <text x="396" y="142" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">all paid to buyer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,134.0 230.0,162.0 135.0,162.0 135.0,115.0"/>
+  <path d="M135.0,108.0L139.0,115.0L131.0,115.0Z" fill="var(--accent)"/>
+  <text x="182" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">buyer pays the accrued part at settlement</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Settlement amount = clean price + accrued interest.</text>
+</svg>
+```
 
 So the amount that actually moves is not the quoted price. It's:
 
@@ -1188,6 +1634,33 @@ For the engineer: accrued interest is a **date-arithmetic + day-count** calculat
 
 - **Clean price** — the quoted price you see on screen, *excluding* accrued interest.
 - **Dirty price** — clean price **plus accrued interest**; this is what actually settles.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Dirty price climbs above clean as interest accrues, then drops back at each coupon" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clean and dirty price between coupons</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,56.0 40.0,190.0 384.0,190.0"/>
+  <text x="384" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,150.0 145.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="145.0,88.0 145.0,150.0"/>
+  <text x="145" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="145.0,150.0 250.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="250.0,88.0 250.0,150.0"/>
+  <text x="250" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,150.0 355.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="355.0,88.0 355.0,150.0"/>
+  <text x="355" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupon</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,150.0 370.0,150.0"/>
+  <text x="50" y="168" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Clean: the quoted price</text>
+  <text x="50" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Dirty: what settles</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,143.0 240.0,100.9"/>
+  <path d="M240.0,93.9L244.0,100.9L236.0,100.9Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M240.0,150.0L236.0,143.0L244.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="234" y="143" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">accrued</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">accrued interest, and it resets when a coupon pays.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative, with the clean price held flat. The gap is</text>
+</svg>
+```
 
 The screen and most analytics show clean because it's the price stripped of the "time since last coupon" noise, so it moves more smoothly. But the cash that changes hands is dirty.
 
@@ -1274,11 +1747,70 @@ Two engineering-relevant differences:
 - Many money-market instruments are **discount instruments** — issued below par, redeemed at par, **no coupon**. The "interest" is the price gap, so there's no coupon schedule, just an issue amount and a redemption.
 - They commonly use **ACT/360** day-count, another convention to get right.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A bond pays coupons then par, a discount instrument is issued below par and redeemed at par" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Coupon bond and discount instrument</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bond: a schedule of coupons</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,112.0 377.0,112.0"/>
+  <path d="M384.0,112.0L377.0,116.0L377.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="71" y="100" width="18" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="141" y="100" width="18" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="211" y="100" width="18" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="281" y="100" width="18" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="341" y="100" width="18" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="341" y="56" width="18" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <text x="332" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">par</text>
+  <text x="150" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupons</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Discount instrument: no coupon</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,206.0 233.0,206.0"/>
+  <path d="M240.0,206.0L233.0,210.0L233.0,202.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="56" y="164" width="18" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="186" y="164" width="18" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="186" y="154" width="18" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="84" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">issued</text>
+  <text x="84" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">below par</text>
+  <text x="212" y="164" text-anchor="start" font-size="11.5" fill="var(--accent)">the gap is the interest</text>
+  <text x="212" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">redeemed at par, in</text>
+  <text x="212" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">under about a year</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">take the second form, so there is no coupon schedule.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars are not to scale. Many money-market instruments</text>
+</svg>
+```
+
 For treasury and cash-management systems, money markets are where short-term funding and liquidity are managed (see the Treasury/cash material), so the data leans toward maturities, rollovers, and rates rather than long coupon schedules.
 
 ### Q10. Explain repo to an engineer. Is it a trade or a loan?
 
 A **repo** (repurchase agreement) is: sell a security now for cash, with a commitment to buy it back later at a slightly higher agreed price. Economically it's a **collateralised loan** — you're borrowing cash and posting the security as collateral; the price difference is the interest.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="In the near leg a security goes out and cash comes in, in the far leg both return" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Repo: one loan with two legs</text>
+  <rect x="14" y="50" width="96" height="130" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Borrower</text>
+  <text x="62" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">needs cash</text>
+  <rect x="290" y="50" width="96" height="130" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lender</text>
+  <text x="338" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has cash</text>
+  <text x="200" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Near leg: now</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,66.0 283.0,66.0"/>
+  <path d="M290.0,66.0L283.0,70.0L283.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="60" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">security (collateral)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,90.0 117.0,90.0"/>
+  <path d="M110.0,90.0L117.0,86.0L117.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <text x="200" y="124" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Far leg: later</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,146.0 283.0,146.0"/>
+  <path d="M290.0,146.0L283.0,150.0L283.0,142.0Z" fill="var(--accent)"/>
+  <text x="200" y="140" text-anchor="middle" font-size="11.5" fill="var(--accent)">cash + a little more</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,170.0 117.0,170.0"/>
+  <path d="M110.0,170.0L117.0,166.0L117.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">security back</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="var(--accent)">The price difference is the interest.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gone when the economic risk often stays with the borrower.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Booked as an outright sale, the collateral would look</text>
+</svg>
+```
 
 So although it *looks* like two trades (a sale and a repurchase), you should model it as **one financing arrangement with two legs and a rate**, not as an outright change of long-term ownership. The security is collateral: it moves, but the economic risk often stays with the borrower.
 
@@ -1290,6 +1822,38 @@ Because "the same day six months on" is ambiguous and calendar-hostile:
 - **Month-end roll**: a bond paying on the 31st has no 31st in some months; conventions define whether it rolls to month-end, forward, or back.
 - **Business-day adjustment**: if the computed date lands on a weekend or holiday, it shifts per a convention (Following, Modified Following, Preceding) using a **holiday calendar** for the relevant centre.
 - **Leap years / actual days** interact with the day-count.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="The 31st does not exist in February, and month end is a Sunday, so two conventions are applied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">31 August + 6 months = ?</text>
+  <rect x="125" y="32" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mon 31 Aug 2026</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,77.0"/>
+  <path d="M200.0,84.0L196.0,77.0L204.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">+ 6 months</text>
+  <rect x="125" y="84" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">31 Feb 2027</text>
+  <text x="283" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no such date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,110.0 200.0,129.0"/>
+  <path d="M200.0,136.0L196.0,129.0L204.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">roll to month end</text>
+  <rect x="125" y="136" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sun 28 Feb 2027</text>
+  <text x="283" y="153" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a weekend</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,162.0 106.3,187.0"/>
+  <path d="M100.0,190.0L104.7,183.4L108.0,190.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,162.0 293.7,187.0"/>
+  <path d="M300.0,190.0L292.0,190.7L295.3,183.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="190" width="140" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fri 26 Feb</text>
+  <rect x="230" y="190" width="140" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mon 1 Mar</text>
+  <text x="100" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Modified Following,</text>
+  <text x="100" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Preceding</text>
+  <text x="300" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Following</text>
+  <text x="300" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(weekends only here)</text>
+</svg>
+```
 
 So a naive `date + 6 months` produces payment dates that disagree with the market's, which then produce wrong accruals and settlement amounts — and, at reconciliation, breaks. Use a proper schedule generator that takes the roll convention, business-day convention, and holiday calendar as inputs. Dates in finance are convention-driven, not arithmetic.
 
@@ -1326,6 +1890,32 @@ They're consistent, and confusing them is a classic junior error:
 - **5% coupon** — fixed at issue, on par. A 1,000-par bond pays 50/yr, always, regardless of price.
 - **Trading at 98** — the market price is 98% of par (980 on 1,000 par). Below par.
 - **5.4% yield** — because you pay only 980 for cash flows sized on 1,000 par, the return is higher than the 5% coupon.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Paying 980 for a 1,000 par bond adds a 20 gain at maturity to the 50 a year of coupons" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5% coupon, price 98, yield 5.4%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,162.0 377.0,162.0"/>
+  <path d="M384.0,162.0L377.0,166.0L377.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="64" width="34" height="98" fill="currentColor" fill-opacity="0.3"/>
+  <text x="57" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">980</text>
+  <text x="57" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you pay</text>
+  <rect x="109" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="154" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="199" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="244" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="289" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="334" y="152" width="22" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="210" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50 a year: 5% of par, always</text>
+  <text x="210" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">coupons</text>
+  <rect x="334" y="54" width="22" height="98" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="334" y="52" width="22" height="2" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="326" y="60" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">1,000 back at maturity:</text>
+  <text x="326" y="76" text-anchor="end" font-size="11.5" fill="var(--accent)">20 more than you paid</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50 a year on 980 is about 5.1%. The extra 20 lifts it further.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">run, which makes the yield 5.4%. Coupon bars not to scale.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Price below par, yield above coupon. Drawn with 6 years to</text>
+</svg>
+```
 
 So: price below par → yield above coupon. Price above par → yield below coupon. Price equals par → yield equals coupon.
 
@@ -1459,6 +2049,31 @@ each day → mark-to-market → variation margin cash movement (in or out)
 close/expiry → final settlement, release margin
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Initial margin at open, variation margin in or out each day, and release at close" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A future moves cash every day</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,120.0 312.0,120.0"/>
+  <rect x="14" y="104" width="62" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Open</text>
+  <rect x="312" y="104" width="62" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Close</text>
+  <text x="45" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post initial</text>
+  <text x="45" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">margin</text>
+  <text x="343" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">final settle,</text>
+  <text x="343" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">release margin</text>
+  <rect x="101" y="86" width="18" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="143" y="120" width="18" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="185" y="120" width="18" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="227" y="76" width="18" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="269" y="104" width="18" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="194" y="60" text-anchor="middle" font-size="11.5" fill="var(--accent)">price moves your way: cash in</text>
+  <text x="194" y="170" text-anchor="middle" font-size="11.5" fill="var(--accent)">against you: cash out</text>
+  <text x="194" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one mark each day</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to reconcile against the clearing broker.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Variation margin, illustrative sizes. Each bar is real cash</text>
+</svg>
+```
+
 Engineer angle: you must track the contract terms, the daily marks (with price source + timestamp), and the resulting margin cash movements — which are real cash you reconcile against the clearing broker. Modelling a future as a static holding misses the daily margin flow entirely.
 
 ### Q3. Future vs forward — what's the difference and does it matter to the system?
@@ -1508,6 +2123,38 @@ So:
 | Call | right to buy | must sell if exercised |
 | Put | right to sell | must buy if exercised |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Profit at expiry for the holder and writer of a call and a put" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four option positions at expiry</text>
+  <text x="116" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Holder</text>
+  <text x="304" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Writer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="38.0,88.0 194.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="38.0,95.4 116.0,95.4 194.0,64.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,83.0 116.0,93.0"/>
+  <text x="116" y="76" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">strike</text>
+  <text x="116" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">right to buy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,88.0 382.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,80.6 304.0,80.6 382.0,111.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,83.0 304.0,93.0"/>
+  <text x="304" y="108" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">strike</text>
+  <text x="304" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">must sell if exercised</text>
+  <text x="4" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Call</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="38.0,202.0 194.0,202.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="38.0,178.4 116.0,209.4 194.0,209.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,197.0 116.0,207.0"/>
+  <text x="116" y="190" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">strike</text>
+  <text x="116" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">right to sell</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,202.0 382.0,202.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,225.6 304.0,194.6 382.0,194.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,197.0 304.0,207.0"/>
+  <text x="304" y="222" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">strike</text>
+  <text x="304" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">must buy if exercised</text>
+  <text x="4" y="206" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Put</text>
+  <text x="200" y="294" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The holder's loss stops at the premium the writer received.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Across: price of the underlying. Above the line is profit.</text>
+</svg>
+```
+
 Engineer angle: this is why an option is asymmetric and can't be modelled with a signed quantity alone. Your data must record call/put *and* holder/writer, because the obligations differ entirely. A frequent bug is treating "short a call" and "long a put" as interchangeable — they're different contracts with different payoffs and different exercise mechanics.
 
 ### Q6. What is a swap, and how do you model its legs?
@@ -1524,6 +2171,34 @@ Swap
 ```
 
 Each leg generates dated payment events (like a bond's coupons). The floating leg additionally has **reset** events: before each period its rate is fixed against a reference index. Net settlement is often the difference between the two legs on each date.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Fixed payments are all known, floating payments are known only after each reset" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A swap is two legs, each with a schedule</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leg A: pay fixed</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leg B: receive floating</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,88.0 392.0,88.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,180.0 392.0,180.0"/>
+  <rect x="98" y="64" width="24" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="98" y="150" width="24" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="188" y="64" width="24" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="188" y="150" width="24" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <rect x="278" y="64" width="24" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="278" y="150" width="24" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="290.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <rect x="358" y="64" width="24" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="358" y="150" width="24" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="370.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same rate every period, all known</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,204.0 30.0,187.0"/>
+  <path d="M30.0,180.0L34.0,187.0L26.0,187.0Z" fill="var(--accent)"/>
+  <text x="24" y="218" text-anchor="start" font-size="11.5" fill="var(--accent)">reset fixes the rate for the first period</text>
+  <text x="290" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not known until reset</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">difference is paid on each date.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both legs are sized on one notional. Often only the</text>
+</svg>
+```
 
 Engineer angle: legs and their schedules are first-class. You store the terms, derive the schedules, and materialise reset and payment events — then reconcile actuals against them. One flat row can't represent a two-legged, scheduled, resetting contract.
 
@@ -1557,6 +2232,50 @@ These are **real cash and asset movements**, so they're events you persist and *
 ### Q9. What is clearing, and how does a CCP change what you store?
 
 **Clearing** is the step after execution where a **central counterparty (CCP)** steps between the two sides: it becomes buyer to every seller and seller to every buyer, **nets** offsetting obligations, and **guarantees** them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="Direct trades between members are replaced by one relationship each with the CCP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clearing puts a CCP in the middle</text>
+  <text x="96" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="83.4,95.6 52.6,148.4"/>
+  <path d="M49.1,154.5L49.1,146.4L56.1,150.4Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M86.9,89.5L86.9,97.6L79.9,93.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="65.0,170.0 127.0,170.0"/>
+  <path d="M134.0,170.0L127.0,174.0L127.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M58.0,170.0L65.0,166.0L65.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="139.4,148.4 108.6,95.6"/>
+  <path d="M105.1,89.5L112.1,93.6L105.1,97.6Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M142.9,154.5L135.9,150.4L142.9,146.4Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="96" cy="74" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="96" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="40" cy="170" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="152" cy="170" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="152" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,101.0 300.0,93.0"/>
+  <path d="M300.0,86.0L304.0,93.0L296.0,93.0Z" fill="var(--accent)"/>
+  <path d="M300.0,108.0L296.0,101.0L304.0,101.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.4,152.1 256.9,162.3"/>
+  <path d="M251.0,166.1L254.7,158.9L259.1,165.6Z" fill="var(--accent)"/>
+  <path d="M278.3,148.3L274.6,155.4L270.2,148.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="327.6,152.1 343.1,162.3"/>
+  <path d="M349.0,166.1L340.9,165.6L345.3,158.9Z" fill="var(--accent)"/>
+  <path d="M321.7,148.3L329.8,148.8L325.4,155.4Z" fill="var(--accent)"/>
+  <circle cx="300" cy="134" r="24" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CCP</text>
+  <circle cx="300" cy="68" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="236" cy="176" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="236" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="364" cy="176" r="16" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="364" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="96" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">facing each other</text>
+  <text x="300" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">facing only the CCP</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and guarantees, and it demands margin.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It is buyer to every seller and seller to every buyer. It nets</text>
+</svg>
+```
 
 It changes your data because your counterparty is no longer the other trader — it's the **CCP**. So you store the clearing house, the clearing member/broker, the netted obligations, and the **margin** the CCP demands (initial + daily variation). Positions in the same contract net down at the CCP, so your gross trades and your cleared/netted exposure differ — both matter and both are stored.
 
@@ -1770,6 +2489,30 @@ Why the engineer cares: the pair's *orientation* determines the direction of eve
 - **EUR → USD** (base → quote): **multiply**. `200 EUR × 1.10 = 220 USD`.
 - **USD → EUR** (quote → base): **divide**. `200 USD ÷ 1.10 = 181.82 EUR`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Multiply from the base euro to dollars, divide from dollars back to euro" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR/USD = 1.10: which way?</text>
+  <rect x="20" y="72" width="100" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR</text>
+  <text x="70" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <rect x="280" y="72" width="100" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">USD</text>
+  <text x="330" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">quote</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,84.0 273.0,84.0"/>
+  <path d="M280.0,84.0L273.0,88.0L273.0,80.0Z" fill="var(--accent)"/>
+  <text x="200" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">multiply by 1.10</text>
+  <text x="200" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 EUR becomes 220 USD</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,122.0 127.0,122.0"/>
+  <path d="M120.0,122.0L127.0,118.0L127.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="114" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">divide by 1.10</text>
+  <text x="200" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 USD becomes 181.82 EUR</text>
+  <rect x="20" y="172" width="360" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Inverted: 200 EUR / 1.10 = 181.82 "USD"</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">should be 220, off by 1.10 squared = 1.21</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Plausible number, no error thrown.</text>
+</svg>
+```
+
 The trap is doing it the other way — dividing when you should multiply — which gives `200 / 1.10 = 181.82` "USD" that's actually wrong by a factor of the rate squared (about 1.21x off). It looks like a plausible number, which is exactly why it survives to production.
 
 Rule of thumb: to convert *from the base*, multiply by the rate; to convert *to the base*, divide. Always check which currency is the base before touching the arithmetic.
@@ -1851,6 +2594,32 @@ The engineering risks are all about **direction and consistency**:
 - Both legs should come from the **same snapshot/source** (same timestamp), or you're mixing rates from different moments.
 - Round only at the **end**, to the target currency's minor unit — not at each intermediate step, which accumulates error.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Chaining euro to dollar and dollar to yen gives the euro yen cross rate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR/JPY as a cross through USD</text>
+  <rect x="14" y="74" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR</text>
+  <rect x="158" y="74" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">USD</text>
+  <rect x="302" y="74" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JPY</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,90.0 151.0,90.0"/>
+  <path d="M158.0,90.0L151.0,94.0L151.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,90.0 295.0,90.0"/>
+  <path d="M302.0,90.0L295.0,94.0L295.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">EUR/USD</text>
+  <text x="272" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">USD/JPY</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,106.0 56.0,134.0 344.0,134.0 344.0,113.0"/>
+  <path d="M344.0,106.0L348.0,113.0L340.0,113.0Z" fill="var(--accent)"/>
+  <text x="200" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">EUR/JPY cross</text>
+  <text x="200" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both legs from one snapshot</text>
+  <text x="24" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1. Middle currency must match: EUR to USD, USD to JPY.</text>
+  <text x="24" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2. Full precision in between.</text>
+  <text x="24" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3. Round once, at JPY, which has 0 decimals.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Invert one leg and the cross is wildly wrong.</text>
+</svg>
+```
+
 Practically: model each leg as a directional `Rate(from, to)`, chain them with a `convert` that enforces currency matching (EUR→USD→JPY), keep intermediate values in exact decimal at full precision, and stamp the composite with the source snapshot. Never eyeball-multiply two rates without checking each one's orientation.
 
 ### Q9. Trade currency vs settlement currency — how can they differ and why store both?
@@ -1859,6 +2628,35 @@ Practically: model each leg as a directional `Rate(from, to)`, chain them with a
 - **Settlement currency** — the currency you actually pay or receive.
 
 They can differ: a trade priced in one currency may, by agreement, settle in another (converted at an agreed FX rate). For example a deal denominated in EUR but settled in USD.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A deal priced in euro drives P&amp;L, and is converted to dollars that drive the cash movement" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Priced in EUR, settled in USD</text>
+  <rect x="14" y="60" width="120" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade currency</text>
+  <text x="74" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">EUR</text>
+  <rect x="266" y="60" width="120" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Settlement ccy</text>
+  <text x="326" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">USD</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,82.0 259.0,82.0"/>
+  <path d="M266.0,82.0L259.0,86.0L259.0,78.0Z" fill="var(--accent)"/>
+  <text x="200" y="74" text-anchor="middle" font-size="11.5" fill="var(--accent)">agreed FX rate</text>
+  <text x="200" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rate, direction,</text>
+  <text x="200" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timestamp stored</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,104.0 74.0,135.0"/>
+  <path d="M74.0,142.0L70.0,135.0L78.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,104.0 326.0,135.0"/>
+  <path d="M326.0,142.0L322.0,135.0L330.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="142" width="120" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="161" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P&amp;L and how the</text>
+  <text x="74" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">position is held</text>
+  <rect x="266" y="142" width="120" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326" y="161" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cash movement in</text>
+  <text x="326" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the USD nostro</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">them, which audit and reconciliation need.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One currency column would lose the conversion between</text>
+</svg>
+```
 
 Store both because they answer different questions and drive different systems:
 - Trade currency drives PnL and how the position is denominated.
@@ -2069,6 +2867,30 @@ Three reasons it fails as a key:
 
 The axis that matters: **granularity**. ISIN identifies the *security*; FIGI can go down to a specific *exchange listing* of that security. CUSIP/SEDOL are *regional*. Ticker is *local and unstable*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="One security has one ISIN and several listings, each with its own FIGI and ticker" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each identifier points at</text>
+  <rect x="120" y="34" width="160" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The security</text>
+  <text x="200" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,78.0 200.0,94.0 100.0,94.0 100.0,105.0"/>
+  <path d="M100.0,112.0L96.0,105.0L104.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,94.0 300.0,94.0 300.0,105.0"/>
+  <path d="M300.0,112.0L296.0,105.0L304.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="112" width="140" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="130" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Listing on venue A</text>
+  <text x="100" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own FIGI</text>
+  <text x="100" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a local ticker</text>
+  <rect x="230" y="112" width="140" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="130" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Listing on venue B</text>
+  <text x="300" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own FIGI</text>
+  <text x="300" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a local ticker</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CUSIP: US and Canada. SEDOL: UK and Ireland, plus others.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Map every id to one canonical id of your own.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tickers are reused, so they are the unstable one.</text>
+</svg>
+```
+
 **Engineer angle:** you'll ingest all of these from different feeds for the *same* instrument. None is present in every feed, and licensing differs (ISIN/CUSIP are licensed; FIGI is open). So none can be *your* primary key. They're all columns in your mapping table pointing at one internal canonical id.
 
 ### Q3. What is an ISIN and how is it structured?
@@ -2076,6 +2898,37 @@ The axis that matters: **granularity**. ISIN identifies the *security*; FIGI can
 An **ISIN** (International Securities Identification Number, ISO 6166) is the closest thing to a global standard instrument id: 12 characters, globally unique per security.
 
 Structure: a **2-letter country code** + a **9-character national identifier** + a **1-digit check digit** (Luhn-style). Example shape: `US` + `<9-char CUSIP>` + `<check>`. The check digit lets you validate an ISIN's *format* cheaply before you trust it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Two country letters, a nine character national identifier and one check digit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The 12 characters of an ISIN</text>
+  <rect x="20" y="60" width="30" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">U</text>
+  <rect x="50" y="60" width="30" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <rect x="80" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="110" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="140" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="170" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="200" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="230" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="260" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="290" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="320" y="60" width="30" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="350" y="60" width="30" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="365.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">#</text>
+  <text x="50" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">country</text>
+  <text x="215" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">national identifier</text>
+  <text x="362" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">check</text>
+  <text x="50" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 letters</text>
+  <text x="215" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9 characters: a CUSIP for a US security</text>
+  <text x="362" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 digit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="362.0,114.0 362.0,92.0"/>
+  <text x="200" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The check digit tests the format cheaply on ingest.</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on many exchanges under different tickers.</text>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It names the security, not a listing: one ISIN can trade</text>
+</svg>
+```
 
 Two things engineers must internalise:
 
@@ -2100,6 +2953,39 @@ They're different axes and you need both:
 
 - One legal entity (one LEI) issues *many* instruments (many ISINs) — a company issues equity plus several bonds.
 - A trade references an **instrument** (ISIN/canonical id) *and* a **counterparty** (LEI). Two foreign keys, two different reference tables.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="One legal entity issues several instruments, and a trade references an instrument and a counterparty" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LEI says who, ISIN says what</text>
+  <rect x="14" y="88" width="104" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66" y="107" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Issuer</text>
+  <text x="66" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one LEI</text>
+  <rect x="158" y="44" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="208.0" y="63.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Equity: ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,110.0 138.0,110.0 138.0,59.0 151.0,59.0"/>
+  <path d="M158.0,59.0L151.0,63.0L151.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="158" y="95" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="208.0" y="114.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Bond: ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,110.0 138.0,110.0 138.0,110.0 151.0,110.0"/>
+  <path d="M158.0,110.0L151.0,114.0L151.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="158" y="146" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="208.0" y="165.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Bond: ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,110.0 138.0,110.0 138.0,161.0 151.0,161.0"/>
+  <path d="M158.0,161.0L151.0,165.0L151.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="298" y="88" width="88" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,110.0 265.0,110.0"/>
+  <path d="M258.0,110.0L265.0,106.0L265.0,114.0Z" fill="var(--accent)"/>
+  <text x="278" y="84" text-anchor="middle" font-size="11.5" fill="var(--accent)">what</text>
+  <rect x="282" y="170" width="104" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334" y="189" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Counterparty</text>
+  <text x="334" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own LEI</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="342.0,132.0 342.0,163.0"/>
+  <path d="M342.0,170.0L338.0,163.0L346.0,163.0Z" fill="var(--accent)"/>
+  <text x="350" y="154" text-anchor="start" font-size="11.5" fill="var(--accent)">who</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two reference tables, two foreign keys on the trade.</text>
+</svg>
+```
 
 **Engineer angle:** model entities and instruments as separate reference-data domains — an `instruments` table (keyed on your canonical instrument id, mapping to ISIN/CUSIP/ticker...) and a `counterparties`/`issuers` table (keyed on your canonical entity id, mapping to LEI). Regulators (MiFID II/EMIR trade reporting) require LEIs on reportable trades, so the entity master is not optional. Conflating instrument and entity identity is a schema smell.
 
@@ -2135,7 +3021,7 @@ CREATE TABLE instrument_xref (
   instrument_id   BIGINT REFERENCES instrument(instrument_id),
   id_type         TEXT NOT NULL,          -- ISIN | CUSIP | SEDOL | FIGI | TICKER
   id_value        TEXT NOT NULL,
-  venue           TEXT,                   -- MIC for venue-scoped ids (ticker/FIGI)
+  venue           TEXT NOT NULL DEFAULT '', -- MIC for venue-scoped ids (ticker/FIGI), else ''
   valid_from      DATE NOT NULL,
   valid_to        DATE,                   -- NULL = still current
   PRIMARY KEY (id_type, id_value, venue, valid_from)
@@ -2162,6 +3048,32 @@ Not by string-matching your `instrument` rows on `ACME`. You resolve through the
 **What breaks without a master:** if trades and positions are keyed on the ticker string, the day `ACME` is reassigned, every historical row for the *old* Acme now reads as belonging to the *new* Acme. Positions merge two unrelated companies; PnL is nonsense; and there's no clean migration because the strings are genuinely identical.
 
 **How the master prevents it:** business data is keyed on a stable `instrument_id`, and the ticker lives in an **effective-dated** `instrument_xref` row. Old-Acme is `instrument_id = 1` with `ticker='ACME'` `valid_to = 2026-03-01`; new-Acme is `instrument_id = 2` with `ticker='ACME'` `valid_from = 2026-03-02`. Resolution is date-scoped, so trades booked before the cutover still resolve to id 1 and after to id 2. History is preserved.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The ticker ACME maps to instrument 1 until 1 March 2026 and to instrument 2 from 2 March" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME is reassigned to another company</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Ticker 'ACME' over time</text>
+  <rect x="14" y="52" width="182" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instrument_id 1</text>
+  <rect x="204" y="52" width="182" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="295.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instrument_id 2</text>
+  <text x="105" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">old Acme</text>
+  <text x="295" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new Acme</text>
+  <text x="192" y="118" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">valid_to 2026-03-01</text>
+  <text x="208" y="118" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">valid_from 2026-03-02</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,46.0 200.0,124.0"/>
+  <rect x="44" y="154" width="122" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">earlier trade</text>
+  <rect x="234" y="154" width="122" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="295.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">later trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,154.0 105.0,133.0"/>
+  <path d="M105.0,126.0L109.0,133.0L101.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,154.0 295.0,133.0"/>
+  <path d="M295.0,126.0L299.0,133.0L291.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Keyed on the string, both companies would merge.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Resolve by ticker and trade date and history stays put.</text>
+</svg>
+```
 
 **Engineer angle:** this single scenario is the entire justification for a canonical id plus effective-dated mapping. If an interviewer asks "why not just store the ticker," this is the answer to give.
 
@@ -2348,6 +3260,40 @@ Because it's the cardinality that a naive schema gets wrong, and getting it wron
 
 A single order for 1000 shares rarely fills all at once. The market provides liquidity in pieces:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="An order for 1000 shares fills in three pieces that add up to one trade" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One order, three fills, one trade</text>
+  <rect x="10" y="86" width="112" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="107.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order</text>
+  <text x="66.0" y="123.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1000 at limit 50</text>
+  <rect x="158" y="38" width="98" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="55.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 1</text>
+  <text x="207.0" y="71.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">400 @ 49.98</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,110.0 154.0,63.8"/>
+  <path d="M158.0,58.0L157.3,66.0L150.7,61.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,58.0 288.0,104.2"/>
+  <path d="M292.0,110.0L284.7,106.5L291.3,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="158" y="91" width="98" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="108.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 2</text>
+  <text x="207.0" y="124.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">350 @ 49.99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,110.0 151.0,110.8"/>
+  <path d="M158.0,111.0L150.9,114.8L151.1,106.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,111.0 285.0,110.2"/>
+  <path d="M292.0,110.0L285.1,114.2L284.9,106.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="158" y="144" width="98" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="161.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 3</text>
+  <text x="207.0" y="177.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">250 @ 50.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,110.0 154.1,158.2"/>
+  <path d="M158.0,164.0L150.8,160.4L157.4,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,164.0 288.1,115.8"/>
+  <path d="M292.0,110.0L291.4,118.0L284.8,113.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="292" y="86" width="98" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="107.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade</text>
+  <text x="341.0" y="123.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1000, avg 49.99</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Filled quantity and average price are derived from the fills.</text>
+</svg>
+```
+
 ```
 Order: BUY 1000 ACME @ limit 50
   ├─ Fill 1:  400 @ 49.98
@@ -2444,6 +3390,41 @@ Key points at the right altitude:
 
 Intent to done deal:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="An order goes to the exchange over FIX and comes back as execution reports, fills and a trade" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From intent to done deal</text>
+  <rect x="14" y="30" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trader or algo</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,58.0 84.0,81.0"/>
+  <path d="M84.0,88.0L80.0,81.0L88.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="77" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1. places</text>
+  <rect x="14" y="88" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order (intent)</text>
+  <rect x="282" y="88" width="106" height="104" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Broker or</text>
+  <text x="335" y="138" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">exchange</text>
+  <text x="335" y="160" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">matches it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,103.0 275.0,103.0"/>
+  <path d="M282.0,103.0L275.0,107.0L275.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="218" y="96" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">2. NewOrderSingle</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,177.0 161.0,177.0"/>
+  <path d="M154.0,177.0L161.0,173.0L161.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="218" y="170" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3. ExecutionReports</text>
+  <rect x="14" y="162" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fills</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,192.0 84.0,215.0"/>
+  <path d="M84.0,222.0L80.0,215.0L88.0,215.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="211" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">4. aggregate into</text>
+  <rect x="14" y="222" width="140" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="241.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,237.0 225.0,237.0"/>
+  <path d="M232.0,237.0L225.0,241.0L225.0,233.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="232" y="222" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="241.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Middle, back office</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Messages 2 and 3 typically travel over FIX.</text>
+</svg>
+```
+
 ```
 Trader / algo
    │  places
@@ -2484,7 +3465,7 @@ avg_price = Σ(fill.quantity × fill.price) / Σ(fill.quantity)
 
 Fills: (400 @ 49.98), (350 @ 49.99), (250 @ 50.00)
      = (400·49.98 + 350·49.99 + 250·50.00) / 1000
-     = 49.9895
+     = 49.9885
 ```
 
 A simple average of 49.98, 49.99, 50.00 would be *wrong* — it ignores that the 400-share fill carries more weight.
@@ -2507,6 +3488,31 @@ Both are valid; what matters is that the convention is explicit and consistent, 
 ### Q12. Design order-state tracking as an event stream rather than a status column.
 
 Instead of a mutable `order.status`, record an append-only stream of order events and derive state:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Filled quantity steps up with each fill event until it reaches the ordered quantity" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order state is a fold over its events</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,50.0 56.0,186.0 386.0,186.0"/>
+  <text x="56" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">filled quantity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="56.0,66.0 386.0,66.0"/>
+  <text x="64" y="60.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ordered: 1000</text>
+  <text x="183.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">400</text>
+  <text x="249.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">750</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,186.0 150.0,186.0 150.0,138.0 216.0,138.0 216.0,96.0 282.0,96.0 282.0,66.0 348.0,66.0"/>
+  <text x="84" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">PLACED</text>
+  <text x="84" y="216" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">seq 1</text>
+  <text x="150" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+400</text>
+  <text x="150" y="216" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">seq 2</text>
+  <text x="216" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+350</text>
+  <text x="216" y="216" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">seq 3</text>
+  <text x="282" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+250</text>
+  <text x="282" y="216" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">seq 4</text>
+  <text x="348" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">FILLED</text>
+  <text x="348" y="216" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">seq 5</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PARTIALLY_FILLED while the sum is between 0 and 1000.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">FILLED once the fills add up to the ordered quantity.</text>
+</svg>
+```
 
 ```
 order_event (order_id, seq, event_type, qty, price, at)
@@ -2536,6 +3542,45 @@ Think event vs its payload. One execution produces one fill (a quantity/price). 
 
 FIX sessions resend on sequence gaps and can redeliver, so the same execution report may arrive more than once. Double-processing means double-booked fills — inflated positions and broken PnL.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A repeated execution report is caught by its execution id and does not create a second fill" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A resent execution report books nothing</text>
+  <text x="64" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FIX feed</text>
+  <rect x="14" y="50" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exec id A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,65.0 145.0,65.0"/>
+  <path d="M152.0,65.0L145.0,69.0L145.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="92" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exec id B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,107.0 145.0,107.0"/>
+  <path d="M152.0,107.0L145.0,111.0L145.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="134" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="64.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A, resent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,149.0 145.0,149.0"/>
+  <path d="M152.0,149.0L145.0,153.0L145.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="152" y="50" width="96" height="114" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="96" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seen this</text>
+  <text x="200" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">exec id?</text>
+  <text x="336" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill rows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,65.0 283.0,65.0"/>
+  <path d="M290.0,65.0L283.0,69.0L283.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268" y="59" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="290" y="50" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fill A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,107.0 283.0,107.0"/>
+  <path d="M290.0,107.0L283.0,111.0L283.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268" y="101" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="290" y="92" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fill B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="248.0,149.0 283.0,149.0"/>
+  <path d="M290.0,149.0L283.0,153.0L283.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268" y="143" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="296" y="153" text-anchor="start" font-size="11.5" fill="var(--accent)">no-op</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A unique constraint on the execution id enforces it.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without it, the resend inflates the position.</text>
+</svg>
+```
+
 Design:
 
 - **Dedupe on a business key.** Each execution report carries an execution id (a business identifier). Persist a *seen-keys* set; on a repeat, no-op. Do **not** dedupe on a transport/sequence number alone — reconnects renumber.
@@ -2548,6 +3593,32 @@ Design:
 ### Q15. Model an order that gets amended or cancelled without losing history.
 
 Never mutate the order row. Represent amends and cancels as **new events** in the order's stream:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Four order events, showing that the 400 filled shares stay while the remaining 600 are amended then cancelled" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Amend and cancel touch only the unfilled part</text>
+  <text x="10" y="53" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1 PLACED</text>
+  <rect x="128" y="34" width="260" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="53.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1000 working, limit 50</text>
+  <text x="10" y="93" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2 PARTIAL_FILL</text>
+  <rect x="128" y="74" width="104.0" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="93.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 @ 49.98</text>
+  <rect x="232.0" y="74" width="156.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="93.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">600 left, limit 50</text>
+  <text x="10" y="133" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3 AMEND</text>
+  <rect x="128" y="114" width="104.0" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 @ 49.98</text>
+  <rect x="232.0" y="114" width="156.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">600 left, limit 49.99</text>
+  <text x="10" y="173" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">4 CANCEL</text>
+  <rect x="128" y="154" width="104.0" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 @ 49.98</text>
+  <rect x="232.0" y="154" width="156.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="310.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">600 cancelled</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The 400 already filled remain a real trade.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each change is a new event, so the history survives.</text>
+</svg>
+```
 
 ```
 order_event (order_id, seq, event_type, ...)
@@ -2681,6 +3752,47 @@ Executed ──► Confirmed ──► Cleared ──► Settled
 
 **T+2** means settlement is due **2 business days after the trade date** (T). Many markets have moved to **T+1** (one business day). It's the gap between when you *agree* the trade and when cash and securities actually move.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A trade on Friday 3 July 2026 settles on Tuesday, or Wednesday if Monday is a holiday" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T+2 counts business days, not days</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Normal week</text>
+  <rect x="14" y="50" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Fri 3</text>
+  <text x="44" y="85" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <rect x="76" y="50" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="106" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Sat 4</text>
+  <rect x="138" y="50" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="168" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Sun 5</text>
+  <rect x="200" y="50" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Mon 6</text>
+  <text x="230" y="85" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+1</text>
+  <rect x="262" y="50" width="60" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="292" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Tue 7</text>
+  <text x="292" y="85" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+2</text>
+  <rect x="324" y="50" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354" y="67" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Wed 8</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Monday is a market holiday</text>
+  <rect x="14" y="132" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Fri 3</text>
+  <text x="44" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <rect x="76" y="132" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="106" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Sat 4</text>
+  <rect x="138" y="132" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="168" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Sun 5</text>
+  <rect x="200" y="132" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="230" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Mon 6</text>
+  <text x="230" y="167" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">holiday</text>
+  <rect x="262" y="132" width="60" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Tue 7</text>
+  <text x="292" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+1</text>
+  <rect x="324" y="132" width="60" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="354" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Wed 8</text>
+  <text x="354" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+2</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Adding 2 calendar days would land on Sunday 5 July.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed days do not count.</text>
+</svg>
+```
+
 You can't compute it as `trade_date + INTERVAL '2 days'` because:
 
 - It's **business** days, so it skips weekends.
@@ -2706,6 +3818,38 @@ Analogy: clearing is agreeing and guaranteeing the bill and working out the net;
 
 A **CCP (central counterparty)** is a clearing house that **interposes itself** between the two sides of a trade after execution: it becomes the buyer to every seller and the seller to every buyer (a process called novation).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Before clearing buyer and seller face each other, after clearing each faces only the CCP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The CCP steps between the two sides</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">At execution</text>
+  <rect x="14" y="50" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buyer</text>
+  <rect x="296" y="50" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="111.0,66.0 289.0,66.0"/>
+  <path d="M296.0,66.0L289.0,70.0L289.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M104.0,66.0L111.0,62.0L111.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="59" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">each carries the other's default risk</text>
+  <text x="14" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After clearing (novation)</text>
+  <rect x="14" y="124" width="90" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buyer</text>
+  <rect x="162" y="124" width="76" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CCP</text>
+  <rect x="296" y="124" width="90" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seller</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="111.0,142.0 155.0,142.0"/>
+  <path d="M162.0,142.0L155.0,146.0L155.0,138.0Z" fill="var(--accent)"/>
+  <path d="M104.0,142.0L111.0,138.0L111.0,146.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="245.0,142.0 289.0,142.0"/>
+  <path d="M296.0,142.0L289.0,146.0L289.0,138.0Z" fill="var(--accent)"/>
+  <path d="M238.0,142.0L245.0,138.0L245.0,146.0Z" fill="var(--accent)"/>
+  <text x="112" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">seller to the buyer</text>
+  <text x="288" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buyer to the seller</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If one side defaults, the CCP still makes the other whole.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Members post margin to cover the risk the CCP takes on.</text>
+</svg>
+```
+
 Two risk benefits:
 
 - **Counterparty-default insulation** — you no longer face the original counterparty's default risk; you face the CCP, which guarantees settlement. If the far side defaults, the CCP still makes you whole.
@@ -2718,6 +3862,38 @@ The CCP manages the residual risk with **margin/collateral** posted by members a
 ### Q5. What is DVP and what risk does it eliminate?
 
 **DVP (delivery-versus-payment)** is a settlement mechanism where the **delivery of securities and the payment of cash happen simultaneously — or neither happens.** The two legs are atomically linked.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Without DVP cash can leave while the securities never arrive, with DVP the two legs are linked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DVP: both legs move, or neither does</text>
+  <text x="14" y="43" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without DVP</text>
+  <rect x="14" y="52" width="76" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buyer</text>
+  <rect x="310" y="52" width="76" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seller</text>
+  <text x="14" y="135" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With DVP</text>
+  <rect x="14" y="144" width="76" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buyer</text>
+  <rect x="310" y="144" width="76" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,68.0 303.0,68.0"/>
+  <path d="M310.0,68.0L303.0,72.0L303.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash paid</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="310.0,100.0 230.0,100.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="217.0,95.0 227.0,105.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="217.0,105.0 227.0,95.0"/>
+  <text x="154" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">securities stuck</text>
+  <rect x="120" y="138" width="160" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,164.0 303.0,164.0"/>
+  <path d="M310.0,164.0L303.0,168.0L303.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,192.0 97.0,192.0"/>
+  <path d="M90.0,192.0L97.0,188.0L97.0,196.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">securities</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Linking the legs removes principal risk:</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you cannot pay and then not receive.</text>
+</svg>
+```
 
 The risk it eliminates is **principal risk** (a.k.a. Herstatt / settlement risk): the danger that you *pay* and don't *receive*, or *deliver* and don't get *paid*. Without DVP, one leg could complete while the other fails, and you're out the full principal. DVP makes settlement all-or-nothing.
 
@@ -2750,6 +3926,25 @@ Why it matters: they route to different teams and have different fixes. A **fail
 
 **Netting** collapses many gross obligations into a single net figure per counterparty (and often per instrument/currency). If you owe a counterparty 100 and they owe you 70, netting settles a single payment of 30 instead of two gross payments.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 204" role="img" aria-label="Owing 100 and being owed 70 nets to a single payment of 30" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Netting: two payments become one</text>
+  <text x="120" y="57" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">You owe them</text>
+  <rect x="128" y="40" width="250.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="253" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <text x="120" y="95" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">They owe you</text>
+  <rect x="128" y="78" width="175.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="215" y="95" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">70</text>
+  <text x="120" y="141" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Net: you pay</text>
+  <rect x="303.0" y="124" width="75.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="340.5" y="141" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="303.0,104.0 303.0,124.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="378.0,66.0 378.0,124.0"/>
+  <text x="200" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gross 100 and 70 stay on record as booked.</text>
+  <text x="200" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The net 30 is computed from them, and is what settles.</text>
+</svg>
+```
+
 Why it matters:
 
 - **Less movement** — far fewer, smaller cash/securities transfers, reducing settlement risk and cost.
@@ -2761,6 +3956,43 @@ Why it matters:
 ### Q9. Design the settlement state machine.
 
 Model settlement status as explicit states and transitions on the (immutable) trade, not a boolean:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Trades go from executed to confirmed to cleared to settled, with a failed state that can still settle late" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Settlement as a state machine</text>
+  <rect x="8" y="54" width="82" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EXECUTED</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,70.0 105.0,70.0"/>
+  <path d="M112.0,70.0L105.0,74.0L105.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="101.0" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">confirm</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="49.0,86.0 49.0,127.0"/>
+  <path d="M49.0,134.0L45.0,127.0L53.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="112" y="54" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CONFIRMED</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,70.0 215.0,70.0"/>
+  <path d="M222.0,70.0L215.0,74.0L215.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="211.0" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clear</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.0,86.0 156.0,127.0"/>
+  <path d="M156.0,134.0L152.0,127.0L160.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="54" width="72" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CLEARED</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,70.0 311.0,70.0"/>
+  <path d="M318.0,70.0L311.0,74.0L311.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306.0" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settle</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,86.0 258.0,127.0"/>
+  <path d="M258.0,134.0L254.0,127.0L262.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="318" y="54" width="74" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SETTLED</text>
+  <text x="207" y="114" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">due date missed</text>
+  <rect x="8" y="134" width="286" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="151.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FAILED</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="294.0,150.0 355.0,150.0 355.0,93.0"/>
+  <path d="M355.0,86.0L359.0,93.0L351.0,93.0Z" fill="var(--accent)"/>
+  <text x="349" y="120" text-anchor="end" font-size="11.5" fill="var(--accent)">retry</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A fail is not the end: the trade can still settle late.</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow is recorded as an append-only event.</text>
+</svg>
+```
 
 ```
    ┌───────────┐   confirm    ┌───────────┐   clear    ┌─────────┐
@@ -2993,6 +4225,31 @@ So you keep trades append-only and treat position as a **materialised read model
 
 A position is `reduce(trades, seed)` where the seed is a flat, empty holding and each trade updates net quantity and average cost.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Quantity goes 100, 150, 120 and average cost goes 10, 10.33, 10.33 as three trades are applied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Folding three trades into a position</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,176.0 388.0,176.0"/>
+  <text x="10" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">trade</text>
+  <text x="10" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">avg cost</text>
+  <text x="10" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quantity</text>
+  <text x="10" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">held</text>
+  <rect x="104" y="96.0" width="72" height="80.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="140" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <text x="140" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+100 @ 10</text>
+  <text x="140" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="204" y="56.0" width="72" height="120.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="240" y="49.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">150</text>
+  <text x="240" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+50 @ 11</text>
+  <text x="240" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10.33</text>
+  <rect x="304" y="80.0" width="72" height="96.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="340" y="73.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <text x="340" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-30 @ 12</text>
+  <text x="340" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10.33</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The buy at 11 moves the average cost. The sell does not.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The sell realizes 30 × (12 − 10.33) = 50 instead.</text>
+</svg>
+```
+
 ```
 trades for (ACME, portfolio-1), in order:
   +100 @ 10   ->  qty 100, avg cost 10
@@ -3007,7 +4264,9 @@ Buys move the weighted-average cost; sells reduce quantity and *realize* PnL aga
 -- the fold, as a query over the immutable trade log
 SELECT instrument_id,
        SUM(signed_qty)                              AS net_qty,
-       SUM(signed_qty * price) / NULLIF(SUM(signed_qty),0) AS avg_price
+       -- buys only; a buy after a sell needs an ordered, running fold
+       SUM(signed_qty * price) FILTER (WHERE signed_qty > 0)
+         / NULLIF(SUM(signed_qty) FILTER (WHERE signed_qty > 0),0) AS avg_cost
 FROM trades
 WHERE portfolio_id = 'portfolio-1'
 GROUP BY instrument_id;
@@ -3020,6 +4279,24 @@ The engineer angle: this is a `GROUP BY` today, but at scale you don't re-fold a
 **Realized PnL** is profit/loss you *locked in* by closing part of a position — it's a function of trades only. Sell 30 ACME at 12 that you hold at average cost 10.33, and you realize `30 * (12 - 10.33)` regardless of what the price does afterwards.
 
 **Unrealized PnL** is the paper gain/loss on the *open* position at the current mark: `open_qty * (mark_price - avg_cost)`. It is a function of your position **and** the price feed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Realized PnL is a flat line while unrealized PnL rises in a straight line with the mark price" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Only unrealized PnL moves with the mark</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,48.0 40.0,214.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,150.0 388.0,150.0"/>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">PnL</text>
+  <text x="388" y="165" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">mark price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,194.0 384.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,140.0 388.0,140.0"/>
+  <text x="48" y="133.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">realized: locked in</text>
+  <text x="319.2" y="66" text-anchor="end" font-size="11.5" fill="var(--accent)">unrealized</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,146.0 192.0,154.0"/>
+  <text x="198.00000000000006" y="166" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">avg cost 10.33</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Realized: 30 sold × (12 − 10.33), whatever happens next.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Unrealized: open quantity × (mark − average cost).</text>
+</svg>
+```
 
 The one that moves with **zero trades** is unrealized PnL — it changes every time the price ticks, even though you did nothing. That single fact has a big engineering consequence: your PnL number is only as good, and as reproducible, as the mark you used. Two systems can hold identical trades and report different unrealized PnL purely because they marked at different prices or times. So you never store a bare PnL number — you store (or can reconstruct) the position, the mark price, its source, and its timestamp.
 
@@ -3042,7 +4319,7 @@ So the rule is: **never store just the marked value — store the mark's provena
 }
 ```
 
-With source + timestamp you can reproduce, audit, and reconcile the number. Without them, someone asks "why was PnL 1446 and not 1450?" and you have no answer. This is the *accept-and-reconcile* discipline: stamp the price and time you used, proceed, and resolve disagreements downstream.
+With source + timestamp you can reproduce, audit, and reconcile the number. Without them, someone asks "why was market value 1446 and not 1450?" and you have no answer. This is the *accept-and-reconcile* discipline: stamp the price and time you used, proceed, and resolve disagreements downstream.
 
 ### Q6. What is NAV and how does its timing shape the system that computes it?
 
@@ -3088,6 +4365,46 @@ Two building blocks:
 - **Replay to T.** Fold trades whose effective time `<= T`. Because trades are immutable, this is deterministic and repeatable.
 - **Snapshot + delta.** Replaying all history for every as-of query is `O(history)`. Keep periodic snapshots (position as of each night's close) and replay only from the nearest snapshot before T. Cost becomes `O(delta)`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Replaying from the nearest snapshot before T covers far fewer trades than replaying all history" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">As-of T: nearest snapshot plus the delta</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,116.0 381.0,116.0"/>
+  <path d="M388.0,116.0L381.0,120.0L381.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="388" y="150" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,110.0 34.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="48.0,110.0 48.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,110.0 66.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,110.0 82.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,110.0 120.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,110.0 138.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,110.0 152.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,110.0 170.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,110.0 204.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,110.0 222.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,110.0 240.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,110.0 256.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,110.0 286.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,110.0 298.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,110.0 310.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,110.0 340.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="356.0,110.0 356.0,122.0"/>
+  <rect x="97" y="105" width="14" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="181" y="105" width="14" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="265" y="105" width="14" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,90.0 322.0,130.0"/>
+  <text x="322" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <text x="188" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">snapshots, one per night</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,52.0 315.0,52.0"/>
+  <path d="M322.0,52.0L315.0,56.0L315.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="20" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replay everything: O(history)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.0,84.0 315.0,84.0"/>
+  <path d="M322.0,84.0L315.0,88.0L315.0,80.0Z" fill="var(--accent)"/>
+  <text x="264" y="88" text-anchor="end" font-size="11.5" fill="var(--accent)">snapshot + delta: O(delta)</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each tick mark is an immutable trade.</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Folding the same trades up to T always gives the same answer.</text>
+</svg>
+```
+
 A subtlety: there are *two* time axes. **Effective/trade time** (when the trade economically happened) and **system/knowledge time** (when your system learned about it). A trade booked late — learned today, effective last week — means "the position as we understood it last week" differs from "the position as we now know it was last week". That's **bitemporal** modelling. Most correct as-of systems track both, so a late correction doesn't silently rewrite history.
 
 Engineer angle: as-of is not "last-write-wins with a WHERE clause" — it's replay over an immutable, ideally bitemporal, log.
@@ -3111,6 +4428,35 @@ Both answer "what was the cost basis of the shares I just sold?", which drives r
 - **Average cost** keeps a single weighted-average price for the whole holding. Sell 30 and you realize against that one average. Simple: your position row needs `net_qty` + `avg_cost`.
 - **FIFO / lot accounting** keeps each purchase as a separate **lot** (parcel). A sale consumes lots oldest-first (FIFO) — or a specific lot ("specific identification"). Realized PnL depends on *which* lots you relieved.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Average cost sells from one blended pool, FIFO sells from the oldest lot first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sell 30: which cost do you use?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Average cost: one pool</text>
+  <rect x="14" y="50" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sell 30</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,67.0 133.0,67.0"/>
+  <path d="M140.0,67.0L133.0,71.0L133.0,63.0Z" fill="var(--accent)"/>
+  <rect x="140" y="50" width="246" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="263.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all shares at one average cost</text>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FIFO: separate lots</text>
+  <rect x="14" y="126" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sell 30</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,143.0 133.0,143.0"/>
+  <path d="M140.0,143.0L133.0,147.0L133.0,139.0Z" fill="var(--accent)"/>
+  <rect x="140" y="126" width="78" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="179.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lot 1</text>
+  <rect x="224" y="126" width="78" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="263.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lot 2</text>
+  <rect x="308" y="126" width="78" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lot 3</text>
+  <text x="179" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">oldest</text>
+  <text x="347" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">newest</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Average cost needs one row: net quantity and average cost.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lots need a lot table, plus a record of what each sale used.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Realized PnL depends on which lots were used.</text>
+</svg>
+```
+
 The schema consequence is real: average cost is one aggregate row; lot accounting needs a **lot table** — each buy creates a lot, each sell *relieves* lots and records which lots were consumed, so you can reconstruct cost basis per lot.
 
 ```
@@ -3125,7 +4471,7 @@ Engineer angle: the accounting method is a domain requirement that changes your 
 
 Because a mark is a *decision*, not a fact, and finance systems must reproduce every number they ever reported.
 
-The same open position produces different PnL and NAV depending on which price you marked it at — last trade vs mid vs official close, venue A vs venue B, 20:59 vs 21:00. If you store only `mark = 12.05`, and next week someone asks "why was unrealized PnL 1446?", you cannot answer or reproduce it. If you store `{price: 12.05, source: EXCHANGE_X_CLOSE, as_of: 2026-06-30T21:00Z}`, you can.
+The same open position produces different PnL and NAV depending on which price you marked it at — last trade vs mid vs official close, venue A vs venue B, 20:59 vs 21:00. If you store only `mark = 12.05`, and next week someone asks "why was market value 1446?", you cannot answer or reproduce it. If you store `{price: 12.05, source: EXCHANGE_X_CLOSE, as_of: 2026-06-30T21:00Z}`, you can.
 
 This is the same **provenance/lineage** principle that governs the whole domain: every figure must trace back to its source inputs. It also makes reconciliation possible — if your NAV and the administrator's NAV differ, the first question is "which marks did each of us use?", answerable only if both sides stamped source + time.
 
@@ -3162,6 +4508,23 @@ In the data model, direction is just the **sign of the net quantity**:
 - Flat = zero.
 
 This is why you keep quantities **signed** and let the fold produce a signed net, rather than tracking "buys" and "sells" as separate positive buckets. A buy is `+qty`, a sell is `-qty`; sum them and the sign tells you the direction.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A long position gains as the mark rises above cost and a short position gains as it falls below" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signed quantity gives PnL its direction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,48.0 34.0,202.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,124.0 388.0,124.0"/>
+  <text x="34" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unrealized PnL</text>
+  <text x="388" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">mark price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,194.0 346.0,54.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="66.0,54.0 346.0,194.0"/>
+  <text x="310" y="64" text-anchor="end" font-size="11.5" fill="var(--accent)">long, +120</text>
+  <text x="306" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">short, −120</text>
+  <text x="206" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One formula covers both: qty × (mark − cost).</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A negative quantity gains when the price falls.</text>
+</svg>
+```
 
 Two engineer gotchas:
 
@@ -3332,6 +4695,28 @@ They are the **same account seen from two sides** — the confusion is thinking 
 
 If we hold a USD account at Bank X, *we* call it our **nostro**; *Bank X* calls that very same account our **vostro** on their books. Nostro and vostro are viewpoints, not distinct pots of money.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="We call our account at Bank X our nostro, and Bank X calls the same account our vostro" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nostro and vostro: one account, two views</text>
+  <rect x="116" y="40" width="168" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="60" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One USD account</text>
+  <text x="200" y="76" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">held at Bank X</text>
+  <rect x="14" y="128" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Our books</text>
+  <rect x="236" y="128" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank X's books</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,128.0 144.2,90.0"/>
+  <path d="M150.0,86.0L146.5,93.3L142.0,86.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,128.0 255.8,90.0"/>
+  <path d="M250.0,86.0L258.0,86.7L253.5,93.3Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="89" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nostro: ours</text>
+  <text x="89" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">our money, over there</text>
+  <text x="311" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">vostro: yours</text>
+  <text x="311" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your money, here with us</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two names for the same pot of money.</text>
+</svg>
+```
+
 Why it exists: to pay in a currency you don't domestically hold, you keep an account at a bank in that currency's jurisdiction (a nostro), and instruct movements through it.
 
 Engineer angle: nostro accounts are what you run **nostro reconciliation** against — matching your *expected* cash movements against the bank statement of what actually moved. It's cash-side recon: same join+diff, keyed on value date + amount + currency + reference. Getting nostro/vostro backwards in a schema mislabels whose money is whose.
@@ -3366,6 +4751,47 @@ Engineer angle: this is the classic **messy-data** problem in business form. The
 ### Q6. Walk through the stages of a reconciliation pipeline.
 
 Always the same shape, whatever's being reconciled:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Two feeds are normalised, matched, and sorted into matched, unmatched and broken" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The reconciliation pipeline</text>
+  <rect x="4" y="56" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">External feed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,72.0 119.0,72.0"/>
+  <path d="M126.0,72.0L119.0,76.0L119.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="56" width="82" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="167.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normalise</text>
+  <rect x="4" y="132" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Our records</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,148.0 119.0,148.0"/>
+  <path d="M126.0,148.0L119.0,152.0L119.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="132" width="82" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="167.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normalise</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,72.0 218.0,72.0 218.0,104.0 225.0,104.0"/>
+  <path d="M232.0,104.0L225.0,108.0L225.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,148.0 218.0,148.0 218.0,116.0 225.0,116.0"/>
+  <path d="M232.0,116.0L225.0,120.0L225.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="232" y="90" width="58" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="261.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Match</text>
+  <rect x="310" y="40" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">matched</text>
+  <text x="351" y="81" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fields agree</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,110.0 300.0,110.0 300.0,54.0 303.0,54.0"/>
+  <path d="M310.0,54.0L303.0,58.0L303.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="310" y="96" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">unmatched</text>
+  <text x="351" y="137" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">one side only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,110.0 303.0,110.0"/>
+  <path d="M310.0,110.0L303.0,114.0L303.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="310" y="152" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">broken</text>
+  <text x="351" y="193" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fields differ</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,110.0 300.0,110.0 300.0,166.0 303.0,166.0"/>
+  <path d="M310.0,166.0L303.0,170.0L303.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Normalise fixes symbols, dates, signs and scales first.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Unmatched and broken items go to ops.</text>
+</svg>
+```
 
 | Stage | Does |
 |---|---|
@@ -3443,6 +4869,29 @@ Engineer angle: the hard parts are symbology normalisation and idempotent ingest
 
 This is a **quantity break** — key matched (ACME), value disagrees (120 vs 119). Work it as a data problem, not a math problem.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Our system counts a buy of one share that has not yet settled at the custodian" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120 against 119: find the one trade</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your system</text>
+  <rect x="14" y="52" width="174" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all other trades: 119</text>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Custodian</text>
+  <rect x="212" y="52" width="174" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all other trades: 119</text>
+  <rect x="14" y="98" width="174" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="101.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy of 1, not settled</text>
+  <rect x="212" y="98" width="174" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="299.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not there yet</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,142.0 188.0,142.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,142.0 386.0,142.0"/>
+  <text x="101" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <text x="299" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">119</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Timing is the usual cause, shown here as an example.</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A missing trade, a duplicate, a corporate action or</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a wrong symbol mapping can leave the same gap.</text>
+</svg>
+```
+
 Likely causes, roughly in order:
 
 - **Timing.** A trade of yours (a buy of 1, or a sell) hasn't settled yet or settled on a boundary date, so it's in your position but not yet in the custodian's holdings (or vice versa). Most breaks are timing.
@@ -3472,6 +4921,28 @@ Engineer angle: this is the same at-least-once discipline as trade processing (d
 These live in the **normalise** stage and cause most false breaks.
 
 - **Timezones / date rollover.** Their "trade date" is stamped in a different timezone, so a trade near midnight lands on a different calendar day for each side, making it look unmatched. Also **trade date vs settlement date vs value date** — matching on the wrong date field creates spurious timing breaks. Normalise to an explicit `(date, convention, timezone)` before joining.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="A trade near midnight falls on Monday in one timezone and Tuesday in another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trade, two trade dates</text>
+  <text x="10" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Your clock</text>
+  <rect x="92" y="58" width="154" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="246" y="58" width="142" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="10" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Their clock</text>
+  <rect x="92" y="120" width="74" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="166" y="120" width="222" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Monday</text>
+  <text x="317" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tuesday</text>
+  <text x="129" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Monday</text>
+  <text x="300" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tuesday</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="206.0,48.0 206.0,164.0"/>
+  <text x="206" y="42" text-anchor="middle" font-size="11.5" fill="var(--accent)">the trade</text>
+  <text x="246" y="106" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">midnight</text>
+  <text x="166" y="168" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">midnight</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Joined on the raw date, the two records look unmatched.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Normalise date, convention and timezone before joining.</text>
+</svg>
+```
+
 - **Symbology.** They send `ACME.L`; you hold internal id `INST-42`; a third feed uses the ISIN. A reused or renamed ticker matches the *wrong* instrument. Never string-compare symbols — map every external id through the **security master** to your canonical id first. (See ISIN vs CUSIP vs ticker vs FIGI.)
 - **Sign conventions.** A buy is `+100` to you and `-100` (cash out) or an unsigned `100` with a separate B/S flag to them. Match on unaligned signs and everything breaks. Normalise direction to a single signed convention.
 - **Scale.** Pence vs pounds (×100), 2dp vs 4dp price, fees bundled into amount on one side only.
@@ -3528,6 +4999,50 @@ Engineer angle: this is a `GROUP BY age_bucket` over a stateful break table wher
 ### Q16. Spot the domain bug: matching two feeds by stripping symbol suffixes with a regex to decide two rows are the same instrument.
 
 The bug is deciding instrument identity by **string manipulation instead of mapping through the security master**. It looks convenient and is quietly wrong.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A regex turns two different symbols into one, while the security master keeps them apart" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stripping suffixes merges two instruments</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Regex: strip the suffix</text>
+  <rect x="14" y="52" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME</text>
+  <rect x="14" y="86" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME.L</text>
+  <rect x="142" y="52" width="88" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">strip .L</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,65.0 135.0,65.0"/>
+  <path d="M142.0,65.0L135.0,69.0L135.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,99.0 135.0,99.0"/>
+  <path d="M142.0,99.0L135.0,103.0L135.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="152" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME</text>
+  <rect x="14" y="186" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME.L</text>
+  <rect x="142" y="152" width="88" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,165.0 135.0,165.0"/>
+  <path d="M142.0,165.0L135.0,169.0L135.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,199.0 135.0,199.0"/>
+  <path d="M142.0,199.0L135.0,203.0L135.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="186" y="179" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Security</text>
+  <text x="186" y="195" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">master</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,82.0 267.0,82.0"/>
+  <path d="M274.0,82.0L267.0,86.0L267.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="67" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="330.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ACME</text>
+  <text x="330" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a false match</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mapped to canonical ids</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,165.0 267.0,165.0"/>
+  <path d="M274.0,165.0L267.0,169.0L267.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="152" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instrument 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,199.0 267.0,199.0"/>
+  <path d="M274.0,199.0L267.0,203.0L267.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="186" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instrument 2</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The same ticker on two exchanges can be two instruments.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Match on the canonical id, never on the string.</text>
+</svg>
+```
 
 Why it breaks:
 
@@ -3676,7 +5191,7 @@ Engineer angle: `UPDATE accounts SET balance = balance - 100` is the cash equiva
 
 Double-entry is the invariant that **every movement is recorded in two places — a debit and an equal credit — so the total debits always equal the total credits**, and the books always balance.
 
-Money never appears or vanishes; it *moves between accounts*. So paying $100 from your cash account to a counterparty posts two entries: a **credit** (decrease) to your cash account and a **debit** (increase) somewhere on the other side — the entries net to zero across the ledger.
+Money never appears or vanishes; it *moves between accounts*. So paying $100 from your cash account to a counterparty posts two entries: a **credit** (decrease) to your cash account and a **debit** somewhere on the other side (here it clears the payable) — the entries net to zero across the ledger.
 
 ```
 pay $100 to Broker X:
@@ -3736,6 +5251,29 @@ Different networks for moving/instructing money, with different speed, cost, and
 
 The load-bearing subtlety: **SWIFT moves messages, not money.** It's how banks *tell each other* to pay; the actual cash moves through correspondent/nostro relationships and downstream settlement. Treating a SWIFT message as "money has moved" is a domain error.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="A SWIFT message goes straight between banks while cash moves through correspondent accounts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SWIFT moves the message, not the money</text>
+  <rect x="14" y="60" width="84" height="96" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank A</text>
+  <rect x="302" y="60" width="84" height="96" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="98.0,76.0 295.0,76.0"/>
+  <path d="M302.0,76.0L295.0,80.0L295.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SWIFT message: please pay</text>
+  <rect x="140" y="116" width="120" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Correspondent,</text>
+  <text x="200" y="149" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nostro accounts</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,136.0 133.0,136.0"/>
+  <path d="M140.0,136.0L133.0,140.0L133.0,132.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,136.0 295.0,136.0"/>
+  <path d="M302.0,136.0L295.0,140.0L295.0,132.0Z" fill="var(--accent)"/>
+  <text x="200" y="107" text-anchor="middle" font-size="11.5" fill="var(--accent)">the actual cash</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A sent message does not mean the money has moved.</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Confirm settlement before marking the cash delivered.</text>
+</svg>
+```
+
 **ACH** trades speed for cost — batched and cheap, so ideal for high-volume low-urgency payments, but not instant. **Wire** trades cost for speed and finality — individually handled, fast, used when it must arrive now.
 
 Engineer angle: the rail sets your latency and finality expectations, which shape state modelling. A payment isn't "done" when instructed — it's `instructed → in-transit → settled/failed`, and *when* it's truly final differs per rail. Don't mark cash delivered on message send; confirm settlement (and reconcile it via nostro recon).
@@ -3763,6 +5301,36 @@ Engineer angle: "exactly-once" money movement is really **idempotent processing 
 **Nostro reconciliation** matches your **expected** cash movements against the **bank statement** of what actually happened on your nostro account — proving the money that should have moved did move, correctly.
 
 Recall a **nostro** is your account held at another bank (per currency). You *expect* certain credits and debits — settlement cash legs, margin, fees. The bank sends a statement of *actual* movements. Nostro recon joins the two.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Expected movements are lined up with the bank statement, leaving one missing and one unexpected line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nostro recon: expected against actual</text>
+  <text x="86" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your ledger expects</text>
+  <text x="246" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank statement</text>
+  <rect x="14" y="52" width="140" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settlement cash</text>
+  <rect x="178" y="52" width="136" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settlement cash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,69.0 178.0,69.0"/>
+  <text x="320" y="73" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">matched</text>
+  <rect x="14" y="100" width="140" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">margin payment</text>
+  <rect x="178" y="100" width="136" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="246.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,117.0 178.0,117.0"/>
+  <text x="320" y="114" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">break:</text>
+  <text x="320" y="129" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">not made yet</text>
+  <rect x="14" y="148" width="140" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="84.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing</text>
+  <rect x="178" y="148" width="136" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unknown debit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,165.0 178.0,165.0"/>
+  <text x="320" y="162" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">break:</text>
+  <text x="320" y="177" text-anchor="start" font-size="10.5" fill="var(--accent)">urgent</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Match on the payment reference if there is one,</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">else on value date, amount and currency.</text>
+</svg>
+```
 
 It's the **Counterparties, Custody & Reconciliation** join+diff pattern applied to cash:
 
@@ -3817,6 +5385,39 @@ So to convert:
 - **EUR → USD:** multiply by 1.10 (100 EUR = 110 USD).
 - **USD → EUR:** divide by 1.10 (110 USD = 100 EUR).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Euros to dollars multiplies by 1.10, dollars to euros divides, and multiplying instead gives 121" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR/USD = 1.10: which way to apply it</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">EUR to USD</text>
+  <rect x="14" y="46" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 EUR</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,60.0 223.0,60.0"/>
+  <path d="M230.0,60.0L223.0,64.0L223.0,56.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="174" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">× 1.10</text>
+  <rect x="230" y="46" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">110 USD</text>
+  <text x="14" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">USD to EUR</text>
+  <rect x="14" y="100" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">110 USD</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,114.0 223.0,114.0"/>
+  <path d="M230.0,114.0L223.0,118.0L223.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="174" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">÷ 1.10</text>
+  <rect x="230" y="100" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 EUR</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inverted by mistake</text>
+  <rect x="14" y="154" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">110 USD</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,168.0 223.0,168.0"/>
+  <path d="M230.0,168.0L223.0,172.0L223.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="174" y="162" text-anchor="middle" font-size="11.5" fill="var(--accent)">× 1.10</text>
+  <rect x="230" y="154" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="285.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">121 EUR</text>
+  <text x="348" y="172" text-anchor="start" font-size="11.5" fill="var(--accent)">wrong</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">121 instead of 100: off by 1.21×, the rate squared.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing errors, so the mistake is silent.</text>
+</svg>
+```
+
 The **quote-inversion bug** is applying the rate the wrong way — multiplying when you should divide, or using `1/rate` inadvertently. It's a *classic silent bug*: nothing errors, the number just comes out wrong — and it's off by roughly the *square* of the rate (using 1.10 instead of 1/1.10 ≈ 0.909 is off by ~1.21×), so it's not an obvious factor-of-10 you'd spot. Small rates near 1.0 make it especially easy to miss.
 
 Also: **trade currency vs settlement currency can differ**, and a rate has a **source and timestamp** — the same pair differs by venue and snapshot, so store both.
@@ -3840,6 +5441,27 @@ Engineer angle: treat `(rate, base, quote, source, as_of)` as mandatory metadata
 **Funding** is sourcing the cash to meet obligations as they fall due — a settlement cash leg, a margin call, a redemption. **Liquidity** is how readily you can meet those obligations: how much usable cash you have, and how quickly you can turn assets into cash without a costly fire-sale.
 
 They matter because being *wealthy* isn't the same as being *able to pay* — you can hold plenty of assets and still fail an obligation if the cash isn't available in the right currency at the right time (a liquidity/funding shortfall). Bridging a gap is a funding action (borrow, sell, move cash); *liquidity risk* is the danger you can't.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="A total balance split into free cash and cash tied up as margin, unsettled or in transit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Total balance is not available cash</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Total balance</text>
+  <rect x="14" y="50" width="130" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">free to use</text>
+  <rect x="144" y="50" width="82" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">margin</text>
+  <rect x="226" y="50" width="82" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="267.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unsettled</text>
+  <rect x="308" y="50" width="78" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in transit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,100.0 386.0,100.0"/>
+  <text x="265" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tied up: not free to use</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Available balance</text>
+  <rect x="14" y="144" width="130" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">free to use</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative split, for one account in one currency.</text>
+</svg>
+```
 
 As data an engineer serves (you don't compute the risk maths — the treasury/risk engine does), this surfaces as:
 
@@ -3943,6 +5565,44 @@ The engineer angle is that these produce **different data shapes**. Exchange tra
 
 An order book is the two-sided, price-sorted collection of **resting orders** for a single instrument: bids on one side (sorted highest-first), asks on the other (sorted lowest-first). The **top of book** is the best bid and best ask; everything below is **depth**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Price levels for asks and bids, each holding a queue of resting orders" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An order book: price first, then time</text>
+  <text x="100" y="58" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ask, worse</text>
+  <rect x="110" y="40" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="57.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st</text>
+  <rect x="156" y="40" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="202" y="40" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="90" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">best ask</text>
+  <rect x="110" y="72" width="42" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="131.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st</text>
+  <rect x="156" y="72" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="202" y="72" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="154" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">best bid</text>
+  <rect x="110" y="136" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st</text>
+  <rect x="156" y="136" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bid, worse</text>
+  <rect x="110" y="168" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st</text>
+  <rect x="156" y="168" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="202" y="168" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="248" y="168" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,117.0 92.0,117.0"/>
+  <text x="100" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="146.0,117.0 386.0,117.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="318.0,85.0 253.0,85.0"/>
+  <path d="M246.0,85.0L253.0,81.0L253.0,89.0Z" fill="var(--accent)"/>
+  <text x="322" y="82" text-anchor="start" font-size="11.5" fill="var(--accent)">market</text>
+  <text x="322" y="96" text-anchor="start" font-size="11.5" fill="var(--accent)">buy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,210.0 283.0,210.0"/>
+  <path d="M290.0,210.0L283.0,214.0L283.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">arrival order within a level</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A buy takes the best ask first, earliest order first,</text>
+  <text x="200" y="269" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then moves to the next price level.</text>
+</svg>
+```
+
 A workable model:
 
 ```
@@ -4008,6 +5668,29 @@ As you go L1 → L3 the data volume and update rate explode: L1 is a trickle, L3
 
 **Depth** is how much quantity rests at each price level beyond the top of book. It matters because a large order **eats through levels**: you fill the first chunk at the best ask, the next chunk at the second-best (worse) ask, and so on. The average price you achieve is worse than the top-of-book quote — that gap is **slippage / market impact**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A large order fills at successively worse prices so its average price is above the best ask" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A large buy walks up the ask levels</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,52.0 50.0,190.0 388.0,190.0"/>
+  <text x="388" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">quantity bought</text>
+  <text x="50" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <rect x="50" y="160" width="50" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="100" y="130" width="70" height="60" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="170" y="100" width="60" height="90" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="230" y="70" width="80" height="120" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="50.0,110.4 316.0,110.4"/>
+  <text x="320" y="114.38461538461539" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">avg paid</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="100.0,160.0 316.0,160.0"/>
+  <text x="320" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best ask</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="328.0,127.4 328.0,145.0"/>
+  <path d="M328.0,152.0L324.0,145.0L332.0,145.0Z" fill="var(--accent)"/>
+  <path d="M328.0,120.4L332.0,127.4L324.0,127.4Z" fill="var(--accent)"/>
+  <text x="336" y="140.19230769230768" text-anchor="start" font-size="11" fill="var(--accent)">slippage</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A small order fills entirely in the first block.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative levels. Each block is the depth at one price.</text>
+</svg>
+```
+
 So "the price" is size-dependent. A 100-share buy might fill entirely at the top ask; a 1,000,000-share buy walks the book and pays a **volume-weighted** price across several levels.
 
 For an engineer this means: if you're estimating execution cost or building a smart order router, you cannot just read L1 — you must **walk L2 depth** and compute the fill across levels. Modelling a fill as "qty × top-of-book price" understates cost for anything but tiny orders, and that error shows up directly in PnL and TCA (transaction-cost analysis).
@@ -4018,6 +5701,28 @@ A **lit** venue publishes its order book **pre-trade**: everyone can see the res
 
 A **dark** venue (dark pool) does **not** publish pre-trade quotes. Orders rest hidden; a trade prints publicly only **after** it executes. The purpose is to let large ("block") orders trade with less **market impact** — if the whole market saw a huge resting buy, prices would move against it before it filled.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A lit venue shows orders before the trade, a dark venue shows only the print afterwards" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lit and dark: what you see, and when</text>
+  <text x="164" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">before the trade</text>
+  <text x="324" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">after it</text>
+  <text x="14" y="79" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lit</text>
+  <rect x="264" y="54" width="120" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade print</text>
+  <text x="14" y="137" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dark</text>
+  <rect x="264" y="112" width="120" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade print</text>
+  <rect x="64" y="54" width="176" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bids, asks and depth</text>
+  <rect x="64" y="112" width="176" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="152.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">orders rest hidden</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,50.0 252.0,160.0"/>
+  <text x="252" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">execution</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hiding the order lets a large block trade</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with less market impact.</text>
+</svg>
+```
+
 Dark venues are regulated, not illicit; the "dark" refers only to pre-trade opacity. For an engineer the distinction is about **what market data you receive and when**: from lit venues you get a continuous pre-trade quote/depth stream; from dark venues you mostly get **post-trade prints** and little-to-no pre-trade book. Your data model and any fair-value/mark logic must account for the fact that dark liquidity is invisible until it trades.
 
 ### Q9. Distinguish the primary market from the secondary market.
@@ -4025,6 +5730,36 @@ Dark venues are regulated, not illicit; the "dark" refers only to pre-trade opac
 The **primary market** is **issuance**: a company raising capital via an IPO, or an issuer selling a new bond. Cash flows from investors to the **issuer**, and new securities are created.
 
 The **secondary market** is everything after: investors trading those already-issued securities **among themselves**. The issuer gets nothing; ownership just changes hands. The vast majority of daily trading (all the exchange order-book activity) is secondary.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="In the primary market cash goes to the issuer, in the secondary market investors trade with each other" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Primary market and secondary market</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Primary: new securities are created</text>
+  <rect x="14" y="52" width="100" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="64.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Issuer</text>
+  <rect x="286" y="52" width="100" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Investors</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,66.0 121.0,66.0"/>
+  <path d="M114.0,66.0L121.0,62.0L121.0,70.0Z" fill="var(--accent)"/>
+  <text x="200" y="60" text-anchor="middle" font-size="11.5" fill="var(--accent)">cash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,90.0 279.0,90.0"/>
+  <path d="M286.0,90.0L279.0,94.0L279.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new securities</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Secondary: existing ones change hands</text>
+  <rect x="14" y="144" width="100" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Investor</text>
+  <rect x="286" y="144" width="100" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Investor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,158.0 121.0,158.0"/>
+  <path d="M114.0,158.0L121.0,154.0L121.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,182.0 279.0,182.0"/>
+  <path d="M286.0,182.0L279.0,186.0L279.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">existing securities</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The issuer gets nothing from a secondary trade.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The security master entry must exist before that trade.</text>
+</svg>
+```
 
 The engineer angle is that they generate **different data and workflows**. Primary events *create instruments* and reference data — a new bond needs a security-master entry (identifiers, coupon, maturity, par) before it can trade. Secondary trading assumes the instrument already exists and just references it. So a primary issuance is often an **upstream reference-data event** that must land in your security master before any secondary trade can be booked against it; get the sequencing wrong and trades arrive for an instrument your system doesn't know yet.
 
@@ -4048,6 +5783,35 @@ The recurring insight: this is event-sourcing on a hot path — ordered log, per
 ### Q12. What are ticks and lot sizes, and why can't the system ignore them?
 
 A **tick** is the minimum **price** increment an instrument may move by (e.g. 0.01). A **lot size** (or lot / round lot) is the minimum **quantity** increment you can trade in. They constrain different axes: tick = price granularity, lot = quantity granularity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Valid prices sit on a grid of 0.25 and valid quantities on a grid of 100" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tick limits the price, lot limits the size</text>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Price, tick 0.25</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,82.0 370.0,82.0"/>
+  <circle cx="50" cy="82" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="50" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100.00</text>
+  <circle cx="200" cy="82" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100.25</text>
+  <circle cx="350" cy="82" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="350" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100.50</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,77.0 115.0,87.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,87.0 115.0,77.0"/>
+  <text x="110.0" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100.10 rejected</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Quantity, lot 100</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,172.0 370.0,172.0"/>
+  <circle cx="50" cy="172" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="50" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100</text>
+  <circle cx="200" cy="172" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200</text>
+  <circle cx="350" cy="172" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="350" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">300</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,167.0 130.0,177.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,177.0 130.0,167.0"/>
+  <text x="125" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">150 rejected</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Validate both before sending the order to the venue.</text>
+</svg>
+```
 
 They matter because venues **reject** orders that violate them, and because they define the correct **decimal scale** for storage. If a market ticks in 0.25, storing or generating a price of 100.10 is invalid — it can never trade. If lot size is 100, an order for 150 is malformed.
 
@@ -4263,6 +6027,40 @@ A **tick** is a single market-data update — one new quote or one trade print. 
 
 An **OHLC bar** (a "candle") aggregates all ticks in a fixed interval into four numbers — **open, high, low, close** — plus usually volume. A 1-minute bar summarises every tick in that minute; a daily bar summarises the whole session.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="The ticks inside one interval are reduced to open, high, low and close" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many ticks, one OHLC bar</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,136.0 44.0,116.8 58.0,124.8 72.0,91.2 86.0,59.2 100.0,81.6 114.0,72.0 128.0,107.2 142.0,152.0 156.0,164.8 170.0,142.4 184.0,120.0 198.0,97.6 212.0,88.0"/>
+  <circle cx="30" cy="136.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="44" cy="116.8" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="58" cy="124.8" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="72" cy="91.19999999999999" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="86" cy="59.19999999999999" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="100" cy="81.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="114" cy="72.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="128" cy="107.19999999999999" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="142" cy="152.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="156" cy="164.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="170" cy="142.4" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="184" cy="120.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="198" cy="97.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="212" cy="88.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="121" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ticks in one interval</text>
+  <text x="312" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the bar</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="312.0,59.2 312.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="312.0,136.0 312.0,164.8"/>
+  <rect x="299" y="88.0" width="26" height="48.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="334" y="63.19999999999999" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">high</text>
+  <text x="334" y="92.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">close</text>
+  <text x="334" y="140.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">open</text>
+  <text x="334" y="168.8" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">low</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,118.0 277.0,118.0"/>
+  <path d="M284.0,118.0L277.0,122.0L277.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative ticks. Usually a bar carries volume too.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You can build bars from ticks, never ticks from bars.</text>
+</svg>
+```
+
 The relationship is **raw vs aggregate**, and it's a storage/serving trade-off. Tick data is complete but huge — expensive to store and scan. Bars are lossy but compact and answer most questions ("draw a chart," "what was the daily high") far cheaper. So systems typically **keep recent ticks hot, roll them up into bars, and retain bars long-term** while aging out or archiving raw ticks. Choosing the bar interval and retention is a classic engineering decision: match granularity to what consumers actually query, because you can always aggregate ticks into bars but never recover ticks from bars.
 
 ### Q4. Design the storage for a market-data feed you must query for "latest price" and "last 30 days of daily bars."
@@ -4283,6 +6081,51 @@ An **increment (delta)** is an incremental update — "bid moved to 100.05," "ad
 A **snapshot** is a **full point-in-time image** — the entire book, or all current values — with a sequence number. It gives you a known-good base.
 
 You need both because of **recovery and gaps**. Normal operation: load a snapshot, then apply the increment stream from that snapshot's sequence number onward. If you **disconnect or miss an increment** (detected via a sequence-number gap), you can't just resume — the deltas no longer apply to your stale state. You **re-request a fresh snapshot** and replay increments from there.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Increments apply on top of a snapshot until one is missed, then a fresh snapshot is needed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot, increments, and a gap</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Normal running</text>
+  <rect x="14" y="50" width="104" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot, n</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,67.0 133.0,67.0"/>
+  <path d="M140.0,67.0L133.0,71.0L133.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="50" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n+1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,67.0 195.0,67.0"/>
+  <path d="M202.0,67.0L195.0,71.0L195.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="202" y="50" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="224.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n+2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,67.0 257.0,67.0"/>
+  <path d="M264.0,67.0L257.0,71.0L257.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="264" y="50" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,67.0 319.0,67.0"/>
+  <path d="M326.0,67.0L319.0,71.0L319.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="326" y="50" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n+4</text>
+  <text x="286" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lost</text>
+  <text x="348" y="101" text-anchor="middle" font-size="11.5" fill="var(--accent)">gap detected</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="348.0,107.0 348.0,124.0 66.0,124.0 66.0,141.0"/>
+  <path d="M66.0,148.0L62.0,141.0L70.0,141.0Z" fill="var(--accent)"/>
+  <text x="200" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask for a fresh snapshot</text>
+  <rect x="14" y="148" width="104" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot, m</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,165.0 133.0,165.0"/>
+  <path d="M140.0,165.0L133.0,169.0L133.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="148" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">m+1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,165.0 195.0,165.0"/>
+  <path d="M202.0,165.0L195.0,169.0L195.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="202" y="148" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="224.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">m+2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,165.0 257.0,165.0"/>
+  <path d="M264.0,165.0L257.0,169.0L257.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="264" y="148" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="286.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">m+3</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The numbers are sequence numbers. A jump means a gap,</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and later increments no longer fit the state you hold.</text>
+</svg>
+```
 
 This is the same snapshot-plus-delta pattern as order books and event-sourced positions: **snapshot bounds the replay cost, increments carry the live changes**, and sequence numbers let you detect corruption. Tracking and validating those sequence numbers is the part naive implementations skip, and it's exactly what silently corrupts the data.
 
@@ -4325,6 +6168,31 @@ Two disciplines:
 
 - **Never destroy the original.** Model corrections as **new, versioned records**, not in-place overwrites — keep the original *and* the revision, each with its own arrival/effective time. This is bitemporal thinking: the value's *event time* (what instant it describes) is distinct from its *ingestion time* (when you learned it). A late tick has an old event time but a new ingestion time.
 - **Make downstream recomputation possible.** Anything derived from a corrected value (a mark, a bar, a PnL) must be **recomputable** when the correction lands — so those derivations key off event time and can be replayed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Ticks plotted by event time and ingestion time, with a late tick and a correction far above the line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two clocks for every price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,200.0 384.0,200.0"/>
+  <text x="384" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">event time: the instant it describes</text>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ingestion time: when you learned it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,200.0 360.0,65.6"/>
+  <circle cx="70" cy="181.52" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="115" cy="162.62" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="160" cy="143.72" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="205" cy="124.82000000000001" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="250" cy="105.92" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="295" cy="87.02000000000001" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="340" cy="68.12" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="92" cy="74.0" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="104" y="78.0" text-anchor="start" font-size="11.5" fill="var(--accent)">late tick</text>
+  <circle cx="160" cy="100.88000000000001" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="172" y="104.88000000000001" text-anchor="start" font-size="11.5" fill="var(--accent)">correction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="160.0,137.7 160.0,108.9"/>
+  <text x="172" y="167.72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">original, kept</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On-time ticks hug the dashed line. Illustrative.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A correction adds a version, it does not overwrite.</text>
+</svg>
+```
 
 The engineer takeaway: market data is **append-mostly, not append-only-and-final.** Design for revisions from day one — versioned records, event-vs-ingestion time, and replayable derivations — because retrofitting correction handling onto an overwrite-based store is brutal, and silent overwrites destroy the audit trail regulators expect.
 
@@ -4391,6 +6259,32 @@ Reference data changes over time — a counterparty is renamed, an instrument's 
 
 Last-write-wins destroys this: overwriting the row in place keeps only the current value, so historical questions become unanswerable and old trades get **re-decorated with today's attributes**, which is wrong and often non-compliant. A trade booked last year must reconcile and report against the reference data **as it stood then**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Two dated versions of an identifier, with the trade date falling in the older one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reference data is a history of versions</text>
+  <rect x="14" y="74" width="200" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old ISIN</text>
+  <rect x="214" y="74" width="172" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">current ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,126.0 381.0,126.0"/>
+  <path d="M388.0,126.0L381.0,130.0L381.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="388" y="142" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="14" y="142" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">valid_from</text>
+  <text x="214" y="142" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">valid_to</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,50.0 110.0,67.0"/>
+  <path d="M110.0,74.0L106.0,67.0L114.0,67.0Z" fill="var(--accent)"/>
+  <text x="110" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">trade date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,50.0 340.0,67.0"/>
+  <path d="M340.0,74.0L336.0,67.0L344.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="340" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">today</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">As of the trade date:</text>
+  <text x="170" y="172" text-anchor="start" font-size="11.5" fill="var(--accent)">the old ISIN, as it stood then</text>
+  <text x="14" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Last write wins:</text>
+  <text x="170" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">only the current one is left</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Old trades must report against the data of their day.</text>
+</svg>
+```
+
 So model reference data with **effective dating** (`valid_from` / `valid_to`) — versioned rows rather than mutation:
 
 ```sql
@@ -4409,6 +6303,38 @@ Restate: at read time, decorate a trade with **reference data** (instrument attr
 - **Reference side**: resolve attributes from the security master, served through a **cache** (kept fresh by **CDC** so rare changes propagate). Slow-changing, read-hot — perfect for caching.
 - **Market side**: resolve the mark from the **market-data store** — a last-value cache for "current," or a time-series read for "as-of a timestamp." Stamp the result with **source + ts** so the mark is reproducible.
 - **Join at read time**: `trade → instrument_id → (ref attributes) + (latest/as-of price)`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A trade's instrument id is used to look up attributes and a price from two separate stores" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Decorating a trade at read time</text>
+  <rect x="8" y="96" width="104" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="117.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade</text>
+  <text x="60.0" y="133.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">instrument_id</text>
+  <rect x="150" y="46" width="124" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Security master</text>
+  <text x="212" y="84" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">cached, kept</text>
+  <text x="212" y="98" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">fresh by CDC</text>
+  <rect x="150" y="132" width="124" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212" y="154" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market data</text>
+  <text x="212" y="170" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">last value, or</text>
+  <text x="212" y="184" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">as of a time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,120.0 130.0,120.0 130.0,77.0 143.0,77.0"/>
+  <path d="M150.0,77.0L143.0,81.0L143.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,120.0 130.0,120.0 130.0,163.0 143.0,163.0"/>
+  <path d="M150.0,163.0L143.0,167.0L143.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="306" y="82" width="86" height="76" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="349" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <text x="349" y="121" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">attributes</text>
+  <text x="349" y="135" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+ price, with</text>
+  <text x="349" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">source, time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,77.0 290.0,77.0 290.0,106.0 299.0,106.0"/>
+  <path d="M306.0,106.0L299.0,110.0L299.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,163.0 290.0,163.0 290.0,134.0 299.0,134.0"/>
+  <path d="M306.0,134.0L299.0,138.0L299.0,130.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two stores tuned to opposite access patterns,</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">joined on the canonical id, never on a ticker.</text>
+</svg>
+```
 
 Two subtleties that separate senior answers: use **as-of** semantics on *both* sides for historical/reproducible views (attributes and price *as they stood* at the relevant time, not today's), and always return the **price source and timestamp**, not a bare number. The architecture is CQRS end to end — separate stores tuned to opposite access patterns, stitched together on the canonical id, with provenance carried through so the same query is reproducible tomorrow.
 
@@ -4485,6 +6411,32 @@ This is where the whole primer converges. The **positions** folded from immutabl
 
 A **portfolio** — colloquially a **book** — is a managed set of positions grouped for a purpose: a fund, a strategy, a trading desk's holdings. It's the unit a portfolio manager runs, reports on, and is measured on. "The book" is a classic finance false-friend: it means *a portfolio*, **not** a ledger and **not** a DB table.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="One position rolls up into a fund, a strategy, a desk and a client at the same time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One position, several groupings</text>
+  <rect x="140" y="142" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One position</text>
+  <rect x="8" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Legal fund</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,142.0 58.7,72.1"/>
+  <path d="M53.0,68.0L61.0,68.9L56.3,75.3Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="106" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Strategy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.0,142.0 153.9,74.4"/>
+  <path d="M151.0,68.0L157.6,72.7L150.3,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Desk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,142.0 246.1,74.4"/>
+  <path d="M249.0,68.0L249.7,76.0L242.4,72.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,142.0 341.3,72.1"/>
+  <path d="M347.0,68.0L343.7,75.3L339.0,68.9Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each grouping is a view over positions, not a container.</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One table with a single parent could hold only one of these.</text>
+</svg>
+```
+
 Why the distinction matters to an engineer: a portfolio is a **domain grouping**, and the same underlying positions can belong to *overlapping* groupings — by strategy, by legal fund, by desk, by client — simultaneously. If you hard-model "portfolio" as one physical table with a single parent, you can't represent a position that rolls up several ways at once, or a hierarchy of sub-portfolios.
 
 Model it as a **dimension/grouping over positions**, with positions referencing portfolio id(s) and portfolios able to form hierarchies — not as a rigid one-to-one container. And remember positions themselves are **derived** (a fold over trades), so "the book" is a *view* of computed positions grouped a certain way, not a writable table of truth. Getting the vocabulary right keeps your schema from lying to the PMs who live in this language.
@@ -4500,6 +6452,35 @@ You **store** the benchmark series and the portfolio-to-benchmark mapping; you g
 ### Q3. Explain IBOR vs ABOR at a domain level.
 
 They are **two books of record over the same holdings**, optimised for opposite goals.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The same trade events feed a fast intraday book and an official end-of-day book, which are reconciled" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two books, one set of events</text>
+  <rect x="130" y="30" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same trade events</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,58.0 101.4,85.1"/>
+  <path d="M95.0,88.0L99.7,81.4L103.0,88.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,58.0 298.6,85.1"/>
+  <path d="M305.0,88.0L297.0,88.7L300.3,81.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="162" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IBOR</text>
+  <text x="95" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What do I own now?</text>
+  <text x="95" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real time, intraday</text>
+  <text x="95" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provisional prices OK</text>
+  <text x="95" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for portfolio managers</text>
+  <rect x="224" y="88" width="162" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ABOR</text>
+  <text x="305" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What is it worth officially?</text>
+  <text x="305" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">end of day</text>
+  <text x="305" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reconciled, auditable</text>
+  <text x="305" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the basis of the NAV</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,199.0 95.0,214.0 305.0,214.0 305.0,199.0"/>
+  <path d="M305.0,192.0L309.0,199.0L301.0,199.0Z" fill="var(--accent)"/>
+  <path d="M95.0,192.0L99.0,199.0L91.0,199.0Z" fill="var(--accent)"/>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="var(--accent)">reconcile</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IBOR trades authority for speed, ABOR speed for authority.</text>
+</svg>
+```
 
 - **IBOR — Investment Book of Record**: the **real-time, intraday** view. "What do I own right now?" Built for the portfolio manager to make decisions during the day. Timely and position-focused; tolerant of provisional prices and not-yet-fully-reconciled data.
 - **ABOR — Accounting Book of Record**: the **authoritative, end-of-day accounting** view. "What is the official, auditable value of this fund?" Fully reconciled, the basis of the official **NAV** investors transact on.
@@ -4531,6 +6512,36 @@ The **NAV strike** is the daily process that produces the fund's official Net As
 3. **Value** every position (qty × official price, in the right currency, converted at recorded FX rates).
 4. Sum **assets − liabilities** (including accrued income/expenses).
 5. Divide by **shares outstanding** → **per-share NAV**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Five steps after the close turn positions and official prices into a per-share NAV" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The daily NAV strike</text>
+  <rect x="10" y="30" width="208" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Official closing prices</text>
+  <text x="224" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">for every instrument</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,58.0 110.0,65.0"/>
+  <path d="M110.0,72.0L106.0,65.0L114.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="72" width="208" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Corporate actions</text>
+  <text x="224" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">effective that day</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,100.0 110.0,107.0"/>
+  <path d="M110.0,114.0L106.0,107.0L114.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="114" width="208" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Value each position</text>
+  <text x="224" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">qty × price, at recorded FX</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,142.0 110.0,149.0"/>
+  <path d="M110.0,156.0L106.0,149.0L114.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="156" width="208" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Assets − liabilities</text>
+  <text x="224" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">with accrued items</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,184.0 110.0,191.0"/>
+  <path d="M110.0,198.0L106.0,191.0L114.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="198" width="208" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. ÷ shares outstanding</text>
+  <text x="224" y="216" text-anchor="start" font-size="11.5" fill="var(--accent)">= per-share NAV</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Store every input, so the same strike can be run again.</text>
+</svg>
+```
 
 The engineer point: this is a **scheduled end-of-day batch with a hard correctness bar**, not a real-time number. It has clear inputs (positions, official prices, corporate actions, FX), a defined sequence, and a strict output that investors transact on — so it must be **reproducible and auditable**: store which prices, which FX rates, which corporate-action data, and which timestamp fed each strike. If you can't reproduce yesterday's NAV from stored inputs, you can't defend it — and NAV is exactly the number regulators and auditors scrutinise.
 
@@ -4568,6 +6579,33 @@ So: never store a mark as a bare number. Store **(price, source, timestamp, meth
 ### Q9. How do corporate actions feed into NAV, and why are they a headache?
 
 A **corporate action** is an issuer event that changes positions and/or prices: a **dividend** (cash or stock), a **stock split**, a **merger**, a spin-off, a rights issue. They feed NAV because they **alter the holdings or their value** on an **effective date**, and the strike must reflect them: a 2-for-1 split doubles the share count and halves the price; a cash dividend adds cash (or a receivable) and drops the price.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A 2-for-1 split keeps the value and changes its shape, a cash dividend moves value from price to cash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two corporate actions, before and after</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2-for-1 split</text>
+  <rect x="40" y="52" width="50" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="65" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N shares</text>
+  <text x="96" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price P</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,82.0 185.0,82.0"/>
+  <path d="M192.0,82.0L185.0,86.0L185.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="82" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="260" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2N shares</text>
+  <text x="316" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price P/2</text>
+  <text x="200" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same area, same value: twice the shares at half the price.</text>
+  <text x="14" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cash dividend</text>
+  <rect x="20" y="188" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shares at price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,202.0 189.0,202.0"/>
+  <path d="M196.0,202.0L189.0,206.0L189.0,198.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="202" y="188" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lower price</text>
+  <rect x="316" y="188" width="74" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+ cash</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price drops and the fund holds cash or a receivable.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Post each one as a new event on its effective date.</text>
+</svg>
+```
 
 They're a headache for several reasons:
 
@@ -4638,6 +6676,43 @@ CREATE TABLE nav_strike (
 -- plus the inputs that produced it:
 --   position snapshot used, price set (with source+ts per instrument),
 --   FX rates used, corporate-action set applied
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Stored inputs feed the first strike, and a corrected input feeds a second version beside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A strike keeps its inputs and its versions</text>
+  <text x="8" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Stored inputs</text>
+  <rect x="8" y="50" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Positions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,62.0 146.0,62.0"/>
+  <rect x="8" y="82" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Prices + source</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,94.0 146.0,94.0"/>
+  <rect x="8" y="114" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">FX rates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,126.0 146.0,126.0"/>
+  <rect x="8" y="146" width="118" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Corp. actions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,158.0 146.0,158.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,62.0 146.0,184.0 173.0,184.0"/>
+  <path d="M180.0,184.0L173.0,188.0L173.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,88.0 173.0,88.0"/>
+  <path d="M180.0,88.0L173.0,92.0L173.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="180" y="66" width="204" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Original strike</text>
+  <text x="282" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">struck_at: first run</text>
+  <text x="282" y="143" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same fund, same as_of_date</text>
+  <rect x="8" y="190" width="118" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="67.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Corrected input</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="126.0,203.0 173.0,203.0"/>
+  <path d="M180.0,203.0L173.0,207.0L173.0,199.0Z" fill="var(--accent)"/>
+  <rect x="180" y="170" width="204" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="282" y="189" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Restated strike</text>
+  <text x="282" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">struck_at: later run</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A correction adds a row. The original is never updated.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each row keeps its own inputs, so either can be</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">worked out again.</text>
+</svg>
 ```
 
 Key moves: **exact-decimal money** with currency (never float — rounding errors compound and break the number investors transact on); **store every input** (positions, official prices *with source and timestamp*, FX rates, corporate actions) so the strike is a pure function of recorded data; and treat corrections as **new versioned strikes** (`struck_at` in the key), never in-place `UPDATE` — so a restated NAV keeps the original *and* the revision for audit.
@@ -4832,6 +6907,35 @@ INSERT trade_event (trade_id=123, type='CORRECTION', qty_delta=-10,
                     actor='alice', ts=now(), reason='booking error');
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An in-place update leaves only 90, an appended correction leaves 100, minus 10 and who changed it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Change a booked trade from 100 to 90</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">UPDATE in place</text>
+  <rect x="14" y="52" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="59.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">qty 100</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,66.0 133.0,66.0"/>
+  <path d="M140.0,66.0L133.0,70.0L133.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="52" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">qty 90</text>
+  <text x="240" y="63" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no sign it was 100,</text>
+  <text x="240" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">or who changed it</text>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Append a correction</text>
+  <rect x="14" y="128" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BOOK 100</text>
+  <rect x="14" y="160" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CORRECT −10</text>
+  <text x="144" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">original kept</text>
+  <text x="144" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">actor, time, reason</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,158.0 309.0,158.0"/>
+  <path d="M316.0,158.0L309.0,162.0L309.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,142.0 290.0,142.0 290.0,174.0 278.0,174.0"/>
+  <rect x="316" y="144" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">qty 90</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both end at 90. Only the second can explain how.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Downstream systems consume the correction as an event.</text>
+</svg>
+```
+
 Concretely this means: append-only event logs (or bitemporal tables), mandatory `who / when / source` audit columns on every financial record, and full lineage from any output figure back to its inputs. Design it in from day one — bolting immutability onto a mutable schema after a regulator asks is one of the most painful retrofits in the industry.
 
 ### Q5. A junior "fixes" a wrongly-booked trade with `UPDATE trade SET quantity = 90 WHERE id = 123`. Spot the domain bug.
@@ -4855,6 +6959,45 @@ For an engineer these are not abstract compliance words, they're concrete system
 - **Transaction monitoring** — rules/ML flagging unusual patterns (structuring, velocity, geography) and generating alerts/SARs for a human to review.
 - **Immutable records** — every check, every decision, every override, retained for years and reconstructable.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="KYC status moves through four states and the transaction path checks it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KYC is a lifecycle, not a checkbox</text>
+  <rect x="6" y="40" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pending</text>
+  <rect x="90" y="40" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">verified</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,54.0 83.0,54.0"/>
+  <path d="M90.0,54.0L83.0,58.0L83.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="178" y="40" width="98" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="227.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">under_review</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,54.0 171.0,54.0"/>
+  <path d="M178.0,54.0L171.0,58.0L171.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="294" y="40" width="98" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">offboarded</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="276.0,54.0 287.0,54.0"/>
+  <path d="M294.0,54.0L287.0,58.0L287.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Periodic re-verification keeps the status moving.</text>
+  <text x="14" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">On the transaction path</text>
+  <rect x="14" y="134" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,149.0 113.0,149.0"/>
+  <path d="M120.0,149.0L113.0,153.0L113.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="134" width="136" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="188.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">status verified?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,142.0 303.0,142.0"/>
+  <path d="M310.0,142.0L303.0,146.0L303.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="283" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="310" y="126" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="144.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Allowed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="188.0,164.0 188.0,184.0 303.0,184.0"/>
+  <path d="M310.0,184.0L303.0,188.0L303.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="310" y="170" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Blocked</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every check, decision and override is stored with its time.</text>
+</svg>
+```
+
 The engineering theme is the same as everywhere else in this primer: it's a state machine plus an append-only audit trail. The domain bug to avoid is treating KYC as a one-time boolean; it's a lifecycle (`pending → verified → under_review → offboarded`) with periodic re-verification.
 
 ### Q7. Explain MiFID II, EMIR, Dodd-Frank, and Basel in one line each — and what each makes you build.
@@ -4876,6 +7019,36 @@ They sound like synonyms and engineers conflate them, but they serve different r
 
 - **Trade reporting** (e.g. EMIR, Dodd-Frank) — report the *economics of a derivative/trade* to a **trade repository** so regulators can see systemic risk and exposures across the market. Audience: systemic-risk supervisors.
 - **Transaction reporting** (e.g. MiFID II) — report the *details of a transaction* (who, what, when, price, venue, client) to a **regulator** for market-abuse surveillance and best-execution oversight. Audience: conduct/market-abuse supervisors.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A shared trade log feeds separate trade reporting and transaction reporting pipelines" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trade log, two reporting pipelines</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Append-only trade log</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,58.0 106.2,80.8"/>
+  <path d="M100.0,84.0L104.4,77.2L108.1,84.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,58.0 293.8,80.8"/>
+  <path d="M300.0,84.0L291.9,84.3L295.6,77.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="84" width="184" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade reporting</text>
+  <text x="100" y="129" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">EMIR, Dodd-Frank</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,136.0 100.0,155.0"/>
+  <path d="M100.0,162.0L96.0,155.0L104.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="162" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade repository</text>
+  <text x="100" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sees systemic risk</text>
+  <rect x="208" y="84" width="184" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Transaction reporting</text>
+  <text x="300" y="129" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">MiFID II</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,136.0 300.0,155.0"/>
+  <path d="M300.0,162.0L296.0,155.0L304.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="224" y="162" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Regulator</text>
+  <text x="300" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looks for market abuse</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each has its own fields, timeline, identifiers</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and idempotent delivery.</text>
+</svg>
+```
 
 The bite for an engineer: they have **different fields, different timelines, different destinations, and different reference data**, so you can't serve both from one naive feed. The same executed trade may need to go to a trade repository *and* to a national regulator with different schemas and identifiers (LEIs for parties, ISINs/UPIs for instruments). Build them as separate reporting pipelines off a common append-only trade log, each with its own mapping and its own idempotent delivery. Treating "reporting" as one endpoint is the domain bug.
 
@@ -4981,6 +7154,36 @@ Design choices:
 3. **Carry `as_of` on the exposure.** A check against stale exposure is dangerous; stamp what snapshot you checked and have a staleness threshold that fails safe.
 4. **Reserve, don't just read.** For pre-trade, a bare read-then-check races concurrent orders. Reserve the exposure (optimistic/atomic increment per scope key) so two orders can't each pass a limit they'd jointly breach.
 5. **Record every decision.** Pass or fail, append an auditable check event — regulators (and post-mortems) want to see the limit was evaluated.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Two orders each fit under a limit alone but breach it together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why a limit check must reserve</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="300.0,42.0 300.0,186.0"/>
+  <text x="300" y="36" text-anchor="middle" font-size="11.5" fill="var(--accent)">limit</text>
+  <text x="8" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A's check</text>
+  <rect x="84" y="52" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">current exposure</text>
+  <rect x="246" y="52" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="268.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="322" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">passes</text>
+  <text x="8" y="117" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B's check</text>
+  <rect x="84" y="98" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="117.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">current exposure</text>
+  <rect x="246" y="98" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="268.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="322" y="117" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">passes</text>
+  <text x="8" y="163" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Both sent</text>
+  <rect x="84" y="144" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">current exposure</text>
+  <rect x="246" y="144" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="268.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="292" y="144" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="314.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="342" y="163" text-anchor="start" font-size="11.5" fill="var(--accent)">breach</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read then check: both read the same old exposure.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reserve atomically: B's check already counts A, and fails.</text>
+</svg>
+```
 
 The recurring themes tie back to the rest of the primer: derived-and-maintained exposure (event sourcing), per-scope keyed concurrency (ordering per entity), and immutable decision logging (audit trail).
 
@@ -5127,17 +7330,55 @@ Because the number of minor units per currency **varies** and is defined per cur
 |---|---|---|
 | USD, EUR, GBP | 2 (cents/pence) | yes |
 | JPY, KRW | 0 (no minor unit) | ¥100 is just 100 |
-| BHD, KWD, TND | 3 (fils) | 100.000 |
+| BHD, KWD, TND | 3 (fils/millimes) | 100.000 |
 
-Hard-coding 2 corrupts amounts by factors of 100 or 1000. If you store JPY assuming 2 dp, `¥100` becomes `10000` minor units — a 100x error. If you store a 3-dp dinar as 2 dp, you silently drop a digit of precision.
+Hard-coding 2 corrupts amounts by factors of 100 or 10. If you store JPY assuming 2 dp, `¥100` becomes `10000` minor units — a 100x error. If you store a 3-dp dinar as 2 dp, you silently drop a digit of precision.
 
 The right approach: **look up the scale per currency** (from a reference table keyed on the ISO code) and apply *that* scale for storage, display, and rounding. In a minor-units system, `toMinorUnits(amount, currency)` multiplies by `10^exponent(currency)`; in a decimal system, you `setScale(exponent(currency), roundingMode)`. The scale is a property *of the currency*, so it belongs in your currency/reference data, not baked into code as a literal `2`. This is a favourite spot-the-bug: any `amount * 100` or `.setScale(2)` sitting in shared money code is wrong the moment JPY or a 3-dp currency arrives.
 
 ### Q5. Explain rounding for money — why "explicit HALF_EVEN" and not the language default?
 
-Two problems the default hides. First, **there is a default at all, and it varies** — Java's `BigDecimal` division *throws* without a rounding mode, C#/others pick a mode for you, and the "obvious" round-half-up has a subtle flaw. Second, **round-half-up is biased**: it always rounds `.5` upward, so over millions of roundings the total drifts *up*, a systematic error auditors notice.
+Two problems the default hides. First, **there is a default at all, and it varies** — Java's `BigDecimal` division *throws* without a rounding mode when the quotient doesn't terminate, C#/others pick a mode for you, and the "obvious" round-half-up has a subtle flaw. Second, **round-half-up is biased**: it always rounds `.5` upward, so over millions of roundings the total drifts *up*, a systematic error auditors notice.
 
 **HALF_EVEN (banker's rounding)** rounds a half to the nearest *even* digit — `2.5 → 2`, `3.5 → 4` — so halves round up and down roughly equally and the bias cancels over many operations. That's why it's the common default for money.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="Rounding four halves up gives a total that is too high, half-even gives the exact total" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rounding halves: up, or to even</text>
+  <text x="10" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Exact</text>
+  <text x="10" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Half up</text>
+  <text x="10" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Half even</text>
+  <rect x="88" y="34" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="111.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1.5</text>
+  <rect x="88" y="74" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="111.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="88" y="114" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="111.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="142" y="34" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2.5</text>
+  <rect x="142" y="74" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="142" y="114" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="165.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="196" y="34" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="219.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3.5</text>
+  <rect x="196" y="74" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="219.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="196" y="114" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="219.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="250" y="34" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="273.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4.5</text>
+  <rect x="250" y="74" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="273.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="250" y="114" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="273.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="312" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">total 12</text>
+  <text x="312" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">total 14</text>
+  <text x="312" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">total 12</text>
+  <text x="200" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Half up always goes the same way, so totals drift up.</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Half even goes both ways, so the errors cancel.</text>
+</svg>
+```
 
 ```java
 // explicit scale + mode; never rely on the default
@@ -5154,7 +7395,7 @@ Why a ledger beats an `UPDATE account SET balance = balance + 100`:
 
 1. **Built-in consistency check.** Debits = credits is an invariant you can assert after every posting. If they don't balance, you have a bug *and you can detect it immediately*. A mutable balance column has no such self-check.
 2. **Immutable audit trail.** The ledger is append-only; every movement is a permanent, attributable entry. You can reconstruct any past balance and answer "why is it this number" — exactly what regulators demand.
-3. **No lost updates.** `balance = balance + 100` under concurrency races (two reads, two writes, one increment lost). Appending immutable entries and *deriving* the balance sidesteps the whole class of update races.
+3. **No lost updates.** `balance = balance + 100` done as a read then a write in code races (two reads, two writes, one increment lost). Appending immutable entries and *deriving* the balance sidesteps the whole class of update races.
 4. **Money conservation.** Because entries are always paired and balanced, money can't leak; a single-sided balance bump can.
 
 So: **a ledger is an append-only, double-entry log; a balance is derived from it.** That's the model — the mutable balance column is the anti-pattern.
@@ -5164,7 +7405,7 @@ So: **a ledger is an append-only, double-entry log; a balance is derived from it
 Because a balance is a **fold over the account's entries** — the same "derived state" idea as a position over trades. Storing it as a mutable, incremented column trades away everything the entries give you:
 
 - **You lose history.** `balance = 4200` tells you the number, not how it got there. The entries tell you every movement, with actor, time, and source — the audit trail regulation requires.
-- **You invite lost updates.** Concurrent `balance = balance + x` operations race; one increment silently vanishes unless you lock hard, which kills throughput.
+- **You invite lost updates.** Concurrent read-then-write updates race and one increment silently vanishes; doing `balance = balance + x` in one statement is safe but queues every writer on a hot row.
 - **You can't reconstruct or time-travel.** "What was the balance as of last Tuesday?" is a `SUM(entries WHERE ts <= tuesday)` if entries are immutable, and impossible if you only kept the latest scalar.
 - **Corrections corrupt it.** Fixing a wrong balance means another destructive `UPDATE`, erasing evidence.
 
@@ -5240,6 +7481,39 @@ POST txn 'reverse-of-77'  : credit X 100, debit Y 100
 POST txn 'correction-77'  : debit  X  90, credit Y 90
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="The original, a reversal and a corrected transaction all stay in the ledger and leave a net of 90" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Correcting 100 to 90 in a ledger</text>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Transaction</text>
+  <text x="188" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Account X</text>
+  <text x="272" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Account Y</text>
+  <text x="352" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X so far</text>
+  <rect x="10" y="52" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">original 77</text>
+  <text x="188" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debit 100</text>
+  <text x="272" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credit 100</text>
+  <rect x="326" y="52" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="10" y="90" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reverse of 77</text>
+  <text x="188" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credit 100</text>
+  <text x="272" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debit 100</text>
+  <rect x="326" y="90" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,80.0 352.0,90.0"/>
+  <rect x="10" y="128" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">correction 77</text>
+  <text x="188" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debit 90</text>
+  <text x="272" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credit 90</text>
+  <rect x="326" y="128" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">90</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,118.0 352.0,128.0"/>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every row has equal debits and credits, so the books</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">balance after each step.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing was edited: the history shows all three.</text>
+</svg>
+```
+
 Now the original, the reversal, and the corrected posting all survive; debits still equal credits at every step; and the net effect is the intended 90 with a full, attributable history. Immutable + reversing entries is how ledgers stay both correct and auditable.
 
 ### Q11. Model a multi-currency ledger. How do you post an FX transaction without silently mixing currencies?
@@ -5263,6 +7537,43 @@ Each currency balances within itself (USD debits = USD credits; EUR debits = EUR
 
 **Lost update.** Both requests read the same starting balance, each computes `balance + amount` from that stale read, and the second write overwrites the first — so one deposit silently vanishes. With a start of 0 and two $100 deposits, you can end at $100 instead of $200. This is the textbook read-modify-write race, and on money it's a real loss.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Two requests read the same balance and the second write overwrites the first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two $100 deposits, one lost</text>
+  <text x="76" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deposit A</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deposit B</text>
+  <text x="334" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stored balance</text>
+  <rect x="26" y="50" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads 0</text>
+  <rect x="300" y="50" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="150" y="82" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads 0</text>
+  <rect x="300" y="82" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="26" y="114" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes 100</text>
+  <rect x="300" y="114" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="150" y="146" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes 100</text>
+  <rect x="300" y="146" width="68" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The second write came from a stale read: 100, not 200.</text>
+  <text x="14" y="224" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Append instead</text>
+  <rect x="126" y="208" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+100</text>
+  <rect x="194" y="208" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+100</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,221.0 283.0,221.0"/>
+  <path d="M290.0,221.0L283.0,225.0L283.0,217.0Z" fill="var(--accent)"/>
+  <rect x="290" y="208" width="94" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum = 200</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two separate rows, each with its own business key.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">There is no shared number to race on.</text>
+</svg>
+```
+
 Naive fixes and why they fall short:
 
 - **A row lock / `SELECT ... FOR UPDATE`** serialises updates and *is* correct, but it's a contention bottleneck on hot accounts and still keeps a mutable balance with no history.
@@ -5276,6 +7587,37 @@ They're two views of the same immutable entries:
 
 - **Journal** — the **chronological** record: transactions in the order they happened, each a balanced set of entries. "On 2026-07-01, txn 4410: debit X, credit Y." It's the append-only log, time-ordered.
 - **Ledger** — the same entries **organised by account**: all the debits and credits touching account X, from which X's balance is derived. It's the per-account projection.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A journal lists transactions in time order, and a T-account collects the entries that touch one account" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Journal and ledger: the same entries</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Journal: in time order</text>
+  <rect x="14" y="50" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">txn 1</text>
+  <rect x="80" y="50" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="145.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debit X: a</text>
+  <rect x="216" y="50" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credit Y: a</text>
+  <rect x="14" y="84" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">txn 2</text>
+  <rect x="80" y="84" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debit Z: b</text>
+  <rect x="216" y="84" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credit X: b</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,112.0 200.0,133.0"/>
+  <path d="M200.0,140.0L196.0,133.0L204.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep only account X</text>
+  <text x="200" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Account X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,163.0 310.0,163.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,163.0 200.0,214.0"/>
+  <text x="145" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">debits</text>
+  <text x="255" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">credits</text>
+  <text x="145" y="203" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">a</text>
+  <text x="255" y="203" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">b</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Balance of X = debits − credits = a − b.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The ledger is derived from the journal, not stored apart.</text>
+</svg>
+```
 
 Engineering translation: the **journal is your event log** (source of truth, append-only, time-ordered), and the **ledger is a read model** (group the entries by account). You don't store them as two independent sources that could disagree — the ledger view is *derived* from the journal, exactly like a position is derived from the trade log.
 
@@ -5293,6 +7635,36 @@ balance(acct, T) = snapshot(acct, S<=T).balance
                  + SUM(entries WHERE acct AND S < ts <= T)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" role="img" aria-label="A historical balance starts from the last snapshot before T and adds only the later entries up to T" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Balance as of T: snapshot plus delta</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,92.0 381.0,92.0"/>
+  <path d="M388.0,92.0L381.0,96.0L381.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="376" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <circle cx="28" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="52" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="76" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="100" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="124" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="148" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="172" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="222" cy="92" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="246" cy="92" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="270" cy="92" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="326" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="350" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <rect x="190" y="72" width="14" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="197" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">snapshot S</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="298.0,62.0 298.0,112.0"/>
+  <text x="298" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <text x="100" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">already in the snapshot</text>
+  <text x="246" y="62" text-anchor="middle" font-size="11.5" fill="var(--accent)">sum these</text>
+  <text x="348" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">after T</text>
+  <text x="200" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">balance(T) = snapshot(S) + entries after S, up to T</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lose a snapshot and you rebuild it from the entries.</text>
+</svg>
+```
+
 Key properties this preserves: the ledger stays **append-only** (snapshots are a cache, not a mutation of history); you can still reconstruct any as-of balance; and you can rebuild snapshots from the log if they're ever wrong or lost. Two "as-of"s may matter — *valid time* (when the entry applies) vs *transaction time* (when it was recorded) — for late corrections; a bitemporal ledger keeps both so a backdated correction doesn't rewrite what yesterday's report legitimately showed. Snapshot-plus-delta over an immutable log is how you get both fast reads and full auditability.
 
 ### Q15. Design the ledger for a wallet/neobank app that holds customer money. What are the must-haves?
@@ -5305,6 +7677,28 @@ Anchor on the invariant that **customer money must always be accounted for and r
 4. **Account structure that models reality.** Customer wallet accounts (liabilities — you *owe* the customer their money) offset against your asset accounts at the partner bank; the ledger must show that the sum of customer liabilities equals the cash you actually hold.
 5. **Reconciliation hooks.** The internal ledger is reconciled daily against the partner bank / card network statement — so the ledger's design must make matching keys (external references, timestamps) first-class.
 6. **Full audit trail + retention.** Who/when/source on every entry; reversing entries for corrections; retention per regulation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The sum of customer wallet liabilities must equal the cash held at the partner bank" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wallet balances are what you owe</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You owe customers</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You hold</text>
+  <rect x="35" y="52" width="130" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wallet A</text>
+  <rect x="35" y="102" width="130" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wallet B</text>
+  <rect x="35" y="136" width="130" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wallet C</text>
+  <rect x="235" y="52" width="130" height="130" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300" y="113" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cash at the</text>
+  <text x="300" y="130" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">partner bank</text>
+  <text x="200" y="122" text-anchor="middle" font-size="20" font-weight="600" fill="var(--accent)">=</text>
+  <text x="100" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">liabilities</text>
+  <text x="300" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">asset</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your ledger proves the two sides match, and</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reconciliation checks the cash with the bank.</text>
+</svg>
+```
 
 The one that catches people: a wallet balance is a **liability** you owe the customer, and it must always be backed by real assets you hold — the ledger exists precisely to *prove* `Σ customer balances = cash in the bank`, and reconciliation proves it against reality. Design so that proof is a query, not a spreadsheet.
 
@@ -5407,6 +7801,36 @@ Events (source of truth):   +100@10   +50@11   -30@12
 Fold (derived position):    100  ->   150  ->  120   (net qty)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Three trades are folded into a running position of 100, 150 and 120" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trades are events, the position is a fold</text>
+  <text x="10" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Events</text>
+  <rect x="92" y="34" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+100@10</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,62.0 135.0,75.0"/>
+  <path d="M135.0,82.0L131.0,75.0L139.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="105" y="130.0" width="60" height="60.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="135" y="125.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="192" y="34" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="235.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+50@11</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,62.0 235.0,75.0"/>
+  <path d="M235.0,82.0L231.0,75.0L239.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="205" y="100.0" width="60" height="90.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="235" y="95.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">150</text>
+  <rect x="292" y="34" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−30@12</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="335.0,62.0 335.0,75.0"/>
+  <path d="M335.0,82.0L331.0,75.0L339.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="305" y="118.0" width="60" height="72.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="335" y="113.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,190.0 386.0,190.0"/>
+  <text x="10" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Position</text>
+  <text x="10" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(net qty)</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The events are stored. The bars are worked out from them,</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so stopping at any event gives the position at that time.</text>
+</svg>
+```
+
 What this buys you, all of which the domain demands anyway:
 
 - **Full audit trail for free** — every trade that ever affected the position is retained, attributable, and ordered. Regulators can reconstruct.
@@ -5473,6 +7897,40 @@ Booked once as trade 'ACME-8821'. Network hiccup -> producer retries.
   dedup on 'ACME-8821' (biz):   key seen? yes -> no-op               ✓
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A retry has a new offset but the same trade id, so only the trade id catches the duplicate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trade, delivered twice</text>
+  <rect x="74" y="32" width="126" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="137" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">First delivery</text>
+  <rect x="270" y="32" width="126" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="333" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Retry</text>
+  <text x="137" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier offset</text>
+  <text x="137" y="93" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">ACME-8821</text>
+  <text x="333" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">offset 5001</text>
+  <text x="333" y="93" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">ACME-8821</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,69.0 263.0,69.0"/>
+  <path d="M270.0,69.0L263.0,73.0L263.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="235" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resend</text>
+  <text x="8" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">transport</text>
+  <text x="8" y="93" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">business</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dedup on the offset</text>
+  <rect x="14" y="146" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5001 seen? No</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,160.0 207.0,160.0"/>
+  <path d="M214.0,160.0L207.0,164.0L207.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="146" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Booked twice</text>
+  <text x="14" y="200" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dedup on the trade id</text>
+  <rect x="14" y="208" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ACME-8821 seen? Yes</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="174.0,222.0 207.0,222.0"/>
+  <path d="M214.0,222.0L207.0,226.0L207.0,218.0Z" fill="var(--accent)"/>
+  <rect x="214" y="208" width="170" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="299.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ignored: booked once</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The retry changes the offset, never the trade id.</text>
+</svg>
+```
+
 Implementation: persist the seen business keys and check-and-insert **atomically with the effect** (unique constraint in the same transaction), so two concurrent deliveries can't both pass. "Idempotent on the business key, checked atomically with the write" is the answer.
 
 ### Q5. "Exactly-once delivery" — is it real? How do you actually get exactly-once money movement?
@@ -5530,6 +7988,31 @@ Question                              Filter
 "June 30 as reported that day"        valid_time <= Jun 30 AND txn_time <= Jun 30
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A late correction applies before June 30 but was recorded after it, so only one of the two questions includes it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two time axes for one position</text>
+  <rect x="50" y="134" width="170" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="50" y="46" width="170" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,40.0 50.0,214.0 384.0,214.0"/>
+  <text x="384" y="230" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">applies to (valid time)</text>
+  <text x="50" y="34" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">recorded (transaction time)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="222.0,214.0 222.0,46.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="224.0,132.0 384.0,132.0"/>
+  <text x="222" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Jun 30</text>
+  <text x="24" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Jun 30</text>
+  <circle cx="78" cy="200" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="120" cy="180" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="170" cy="157" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="280" cy="104" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="330" cy="76" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="100" cy="88" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="84" text-anchor="start" font-size="11.5" fill="var(--accent)">late</text>
+  <text x="112" y="99" text-anchor="start" font-size="11.5" fill="var(--accent)">correction</text>
+  <text x="14" y="254" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">As reported on Jun 30: the solid box only.</text>
+  <text x="14" y="272" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">True position for Jun 30: both boxes, with the correction.</text>
+</svg>
+```
+
 Why it matters: regulators and auditors ask both. A report you published on the 30th must be reproducible *as published* even after a backdated correction — last-write-wins can't do that, but bitemporal history can. The domain bug is collapsing the two times into one timestamp; then a late correction silently rewrites what a past report showed. (Cross-ref SQL: temporal/bitemporal modelling.)
 
 ### Q8. Distinguish trade date, settlement date, and value date — and how each shows up in the data model.
@@ -5562,6 +8045,51 @@ Because **T+2 means two *business* days**, not two calendar days — and "busine
 
 Concretely: a trade on Friday settles not Sunday but the following **Tuesday** (skip Sat/Sun); if Monday is a holiday, it's Wednesday. And it's market-specific — a cross-border trade may depend on *two* calendars (both currencies' / both venues' holidays), settling only on a day that's a business day in both.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A Friday trade settles on Tuesday, or on Wednesday when Monday is a holiday" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T+2 counts business days</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Normal week</text>
+  <rect x="14" y="50" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fri</text>
+  <text x="42.5" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade</text>
+  <rect x="77" y="50" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="105.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sat</text>
+  <text x="105.5" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">skip</text>
+  <rect x="140" y="50" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="168.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sun</text>
+  <text x="168.5" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">skip</text>
+  <rect x="203" y="50" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mon</text>
+  <text x="231.5" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+1</text>
+  <rect x="266" y="50" width="57" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="294.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tue</text>
+  <text x="294.5" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">+2</text>
+  <rect x="329" y="50" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="357.5" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wed</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Monday is a holiday</text>
+  <rect x="14" y="132" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fri</text>
+  <text x="42.5" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade</text>
+  <rect x="77" y="132" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="105.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sat</text>
+  <text x="105.5" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">skip</text>
+  <rect x="140" y="132" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="168.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sun</text>
+  <text x="168.5" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">skip</text>
+  <rect x="203" y="132" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="231.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mon</text>
+  <text x="231.5" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holiday</text>
+  <rect x="266" y="132" width="57" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tue</text>
+  <text x="294.5" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+1</text>
+  <rect x="329" y="132" width="57" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="357.5" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wed</text>
+  <text x="357.5" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">+2</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade_date + 2 days would say Sunday.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The holiday calendar is reference data, one per market.</text>
+</svg>
+```
+
 The correct approach:
 
 1. Maintain **holiday calendars** as reference data, per market/currency (they change yearly and are published in advance).
@@ -5585,6 +8113,42 @@ Restate: prove your internal records agree with an external source (custodian/co
 External feed ─> [Ingest] ─> [Normalise] ─┐
                                           ├─> [Match on keys + tolerances] ─> matched
 Internal records ────────> [Normalise] ───┘                                └─> BREAKS -> ops
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Two sources are normalised, matched with tolerances and split into matched rows and breaks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reconciliation: join and diff</text>
+  <rect x="14" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Custodian feed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,60.0 94.0,71.0"/>
+  <path d="M94.0,78.0L90.0,71.0L98.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="78" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normalise</text>
+  <rect x="226" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Internal records</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,60.0 306.0,71.0"/>
+  <path d="M306.0,78.0L302.0,71.0L310.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="78" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normalise</text>
+  <text x="200" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same symbols, dates, signs, scale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,106.0 94.0,146.0 103.0,146.0"/>
+  <path d="M110.0,146.0L103.0,150.0L103.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,106.0 306.0,146.0 297.0,146.0"/>
+  <path d="M290.0,146.0L297.0,142.0L297.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="132" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Match on keys</text>
+  <text x="200" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with tolerances for small diffs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,162.0 84.9,191.1"/>
+  <path d="M80.0,196.0L82.1,188.2L87.8,193.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,162.0 315.1,191.1"/>
+  <path d="M320.0,196.0L312.2,193.9L317.9,188.2Z" fill="var(--accent)"/>
+  <rect x="20" y="196" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Matched</text>
+  <rect x="250" y="196" width="136" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Breaks to ops</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A break: missing on one side, or matched with a different</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">value. Each is tracked until it is resolved.</text>
+</svg>
 ```
 
 Stages and the engineering care each needs:
@@ -5612,6 +8176,68 @@ partition by portfolioId:
   P2: t1 -> t2         (ordered within P2, parallel to P1)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Global ordering is one slow queue, no ordering breaks the fold, per-entity ordering runs in parallel lanes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order inside an entity, not across</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Global order: correct, slow</text>
+  <rect x="14" y="50" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t1</text>
+  <rect x="72" y="50" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="93.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2 t1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,62.0 65.0,62.0"/>
+  <path d="M72.0,62.0L65.0,66.0L65.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="50" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,62.0 123.0,62.0"/>
+  <path d="M130.0,62.0L123.0,66.0L123.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="188" y="50" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="209.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2 t2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,62.0 181.0,62.0"/>
+  <path d="M188.0,62.0L181.0,66.0L181.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="246" y="50" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="267.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,62.0 239.0,62.0"/>
+  <path d="M246.0,62.0L239.0,66.0L239.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one line for</text>
+  <text x="306" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">everything</text>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No order: fast, wrong</text>
+  <rect x="14" y="112" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t3</text>
+  <rect x="72" y="112" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="93.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2 t2</text>
+  <rect x="130" y="112" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t1</text>
+  <rect x="188" y="112" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="209.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2 t1</text>
+  <rect x="246" y="112" width="42" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="267.0" y="128.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1 t2</text>
+  <text x="306" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t3 lands</text>
+  <text x="306" y="137" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">before t1</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Order per portfolio: correct, parallel</text>
+  <text x="14" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">P1</text>
+  <rect x="40" y="174" width="42" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="61.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t1</text>
+  <rect x="98" y="174" width="42" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="119.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,186.0 91.0,186.0"/>
+  <path d="M98.0,186.0L91.0,190.0L91.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="156" y="174" width="42" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="177.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,186.0 149.0,186.0"/>
+  <path d="M156.0,186.0L149.0,190.0L149.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">P2</text>
+  <rect x="40" y="206" width="42" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="61.0" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t1</text>
+  <rect x="98" y="206" width="42" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="119.0" y="222.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,218.0 91.0,218.0"/>
+  <path d="M98.0,218.0L91.0,222.0L91.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">two lanes at once,</text>
+  <text x="214" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">each strictly in order</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Partition the stream by portfolioId to get the last one.</text>
+</svg>
+```
+
 Order preserved exactly where it changes the result, parallelism everywhere it doesn't. "Order per entity, parallel across entities" — global is too strong, none is too weak. (Cross-ref System Design: partitioning; OOD: keyed executor.)
 
 ### Q12. Spot the domain bug: a position service keeps a `positions` table and does `UPDATE positions SET qty = qty + ? WHERE portfolio=? AND instrument=?` per trade.
@@ -5619,7 +8245,7 @@ Order preserved exactly where it changes the result, parallelism everywhere it d
 This treats a **derived** value as **mutable truth**, and it's wrong on four counts:
 
 1. **No history / no audit.** The table holds only the current net; there's no record of the trades that produced it. You can't answer "how did we get here," can't do as-of queries, and can't satisfy an auditor — a regulatory failure.
-2. **Lost updates under concurrency.** Two trades for the same `(portfolio, instrument)` racing on `qty = qty + ?` can lose one increment unless you lock hard, which then serialises and bottlenecks the hot instrument.
+2. **Contention under concurrency.** Two trades for the same `(portfolio, instrument)` queue on the row lock that `qty = qty + ?` takes, which bottlenecks the hot instrument; split it into a read and a write in code and it loses increments too.
 3. **Corrections corrupt it.** A mis-booked trade "fixed" by another `UPDATE` destroys evidence and can't propagate consistently.
 4. **Not recomputable.** If the update logic ever had a bug (wrong sign, wrong instrument), there's no source log to re-derive from — the corruption is permanent.
 
@@ -5796,13 +8422,55 @@ This topic is where the whole primer pays off: payments and DeFi are concrete in
 
 ### Q1. Walk me through what actually happens when a customer taps a card at a shop.
 
-Four stages, not one, and they are the same authorization → clearing → settlement shape as a securities trade.
+Three stages, not one, and they are the same authorization → clearing → settlement shape as a securities trade.
 
 **Authorization (real-time, seconds)** — the terminal sends a message through the **acquirer** (merchant's bank) to the **scheme** (Visa/Mastercard-style network) to the **issuer** (cardholder's bank). The issuer checks funds/fraud and approves or declines, placing a **hold** on the funds. Nothing has moved yet — this is a promise.
 
 **Clearing (hours to a day)** — the merchant submits captured authorizations in a batch. The scheme collects these, **nets** what each issuer owes each acquirer, and produces settlement instructions. This is a reconciliation-and-netting step, not a money movement.
 
 **Settlement (T+1-ish)** — real money moves between the issuer's and acquirer's banks over central-bank rails; the merchant is credited (minus fees).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Authorization runs from terminal to issuer, clearing nets obligations, settlement moves the money" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A card tap: promise first, money later</text>
+  <rect x="8" y="30" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merchant</text>
+  <rect x="109" y="30" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="149.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Acquirer</text>
+  <rect x="210" y="30" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scheme</text>
+  <rect x="311" y="30" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Issuer</text>
+  <text x="8" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. Authorization, in seconds</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,90.0 138.0,90.0"/>
+  <path d="M145.0,90.0L138.0,94.0L138.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,104.0 59.0,104.0"/>
+  <path d="M52.0,104.0L59.0,100.0L59.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,90.0 239.0,90.0"/>
+  <path d="M246.0,90.0L239.0,94.0L239.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,104.0 160.0,104.0"/>
+  <path d="M153.0,104.0L160.0,100.0L160.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,90.0 340.0,90.0"/>
+  <path d="M347.0,90.0L340.0,94.0L340.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="347.0,104.0 261.0,104.0"/>
+  <path d="M254.0,104.0L261.0,100.0L261.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Issuer approves and places a hold. No money has moved.</text>
+  <text x="8" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. Clearing, hours to a day</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,162.0 138.0,162.0"/>
+  <path d="M145.0,162.0L138.0,166.0L138.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,162.0 239.0,162.0"/>
+  <path d="M246.0,162.0L239.0,166.0L239.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A batch of captures. The scheme nets who owes whom.</text>
+  <text x="8" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. Settlement, about T+1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="347.0,222.0 160.0,222.0"/>
+  <path d="M153.0,222.0L160.0,218.0L160.0,226.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="145.0,222.0 59.0,222.0"/>
+  <path d="M52.0,222.0L59.0,218.0L59.0,226.0Z" fill="var(--accent)"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="var(--accent)">Real money moves between banks. The merchant is</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="var(--accent)">credited, minus fees.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Model it as states, never as a boolean paid.</text>
+</svg>
+```
 
 **Engineer angle**: model a payment as a **state machine over an append-only ledger** (`authorized → captured → cleared → settled`, with `reversed`/`refunded`/`chargeback` branches), never a boolean `paid`. Dedupe on the network transaction id (idempotency key). Reconcile your ledger against the scheme's daily settlement file — an authorization that never clears is a break to investigate.
 
@@ -5826,6 +8494,36 @@ Because payment networks and clients **retry**. A dropped response after a succe
 
 **The right key is a business key supplied by the caller**, not a transport id. A well-designed payments API makes the client pass an `Idempotency-Key` (e.g. their order id); you persist a `(idempotency_key → result)` mapping and, on replay, return the **stored result** rather than executing again.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The first response is lost, the client retries with the same key and gets the stored result without a second charge" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A retry replays the stored result</text>
+  <rect x="14" y="30" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="290" y="30" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Payments API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,56.0 60.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,56.0 340.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,82.0 333.0,82.0"/>
+  <path d="M340.0,82.0L333.0,86.0L333.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">charge, key = order id</text>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">charges once, stores key and result</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,128.0 221.0,128.0"/>
+  <path d="M214.0,128.0L221.0,124.0L221.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,122.0 208.0,134.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,134.0 208.0,122.0"/>
+  <text x="130" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">response lost</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,166.0 333.0,166.0"/>
+  <path d="M340.0,166.0L333.0,170.0L333.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry, same key</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="var(--accent)">key already seen: no new charge</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,214.0 67.0,214.0"/>
+  <path d="M60.0,214.0L67.0,210.0L67.0,218.0Z" fill="var(--accent)"/>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="var(--accent)">stored result</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The caller picks the key, so a retry carries the same one.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same key with a different body is rejected.</text>
+</svg>
+```
+
 ```sql
 CREATE TABLE payment_idempotency (
   idempotency_key TEXT PRIMARY KEY,   -- caller-supplied business key
@@ -5843,6 +8541,33 @@ CREATE TABLE payment_idempotency (
 
 So when a neobank app shows you a "balance," that balance is usually a row in the **partner bank's ledger** (or a sub-ledger the fintech keeps and reconciles against the bank). The fintech is often not holding your money at all — it is an interface plus a reconciliation obligation.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The fintech keeps its own ledger behind the app and reconciles it to the partner bank's ledger of record" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Banking-as-a-service: two ledgers</text>
+  <text x="94" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fintech</text>
+  <text x="306" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Partner bank</text>
+  <rect x="14" y="50" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App, brand, UX</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,100.0 94.0,85.0"/>
+  <path d="M94.0,78.0L98.0,85.0L90.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="100" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Own ledger</text>
+  <text x="94" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">derived, can be rebuilt</text>
+  <rect x="226" y="50" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Customer funds</text>
+  <rect x="226" y="100" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ledger of record</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,78.0 306.0,100.0"/>
+  <text x="306" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">usually the truth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="181.0,114.0 219.0,114.0"/>
+  <path d="M226.0,114.0L219.0,118.0L219.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M174.0,114.0L181.0,110.0L181.0,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reconcile daily: a mismatch is a break</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The balance in the app is a row in a ledger.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The money itself, and the licence, sit with the bank.</text>
+</svg>
+```
+
 **Engineer angle**: this is a two-ledger problem. The fintech keeps its own ledger for speed and UX; the bank keeps the ledger of record. You **reconcile the fintech ledger against the bank's ledger** daily (sometimes intraday), and a mismatch is a break. Know which ledger is the source of truth — usually the bank's — and design your app ledger as a derived/cached view that can be rebuilt from events, not as an independent truth that can silently drift.
 
 ### Q5. What is open banking and what does it change for how I build?
@@ -5856,6 +8581,45 @@ Two capabilities: **AIS** (account information — read) and **PIS** (payment in
 ### Q6. Explain a blockchain to me as a data structure, not as a buzzword.
 
 A blockchain is an **append-only, replicated, cryptographically-linked ledger**. Each block contains a batch of transactions plus a hash of the previous block, so tampering with an old block breaks every hash after it. Many nodes hold a copy and agree on the next block via a consensus rule.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Each block stores the hash of the one before, so changing an old block breaks every later link" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A blockchain is a linked event log</text>
+  <rect x="14" y="36" width="108" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Block 1</text>
+  <rect x="22" y="60" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prev hash</text>
+  <rect x="22" y="84" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">transactions</text>
+  <rect x="146" y="36" width="108" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Block 2</text>
+  <rect x="154" y="60" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prev hash</text>
+  <rect x="154" y="84" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">transactions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,70.0 129.0,70.0"/>
+  <path d="M122.0,70.0L129.0,66.0L129.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="36" width="108" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Block 3</text>
+  <rect x="286" y="60" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prev hash</text>
+  <rect x="286" y="84" width="92" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">transactions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,70.0 261.0,70.0"/>
+  <path d="M254.0,70.0L261.0,66.0L261.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="130" text-anchor="middle" font-size="11.5" fill="var(--accent)">Edit block 1 and its hash changes: block 2 no longer</text>
+  <text x="200" y="146" text-anchor="middle" font-size="11.5" fill="var(--accent)">matches it, and neither does anything after.</text>
+  <rect x="14" y="168" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Transactions (log)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,182.0 229.0,182.0"/>
+  <path d="M236.0,182.0L229.0,186.0L229.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fold</text>
+  <rect x="236" y="168" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Balances (state)</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your own database is a view derived from the chain:</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reconcile it on the transaction hash.</text>
+</svg>
+```
 
 Strip the hype and it is: an **event log** (transactions) with a **materialised state** (account balances / contract storage) derived by folding the log — exactly the event-sourcing shape from [[the positions topic]]. "Settlement" = a transaction is included in a block. The novelty is *who* is allowed to append (permissionless consensus) and *tamper-evidence*, not the ledger idea itself.
 
@@ -5881,6 +8645,46 @@ Strip the hype and it is: an **event log** (transactions) with a **materialised 
 **Finality** is the point after which a settled transaction cannot be reversed. On deterministic-finality chains, inclusion in a block is final immediately. On probabilistic chains, a block can be **reorganised** out of the canonical history if a competing chain wins — so a transaction that "happened" can un-happen. The convention is to wait for **N confirmations** (N blocks built on top) until reversal is economically implausible.
 
 The bug: you see a deposit transaction, immediately credit the user's balance, they withdraw — then a reorg drops the deposit. You paid out real value against a transaction that no longer exists.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A competing branch wins and the block with the deposit is dropped, so funds become spendable only at final" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A reorg can undo a deposit</text>
+  <rect x="14" y="74" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">block</text>
+  <rect x="94" y="74" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">block</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,88.0 81.0,88.0"/>
+  <path d="M74.0,88.0L81.0,84.0L81.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="182" y="42" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="219.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deposit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,56.0 159.3,75.4"/>
+  <path d="M154.0,80.0L156.7,72.4L161.9,78.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="264" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dropped</text>
+  <rect x="182" y="106" width="66" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="215.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">block</text>
+  <rect x="268" y="106" width="66" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">block</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="182.0,120.0 159.3,100.6"/>
+  <path d="M154.0,96.0L161.9,97.5L156.7,103.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,120.0 255.0,120.0"/>
+  <path d="M248.0,120.0L255.0,116.0L255.0,124.0Z" fill="var(--accent)"/>
+  <text x="260" y="152" text-anchor="middle" font-size="11.5" fill="var(--accent)">competing branch wins</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Deposit states</text>
+  <rect x="14" y="190" width="64" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">seen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,204.0 93.0,204.0"/>
+  <path d="M100.0,204.0L93.0,208.0L93.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="190" width="158" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">confirming (n of N)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,204.0 273.0,204.0"/>
+  <path d="M280.0,204.0L273.0,208.0L273.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="190" width="106" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="333.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">final</text>
+  <text x="333" y="234" text-anchor="middle" font-size="11.5" fill="var(--accent)">spendable</text>
+  <text x="136" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not spendable yet</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Credit too early and the user withdraws money you never got.</text>
+</svg>
+```
 
 **Engineer angle**: model a deposit as a state machine — `seen → confirming (n of N) → final` — and only make funds spendable at `final`. Dedupe on the **on-chain tx hash** (idempotency again) so a reorg-then-reinclusion doesn't double-credit. Finality is just the crypto name for "trade done ≠ settled" — the same distinction as T+2 and settlement fails.
 
@@ -5962,7 +8766,7 @@ CREATE TABLE ledger_entry (
 -- FROM ledger_entry GROUP BY account_id, currency;
 ```
 
-**Invariants**: (1) every transaction's legs **sum to zero per currency** (double-entry); (2) entries are **append-only** — reversals are new compensating entries; (3) `idempotency_key` is unique, so a retry no-ops; (4) money is integer minor units with an attached currency; (5) balance is a `GROUP BY` fold, with periodic snapshots to bound the scan.
+**Invariants**: (1) every transaction's legs **sum to zero per currency** (double-entry); (2) entries are **append-only** — reversals are new compensating entries; (3) `idempotency_key` is unique per leg (with `account_id`), so a retry no-ops; (4) money is integer minor units with an attached currency; (5) balance is a `GROUP BY` fold, with periodic snapshots to bound the scan.
 
 **Engineer angle**: this is the [[multi-currency ledger]] from the scenario topic in miniature — the "fintech" framing changes nothing structural.
 
@@ -6082,6 +8886,42 @@ Order (buy 1000 ACME @ ≤50)
         ⇒ Trade: 1000 ACME, avg 49.96
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="An order for 1000 shares is filled in three parts and booked as one trade at the average price" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One order, three fills, one trade</text>
+  <rect x="20" y="34" width="360" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order: buy 1000 ACME at 50 or less</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,62.0 92.0,91.0"/>
+  <path d="M92.0,98.0L88.0,91.0L96.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100.0" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Exec #1</text>
+  <rect x="21" y="98" width="142.0" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 400</text>
+  <text x="92.0" y="133" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@ 49.9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,142.0 92.0,159.0"/>
+  <path d="M92.0,166.0L88.0,159.0L96.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="227.0,62.0 227.0,91.0"/>
+  <path d="M227.0,98.0L223.0,91.0L231.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="235.0" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Exec #2</text>
+  <rect x="165.0" y="98" width="124.0" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="227.0" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 350</text>
+  <text x="227.0" y="133" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@ 50.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="227.0,142.0 227.0,159.0"/>
+  <path d="M227.0,166.0L223.0,159.0L231.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="335.0,62.0 335.0,91.0"/>
+  <path d="M335.0,98.0L331.0,91.0L339.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="343.0" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Exec #3</text>
+  <rect x="291.0" y="98" width="88.0" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fill 250</text>
+  <text x="335.0" y="133" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@ 50.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="335.0,142.0 335.0,159.0"/>
+  <path d="M335.0,166.0L331.0,159.0L339.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="166" width="360" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade: 1000 ACME, average 49.96</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Widths show the size of each fill.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One flat row would lose the three fills and their prices.</text>
+</svg>
+```
+
 **Engineer angle**: model as **parent/child rows** — `orders 1:N executions/fills`, aggregated into a `trade` — never one flat table with nullable columns. Flattening loses partial-fill history and average-price provenance, and makes the audit trail unreconstructable. This is the canonical false-friend: "we got a trade" from a trader might mean an execution to them and a booked trade to ops.
 
 ### Q2. Explain position vs balance to an engineer. Why is one derived and one stored?
@@ -6145,6 +8985,26 @@ A large-notional interest-rate swap can have a market value near **zero** at inc
 
 Between them the trade is **executed but not settled** — a real state you must model.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="The position starts on the trade date, the cash and securities move on the settlement date" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Between trade date and settlement date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,118.0 381.0,118.0"/>
+  <path d="M388.0,118.0L381.0,122.0L381.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="86" cy="118" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="86" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade date</text>
+  <text x="86" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deal struck</text>
+  <circle cx="306" cy="118" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="306" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Settlement date</text>
+  <text x="306" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash and securities move</text>
+  <rect x="86" y="40" width="298" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="235.0" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Position and PnL are live</text>
+  <rect x="92" y="76" width="208" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="196.0" y="93.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">executed, not settled</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In the gap, sale cash is not yet spendable. If it does not</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settle on the date, that is a settlement fail.</text>
+</svg>
+```
+
 If you conflate them: you misstate **cash** (you show money moved when it hasn't, or vice versa), misstate **available balance** (unsettled cash isn't spendable), and can't detect a **settlement fail** (it didn't settle on the value date). You also can't answer "what settles tomorrow," which treasury needs for funding.
 
 **Engineer angle**: store **both dates** on every trade, and model settlement status as a **state machine** (`executed → cleared → settled`, with `failed`/`pending` branches), not a boolean. Compute value date with a **holiday calendar** (business days), never `trade_date + INTERVAL '2 days'` — weekends and market holidays make naive date math wrong.
@@ -6163,6 +9023,26 @@ So a bond with 1,000,000 par trading at a price of 98 has a market value of ~980
 **Nostro** = "**our** account held at **another** bank" (our money, their books). **Vostro** = "**your** account held at **our** bank" (your money, our books). The identical account appears as a **nostro to one party and a vostro to the other** — the word encodes *whose* perspective, per currency.
 
 If Bank A holds an account at Bank B: to A it's a **nostro**; to B it's A's **vostro**. Same balance, two viewpoints.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="An account Bank A holds at Bank B is a nostro to A and a vostro to B" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nostro and vostro: one account</text>
+  <rect x="12" y="72" width="92" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank A</text>
+  <rect x="206" y="36" width="182" height="128" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="297" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank B's books</text>
+  <rect x="222" y="76" width="150" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="297" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank A's money</text>
+  <text x="297" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one account</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,97.0 215.0,97.0"/>
+  <path d="M222.0,97.0L215.0,101.0L215.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="154" y="90" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">nostro</text>
+  <text x="297" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">vostro</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A says nostro: our account at another bank.</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B says vostro: your account at our bank.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both keep records of it, so the two must reconcile.</text>
+</svg>
+```
 
 **Engineer angle**: this is a **perspective/relationship** attribute, not two account types. Model the account once with the two parties and derive the label from whose books you're rendering — don't create separate `nostro_account` and `vostro_account` entities that can disagree. Because both banks keep records of the same account, the two views **must reconcile**; a nostro/vostro break is a classic recon exception. Nostros are per-currency (a bank holds a different nostro for each currency it settles in), so currency is part of the key.
 
@@ -6184,6 +9064,38 @@ Execution → Clearing (net + guarantee) → Settlement (cash vs security, T+2)
 **EUR/USD = 1.10** means **1 EUR = 1.10 USD**. The first currency (EUR) is the **base**, the second (USD) is the **quote/counter**. The number is how many units of quote currency one unit of base costs.
 
 The classic bug: **applying the rate in the wrong direction** — dividing when you should multiply, or using 1/1.10 as if it were 1.10. To convert 100 EUR to USD you **multiply** (110 USD); to convert 100 USD to EUR you **divide** (90.9 EUR). Invert it and you're off by the **square of the rate** — and it's **silent**, because the result still looks like a plausible number.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Going from euros to dollars multiplies by the rate, going from dollars to euros divides by it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR/USD = 1.10: which way?</text>
+  <text x="74" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR (base)</text>
+  <text x="326" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">USD (quote)</text>
+  <rect x="24" y="54" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 EUR</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,69.0 269.0,69.0"/>
+  <path d="M276.0,69.0L269.0,73.0L269.0,65.0Z" fill="var(--accent)"/>
+  <text x="200" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">× 1.10</text>
+  <rect x="276" y="54" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">110 USD</text>
+  <rect x="276" y="100" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 USD</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,115.0 131.0,115.0"/>
+  <path d="M124.0,115.0L131.0,111.0L131.0,119.0Z" fill="var(--accent)"/>
+  <text x="200" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">÷ 1.10</text>
+  <rect x="24" y="100" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">90.9 EUR</text>
+  <text x="14" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The silent bug</text>
+  <rect x="24" y="172" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 EUR</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,187.0 269.0,187.0"/>
+  <path d="M276.0,187.0L269.0,191.0L269.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">÷ 1.10</text>
+  <rect x="276" y="172" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">90.9 USD</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Off by 1.10² = 1.21, and it still looks plausible.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Store base, quote and rate together.</text>
+</svg>
+```
 
 **Engineer angle**: never store a bare rate. Store it as a **directional triple** — `(base, quote, rate)` — and write conversion functions that take source and target currency explicitly and pick multiply/divide from the pair, so the direction can't be applied by accident. Also stamp the **rate's source and timestamp** (same pair differs by venue/snapshot). The inversion bug is one of the most expensive silent errors in FX systems precisely because it type-checks and looks reasonable.
 
@@ -6366,6 +9278,48 @@ Trade stream (partitioned by portfolioId)
    → query API serves the read model
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Trades partitioned by portfolio pass a duplicate check and fold into positions, with snapshots for restart" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A real-time position keeper</text>
+  <rect x="100" y="30" width="200" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade log (the truth)</text>
+  <text x="200" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">partition by portfolioId</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,58.0 108.9,83.1"/>
+  <path d="M104.0,88.0L106.1,80.2L111.8,85.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1: seen this trade id?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,114.0 104.0,129.0"/>
+  <path d="M104.0,136.0L100.0,129.0L108.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="112" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new</text>
+  <rect x="14" y="136" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1: fold in order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,162.0 104.0,177.0"/>
+  <path d="M104.0,184.0L100.0,177.0L108.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,58.0 291.1,83.1"/>
+  <path d="M296.0,88.0L288.2,85.9L293.9,80.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="88" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2: seen this trade id?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,114.0 296.0,129.0"/>
+  <path d="M296.0,136.0L292.0,129.0L300.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="304" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new</text>
+  <rect x="206" y="136" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2: fold in order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,162.0 296.0,177.0"/>
+  <path d="M296.0,184.0L292.0,177.0L300.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="184" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Positions: net qty, average cost (read model)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,212.0 104.0,223.0"/>
+  <path d="M104.0,230.0L100.0,223.0L108.0,223.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="230" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="247.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Periodic snapshot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,212.0 296.0,223.0"/>
+  <path d="M296.0,230.0L292.0,223.0L300.0,223.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="230" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="247.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Query API</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Restart: load the snapshot, replay only later trades.</text>
+</svg>
+```
+
 - **Ordering**: partition the stream by `portfolioId` so events for one portfolio are ordered, but portfolios process in parallel.
 - **Idempotency**: persist seen `source_trade_id`s; a redelivery is a no-op — never double-book.
 - **Snapshots**: checkpoint position + last-applied offset periodically; restart = load snapshot + replay delta.
@@ -6488,6 +9442,53 @@ CREATE TABLE instrument_xref (       -- effective-dated mapping
 - **Lookups join through the master** — resolve any external id to the canonical `instrument_id`, then use that everywhere.
 - **Effective dates** — a reused ticker or a rename is a new mapping row, not an overwrite, so historical trades still resolve correctly as-of their date.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="External identifiers map through dated rows to one internal id that trades and positions use" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Security master: many ids, one key</text>
+  <rect x="10" y="34" width="66" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="50.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ISIN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,46.0 94.0,46.0"/>
+  <rect x="10" y="64" width="66" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CUSIP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,76.0 94.0,76.0"/>
+  <rect x="10" y="94" width="66" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">FIGI</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,106.0 94.0,106.0"/>
+  <rect x="10" y="124" width="66" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ticker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,136.0 94.0,136.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,46.0 94.0,136.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,91.0 103.0,91.0"/>
+  <path d="M110.0,91.0L103.0,95.0L103.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="70" width="92" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mapping</text>
+  <text x="156" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with dates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="202.0,91.0 211.0,91.0"/>
+  <path d="M218.0,91.0L211.0,95.0L211.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="218" y="76" width="96" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.0" y="95.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Internal id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,84.0 326.0,84.0 326.0,58.0 327.0,58.0"/>
+  <path d="M334.0,58.0L327.0,62.0L327.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,98.0 326.0,98.0 326.0,124.0 327.0,124.0"/>
+  <path d="M334.0,124.0L327.0,128.0L327.0,120.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="334" y="44" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="364.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Trades</text>
+  <rect x="334" y="110" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="364.0" y="128.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">Positions</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The same ticker, reused later</text>
+  <rect x="14" y="206" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="224.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Instrument 1</text>
+  <rect x="214" y="206" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="224.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Instrument 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,188.0 110.0,199.0"/>
+  <path d="M110.0,206.0L106.0,199.0L114.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="118" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old trade</text>
+  <text x="104" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">valid_from to valid_to</text>
+  <text x="300" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a new row, no overwrite</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The trade's own date picks the right instrument.</text>
+</svg>
+```
+
 **Tradeoffs**: effective-dating adds complexity but is non-negotiable — without it, corporate actions and symbol reuse corrupt history.
 
 **Engineer angle**: the master is **reference data** (slow-changing, hot reads) → cache + CDC, opposite profile to market data. **Never regex/string-match two symbols to decide they're the same instrument** — map through the master.
@@ -6509,7 +9510,7 @@ CREATE TABLE ledger_entry (
   account_id   TEXT NOT NULL,
   amount_minor BIGINT NOT NULL,      -- signed integer minor units
   currency     CHAR(3) NOT NULL,     -- always present
-  idem_key     TEXT UNIQUE NOT NULL, -- business idempotency key
+  idem_key     TEXT UNIQUE NOT NULL, -- business idempotency key + leg
   created_at   TIMESTAMPTZ NOT NULL
 );
 -- balance = SUM(amount_minor) per (account, currency); snapshot to bound scan
@@ -6532,6 +9533,33 @@ That turns a whole class of bugs into a **cheap assertion**: a dropped leg, a do
 Transfer 100 USD from A to B:
   A: -10000 (minor units, USD)
   B: +10000 (minor units, USD)   ⇒ sum = 0 ✓
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Balanced legs of a transfer sum to zero, and a missing leg makes the sum visibly wrong" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sum to zero catches a lost leg</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Transfer 100 USD from A to B (in cents)</text>
+  <rect x="14" y="52" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A −10000</text>
+  <rect x="134" y="52" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="189.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B +10000</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,67.0 269.0,67.0"/>
+  <path d="M276.0,67.0L269.0,71.0L269.0,63.0Z" fill="var(--accent)"/>
+  <rect x="276" y="52" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum 0</text>
+  <text x="14" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The same transfer with a dropped leg</text>
+  <rect x="14" y="126" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A −10000</text>
+  <rect x="134" y="126" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="189.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B missing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,141.0 269.0,141.0"/>
+  <path d="M276.0,141.0L269.0,145.0L269.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="126" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum −10000</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A sum that is not zero means money was lost or created,</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and one cheap check finds it.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Just adding to a balance has no such check.</text>
+</svg>
 ```
 
 **Engineer angle**: double-entry is an **integrity constraint you can enforce and reconcile against** — pair it with exact integer minor units (so the sum is exact, not float-fuzzy) and idempotency (so retries don't post a leg twice). It's the accounting profession's version of a checksum.

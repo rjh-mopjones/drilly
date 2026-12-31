@@ -178,6 +178,39 @@ The right framing: "HFT is a speed-and-microstructure specialization. Some bad a
 
 It conflates two different things. **Front-running, in the illegal sense, means trading ahead of a client order you have a fiduciary or agency duty to** — e.g. a broker who sees a client's large buy and buys for themselves first. That is illegal because of the *duty*, not the speed.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A broker trading ahead of a client order it owes a duty to, next to a firm reacting to public data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Front-running needs a client and a duty</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Illegal: trading ahead of your client</text>
+  <rect x="14" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="150" y="52" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Broker</text>
+  <rect x="296" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,67.0 143.0,67.0"/>
+  <path d="M150.0,67.0L143.0,71.0L143.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,67.0 289.0,67.0"/>
+  <path d="M296.0,67.0L289.0,71.0L289.0,63.0Z" fill="var(--accent)"/>
+  <text x="120" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sends a large buy</text>
+  <text x="290" y="100" text-anchor="middle" font-size="11.5" fill="var(--accent)">buys for itself first</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Legal: reacting fast to public data</text>
+  <rect x="14" y="148" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Public feed</text>
+  <rect x="150" y="148" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HFT firm</text>
+  <rect x="296" y="148" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,163.0 143.0,163.0"/>
+  <path d="M150.0,163.0L143.0,167.0L143.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,163.0 289.0,163.0"/>
+  <path d="M296.0,163.0L289.0,167.0L289.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="120" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a print or quote change</text>
+  <text x="302" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adjusts its own orders</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No client order, no duty, no front-running.</text>
+</svg>
+```
+
 What HFT firms typically do is **react to public market data faster than competitors** — seeing a trade print or a quote change on the public feed and adjusting their own orders. There is no client order and no duty being breached; it is trading on public information quickly.
 
 There is a legitimate *policy debate* — sometimes loosely called "latency arbitrage as a tax" (Budish et al.) — about whether reacting microseconds faster to public data is socially useful, which motivated ideas like frequent batch auctions and the **IEX speed bump**. But that is an economics debate, not an accusation of the crime of front-running. Keep the legal term precise: no client order, no duty, no front-running.
@@ -191,6 +224,27 @@ So market makers actively **skew quotes to mean-revert inventory toward zero** t
 ### Q10. What is adverse selection, and why is it the market maker's central problem?
 
 **Adverse selection** is the risk that your resting quote gets filled *precisely because* the market is about to move against you. If you are quoting an offer to sell at 100.01 and an informed buyer lifts it right before the price jumps to 100.05, you sold cheap to someone who knew more than your quote did.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="An offer at 100.01 is lifted by an informed buyer just before the price jumps to 100.05" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Filled just before the price jumps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,48.0 60.0,180.0 385.0,180.0"/>
+  <text x="385" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="62.0,150.0 200.0,150.0 200.0,70.0 380.0,70.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,150.0 380.0,150.0"/>
+  <text x="54" y="154" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100.01</text>
+  <text x="54" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100.05</text>
+  <circle cx="190" cy="150" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">informed buyer</text>
+  <text x="130" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lifts your offer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,81.0 300.0,139.0"/>
+  <path d="M300.0,146.0L296.0,139.0L304.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M300.0,74.0L304.0,81.0L296.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="308" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sold</text>
+  <text x="308" y="121" text-anchor="start" font-size="11.5" fill="var(--accent)">0.04 too low</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slower to cancel means picked off more often.</text>
+</svg>
+```
 
 It is central because market making is, by construction, **providing an option to the rest of the market** — anyone can trade against your quote. The people most eager to trade against a stale quote are exactly those with better/faster information. So the market maker's spread has to be wide enough to be compensated for this (it is one of the **three components of the spread**), and the systems have to be fast enough to **cancel stale quotes** before informed flow picks them off. This single risk motivates a huge amount of later material: the microprice, order-flow imbalance signals, and the entire latency race are, in part, defenses against adverse selection.
 
@@ -227,6 +281,25 @@ So HFT is not about superior long-run forecasting; it is about (a) capturing str
 
 **Market impact** is the adverse price movement your own trading causes: when you buy, you push the price up against yourself; when you sell, you push it down. It exists because you consume liquidity and because your trading leaks information.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Square-root impact curve crossing a flat line for the move the signal predicts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Impact grows with size and caps the signal</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,46.0 50.0,190.0 380.0,190.0"/>
+  <text x="380" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">order size Q</text>
+  <text x="50" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price move</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M50.0,190.0C50.0,189.5 50.1,187.8 50.2,186.8C50.3,185.7 50.5,184.6 50.8,183.5C51.0,182.4 51.4,181.3 51.7,180.2C52.1,179.2 52.6,178.1 53.1,177.0C53.6,175.9 54.2,174.8 54.8,173.8C55.5,172.7 56.2,171.6 57.0,170.5C57.8,169.4 58.6,168.3 59.5,167.2C60.4,166.2 61.4,165.1 62.4,164.0C63.4,162.9 64.5,161.8 65.7,160.8C66.9,159.7 68.1,158.6 69.4,157.5C70.7,156.4 72.0,155.3 73.4,154.2C74.9,153.2 76.4,152.1 77.9,151.0C79.5,149.9 81.1,148.8 82.7,147.8C84.4,146.7 86.2,145.6 88.0,144.5C89.8,143.4 91.7,142.3 93.6,141.2C95.5,140.2 97.5,139.1 99.6,138.0C101.7,136.9 103.8,135.8 106.0,134.8C108.2,133.7 110.5,132.6 112.8,131.5C115.1,130.4 117.5,129.3 119.9,128.2C122.4,127.2 124.9,126.1 127.5,125.0C130.1,123.9 132.7,122.8 135.4,121.8C138.2,120.7 140.9,119.6 143.8,118.5C146.6,117.4 149.5,116.3 152.5,115.2C155.5,114.2 158.5,113.1 161.6,112.0C164.7,110.9 167.9,109.8 171.1,108.8C174.3,107.7 177.6,106.6 181.0,105.5C184.3,104.4 187.8,103.3 191.2,102.2C194.7,101.2 198.3,100.1 201.9,99.0C205.5,97.9 209.2,96.8 212.9,95.8C216.7,94.7 220.5,93.6 224.4,92.5C228.2,91.4 232.2,90.3 236.2,89.2C240.2,88.2 244.3,87.1 248.4,86.0C252.5,84.9 256.7,83.8 261.0,82.8C265.3,81.7 269.6,80.6 274.0,79.5C278.4,78.4 282.8,77.3 287.3,76.2C291.9,75.2 296.5,74.1 301.1,73.0C305.8,71.9 310.5,70.8 315.2,69.8C320.0,68.7 324.9,67.6 329.8,66.5C334.7,65.4 339.7,64.3 344.7,63.2C349.7,62.2 357.4,60.5 360.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="50.0,105.5 375.0,105.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="181.0,105.5 181.0,190.0"/>
+  <circle cx="180.97500000000002" cy="105.5" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="244" y="98.5" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">move the signal predicts</text>
+  <text x="215" y="72" text-anchor="end" font-size="11.5" fill="var(--accent)">your impact</text>
+  <text x="190.97500000000002" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">past here, impact</text>
+  <text x="190.97500000000002" y="175" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">eats the signal</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Square-root law: 4 times the size, about 2 times the impact.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative scale, before fees.</text>
+</svg>
+```
+
 It constrains HFT in two ways. First, it is a **cost that eats the tiny edge** — a signal that predicts a 2-tick move is worthless if executing on it costs 2 ticks of impact plus fees. So "net alpha must beat fees plus impact" is the governing inequality. Second, impact **grows with size**, empirically like a square-root law (impact ~ Y * sigma * sqrt(Q / V), covered in the impact topic), which caps how much any short-horizon signal can be scaled. This is precisely why HFT lives in *small, fast* trades rather than large ones, and why execution algorithms exist to slice big parent orders to minimize impact.
 
 ### Q16. How would you explain HFT to a compliance officer versus to a systems engineer?
@@ -234,6 +307,41 @@ It constrains HFT in two ways. First, it is a **cost that eats the tiny edge** �
 **To a compliance officer:** HFT is a set of legal, principal trading strategies — mainly market making and arbitrage — that rely on speed and microstructure. The controls that matter are **pre-trade risk checks** (SEC Rule 15c3-5: price/size/notional and order-rate limits, duplicate/self-trade prevention), **kill switches**, and the bright line that spoofing, layering, and marking-the-close are illegal manipulation we detect and never do. The reference disaster is Knight Capital 2012 — an uncontrolled deployment, not a strategy, that cost the firm everything.
 
 **To a systems engineer:** HFT is a hard **low-latency, deterministic pipeline** — feed handler to book builder to strategy to risk to order gateway — where the goal is minimizing tick-to-trade time and, crucially, its tail (p99/p99.9), using kernel bypass, FPGAs, lock-free data structures, cache/NUMA awareness, and co-location.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Five stages from market data to order, with tick-to-trade measured across all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The HFT pipeline an engineer sees</text>
+  <text x="130" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">market data in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,43.0 130.0,51.0"/>
+  <path d="M130.0,58.0L126.0,51.0L134.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="58" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Feed handler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,82.0 130.0,89.0"/>
+  <path d="M130.0,96.0L126.0,89.0L134.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="96" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book builder</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,120.0 130.0,127.0"/>
+  <path d="M130.0,134.0L126.0,127.0L134.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="134" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Strategy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,158.0 130.0,165.0"/>
+  <path d="M130.0,172.0L126.0,165.0L134.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="172" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Risk checks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,196.0 130.0,203.0"/>
+  <path d="M130.0,210.0L126.0,203.0L134.0,203.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="210" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order gateway</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,234.0 130.0,241.0"/>
+  <path d="M130.0,248.0L126.0,241.0L134.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order out</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,58.0 236.0,58.0 236.0,234.0 226.0,234.0"/>
+  <text x="248" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">tick-to-trade time</text>
+  <text x="248" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep it short, and</text>
+  <text x="248" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep its tail short</text>
+  <text x="248" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(p99, p99.9)</text>
+</svg>
+```
 
 Being able to switch registers like this — the same business described in compliance terms and in engineering terms — is exactly the range an HFT interview is testing.
 
@@ -340,11 +448,32 @@ The single defining difference is **pre-trade transparency**.
 - **Lit** venues display resting orders (price and often size) *before* execution, contributing to public price discovery and the NBBO.
 - **Dark** venues hide resting orders; you cannot see the bid/ask depth. A trade is only revealed *after* it happens, when it prints to the consolidated tape.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 218" role="img" aria-label="A lit order is visible while it rests, a dark order only appears once the trade prints" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lit or dark: when others can see the order</text>
+  <text x="130" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order rests</text>
+  <text x="310" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">after the trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="240.0,32.0 240.0,170.0"/>
+  <text x="240" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade</text>
+  <text x="10" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lit</text>
+  <rect x="52" y="58" width="180" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="142.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price shown, often size</text>
+  <rect x="248" y="58" width="140" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">print on the tape</text>
+  <text x="10" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dark</text>
+  <rect x="52" y="118" width="180" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="142.0" y="138.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hidden</text>
+  <rect x="248" y="118" width="140" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="138.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">print on the tape</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dark hides the intention, not the trade.</text>
+</svg>
+```
+
 The trade-off is **information leakage vs certainty**. Lit venues give you visible liquidity and firm quotes but broadcast your intentions — post a big lit order and the market reacts. Dark venues let you seek size quietly with less impact, but you don't know if or when you'll fill, and you may face adverse selection from counterparties who *do* know something. Both are legal and regulated; "dark" refers to visibility, not legitimacy.
 
 ### Q3. What is market fragmentation and why does it exist?
 
-**Fragmentation** is the same security trading on **many venues simultaneously** — in the US, dozens of lit exchanges plus many dark pools all match orders in, say, Stock A at the same time.
+**Fragmentation** is the same security trading on **many venues simultaneously** — in the US, more than a dozen lit exchanges plus many dark pools all match orders in, say, Stock A at the same time.
 
 It exists largely by regulatory design: Reg NMS encouraged competition among venues rather than a single monopoly exchange. The upside is **competition** — venues compete on fees, technology, and speed, which has narrowed spreads and lowered costs. The downside is **complexity**: to trade well you must connect to, monitor, and route across all of them, aggregate their books into a single view (the NBBO), and comply with rules that span venues (the order-protection rule).
 
@@ -371,6 +500,43 @@ NBBO   :  bid 100.01 (from Y)  /  ask 100.02 (from Z)
 Spread :  0.01
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Three venues' bids and asks on a price scale, with the best of each forming the NBBO" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NBBO: best bid and best ask of all venues</text>
+  <text x="115" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">99.99</text>
+  <text x="166" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.00</text>
+  <text x="217" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.01</text>
+  <text x="268" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.02</text>
+  <text x="319" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.03</text>
+  <text x="370" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.04</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="217.0,120.0 217.0,185.0"/>
+  <path d="M217.0,192.0L213.0,185.0L221.0,185.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="268.0,162.0 268.0,185.0"/>
+  <path d="M268.0,192.0L264.0,185.0L272.0,185.0Z" fill="var(--accent)"/>
+  <text x="14" y="69" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Venue X</text>
+  <rect x="143" y="52" width="46" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <rect x="296" y="52" width="46" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <text x="14" y="111" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Venue Y</text>
+  <rect x="194" y="94" width="46" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="217.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <rect x="347" y="94" width="46" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="370.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <text x="14" y="153" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Venue Z</text>
+  <rect x="92" y="136" width="46" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <rect x="245" y="136" width="46" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="268.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <text x="14" y="209" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">NBBO</text>
+  <rect x="194" y="192" width="46" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="217.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bid</text>
+  <rect x="245" y="192" width="46" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="268.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ask</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bid from Y, ask from Z: a spread of 0.01 no single venue has.</text>
+</svg>
+```
+
 The NBBO matters because the order-protection rule references it: broadly, a marketable order shouldn't execute worse than the NBBO when a better protected quote is displayed. The subtlety for HFT: the *public* NBBO is computed by the **SIP**, which is slower than direct exchange feeds, so a fast firm assembling its own book from direct feeds can know a **fresher NBBO** than the tape officially shows — the basis for latency arbitrage.
 
 ### Q6. What is the order-protection (trade-through) rule?
@@ -390,6 +556,40 @@ Venues charge/pay for liquidity to attract order flow:
 | Posts liquidity (maker) | **Receives** a rebate | Pays a fee |
 | Removes liquidity (taker) | Pays a fee | **Receives** a rebate |
 | Attracts | Resting liquidity / market makers | Aggressive takers |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Under maker-taker the venue pays the maker, under taker-maker it pays the taker" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who gets paid: the two fee models</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Maker-taker (standard)</text>
+  <rect x="14" y="56" width="84" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="56.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Maker</text>
+  <rect x="158" y="56" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue</text>
+  <rect x="302" y="56" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Taker</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,76.0 105.0,76.0"/>
+  <path d="M98.0,76.0L105.0,72.0L105.0,80.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,76.0 249.0,76.0"/>
+  <path d="M242.0,76.0L249.0,72.0L249.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="68" text-anchor="middle" font-size="11.5" fill="var(--accent)">rebate</text>
+  <text x="272" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fee</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Taker-maker (inverted)</text>
+  <rect x="14" y="142" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Maker</text>
+  <rect x="158" y="142" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue</text>
+  <rect x="302" y="142" width="84" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Taker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,162.0 151.0,162.0"/>
+  <path d="M158.0,162.0L151.0,166.0L151.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,162.0 295.0,162.0"/>
+  <path d="M302.0,162.0L295.0,166.0L295.0,158.0Z" fill="var(--accent)"/>
+  <text x="128" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fee</text>
+  <text x="272" y="154" text-anchor="middle" font-size="11.5" fill="var(--accent)">rebate</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Arrows show the money. Post where makers are paid,</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">take where takers are paid.</text>
+</svg>
+```
 
 Under **maker-taker**, the venue pays a rebate to whoever posts a resting order and charges whoever takes it — this attracts liquidity providers and market makers. **Taker-maker (inverted)** flips it: takers get paid, makers pay, attracting aggressive flow.
 
@@ -458,6 +658,25 @@ The router typically **sweeps** multiple venues near-simultaneously for marketab
 Because information cannot travel faster than light, and in practice fiber is slower than that — so **the geographic separation between venues sets a hard floor on how long news of a trade on Venue X takes to reach Venue Y**. That propagation delay is the literal window in which cross-venue prices can be inconsistent, and thus the window latency arbitrage exploits.
 
 The classic illustration is the distance between major exchange datacenters (e.g. the New Jersey cluster and Chicago): firms have spent heavily on **microwave and laser links** because microwaves through air travel a straighter, faster path than fiber through the ground, cutting the one-way time by meaningful microseconds. Whoever has the fastest link between two centers sees a price move first and can act on the lagging venue before others.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A straight microwave path arrives before the longer fibre path through the ground" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two paths between the same two cities</text>
+  <rect x="10" y="84" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Chicago</text>
+  <rect x="306" y="84" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New Jersey</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,94.0 299.0,94.0"/>
+  <path d="M306.0,94.0L299.0,98.0L299.0,90.0Z" fill="var(--accent)"/>
+  <text x="200" y="68" text-anchor="middle" font-size="11.5" fill="var(--accent)">microwave: straighter, through air</text>
+  <text x="200" y="84" text-anchor="middle" font-size="11.5" fill="var(--accent)">arrives first</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,124.0 52.0,146.0 120.0,146.0 150.0,164.0 215.0,164.0 245.0,146.0 348.0,146.0 348.0,131.0"/>
+  <path d="M348.0,124.0L352.0,131.0L344.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fibre: longer and slower, in the ground</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Between the two arrivals, only the faster firm knows.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">That is the window latency arbitrage works in.</text>
+</svg>
+```
 
 The takeaway: market structure has a **physical geometry**, and a big chunk of the HFT arms race is literally about beating the speed of light-in-fiber between buildings.
 
@@ -609,6 +828,32 @@ Incoming sell (market) for 250 shares matches:
   C untouched. B now shows 50 remaining, still ahead of any newcomer.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="A sell of 250 fills A fully and B for 150, and leaves C untouched" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Price-time priority: first in, first filled</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Queue at bid 100.00, front on the left</text>
+  <rect x="20" y="52" width="80.0" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A: 100</text>
+  <rect x="100.0" y="52" width="160.0" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B: 200</text>
+  <rect x="260.0" y="52" width="120.0" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C: 150</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,96.0 20.0,102.0 220.0,102.0 220.0,96.0"/>
+  <text x="120.0" y="118" text-anchor="middle" font-size="11.5" fill="var(--accent)">incoming sell: 250</text>
+  <text x="20" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After the match</text>
+  <rect x="20" y="158" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="60.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A filled</text>
+  <rect x="100" y="158" width="120.0" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="160.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B filled 150</text>
+  <rect x="220" y="158" width="40.0" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B 50</text>
+  <rect x="260" y="158" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C: 150</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B keeps its place at the front with 50 left.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C got nothing: it arrived last.</text>
+</svg>
+```
+
 This is why **queue position is valuable**: sitting at the front means you fill sooner and, importantly, you fill *before* the price moves — reducing adverse selection. It also makes **being fast** pay: to grab a good spot in the queue when a new level opens, you must add your order before competitors. Most equity exchanges use price-time priority.
 
 ### Q4. What is pro-rata matching and how does it differ from FIFO?
@@ -621,6 +866,33 @@ Incoming sell for 200 shares, pro-rata:
   A gets 200 * (100/500) = 40
   B gets 200 * (300/500) = 120
   C gets 200 * (100/500) = 40
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Pro-rata splits 200 shares 40, 120, 40 while FIFO gives 100, 100, 0" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same 200 shares, two matching rules</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pro-rata: a share in proportion to size</text>
+  <rect x="20" y="50" width="72.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="50" width="28.799999999999997" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="56.0" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A gets 40</text>
+  <rect x="92.0" y="50" width="216.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="92.0" y="50" width="86.39999999999999" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200.0" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B gets 120</text>
+  <rect x="308.0" y="50" width="72.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="308.0" y="50" width="28.799999999999997" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="344.0" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C gets 40</text>
+  <text x="20" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FIFO, if they arrived in the order A, B, C</text>
+  <rect x="20" y="144" width="72.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="144" width="72.0" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="56.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A gets 100</text>
+  <rect x="92.0" y="144" width="216.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="92.0" y="144" width="72.0" height="34" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B gets 100</text>
+  <rect x="308.0" y="144" width="72.0" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C gets 0</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Resting: A 100, B 300, C 100. Filled part is coloured.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pro-rata pays size. FIFO pays arriving early.</text>
+</svg>
 ```
 
 | | Price-time (FIFO) | Pro-rata |
@@ -681,6 +953,47 @@ book:
   best_bid_tick, best_ask_tick                // O(1) top of book
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A price array points to a linked queue of orders, and a hashmap points straight at any order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An order book with O(1) add and cancel</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">array[tick]</text>
+  <rect x="14" y="74" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="93.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100.00</text>
+  <rect x="14" y="104" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.99</text>
+  <rect x="14" y="134" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.98</text>
+  <text x="49" y="58" text-anchor="middle" font-size="11.5" fill="var(--accent)">best bid</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="49.0,61.0 49.0,67.0"/>
+  <path d="M49.0,74.0L45.0,67.0L53.0,67.0Z" fill="var(--accent)"/>
+  <text x="124" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Level: FIFO queue, linked both ways</text>
+  <rect x="118" y="74" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,89.0 111.0,89.0"/>
+  <path d="M118.0,89.0L111.0,93.0L111.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="212" y="74" width="72" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.0,89.0 205.0,89.0"/>
+  <path d="M212.0,89.0L205.0,93.0L205.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M190.0,89.0L197.0,85.0L197.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="306" y="74" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.0,89.0 299.0,89.0"/>
+  <path d="M306.0,89.0L299.0,93.0L299.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M284.0,89.0L291.0,85.0L291.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="154" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">head</text>
+  <text x="342" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tail: add here</text>
+  <rect x="170" y="182" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order_index[id]</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,182.0 248.0,111.0"/>
+  <path d="M248.0,104.0L252.0,111.0L244.0,111.0Z" fill="var(--accent)"/>
+  <text x="256" y="150" text-anchor="start" font-size="11.5" fill="var(--accent)">cancel: straight</text>
+  <text x="256" y="165" text-anchor="start" font-size="11.5" fill="var(--accent)">to the order</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add: index the level, append at the tail.</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cancel: look up the id, unlink the node. No search.</text>
+</svg>
+```
+
 Add = index the level, append to tail, bump best-bid/ask if needed. Cancel = look up node by id, splice out of its intrusive list, decrement level. Both O(1).
 
 ### Q8. Why use an intrusive linked list rather than a std::list or vector for a price level?
@@ -704,6 +1017,40 @@ void unlink(Order* o) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Removing order B from a doubly linked list by pointing A and C at each other" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cancel: splice the order out of its list</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: the order is the node</text>
+  <rect x="50" y="52" width="70" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="165" y="52" width="70" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,61.0 158.0,61.0"/>
+  <path d="M165.0,61.0L158.0,65.0L158.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,75.0 127.0,75.0"/>
+  <path d="M120.0,75.0L127.0,71.0L127.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="52" width="70" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,61.0 273.0,61.0"/>
+  <path d="M280.0,61.0L273.0,65.0L273.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,75.0 242.0,75.0"/>
+  <path d="M235.0,75.0L242.0,71.0L242.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After unlink(B)</text>
+  <rect x="50" y="128" width="70" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="280" y="128" width="70" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,137.0 273.0,137.0"/>
+  <path d="M280.0,137.0L273.0,141.0L273.0,133.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,151.0 127.0,151.0"/>
+  <path d="M120.0,151.0L127.0,147.0L127.0,155.0Z" fill="var(--accent)"/>
+  <text x="200" y="131" text-anchor="middle" font-size="11.5" fill="var(--accent)">A.next = C</text>
+  <text x="200" y="167" text-anchor="middle" font-size="11.5" fill="var(--accent)">C.prev = A</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two pointer writes, whatever the queue length.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A vector would have to shift everything behind B.</text>
+</svg>
+```
+
 Avoiding allocation and pointer-chasing on cancel is exactly the kind of determinism HFT engines are built around.
 
 ### Q9. Walk through what happens when a market buy order hits the book.
@@ -723,7 +1070,7 @@ Step 2: match 200 @ 100.03  -> level emptied, 100 remaining
 Step 3: match 100 @ 100.04  -> 400 left resting at 100.04, order complete
 
 Fills: 300@100.02, 200@100.03, 100@100.04
-Avg price = (300*100.02 + 200*100.03 + 100*100.04)/600 = 100.0283
+Avg price = (300*100.02 + 200*100.03 + 100*100.04)/600 = 100.0267
 New best ask = 100.04 (400 left).
 ```
 
@@ -780,7 +1127,7 @@ Contrast with posting passively at 100.00 and *earning* the spread if filled —
 
 ### Q13. Worked example: an incoming marketable limit order partially fills — show the book before and after.
 
-Suppose a **limit buy for 400 @ 100.03** arrives (marketable because 100.03 >= best ask 100.02). It takes what it can at or below its limit, then rests the remainder.
+Suppose a **limit buy for 400 @ 100.03** arrives (marketable because 100.03 >= best ask 100.03). It takes what it can at or below its limit, then rests the remainder.
 
 ```text
 BEFORE:
@@ -800,6 +1147,36 @@ AFTER:
   ASKS: 100.04 x 500   (best ask)
   BIDS: 100.03 x 200   (new best bid — the leftover)
         100.00 x 400
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Book before and after a marketable limit buy that takes 200 and rests 200 as the new best bid" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Limit buy 400 @ 100.03: part fills, part rests</text>
+  <text x="130" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <text x="310" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After</text>
+  <text x="10" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100.04</text>
+  <rect x="75" y="52" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 500</text>
+  <rect x="255" y="52" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 500</text>
+  <text x="10" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100.03</text>
+  <rect x="75" y="96" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 200</text>
+  <rect x="255" y="96" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bid 200</text>
+  <text x="10" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100.00</text>
+  <rect x="75" y="140" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 400</text>
+  <rect x="255" y="140" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 400</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="185.0,111.0 248.0,111.0"/>
+  <path d="M255.0,111.0L248.0,115.0L248.0,107.0Z" fill="var(--accent)"/>
+  <text x="220" y="104" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">buys 200</text>
+  <text x="220" y="128" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">rests 200</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The limit stops it reaching the 100.04 ask.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The leftover 200 becomes the new best bid.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Spread before 0.03, after 0.01.</text>
+</svg>
 ```
 
 Points to make: a **marketable limit** trades like a market order *up to its limit price*, then the unfilled remainder **rests** and can even become the new best bid (as here), narrowing the spread. That protective limit is why traders use marketable limits over pure market orders — you get immediacy but cap the worst price you'll accept.
@@ -848,6 +1225,49 @@ The hard parts, all covered later in the feeds topic:
 - **Sequence numbers / gap detection** — messages carry a monotonically increasing sequence; a gap means you missed data and your book is now wrong. You must detect it and **recover** (request a snapshot or fail over).
 - **A/B line arbitration** — exchanges send two identical feeds; you take whichever packet arrives first per sequence number to cut latency and tolerate loss.
 - **Snapshot + incrementals** — you start from a snapshot, then apply increments; late joiners resync from the next snapshot.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Lines A and B carry the same messages, a packet lost on A is taken from B, and a snapshot starts the book" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebuilding the book from two feed lines</text>
+  <text x="10" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Line A</text>
+  <rect x="64" y="40" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="57.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">1</text>
+  <rect x="100" y="40" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="57.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">2</text>
+  <rect x="136" y="40" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="152.0" y="57.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">lost</text>
+  <rect x="172" y="40" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="188.0" y="57.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">4</text>
+  <text x="10" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Line B</text>
+  <rect x="64" y="80" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="97.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">1</text>
+  <rect x="100" y="80" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="97.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">2</text>
+  <rect x="136" y="80" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="152.0" y="97.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">3</text>
+  <rect x="172" y="80" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="188.0" y="97.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,53.0 236.0,53.0 236.0,66.0 245.0,66.0"/>
+  <path d="M252.0,66.0L245.0,70.0L245.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,93.0 236.0,93.0 236.0,80.0 245.0,80.0"/>
+  <path d="M252.0,80.0L245.0,84.0L245.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="52" width="138" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first copy wins</text>
+  <text x="321" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1  2  3  4, no gap</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="321.0,116.0 321.0,143.0"/>
+  <path d="M321.0,150.0L317.0,143.0L325.0,143.0Z" fill="var(--accent)"/>
+  <rect x="252" y="150" width="138" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Local book</text>
+  <rect x="40" y="150" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,167.0 245.0,167.0"/>
+  <path d="M252.0,167.0L245.0,171.0L245.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="201" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">start state</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Numbers are sequence numbers, applied in order.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lost on both lines: the book is wrong until you</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">recover, for example from a new snapshot.</text>
+</svg>
+```
 
 The output of this **book builder** is the local LOB replica that the strategy reads — so its correctness and latency are foundational to everything downstream.
 ## Order Types & Order Flow
@@ -951,6 +1371,24 @@ IOC:  fills 300 @ 100.02, cancels remaining 200.  (partial ok)
 FOK:  cannot fill all 500 now -> cancels entirely, 0 filled.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="IOC fills 300 and cancels 200, FOK cancels all 500" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy 500 when only 300 is offered</text>
+  <text x="20" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Offered at 100.02</text>
+  <rect x="20" y="48" width="216.0" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">300</text>
+  <text x="20" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">IOC: take what is there, cancel the rest</text>
+  <rect x="20" y="107" width="216.0" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="128.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">300 filled</text>
+  <rect x="236.0" y="107" width="144.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="308.0" y="126.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 cancelled</text>
+  <text x="20" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FOK: all of it now, or nothing</text>
+  <rect x="20" y="169" width="360.0" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 filled, 500 cancelled</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither one ever rests in the book.</text>
+</svg>
+```
+
 Use **IOC** when you want to sweep available liquidity without leaving a resting footprint (pinging for size, aggressive execution slices, avoiding signaling). Use **FOK** when a **partial fill is useless or harmful** — legging into a two-sided arbitrage where a half-done position is naked risk, or a size-contingent trade where 300 of 500 doesn't meet your economics. FOK protects you from being stuck holding an incomplete, unhedged leg.
 
 ### Q3. What is a post-only order and why does it exist?
@@ -970,6 +1408,33 @@ Both conceal size to reduce **information leakage** — showing a large order in
 
 - **Iceberg / reserve** — displays a small **peak/display size** but holds a larger **reserve** behind it. Each time the visible tip fills, a fresh slice is displayed. The book shows, say, 100 while 10,000 hides behind it.
 - **Hidden** — fully non-displayed; nothing appears in the book at that level.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The visible 100 fills, then a new 100 is shown from the hidden reserve behind the other orders" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An iceberg goes to the back at each refill</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: your tip is at the front</text>
+  <rect x="14" y="52" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you: 100</text>
+  <rect x="110" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order B</text>
+  <rect x="206" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order C</text>
+  <rect x="14" y="88" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="59.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10,000</text>
+  <text x="112" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hidden reserve behind the tip</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The tip fills: a fresh slice joins the back</text>
+  <rect x="14" y="162" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order B</text>
+  <rect x="110" y="162" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order C</text>
+  <rect x="206" y="162" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you: 100</text>
+  <rect x="206" y="198" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="251.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9,900</text>
+  <text x="198" y="219" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">hidden reserve</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Others see 100 at a time. You pay in queue position.</text>
+</svg>
+```
 
 What you give up:
 
@@ -992,6 +1457,24 @@ A **pegged** order's limit price is defined *relative* to a moving reference and
 - **Market peg** — tracks the opposite-side best (your buy pegs to the best ask — more aggressive).
 - **Midpoint peg** — sits at `(bid+ask)/2`; common in dark pools, splits the spread.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Bid, mid and ask move over time and each kind of peg follows its own line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where a pegged buy order sits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,44.0 20.0,196.0 250.0,196.0"/>
+  <text x="250" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,100.0 90.0,100.0 90.0,70.0 165.0,70.0 165.0,85.0 250.0,85.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="22.0,140.0 90.0,140.0 90.0,110.0 165.0,110.0 165.0,125.0 250.0,125.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,180.0 90.0,180.0 90.0,150.0 165.0,150.0 165.0,165.0 250.0,165.0"/>
+  <text x="258" y="82" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">best ask</text>
+  <text x="258" y="97" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">market peg</text>
+  <text x="258" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">mid</text>
+  <text x="258" y="137" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">midpoint peg</text>
+  <text x="258" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">best bid</text>
+  <text x="258" y="177" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">primary peg</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The peg re-prices with its reference. You send nothing.</text>
+</svg>
+```
+
 You can add an **offset** (e.g. primary peg minus one tick) and often a **limit cap** beyond which it won't chase.
 
 The point is to **stay competitive without a re-quote race**. A midpoint peg earns half the spread and only trades against counterparties willing to cross the mid — attractive for patient size that wants price improvement over the touch. The risk is the same adverse selection as any resting order: the peg follows the market, so a fast informed move can drag your price and fill you right before a reversal.
@@ -1004,6 +1487,25 @@ A **stop order** is **dormant** — it holds no place in the visible book. It ha
 - **Stop-limit** — becomes a limit order on trigger (price cap, but may not fill if the market gaps past it).
 
 It is not "support" because it provides **no liquidity until it fires** — and when it fires it is an *aggressive* order that *removes* liquidity in the direction of the move. A cluster of sell-stops below the market is latent *selling* pressure: a dip triggers them, they hit bids, price falls further, triggering more. This is the **stop cascade** mechanism that can amplify a move (a contributor to intraday air-pockets). So stops don't cushion a move — they can accelerate it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A dip triggers a sell stop, whose selling pushes the price down to the next stop, and so on" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A stop cascade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,46.0 30.0,200.0 385.0,200.0"/>
+  <text x="385" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="30" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="32.0,66.0 90.0,66.0 90.0,96.0 170.0,96.0 170.0,132.0 250.0,132.0 250.0,168.0 330.0,168.0 330.0,187.0"/>
+  <path d="M330.0,194.0L326.0,187.0L334.0,187.0Z" fill="var(--accent)"/>
+  <circle cx="90" cy="96" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="170" cy="132" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="250" cy="168" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="98" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a dip reaches the first sell stop</text>
+  <text x="178" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">it sells into the bids,</text>
+  <text x="178" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and the next stop fires</text>
+  <text x="258" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and the next</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Until it triggers, a stop is not liquidity in the book.</text>
+</svg>
+```
 
 ### Q7. In a fragmented market, what does a smart order router do?
 
@@ -1021,6 +1523,38 @@ Want BUY 1000. NBBO ask 100.02 shown as:
 
 SOR: take 400@A + 300@B (100.02), then decide: post the last 300
      passively, or take 300@C at 100.03 if urgency is high.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A buy of 1000 split into 400 at venue A, 300 at venue B and a decision on the last 300" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Smart order router: one order, three venues</text>
+  <rect x="8" y="104" width="78" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy 1000</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,120.0 101.0,120.0"/>
+  <path d="M108.0,120.0L101.0,124.0L101.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="108" y="104" width="56" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="136.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SOR</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="136.0,104.0 136.0,64.0 251.0,64.0"/>
+  <path d="M258.0,64.0L251.0,68.0L251.0,60.0Z" fill="var(--accent)"/>
+  <text x="212" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">take 400</text>
+  <rect x="258" y="42" width="132" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue A</text>
+  <text x="324" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 at 100.02</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,120.0 251.0,120.0"/>
+  <path d="M258.0,120.0L251.0,124.0L251.0,116.0Z" fill="var(--accent)"/>
+  <text x="212" y="116" text-anchor="middle" font-size="11.5" fill="var(--accent)">take 300</text>
+  <rect x="258" y="102" width="132" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue B</text>
+  <text x="324" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">300 at 100.02</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="136.0,136.0 136.0,184.0 251.0,184.0"/>
+  <path d="M258.0,184.0L251.0,188.0L251.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">last 300?</text>
+  <rect x="258" y="162" width="132" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue C</text>
+  <text x="324" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">500 at 100.03</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Best price first. For the last 300: pay 100.03 if</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">urgent, or post it passively and wait.</text>
+</svg>
 ```
 
 The SOR is the practical embodiment of the immediacy-vs-cost trade-off across a fragmented venue map.
@@ -1060,7 +1594,7 @@ The matching engine matches against the **ask side**, best price first, **price-
 ```text
 After:
    BID                 ASK
- 99.99 x 800       100.02 x 300   (200 left of the original 600)
+ 99.99 x 800       100.02 x 300   (300 left of the original 600)
  99.98 x 500       100.03 x 400
  99.97 x 900       ...
 ```
@@ -1117,6 +1651,37 @@ If you were at the back, you only fill when a huge buy sweeps everyone
 -> right before 100.02 becomes the new bid. Toxic fill.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="At the front a small buy fills you, at the back only a sweep of the whole queue does" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Front or back of the queue: different fills</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">You at the front: a small buy is enough</text>
+  <rect x="20" y="52" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="65.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you</text>
+  <rect x="110" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="200" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="290" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,96.0 103.0,96.0"/>
+  <path d="M110.0,96.0L103.0,100.0L103.0,92.0Z" fill="var(--accent)"/>
+  <text x="118" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price stays: a benign fill</text>
+  <text x="20" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">You at the back: only a huge buy reaches you</text>
+  <rect x="20" y="144" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="110" y="144" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="200" y="144" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="290" y="144" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,188.0 373.0,188.0"/>
+  <path d="M380.0,188.0L373.0,192.0L373.0,184.0Z" fill="var(--accent)"/>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it clears the level, and the price is moving up</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Offers resting at 100.02. The front fills first.</text>
+</svg>
+```
+
 So queue position is worth real money: it raises fill rate *and* lowers the adverse-selection cost of each fill. Racing to the front (by being fast, or by posting early when a new level forms) is a core low-latency market-making edge.
 
 ### Q14. What is the difference between a marketable limit order and a market order?
@@ -1130,6 +1695,28 @@ Ask: 100.02 x 100, 100.05 x 100, 100.20 x 5000.
 MARKET BUY 300     -> 100@100.02, 100@100.05, 100@100.20  (avg ~100.09, ouch)
 LIMIT BUY 300 @ 100.06 -> 100@100.02, 100@100.05, then STOPS.
                          Fills 200, cancels/rests 100. You never pay 100.20.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A market order pays 100.02, 100.05 and 100.20; a limit at 100.06 stops after 200 shares" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy 300 in a thin book: with and without a cap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,50.0 60.0,210.0 372.0,210.0"/>
+  <text x="372" y="226" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">shares</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,194.0 160.0,194.0"/>
+  <text x="54" y="198.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100.02</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,173.0 260.0,173.0"/>
+  <text x="54" y="179.9999999999992" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100.05</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,68.0 360.0,68.0"/>
+  <text x="54" y="71.99999999999523" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100.20</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,161.0 366.0,161.0"/>
+  <text x="66" y="153.99999999999562" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit 100.06</text>
+  <text x="310" y="85.99999999999523" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">market order pays</text>
+  <text x="310" y="100.99999999999523" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100.20 for the last 100</text>
+  <text x="268" y="186" text-anchor="start" font-size="11.5" fill="var(--accent)">limit order</text>
+  <text x="268" y="201" text-anchor="start" font-size="11.5" fill="var(--accent)">stops at 200</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Average paid: market 100.09 for 300,</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">limit 100.035 for 200.</text>
+</svg>
 ```
 
 The marketable limit is the **safer default for aggressive trading**: you keep near-market immediacy but protect against gaps, thin books, and stale-quote fills. Pure market orders are mostly avoided by professionals for exactly the slippage reason — the price protection of a limit is nearly free.
@@ -1277,7 +1864,7 @@ The value: it predicts *when* spreads move. Volatility up → inventory term up.
 Three increasingly honest measures of what liquidity costs:
 
 - **Quoted spread** = `ask - bid`. The headline number at the touch. Ignores where you *actually* fill.
-- **Effective spread** = `2 * |trade_price - mid|`, using the mid *at the time of the trade*. Captures your *real* execution: smaller than quoted if you got **price improvement** (filled inside the quote), larger if you **walked the book**. The `2 *` annualizes a one-way deviation into a round-trip-equivalent cost.
+- **Effective spread** = `2 * |trade_price - mid|`, using the mid *at the time of the trade*. Captures your *real* execution: smaller than quoted if you got **price improvement** (filled inside the quote), larger if you **walked the book**. The `2 *` converts a one-way deviation into a round-trip-equivalent cost.
 - **Realized spread** = effective spread **minus the subsequent adverse move in the mid** (measured a short interval later, e.g. 5 min): `2 * D * (mid_{t+k} - trade_price)` where `D = +1` for a maker buy, `-1` for a maker sell — i.e. what the maker *keeps* after the price drifts against it.
 
 ```text
@@ -1334,6 +1921,28 @@ Walking the book: buy 500, ask has 100@100.02 then 400@100.06
    effective = 2*|100.052 - 100.00| = 0.104  >  0.04
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Effective spread for a fill inside the quote, at the touch, and after walking the book" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Effective spread depends on where you fill</text>
+  <text x="14" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Quoted 99.98 / 100.02, mid 100.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="202.0,52.0 202.0,186.0"/>
+  <text x="14" y="69" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inside the quote</text>
+  <text x="14" y="85" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pays 100.005</text>
+  <rect x="130" y="58" width="18.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="156.0" y="76" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.01</text>
+  <text x="14" y="113" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">At the ask</text>
+  <text x="14" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pays 100.02</text>
+  <rect x="130" y="102" width="72.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="210.0" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.04</text>
+  <text x="14" y="157" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Walks the book</text>
+  <text x="14" y="173" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pays 100.052</text>
+  <rect x="130" y="146" width="187.2" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="325.2" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.104</text>
+  <text x="198.0" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quoted spread 0.04</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Effective spread = 2 x (fill price - mid), for a buy</text>
+</svg>
+```
+
 This is exactly why quoted spread is a poor cost estimate for real trading and TCA uses **effective** spread: it reflects both **where** you filled and **how much** size you pushed.
 
 ### Q6. What does the realized spread tell you that the effective spread doesn't?
@@ -1381,6 +1990,31 @@ Market B: spread 0.05, but 50,000 shares each side.
           Worse for tiny trades; excellent for 10,000 shares -> no walk.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Market A has a 0.01 spread and 100 shares a side, market B a 0.05 spread and 50,000 shares a side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A tight spread is not a deep market</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Market A</text>
+  <rect x="20" y="81.5" width="2" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="20" y="116.5" width="2" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="30" y="98.5" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 offered</text>
+  <text x="30" y="133.5" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 bid</text>
+  <text x="215" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Market B</text>
+  <rect x="215" y="63.5" width="150.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="215" y="134.5" width="150.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="215" y="63.5" width="30.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="255" y="80.5" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">50,000 offered</text>
+  <text x="255" y="151.5" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">50,000 bid</text>
+  <text x="110" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread 0.01</text>
+  <text x="225" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread 0.05</text>
+  <text x="20" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Buy 10,000:</text>
+  <text x="20" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">walks far up the book</text>
+  <text x="215" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Buy 10,000:</text>
+  <text x="215" y="198" text-anchor="start" font-size="11.5" fill="var(--accent)">a fifth of the first level</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For 100 shares A is cheaper. For 10,000, B is.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar length is size, the gap is the spread.</text>
+</svg>
+```
+
 For a small retail order, spread dominates. For an institutional order, **depth** (and **resilience** — how fast the book refills after you hit it) dominates, because impact from walking a thin book dwarfs the touch spread. A complete liquidity picture needs **spread (cost), depth (size), and resilience (recovery)**. This is why execution algos exist: they slice a large parent order across time to *stay within the depth*, trading the spread cost of patience against the impact cost of aggression.
 
 ### Q9. What is Amihud illiquidity and how do you compute it?
@@ -1421,6 +2055,26 @@ As a liquidity measure, **lambda is inverse liquidity**:
 ```text
 small lambda  ->  price barely moves per unit flow  ->  DEEP / liquid market
 large lambda  ->  price jumps per unit flow          ->  THIN / illiquid, easy to move
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Price change against net signed order flow, steep for a thin market and shallow for a deep one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kyle's lambda is a slope</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,130.0 370.0,130.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,44.0 190.0,218.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,214.0 310.0,46.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,154.0 340.0,106.0"/>
+  <text x="184" y="54" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">price change</text>
+  <text x="376" y="146" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">net buying</text>
+  <text x="24" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">net selling</text>
+  <text x="316" y="58" text-anchor="start" font-size="11.5" fill="var(--accent)">large lambda</text>
+  <text x="316" y="73" text-anchor="start" font-size="11.5" fill="var(--accent)">thin market</text>
+  <text x="376" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">small lambda: deep</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="250.0,130.0 250.0,88.0"/>
+  <circle cx="250" cy="88" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="250" cy="120.4" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same net flow (dashed), a bigger move when lambda is large.</text>
+</svg>
 ```
 
 You estimate it empirically by regressing short-horizon price changes on signed order flow (signed volume from trade-sign classification). It is the *direct* market-microstructure illiquidity metric — Amihud is its cheap daily cousin, and it is precisely the **adverse-selection / price-impact** slope that the effective-minus-realized spread also captures. `1/lambda` is often called **market depth**.
@@ -1474,6 +2128,31 @@ price
   |    start           (info)
   +-------------------------------> time
         trade
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Price jumps on a trade, then falls back part of the way and settles above where it started" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Part of the move reverts, part stays</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,200.0 385.0,200.0"/>
+  <text x="385" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="42.0,170.0 110.0,170.0 110.0,70.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M110.0,70.0C111.3,71.5 115.1,76.4 117.7,79.2C120.2,82.0 122.8,84.6 125.3,87.0C127.9,89.4 130.4,91.6 133.0,93.6C135.6,95.6 138.1,97.5 140.7,99.2C143.2,100.9 145.8,102.5 148.3,103.9C150.9,105.4 153.4,106.7 156.0,107.9C158.6,109.2 161.1,110.3 163.7,111.3C166.2,112.4 168.8,113.3 171.3,114.2C173.9,115.1 176.4,115.9 179.0,116.6C181.6,117.4 184.1,118.0 186.7,118.7C189.2,119.3 191.8,119.9 194.3,120.4C196.9,120.9 199.4,121.4 202.0,121.9C204.6,122.3 207.1,122.7 209.7,123.1C212.2,123.5 214.8,123.9 217.3,124.2C219.9,124.5 222.4,124.8 225.0,125.1C227.6,125.3 230.1,125.6 232.7,125.8C235.2,126.1 237.8,126.3 240.3,126.5C242.9,126.7 245.4,126.8 248.0,127.0C250.6,127.2 253.1,127.3 255.7,127.5C258.2,127.6 260.8,127.7 263.3,127.9C265.9,128.0 268.4,128.1 271.0,128.2C273.6,128.3 276.1,128.4 278.7,128.5C281.2,128.6 283.8,128.6 286.3,128.7C288.9,128.8 291.4,128.8 294.0,128.9C296.6,129.0 299.1,129.0 301.7,129.1C304.2,129.1 306.8,129.2 309.3,129.2C311.9,129.3 314.4,129.3 317.0,129.3C319.6,129.4 322.1,129.4 324.7,129.4C327.2,129.5 329.8,129.5 332.3,129.5C334.9,129.5 338.7,129.6 340.0,129.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="110.0,170.0 375.0,170.0"/>
+  <text x="76" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">start</text>
+  <text x="110" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,139.6 300.0,163.0"/>
+  <path d="M300.0,170.0L296.0,163.0L304.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M300.0,132.6L304.0,139.6L296.0,139.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="385" y="187" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">permanent: information</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="195.0,70.0 345.0,70.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,77.0 240.0,119.5"/>
+  <path d="M240.0,126.5L236.0,119.5L244.0,119.5Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M240.0,70.0L244.0,77.0L236.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="248" y="90" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">temporary: liquidity</text>
+  <text x="248" y="105" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reverts as book refills</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Shape for a buy, illustrative.</text>
+</svg>
 ```
 
 Connection: the **effective spread** the taker pays ~ captures the *temporary* impact at execution; the **realized spread** the maker keeps subtracts the *permanent* (adverse) drift. So `effective - realized ~ permanent impact = adverse-selection cost`. This decomposition is the backbone of TCA and of optimal-execution models (Almgren-Chriss) that trade slowly to limit *temporary* impact while accepting that *permanent* impact is the unavoidable cost of trading on information.
@@ -1629,6 +2308,39 @@ Prints:  100.01 99.99 100.01 99.99  ...
 dp:        -0.02 +0.02 -0.02 ...   <- alternating -> NEGATIVE serial correlation
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Alternating buys and sells print at the ask and the bid around a flat mid of 100.00" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prices bounce while fair value stands still</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="76.0,66.0 385.0,66.0"/>
+  <text x="6" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 100.01</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="76.0,146.0 385.0,146.0"/>
+  <text x="6" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 99.99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,106.0 385.0,106.0"/>
+  <text x="6" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mid 100.00</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="90.0,66.0 146.0,146.0 202.0,66.0 258.0,146.0 314.0,66.0 370.0,146.0"/>
+  <circle cx="90" cy="66" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="90" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <circle cx="146" cy="146" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="146" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="118.0" y="186" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">-0.02</text>
+  <circle cx="202" cy="66" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="202" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <text x="174.0" y="186" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+0.02</text>
+  <circle cx="258" cy="146" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="258" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="230.0" y="186" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">-0.02</text>
+  <circle cx="314" cy="66" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="314" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <text x="286.0" y="186" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">+0.02</text>
+  <circle cx="370" cy="146" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="370" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="342.0" y="186" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">-0.02</text>
+  <text x="6" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">change</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Down follows up, up follows down: negative serial</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">correlation with no news at all.</text>
+</svg>
+```
+
 The key statistical fingerprint: an up-tick tends to be followed by a down-tick and vice versa, so **consecutive price changes are negatively correlated** (`Cov(dp_t, dp_{t-1}) < 0`). This is pure microstructure noise — the fundamental value hasn't moved; only the side of the spread each trade hits has. Two big consequences: (1) it **biases naive volatility estimates upward** (the bounce looks like extra variance), which is why HF vol estimation needs subsampling/realized kernels; and (2) it is **exploitable** — the **Roll model** inverts exactly this negative autocovariance to recover the spread.
 
 ### Q3. Derive the Roll model estimate of the spread.
@@ -1702,6 +2414,47 @@ Why is there a spread? Because a **buy is more likely to come from an informed t
 spread = ask - bid = E[V|buy] - E[V|sell] > 0
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Informed traders buy only when value is high, so a buy raises the maker's estimate and a sell lowers it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Glosten-Milgrom: why the ask is above the bid</text>
+  <rect x="6" y="44" width="146" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79" y="61" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Informed</text>
+  <text x="79" y="77" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">knows V is high</text>
+  <rect x="6" y="104" width="146" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Uninformed</text>
+  <text x="79" y="137" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">buys or sells at random</text>
+  <rect x="6" y="164" width="146" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79" y="181" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Informed</text>
+  <text x="79" y="197" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">knows V is low</text>
+  <rect x="196" y="68" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="223.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BUY</text>
+  <rect x="196" y="152" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="223.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SELL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="152.0,65.0 174.0,65.0 174.0,76.0 189.0,76.0"/>
+  <path d="M196.0,76.0L189.0,80.0L189.0,72.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="152.0,185.0 174.0,185.0 174.0,174.0 189.0,174.0"/>
+  <path d="M196.0,174.0L189.0,178.0L189.0,170.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,118.0 174.0,118.0 174.0,90.0 189.0,90.0"/>
+  <path d="M196.0,90.0L189.0,94.0L189.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,132.0 174.0,132.0 174.0,160.0 189.0,160.0"/>
+  <path d="M196.0,160.0L189.0,164.0L189.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,83.0 269.0,83.0"/>
+  <path d="M276.0,83.0L269.0,87.0L269.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,167.0 269.0,167.0"/>
+  <path d="M276.0,167.0L269.0,171.0L269.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="68" width="118" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="87.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask = E[V | buy]</text>
+  <rect x="276" y="152" width="118" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid = E[V | sell]</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="335.0,105.0 335.0,145.0"/>
+  <path d="M335.0,152.0L331.0,145.0L339.0,145.0Z" fill="var(--accent)"/>
+  <path d="M335.0,98.0L339.0,105.0L331.0,105.0Z" fill="var(--accent)"/>
+  <text x="328" y="129" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">spread</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The maker cannot tell who is trading, so each quote</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">already allows for an informed trader behind it.</text>
+</svg>
+```
+
 **Central claim:** the spread arises **purely from adverse selection** — from information asymmetry alone — **even with zero order-processing cost, zero inventory cost, a risk-neutral maker, and perfect competition**. The spread is the maker's defense against informed traders, funded by the uninformed. As trades arrive, the maker **updates** `E[V]` via Bayes' rule, so the *quotes themselves move* toward the true value — that Bayesian updating **is price formation**. It's the cleanest possible demonstration that information, not costs, is what fundamentally drives the spread.
 
 ### Q6. In Glosten-Milgrom, how do the quotes update as trades arrive, and why does that constitute price discovery?
@@ -1735,6 +2488,31 @@ The maker can't separate the informed order from the noise, so it sets price as 
 ```text
 price = p0 + lambda * y        where  y = x + u  (net order flow)
 dp    = lambda * order_flow
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Informed order x and noise flow u add to net flow y, and the maker sets a price linear in y" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kyle: the maker sees only the total</text>
+  <rect x="14" y="40" width="170" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Informed trader</text>
+  <text x="99" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">knows value, sends x</text>
+  <rect x="216" y="40" width="170" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Noise traders</text>
+  <text x="301" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">random net flow u</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,82.0 99.0,98.0 160.0,98.0 160.0,107.0"/>
+  <path d="M160.0,114.0L156.0,107.0L164.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="301.0,82.0 301.0,98.0 240.0,98.0 240.0,107.0"/>
+  <path d="M240.0,114.0L236.0,107.0L244.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="114" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">net flow y = x + u</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,144.0 200.0,157.0"/>
+  <path d="M200.0,164.0L196.0,157.0L204.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="164" width="220" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="181" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market maker</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price = p0 + lambda * y</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">More net buying makes an informed buyer more likely,</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the price rises with y. Noise is the cover.</text>
+</svg>
 ```
 
 **Price impact** (`lambda`) arises because more net buying makes it *more likely* an informed buyer is in the flow, so the maker rationally raises price in proportion. In equilibrium:
@@ -1777,6 +2555,33 @@ PIN = (expected informed order arrivals) / (expected total order arrivals)
     = (alpha * mu) / (alpha * mu + eps_b + eps_s)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A day has an information event with probability alpha, which adds informed traders on one side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PIN: how a trading day is modelled</text>
+  <rect x="150" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One day</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,60.0 170.0,74.0 95.0,74.0 95.0,89.0"/>
+  <path d="M95.0,96.0L91.0,89.0L99.0,89.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,60.0 230.0,74.0 305.0,74.0 305.0,89.0"/>
+  <path d="M305.0,96.0L301.0,89.0L309.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="86" y="88" text-anchor="end" font-size="11.5" fill="var(--accent)">alpha</text>
+  <text x="314" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1 - alpha</text>
+  <rect x="14" y="96" width="162" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Information event</text>
+  <rect x="224" y="96" width="162" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No event</text>
+  <rect x="14" y="134" width="162" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">informed: mu, one side</text>
+  <rect x="14" y="170" width="162" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">uninformed: eps_b, eps_s</text>
+  <rect x="224" y="170" width="162" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">uninformed: eps_b, eps_s</text>
+  <text x="200" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PIN = alpha*mu / (alpha*mu + eps_b + eps_s)</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Informed arrivals as a share of all arrivals.</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">They show up as days of lopsided buying or selling.</text>
+</svg>
+```
+
 You **estimate** the parameters (alpha, mu, eps_b, eps_s) by maximum likelihood from the **daily counts of buys and sells** (trade-sign classified): information events show up as **abnormal order imbalance and clustering** — days with lots of buys *or* lots of sells rather than balanced flow.
 
 Interpretation: **high PIN = a lot of the flow is informed = high adverse-selection risk = wider spreads warranted**. It links directly to Glosten-Milgrom (more informed flow → wider information-driven spread) and is used to rank names by flow toxicity. Modern HF desks use finer, real-time analogues (**VPIN**, volume-synchronized PIN) to detect toxic flow intraday — VPIN spiked before the 2010 Flash Crash in some analyses.
@@ -1813,6 +2618,28 @@ Intuition: a **big bid and a thin ask** means buying pressure — the ask is lik
 bid 99.99 (size 1000)   ask 100.01 (size 100)   -> imbalance favors buyers
 mid       = 100.00
 microprice= (99.99*100 + 100.01*1000)/(1100) = 100.0082   (pulled UP toward ask)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A bid of 1000 against an ask of 100 pulls the microprice from 100.00 up to 100.0082" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The microprice leans towards the thin side</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,150.0 340.0,150.0"/>
+  <rect x="45" y="50" width="30" height="100" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="325" y="140" width="30" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="82" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">size 1000: buyers queue up</text>
+  <text x="362" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">size 100</text>
+  <text x="60.0" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 99.99</text>
+  <text x="340.00000000014325" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 100.01</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,144.0 200.0,156.0"/>
+  <text x="200" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mid 100.00</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,150.0 302.5,150.0"/>
+  <path d="M309.5,150.0L302.5,154.0L302.5,146.0Z" fill="var(--accent)"/>
+  <circle cx="314.54545454562094" cy="150" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="284.54545454562094" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">microprice</text>
+  <text x="284.54545454562094" y="124" text-anchor="middle" font-size="11.5" fill="var(--accent)">100.0082</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each price is weighted by the size on the other side.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The thin ask is the one likely to be lifted next.</text>
+</svg>
 ```
 
 Why it's better: it is a **predictor of the next mid move**. Because book imbalance (**order-flow imbalance**) forecasts short-horizon direction, the microprice anticipates where the mid is heading, whereas the plain mid is a lagging midpoint. Market makers quote and hedge around the **microprice** (or a martingale-corrected version of it) rather than the mid, and it's a staple feature in short-horizon prediction and execution models. It's the practical, real-time embodiment of "price is formed by inference from the book."
@@ -2018,6 +2845,26 @@ r = s - q * gamma * sigma^2 * (T - t)
 
 Intuition: r is the price at which you are **indifferent** to holding your current inventory. When you are flat (q=0), r = s, and you quote symmetrically around the mid. When you are long (q>0), the whole term `q*gamma*sigma^2*(T-t)` is positive, so r sits **below** the mid — you are effectively marking your own fair value down, which biases you to sell and unload the long.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Reservation price lies below mid when long and above when short, and converges to mid at the horizon" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reservation price: skew fades towards the close</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,200.0 330.0,200.0"/>
+  <text x="46" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <text x="330" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">close (T)</text>
+  <text x="60" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">early</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,125.0 330.0,125.0"/>
+  <text x="336" y="129" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">mid</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,185.0 330.0,125.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,155.0 330.0,125.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,95.0 330.0,125.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,65.0 330.0,125.0"/>
+  <text x="150" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">short: r above mid, buy more</text>
+  <text x="150" y="186" text-anchor="start" font-size="11.5" fill="var(--accent)">long: r below mid, sell more</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r = mid - q * gamma * sigma^2 * (T - t)</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Outer lines: twice the inventory of the inner ones.</text>
+</svg>
+```
+
 Every multiplier makes sense: more inventory (q), more risk aversion (gamma), or more volatility (sigma^2) all push r further from the mid — you skew harder. And `(T-t)` shrinks toward the close: as the horizon approaches you have less time to be caught with inventory, so early in the session skew is large and near the end it collapses (you flatten aggressively then stop caring).
 
 ### Q6. State the Avellaneda-Stoikov optimal spread and explain the tradeoff it captures.
@@ -2039,6 +2886,31 @@ It has two pieces balancing two forces:
 - **`gamma*sigma^2*(T-t)`** — the **inventory-risk** term. More volatility, more risk aversion, or more time left → you demand a wider spread to be compensated for the risk of getting filled and stuck with inventory.
 - **`(2/gamma)*ln(1 + gamma/kappa)`** — the **market-structure / fill** term. It reflects the tradeoff between quoting close (fill often, earn little per trade) and quoting far (fill rarely, earn more per trade). kappa captures how liquidity-hungry the flow is.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Total spread falls in a straight line over the session to a floor set by the fill term" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The optimal spread has two parts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,196.0 330.0,196.0"/>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread</text>
+  <text x="330" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">close (T)</text>
+  <text x="60" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">early</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,66.0 330.0,140.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,140.0 330.0,140.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,82.0 60.0,133.0"/>
+  <path d="M60.0,140.0L56.0,133.0L64.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M60.0,75.0L64.0,82.0L56.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">inventory risk</text>
+  <text x="70" y="128" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gamma * sigma^2 * (T - t)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,147.0 60.0,189.0"/>
+  <path d="M60.0,196.0L56.0,189.0L64.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M60.0,140.0L64.0,147.0L56.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">fill trade-off</text>
+  <text x="70" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(2 / gamma) * ln(1 + gamma / kappa)</text>
+  <text x="216" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">total spread</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Volatility jumps: the top part grows and quotes widen.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative, with gamma, sigma and kappa held fixed.</text>
+</svg>
+```
+
 You then place your quotes at `r +/- spread/2`. Combined with the reservation-price skew, this gives asymmetric quotes: centered at r (inventory control) and spaced by the optimal spread (risk/fill balance). Widen the spread when sigma rises; the center follows inventory.
 
 ### Q7. Walk me through: how would you make a market in Stock A?
@@ -2054,6 +2926,39 @@ Set up the state, then quote off it.
 **4. Manage dynamically.** As fills arrive, update q and re-center. If volatility spikes, widen. If order-flow imbalance turns toxic (heavy one-sided flow), skew away from the toxic side or pull that quote. As the horizon nears, flatten inventory.
 
 **Concrete pass:** mid 50.00, sigma modest, I'm flat → quote `49.98 / 50.02`, 200 up. A taker lifts my offer; I'm now short 200. r moves *above* 50.00, so I re-quote `49.99 / 50.03` to buy back and cover. News hits, sigma doubles → widen to `49.96 / 50.06` and cut size until the dust settles. The through-line: quote around r, size to limits, react faster than adverse flow.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Quotes move from 49.98 and 50.02 to 49.99 and 50.03 when short, then widen to 49.96 and 50.06 on news" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Making a market in Stock A: three quotes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="34.0,142.0 392.0,142.0"/>
+  <text x="2" y="145.99999999999721" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">50.00</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="105.0,114.0 105.0,170.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="83.0,114.0 127.0,114.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="83.0,170.0 127.0,170.0"/>
+  <text x="105" y="106.99999999999284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 50.02</text>
+  <text x="105" y="186.0000000000016" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 49.98</text>
+  <text x="105" y="236" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flat</text>
+  <text x="105" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">around the mid</text>
+  <circle cx="105" cy="141.99999999999721" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="215.0,100.0 215.0,156.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="193.0,100.0 237.0,100.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="193.0,156.0 237.0,156.0"/>
+  <text x="215" y="92.99999999999562" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 50.03</text>
+  <text x="215" y="171.99999999999443" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 49.99</text>
+  <text x="215" y="236" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Short 200</text>
+  <text x="215" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shift up to buy</text>
+  <circle cx="215" cy="128.0" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,58.0 325.0,198.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="303.0,58.0 347.0,58.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="303.0,198.0 347.0,198.0"/>
+  <text x="325" y="50.99999999999403" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 50.06</text>
+  <text x="325" y="213.99999999999602" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 49.96</text>
+  <text x="325" y="236" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">News</text>
+  <text x="325" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">widen, cut size</text>
+  <circle cx="325" cy="128.0" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="268" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Dots mark the centre of each quote.</text>
+</svg>
+```
 
 ### Q8. Why can't a market maker just quote a very wide spread and always profit?
 
@@ -2325,6 +3230,52 @@ What colo does **not** remove: serialization, your own software latency, and OS 
 
 Normally an incoming packet triggers an interrupt, runs through the kernel's TCP/IP stack, gets copied into kernel buffers, then copied again across the syscall boundary into your process — microseconds of latency plus jitter from interrupts, context switches, and scheduling. Kernel bypass eliminates all of that: the NIC DMAs the packet into a userspace ring buffer that your application polls directly, with **zero kernel involvement and zero copies**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Normal path from NIC through interrupt, kernel stack, copy and syscall to the app, beside a direct path into a userspace ring" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel bypass: the packet skips the OS</text>
+  <text x="99" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normal</text>
+  <rect x="24" y="50" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NIC</text>
+  <rect x="24" y="86" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interrupt</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,74.0 99.0,79.0"/>
+  <path d="M99.0,86.0L95.0,79.0L103.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="122" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel stack</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,110.0 99.0,115.0"/>
+  <path d="M99.0,122.0L95.0,115.0L103.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="158" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Copy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,146.0 99.0,151.0"/>
+  <path d="M99.0,158.0L95.0,151.0L103.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="194" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Syscall</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,182.0 99.0,187.0"/>
+  <path d="M99.0,194.0L95.0,187.0L103.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="230" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,218.0 99.0,223.0"/>
+  <path d="M99.0,230.0L95.0,223.0L103.0,223.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="301" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel bypass</text>
+  <rect x="226" y="50" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NIC</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="301.0,74.0 301.0,133.0"/>
+  <path d="M301.0,140.0L297.0,133.0L305.0,133.0Z" fill="var(--accent)"/>
+  <text x="309" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">DMA,</text>
+  <text x="309" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no kernel</text>
+  <rect x="226" y="140" width="150" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Userspace ring</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="301.0,164.0 301.0,223.0"/>
+  <path d="M301.0,230.0L297.0,223.0L305.0,223.0Z" fill="var(--accent)"/>
+  <text x="309" y="201" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">app polls it</text>
+  <rect x="226" y="230" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <text x="99" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">microseconds, plus jitter</text>
+  <text x="301" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub-microsecond, low jitter</text>
+  <text x="200" y="297" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The cost: one CPU core spends all its time polling.</text>
+</svg>
+```
+
 ```text
 Normal:   NIC -> IRQ -> kernel stack -> copy -> syscall -> app   (us + jitter)
 Bypass:   NIC -> DMA -> userspace ring buffer -> app poll        (sub-us, low jitter)
@@ -2338,6 +3289,38 @@ Two ways for a CPU to learn that a packet has arrived:
 
 - **Interrupts (IRQ):** the NIC raises an interrupt, the CPU stops what it's doing and runs a handler. Cheap when idle (the core does other work or sleeps), but each interrupt costs a context switch and adds **latency and jitter** — and under load, interrupt storms are brutal.
 - **Busy-polling:** a dedicated core spins in a tight loop reading the NIC's receive ring, so it sees the packet the instant it lands. Lowest and most *deterministic* latency, but it **burns a whole core at 100% and consumes power** even when idle.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="With interrupts the core must switch context before handling a packet, with busy-polling it handles it at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A packet lands: who notices first?</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Interrupt</text>
+  <rect x="14" y="66" width="146" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other work</text>
+  <rect x="160" y="66" width="108" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="214.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">context switch</text>
+  <rect x="268" y="66" width="112" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle packet</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Busy-poll</text>
+  <rect x="14.0" y="146" width="29.2" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28.6" y="166.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">poll</text>
+  <rect x="43.2" y="146" width="29.2" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.800000000000004" y="166.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">poll</text>
+  <rect x="72.4" y="146" width="29.2" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="166.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">poll</text>
+  <rect x="101.6" y="146" width="29.2" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.19999999999999" y="166.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">poll</text>
+  <rect x="130.8" y="146" width="29.2" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.4" y="166.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">poll</text>
+  <rect x="160" y="146" width="112" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle packet</text>
+  <text x="282" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no wakeup cost</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="160.0,42.0 160.0,192.0"/>
+  <text x="160" y="36" text-anchor="middle" font-size="11.5" fill="var(--accent)">packet lands</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Busy-poll: lowest latency and jitter, one core at 100%.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Interrupts: cheap when idle, so use them off the hot path.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Not to scale.</text>
+</svg>
+```
 
 ```text
               Latency      Jitter     CPU cost      Use for
@@ -2366,6 +3349,32 @@ The common architecture is **hybrid**: FPGA handles the ultra-fast, fixed-functi
 ### Q7. Why do firms build microwave and laser links, and how do they beat fiber?
 
 Because over land, wireless line-of-sight beats fiber on the two things that set propagation delay: **medium speed** and **path length**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Fiber zigzags between two venues while microwave towers run straight, and light covers the same distance in two thirds of the time in air" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Microwave wins twice: path and medium</text>
+  <rect x="12" y="62" width="66" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue A</text>
+  <rect x="322" y="62" width="66" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="78.0,72.0 315.0,72.0"/>
+  <path d="M322.0,72.0L315.0,76.0L315.0,68.0Z" fill="var(--accent)"/>
+  <circle cx="139" cy="72" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="200" cy="72" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="261" cy="72" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">microwave: straight, tower to tower</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,86.0 112.0,86.0 128.0,118.0 170.0,108.0 192.0,136.0 236.0,126.0 256.0,100.0 290.0,112.0 304.0,86.0 315.0,86.0"/>
+  <path d="M322.0,86.0L315.0,90.0L315.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fiber: follows roads and railways</text>
+  <text x="14" y="188" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Time to cover the same distance</text>
+  <text x="14" y="211" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">In glass</text>
+  <rect x="76" y="200" width="240" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">In air</text>
+  <rect x="76" y="222" width="160" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="244" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">about two thirds</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Less bandwidth, and rain hurts it: send only the price.</text>
+</svg>
+```
 
 - **Medium:** light travels ~1.5x faster in air than in glass fiber (glass has a refractive index ~1.5). So a microwave signal covers the same distance in about two-thirds the time.
 - **Path:** fiber follows rights-of-way — roads, railways, existing conduit — so it zig-zags. Microwave towers go **straight**, point to point. On a route like Chicago-to-New Jersey, the straight-line path is meaningfully shorter than the fiber route.
@@ -2457,6 +3466,29 @@ The counter-view: the race also drove genuine improvements — tighter spreads, 
 
 Light in a vacuum travels ~300,000 km/s, which is ~3.3 microseconds per km. In **fiber**, light moves through glass with refractive index ~1.5, so it's slower — roughly **5 microseconds per km** (~200,000 km/s). That is a *hard physical floor*: no amount of engineering makes a signal cross distance faster than light in the medium.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="One-way signal time against distance: fiber reaches 6 milliseconds at 1200 km, air about 4" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Distance sets a floor no code can beat</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,50.0 44.0,206.0 356.0,206.0"/>
+  <text x="356" y="222" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">distance, km</text>
+  <text x="44" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one-way time, ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,206.0 334.0,69.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,206.0 334.0,116.0"/>
+  <text x="37" y="164.54545454545453" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="37" y="119.09090909090908" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="37" y="73.63636363636363" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <text x="236" y="84.4090909090909" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">fiber: 5 us per km</text>
+  <text x="340.0" y="73.63636363636363" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">6 ms</text>
+  <text x="340.0" y="119.99999999999999" text-anchor="start" font-size="11.5" fill="var(--accent)">about 4</text>
+  <text x="227.66666666666666" y="175.3181818181818" text-anchor="start" font-size="11.5" fill="var(--accent)">air: 3.3 us per km</text>
+  <circle cx="334.0" cy="69.63636363636363" r="3.5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="334.0" cy="115.99999999999999" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="44" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0 (colo)</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The line ends at 1200 km, about Chicago to New Jersey.</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only two moves: get closer, or change medium and path.</text>
+</svg>
+```
+
 Consequences:
 
 - A round trip to an exchange 100 km away is ~1 ms in fiber just from distance — colossal in HFT terms. This is *why* colo exists: shrink the distance to near zero.
@@ -2468,6 +3500,41 @@ The interview point: separate the **compute latency** (which you can attack with
 ### Q15. How do you measure tick-to-trade accurately?
 
 You measure at the wire with hardware timestamps, and you report the distribution, not a single number.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Hardware timestamps at ingress and egress span the whole path while a software timer sees only the application" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Measure from wire to wire</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="8.0,107.0 35.0,107.0"/>
+  <path d="M42.0,107.0L35.0,111.0L35.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="42" y="88" width="74" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NIC in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,107.0 139.0,107.0"/>
+  <path d="M146.0,107.0L139.0,111.0L139.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="88" width="108" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your software</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,107.0 277.0,107.0"/>
+  <path d="M284.0,107.0L277.0,111.0L277.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="88" width="74" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NIC out</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="358.0,107.0 385.0,107.0"/>
+  <path d="M392.0,107.0L385.0,111.0L385.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="4" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tick</text>
+  <text x="396" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">order</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="49.0,56.0 351.0,56.0"/>
+  <path d="M358.0,56.0L351.0,60.0L351.0,52.0Z" fill="var(--accent)"/>
+  <path d="M42.0,56.0L49.0,52.0L49.0,60.0Z" fill="var(--accent)"/>
+  <text x="200" y="46" text-anchor="middle" font-size="11.5" fill="var(--accent)">hardware timestamps, PTP-synced: the real number</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="42.0,62.0 42.0,86.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="358.0,62.0 358.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,146.0 247.0,146.0"/>
+  <path d="M254.0,146.0L247.0,150.0L247.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M146.0,146.0L153.0,142.0L153.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a software timer sees only this</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The timer misses NIC and stack time, and running it</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on the hot path adds latency. A passive tap does not.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Report p50, p99, p99.9 and max, not one mean.</text>
+</svg>
+```
 
 - **Timestamp at the NIC, in hardware.** Capture the ingress time of the market-data packet and the egress time of the order packet using NIC hardware timestamping (or an external tap/switch that timestamps both), synchronized via **PTP** (precision time protocol) to sub-microsecond. Software timers (calling the clock in your app) miss the kernel/NIC time and are too coarse and jittery.
 - **Measure the full path**, wire-in to wire-out, not just the software segment — otherwise you flatter yourself and miss real latency in the stack.
@@ -2633,7 +3700,49 @@ Stages hand off via **lock-free SPSC queues**, each pinned to a core, with no al
 
 Because a mutex introduces **blocking and unpredictable latency** — exactly what a deterministic hot path can't tolerate.
 
-With a lock, if the consumer holds it while the producer wants to push, the producer *blocks*; worse, a thread can be preempted while holding the lock, stalling the other side for a scheduling quantum. That's catastrophic jitter on a microsecond path. A **single-producer/single-consumer (SPSC)** ring buffer needs **no lock at all**: exactly one thread writes the head, one reads the tail, and correct memory ordering (acquire/release on the indices) is sufficient. No contention, no CAS loop, no kernel involvement — a push/pop is a handful of instructions with bounded, predictable cost.
+With a lock, if the consumer holds it while the producer wants to push, the producer *blocks*; worse, a thread can be preempted while holding the lock, stalling the other side for a scheduling quantum. That's catastrophic jitter on a microsecond path. A **single-producer/single-consumer (SPSC)** ring buffer needs **no lock at all**: exactly one thread writes the head, one writes the tail, and correct memory ordering (acquire/release on the indices) is sufficient. No contention, no CAS loop, no kernel involvement — a push/pop is a handful of instructions with bounded, predictable cost.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="An eight slot ring with four items: the consumer reads at the tail and the producer writes at the head" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SPSC ring: each index has one writer</text>
+  <rect x="24" y="104" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="68" y="104" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="112" y="104" width="44" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="134.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="156" y="104" width="44" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="178.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="178.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="200" y="104" width="44" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="222.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="244" y="104" width="44" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <text x="266.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="288" y="104" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="332" y="104" width="44" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="74.0" y="40" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tail (consumer)</text>
+  <rect x="250.0" y="40" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head (producer)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,68.0 134.0,97.0"/>
+  <path d="M134.0,104.0L130.0,97.0L138.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,68.0 310.0,97.0"/>
+  <path d="M310.0,104.0L306.0,97.0L314.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="142.0" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pops C next</text>
+  <text x="318.0" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">next push</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="376.0,121.0 388.0,121.0 388.0,170.0 12.0,170.0 12.0,121.0 17.0,121.0"/>
+  <path d="M24.0,121.0L17.0,125.0L17.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slot 7 wraps round to slot 0</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Store the item, then publish the index with release.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The other side reads that index with acquire.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No lock to wait for: the cost of each step is bounded.</text>
+</svg>
+```
 
 ```cpp
 // SPSC ring: one producer, one consumer, no locks
@@ -2668,6 +3777,46 @@ Note the `alignas(64)` on head and tail — they sit on separate cache lines so 
 **False sharing** is when two cores write to *different* variables that happen to live on the **same cache line** (typically 64 bytes). Even though the variables are logically independent, the cache-coherence protocol treats the whole line as one unit: each write invalidates the other core's copy, forcing the line to bounce back and forth between cores. The code is correct, but latency craters — a silent performance bug.
 
 Classic example: a producer index and a consumer index packed adjacently in a struct. The producer writes head, the consumer writes tail; if they share a line, every push and pop fights over it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Head and tail on one cache line bounce between two cores, and padding gives each its own line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">False sharing: one line, two writers</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Packed together</text>
+  <rect x="14" y="50" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <rect x="294" y="50" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <rect x="120" y="94" width="160" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="126" y="99" width="56" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="154.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head</text>
+  <rect x="186" y="99" width="56" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tail</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,78.0 60.0,111.0 113.0,111.0"/>
+  <path d="M120.0,111.0L113.0,115.0L113.0,107.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,78.0 340.0,111.0 287.0,111.0"/>
+  <path d="M280.0,111.0L287.0,107.0L287.0,115.0Z" fill="var(--accent)"/>
+  <text x="200" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one 64-byte line</text>
+  <text x="200" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every write invalidates the other core's copy.</text>
+  <text x="14" y="174" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Padded with alignas(64)</text>
+  <rect x="54" y="184" width="98" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="103.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="103.0,210.0 103.0,219.0"/>
+  <path d="M103.0,226.0L99.0,219.0L107.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="226" width="178" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="230" width="56" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head</text>
+  <text x="132" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">padding</text>
+  <rect x="248" y="184" width="98" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="297.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="297.0,210.0 297.0,219.0"/>
+  <path d="M297.0,226.0L293.0,219.0L301.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="226" width="178" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="214" y="230" width="56" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="242.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tail</text>
+  <text x="326" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">padding</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two lines, so neither core disturbs the other.</text>
+</svg>
+```
 
 ```cpp
 // BAD: head and tail likely on the same 64B line -> false sharing
@@ -2714,6 +3863,34 @@ This is also *the* reason HFT hot paths favor C++/Rust over Java: no GC to pause
 
 The consequence for HFT: if your hot thread runs on socket 0 but its data lives in socket 1's memory, every access pays the cross-socket penalty — and worse, if the OS scheduler *migrates* the thread between sockets, latency becomes unpredictable (jitter). Both are unacceptable on a deterministic path.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two sockets each with cores and memory: local access is fast and remote access crosses the interconnect" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NUMA: keep the thread by its memory</text>
+  <rect x="14" y="36" width="160" height="150" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Socket 0</text>
+  <rect x="226" y="36" width="160" height="150" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Socket 1</text>
+  <rect x="34" y="66" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hot thread</text>
+  <rect x="34" y="140" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">local memory</text>
+  <rect x="246" y="66" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cores</text>
+  <rect x="246" y="140" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">remote memory</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="72.0,105.0 72.0,133.0"/>
+  <path d="M72.0,140.0L68.0,133.0L76.0,133.0Z" fill="var(--accent)"/>
+  <path d="M72.0,98.0L76.0,105.0L68.0,105.0Z" fill="var(--accent)"/>
+  <text x="82" y="123" text-anchor="start" font-size="11.5" fill="var(--accent)">fast</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="130.0,98.0 130.0,119.0 306.0,119.0 306.0,133.0"/>
+  <path d="M306.0,140.0L302.0,133.0L310.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="316" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slower</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The dashed path crosses the inter-socket interconnect.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pin the thread to an isolated core, and bind its memory</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to the same node, so the scheduler cannot separate them.</text>
+</svg>
+```
+
 Fixes:
 
 - **Pin the thread** to a specific core (`pthread_setaffinity_np` / `taskset`), and ideally **isolate** that core from the scheduler (`isolcpus`) so nothing else runs on it and it's never migrated.
@@ -2727,6 +3904,67 @@ The principle: **locality + no migration = determinism**. NUMA pinning is not an
 **Huge pages** are memory pages much larger than the default 4 KB — typically 2 MB or 1 GB. HFT systems use them to reduce **TLB misses**.
 
 The TLB (Translation Lookaside Buffer) caches virtual-to-physical address translations. With 4 KB pages, a large working set needs many TLB entries; when it exceeds the TLB's capacity, you get TLB misses, each requiring a page-table walk — extra memory accesses that add latency and, worse, *jitter* (a walk is variable-cost). Using 2 MB pages means one TLB entry covers 512x more memory, so the same working set fits in far fewer entries and TLB misses plummet.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="A 2 megabyte region is 512 small pages needing 512 TLB entries, or one huge page needing one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same 2 MB, seen by the TLB</text>
+  <text x="100" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4 KB pages</text>
+  <rect x="20" y="60" width="160" height="80" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <path d="M25,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M30,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M35,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M40,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M45,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M50,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M55,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M60,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M65,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M70,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M75,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M80,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M85,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M90,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M95,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M100,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M105,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M110,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M115,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M120,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M125,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M130,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M135,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M140,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M145,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M150,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M155,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M160,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M165,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M170,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M175,60v80" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,65h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,70h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,75h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,80h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,85h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,90h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,95h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,100h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,105h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,110h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,115h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,120h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,125h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,130h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <path d="M20,135h160" stroke="currentColor" stroke-opacity=".45" stroke-width="0.6"/>
+  <text x="300" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2 MB huge page</text>
+  <rect x="220" y="60" width="160" height="80" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one page</text>
+  <text x="100" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">512 TLB entries</text>
+  <text x="300" y="160" text-anchor="middle" font-size="11.5" fill="var(--accent)">1 TLB entry</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each miss is a page-table walk of variable cost, so fewer</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entries to hold means fewer misses and less jitter.</text>
+</svg>
+```
 
 Benefits on the hot path:
 - **Fewer TLB misses** → lower, more predictable memory-access latency.
@@ -2745,6 +3983,56 @@ Key structural choices:
 - **Each level is an intrusive doubly-linked list** of order nodes (the node lives inside the pre-allocated order object). Intrusive + doubly-linked gives O(1) append (add to tail = back of FIFO queue) and O(1) unlink (cancel).
 - **An order-id → node hashmap (or handle table)** so a cancel/modify by order id is O(1): look up the node, unlink it from its level's list in constant time.
 - **Pre-allocated node pool** — no allocation on add; cancel returns the node to the pool.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="An array of price levels, each a linked list of orders, with a map from order id to node" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An order book with O(1) add and cancel</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">levels[price]</text>
+  <text x="118" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">FIFO queue of orders at each price</text>
+  <rect x="14" y="50" width="76" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">px + 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,70.0 111.0,70.0"/>
+  <path d="M118.0,70.0L111.0,74.0L111.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="56" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,70.0 189.0,70.0"/>
+  <path d="M196.0,70.0L189.0,74.0L189.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M168.0,70.0L175.0,66.0L175.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="196" y="56" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="14" y="90" width="76" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">px</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,110.0 111.0,110.0"/>
+  <path d="M118.0,110.0L111.0,114.0L111.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="96" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="14" y="130" width="76" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">px - 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,150.0 111.0,150.0"/>
+  <path d="M118.0,150.0L111.0,154.0L111.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="136" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">12</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,150.0 189.0,150.0"/>
+  <path d="M196.0,150.0L189.0,154.0L189.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M168.0,150.0L175.0,146.0L175.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="196" y="136" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="221.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">15</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="253.0,150.0 267.0,150.0"/>
+  <path d="M274.0,150.0L267.0,154.0L267.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M246.0,150.0L253.0,146.0L253.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="136" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">18</text>
+  <text x="334" y="154" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">new orders</text>
+  <text x="334" y="168" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">join here</text>
+  <rect x="118" y="196" width="206" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">by_id map: 15 to its node</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="221.0,196.0 221.0,171.0"/>
+  <path d="M221.0,164.0L225.0,171.0L217.0,171.0Z" fill="var(--accent)"/>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add: index the level, append at the tail.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cancel: look up the id, unlink the node from its list.</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nodes come from a pool, so nothing is allocated.</text>
+</svg>
+```
 
 ```cpp
 struct Order { Order *prev, *next; uint64_t id; uint32_t qty; };  // intrusive
@@ -2872,6 +4160,33 @@ main memory   ~60-100 ns   (a miss to DRAM)
 remote NUMA   ~100-200 ns
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Bars of access time: L1 about 1 nanosecond, main memory 60 to 100, a remote NUMA node 100 to 200" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What one memory access costs</text>
+  <text x="96" y="48" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">L1 hit</text>
+  <rect x="104" y="34" width="1.1" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="111.05" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1 ns</text>
+  <text x="96" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">L2 hit</text>
+  <rect x="104" y="64" width="3.2" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="107.2" y="64" width="1.1" height="20" fill="currentColor" fill-opacity="0.15"/>
+  <text x="114.2" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3-4 ns</text>
+  <text x="96" y="108" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">L3 hit</text>
+  <rect x="104" y="94" width="10.5" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="114.5" y="94" width="10.5" height="20" fill="currentColor" fill-opacity="0.15"/>
+  <text x="131.0" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">10-20 ns</text>
+  <text x="96" y="138" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Main memory</text>
+  <rect x="104" y="124" width="63.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="167.0" y="124" width="42.0" height="20" fill="var(--accent)" fill-opacity="0.3"/>
+  <text x="215.0" y="138" text-anchor="start" font-size="11.5" fill="var(--accent)">60-100 ns</text>
+  <text x="96" y="168" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Remote NUMA</text>
+  <rect x="104" y="154" width="105.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="209.0" y="154" width="105.0" height="20" fill="currentColor" fill-opacity="0.15"/>
+  <text x="320.0" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100-200 ns</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Paler part: the range. To scale, so L1 is a sliver.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One trip to main memory can dwarf the useful computation.</text>
+</svg>
+```
+
 On a hot path with a nanosecond budget, a single DRAM miss (~100 ns) can dwarf the entire useful computation — and misses are *variable-cost*, so they add jitter. Reducing them is largely about **data layout**:
 
 - **Structure-of-arrays (SoA) over array-of-structures (AoS)** when you iterate one field across many items — you load only the bytes you use, maximizing cache-line utilization.
@@ -2994,6 +4309,39 @@ A **direct feed** comes straight from a single exchange as a raw binary multicas
 
 The **SIP** (Securities Information Processor) is the consolidated public tape mandated under Reg NMS. It aggregates the top-of-book from *every* venue into a single normalized stream and computes the **NBBO** (national best bid/offer). It is complete and normalized, but the aggregation adds a processing-and-transport hop.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Exchange A's direct feed reaches a fast trader straight away while the SIP first gathers every venue" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One price change, two arrival times</text>
+  <rect x="12" y="36" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange A</text>
+  <rect x="12" y="113" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange B</text>
+  <rect x="12" y="164" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange C</text>
+  <rect x="286" y="36" width="102" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fast trader</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,46.0 279.0,46.0"/>
+  <path d="M286.0,46.0L279.0,50.0L279.0,42.0Z" fill="var(--accent)"/>
+  <text x="196" y="38" text-anchor="middle" font-size="11.5" fill="var(--accent)">direct feed: one venue</text>
+  <rect x="152" y="102" width="88" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIP</text>
+  <text x="196" y="143" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">builds NBBO</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,60.0 128.0,60.0 128.0,114.0 145.0,114.0"/>
+  <path d="M152.0,114.0L145.0,118.0L145.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,130.0 145.0,130.0"/>
+  <path d="M152.0,130.0L145.0,134.0L145.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,181.0 128.0,181.0 128.0,146.0 145.0,146.0"/>
+  <path d="M152.0,146.0L145.0,150.0L145.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,130.0 279.0,130.0"/>
+  <path d="M286.0,130.0L279.0,134.0L279.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="113" width="102" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIP reader</text>
+  <text x="337" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all venues, later</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Until the SIP catches up, its reader quotes a stale price.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">That gap is what latency arbitrage trades on.</text>
+</svg>
+```
+
 ```text
 Direct:  Exchange A ---(binary multicast)---> you        [fast, one venue]
 SIP:     Exchange A --.
@@ -3010,6 +4358,45 @@ The gap matters because it is the *literal basis of latency arbitrage*: a trader
 | **L1** | Best bid, best ask, their sizes, last trade | The spread, top-of-book; enough to cross the market |
 | **L2** | *Aggregated* size at each price level (depth) | Book shape, imbalance, support/resistance levels |
 | **L3** | *Every individual order* (add/cancel/execute per order id) | Full book **plus queue position** — where your order sits in the FIFO |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="L1 shows the best bid and ask, L2 the total at each price, L3 every order including your place in the queue" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same book at L1, L2 and L3</text>
+  <text x="85" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L1</text>
+  <text x="85" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best prices</text>
+  <rect x="36" y="114" width="44" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="36" y="150" width="54" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="209" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L2</text>
+  <text x="209" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">total per price</text>
+  <rect x="160" y="66" width="92" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="90" width="66" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="114" width="44" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="150" width="54" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="174" width="74" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="160" y="198" width="98" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="333" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L3</text>
+  <text x="333" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every order</text>
+  <rect x="284" y="66" width="30" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="66" width="40" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="354" y="66" width="22" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="90" width="36" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="320" y="90" width="30" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="114" width="24" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="308" y="114" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="150" width="22" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="306" y="150" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="324" y="150" width="14" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="284" y="174" width="44" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="328" y="174" width="30" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="198" width="30" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="198" width="38" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="352" y="198" width="30" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="6" y="103" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">asks</text>
+  <text x="6" y="175" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">bids</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="var(--accent)">Accent: your order, third in the queue at the best bid.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only L3 shows it: L2 has just the total at that price.</text>
+</svg>
+```
 
 L1 answers "what's the current price." L2 answers "how much is resting where" — you can compute depth-weighted imbalance and see a large wall building. L3 is the richest: because you see each order individually with its arrival, you can reconstruct the FIFO queue at each price level and estimate **your own queue position** — critical for a market maker deciding whether a passive fill is likely. Only L3 (often called the "full order feed", e.g. ITCH's add-order/order-executed messages) supports true per-order book reconstruction.
 
@@ -3050,6 +4437,38 @@ recv 1002 -> apply, expected=1003
 recv 1005 -> GAP (missed 1003,1004): DO NOT apply blindly
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Messages 1003 and 1004 are missing when 1005 arrives, followed by three recovery options" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A gap: stop trusting the book</text>
+  <rect x="14" y="48" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1001</text>
+  <rect x="90" y="48" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1002</text>
+  <rect x="166" y="48" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1003</text>
+  <rect x="242" y="48" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="276.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1004</text>
+  <rect x="318" y="48" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1005</text>
+  <text x="86" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">applied</text>
+  <text x="238" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never arrived</text>
+  <text x="352" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">do not apply</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="352.0,78.0 352.0,98.0 200.0,98.0 200.0,105.0"/>
+  <path d="M200.0,112.0L196.0,105.0L204.0,105.0Z" fill="var(--accent)"/>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Recover, fastest first</text>
+  <rect x="14" y="112" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Other line</text>
+  <text x="136" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the redundant feed probably has them</text>
+  <rect x="14" y="152" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Retransmit</text>
+  <text x="136" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask the replay channel, if it is recent</text>
+  <rect x="14" y="192" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="211.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Snapshot</text>
+  <text x="136" y="211" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">drop the book and rebuild from the next</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Applying 1005 now would corrupt the book silently.</text>
+</svg>
+```
+
 You must not apply `1005` onto a book missing `1003` and `1004` — that would silently corrupt it. Recovery options, fastest first: (1) the **A/B line** — check the redundant feed; the missing packets very likely arrived there. (2) **Retransmit request** — many exchanges offer a recovery/replay channel for a bounded window. (3) **Snapshot re-sync** — subscribe to the periodic snapshot feed, discard your book, and rebuild from the next snapshot forward. The key discipline: a detected gap means *stop trusting the book* until you have provably closed it.
 
 ### Q5. What is A/B line arbitration and why is it necessary?
@@ -3082,6 +4501,35 @@ Mnemonic: ITCH is what you *watch* (the market), OUCH is where you *act* (send o
 ### Q8. How do snapshots and incremental updates work together to let a handler join mid-day?
 
 The increment stream is only meaningful if you have the book state it started from. If you connect at 11:00, you cannot replay from the 09:30 open. So exchanges publish **periodic snapshots** — a full dump of the current book (or top-N levels) stamped with the sequence number it is current as of.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A snapshot covers messages up to S, buffered increments up to S are discarded and those from S plus 1 are applied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Joining mid-day: splice at S + 1</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Snapshot: the full book as of S</text>
+  <rect x="14" y="50" width="186" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">all changes up to S</text>
+  <text x="14" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Live increments, buffered</text>
+  <rect x="14" y="120" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="45.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S - 2</text>
+  <rect x="76" y="120" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="107.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S - 1</text>
+  <rect x="138" y="120" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="169.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <rect x="200" y="120" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="231.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S + 1</text>
+  <rect x="262" y="120" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="293.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S + 2</text>
+  <rect x="324" y="120" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S + 3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="200.0,84.0 200.0,178.0"/>
+  <text x="107" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">discard</text>
+  <text x="107" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">already in the snapshot</text>
+  <text x="293" y="170" text-anchor="middle" font-size="11.5" fill="var(--accent)">apply in order</text>
+  <text x="293" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then carry on live</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start buffering before the snapshot arrives, or there</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">will be a hole between S and your first live message.</text>
+</svg>
+```
 
 Join procedure:
 
@@ -3134,6 +4582,58 @@ Two reasons: **fan-out** and **latency**.
 
 - **Fan-out**: the exchange must deliver the identical stream to hundreds of subscribers. With **multicast**, the exchange sends each packet *once* and the network replicates it to all subscribers — O(1) send cost regardless of subscriber count. With TCP you'd need a separate per-subscriber connection and per-subscriber send, which does not scale.
 - **Latency**: TCP adds head-of-line blocking, retransmit-and-reorder delays, and per-connection ACK overhead. A single lost packet in TCP stalls *everything* behind it until retransmit. UDP just delivers what arrives, immediately.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="With multicast the exchange sends one packet that the network copies, with TCP it sends one per subscriber" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Multicast sends once, TCP once each</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">UDP multicast</text>
+  <rect x="52" y="50" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,78.0 100.0,105.0"/>
+  <path d="M100.0,112.0L96.0,105.0L104.0,105.0Z" fill="var(--accent)"/>
+  <text x="108" y="99" text-anchor="start" font-size="11.5" fill="var(--accent)">1 send</text>
+  <rect x="52" y="112" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Network</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TCP</text>
+  <rect x="254" y="50" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,140.0 36.0,171.1"/>
+  <path d="M31.0,176.0L33.2,168.3L38.8,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,78.0 235.5,169.5"/>
+  <path d="M233.0,176.0L231.7,168.0L239.2,170.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="216" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.3,140.0 79.3,169.4"/>
+  <path d="M77.0,176.0L75.5,168.1L83.0,170.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="77.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.3,78.0 279.9,169.1"/>
+  <path d="M279.0,176.0L275.9,168.6L283.8,169.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="262" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="279.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.6,140.0 120.7,169.4"/>
+  <path d="M123.0,176.0L116.9,170.7L124.5,168.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="106" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="123.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="312.6,78.0 324.1,169.1"/>
+  <path d="M325.0,176.0L320.2,169.6L328.1,168.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="308" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="131.9,140.0 164.0,171.1"/>
+  <path d="M169.0,176.0L161.2,174.0L166.8,168.3Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="152" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="333.9,78.0 368.5,169.5"/>
+  <path d="M371.0,176.0L364.8,170.9L372.3,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="354" y="176" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="371.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sub</text>
+  <text x="302" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 subscribers, 4 sends</text>
+  <text x="100" y="222" text-anchor="middle" font-size="11.5" fill="var(--accent)">4 subscribers, 1 send</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">UDP may lose packets, so the feed adds its own recovery.</text>
+</svg>
+```
 
 The cost is that UDP gives no reliability — hence the whole apparatus of this topic: **sequence numbers** to detect loss, **A/B lines** to mask it, and **snapshots/retransmit** to recover. The design trade is deliberate: you accept unreliable transport and rebuild reliability yourself, because that is faster and more scalable than paying TCP's latency tax on the hot path. Order *entry* (OUCH), by contrast, is typically a reliable point-to-point session because you cannot afford to silently lose an order.
 
@@ -3291,7 +4791,34 @@ trades:  50.01, 49.99, 50.01, 50.01, 49.99, ...
 returns: -0.02, +0.02, 0, -0.02, ...   (alternating sign)
 ```
 
-This injects **spurious negative serial correlation** into transaction-price returns even though the efficient price hasn't moved — it is pure mechanics, the noise `u(t)` of Q2 in action. Two distortions follow: (1) naive **realized volatility** is inflated because each bounce adds a squared `±spread/2` term (Q4); (2) the negative autocorrelation can be *mistaken* for a mean-reversion trading signal when it is not tradable — you can't profit from a bounce because you'd pay the spread to trade it. Roll's model (see Quant Methods) actually turns this around, *inferring* the spread from the magnitude of that serial covariance: `spread = 2*sqrt(-Cov(dp_t, dp_{t-1}))`.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Five trades alternate between bid 49.99 and ask 50.01 while the true mid stays at 50.00" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The price is flat, the trades are not</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,62.0 386.0,62.0"/>
+  <text x="74" y="66" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 50.01</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,122.0 386.0,122.0"/>
+  <text x="74" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 49.99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="80.0,92.0 386.0,92.0"/>
+  <text x="74" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">mid 50.00</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,62.0 170.0,122.0 230.0,62.0 290.0,62.0 350.0,122.0"/>
+  <circle cx="110" cy="62" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="170" cy="122" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="230" cy="62" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="290" cy="62" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="350" cy="122" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="74" y="158" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">return</text>
+  <text x="140.0" y="158" text-anchor="middle" font-size="11.5" fill="var(--accent)">-0.02</text>
+  <text x="200.0" y="158" text-anchor="middle" font-size="11.5" fill="var(--accent)">+0.02</text>
+  <text x="260.0" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="320.0" y="158" text-anchor="middle" font-size="11.5" fill="var(--accent)">-0.02</text>
+  <text x="230" y="42" text-anchor="middle" font-size="11.5" fill="var(--accent)">transaction prices</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Down follows up, so returns look negatively correlated.</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing moved: buyers paid the ask, sellers hit the bid.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You cannot trade it: capturing the bounce costs the spread.</text>
+</svg>
+```
+
+This injects **spurious negative serial correlation** into transaction-price returns even though the efficient price hasn't moved — it is pure mechanics, the noise `u(t)` of Q2 in action. Two distortions follow: (1) naive **realized volatility** is inflated because each bounce adds a squared `±spread` term (Q4); (2) the negative autocorrelation can be *mistaken* for a mean-reversion trading signal when it is not tradable — you can't profit from a bounce because you'd pay the spread to trade it. Roll's model (see Quant Methods) actually turns this around, *inferring* the spread from the magnitude of that serial covariance: `spread = 2*sqrt(-Cov(dp_t, dp_{t-1}))`.
 
 ### Q4. Why does naive realized volatility blow up as you sample more frequently?
 
@@ -3339,6 +4866,31 @@ The **cost** is statistical efficiency: coarser sampling uses far less of your d
 
 Intuition: compute a **fast** (all-ticks) RV and a **slow** (subsampled/averaged) RV. The fast one is `IV + 2 n_fast var(u)`; the slow one is `IV + 2 n_slow var(u)`. Because the *noise* part scales known-ly with the number of samples, you can form a linear combination that **subtracts off the noise term** and leaves a consistent estimate of the integrated variance:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Expected realized variance rises in a straight line with sample count, and two points on it lead back to the integrated variance" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two scales reveal the noise</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,52.0 40.0,196.0 384.0,196.0"/>
+  <text x="384" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">n, number of samples</text>
+  <text x="40" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">average RV</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,156.0 384.0,156.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,140.0 330.0,76.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="98.0,140.0 40.0,156.0"/>
+  <circle cx="40.0" cy="156" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="98.0" cy="140.0" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="330.0" cy="76.0" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100.0" y="126.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">slow RV</text>
+  <text x="320.0" y="68.0" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">fast RV</text>
+  <text x="384" y="173" text-anchor="end" font-size="11.5" fill="var(--accent)">integrated variance (IV)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,90.0 330.0,149.0"/>
+  <path d="M330.0,156.0L326.0,149.0L334.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M330.0,83.0L334.0,90.0L326.0,90.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="322.0" y="134.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">noise: 2 n var(u)</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both estimates sit on one line: IV plus noise times n.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two points fix the line; run it back to n = 0 for IV.</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TSRV does this by subtracting a scaled fast RV.</text>
+</svg>
+```
+
 ```text
 TSRV ~= RV_slow(averaged)  -  (n_slow / n_fast) * RV_fast
         \_____ IV + noise ____/    \___ scaled-down noise ___/
@@ -3370,6 +4922,55 @@ Because microstructure noise induces a specific autocovariance structure in obse
 | **Volume** | fixed number of shares | normalizes by quantity traded; returns closer to i.i.d./normal |
 | **Dollar** | fixed traded notional ($) | normalizes by value; robust to price level and splits |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="On a U-shaped day six time bars are equally wide while six volume bars are narrow when trading is busy and wide at midday" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cut the day by clock or by volume</text>
+  <rect x="21" y="49.0" width="13" height="75.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="36" y="61.0" width="13" height="63.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="51" y="71.5" width="13" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="66" y="80.5" width="13" height="43.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="81" y="89.5" width="13" height="34.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="95.5" width="13" height="28.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="111" y="101.5" width="13" height="22.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="126" y="106.0" width="13" height="18.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="141" y="110.5" width="13" height="13.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="156" y="112.0" width="13" height="12.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="171" y="115.0" width="13" height="9.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="186" y="115.0" width="13" height="9.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="201" y="115.0" width="13" height="9.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="216" y="115.0" width="13" height="9.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="231" y="112.0" width="13" height="12.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="246" y="110.5" width="13" height="13.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="261" y="106.0" width="13" height="18.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="276" y="101.5" width="13" height="22.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="291" y="95.5" width="13" height="28.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="89.5" width="13" height="34.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="321" y="80.5" width="13" height="43.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="336" y="71.5" width="13" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="351" y="61.0" width="13" height="63.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="366" y="49.0" width="13" height="75.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="200" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">market volume (illustrative)</text>
+  <text x="20" y="139" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">open</text>
+  <text x="200" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">midday</text>
+  <text x="380" y="139" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">close</text>
+  <text x="20" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Time bars: equal minutes, unequal activity</text>
+  <rect x="20" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="80" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="140" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="200" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="260" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="320" y="171" width="60" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Volume bars: equal shares traded</text>
+  <rect x="20" y="219" width="27.4" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="47.4" y="219" width="41.3" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="88.7" y="219" width="111.3" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="200.0" y="219" width="111.3" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="311.3" y="219" width="41.3" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="352.6" y="219" width="27.4" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each volume bar carries roughly the same information.</text>
+</svg>
+```
+
 **Why event bars help:** information does not arrive on the clock — it floods at the open/news and trickles midday (the U-shape, Q10). Time bars therefore contain wildly different amounts of information: a 5-minute bar at the open holds a market-moving event; the noon bar holds nothing. That makes time-bar returns heteroskedastic, autocorrelated, and non-normal — poison for statistics. **Volume and dollar bars sample by activity**, so each bar carries roughly the same information content; empirically their returns are much closer to i.i.d. and Gaussian, which sharpens every downstream estimate (volatility, correlation, ML features). **Dollar bars** are usually preferred because they're invariant to price level, splits, and drift over long backtests. Marcos López de Prado popularized this framing.
 
 ### Q10. Describe intraday seasonality and its practical consequences.
@@ -3384,7 +4985,7 @@ activity
   open        midday        close
 ```
 
-Practical consequences: (1) **any statistic must be deseasonalized** — a raw intraday volatility or volume figure is meaningless without knowing the time of day; you divide by the seasonal profile before modeling. (2) **Execution algorithms** (VWAP especially) must track the U-shaped volume curve to trade more when the market can absorb it. (3) **Market makers** widen spreads at the open (high adverse-selection risk, thin book) and around the close. (4) **Signal thresholds** that are constant across the day will over-trigger midday and under-trigger at the open. Ignoring seasonality is a classic way to build a model that looks predictive but is really just detecting the time of day.
+Practical consequences: (1) **any statistic must be deseasonalized** — a raw intraday volatility or volume figure is meaningless without knowing the time of day; you divide by the seasonal profile before modeling. (2) **Execution algorithms** (VWAP especially) must track the U-shaped volume curve to trade more when the market can absorb it. (3) **Market makers** widen spreads at the open (high adverse-selection risk, thin book) and around the close. (4) **Signal thresholds** that are constant across the day will over-trigger at the open and under-trigger midday. Ignoring seasonality is a classic way to build a model that looks predictive but is really just detecting the time of day.
 
 ### Q11. You observe strong negative autocorrelation in tick returns. Is that a tradable signal?
 
@@ -3419,11 +5020,82 @@ The **Epps effect**: the empirically measured correlation between two assets **d
 
 Cause: **asynchronous trading** (Q1). The two assets do not trade at the same instants, so at very fine sampling many intervals contain a fresh price for one asset but a *stale* (unchanged) price for the other. The stale observation contributes a zero co-movement, mechanically diluting the measured correlation. It is a sampling artifact, not a real decoupling.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Trades in two assets fall in different short intervals, so only two of six fine intervals hold a fresh price for both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Epps effect: prices that miss each other</text>
+  <text x="5" y="62" text-anchor="start" font-size="11" font-weight="600" fill="currentColor">Asset A</text>
+  <text x="5" y="96" text-anchor="start" font-size="11" font-weight="600" fill="currentColor">Asset B</text>
+  <rect x="58" y="40" width="54" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="112" y="40" width="54" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="166" y="40" width="54" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="220" y="40" width="54" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="274" y="40" width="54" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="328" y="40" width="54" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <circle cx="79.6" cy="58" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="182.2" cy="58" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="252.4" cy="58" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344.2" cy="58" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="139.0" cy="92" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="203.8" cy="92" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="295.6" cy="92" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="365.8" cy="92" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="85.0" y="130" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">one stale</text>
+  <text x="139.0" y="130" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">one stale</text>
+  <text x="193.0" y="130" text-anchor="middle" font-size="10.5" fill="var(--accent)">both</text>
+  <text x="247.0" y="130" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">one stale</text>
+  <text x="301.0" y="130" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">one stale</text>
+  <text x="355.0" y="130" text-anchor="middle" font-size="10.5" fill="var(--accent)">both</text>
+  <text x="200" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A stale price shows no move, which dilutes correlation.</text>
+  <text x="58" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Sample half as often</text>
+  <rect x="58" y="186" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="112.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both fresh</text>
+  <rect x="166" y="186" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="220.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both fresh</text>
+  <rect x="274" y="186" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both fresh</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same trades, wider intervals: each now holds both assets.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The low correlation came from the sampling, not the assets.</text>
+</svg>
+```
+
 Why it complicates HF work: any strategy needing a cross-asset relationship at high frequency — **pairs trading, lead-lag, index/ETF arb, hedging** — will *underestimate* the true correlation if computed naively on fine synchronized grids. Fixes: (1) **as-of joins / previous-tick interpolation** with care; (2) the **Hayashi-Yoshida estimator**, which computes realized covariance using all overlapping trade intervals *without* forcing a common grid, correcting the bias; (3) sample on **event bars** or coarsen enough to let both assets update. Getting covariance right is a prerequisite for the stat-arb topic.
 
 ### Q15. Why must a high-frequency backtest respect exactly what was observable at each microsecond?
 
 Because at tick resolution the most dangerous error is **look-ahead bias** — using a datum in your decision that you could not actually have had at that instant. At daily granularity this is easy to avoid; at microsecond granularity it is insidious.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A trade happens at the exchange before it reaches your strategy, so a decision between the two must not use it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Look-ahead: a trade you had not seen yet</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,120.0 381.0,120.0"/>
+  <path d="M388.0,120.0L381.0,124.0L381.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="137" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,112.0 80.0,128.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="180.0,112.0 180.0,128.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,112.0 290.0,128.0"/>
+  <rect x="24" y="48" width="112" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80" y="63" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">trade happens</text>
+  <text x="80" y="78" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">exchange clock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,84.0 80.0,103.0"/>
+  <path d="M80.0,110.0L76.0,103.0L84.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="230" y="48" width="120" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290" y="63" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">you see it</text>
+  <text x="290" y="78" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">arrival time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,84.0 290.0,103.0"/>
+  <path d="M290.0,110.0L286.0,103.0L294.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="136.0,66.0 223.0,66.0"/>
+  <path d="M230.0,66.0L223.0,70.0L223.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="183" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">network</text>
+  <text x="183" y="57" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and decode</text>
+  <rect x="118" y="152" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you decide here</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="180.0,152.0 180.0,137.0"/>
+  <path d="M180.0,130.0L184.0,137.0L176.0,137.0Z" fill="var(--accent)"/>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sorted by exchange time, the backtest uses this trade.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Live, you could not: it was still on its way to you.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Replay events in arrival order, with realistic delays.</text>
+</svg>
+```
 
 Concrete traps:
 - **Timestamp semantics** — using a trade's *exchange* timestamp when your strategy would only have seen it after network + feed-decode latency. You must shift every observation forward by the latency it would really have incurred (Q9 in Market Data, hardware timestamps).
@@ -3533,6 +5205,31 @@ So HFT arb is better called **near-riskless, statistical, speed-gated** arbitrag
 
 **Latency arbitrage** exploits the fact that a price change appears on one venue (or one feed) before it propagates to another. The classic case uses the direct-feed-vs-SIP gap (Market Data Q1): you compute the true NBBO from fast direct feeds and trade against a slower participant still quoting off the lagging consolidated tape.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The price on venue X rises first and venue Y's offer stays old until it updates, and your order arrives in between" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Latency arbitrage lives in the stale window</text>
+  <text x="14" y="60" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Venue X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,76.0 130.0,76.0 130.0,50.0 384.0,50.0"/>
+  <text x="138" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ticks up, seen on the direct feed</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Venue Y</text>
+  <rect x="130" y="104" width="160" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,140.0 290.0,140.0 290.0,114.0 384.0,114.0"/>
+  <text x="210.0" y="120" text-anchor="middle" font-size="11.5" fill="var(--accent)">offer is stale</text>
+  <text x="338" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">updates</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,186.0 200.0,149.0"/>
+  <path d="M200.0,142.0L204.0,149.0L196.0,149.0Z" fill="var(--accent)"/>
+  <text x="208" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your buy lifts the old offer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,192.0 381.0,192.0"/>
+  <path d="M388.0,192.0L381.0,196.0L381.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="208" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t0</text>
+  <text x="200" y="208" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t1</text>
+  <text x="290" y="208" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t2</text>
+  <text x="386" y="208" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The stale offer has a finite size: the first order takes</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it all, and a firm a nanosecond later gets nothing.</text>
+</svg>
+```
+
 ```text
 t0: Stock A ticks up on Venue X (seen on direct feed)
 t1: your order lifts the now-stale offer on Venue Y
@@ -3558,6 +5255,47 @@ What closes it: (1) **you and your competitors** — the arbitrage trade itself 
 
 An ETF share represents a **basket** of underlying securities. Its market price should track the basket's **NAV** (net asset value). Arbitrage keeps them aligned:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="An authorized participant swaps a basket for new shares when the ETF is rich and swaps shares for the basket when it is cheap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Creation and redemption pin ETF to NAV</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ETF rich: price above NAV, so create</text>
+  <rect x="12" y="56" width="62" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Issuer</text>
+  <rect x="152" y="56" width="58" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AP</text>
+  <rect x="292" y="56" width="96" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ETF market</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,68.0 81.0,68.0"/>
+  <path d="M74.0,68.0L81.0,64.0L81.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">basket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,88.0 145.0,88.0"/>
+  <path d="M152.0,88.0L145.0,92.0L145.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="103" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new shares</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,78.0 285.0,78.0"/>
+  <path d="M292.0,78.0L285.0,82.0L285.0,74.0Z" fill="var(--accent)"/>
+  <text x="250" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sells ETF</text>
+  <text x="200" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">More ETF supply pushes its price down toward NAV.</text>
+  <text x="14" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ETF cheap: price below NAV, so redeem</text>
+  <rect x="12" y="176" width="62" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Issuer</text>
+  <rect x="152" y="176" width="58" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AP</text>
+  <rect x="292" y="176" width="96" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stock market</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,188.0 81.0,188.0"/>
+  <path d="M74.0,188.0L81.0,184.0L81.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ETF shares</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,208.0 145.0,208.0"/>
+  <path d="M152.0,208.0L145.0,212.0L145.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="113" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">basket</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,198.0 285.0,198.0"/>
+  <path d="M292.0,198.0L285.0,202.0L285.0,194.0Z" fill="var(--accent)"/>
+  <text x="250" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sells basket</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fewer ETF shares remain, which supports the price.</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The issuer always swaps at NAV: that is the enforcement.</text>
+</svg>
+```
+
 ```text
 If ETF price > NAV (ETF rich):
    short the ETF, buy the underlying basket, capture the premium.
@@ -3579,6 +5317,31 @@ arbitrage when: (A/B) * (B/C) * (C/A) != 1
 ```
 
 If the product exceeds 1, cycling A->B->C->A leaves you with **more than 1 unit of A** — risk-free profit; if it's below 1, run the loop the other way (A->C->B->A). Concretely, suppose EUR/USD, USD/JPY, and JPY/EUR quotes multiply to 1.0004 around the loop: converting $1M around the cycle nets ~$400 gross, minus costs.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Converting dollars to yen to euro and back to dollars multiplies one million by 1.0004" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Triangular arbitrage: go round the loop</text>
+  <circle cx="200" cy="66" r="24" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">USD</text>
+  <circle cx="300" cy="170" r="24" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JPY</text>
+  <circle cx="100" cy="170" r="24" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EUR</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,84.7 277.1,146.2"/>
+  <path d="M282.0,151.3L274.2,149.0L280.0,143.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,170.0 133.0,170.0"/>
+  <path d="M126.0,170.0L133.0,166.0L133.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,151.3 177.1,89.8"/>
+  <path d="M182.0,84.7L180.0,92.6L174.2,87.0Z" fill="var(--accent)"/>
+  <text x="200" y="134" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">three rates</text>
+  <text x="200" y="149" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">multiply to 1.0004</text>
+  <text x="236" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">start: $1,000,000</text>
+  <text x="164" y="58" text-anchor="end" font-size="11.5" fill="var(--accent)">end: $1,000,400</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Product 1: no arbitrage. Below 1: run it the other way.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The $400 is gross. You buy at the ask and sell at the</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bid on three legs, which usually eats it.</text>
+</svg>
+```
 
 Where the catch is: (1) you must use the **tradable side** of each quote (buy at ask, sell at bid) — the bid-ask spread on *three* legs usually eats the tiny discrepancy; (2) all three legs must execute **near-simultaneously** or the rates move (**legging risk**); (3) it's a **speed race** — the loop is public and closes in microseconds. So triangular arb is real but the net edge after three spreads and fees is minuscule and fleeting.
 
@@ -3650,6 +5413,33 @@ Caveats that make it hard: the sizes may differ (you can only arb the smaller of
 
 Example: in cross-venue arb you send a buy on X and a sell on Y. The buy fills, but in the microseconds before your sell reaches Y, Y's bid disappears (someone else took it or it was cancelled). Now you're **long** at 50.00 with no offsetting short and the price falling — the "riskless" arb has become a losing outright bet.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The buy on venue X fills but the bid on venue Y vanishes before the sell arrives, leaving a long position" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Legging risk: one leg fills, one does not</text>
+  <rect x="140" y="32" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Send both legs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,60.0 106.6,81.7"/>
+  <path d="M100.0,84.0L105.3,77.9L107.9,85.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,60.0 293.4,81.7"/>
+  <path d="M300.0,84.0L292.1,85.5L294.7,77.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="84" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue X: buy</text>
+  <text x="100" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled at 50.00</text>
+  <rect x="220" y="84" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue Y: sell</text>
+  <text x="300" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the bid is gone</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,128.0 100.0,147.0"/>
+  <path d="M100.0,154.0L96.0,147.0L104.0,147.0Z" fill="var(--accent)"/>
+  <rect x="20" y="154" width="160" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Long, with no hedge</text>
+  <text x="192" y="167" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The locked-in gap is now an</text>
+  <text x="192" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">outright bet on the price.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use IOC or FOK orders, and fill the harder leg first.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Size to the thinner quote.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If a leg still fails, hedge or flatten at market at once.</text>
+</svg>
+```
+
 Managing it:
 - **Use IOC / FOK orders** — immediate-or-cancel or fill-or-kill so a leg either executes now or is cancelled, avoiding a resting exposure.
 - **Lead with the harder-to-fill (less liquid) leg** — get the risky fill first, then complete the easy leg with high confidence.
@@ -3712,6 +5502,37 @@ This is a genuine debate; a good answer gives both sides.
 **The case that it's harmful (a "tax"):** latency arbitrage lets the fastest firm pick off stale quotes, which effectively taxes slower participants (including the market makers whose quotes get sniped). Budish, Cramton, and Shim argue continuous-time trading creates an inherent, socially-wasteful **arms race** — real resources (microwave towers, FPGAs) burned purely to win a race that produces no price-discovery benefit. Sniped market makers widen spreads to compensate, arguably worsening liquidity for everyone.
 
 **The case that it's benign/beneficial:** latency arb enforces the **law of one price** across fragmented venues, keeping prices consistent and correcting stale quotes quickly. It uses only public data, breaks no rules, and the resulting competition has coincided with historically tight spreads.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="In continuous trading the first order wins, in a batch auction all orders in the window match together at one price" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Batch auctions take away the tie-break</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Continuous: first order wins</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,88.0 381.0,88.0"/>
+  <path d="M388.0,88.0L381.0,92.0L381.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="92" cy="72" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="104" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="116" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="80" y="76" text-anchor="end" font-size="11.5" fill="var(--accent)">takes it all</text>
+  <text x="168" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">too late, gets nothing</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Batch: one auction every 100 ms, say</text>
+  <rect x="74" y="136" width="150" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="224" y="136" width="150" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,182.0 381.0,182.0"/>
+  <path d="M388.0,182.0L381.0,186.0L381.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="92" cy="159" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="104" cy="159" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="116" cy="159" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="152" cy="159" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="299" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next window</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,206.0 224.0,191.0"/>
+  <path d="M224.0,184.0L228.0,191.0L220.0,191.0Z" fill="var(--accent)"/>
+  <text x="214" y="204" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">matched together at one price</text>
+  <text x="386" y="198" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Being a microsecond earlier inside the window earns</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing, so firms compete on price instead of speed.</text>
+</svg>
+```
 
 **Market-structure responses:**
 - **The IEX speed bump** — a 350µs delay (coiled fiber) on inbound orders so IEX can update its own pegged quotes before a latency arbitrageur can pick them off, neutralizing the speed edge.
@@ -3820,6 +5641,37 @@ The tradeoff: TWAP over-participates in quiet periods (midday) and under-partici
 
 **POV (percentage of volume)**, a.k.a. participation, targets a fixed fraction of *realized* market volume. A 10% POV order trades so that, at any point, your cumulative fills are ~10% of total market volume since you started. If volume surges, you trade more; if it dries up, you trade less.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Eight intervals of market volume with a tenth of each marked as your fills" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10% POV: your size follows the market</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="26.0,176.0 381.0,176.0"/>
+  <path d="M388.0,176.0L381.0,180.0L381.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="34" y="113.0" width="32" height="56.7" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="34" y="169.7" width="32" height="6.3" fill="var(--accent)"/>
+  <rect x="76" y="81.5" width="32" height="85.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="76" y="166.6" width="32" height="9.5" fill="var(--accent)"/>
+  <rect x="118" y="50.0" width="32" height="113.4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="118" y="163.4" width="32" height="12.6" fill="var(--accent)"/>
+  <rect x="160" y="102.5" width="32" height="66.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="160" y="168.7" width="32" height="7.4" fill="var(--accent)"/>
+  <rect x="202" y="134.0" width="32" height="37.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="202" y="171.8" width="32" height="4.2" fill="var(--accent)"/>
+  <rect x="244" y="149.8" width="32" height="23.6" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="244" y="173.4" width="32" height="2.6" fill="var(--accent)"/>
+  <rect x="286" y="144.5" width="32" height="28.4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="286" y="172.8" width="32" height="3.2" fill="var(--accent)"/>
+  <rect x="328" y="123.5" width="32" height="47.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="328" y="170.8" width="32" height="5.2" fill="var(--accent)"/>
+  <text x="386" y="193" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="158" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">volume surges: you trade more</text>
+  <text x="208" y="116" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">it dries up: you trade less</text>
+  <text x="34" y="193" text-anchor="start" font-size="11.5" fill="var(--accent)">Accent: your fills, 10% of each bar</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Impact stays bounded, but a quiet market can leave</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the order unfinished at the deadline.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Volumes are illustrative.</text>
+</svg>
+```
+
 Its strength is that liquidity-adaptiveness — you never demand more than a set share of what the market is actually offering, so impact stays bounded. Its main risks:
 
 - **Completion risk** — POV does not guarantee finishing by the deadline. In a quiet market a 10% POV order can simply run out of time with shares undone. You often need a "would-follow" cap or a switch to aggressive near the deadline.
@@ -3888,6 +5740,27 @@ The output is a split like "take 300 on Venue X at the touch, 200 on Venue Y, po
 
 Posting passively looks free — you earn the spread instead of paying it, plus a rebate. The catch is **adverse selection**: your resting buy order fills precisely when an informed seller hits it because the price is about to fall. So your passive fills are systematically the "bad" ones, and the fills you *want* (when the price is about to rise) never happen because the market runs away from your quote. Aggressive orders pay a known cost (spread + fee) for certainty and immediacy.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="When the price falls through your bid you are filled, when it rises away you are not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A resting buy fills at the wrong time</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Price is about to fall</text>
+  <rect x="14" y="50" width="174" height="134" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,122.0 182.0,122.0"/>
+  <text x="24" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your bid</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M23.0,98.0C28.0,99.0 44.3,104.3 53.0,104.0C61.7,103.7 67.0,93.7 75.0,96.0C83.0,98.3 93.0,112.0 101.0,118.0C109.0,124.0 114.3,125.7 123.0,132.0C131.7,138.3 143.7,150.0 153.0,156.0C162.3,162.0 174.7,166.0 179.0,168.0"/>
+  <text x="101" y="201" text-anchor="middle" font-size="11.5" fill="var(--accent)">filled, then it drops</text>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Price is about to rise</text>
+  <rect x="212" y="50" width="174" height="134" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="218.0,122.0 380.0,122.0"/>
+  <text x="222" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your bid</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M221.0,98.0C226.0,99.0 242.3,104.3 251.0,104.0C259.7,103.7 265.0,96.3 273.0,96.0C281.0,95.7 291.0,103.7 299.0,102.0C307.0,100.3 312.3,90.3 321.0,86.0C329.7,81.7 341.7,80.0 351.0,76.0C360.3,72.0 372.7,64.3 377.0,62.0"/>
+  <text x="299" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never filled</text>
+  <circle cx="121.5" cy="122" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So passive fills are systematically the bad ones: this</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adverse selection is the cost of earning the spread.</text>
+</svg>
+```
+
 The execution algo constantly arbitrates: rest passively while ahead of schedule and the book is calm; cross aggressively when behind schedule or when a signal warns the price is about to move away.
 
 ### Q9. What is order slicing and why does it reduce cost?
@@ -3899,6 +5772,32 @@ Two reasons it helps:
 1. **Instantaneous depth.** Crossing 1,000,000 shares at once walks up multiple price levels of the book, paying progressively worse prices (temporary impact). Small slices consume only the top of the book and let it replenish between children.
 2. **Information hiding.** A single huge print screams "large order" and invites others to trade ahead of the rest. Small, randomized slices blend into ambient volume.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A single large order consumes several ask levels while a small slice takes only the best level, which then refills" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One big order walks the book</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All at once</text>
+  <rect x="38" y="134" width="70" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="38" y="108" width="90" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="38" y="82" width="110" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="38" y="56" width="130" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One small slice</text>
+  <rect x="236" y="134" width="70" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="134" width="22" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="236" y="108" width="90" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="82" width="110" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="56" width="130" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="28.0,152.0 28.0,67.0"/>
+  <path d="M28.0,60.0L32.0,67.0L24.0,67.0Z" fill="var(--accent)"/>
+  <text x="101" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best ask</text>
+  <text x="299" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best ask</text>
+  <text x="101" y="194" text-anchor="middle" font-size="11.5" fill="var(--accent)">pays 4 rising prices</text>
+  <text x="299" y="194" text-anchor="middle" font-size="11.5" fill="var(--accent)">pays the best price</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Between slices the book refills, so the next one also</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">starts at the top. This saves temporary impact only:</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the permanent part follows your net size.</text>
+</svg>
+```
+
 Slicing does *not* eliminate cost: the **permanent** component of impact accumulates as your net buying pressure leaks into the price regardless of slice size, and a *detectable* slicing pattern (fixed size, fixed clock) leaks intent. That is why real slicers randomize size and timing and cap participation.
 
 ### Q10. What is an iceberg order and how does it help execution?
@@ -3906,6 +5805,44 @@ Slicing does *not* eliminate cost: the **permanent** component of impact accumul
 An **iceberg (reserve) order** is a limit order that displays only a small "tip" of its true size to the market; when the visible tip fills, the venue automatically replenishes it from the hidden reserve — until the whole order is done.
 
 Its purpose is hiding size while still resting passively in the book. A 100,000-share buy shown as a 1,000-share tip lets you sit in the queue and add liquidity without advertising a large buyer that would push the price up.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="A 100,000 share order shows 1,000 shares, and each refreshed tip joins the back of the queue" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Iceberg: show a tip, hide the rest</text>
+  <rect x="14" y="40" width="104" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tip: 1,000</text>
+  <rect x="14" y="66" width="104" height="86" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="66" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hidden:</text>
+  <text x="66" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99,000</text>
+  <text x="66" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100,000 in all</text>
+  <text x="142" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Queue at your price: tip in front</text>
+  <rect x="142" y="54" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tip</text>
+  <rect x="202" y="54" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="232.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="262" y="54" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="322" y="54" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <text x="142" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">first to trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,88.0 262.0,115.0"/>
+  <path d="M262.0,122.0L258.0,115.0L266.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tip fills, refreshes</text>
+  <text x="142" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The new tip goes to the back</text>
+  <rect x="142" y="146" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="202" y="146" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="232.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="262" y="146" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="322" y="146" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new tip</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You hide a large buyer without leaving the book.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price is time priority, so it fills more slowly</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">than the same order shown in full.</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Endless refills at one price can still give it away.</text>
+</svg>
+```
 
 Caveats: (1) the hidden portion typically loses **time priority** on each refresh — the replenished tip goes to the *back* of the queue, so an iceberg fills more slowly than a fully displayed order of the same size; (2) some venues charge or reveal icebergs differently; (3) sophisticated participants can sometimes *detect* icebergs by pinging (sending small orders and watching for suspiciously persistent replenishment at one price), partially defeating the concealment.
 
@@ -3925,6 +5862,29 @@ The core idea: any *predictable* pattern is a signal. The goal is to make your f
 ### Q12. Why is VWAP a poor benchmark for an alpha-driven order?
 
 Because VWAP rewards you for trading *late* in a favorable move. Suppose you have alpha that Stock A will rise, so you buy. If it rises all day, the day's VWAP is high, and to "beat VWAP" you simply have to buy early — but the benchmark itself moves up with the price you are chasing. You can match VWAP perfectly while your *actual* cost versus the price when you decided (the arrival price) is terrible, because you spread purchases across a rising market instead of front-loading.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="In a steadily rising market the VWAP fill sits well above arrival and a front-loaded fill sits nearer to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Matching VWAP while losing to arrival</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,194.0 262.0,194.0"/>
+  <text x="262" y="210" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="30" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,178.0 250.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,178.0 266.0,178.0"/>
+  <text x="272" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">arrival price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,119.0 266.0,119.0"/>
+  <text x="272" y="123.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">average at VWAP</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="30.0,147.6 266.0,147.6"/>
+  <text x="272" y="151.61649204187154" text-anchor="start" font-size="11.5" fill="var(--accent)">average if you</text>
+  <text x="272" y="165.61649204187154" text-anchor="start" font-size="11.5" fill="var(--accent)">buy early</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,169.0 56.0,128.0"/>
+  <path d="M56.0,121.0L60.0,128.0L52.0,128.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M56.0,176.0L52.0,169.0L60.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VWAP climbs with the market, so matching it looks fine.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gap up from arrival (arrow) is what it really cost.</text>
+  <text x="200" y="264" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Illustrative, with even volume.</text>
+</svg>
+```
 
 For alpha-driven orders the right benchmark is **implementation shortfall vs arrival price**: it penalizes every bit of delay because delay is exposure against the decision price. VWAP is appropriate for a *passive* rebalancer with no view, who genuinely just wants to trade at the market's average and blend in. Matching the wrong benchmark optimizes the wrong thing.
 
@@ -4024,7 +5984,7 @@ This is the maths that separates people who *talk* about execution from people w
 
 **Common confusions**
 
-- "Impact is linear in size" — it is not; the empirical law is a **square root**, so cost per share *rises* with size but total cost grows slower than linearly.
+- "Impact is linear in size" — it is not; the empirical law is a **square root**, so cost per share *rises* with size, but slower than linearly.
 - "Temporary and permanent impact are the same" — temporary recovers when you stop (liquidity mechanics); permanent stays (information). Conflating them breaks any cost model.
 - "You should always minimize market impact" — only if you are risk-neutral. Minimizing impact means trading slowly, which *maximizes* timing/volatility risk. The optimum balances both.
 - "Slippage is just the spread" — slippage includes spread *plus* impact *plus* drift versus your reference price; the spread is a small part for a large order.
@@ -4070,7 +6030,7 @@ Q / V = participation rate
 
 Read it as: cost scales with **volatility** (a more volatile stock moves more per unit of trading pressure) and with the **square root of participation** (how much of the volume you are). The remarkable, robust empirical finding — seen across markets, asset classes, and decades — is the **square root**, not linear.
 
-Consequence: impact is *concave* in size. Doubling your order does **not** double impact; it multiplies it by sqrt(2) ~ 1.41. So cost *per share* rises with size (bigger orders are more expensive each), but total cost grows sub-linearly. This concavity is why very large orders are still executable and why slicing over more volume (larger effective V) reduces cost.
+Consequence: impact is *concave* in size. Doubling your order does **not** double impact; it multiplies it by sqrt(2) ~ 1.41. So cost *per share* rises with size (bigger orders are more expensive each), but more slowly than size, and total cost grows as roughly Q^1.5. This concavity is why very large orders are still executable and why slicing over more volume (larger effective V) reduces cost.
 
 ### Q3. Why is impact a square root of size rather than linear?
 
@@ -4082,7 +6042,7 @@ There is no single closed-form derivation, but the leading intuitions all point 
 
 3. **Empirical robustness.** The square root is observed so universally — across venues, sizes, and eras — that it is treated as a near-stylized fact, which is why practitioners use it even absent a first-principles proof.
 
-The key takeaway for an interview: linear impact would say cost per share is constant; the square root says **liquidity is not consumed one-for-one because the book keeps refilling**, so marginal impact declines with size.
+The key takeaway for an interview: linear impact would say cost per share rises in step with size; the square root says **liquidity is not consumed one-for-one because the book keeps refilling**, so marginal impact declines with size.
 
 ### Q4. Work through a square-root-law cost estimate.
 
@@ -4101,6 +6061,28 @@ Now double the order to Q = 1,000,000 (20% of volume):
 
 ```text
 impact ~ 0.02 * sqrt(0.20) = 0.02 * 0.4472 ~ 0.0089 = 0.89% (~89 bps)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Square-root impact curve through 63 basis points at 10 percent of volume and 89 at 20 percent, below a straight line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Twice the size, 1.41 times the impact</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,48.0 40.0,200.0 372.0,200.0"/>
+  <text x="40" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">impact, bps</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,200.0C40.2,198.8 40.6,195.0 41.2,192.9C41.9,190.9 42.7,189.4 43.7,187.7C44.8,186.0 46.0,184.3 47.4,182.6C48.9,181.0 49.5,180.0 52.4,177.6C55.3,175.2 59.6,171.6 64.8,168.3C70.0,165.1 77.2,161.2 83.4,158.1C89.6,155.0 93.7,153.2 102.0,149.9C110.3,146.7 122.7,142.1 133.0,138.7C143.3,135.2 153.7,132.1 164.0,129.2C174.3,126.2 184.7,123.5 195.0,120.8C205.3,118.2 215.7,115.7 226.0,113.2C236.3,110.8 246.7,108.5 257.0,106.3C267.3,104.1 277.7,101.9 288.0,99.8C298.3,97.7 308.7,95.7 319.0,93.7C329.3,91.8 344.8,89.0 350.0,88.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,200.0 288.0,58.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="164.0,200.0 164.0,129.2"/>
+  <circle cx="164.0" cy="129.16498041222832" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="164.0" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="288.0,200.0 288.0,99.8"/>
+  <circle cx="288.0" cy="99.82415460800941" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="288.0" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20%</text>
+  <text x="158.0" y="119.16498041222832" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">63</text>
+  <text x="296.0" y="117.82415460800941" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">89</text>
+  <text x="262.0" y="66.3299608244566" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">if it were linear</text>
+  <text x="48" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Order size as a share of daily volume</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Volatility 2% a day, Y = 1, as in the worked estimate.</text>
+</svg>
 ```
 
 Doubling size raised impact from 63 to 89 bps — a factor of sqrt(2) ~ 1.41, **not** 2. That concavity is the whole point of the square-root law and the reason large orders are still tradeable.
@@ -4139,6 +6121,27 @@ lambda = risk-aversion parameter
 - **lambda = 0** (risk-neutral): only expected impact matters -> trade **slowly and evenly** (minimize impact, ignore risk).
 - **lambda large** (risk-averse): the variance penalty dominates -> **front-load**, sell most early to cut exposure, accepting higher impact.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Impact cost falls and risk cost rises as you take longer, so their sum has a minimum in the middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Almgren-Chriss: the best pace is between</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,48.0 34.0,196.0 384.0,196.0"/>
+  <text x="34" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M66.4,62.7C67.4,66.1 70.4,77.5 72.4,83.5C74.4,89.5 76.4,94.2 78.4,98.7C80.4,103.2 82.4,106.8 84.4,110.3C86.4,113.7 88.4,116.7 90.4,119.4C92.4,122.2 94.4,124.5 96.4,126.8C98.4,129.0 100.4,131.0 102.4,132.8C104.4,134.7 106.4,136.4 108.4,137.9C110.4,139.5 112.4,140.9 114.4,142.3C116.4,143.6 118.4,144.8 120.4,146.0C122.4,147.2 124.4,148.2 126.4,149.2C128.4,150.3 130.4,151.2 132.4,152.1C134.4,153.0 136.4,153.8 138.4,154.6C140.4,155.4 142.4,156.2 144.4,156.9C146.4,157.6 148.4,158.2 150.4,158.9C152.4,159.5 154.4,160.1 156.4,160.7C158.4,161.3 160.4,161.8 162.4,162.4C164.4,162.9 166.4,163.4 168.4,163.9C170.4,164.3 172.4,164.8 174.4,165.2C176.4,165.7 178.4,166.1 180.4,166.5C182.4,166.9 184.4,167.3 186.4,167.7C188.4,168.0 190.4,168.4 192.4,168.7C194.4,169.1 196.4,169.4 198.4,169.7C200.4,170.0 202.4,170.3 204.4,170.6C206.4,170.9 208.4,171.2 210.4,171.5C212.4,171.8 214.4,172.1 216.4,172.3C218.4,172.6 220.4,172.8 222.4,173.1C224.4,173.3 226.4,173.5 228.4,173.8C230.4,174.0 232.4,174.2 234.4,174.4C236.4,174.7 238.4,174.9 240.4,175.1C242.4,175.3 244.4,175.5 246.4,175.7C248.4,175.9 250.4,176.0 252.4,176.2C254.4,176.4 256.4,176.6 258.4,176.7C260.4,176.9 262.4,177.1 264.4,177.2C266.4,177.4 268.4,177.6 270.4,177.7C272.4,177.9 274.4,178.0 276.4,178.2C278.4,178.3 280.4,178.5 282.4,178.6C284.4,178.7 286.4,178.9 288.4,179.0C290.4,179.2 292.4,179.3 294.4,179.4C296.4,179.5 298.4,179.7 300.4,179.8C302.4,179.9 304.4,180.0 306.4,180.1C308.4,180.3 310.4,180.4 312.4,180.5C314.4,180.6 316.4,180.7 318.4,180.8C320.4,180.9 322.4,181.0 324.4,181.1C326.4,181.2 328.4,181.3 330.4,181.4C332.4,181.5 334.4,181.6 336.4,181.7C338.4,181.8 340.4,181.9 342.4,182.0C344.4,182.1 346.4,182.2 348.4,182.3C350.4,182.3 353.4,182.5 354.4,182.5"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M66.4,186.3C67.4,186.0 70.4,185.1 72.4,184.5C74.4,183.9 76.4,183.3 78.4,182.7C80.4,182.1 82.4,181.5 84.4,180.9C86.4,180.3 88.4,179.7 90.4,179.1C92.4,178.5 94.4,177.9 96.4,177.3C98.4,176.7 100.4,176.1 102.4,175.5C104.4,174.9 106.4,174.3 108.4,173.7C110.4,173.1 112.4,172.5 114.4,171.9C116.4,171.3 118.4,170.7 120.4,170.1C122.4,169.5 124.4,168.9 126.4,168.3C128.4,167.7 130.4,167.1 132.4,166.5C134.4,165.9 136.4,165.3 138.4,164.7C140.4,164.1 142.4,163.5 144.4,162.9C146.4,162.3 148.4,161.7 150.4,161.1C152.4,160.5 154.4,159.9 156.4,159.3C158.4,158.7 160.4,158.1 162.4,157.5C164.4,156.9 166.4,156.3 168.4,155.7C170.4,155.1 172.4,154.5 174.4,153.9C176.4,153.3 178.4,152.7 180.4,152.1C182.4,151.5 184.4,150.9 186.4,150.3C188.4,149.7 190.4,149.1 192.4,148.5C194.4,147.9 196.4,147.3 198.4,146.7C200.4,146.1 202.4,145.5 204.4,144.9C206.4,144.3 208.4,143.7 210.4,143.1C212.4,142.5 214.4,141.9 216.4,141.3C218.4,140.7 220.4,140.1 222.4,139.5C224.4,138.9 226.4,138.3 228.4,137.7C230.4,137.1 232.4,136.5 234.4,135.9C236.4,135.3 238.4,134.7 240.4,134.1C242.4,133.5 244.4,132.9 246.4,132.3C248.4,131.7 250.4,131.1 252.4,130.5C254.4,129.9 256.4,129.3 258.4,128.7C260.4,128.1 262.4,127.5 264.4,126.9C266.4,126.3 268.4,125.7 270.4,125.1C272.4,124.5 274.4,123.9 276.4,123.3C278.4,122.7 280.4,122.1 282.4,121.5C284.4,120.9 286.4,120.3 288.4,119.7C290.4,119.1 292.4,118.5 294.4,117.9C296.4,117.3 298.4,116.7 300.4,116.1C302.4,115.5 304.4,114.9 306.4,114.3C308.4,113.7 310.4,113.1 312.4,112.5C314.4,111.9 316.4,111.3 318.4,110.7C320.4,110.1 322.4,109.5 324.4,108.9C326.4,108.3 328.4,107.7 330.4,107.1C332.4,106.5 334.4,105.9 336.4,105.3C338.4,104.7 340.4,104.1 342.4,103.5C344.4,102.9 346.4,102.3 348.4,101.7C350.4,101.1 353.4,100.2 354.4,99.9"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M66.4,52.9C67.4,56.1 70.4,66.6 72.4,72.0C74.4,77.4 76.4,81.5 78.4,85.4C80.4,89.2 82.4,92.3 84.4,95.2C86.4,98.0 88.4,100.3 90.4,102.5C92.4,104.6 94.4,106.4 96.4,108.0C98.4,109.7 100.4,111.1 102.4,112.3C104.4,113.6 106.4,114.6 108.4,115.6C110.4,116.6 112.4,117.4 114.4,118.1C116.4,118.9 118.4,119.5 120.4,120.1C122.4,120.6 124.4,121.1 126.4,121.5C128.4,121.9 130.4,122.3 132.4,122.6C134.4,122.9 136.4,123.1 138.4,123.3C140.4,123.5 142.4,123.6 144.4,123.7C146.4,123.9 148.4,123.9 150.4,124.0C152.4,124.0 154.4,124.0 156.4,124.0C158.4,124.0 160.4,123.9 162.4,123.8C164.4,123.8 166.4,123.7 168.4,123.5C170.4,123.4 172.4,123.3 174.4,123.1C176.4,122.9 178.4,122.8 180.4,122.6C182.4,122.4 184.4,122.2 186.4,121.9C188.4,121.7 190.4,121.5 192.4,121.2C194.4,121.0 196.4,120.7 198.4,120.4C200.4,120.1 202.4,119.8 204.4,119.5C206.4,119.2 208.4,118.9 210.4,118.6C212.4,118.3 214.4,117.9 216.4,117.6C218.4,117.3 220.4,116.9 222.4,116.6C224.4,116.2 226.4,115.8 228.4,115.5C230.4,115.1 232.4,114.7 234.4,114.3C236.4,113.9 238.4,113.5 240.4,113.1C242.4,112.8 244.4,112.3 246.4,111.9C248.4,111.5 250.4,111.1 252.4,110.7C254.4,110.3 256.4,109.9 258.4,109.4C260.4,109.0 262.4,108.6 264.4,108.1C266.4,107.7 268.4,107.3 270.4,106.8C272.4,106.4 274.4,105.9 276.4,105.5C278.4,105.0 280.4,104.5 282.4,104.1C284.4,103.6 286.4,103.2 288.4,102.7C290.4,102.2 292.4,101.8 294.4,101.3C296.4,100.8 298.4,100.3 300.4,99.9C302.4,99.4 304.4,98.9 306.4,98.4C308.4,97.9 310.4,97.5 312.4,97.0C314.4,96.5 316.4,96.0 318.4,95.5C320.4,95.0 322.4,94.5 324.4,94.0C326.4,93.5 328.4,93.0 330.4,92.5C332.4,92.0 334.4,91.5 336.4,91.0C338.4,90.5 340.4,90.0 342.4,89.5C344.4,89.0 346.4,88.5 348.4,87.9C350.4,87.4 353.4,86.7 354.4,86.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="154.0,196.0 154.0,124.0"/>
+  <circle cx="154.0" cy="124.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="154.0" y="110" text-anchor="middle" font-size="11.5" fill="var(--accent)">cheapest pace</text>
+  <text x="236" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">total</text>
+  <text x="348" y="172.88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">impact</text>
+  <text x="220.0" y="160.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">risk penalty</text>
+  <text x="34" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">trade fast</text>
+  <text x="384" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">trade slowly</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A higher lambda lifts the risk line, which moves the</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best pace toward trading faster. Illustrative curves.</text>
+</svg>
+```
+
 Under linear-impact and Gaussian assumptions the solution is a smooth trajectory that decays roughly **exponentially** (front-loaded) with a rate set by lambda and volatility. This is the theoretical backbone of an **implementation-shortfall** algo: the more you fear the price running away (higher sigma or lambda), the faster you trade.
 
 ### Q7. In Almgren-Chriss, what does raising the risk-aversion parameter do to the trajectory?
@@ -4146,6 +6149,24 @@ Under linear-impact and Gaussian assumptions the solution is a smooth trajectory
 Raising **lambda** (more risk-averse) makes you trade **faster and more front-loaded**.
 
 The objective is E[cost] + lambda * Var[cost]. The variance of cost comes from holding an unexecuted position while the price random-walks; it grows with how long you hold and how much. Raising lambda increases the price you place on that variance, so the optimizer wants to *shrink the position sooner* — sell/buy more early, hold less through time.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Shares remaining over time: a straight line when risk neutral and steeper early decay as lambda rises" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Raising lambda front-loads the order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,200.0 384.0,200.0"/>
+  <text x="384" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">shares remaining</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,54.0 360.0,200.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M40.0,54.0C42.2,56.0 48.9,62.2 53.3,66.1C57.8,70.0 62.2,73.7 66.7,77.3C71.1,80.9 75.6,84.4 80.0,87.7C84.4,91.0 88.9,94.2 93.3,97.2C97.8,100.3 102.2,103.2 106.7,106.1C111.1,108.9 115.6,111.7 120.0,114.3C124.4,116.9 128.9,119.4 133.3,121.9C137.8,124.3 142.2,126.7 146.7,128.9C151.1,131.2 155.6,133.4 160.0,135.5C164.4,137.6 168.9,139.7 173.3,141.6C177.8,143.6 182.2,145.5 186.7,147.3C191.1,149.2 195.6,151.0 200.0,152.7C204.4,154.4 208.9,156.1 213.3,157.7C217.8,159.3 222.2,160.9 226.7,162.4C231.1,164.0 235.6,165.4 240.0,166.9C244.4,168.3 248.9,169.8 253.3,171.1C257.8,172.5 262.2,173.8 266.7,175.2C271.1,176.5 275.6,177.8 280.0,179.0C284.4,180.3 288.9,181.5 293.3,182.7C297.8,184.0 302.2,185.1 306.7,186.3C311.1,187.5 315.6,188.7 320.0,189.8C324.4,191.0 328.9,192.1 333.3,193.3C337.8,194.4 342.2,195.5 346.7,196.6C351.1,197.8 357.8,199.4 360.0,200.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,54.0C42.2,60.2 48.9,80.2 53.3,90.9C57.8,101.7 62.2,110.5 66.7,118.5C71.1,126.6 75.6,133.1 80.0,139.1C84.4,145.1 88.9,150.1 93.3,154.5C97.8,159.0 102.2,162.7 106.7,166.0C111.1,169.4 115.6,172.1 120.0,174.6C124.4,177.1 128.9,179.2 133.3,181.0C137.8,182.9 142.2,184.4 146.7,185.8C151.1,187.2 155.6,188.4 160.0,189.4C164.4,190.5 168.9,191.3 173.3,192.1C177.8,192.9 182.2,193.5 186.7,194.1C191.1,194.7 195.6,195.2 200.0,195.6C204.4,196.0 208.9,196.4 213.3,196.7C217.8,197.0 222.2,197.3 226.7,197.5C231.1,197.8 235.6,198.0 240.0,198.2C244.4,198.4 248.9,198.5 253.3,198.6C257.8,198.8 262.2,198.9 266.7,199.0C271.1,199.1 275.6,199.2 280.0,199.3C284.4,199.3 288.9,199.4 293.3,199.5C297.8,199.5 302.2,199.6 306.7,199.6C311.1,199.7 315.6,199.7 320.0,199.7C324.4,199.8 328.9,199.8 333.3,199.8C337.8,199.9 342.2,199.9 346.7,199.9C351.1,199.9 357.8,200.0 360.0,200.0"/>
+  <text x="190.39999999999998" y="112.4" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">lambda near 0: an even pace</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.4,118.2 213.1,126.3"/>
+  <path d="M206.4,128.5L211.9,122.5L214.3,130.1Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="107.2" y="157.66" text-anchor="start" font-size="11" fill="var(--accent)">lambda large</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Holding shares is exposure to the price. A high lambda</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pays more impact early to shed that exposure sooner.</text>
+</svg>
+```
 
 ```text
 shares remaining
@@ -4212,6 +6233,26 @@ They respond differently to slicing, which drives strategy:
 - **Temporary impact** depends on your *instantaneous* trading rate — how hard you hit the book right now. It recovers between child orders as liquidity refills. So **slicing and slowing down directly reduces temporary impact**: many small orders across time let the book heal, and you pay less than one big cross.
 - **Permanent impact** depends on your *total net* size traded, not the rate — it is the information the market extracts from the fact that you bought X shares net. Slicing does **not** avoid it: whether you buy 1,000,000 shares in one print or 1,000 slices, the net buying pressure leaks and the fair value shifts.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="One print makes a tall price spike and four slices make small ones, but both settle at the same higher price" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Slicing cuts the spike, not the floor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,134.0 300.0,134.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,104.0 300.0,104.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,134.0 26.7,134.0 29.4,134.0 32.1,134.0 34.8,134.0 37.5,134.0 40.2,134.0 42.9,134.0 45.6,134.0 48.3,134.0 51.0,44.0 53.7,54.9 56.4,63.8 59.1,71.1 61.8,77.0 64.5,81.9 67.2,85.9 69.9,89.2 72.6,91.9 75.3,94.1 78.0,95.9 80.7,97.4 83.4,98.6 86.1,99.5 88.8,100.4 91.5,101.0 94.2,101.6 96.9,102.0 99.6,102.4 102.3,102.7 105.0,102.9 107.7,103.1 110.4,103.3 113.1,103.4 115.8,103.5 118.5,103.6 121.2,103.7 123.9,103.7 126.6,103.8 129.3,103.8 132.0,103.9 134.7,103.9 137.4,103.9 140.1,103.9 142.8,103.9 145.5,103.9 148.2,104.0 150.9,104.0 153.6,104.0 156.3,104.0 159.0,104.0 161.7,104.0 164.4,104.0 167.1,104.0 169.8,104.0 172.5,104.0 175.2,104.0 177.9,104.0 180.6,104.0 183.3,104.0 186.0,104.0 188.7,104.0 191.4,104.0 194.1,104.0 196.8,104.0 199.5,104.0 202.2,104.0 204.9,104.0 207.6,104.0 210.3,104.0 213.0,104.0 215.7,104.0 218.4,104.0 221.1,104.0 223.8,104.0 226.5,104.0 229.2,104.0 231.9,104.0 234.6,104.0 237.3,104.0 240.0,104.0 242.7,104.0 245.4,104.0 248.1,104.0 250.8,104.0 253.5,104.0 256.2,104.0 258.9,104.0 261.6,104.0 264.3,104.0 267.0,104.0 269.7,104.0 272.4,104.0 275.1,104.0 277.8,104.0 280.5,104.0 283.2,104.0 285.9,104.0 288.6,104.0 291.3,104.0 294.0,104.0"/>
+  <text x="306" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">start</text>
+  <text x="306" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">permanent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,226.0 300.0,226.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,196.0 300.0,196.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,226.0 26.7,226.0 29.4,226.0 32.1,226.0 34.8,226.0 37.5,226.0 40.2,226.0 42.9,226.0 45.6,226.0 48.3,226.0 51.0,203.5 53.7,206.2 56.4,208.4 59.1,210.3 61.8,211.8 64.5,213.0 67.2,214.0 69.9,214.8 72.6,215.5 75.3,216.0 78.0,216.5 80.7,216.8 83.4,217.1 86.1,217.4 88.8,217.6 91.5,217.8 94.2,217.9 96.9,218.0 99.6,218.1 102.3,218.2 105.0,195.7 107.7,198.5 110.4,200.8 113.1,202.6 115.8,204.1 118.5,205.4 121.2,206.4 123.9,207.2 126.6,207.9 129.3,208.5 132.0,208.9 134.7,209.3 137.4,209.6 140.1,209.9 142.8,210.1 145.5,210.2 148.2,210.4 150.9,210.5 153.6,210.6 156.3,210.7 159.0,188.2 161.7,191.0 164.4,193.3 167.1,195.1 169.8,196.6 172.5,197.9 175.2,198.9 177.9,199.7 180.6,200.4 183.3,201.0 186.0,201.4 188.7,201.8 191.4,202.1 194.1,202.4 196.8,202.6 199.5,202.7 202.2,202.9 204.9,203.0 207.6,203.1 210.3,203.2 213.0,180.7 215.7,183.5 218.4,185.8 221.1,187.6 223.8,189.1 226.5,190.4 229.2,191.4 231.9,192.2 234.6,192.9 237.3,193.5 240.0,193.9 242.7,194.3 245.4,194.6 248.1,194.9 250.8,195.1 253.5,195.2 256.2,195.4 258.9,195.5 261.6,195.6 264.3,195.7 267.0,195.7 269.7,195.8 272.4,195.8 275.1,195.8 277.8,195.9 280.5,195.9 283.2,195.9 285.9,195.9 288.6,195.9 291.3,196.0 294.0,196.0"/>
+  <text x="306" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">start</text>
+  <text x="306" y="200" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">permanent</text>
+  <text x="76" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One print: tall temporary spike</text>
+  <text x="76" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Four slices: small ones</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same net size, so the same lasting shift in price.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Illustrative.</text>
+</svg>
+```
+
 Implication: slicing fights temporary impact but not permanent impact. To reduce permanent impact you must reduce *information leakage* — randomize, use dark/hidden liquidity, avoid detectable patterns — or reduce net size. This is why an execution model separates the two: the temporary term sets your *rate* (how fast to trade), and the permanent term is a floor you cannot slice away.
 
 ### Q13. How does volatility affect execution cost and the optimal schedule?
@@ -4256,6 +6297,27 @@ You answer by comparing the realized average price to the *right benchmark* and 
 3. **Decompose it.** Split the 25 bps into spread cost, market impact, and delay/timing cost so the client sees *where* it went — e.g. 8 bps spread, 12 bps impact, 5 bps delay.
 4. **Contextualize.** Compare to the **pre-trade estimate** (the square-root law predicted, say, 20 bps for this size) and to peer/algo history. 25 bps against a 20 bps estimate is slightly worse than modeled; 25 bps against a 40 bps estimate is a good execution.
 5. **Aggregate.** One order is noise; judge the algo/broker on the *distribution* of shortfall across many orders.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A cost of 25 basis points split into spread, impact and delay, compared with pre-trade estimates of 20 and 40" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">25 bps: where it went, and is it good?</text>
+  <text x="20" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Paid: arrival + 25 bps</text>
+  <rect x="20" y="52" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">spread 8</text>
+  <rect x="84" y="52" width="96" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="132.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">impact 12</text>
+  <rect x="180" y="52" width="40" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">delay 5</text>
+  <text x="20" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">If the estimate was 20</text>
+  <rect x="20" y="124" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230" y="141" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slightly worse than modeled</text>
+  <text x="20" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">If the estimate was 40</text>
+  <rect x="20" y="184" width="320" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="280" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">good execution</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="220.0,88.0 220.0,216.0"/>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same 25 bps, two verdicts: judge it by order size and history.</text>
+</svg>
+```
 
 The honest answer is "versus the arrival price you paid 25 bps, mostly impact, modestly above the 20 bps we forecast for a 10% ADV order" — a benchmarked, decomposed, contextualized number, not a bare price.
 
@@ -4413,13 +6475,74 @@ This is why HFT market makers fight for queue position (posting early, at the ri
 
 **Adverse selection** is the systematic tendency for your *passive* (resting) orders to fill precisely when the market is about to move *against* you — because the counterparty taking your quote often knows something you do not.
 
-Mechanism: you post a passive buy at 50.01. Two kinds of traders hit it. **Uninformed** flow (someone who just needs to sell) fills you harmlessly — the price stays put and you earn the spread. **Informed** flow sells to you because they know the price is about to *drop*; they lift your bid at 50.01 and moments later it is 49.98. You got filled, but instantly underwater. Because informed traders selectively trade against stale quotes, your *fills are a biased sample* — you disproportionately get the bad ones and miss the good ones (when the price was about to rise, nobody sold to you).
+Mechanism: you post a passive buy at 50.01. Two kinds of traders hit it. **Uninformed** flow (someone who just needs to sell) fills you harmlessly — the price stays put and you earn the spread. **Informed** flow sells to you because they know the price is about to *drop*; they hit your bid at 50.01 and moments later it is 49.98. You got filled, but instantly underwater. Because informed traders selectively trade against stale quotes, your *fills are a biased sample* — you disproportionately get the bad ones and miss the good ones (when the price was about to rise, nobody sold to you).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Uninformed sellers fill you harmlessly, informed sellers fill you before a drop, and before a rise nobody fills you" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your passive bid at 50.01: who fills it?</text>
+  <rect x="4" y="34" width="146" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="77.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Uninformed seller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,54.0 165.0,54.0"/>
+  <path d="M172.0,54.0L165.0,58.0L165.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="178" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Filled. Price stays put.</text>
+  <text x="178" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">You earn the spread.</text>
+  <rect x="4" y="90" width="146" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="77.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Informed seller</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,110.0 165.0,110.0"/>
+  <path d="M172.0,110.0L165.0,114.0L165.0,106.0Z" fill="var(--accent)"/>
+  <text x="178" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Filled. Price drops to 49.98.</text>
+  <text x="178" y="123" text-anchor="start" font-size="11.5" fill="var(--accent)">You are instantly underwater.</text>
+  <rect x="4" y="146" width="146" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="77.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before a price rise</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,166.0 165.0,166.0"/>
+  <path d="M172.0,166.0L165.0,170.0L165.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="178" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Nobody sells to you.</text>
+  <text x="178" y="179" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">You miss the good fill.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your fills are a biased sample: too many bad ones, too few</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">good ones. The spread has to pay for that.</text>
+</svg>
+```
 
 This is why "just post passively and earn the spread" is not free money: the adverse-selection cost is the counterweight to the rebate/spread you earn, and it is exactly the **adverse-selection component of the bid-ask spread** that market makers must price in. Front-of-queue position (Q5) and good signals (skewing/pulling quotes when OFI turns against you) are the defenses.
 
 ### Q7. What is the Lee-Ready rule and why do you need it?
 
 The **Lee-Ready rule** classifies each trade as **buyer-initiated (+1)** or **seller-initiated (-1)** — its **trade sign** — because the raw tape only tells you a trade happened at a price, not which side was the aggressor. Trade sign is the raw material for order-flow signals (you need signed flow to compute OFI and detect pressure).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A trade above the mid is signed as a buy, below as a sell, and a trade at the mid goes to the tick test" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lee-Ready: who started the trade?</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trade price vs mid</text>
+  <rect x="14" y="94" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+1 buyer</text>
+  <rect x="146" y="94" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tick test</text>
+  <rect x="278" y="94" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1 seller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,44.0 68.0,44.0 68.0,87.0"/>
+  <path d="M68.0,94.0L64.0,87.0L72.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,87.0"/>
+  <path d="M200.0,94.0L196.0,87.0L204.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,44.0 332.0,44.0 332.0,87.0"/>
+  <path d="M332.0,94.0L328.0,87.0L336.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="60" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">above</text>
+  <text x="208" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">equal</text>
+  <text x="340" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">below</text>
+  <rect x="60" y="172" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+1 buyer</text>
+  <rect x="232" y="172" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="286.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1 seller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,122.0 172.0,146.0 114.0,146.0 114.0,165.0"/>
+  <path d="M114.0,172.0L110.0,165.0L118.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,122.0 228.0,146.0 286.0,146.0 286.0,165.0"/>
+  <path d="M286.0,172.0L282.0,165.0L290.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="106" y="160" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">higher</text>
+  <text x="294" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">lower</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tick test: compare with the last trade at a different price.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Good timestamps matter: the mid must be the one in force.</text>
+</svg>
+```
 
 The rule:
 
@@ -4445,6 +6568,24 @@ net alpha = predicted move - spread crossed - fees - impact
           = 0.4 tick        - 1.0 tick       - fee   - impact   <  0
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="A predicted move of 0.4 ticks is smaller than the 1 tick spread plus fees and impact" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Right about the price, still losing</text>
+  <text x="108" y="60" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Predicted move</text>
+  <rect x="116" y="42" width="72.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="196.0" y="60" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">0.4 tick</text>
+  <text x="108" y="108" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Cost to take it</text>
+  <rect x="116" y="90" width="180" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="206.0" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">spread: 1 tick</text>
+  <rect x="296" y="90" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="340.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fee, impact</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,34.0 116.0,128.0"/>
+  <text x="200" y="152" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0.4 - 1.0 = -0.6 tick, before fee and impact</text>
+  <text x="200" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The forecast was correct and the trade still loses.</text>
+  <text x="200" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Posting passively avoids paying the spread.</text>
+</svg>
+```
+
 This is *the* central difficulty of short-horizon trading. Weak-but-real predictors are everywhere; the market is not a perfect random walk at the millisecond scale. The scarce thing is a signal whose edge, *after* decay, exceeds the round-trip cost of harvesting it. That is why the profitable way to trade weak signals is usually **passively** (post and let the signal decide when to skew/pull, capturing the move without paying the spread) and why queue position and latency matter so much — they are how you harvest a sub-spread edge.
 
 ### Q9. What is signal decay and why does it dominate HF strategy design?
@@ -4455,6 +6596,25 @@ It dominates design for two reasons:
 
 1. **You must act before it decays.** If your signal predicts a move over the next 2 ms but your tick-to-trade latency is 5 ms, the edge is gone before your order lands — the signal is untradeable *for you* even though it is real. This is the direct link to the low-latency arms race: kernel bypass and FPGA exist to shrink the gap between observing the signal and acting on it, so you catch the move before it decays.
 2. **It sets holding period and turnover.** Fast decay forces short holding periods and high turnover, which amplifies the cost problem (Q8) — you pay the spread/fees far more often, so net alpha per trade must clear costs many times a day.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A strong signal that decays fast has less edge left at your reaction time than a weaker, slower one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A weaker signal can be the better one</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,186.0 370.0,186.0"/>
+  <text x="370" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time since the signal</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">edge left</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M40.0,62.5C41.4,65.8 45.5,76.1 48.2,82.1C51.0,88.2 53.8,93.6 56.5,98.7C59.2,103.7 62.0,108.3 64.8,112.6C67.5,116.8 70.2,120.7 73.0,124.2C75.8,127.8 78.5,131.1 81.2,134.1C84.0,137.1 86.8,139.8 89.5,142.3C92.2,144.9 95.0,147.2 97.8,149.3C100.5,151.4 103.2,153.3 106.0,155.1C108.8,156.9 111.5,158.5 114.2,160.0C117.0,161.5 119.8,162.9 122.5,164.2C125.2,165.4 128.0,166.6 130.8,167.6C133.5,168.7 136.2,169.7 139.0,170.6C141.8,171.5 144.5,172.3 147.2,173.0C150.0,173.8 152.8,174.5 155.5,175.1C158.2,175.7 161.0,176.3 163.8,176.8C166.5,177.4 169.2,177.8 172.0,178.3C174.8,178.7 177.5,179.1 180.2,179.5C183.0,179.9 185.8,180.2 188.5,180.5C191.2,180.9 194.0,181.1 196.8,181.4C199.5,181.7 202.2,181.9 205.0,182.1C207.8,182.4 210.5,182.6 213.2,182.8C216.0,182.9 218.8,183.1 221.5,183.3C224.2,183.4 227.0,183.6 229.8,183.7C232.5,183.8 235.2,184.0 238.0,184.1C240.8,184.2 243.5,184.3 246.2,184.4C249.0,184.5 251.8,184.6 254.5,184.6C257.2,184.7 260.0,184.8 262.8,184.9C265.5,184.9 268.2,185.0 271.0,185.0C273.8,185.1 276.5,185.1 279.2,185.2C282.0,185.2 284.8,185.3 287.5,185.3C290.2,185.4 293.0,185.4 295.8,185.4C298.5,185.5 301.2,185.5 304.0,185.5C306.8,185.5 309.5,185.6 312.2,185.6C315.0,185.6 317.8,185.6 320.5,185.7C323.2,185.7 326.0,185.7 328.8,185.7C331.5,185.7 334.2,185.7 337.0,185.8C339.8,185.8 342.5,185.8 345.2,185.8C348.0,185.8 350.8,185.8 353.5,185.8C356.2,185.8 359.0,185.8 361.8,185.9C364.5,185.9 368.6,185.9 370.0,185.9"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,95.0C41.4,95.4 45.5,96.5 48.2,97.2C51.0,98.0 53.8,98.7 56.5,99.4C59.2,100.1 62.0,100.8 64.8,101.5C67.5,102.2 70.2,102.9 73.0,103.6C75.8,104.3 78.5,104.9 81.2,105.6C84.0,106.3 86.8,106.9 89.5,107.6C92.2,108.2 95.0,108.8 97.8,109.5C100.5,110.1 103.2,110.7 106.0,111.3C108.8,112.0 111.5,112.6 114.2,113.2C117.0,113.8 119.8,114.4 122.5,115.0C125.2,115.5 128.0,116.1 130.8,116.7C133.5,117.3 136.2,117.8 139.0,118.4C141.8,118.9 144.5,119.5 147.2,120.0C150.0,120.6 152.8,121.1 155.5,121.7C158.2,122.2 161.0,122.7 163.8,123.2C166.5,123.7 169.2,124.3 172.0,124.8C174.8,125.3 177.5,125.8 180.2,126.3C183.0,126.8 185.8,127.2 188.5,127.7C191.2,128.2 194.0,128.7 196.8,129.1C199.5,129.6 202.2,130.1 205.0,130.5C207.8,131.0 210.5,131.4 213.2,131.9C216.0,132.3 218.8,132.8 221.5,133.2C224.2,133.6 227.0,134.1 229.8,134.5C232.5,134.9 235.2,135.3 238.0,135.8C240.8,136.2 243.5,136.6 246.2,137.0C249.0,137.4 251.8,137.8 254.5,138.2C257.2,138.6 260.0,139.0 262.8,139.4C265.5,139.7 268.2,140.1 271.0,140.5C273.8,140.9 276.5,141.2 279.2,141.6C282.0,142.0 284.8,142.3 287.5,142.7C290.2,143.1 293.0,143.4 295.8,143.8C298.5,144.1 301.2,144.4 304.0,144.8C306.8,145.1 309.5,145.5 312.2,145.8C315.0,146.1 317.8,146.5 320.5,146.8C323.2,147.1 326.0,147.4 328.8,147.7C331.5,148.1 334.2,148.4 337.0,148.7C339.8,149.0 342.5,149.3 345.2,149.6C348.0,149.9 350.8,150.2 353.5,150.5C356.2,150.8 359.0,151.1 361.8,151.3C364.5,151.6 368.6,152.1 370.0,152.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="205.0,186.0 205.0,62.0"/>
+  <text x="205.0" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your order lands</text>
+  <circle cx="205.0" cy="130.53487873369636" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="205.0" cy="182.140625" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="64.75" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">strong, fast decay</text>
+  <text x="218.20000000000002" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">weaker, slow decay</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What counts is the edge left when you can act, so a signal</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">needs a half-life as well as a strength. (Illustrative.)</text>
+</svg>
+```
 
 The practical consequence: an HF signal is characterized not just by its *strength* but by its *half-life*. A slightly weaker signal that decays slowly can be far more tradeable than a strong one that evaporates faster than you can react.
 
@@ -4468,6 +6628,44 @@ w_k decreasing with distance from the touch
 ```
 
 Why extend it: the top level alone can be noisy and easily *spoofed*-looking — a thin best offer with a wall of asks one tick behind tells a different story than a thin offer with nothing behind it. Aggregating levels gives a more robust read of true supply/demand.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="Two books with the same best bid and offer, one with nothing behind the thin offer and one with a wall behind it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same top of book, different pressure</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Nothing behind the offer</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 3</text>
+  <rect x="56" y="54" width="14" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 2</text>
+  <rect x="56" y="78" width="10" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="115" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 1</text>
+  <rect x="56" y="102" width="16" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,127.0 186.0,127.0"/>
+  <text x="14" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 1</text>
+  <rect x="56" y="134" width="90" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 2</text>
+  <rect x="56" y="158" width="70" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="195" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 3</text>
+  <rect x="56" y="182" width="60" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="100" y="219" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">easy to push up</text>
+  <text x="210" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A wall one tick behind</text>
+  <text x="210" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 3</text>
+  <rect x="252" y="54" width="60" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="210" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 2</text>
+  <rect x="252" y="78" width="120" height="18" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="210" y="115" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask 1</text>
+  <rect x="252" y="102" width="16" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="210.0,127.0 382.0,127.0"/>
+  <text x="210" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 1</text>
+  <rect x="252" y="134" width="90" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="210" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 2</text>
+  <rect x="252" y="158" width="70" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="210" y="195" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid 3</text>
+  <rect x="252" y="182" width="60" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="296" y="219" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">the rise soon stalls</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Book pressure sums size over levels, near ones weighted most.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Far size is easy to post and cancel, so trust it less.</text>
+</svg>
+```
 
 The caveat is that deeper levels are **less informative and more manipulable** — resting size far from the touch is easy to post and cancel, so naively trusting deep book pressure can be dangerous (this is the terrain where *layering*, which is illegal manipulation, tries to create false pressure). Good signals down-weight distant, flickering size and lean on levels near the touch that actually constrain the next trade.
 
@@ -4625,6 +6823,24 @@ The statistical requirement is **cointegration** (a stationary linear combinatio
 
 **Correlation** measures whether two series move *together on a short-term basis* — do their returns tend to have the same sign. **Cointegration** is a stronger, different statement: two individually non-stationary (random-walk-like) price series are cointegrated if some linear combination `X = P_a - beta*P_b` is **stationary** (mean-reverting with stable mean and variance).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Two simulated pairs: one moves together day to day but drifts apart, the other keeps returning to the same gap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Correlated is not cointegrated</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Correlated only: the gap drifts away</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,116.6 17.7,120.1 21.3,122.2 25.0,119.7 28.7,123.3 32.3,117.3 36.0,116.5 39.7,119.4 43.3,118.8 47.0,117.2 50.7,117.1 54.3,121.6 58.0,121.7 61.7,110.3 65.3,114.6 69.0,114.4 72.7,117.1 76.3,110.8 80.0,109.9 83.7,106.3 87.3,103.8 91.0,100.6 94.7,101.3 98.3,99.9 102.0,102.1 105.7,99.0 109.3,94.7 113.0,93.3 116.7,94.4 120.3,92.8 124.0,94.9 127.7,93.6 131.3,96.3 135.0,91.8 138.7,87.4 142.3,83.5 146.0,86.0 149.7,81.1 153.3,78.6 157.0,74.4 160.7,77.3 164.3,68.3 168.0,62.8 171.7,65.0 175.3,59.6 179.0,65.7 182.7,66.9 186.3,63.8 190.0,62.9 193.7,64.3 197.3,57.8 201.0,59.7 204.7,57.5 208.3,61.1 212.0,61.0 215.7,64.2 219.3,62.0 223.0,62.9 226.7,70.3 230.3,65.0 234.0,61.3 237.7,63.7 241.3,64.9 245.0,57.8 248.7,60.8 252.3,66.0 256.0,62.2 259.7,64.2 263.3,68.5 267.0,68.1 270.7,62.9 274.3,58.9 278.0,56.4 281.7,54.4 285.3,60.7 289.0,63.1 292.7,59.3 296.3,62.2 300.0,60.2 303.7,58.6 307.3,61.4 311.0,57.5 314.7,56.7 318.3,58.2 322.0,52.0 325.7,52.4 329.3,54.1 333.0,56.7 336.7,59.4 340.3,60.3 344.0,59.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,116.6 17.7,120.5 21.3,122.6 25.0,122.0 28.7,126.4 32.3,121.6 36.0,123.0 39.7,125.9 43.3,125.8 47.0,124.7 50.7,123.9 54.3,129.8 58.0,130.0 61.7,118.8 65.3,123.2 69.0,123.8 72.7,128.0 76.3,121.7 80.0,122.3 83.7,118.6 87.3,117.3 91.0,114.2 94.7,115.5 98.3,114.8 102.0,117.3 105.7,115.2 109.3,111.6 113.0,110.4 116.7,110.8 120.3,109.8 124.0,113.0 127.7,112.7 131.3,115.8 135.0,112.3 138.7,107.7 142.3,105.3 146.0,108.4 149.7,103.5 153.3,102.9 157.0,100.0 160.7,103.3 164.3,95.3 168.0,89.4 171.7,91.6 175.3,87.0 179.0,93.8 182.7,96.1 186.3,94.0 190.0,93.4 193.7,96.1 197.3,91.2 201.0,93.0 204.7,92.5 208.3,94.7 212.0,94.3 215.7,99.4 219.3,99.0 223.0,99.4 226.7,106.3 230.3,101.9 234.0,99.9 237.7,103.2 241.3,105.4 245.0,98.9 248.7,103.2 252.3,108.8 256.0,106.2 259.7,109.1 263.3,114.0 267.0,114.6 270.7,109.8 274.3,107.1 278.0,104.2 281.7,103.0 285.3,110.7 289.0,113.1 292.7,111.4 296.3,113.8 300.0,112.0 303.7,112.0 307.3,114.1 311.0,110.7 314.7,110.8 318.3,112.6 322.0,107.3 325.7,108.2 329.3,110.6 333.0,113.9 336.7,119.1 340.3,120.7 344.0,120.6"/>
+  <text x="352" y="56.03933455794164" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">A</text>
+  <text x="352" y="132.6306195169094" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cointegrated: the gap keeps closing</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,189.4 17.7,195.2 21.3,187.5 25.0,200.7 28.7,216.7 32.3,214.5 36.0,213.7 39.7,207.0 43.3,193.0 47.0,217.5 50.7,214.0 54.3,213.5 58.0,205.1 61.7,209.2 65.3,222.1 69.0,232.1 72.7,204.3 76.3,186.4 80.0,202.1 83.7,192.6 87.3,198.1 91.0,187.7 94.7,206.3 98.3,207.8 102.0,209.4 105.7,211.5 109.3,204.6 113.0,201.1 116.7,217.5 120.3,222.5 124.0,214.6 127.7,209.8 131.3,196.8 135.0,189.8 138.7,208.3 142.3,212.1 146.0,205.8 149.7,211.1 153.3,188.7 157.0,183.7 160.7,191.5 164.3,202.2 168.0,203.9 171.7,195.6 175.3,197.5 179.0,211.2 182.7,215.0 186.3,223.7 190.0,210.4 193.7,200.4 197.3,190.3 201.0,201.8 204.7,204.1 208.3,188.5 212.0,189.0 215.7,191.2 219.3,184.1 223.0,194.7 226.7,191.9 230.3,176.7 234.0,167.9 237.7,167.8 241.3,182.4 245.0,185.1 248.7,194.1 252.3,182.8 256.0,201.0 259.7,204.0 263.3,202.4 267.0,214.0 270.7,205.5 274.3,190.6 278.0,160.0 281.7,170.1 285.3,162.9 289.0,167.8 292.7,177.3 296.3,182.0 300.0,184.7 303.7,181.2 307.3,205.2 311.0,197.9 314.7,208.2 318.3,217.9 322.0,212.7 325.7,209.7 329.3,221.8 333.0,226.8 336.7,218.9 340.3,227.0 344.0,219.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,203.8 17.7,204.8 21.3,205.8 25.0,208.8 28.7,218.5 32.3,229.2 36.0,226.5 39.7,215.3 43.3,209.5 47.0,221.4 50.7,228.5 54.3,218.5 58.0,210.5 61.7,213.5 65.3,216.0 69.0,223.7 72.7,219.9 76.3,199.0 80.0,212.2 83.7,219.4 87.3,215.0 91.0,207.8 94.7,220.3 98.3,222.1 102.0,221.1 105.7,219.6 109.3,226.5 113.0,223.7 116.7,236.0 120.3,229.7 124.0,221.3 127.7,218.2 131.3,216.5 135.0,219.6 138.7,225.6 142.3,220.2 146.0,223.0 149.7,213.7 153.3,209.8 157.0,200.7 160.7,205.3 164.3,214.1 168.0,215.6 171.7,206.5 175.3,217.7 179.0,225.9 182.7,226.9 186.3,234.6 190.0,217.9 193.7,218.9 197.3,213.2 201.0,206.6 204.7,213.2 208.3,209.4 212.0,205.8 215.7,205.5 219.3,203.6 223.0,206.2 226.7,212.7 230.3,202.9 234.0,196.4 237.7,196.4 241.3,204.4 245.0,210.1 248.7,214.5 252.3,211.4 256.0,217.5 259.7,211.2 263.3,207.8 267.0,208.6 270.7,203.1 274.3,210.0 278.0,204.6 281.7,201.4 285.3,200.6 289.0,200.8 292.7,196.8 296.3,195.9 300.0,205.4 303.7,200.3 307.3,207.3 311.0,203.5 314.7,216.4 318.3,228.1 322.0,227.0 325.7,225.3 329.3,234.1 333.0,238.0 336.7,235.9 340.3,223.4 344.0,220.3"/>
+  <text x="352" y="216.1374161438311" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">A</text>
+  <text x="352" y="232.32538926568566" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The first pair moves together day to day yet drifts apart.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The second has a stable gap, and you trade that. (Simulated.)</text>
+</svg>
+```
+
 The difference is what you trade:
 
 - Two stocks can be 0.95 correlated yet drift apart forever — their spread is itself a random walk, so there is nothing to revert to. Correlated, not cointegrated. Untradeable as a pair.
@@ -4642,6 +6858,26 @@ Interview one-liner: correlation is about co-movement of returns; cointegration 
 ### Q3. What is lead-lag and why does it appear at high frequency?
 
 **Lead-lag** is when one instrument's price moves *reliably before* a related instrument's — the leader reprices first, the laggard catches up a moment later. That lag, often milliseconds, is a short-horizon predictive signal: observe the leader move, predict the laggard, trade the laggard before it adjusts.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The leader's price jumps first and the laggard makes the same move a moment later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lead-lag: the gap in time is the signal</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,46.0 30.0,176.0 380.0,176.0"/>
+  <text x="380" y="192" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="30" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M30.0,142.0C30.8,142.0 33.3,142.0 35.0,142.0C36.7,142.0 38.3,142.0 40.0,142.0C41.7,142.0 43.3,142.0 45.0,142.0C46.7,142.0 48.3,142.0 50.0,142.0C51.7,142.0 53.3,142.0 55.0,142.0C56.7,142.0 58.3,142.0 60.0,142.0C61.7,142.0 63.3,142.0 65.0,142.0C66.7,142.0 68.3,142.0 70.0,142.0C71.7,142.0 73.3,142.0 75.0,142.0C76.7,142.0 78.3,142.0 80.0,142.0C81.7,142.0 83.3,142.0 85.0,142.0C86.7,142.0 88.3,142.0 90.0,142.0C91.7,142.0 93.3,142.0 95.0,141.9C96.7,141.9 98.3,141.9 100.0,141.8C101.7,141.8 103.3,141.7 105.0,141.6C106.7,141.4 108.3,141.3 110.0,140.9C111.7,140.5 113.3,140.1 115.0,139.1C116.7,138.0 118.3,136.9 120.0,134.6C121.7,132.3 123.3,129.3 125.0,125.3C126.7,121.4 128.3,115.8 130.0,111.0C131.7,106.2 133.3,100.6 135.0,96.7C136.7,92.7 138.3,89.7 140.0,87.4C141.7,85.1 143.3,84.0 145.0,82.9C146.7,81.9 148.3,81.5 150.0,81.1C151.7,80.7 153.3,80.6 155.0,80.4C156.7,80.3 158.3,80.2 160.0,80.2C161.7,80.1 163.3,80.1 165.0,80.1C166.7,80.0 168.3,80.0 170.0,80.0C171.7,80.0 173.3,80.0 175.0,80.0C176.7,80.0 178.3,80.0 180.0,80.0C181.7,80.0 183.3,80.0 185.0,80.0C186.7,80.0 188.3,80.0 190.0,80.0C191.7,80.0 193.3,80.0 195.0,80.0C196.7,80.0 198.3,80.0 200.0,80.0C201.7,80.0 203.3,80.0 205.0,80.0C206.7,80.0 208.3,80.0 210.0,80.0C211.7,80.0 213.3,80.0 215.0,80.0C216.7,80.0 218.3,80.0 220.0,80.0C221.7,80.0 223.3,80.0 225.0,80.0C226.7,80.0 228.3,80.0 230.0,80.0C231.7,80.0 233.3,80.0 235.0,80.0C236.7,80.0 238.3,80.0 240.0,80.0C241.7,80.0 243.3,80.0 245.0,80.0C246.7,80.0 248.3,80.0 250.0,80.0C251.7,80.0 253.3,80.0 255.0,80.0C256.7,80.0 258.3,80.0 260.0,80.0C261.7,80.0 263.3,80.0 265.0,80.0C266.7,80.0 268.3,80.0 270.0,80.0C271.7,80.0 273.3,80.0 275.0,80.0C276.7,80.0 278.3,80.0 280.0,80.0C281.7,80.0 283.3,80.0 285.0,80.0C286.7,80.0 288.3,80.0 290.0,80.0C291.7,80.0 293.3,80.0 295.0,80.0C296.7,80.0 298.3,80.0 300.0,80.0C301.7,80.0 303.3,80.0 305.0,80.0C306.7,80.0 308.3,80.0 310.0,80.0C311.7,80.0 313.3,80.0 315.0,80.0C316.7,80.0 318.3,80.0 320.0,80.0C321.7,80.0 323.3,80.0 325.0,80.0C326.7,80.0 328.3,80.0 330.0,80.0C331.7,80.0 333.3,80.0 335.0,80.0C336.7,80.0 338.3,80.0 340.0,80.0C341.7,80.0 343.3,80.0 345.0,80.0C346.7,80.0 348.3,80.0 350.0,80.0C351.7,80.0 353.3,80.0 355.0,80.0C356.7,80.0 358.3,80.0 360.0,80.0C361.7,80.0 363.3,80.0 365.0,80.0C366.7,80.0 369.2,80.0 370.0,80.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M30.0,160.0C30.8,160.0 33.3,160.0 35.0,160.0C36.7,160.0 38.3,160.0 40.0,160.0C41.7,160.0 43.3,160.0 45.0,160.0C46.7,160.0 48.3,160.0 50.0,160.0C51.7,160.0 53.3,160.0 55.0,160.0C56.7,160.0 58.3,160.0 60.0,160.0C61.7,160.0 63.3,160.0 65.0,160.0C66.7,160.0 68.3,160.0 70.0,160.0C71.7,160.0 73.3,160.0 75.0,160.0C76.7,160.0 78.3,160.0 80.0,160.0C81.7,160.0 83.3,160.0 85.0,160.0C86.7,160.0 88.3,160.0 90.0,160.0C91.7,160.0 93.3,160.0 95.0,160.0C96.7,160.0 98.3,160.0 100.0,160.0C101.7,160.0 103.3,160.0 105.0,160.0C106.7,160.0 108.3,160.0 110.0,160.0C111.7,160.0 113.3,160.0 115.0,160.0C116.7,160.0 118.3,160.0 120.0,160.0C121.7,160.0 123.3,160.0 125.0,160.0C126.7,160.0 128.3,160.0 130.0,160.0C131.7,160.0 133.3,160.0 135.0,160.0C136.7,160.0 138.3,160.0 140.0,160.0C141.7,160.0 143.3,160.0 145.0,160.0C146.7,160.0 148.3,160.0 150.0,160.0C151.7,160.0 153.3,160.0 155.0,160.0C156.7,160.0 158.3,160.0 160.0,160.0C161.7,160.0 163.3,160.0 165.0,160.0C166.7,160.0 168.3,160.0 170.0,160.0C171.7,160.0 173.3,160.0 175.0,160.0C176.7,160.0 178.3,160.0 180.0,160.0C181.7,160.0 183.3,160.0 185.0,160.0C186.7,160.0 188.3,160.0 190.0,160.0C191.7,160.0 193.3,160.0 195.0,160.0C196.7,160.0 198.3,160.0 200.0,160.0C201.7,160.0 203.3,160.0 205.0,160.0C206.7,160.0 208.3,160.0 210.0,160.0C211.7,160.0 213.3,160.0 215.0,159.9C216.7,159.9 218.3,159.9 220.0,159.8C221.7,159.8 223.3,159.7 225.0,159.6C226.7,159.4 228.3,159.3 230.0,158.9C231.7,158.5 233.3,158.1 235.0,157.1C236.7,156.0 238.3,154.9 240.0,152.6C241.7,150.3 243.3,147.3 245.0,143.3C246.7,139.4 248.3,133.8 250.0,129.0C251.7,124.2 253.3,118.6 255.0,114.7C256.7,110.7 258.3,107.7 260.0,105.4C261.7,103.1 263.3,102.0 265.0,100.9C266.7,99.9 268.3,99.5 270.0,99.1C271.7,98.7 273.3,98.6 275.0,98.4C276.7,98.3 278.3,98.2 280.0,98.2C281.7,98.1 283.3,98.1 285.0,98.1C286.7,98.0 288.3,98.0 290.0,98.0C291.7,98.0 293.3,98.0 295.0,98.0C296.7,98.0 298.3,98.0 300.0,98.0C301.7,98.0 303.3,98.0 305.0,98.0C306.7,98.0 308.3,98.0 310.0,98.0C311.7,98.0 313.3,98.0 315.0,98.0C316.7,98.0 318.3,98.0 320.0,98.0C321.7,98.0 323.3,98.0 325.0,98.0C326.7,98.0 328.3,98.0 330.0,98.0C331.7,98.0 333.3,98.0 335.0,98.0C336.7,98.0 338.3,98.0 340.0,98.0C341.7,98.0 343.3,98.0 345.0,98.0C346.7,98.0 348.3,98.0 350.0,98.0C351.7,98.0 353.3,98.0 355.0,98.0C356.7,98.0 358.3,98.0 360.0,98.0C361.7,98.0 363.3,98.0 365.0,98.0C366.7,98.0 369.2,98.0 370.0,98.0"/>
+  <text x="120" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leader: index future</text>
+  <text x="282" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Laggard: a stock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,128.0 229.0,128.0"/>
+  <path d="M236.0,128.0L229.0,132.0L229.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M144.0,128.0L151.0,124.0L151.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="190" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the lag</text>
+  <text x="190" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy here</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Trade the laggard before it catches up. The lag is often</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">milliseconds, so the fastest reaction takes the edge.</text>
+</svg>
+```
 
 Why it appears at HF:
 
@@ -4690,6 +6926,33 @@ Set exp(-theta * t) = 1/2  =>  theta * t = ln(2)
 half-life  =  ln(2) / theta
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The expected deviation halves about every second" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Half-life with theta = 0.7 per second</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,44.0 44.0,180.0 370.0,180.0"/>
+  <text x="370" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">seconds</text>
+  <text x="44" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">expected deviation</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,54.0C45.1,55.4 48.3,59.8 50.5,62.5C52.7,65.3 54.9,67.9 57.0,70.5C59.2,73.0 61.4,75.5 63.6,77.9C65.7,80.3 67.9,82.5 70.1,84.8C72.3,87.0 74.4,89.1 76.6,91.2C78.8,93.3 80.9,95.3 83.1,97.2C85.3,99.1 87.5,101.0 89.6,102.8C91.8,104.6 94.0,106.3 96.2,108.0C98.3,109.7 100.5,111.3 102.7,112.9C104.9,114.5 107.0,116.0 109.2,117.4C111.4,118.9 113.5,120.3 115.7,121.7C117.9,123.0 120.1,124.3 122.2,125.6C124.4,126.9 126.6,128.1 128.8,129.3C130.9,130.5 133.1,131.6 135.3,132.7C137.5,133.8 139.6,134.9 141.8,135.9C144.0,136.9 146.1,137.9 148.3,138.9C150.5,139.8 152.7,140.8 154.8,141.7C157.0,142.6 159.2,143.4 161.4,144.3C163.5,145.1 165.7,145.9 167.9,146.7C170.1,147.5 172.2,148.2 174.4,148.9C176.6,149.7 178.7,150.4 180.9,151.0C183.1,151.7 185.3,152.4 187.4,153.0C189.6,153.6 191.8,154.2 194.0,154.8C196.1,155.4 198.3,156.0 200.5,156.5C202.7,157.1 204.8,157.6 207.0,158.1C209.2,158.6 211.3,159.1 213.5,159.6C215.7,160.1 217.9,160.5 220.0,161.0C222.2,161.4 224.4,161.8 226.6,162.3C228.7,162.7 230.9,163.1 233.1,163.5C235.3,163.8 237.4,164.2 239.6,164.6C241.8,164.9 243.9,165.3 246.1,165.6C248.3,165.9 250.5,166.3 252.6,166.6C254.8,166.9 257.0,167.2 259.2,167.5C261.3,167.8 263.5,168.1 265.7,168.3C267.9,168.6 270.0,168.9 272.2,169.1C274.4,169.4 276.5,169.6 278.7,169.9C280.9,170.1 283.1,170.3 285.2,170.5C287.4,170.8 289.6,171.0 291.8,171.2C293.9,171.4 296.1,171.6 298.3,171.8C300.5,172.0 302.6,172.2 304.8,172.3C307.0,172.5 309.1,172.7 311.3,172.9C313.5,173.0 315.7,173.2 317.8,173.3C320.0,173.5 322.2,173.6 324.4,173.8C326.5,173.9 328.7,174.1 330.9,174.2C333.1,174.3 335.2,174.5 337.4,174.6C339.6,174.7 341.7,174.8 343.9,175.0C346.1,175.1 348.3,175.2 350.4,175.3C352.6,175.4 354.8,175.5 357.0,175.6C359.1,175.7 361.3,175.8 363.5,175.9C365.7,176.0 368.9,176.1 370.0,176.2"/>
+  <text x="38" y="58" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,117.0 108.6,117.0 108.6,180.0"/>
+  <circle cx="108.56170881786919" cy="117.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="38" y="121.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1/2</text>
+  <text x="108.56170881786919" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,148.5 173.1,148.5 173.1,180.0"/>
+  <circle cx="173.12341763573838" cy="148.5" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="38" y="152.5" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1/4</text>
+  <text x="173.12341763573838" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,164.2 237.7,164.2 237.7,180.0"/>
+  <circle cx="237.68512645360758" cy="164.25" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="38" y="168.25" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1/8</text>
+  <text x="237.68512645360758" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="214" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">half-life = ln(2) / theta</text>
+  <text x="214" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 0.693 / 0.7 = 0.99 s</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each half-life removes half of what is left.</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Costs must be smaller than the reversion you expect to earn.</text>
+</svg>
+```
+
 Interpretation and why it matters:
 
 - It converts an abstract `theta` into a **tradeable horizon**. `theta = 0.7 per second` gives a half-life of about 1 second; `theta` small gives minutes or hours.
@@ -4734,11 +6997,29 @@ Sharpe_portfolio ~ (m / s) * sqrt(N)      (for independent bets)
 
 A single bet with `m/s = 0.03` (barely positive) is noise. Ten thousand near-independent such bets a day gives `0.03 * sqrt(10000) = 3.0` — a strong Sharpe. The entire edge comes from **count and independence**, not from being right big on any one trade.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Portfolio Sharpe grows with the square root of the number of independent bets, from 0.03 for one to 3.0 for ten thousand" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Count makes the Sharpe, not conviction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,178.0 370.0,178.0"/>
+  <text x="40" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">portfolio Sharpe</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,178.0C40.1,177.0 40.3,174.0 40.8,172.0C41.3,170.0 42.1,168.0 43.1,166.0C44.1,164.0 45.4,162.0 47.0,160.0C48.5,158.0 50.3,156.0 52.4,154.0C54.5,152.0 56.8,150.0 59.4,148.0C62.0,146.0 64.8,144.0 67.9,142.0C71.0,140.0 74.4,138.0 78.0,136.0C81.6,134.0 85.5,132.0 89.6,130.0C93.7,128.0 98.1,126.0 102.8,124.0C107.4,122.0 112.3,120.0 117.5,118.0C122.7,116.0 128.1,114.0 133.8,112.0C139.5,110.0 145.4,108.0 151.6,106.0C157.8,104.0 164.3,102.0 171.0,100.0C177.7,98.0 184.7,96.0 191.9,94.0C199.1,92.0 206.6,90.0 214.4,88.0C222.1,86.0 230.1,84.0 238.4,82.0C246.7,80.0 255.2,78.0 264.0,76.0C272.8,74.0 281.8,72.0 291.1,70.0C300.4,68.0 310.0,66.0 319.8,64.0C329.6,62.0 345.0,59.0 350.0,58.0"/>
+  <circle cx="43.1" cy="166.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="117.5" cy="118.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="350.0" cy="58.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="55.1" y="172.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100 bets: 0.3</text>
+  <text x="125.5" y="134.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2,500 bets: 1.5</text>
+  <text x="356.0" y="48.0" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">10,000 bets: 3.0</text>
+  <text x="370" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">independent bets</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sharpe = 0.03 x sqrt(N). One bet alone is noise.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It needs independence: in stress, N falls towards 1.</text>
+</svg>
+```
+
 Consequences that show up in interviews:
 
 - **Diversification is the product.** You want many *uncorrelated* signals/pairs; adding a correlated pair adds risk without adding independent bets.
 - **Discipline over conviction.** You never override the system on a single "obvious" trade — one trade is statistically meaningless; the process is the alpha.
-- **The killer risk is hidden correlation.** The `sqrt(N)` benefit *only exists if the bets are independent*. In stress, "independent" pairs all become the same bet (correlation goes to 1), `N` effectively collapses to 1, and the diversification vanishes exactly when you need it. See Q13 and Q14.
+- **The killer risk is hidden correlation.** The `sqrt(N)` benefit *only exists if the bets are independent*. In stress, "independent" pairs all become the same bet (correlation goes to 1), `N` effectively collapses to 1, and the diversification vanishes exactly when you need it. See Q11 and Q14.
 
 ### Q8. What is signal capacity and how does it limit a strategy?
 
@@ -4751,6 +7032,26 @@ net edge per trade ~ predicted_move - spread_cost - impact(size)
 
 impact grows with size (roughly ~ sigma * sqrt(Q/V), square-root law),
 so beyond some Q*, impact(Q) > predicted_move and net edge goes negative.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Impact grows with the square root of size and crosses the predicted move less spread at the capacity limit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Capacity: where impact eats the edge</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,44.0 34.0,180.0 370.0,180.0"/>
+  <text x="370" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">size traded, Q</text>
+  <text x="34" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ticks</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M34.0,180.0C34.0,179.5 34.1,177.9 34.2,176.9C34.4,175.9 34.6,174.8 34.8,173.8C35.1,172.8 35.5,171.7 35.9,170.7C36.3,169.7 36.8,168.6 37.4,167.6C37.9,166.6 38.5,165.5 39.2,164.5C40.0,163.5 40.7,162.4 41.6,161.4C42.4,160.4 43.3,159.3 44.3,158.3C45.3,157.3 46.3,156.2 47.4,155.2C48.6,154.2 49.8,153.1 51.0,152.1C52.3,151.1 53.6,150.0 55.0,149.0C56.4,148.0 57.9,146.9 59.4,145.9C61.0,144.9 62.6,143.8 64.2,142.8C65.9,141.8 67.7,140.7 69.5,139.7C71.3,138.7 73.2,137.6 75.2,136.6C77.1,135.6 79.1,134.5 81.2,133.5C83.4,132.5 85.5,131.4 87.8,130.4C90.0,129.4 92.3,128.3 94.7,127.3C97.1,126.3 99.5,125.2 102.0,124.2C104.6,123.2 107.2,122.1 109.8,121.1C112.5,120.1 115.2,119.0 118.0,118.0C120.8,117.0 123.7,115.9 126.6,114.9C129.6,113.9 132.6,112.8 135.6,111.8C138.7,110.8 141.9,109.7 145.1,108.7C148.3,107.7 151.6,106.6 155.0,105.6C158.3,104.6 161.8,103.5 165.2,102.5C168.8,101.5 172.3,100.4 176.0,99.4C179.6,98.4 183.3,97.3 187.1,96.3C190.9,95.3 194.7,94.2 198.6,93.2C202.6,92.2 206.6,91.1 210.6,90.1C214.7,89.1 218.8,88.0 223.0,87.0C227.2,86.0 231.5,84.9 235.8,83.9C240.2,82.9 244.6,81.8 249.0,80.8C253.5,79.8 258.1,78.7 262.7,77.7C267.3,76.7 272.0,75.6 276.8,74.6C281.5,73.6 286.4,72.5 291.2,71.5C296.1,70.5 301.1,69.4 306.2,68.4C311.2,67.4 316.3,66.3 321.5,65.3C326.7,64.3 334.6,62.7 337.2,62.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,103.1 370.0,103.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="163.2,103.1 163.2,180.0"/>
+  <circle cx="163.1584" cy="103.12" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="322.96" y="80.8" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">impact</text>
+  <text x="366" y="119.12" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">move less spread</text>
+  <text x="163.1584" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Q*</text>
+  <text x="155.1584" y="166" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">profit</text>
+  <text x="173.1584" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">loss</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Impact grows roughly with the square root of Q. Past Q* your</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own trading costs more than the signal pays. (Illustrative.)</text>
+</svg>
 ```
 
 Why HF stat arb is especially capacity-constrained:
@@ -4769,6 +7070,32 @@ Why the exit is the danger, not the entry:
 
 - On the way in, crowding actually *helps* — everyone pushing the same direction makes the reversion happen faster, confirming the signal.
 - On the way out, if anything forces a subset to unwind (a risk limit, a margin call, a losing streak), their selling moves the spread *against* everyone else still in the trade. That triggers *more* stops, which triggers more selling — a **crowded-exit cascade**. The trade that was "mean-reverting" now trends violently the wrong way.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A forced unwind moves the spread against other holders, whose stops add more selling, in a loop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A crowded exit feeds itself</text>
+  <rect x="90" y="32" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One fund is forced to unwind</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="88" width="220" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="107.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Spread moves against the rest</text>
+  <rect x="236" y="160" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Their stops are hit</text>
+  <rect x="14" y="160" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">They sell as well</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,103.0 344.0,103.0 344.0,153.0"/>
+  <path d="M344.0,160.0L340.0,153.0L348.0,153.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,175.0 171.0,175.0"/>
+  <path d="M164.0,175.0L171.0,171.0L171.0,179.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,160.0 56.0,103.0 83.0,103.0"/>
+  <path d="M90.0,103.0L83.0,107.0L83.0,99.0Z" fill="var(--accent)"/>
+  <text x="200" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the loop repeats</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Everyone found the same signal, so everyone holds the same</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trade. Books that looked independent all lose together, as in</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the August 2007 quant quake.</text>
+</svg>
+```
 
 This is exactly the mechanism behind the **August 2007 quant quake**: many market-neutral stat-arb funds held near-identical factor exposures; one large deleveraging forced others to delever into the same names, and "uncorrelated" books all lost together over a few days. The lesson: **crowding turns diversification into concentration precisely at the worst moment**, and it is invisible in a backtest because history did not contain your competitors' simultaneous exit. Sizing, capacity limits, and stop discipline are the only defenses.
 
@@ -5022,6 +7349,31 @@ incoming buy @ 500.00  -> outside collar -> REJECT
 incoming buy @ 51.00   -> inside collar  -> pass size/notional checks next
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Orders priced between 47.50 and 52.50 pass, a buy at 500 or a sell at 5 is rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Price collar: 5% either side of 50.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,112.0 326.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,112.0 66.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="334.0,112.0 360.0,112.0"/>
+  <rect x="105.0" y="96" width="190.0" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">47.50</text>
+  <text x="295.0" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">52.50</text>
+  <text x="200" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,128.0 200.0,134.0"/>
+  <text x="240" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">buy at 51.00: passes</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="238.0,57.0 238.0,89.0"/>
+  <path d="M238.0,96.0L234.0,89.0L242.0,89.0Z" fill="var(--accent)"/>
+  <text x="28" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sell at 5</text>
+  <text x="28" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">REJECT</text>
+  <circle cx="32" cy="112" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="376" y="78" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">buy at 500</text>
+  <text x="376" y="146" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">REJECT</text>
+  <circle cx="368" cy="112" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the collar, a buy at 500 crosses every ask up to 500.</text>
+  <text x="200" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One comparison per order stops it. (Axis not to scale.)</text>
+</svg>
+```
+
 Why it matters: a mispriced aggressive order can **sweep the book** — a buy at $500 crosses every ask up to $500, executing a huge loss instantly. Historically, fat-finger errors have caused flash moves in individual names. The collar is cheap (one comparison) and prevents the single most embarrassing and expensive class of error.
 
 ### Q5. Why are order-rate / message-rate limits critical, and what do they catch that per-order checks miss?
@@ -5035,6 +7387,26 @@ for (;;) {
     send( buy 100 shares @ market );   // each order: sane price, sane size
 }                                      // -> passes fat-finger + size checks
                                        // -> but millions/sec -> massive position
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A loop of small valid orders builds a position that only an aggregate limit stops" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each order is fine, the total is not</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,184.0 380.0,184.0"/>
+  <text x="380" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">total position</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,184.0 55.0,184.0 55.0,176.0 70.0,176.0 70.0,168.0 85.0,168.0 85.0,160.0 100.0,160.0 100.0,152.0 115.0,152.0 115.0,144.0 130.0,144.0 130.0,136.0 145.0,136.0 145.0,128.0 160.0,128.0 160.0,120.0 175.0,120.0 175.0,112.0 190.0,112.0 190.0,104.0 205.0,104.0 205.0,96.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="205.0,96.0 272.8,59.3"/>
+  <path d="M279.0,56.0L274.7,62.8L270.9,55.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,96.0 380.0,96.0"/>
+  <text x="46" y="89" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">position limit</text>
+  <text x="217" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">halted here</text>
+  <text x="285" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no limit</text>
+  <text x="166" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">each step: buy 100 shares,</text>
+  <text x="166" y="173" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price sane, size sane</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Price and size checks pass every order in the loop.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only a rate limit or a position limit sees the series.</text>
+</svg>
 ```
 
 Every order looks fine; the *rate and cumulative position* are the problem. So you need:
@@ -5062,6 +7434,52 @@ The interview nuance is the second bullet: STP is not just tidiness, it is *comp
 
 A **kill switch** is the emergency stop: one action that halts trading fast and safely. Naively "kill the process" is wrong and dangerous — it can leave live orders resting on the exchange with no system managing them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Four triggers fire one kill switch, which blocks, cancels, alerts and then freezes or flattens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What a real kill switch does</text>
+  <text x="64" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Triggers</text>
+  <text x="310" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Actions</text>
+  <rect x="150" y="102" width="70" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="185.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KILL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="132.0,67.0 132.0,181.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,67.0 236.0,181.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="132.0,124.0 143.0,124.0"/>
+  <path d="M150.0,124.0L143.0,128.0L143.0,120.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,124.0 236.0,124.0"/>
+  <rect x="14" y="54" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Manual</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,67.0 132.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,67.0 241.0,67.0"/>
+  <path d="M248.0,67.0L241.0,71.0L241.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="54" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="71.2" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">1. Block new orders</text>
+  <rect x="14" y="92" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Risk limit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,105.0 132.0,105.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,105.0 241.0,105.0"/>
+  <path d="M248.0,105.0L241.0,109.0L241.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="92" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="109.2" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">2. Cancel resting orders</text>
+  <rect x="14" y="130" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Loss limit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,143.0 132.0,143.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,143.0 241.0,143.0"/>
+  <path d="M248.0,143.0L241.0,147.0L241.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="130" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="147.2" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">3. Alert humans</text>
+  <rect x="14" y="168" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Disconnect</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,181.0 132.0,181.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,181.0 241.0,181.0"/>
+  <path d="M248.0,181.0L241.0,185.0L241.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="168" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="185.2" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">4. Freeze or flatten</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It lives in the gateway or a supervisor, outside the strategy,</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it works while the strategy is looping. Just killing the</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">process can leave live orders on the exchange.</text>
+</svg>
+```
+
 A real kill switch must do, atomically and fast:
 
 - **Stop new order flow** — the strategy/gateway immediately stops emitting new orders (set a flag checked on the hot path; flip the gateway to reject-all).
@@ -5080,14 +7498,14 @@ Two design demands interviewers push on: (1) it must work *even when the strateg
 
 ### Q8. Tell the Knight Capital story: what actually went wrong on August 1, 2012?
 
-Knight Capital was a major US market maker. On the morning of August 1, 2012, a botched software deployment triggered a runaway order router that sent millions of unintended orders into the market. In roughly **45 minutes** Knight accumulated a massive erroneous position and lost about **$440 million** — several times its cash. The firm was effectively destroyed within days and was acquired.
+Knight Capital was a major US market maker. On the morning of August 1, 2012, a botched software deployment triggered a runaway order router that sent millions of unintended orders into the market. In roughly **45 minutes** Knight accumulated a massive erroneous position and lost about **$440 million** — more than all of its cash. The firm was effectively destroyed within days and was acquired.
 
 The mechanics (the reason it is *the* interview case):
 
 - Knight deployed new code to its order router (**SMARS**) across 8 servers, but the deployment was **incomplete — one server did not get the new code**.
 - The new code **repurposed an old feature flag** that had previously activated a piece of long-dead test code called "Power Peg." On the seven updated servers the flag meant the new behavior; on the eighth, un-updated server, the same flag **reactivated the dead Power Peg code**.
 - Power Peg was old test logic that sent orders in a loop **without the counter that was supposed to stop it** (that counter had been moved elsewhere years earlier). So the eighth server became a runaway: it kept buying high and selling low, flooding the market.
-- Each child order looked individually plausible, so nothing blocked the *aggregate* — there was no effective **position-based kill** to catch a book ballooning far past any sane limit, and the humans, not understanding what was happening, initially made it worse (they rolled *back* the good code onto the seven servers, spreading Power Peg).
+- Each child order looked individually plausible, so nothing blocked the *aggregate* — there was no effective **position-based kill** to catch a book ballooning far past any sane limit, and the humans, not understanding what was happening, initially made it worse (they rolled *back* the good code on the seven servers, spreading Power Peg).
 
 It was not one coding typo — it was a **deployment/process failure** (incomplete rollout) times a **latent-code hazard** (dead code left in the binary, reachable via a reused flag) times **missing controls** (no automated position kill). Every one of those is a preventable engineering-discipline failure.
 
@@ -5113,6 +7531,30 @@ Two levels in the US:
 - **Market-wide circuit breakers (MWCB)** — halt trading across the whole market if a benchmark index (S&P 500) drops by set percentages intraday: Level 1 (7%) and Level 2 (13%) trigger 15-minute halts; Level 3 (20%) halts trading for the rest of the day. Redesigned after the 2010 Flash Crash to be faster and index-based.
 - **Single-stock LULD** (limit up-limit down, see Q11) — per-stock price bands that pause an individual name.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A 7 or 13 percent intraday fall halts trading for 15 minutes, a 20 percent fall halts it for the day" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market-wide halts on an S&amp;P 500 fall</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,38.0 60.0,212.0"/>
+  <text x="52" y="48" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,44.0 380.0,44.0"/>
+  <text x="376" y="38" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">previous close</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,100.0 380.0,100.0"/>
+  <text x="52" y="104" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">-7%</text>
+  <text x="74" y="93" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Level 1</text>
+  <text x="376" y="93" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">15-minute halt</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,148.0 380.0,148.0"/>
+  <text x="52" y="152" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">-13%</text>
+  <text x="74" y="141" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Level 2</text>
+  <text x="376" y="141" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">15-minute halt</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,204.0 380.0,204.0"/>
+  <text x="52" y="208" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">-20%</text>
+  <text x="74" y="197" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Level 3</text>
+  <text x="376" y="197" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">closed for the day</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">These belong to the exchanges and cover the whole market.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your own pre-trade checks cover only your orders.</text>
+</svg>
+```
+
 How they differ from the firm's controls:
 
 ```text
@@ -5135,6 +7577,28 @@ How it works:
 - A **price band** is computed as a percentage above/below a rolling reference price (e.g. the average trade price over the last 5 minutes). The percentage depends on the stock's tier (more liquid, large-cap names get tighter bands; less liquid get wider).
 - **Limit up** = upper band, **limit down** = lower band. **Trades cannot execute outside the band**, and quotes are collared to it.
 - If the stock's price presses against a band and stays there for a set time (e.g. 15 seconds) without moving back inside, trading pauses for a short **halt** (e.g. 5 minutes) to let liquidity regroup.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The price rises to the upper band, stays pressed against it for 15 seconds, and trading pauses for 5 minutes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Limit up-limit down on one stock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,66.0 376.0,66.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,166.0 376.0,166.0"/>
+  <text x="24" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">limit up</text>
+  <text x="24" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">limit down</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,118.0 40.0,110.0 54.0,121.0 70.0,113.0 86.0,124.0 102.0,108.0 118.0,112.0 134.0,94.0 148.0,88.0 160.0,74.0 170.0,68.0 250.0,68.0"/>
+  <rect x="252" y="66" width="122" height="100" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="313.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pause</text>
+  <text x="313" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">e.g. 5 minutes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="179.0,84.0 241.0,84.0"/>
+  <path d="M248.0,84.0L241.0,88.0L241.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M172.0,84.0L179.0,80.0L179.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">e.g. 15 s</text>
+  <text x="210" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">at the band</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No trade can print outside the band, which sits a set</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">percentage either side of the recent average price.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The pause gives liquidity time to return.</text>
+</svg>
+```
 
 The problem it solves: during the Flash Crash, some stocks traded down to **a penny** and others up to **$100,000** as liquidity vanished and market orders swept empty books. Those are obviously erroneous prices with real consequences (stop orders triggered, trades busted). LULD makes such prints *impossible* — a market order can no longer execute far outside a sane band, because there is nothing to trade against outside it. It is the per-stock complement to the market-wide circuit breakers.
 
@@ -5167,6 +7631,43 @@ market data in -> feed handler -> book builder -> strategy/signal -> RISK -> ord
 ```
 
 The **risk gate sits between the strategy and the wire** — every outbound order passes through it. It is on the critical path, so its latency adds directly to tick-to-trade, creating the tension: it must be *fast* (or you lose races) and *thorough* (or you become Knight).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Market data flows through feed handler, book and strategy to the risk gate, then the gateway and exchange, with no path around risk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The risk gate is on the only way out</text>
+  <rect x="14" y="34" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Feed handler</text>
+  <rect x="144" y="34" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book builder</text>
+  <rect x="274" y="34" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Strategy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,49.0 137.0,49.0"/>
+  <path d="M144.0,49.0L137.0,53.0L137.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,49.0 267.0,49.0"/>
+  <path d="M274.0,49.0L267.0,53.0L267.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="116" width="112" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RISK</text>
+  <rect x="144" y="118" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <rect x="14" y="118" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,64.0 330.0,109.0"/>
+  <path d="M330.0,116.0L326.0,109.0L334.0,109.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="274.0,133.0 263.0,133.0"/>
+  <path d="M256.0,133.0L263.0,129.0L263.0,137.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,133.0 133.0,133.0"/>
+  <path d="M126.0,133.0L133.0,129.0L133.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="290.0,64.0 290.0,90.0 200.0,90.0 200.0,111.0"/>
+  <path d="M200.0,118.0L196.0,111.0L204.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="237.0,83.0 251.0,97.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="251.0,83.0 237.0,97.0"/>
+  <text x="192" y="94" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">no path skips risk</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fast because each check is a fixed comparison,</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">limits are computed ahead on another thread,</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the check can run in an FPGA.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">If it cannot evaluate an order, it rejects it.</text>
+</svg>
+```
 
 How firms keep it fast without weakening it:
 
@@ -5300,6 +7801,28 @@ Its most important components:
 - **Access Rule** — caps access fees and requires fair, non-discriminatory access to quotes.
 - **Sub-Penny Rule** — generally bans quoting in increments finer than a penny for stocks above $1.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A buy order at a venue with a worse offer may not fill there while another venue displays a better one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The Order Protection Rule</text>
+  <rect x="14" y="94" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy order</text>
+  <rect x="216" y="40" width="170" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301" y="60" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue 1</text>
+  <text x="301" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">offer at a worse price</text>
+  <rect x="216" y="134" width="170" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301" y="154" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue 2</text>
+  <text x="301" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best displayed offer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,94.0 60.0,64.0 209.0,64.0"/>
+  <path d="M216.0,64.0L209.0,68.0L209.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,128.0 60.0,158.0 209.0,158.0"/>
+  <path d="M216.0,158.0L209.0,162.0L209.0,154.0Z" fill="var(--accent)"/>
+  <text x="72" y="56" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">trade-through: banned</text>
+  <text x="72" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">must honour this</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Venues cannot ignore a better displayed price elsewhere.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The cost is routing complexity, which rewards speed.</text>
+</svg>
+```
+
 Why it matters for HFT: Reg NMS is a *cause* of the modern HFT landscape. By mandating that orders route to the best price across many venues, it created **fragmentation and routing complexity**, which created the need for smart order routers and — crucially — a speed advantage in *seeing* and *reacting to* NBBO changes before others. Latency arbitrage exists partly because the SIP-consolidated NBBO is slightly slower than direct feeds, so the fastest firms know the "real" best price microseconds before the official one updates.
 
 ### Q2. What is the NBBO and why is the SIP-vs-direct-feed gap significant?
@@ -5314,6 +7837,43 @@ SIP (consolidated NBBO): aggregates all venues centrally, then redistributes -> 
 ```
 
 Because the SIP must collect quotes from many venues, consolidate, and redistribute, the **official NBBO lags** the reality that a firm subscribing to all the direct feeds can compute for itself. A colocated HFT reading direct feeds knows the *true* best bid/offer a few microseconds *before* the SIP publishes it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Direct feeds reach a colocated firm before the consolidated SIP feed reaches everyone else" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two views of the same best price</text>
+  <rect x="14" y="50" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,64.0 112.0,64.0"/>
+  <rect x="14" y="96" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,110.0 112.0,110.0"/>
+  <rect x="14" y="142" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Venue 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,156.0 112.0,156.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,64.0 112.0,156.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.0,64.0 251.0,64.0"/>
+  <path d="M258.0,64.0L251.0,68.0L251.0,60.0Z" fill="var(--accent)"/>
+  <rect x="258" y="46" width="128" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Colocated firm</text>
+  <text x="185" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">direct feeds</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,156.0 135.0,156.0"/>
+  <path d="M142.0,156.0L135.0,160.0L135.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="138" width="74" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,156.0 251.0,156.0"/>
+  <path d="M258.0,156.0L251.0,160.0L251.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="258" y="138" width="128" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Official NBBO</text>
+  <text x="179" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">collects, merges, resends</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="322.0,89.0 322.0,131.0"/>
+  <path d="M322.0,138.0L318.0,131.0L326.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M322.0,82.0L326.0,89.0L318.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="314" y="108" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">the gap: a few</text>
+  <text x="314" y="123" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">microseconds</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The firm works out the true best price before the official</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one is published. Latency arbitrage lives in that gap.</text>
+</svg>
+```
 
 Why this matters:
 
@@ -5357,6 +7917,32 @@ The widely-cited mechanism (per the SEC/CFTC joint report):
 - In already-nervous conditions, the algo sold aggressively into the market. **HFT market makers**, absorbing the flow, quickly hit their inventory limits and **withdrew or pulled their quotes** rather than keep catching a falling knife.
 - With liquidity providers stepping back, the sell pressure met a **thinning book**, prices gapped down, some HFTs traded amongst themselves ("hot-potato" volume), and market orders swept into near-empty books, producing the absurd prints.
 - Liquidity returned within minutes and prices recovered, but confidence was badly shaken.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="A sell algorithm meets market makers who reach their limits and pull quotes, the book thins and prices gap down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">May 6, 2010: how the fall fed itself</text>
+  <rect x="24" y="30" width="352" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Large sell algo in E-mini futures, no price limit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,67.0"/>
+  <path d="M200.0,74.0L196.0,67.0L204.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="74" width="352" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HFT market makers absorb it, hit inventory limits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,102.0 200.0,111.0"/>
+  <path d="M200.0,118.0L196.0,111.0L204.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="118" width="352" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">They withdraw their quotes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,146.0 200.0,155.0"/>
+  <path d="M200.0,162.0L196.0,155.0L204.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="162" width="352" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="180.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Selling meets a thinning book, prices gap down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,190.0 200.0,199.0"/>
+  <path d="M200.0,206.0L196.0,199.0L204.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="206" width="352" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="224.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Market orders sweep near-empty books</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Liquidity returned within minutes and most of the fall reversed.</text>
+  <text x="200" y="268" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The algo was the trigger. The withdrawal amplified it.</text>
+</svg>
+```
 
 The nuance interviewers want: it was **not "HFT crashed the market"** simplistically. A large aggressive sell algorithm was the trigger; HFTs *withdrawing liquidity* in stress **amplified** it. The event exposed that liquidity provided by HFTs is **not obligated** and can evaporate exactly when needed — the "ghost liquidity" critique — and it drove the creation of LULD and modernized circuit breakers.
 
@@ -5468,6 +8054,37 @@ The counterpoint (for balance): the same speed also lets market makers update qu
 ### Q12. What are frequent batch auctions and how would they change the speed race?
 
 **Frequent batch auctions (FBA)** are a market-design proposal (most associated with Budish, Cramton, and Shim) to replace the **continuous** limit order book with trading in **discrete time**. Instead of matching orders continuously (first to arrive wins), the market collects orders over a short interval — say every 100 milliseconds — and then clears them all together in a single uniform-price auction.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="In a continuous book the first order wins, in a batch auction all orders in the interval clear together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Continuous matching and batch auctions</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Continuous: first to arrive wins</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,86.0 379.0,86.0"/>
+  <path d="M386.0,86.0L379.0,90.0L379.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="90" cy="86" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="104" cy="86" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="240" cy="86" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="82" y="72" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">fastest</text>
+  <text x="112" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a nanosecond later: too late</text>
+  <text x="14" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Batch: one auction per interval</text>
+  <rect x="14" y="144" width="116" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,186.0 130.0,197.0"/>
+  <path d="M130.0,204.0L126.0,197.0L134.0,197.0Z" fill="var(--accent)"/>
+  <rect x="134" y="144" width="116" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,186.0 250.0,197.0"/>
+  <path d="M250.0,204.0L246.0,197.0L254.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="254" y="144" width="116" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,186.0 370.0,197.0"/>
+  <path d="M370.0,204.0L366.0,197.0L374.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="90" cy="165" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="104" cy="165" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="240" cy="165" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="14" y="220" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">both clear together, at one price</text>
+  <text x="376" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">e.g. every 100 ms</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Being first inside an interval buys nothing, so firms</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compete on price instead of speed.</text>
+</svg>
+```
 
 How it changes the speed race:
 
@@ -5692,6 +8309,36 @@ order_out(order)    at T_decide + order_latency -> hits matching engine, joins q
 tick_to_trade = order_latency + compute_time    (your controllable budget)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Market data takes time to reach you and your order takes time to return, so a faster order is ahead" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your order joins the queue late</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">You</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,62.0 379.0,62.0"/>
+  <path d="M386.0,62.0L379.0,66.0L379.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,158.0 379.0,158.0"/>
+  <path d="M386.0,158.0L379.0,162.0L379.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="70" cy="62" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="92" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,68.0 145.4,150.8"/>
+  <path d="M150.0,156.0L142.4,153.4L148.4,148.1Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">feed</text>
+  <text x="100" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">latency</text>
+  <rect x="150" y="148" width="60" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compute</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,148.0 298.7,72.5"/>
+  <path d="M304.0,68.0L301.3,75.6L296.1,69.5Z" fill="var(--accent)"/>
+  <text x="272" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">order latency</text>
+  <circle cx="306" cy="62" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="306" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">you join</text>
+  <circle cx="222" cy="62" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="222" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">faster rival</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In the simulator, stamp the order with its arrival time, so it</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queues behind every event that got there first. Use a</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">distribution of delays: the slow tail matters most.</text>
+</svg>
+```
+
 Refinements that impress: model latency as a **distribution, not a constant** (jitter and p99/p99.9 tail matter more than the mean at HF), and model **asymmetric** latencies for cancels vs adds. A latency-arb strategy is *entirely* a latency-model story — if your backtest assumes zero latency you've assumed you win every race, which is fantasy.
 
 ### Q5. What is tick-level look-ahead bias and how do you prevent it?
@@ -5704,6 +8351,32 @@ Classic ways it sneaks in:
 - **Using the trade that you're trying to predict.** Labeling a training example with the very print you're supposed to react to, then "trading" at the pre-print price.
 - **Snapshot timing.** Reconstructing the book from a snapshot timestamped slightly in the future relative to the decision.
 - **Bar-close leakage.** Sampling a "1-second bar" and using its close to trade at its open.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Acting on message 3 at the time of message 1 uses information that had not been decoded yet" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Look-ahead inside a single packet</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One UDP packet, decoded in order</text>
+  <rect x="40" y="56" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">message 1</text>
+  <rect x="144" y="56" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">message 2</text>
+  <rect x="248" y="56" width="104" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">message 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,118.0 379.0,118.0"/>
+  <path d="M386.0,118.0L379.0,122.0L379.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="136" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,88.0 40.0,118.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="352.0,88.0 352.0,118.0"/>
+  <circle cx="40" cy="118" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="352" cy="118" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="20" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Wrong: act on message 3</text>
+  <text x="20" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stamped with this time</text>
+  <text x="386" y="160" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">Right: act once it</text>
+  <text x="386" y="175" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">has been decoded</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Move the clock through the packet message by message, and</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never hand the strategy an event later than now.</text>
+</svg>
+```
 
 Prevention is architectural: run the backtest as a **strictly time-ordered event loop** where the strategy is a callback that only ever sees events with `event_time <= now`, and every order it emits is stamped with `now + latency`. If the simulator physically cannot hand the strategy a future event, look-ahead is impossible by construction. The rule of thumb: **the backtester and the live system should share the same strategy code and the same event interface** — if the strategy can't tell whether it's in sim or live, it can't cheat.
 
@@ -5805,6 +8478,51 @@ for msg in incremental_stream where msg.seq > N:
         MODIFY:  book.modify(msg.id, msg.new_size)   // may lose priority
         EXECUTE: book.reduce(msg.id, msg.size); print_trade(msg)
     expected_next_seq += 1
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Lines A and B each lose a message, merging them by sequence number fills both gaps, and the result updates the snapshot" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebuilding the book from two feeds</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Line A</text>
+  <rect x="112" y="40" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+1</text>
+  <rect x="180" y="40" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="209.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+2</text>
+  <rect x="248" y="40" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="277.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lost</text>
+  <rect x="316" y="40" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+4</text>
+  <text x="14" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Line B</text>
+  <rect x="112" y="80" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+1</text>
+  <rect x="180" y="80" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="209.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lost</text>
+  <rect x="248" y="80" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="277.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+3</text>
+  <rect x="316" y="80" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">N+4</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Merged</text>
+  <rect x="112" y="136" width="58" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="141.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+1</text>
+  <rect x="180" y="136" width="58" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="209.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+2</text>
+  <rect x="248" y="136" width="58" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="277.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+3</text>
+  <rect x="316" y="136" width="58" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="243.0,108.0 243.0,129.0"/>
+  <path d="M243.0,136.0L239.0,129.0L247.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="126" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">first copy of each number</text>
+  <rect x="14" y="196" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot at N</text>
+  <rect x="236" y="196" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book, up to date</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,210.0 229.0,210.0"/>
+  <path d="M236.0,210.0L229.0,214.0L229.0,206.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,164.0 200.0,210.0"/>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start from the snapshot and apply every later message in order.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If both lines lose one, take a new snapshot.</text>
+</svg>
 ```
 
 Things interviewers probe:
@@ -6008,6 +8726,31 @@ OFI over window ~ (bid depth added - bid depth removed)
 positive OFI  -> upward pressure -> expect microprice/mid to rise
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Bids added and asks removed raise order-flow imbalance, bids removed and asks added lower it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which way each change pushes OFI</text>
+  <text x="180" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">size added</text>
+  <text x="310" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">size removed</text>
+  <text x="100" y="84" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Bid side</text>
+  <rect x="120" y="56" width="120" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+ OFI</text>
+  <text x="180" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy pressure</text>
+  <rect x="250" y="56" width="120" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">- OFI</text>
+  <text x="310" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell pressure</text>
+  <text x="100" y="140" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Ask side</text>
+  <rect x="120" y="112" width="120" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180" y="132" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">- OFI</text>
+  <text x="180" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell pressure</text>
+  <rect x="250" y="112" width="120" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310" y="132" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+ OFI</text>
+  <text x="310" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy pressure</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Positive OFI: the ask is being eaten and bids are stacking,</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so expect the microprice and then the mid to rise.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The edge fades in milliseconds.</text>
+</svg>
+```
+
 Caveats for an interview: OFI's edge **decays in milliseconds** and is partly arbitraged away by other fast traders, so capturing it requires low latency and honest fill modeling (you must actually get filled to monetize it). And it must be normalized for the symbol's typical depth and the intraday volume profile, or you'll compare apples to oranges across the day.
 
 ### Q4. Why does the microprice beat the mid as a target or feature, and how is it computed?
@@ -6026,6 +8769,44 @@ As a feature or label it's valuable because it encodes book imbalance in a singl
 
 DeepLOB is a well-known deep architecture that predicts short-term price direction directly from raw L2 limit-order-book snapshots. It stacks **convolutional layers** (to learn local spatial patterns across price levels and the bid/ask structure) with an **LSTM** (to capture temporal dynamics across successive book states), outputting a probability over next-move direction (up/flat/down).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Book snapshots pass through convolution layers and an LSTM to give probabilities of up, flat and down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DeepLOB: from raw book to direction</text>
+  <rect x="14" y="60" width="66" height="74" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="21" y="67" width="66" height="74" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="28" y="74" width="66" height="74" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,88.8 94.0,88.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,103.6 94.0,103.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,118.4 94.0,118.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,133.2 94.0,133.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="61.0,74.0 61.0,148.0"/>
+  <text x="54" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">book snapshots</text>
+  <rect x="118" y="86" width="72" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="154.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CNN</text>
+  <rect x="214" y="86" width="72" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LSTM</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,108.0 111.0,108.0"/>
+  <path d="M118.0,108.0L111.0,112.0L111.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,108.0 207.0,108.0"/>
+  <path d="M214.0,108.0L207.0,112.0L207.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="154" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">patterns across</text>
+  <text x="154" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price levels</text>
+  <text x="250" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">how the book</text>
+  <text x="250" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">changes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,108.0 315.0,108.0"/>
+  <path d="M322.0,108.0L315.0,112.0L315.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="322" y="64" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">up</text>
+  <rect x="322" y="96" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flat</text>
+  <rect x="322" y="128" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">down</text>
+  <text x="352" y="52" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next move</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No hand-made features: it learns them from the book itself.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Usually too slow for the hot path, so run offline or distil it.</text>
+</svg>
+```
+
 The premise: rather than hand-engineering features like OFI and microprice, let the network learn the relevant patterns from the book itself — the shape of depth, how it evolves, and how it precedes moves. CNNs are used because the book has a natural grid structure (levels x {price,size} x {bid,ask}); convolution captures relationships between adjacent levels; the recurrent/attention layer captures how the book's evolution predicts the next move. Transformer variants replace the LSTM with self-attention over the sequence of book states.
 
 Two honest caveats an interviewer wants:
@@ -6040,6 +8821,31 @@ The execution problem — sell a large parent order over a horizon while minimiz
 - **State:** remaining quantity, time left, current book (spread, depth, imbalance/OFI, microprice), recent price path, inventory.
 - **Actions:** how much to trade now and how (post passively at which level, or cross aggressively), including place/cancel decisions.
 - **Reward:** negative of execution cost versus a benchmark (arrival price / implementation shortfall), often penalized for risk (variance of cost) — mirroring Almgren-Chriss's `E[cost] + risk_aversion * Var[cost]`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="The agent sees the state, acts in the market or simulator, and receives a reward of negative cost" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reinforcement learning for execution</text>
+  <rect x="130" y="34" width="140" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Agent (policy)</text>
+  <rect x="110" y="156" width="180" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market or simulator</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,50.0 326.0,50.0 326.0,172.0 297.0,172.0"/>
+  <path d="M290.0,172.0L297.0,168.0L297.0,176.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,172.0 74.0,172.0 74.0,50.0 123.0,50.0"/>
+  <path d="M130.0,50.0L123.0,54.0L123.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="318" y="86" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">Action</text>
+  <text x="318" y="102" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">how much now,</text>
+  <text x="318" y="117" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">post or cross</text>
+  <text x="82" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">State</text>
+  <text x="82" y="93" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quantity and time</text>
+  <text x="82" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">left, the book</text>
+  <text x="82" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reward</text>
+  <text x="82" y="143" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">minus cost and risk</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The policy adapts: faster in a deep book, slower in a thin one.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">It inherits every flaw of the simulator it trained in,</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so check it against classical baselines and small live pilots.</text>
+</svg>
+```
 
 The agent learns a **policy** that adapts to conditions: trade faster when the book is deep and stable (low impact), slow down when it's thin, lean passive to earn rebates when adverse-selection risk is low, cross when urgency or momentum warrants. This is a *learned, state-dependent* generalization of the static Almgren-Chriss trajectory, which assumes fixed impact/volatility parameters.
 
@@ -6131,6 +8937,39 @@ Steps:
 - **Purge and embargo.** Because adjacent ticks overlap in information, remove (purge) training samples whose label window overlaps a test sample, and embargo a buffer around test periods. Otherwise the model "sees" the test answers via autocorrelation.
 - **Respect latency in labels.** If you can only act at t + latency, the tradable move is from t + latency onward — labeling from t overstates achievable edge.
 - **Cost-aware targets.** Ultimately evaluate the signal net of fills, fees, and impact (tie back to the backtesting topic), because a signal that predicts a move smaller than the spread+fees is not tradable.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Features use data up to time t, the tradable label starts after latency, and training data near the test set is dropped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Features look back, labels look forward</text>
+  <rect x="14" y="56" width="150" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">features</text>
+  <rect x="214" y="56" width="150" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="289.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">label</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,98.0 164.0,46.0"/>
+  <text x="164" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t</text>
+  <text x="189" y="76" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">wait</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,88.0 214.0,98.0"/>
+  <text x="214" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t + latency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="364.0,88.0 364.0,98.0"/>
+  <text x="364" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t + h</text>
+  <text x="89" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">known at time t</text>
+  <text x="289" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the move you can trade</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Splitting the data in time</text>
+  <rect x="14" y="154" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">train</text>
+  <rect x="118" y="154" width="54" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="145.0" y="174.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">purge</text>
+  <rect x="172" y="154" width="84" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">test</text>
+  <rect x="256" y="154" width="66" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="289.0" y="174.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">embargo</text>
+  <rect x="322" y="154" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">train</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Purge: drop training samples whose label reaches the test set.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Embargo: leave a buffer around it, since nearby ticks overlap.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A random split leaks the answers.</text>
+</svg>
+```
 
 The result should be a dataset where a model literally cannot see the future, evaluated with time-series-aware splits — the same anti-look-ahead architecture as the backtester.
 
@@ -6309,6 +9148,32 @@ Steps the engine performs:
 - **101.02 (300):** fill 300. Incoming needs 100 more; level empties, advance to 101.03.
 - **101.03 (500):** fill 100 against the front of that FIFO. Incoming order fully filled (200+300+100 = 600). 101.03 now has 400 left; it becomes the new best ask.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The order takes 200 at 101.01, 300 at 101.02 and 100 at 101.03, leaving 400 as the new best ask" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy 600 at market: walking the book</text>
+  <text x="52" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ask price</text>
+  <text x="96" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">size</text>
+  <text x="52" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101.03</text>
+  <rect x="96" y="54" width="42.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="138.0" y="54" width="168.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="222.0" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 left: new best ask</text>
+  <text x="117.0" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <text x="52" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101.02</text>
+  <rect x="96" y="90" width="126.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="159.0" y="107" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">300</text>
+  <text x="52" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101.01</text>
+  <rect x="96" y="126" width="84.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="138.0" y="143" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200</text>
+  <text x="238" y="107" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">level emptied</text>
+  <text x="196" y="143" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">level emptied</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,165.0 386.0,165.0"/>
+  <text x="52" y="184" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">101.00</text>
+  <text x="96" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best bid, unchanged</text>
+  <text x="200" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Average price 101.0183, above the first ask of 101.01.</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It starts at the bottom and climbs: more size, worse price.</text>
+</svg>
+```
+
 Result: the buyer's 600 shares filled at an *average* price above the initial best ask (200@101.01, 300@101.02, 100@101.03) — this is **walking the book** and paying impact; the more you take, the worse your average price. Each partial fill prints a trade (with the resting order as the passive side) and emits execution messages updating both parties and the public feed. The book's best ask moved from 101.01 to 101.03 — a **temporary** (and possibly partly permanent) price impact of the aggressive order. If the incoming order had been a limit at 101.02, it would have filled 200+300 and *rested* the remaining 100 as a new bid — no, as a new *ask*? No: a buy limit at 101.02 fills what's <=101.02 (the 200 and 300) then rests the remaining 100 as a **bid at 101.02**, becoming the new best bid. Stating that resting behavior shows you understand limit vs market fully.
 
 ### Q4. Design a low-latency tick-to-trade system. What are the stages and where do FPGA / kernel bypass go?
@@ -6361,6 +9226,49 @@ Reason from fair value outward, then adjust for the three things that determine 
 
 Say a concrete number to show you can: "Stock A trades 101.00/101.01, microprice 101.006, I'm flat, low vol — I'd quote 100.99 x 500 / 101.02 x 500, earning ~3 ticks round-trip. If I get lifted and go short 500, I skew up to ~101.00/101.03 to buy my inventory back." The whole answer is the tension: **earn the spread vs. lose to adverse selection and inventory risk** — and know when to widen or pull.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Flat quotes are 100.99 and 101.02; after selling 500 both quotes move up to 101.00 and 101.03" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Quoting flat, then short 500</text>
+  <text x="14" y="56" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Flat, low volatility</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,86.0 36.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,86.0 246.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,86.0 370.0,86.0"/>
+  <text x="60.0" y="116" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,82.0 130.0,90.0"/>
+  <text x="130.0000000000358" y="116" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,82.0 200.0,90.0"/>
+  <text x="199.99999999997215" y="116" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.01</text>
+  <text x="270.00000000000796" y="116" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.02</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,82.0 340.0,90.0"/>
+  <text x="340.00000000004377" y="116" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.03</text>
+  <rect x="36.0" y="74" width="48" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="60.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bid</text>
+  <rect x="246.00000000000796" y="74" width="48" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="270.00000000000796" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ask</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Ask is lifted: now short 500</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,166.0 106.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,166.0 316.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="364.0,166.0 370.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,162.0 60.0,170.0"/>
+  <text x="60.0" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100.99</text>
+  <text x="130.0000000000358" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,162.0 200.0,170.0"/>
+  <text x="199.99999999997215" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.01</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,162.0 270.0,170.0"/>
+  <text x="270.00000000000796" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.02</text>
+  <text x="340.00000000004377" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">101.03</text>
+  <rect x="106.00000000003581" y="154" width="48" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="130.0000000000358" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bid</text>
+  <rect x="316.00000000004377" y="154" width="48" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.00000000004377" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ask</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,70.0 172.0,79.0"/>
+  <path d="M172.0,86.0L168.0,79.0L176.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172.0000000000374" y="62" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">microprice 101.006</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both quotes shift up a tick: a higher bid buys the stock back,</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and a higher ask makes selling more less likely.</text>
+</svg>
+```
+
 ### Q7. A queue puzzle: your buy order rests at the bid behind 800 shares. Trades arrive; what's your fill probability and expected wait?
 
 Set up the state cleanly before computing. You're at a price level with **800 shares ahead** of you (queue position). Your order fills once those 800 shares ahead are removed **and** enough sell volume arrives to reach you. Two ways size ahead disappears: **executions** (sells hitting the bid) and **cancellations** (orders ahead of you pulling).
@@ -6381,6 +9289,32 @@ Queue position is valuable because within a price level, execution is **price-ti
 - **Higher and faster fill probability.** With size ahead of you, you only fill after that size is consumed or cancelled. At the front, you capture nearly every trade that hits the level; at the back, you may never fill before the price moves away. More fills = more spread captured.
 - **Less adverse selection.** This is the subtle, senior point. When benign, uninformed flow comes in small bursts, the front of the queue soaks it up and the price stays put — good fills. When *toxic*, informed flow arrives, it tends to be large and sweeps deep into the queue right before the price moves against the resting side. So the **back** of the queue is disproportionately filled by the large, informed sweeps — i.e. the back gets the *adversely selected* fills, while the front gets more of the harmless ones.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Small harmless trades fill only the front, and a large informed sweep fills the whole queue just before the price moves" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the front of the queue is worth more</text>
+  <text x="14" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Small uninformed sell</text>
+  <rect x="14" y="58" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="48.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">front</text>
+  <rect x="88" y="58" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="162" y="58" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="58" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="310" y="58" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">back</text>
+  <text x="14" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Price stays put. Front earns the spread.</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Large informed sweep</text>
+  <rect x="14" y="144" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="48.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">front</text>
+  <rect x="88" y="144" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="162" y="144" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="236" y="144" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="310" y="144" width="68" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">back</text>
+  <text x="14" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Then the price drops, against every order filled.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The back fills mostly on sweeps, so its fills are the bad ones.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The front fills more often, and more of its fills are harmless.</text>
+</svg>
+```
+
 Net effect on PnL: front-of-queue orders realize the spread more often *and* lose less to adverse selection, so their expected PnL per fill is meaningfully higher. This is why HFT market makers fight for queue position — quoting early when a new price level forms, and why the mechanics of *when* you join the queue (and thus your latency) directly affect profitability. It also explains a backtesting trap (previous topic): assuming front-of-queue fills without earning that position massively overstates PnL. Queue position is, in effect, a form of alpha you earn by being fast.
 
 ### Q9. Optimal execution scenario: you must buy 500,000 shares of Stock A (about 10% of daily volume) today at minimum cost. How do you work it?
@@ -6388,6 +9322,26 @@ Net effect on PnL: front-of-queue orders realize the spread more often *and* los
 Frame it as the classic **impact vs. timing-risk trade-off**, then propose a concrete schedule.
 
 - **The tension (Almgren-Chriss).** Trade *fast* → high **market impact** (you push the price up against yourself, walking the book / leaking information). Trade *slow* → low impact but high **timing risk** (the price may drift away from you over the day, and you carry volatility exposure). Optimal execution minimizes `E[cost] + risk_aversion * Var[cost]`, giving a schedule that trades more urgently the more risk-averse you are and the more volatile the stock.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Impact falls and timing risk rises as you take longer, so total cost is lowest in between" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How fast to work a large order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,44.0 34.0,184.0 370.0,184.0"/>
+  <text x="370" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time taken</text>
+  <text x="34" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M62.0,64.0C63.9,69.7 69.5,89.4 73.2,98.3C76.9,107.2 80.7,112.1 84.4,117.3C88.1,122.5 91.9,126.0 95.6,129.5C99.3,132.9 103.1,135.4 106.8,137.8C110.5,140.3 114.3,142.2 118.0,144.0C121.7,145.8 125.5,147.3 129.2,148.7C132.9,150.1 136.7,151.3 140.4,152.4C144.1,153.5 147.9,154.5 151.6,155.4C155.3,156.3 159.1,157.2 162.8,157.9C166.5,158.7 170.3,159.4 174.0,160.0C177.7,160.6 181.5,161.2 185.2,161.8C188.9,162.3 192.7,162.8 196.4,163.3C200.1,163.8 203.9,164.2 207.6,164.6C211.3,165.1 215.1,165.4 218.8,165.8C222.5,166.2 226.3,166.5 230.0,166.9C233.7,167.2 237.5,167.5 241.2,167.8C244.9,168.1 248.7,168.4 252.4,168.6C256.1,168.9 259.9,169.1 263.6,169.4C267.3,169.6 271.1,169.8 274.8,170.0C278.5,170.3 282.3,170.5 286.0,170.7C289.7,170.9 293.5,171.1 297.2,171.2C300.9,171.4 304.7,171.6 308.4,171.8C312.1,171.9 315.9,172.1 319.6,172.2C323.3,172.4 327.1,172.5 330.8,172.7C334.5,172.8 338.3,173.0 342.0,173.1C345.7,173.2 351.3,173.4 353.2,173.5"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M39.6,182.5C42.4,181.8 50.8,179.5 56.4,178.0C62.0,176.5 67.6,175.0 73.2,173.5C78.8,172.0 84.4,170.5 90.0,169.0C95.6,167.5 101.2,166.0 106.8,164.5C112.4,163.0 118.0,161.5 123.6,160.0C129.2,158.5 134.8,157.0 140.4,155.5C146.0,154.0 151.6,152.5 157.2,151.0C162.8,149.5 168.4,148.0 174.0,146.5C179.6,145.0 185.2,143.5 190.8,142.0C196.4,140.5 202.0,139.0 207.6,137.5C213.2,136.0 218.8,134.5 224.4,133.0C230.0,131.5 235.6,130.0 241.2,128.5C246.8,127.0 252.4,125.5 258.0,124.0C263.6,122.5 269.2,121.0 274.8,119.5C280.4,118.0 286.0,116.5 291.6,115.0C297.2,113.5 302.8,112.0 308.4,110.5C314.0,109.0 319.6,107.5 325.2,106.0C330.8,104.5 336.4,103.0 342.0,101.5C347.6,100.0 356.0,97.8 358.8,97.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M67.6,75.0C69.5,78.7 75.1,91.3 78.8,97.0C82.5,102.7 86.3,105.8 90.0,109.0C93.7,112.2 97.5,114.1 101.2,116.0C104.9,117.9 108.7,119.1 112.4,120.1C116.1,121.2 119.9,121.9 123.6,122.5C127.3,123.1 131.1,123.4 134.8,123.7C138.5,123.9 142.3,124.0 146.0,124.0C149.7,124.0 153.5,123.9 157.2,123.7C160.9,123.6 164.7,123.3 168.4,123.0C172.1,122.7 175.9,122.3 179.6,121.9C183.3,121.5 187.1,121.1 190.8,120.6C194.5,120.1 198.3,119.6 202.0,119.0C205.7,118.4 209.5,117.9 213.2,117.2C216.9,116.6 220.7,116.0 224.4,115.4C228.1,114.7 231.9,114.0 235.6,113.3C239.3,112.6 243.1,111.9 246.8,111.2C250.5,110.5 254.3,109.7 258.0,109.0C261.7,108.3 265.5,107.5 269.2,106.7C272.9,105.9 276.7,105.2 280.4,104.4C284.1,103.6 287.9,102.8 291.6,102.0C295.3,101.1 299.1,100.3 302.8,99.5C306.5,98.7 310.3,97.8 314.0,97.0C317.7,96.2 321.5,95.3 325.2,94.5C328.9,93.6 332.7,92.8 336.4,91.9C340.1,91.0 343.9,90.2 347.6,89.3C351.3,88.4 356.9,87.1 358.8,86.7"/>
+  <circle cx="146.0" cy="124.0" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="146.0,124.0 146.0,184.0"/>
+  <text x="146.0" y="102.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">best</text>
+  <text x="366" y="76.4" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">total</text>
+  <text x="291.59999999999997" y="133.6" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">timing risk</text>
+  <text x="286.0" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">impact</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rush and you push the price. Wait and it can drift away.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">More risk aversion or volatility: go faster. (Illustrative.)</text>
+</svg>
+```
+
 - **Impact scale check.** 10% of ADV is large — the **square-root law** says `impact ~ Y * sigma * sqrt(Q/V)`, and with Q/V = 0.1, `sqrt(0.1) ≈ 0.32`, so impact is a meaningful fraction of a daily volatility. This tells you: you *cannot* just cross — you must work it over the day.
 - **Choose a schedule / benchmark.** Options: **VWAP** (match the volume-weighted average price by trading in proportion to the day's volume profile — good if benchmarked to VWAP and you want to blend in), **TWAP** (even over time — simple, predictable, but ignores volume shape), **POV/participation** (trade a fixed % of volume, e.g. 10–15%, adapting to realized volume), or **implementation shortfall** (front-load to minimize slippage vs the arrival/decision price if that's your benchmark). For 10% of ADV with cost minimization, a **participation or IS-style schedule** that front-loads modestly and adapts to real-time volume and the book is typical.
 - **Tactics within the schedule.** Slice the parent into small child orders to **hide size**; use **smart order routing** across venues; lean **passive** (post and earn rebate, accept adverse-selection/non-fill risk) when not urgent, cross **aggressively** only when behind schedule or when signals favor speed; randomize timing/size to avoid being detected and front-run; monitor **TCA** (arrival, VWAP benchmarks) in real time and adjust.
@@ -6403,6 +9357,49 @@ They differ in benchmark and in how they schedule trading over the day.
 | **TWAP** | Time-weighted avg price | Even slices over time | Simple, low-info orders; you want predictability and don't want to model volume |
 | **VWAP** | Volume-weighted avg price | Trade in proportion to the (forecast) intraday volume profile (U-shaped) | Benchmarked to VWAP; want to blend into natural volume and minimize footprint |
 | **Implementation shortfall (IS / arrival price)** | The decision/arrival price | Front-loaded — trade more early to reduce exposure to adverse drift | You care about slippage vs the price when you *decided*; urgency / alpha decay |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="TWAP trades evenly, VWAP follows the U-shaped volume profile, implementation shortfall trades more early" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three ways to spread one order over a day</text>
+  <text x="70" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TWAP</text>
+  <rect x="14" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="28" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="42" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="56" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="70" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="84" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="98" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="112" y="97.5" width="11" height="52.5" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="12.0,150.0 126.0,150.0"/>
+  <text x="70" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">even slices</text>
+  <text x="70" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">simple</text>
+  <text x="198" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VWAP</text>
+  <rect x="142" y="63.529411764705884" width="11" height="86.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="156" y="92.64705882352942" width="11" height="57.4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="170" y="112.05882352941177" width="11" height="37.9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="184" y="121.76470588235294" width="11" height="28.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="198" y="121.76470588235294" width="11" height="28.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="212" y="112.05882352941177" width="11" height="37.9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="226" y="92.64705882352942" width="11" height="57.4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="240" y="63.529411764705884" width="11" height="86.5" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,150.0 254.0,150.0"/>
+  <text x="198" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">follows volume,</text>
+  <text x="198" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a U shape</text>
+  <text x="326" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IS</text>
+  <rect x="270" y="35.20865668657177" width="11" height="114.8" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="284" y="63.24256906384855" width="11" height="86.8" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="298" y="84.43014424798875" width="11" height="65.6" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="312" y="100.44336909303271" width="11" height="49.6" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="326" y="112.54590407919183" width="11" height="37.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="340" y="121.69280325212998" width="11" height="28.3" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="354" y="128.60588093177145" width="11" height="21.4" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="368" y="133.83067264546494" width="11" height="16.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,150.0 382.0,150.0"/>
+  <text x="326" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">heavier early,</text>
+  <text x="326" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">less drift risk</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Open on the left, close on the right. (Illustrative.)</text>
+</svg>
+```
 
 Reasoning to add:
 
@@ -6434,6 +9431,61 @@ The model:
 - **Lock-free queues between stages.** The feed handler / gateway threads hand work to the matching thread through wait-free ring buffers; readers (market-data publishers) get updates via another SPSC/SPMC queue. This is where "lock-free" genuinely applies — the *inter-stage handoff*, not the book itself.
 - **Cache and memory discipline.** Pad queue head/tail to separate cache lines (avoid **false sharing**), keep the book compact and cache-resident, allocate NUMA-locally, and preallocate order nodes from a pool (no malloc under the lock-free path).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The gateway hands orders through lock-free rings to one matching thread per symbol, each owning its own book" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One writer per book, no locks</text>
+  <rect x="14" y="92" width="76" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,112.0 104.0,112.0 104.0,64.0 115.0,64.0"/>
+  <path d="M122.0,64.0L115.0,68.0L115.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="53" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="137" y="53" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="152" y="53" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="167" y="53" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,64.0 197.0,64.0"/>
+  <path d="M204.0,64.0L197.0,68.0L197.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="48" width="78" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread A</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="282.0,64.0 299.0,64.0"/>
+  <path d="M306.0,64.0L299.0,68.0L299.0,60.0Z" fill="var(--accent)"/>
+  <rect x="306" y="48" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,112.0 115.0,112.0"/>
+  <path d="M122.0,112.0L115.0,116.0L115.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="101" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="137" y="101" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="152" y="101" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="167" y="101" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,112.0 197.0,112.0"/>
+  <path d="M204.0,112.0L197.0,116.0L197.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="96" width="78" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="282.0,112.0 299.0,112.0"/>
+  <path d="M306.0,112.0L299.0,116.0L299.0,108.0Z" fill="var(--accent)"/>
+  <rect x="306" y="96" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,112.0 104.0,112.0 104.0,160.0 115.0,160.0"/>
+  <path d="M122.0,160.0L115.0,164.0L115.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="149" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="137" y="149" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="152" y="149" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="167" y="149" width="15" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,160.0 197.0,160.0"/>
+  <path d="M204.0,160.0L197.0,164.0L197.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="144" width="78" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="282.0,160.0 299.0,160.0"/>
+  <path d="M306.0,160.0L299.0,164.0L299.0,156.0Z" fill="var(--accent)"/>
+  <rect x="306" y="144" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Book C</text>
+  <text x="152" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">SPSC rings</text>
+  <text x="284" y="42" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sole owner of its book</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Matches within one book depend on each other, so they run in</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order on one thread. To scale, add symbols across cores.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lock-free is for the hand-off, not for the book.</text>
+</svg>
+```
+
 Why not fine-grained locking or parallel matching within one book? Because matching is a strict serial dependency (each match changes the top of book), so parallelism there buys nothing but contention and nondeterminism. The scalable axis is *across symbols*, and the within-symbol path stays single-threaded and lock-free by construction. Mentioning the SPSC ring buffer, single-writer principle, false sharing, and share-nothing sharding is exactly what a systems-focused HFT interviewer is listening for (and cross-references the Concurrency primer).
 
 ### Q13. A probability puzzle: a market maker quotes 100.00 / 100.02 (2-tick spread). Uninformed flow hits each side 50/50; informed flow always trades the "right" way. What's the expected PnL per trade, and what breaks even?
@@ -6449,6 +9501,25 @@ s* = alpha/(1 - alpha) * L      (minimum half-spread to break even)
 ```
 
 This is the **core insight of Glosten-Milgrom**: even with *zero* processing and inventory costs, the spread must be positive purely to compensate the market maker for **adverse selection** against informed traders. The more informed flow (`alpha` up) or the bigger their edge (`L` up), the wider you must quote. Plug numbers if asked: if 20% of flow is informed (`alpha = 0.2`) and informed traders make `L = 1` tick, break-even half-spread `s* = 0.25` ticks, so a quoted spread of ~0.5 ticks — but real processing and inventory costs push it wider. The graded point is deriving that the spread exists to price adverse selection, and writing the break-even relation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The break-even half-spread rises with the share of informed flow, reaching a quarter of the informed loss at 20 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the spread cannot be zero</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,46.0 44.0,184.0 364.0,184.0"/>
+  <text x="44" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">break-even half-spread, ticks</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,184.0C46.1,183.6 52.5,182.3 56.8,181.5C61.1,180.6 65.3,179.7 69.6,178.8C73.9,177.9 78.1,177.0 82.4,176.1C86.7,175.1 90.9,174.2 95.2,173.2C99.5,172.2 103.7,171.2 108.0,170.2C112.3,169.2 116.5,168.2 120.8,167.1C125.1,166.0 129.3,164.9 133.6,163.8C137.9,162.7 142.1,161.6 146.4,160.4C150.7,159.2 154.9,158.0 159.2,156.8C163.5,155.6 167.7,154.3 172.0,153.0C176.3,151.7 180.5,150.4 184.8,149.0C189.1,147.7 193.3,146.3 197.6,144.8C201.9,143.4 206.1,141.9 210.4,140.4C214.7,138.9 218.9,137.4 223.2,135.8C227.5,134.2 231.7,132.5 236.0,130.9C240.3,129.2 244.5,127.4 248.8,125.6C253.1,123.9 257.3,122.0 261.6,120.1C265.9,118.2 270.1,116.3 274.4,114.2C278.7,112.2 282.9,110.2 287.2,108.0C291.5,105.8 295.7,103.6 300.0,101.3C304.3,99.0 308.5,96.7 312.8,94.2C317.1,91.7 321.3,89.2 325.6,86.6C329.9,83.9 334.1,81.2 338.4,78.4C342.7,75.5 346.9,72.6 351.2,69.5C355.5,66.5 361.9,61.6 364.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,153.0 172.0,153.0 172.0,184.0"/>
+  <circle cx="172.0" cy="153.0" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="38" y="157.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0.25</text>
+  <text x="38" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="172.0" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20%</text>
+  <text x="364.0" y="199" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">50% informed</text>
+  <text x="63.2" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">half-spread = a / (1 - a) x L</text>
+  <text x="63.2" y="113" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a: informed share, L: 1 tick</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Even with no other costs, the spread earned from uninformed</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traders has to cover what informed traders take.</text>
+</svg>
+```
 
 ### Q14. How do you reason your way through an open-ended "design X" question in an HFT interview?
 

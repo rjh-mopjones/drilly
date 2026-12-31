@@ -125,6 +125,49 @@ Deep learning is machine learning with **neural networks of many layers**, where
 - **Classical ML**: you hand-engineer features (HOG for images, TF-IDF for text, domain ratios for tabular), then fit a model (SVM, logistic regression, random forest, XGBoost) on top. Two separate stages.
 - **Deep learning**: the network *learns* the features. Raw pixels/tokens go in; the early layers discover low-level features and later layers compose them into task-relevant abstractions. Feature extraction and prediction are one differentiable pipeline optimized against a single loss.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Classical ML fits a model on features made by hand; a deep network learns the features and the prediction together" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who designs the features?</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Classical ML: two separate stages</text>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Deep learning: one pipeline</text>
+  <rect x="10" y="52" width="68" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="72.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Raw data</text>
+  <rect x="326" y="52" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Output</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,68.0 87.0,68.0"/>
+  <path d="M94.0,68.0L87.0,72.0L87.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,68.0 319.0,68.0"/>
+  <path d="M326.0,68.0L319.0,72.0L319.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,68.0 227.0,68.0"/>
+  <path d="M234.0,68.0L227.0,72.0L227.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="144" width="68" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="164.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Raw data</text>
+  <rect x="326" y="144" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Output</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,160.0 87.0,160.0"/>
+  <path d="M94.0,160.0L87.0,164.0L87.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,160.0 319.0,160.0"/>
+  <path d="M326.0,160.0L319.0,164.0L319.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,160.0 205.0,160.0"/>
+  <path d="M212.0,160.0L205.0,164.0L205.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="94" y="52" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hand features</text>
+  <rect x="234" y="52" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="272.0" y="72.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Fit model</text>
+  <text x="156" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an engineer's work</text>
+  <rect x="94" y="144" width="100" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Early layers</text>
+  <rect x="212" y="144" width="98" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="261.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Later layers</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="358.0,176.0 358.0,202.0 144.0,202.0 144.0,183.0"/>
+  <path d="M144.0,176.0L148.0,183.0L140.0,183.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="261.0,202.0 261.0,183.0"/>
+  <path d="M261.0,176.0L265.0,183.0L257.0,183.0Z" fill="var(--accent)"/>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One loss trains every layer, so the features are learned.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price: more data and more compute.</text>
+</svg>
+```
+
 ```python
 # classical: features are given, model fits on top
 X_feats = hand_engineered_features(images)   # you wrote this
@@ -217,6 +260,41 @@ Five pieces, all differentiable so gradients can flow:
 4. **Optimizer** — uses gradients to update weights: `W := W - lr * grad` (SGD, Adam, ...).
 5. **Training loop** — repeat: forward pass → compute loss → backprop for gradients → optimizer step.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Data goes through the model to the loss, backprop turns the loss into gradients, and the optimizer updates the model" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The training loop</text>
+  <rect x="12" y="72" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Batch x, y</text>
+  <rect x="150" y="72" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="93.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Model f(x; W)</text>
+  <rect x="300" y="72" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loss</text>
+  <rect x="300" y="154" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backprop</text>
+  <rect x="150" y="154" width="100" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Optimizer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,89.0 143.0,89.0"/>
+  <path d="M150.0,89.0L143.0,93.0L143.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,89.0 293.0,89.0"/>
+  <path d="M300.0,89.0L293.0,93.0L293.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="275" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pred</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,72.0 58.0,40.0 344.0,40.0 344.0,65.0"/>
+  <path d="M344.0,72.0L340.0,65.0L348.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">targets y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,106.0 344.0,147.0"/>
+  <path d="M344.0,154.0L340.0,147.0L348.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,171.0 257.0,171.0"/>
+  <path d="M250.0,171.0L257.0,167.0L257.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="275" y="146" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">gradients</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,154.0 200.0,113.0"/>
+  <path d="M200.0,106.0L204.0,113.0L196.0,113.0Z" fill="var(--accent)"/>
+  <text x="192" y="134" text-anchor="end" font-size="11.5" fill="var(--accent)">new weights</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">W := W - lr * grad</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Then clear the gradients and take the next batch.</text>
+</svg>
+```
+
 ```python
 for x, y in dataloader:
     pred = model(x)                 # forward pass
@@ -241,6 +319,83 @@ A neural network is different because each layer applies a **learned** nonlinear
 ### Q9. What is an inductive bias, and how do different architectures encode different ones?
 
 An **inductive bias** is the set of assumptions an architecture bakes in about the structure of the data, which lets it learn efficiently from limited examples. Without any bias, a model would need astronomically more data to rule out all the functions consistent with what it's seen.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Connection patterns of a dense layer, a CNN, an RNN and a transformer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four architectures, four assumptions</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dense</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.8,113.0 50.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.8,113.0 100.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.8,113.0 150.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="81.2,113.0 50.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="81.2,113.0 100.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="81.2,113.0 150.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.8,113.0 50.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.8,113.0 100.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.8,113.0 150.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.2,113.0 50.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.2,113.0 100.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.2,113.0 150.0,67.0"/>
+  <circle cx="43.75" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="81.25" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="118.75" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="156.25" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="50.0" cy="60" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="100.0" cy="60" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="150.0" cy="60" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every input to every unit</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CNN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,113.0 250.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,113.0 250.0,67.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,113.0 300.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,113.0 250.0,67.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,113.0 300.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,113.0 350.0,67.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,113.0 300.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,113.0 350.0,67.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,113.0 350.0,67.0"/>
+  <circle cx="240.0" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="270.0" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="300.0" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="330.0" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="360.0" cy="120" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="250.0" cy="60" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="300.0" cy="60" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="350.0" cy="60" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a local patch, shared weights</text>
+  <text x="100" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RNN</text>
+  <circle cx="45" cy="200" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="45" cy="248" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="45.0,241.0 45.0,216.0"/>
+  <path d="M45.0,209.0L49.0,216.0L41.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="100" cy="200" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="100" cy="248" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,241.0 100.0,216.0"/>
+  <path d="M100.0,209.0L104.0,216.0L96.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="54.0,200.0 84.0,200.0"/>
+  <path d="M91.0,200.0L84.0,204.0L84.0,196.0Z" fill="var(--accent)"/>
+  <circle cx="155" cy="200" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="155" cy="248" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,241.0 155.0,216.0"/>
+  <path d="M155.0,209.0L159.0,216.0L151.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="109.0,200.0 139.0,200.0"/>
+  <path d="M146.0,200.0L139.0,204.0L139.0,196.0Z" fill="var(--accent)"/>
+  <text x="100" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order: one step at a time</text>
+  <text x="300" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Transformer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,196.0 268.0,196.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="333.3,243.6 266.7,200.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,240.0 340.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,240.0 260.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.7,243.6 333.3,200.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,248.0 332.0,248.0"/>
+  <circle cx="260" cy="196" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="340" cy="196" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="340" cy="248" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="260" cy="248" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">any position to any position</text>
+  <text x="200" y="305" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A correct, stronger assumption means less data is needed.</text>
+</svg>
+```
 
 Examples of architecture as inductive bias:
 
@@ -292,6 +447,45 @@ Interview tell: a candidate who says "I'd tune the learning rate on the validati
 **End-to-end learning** means training the *entire* pipeline — from raw input to final output — as one differentiable model against a single loss, rather than optimizing hand-designed stages separately.
 
 Classic contrast in speech recognition: the old pipeline was audio → hand-crafted features (MFCCs) → phoneme classifier → language model → text, each stage built and tuned independently. End-to-end replaces it with one network mapping audio waveform directly to text, all trained jointly so every stage is optimized for the *final* objective.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A staged pipeline of separately tuned parts beside one network trained from audio to text" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Speech recognition, two ways</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Staged pipeline</text>
+  <text x="302" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">End to end</text>
+  <rect x="24" y="52" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Audio</text>
+  <rect x="24" y="92" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Features (MFCCs)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,78.0 102.0,85.0"/>
+  <path d="M102.0,92.0L98.0,85.0L106.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="132" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Phoneme classifier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,118.0 102.0,125.0"/>
+  <path d="M102.0,132.0L98.0,125.0L106.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="172" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Language model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,158.0 102.0,165.0"/>
+  <path d="M102.0,172.0L98.0,165.0L106.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="212" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="229.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Text</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,198.0 102.0,205.0"/>
+  <path d="M102.0,212.0L98.0,205.0L106.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="224" y="52" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Audio</text>
+  <rect x="224" y="212" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="229.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Text</text>
+  <rect x="224" y="92" width="156" height="106" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One network</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,78.0 302.0,85.0"/>
+  <path d="M302.0,92.0L298.0,85.0L306.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,198.0 302.0,205.0"/>
+  <path d="M302.0,212.0L298.0,205.0L306.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="102" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each stage tuned alone</text>
+  <text x="302" y="258" text-anchor="middle" font-size="11.5" fill="var(--accent)">all trained on the final goal</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">End to end needs more data and is harder to debug.</text>
+</svg>
+```
 
 **Advantages:**
 - Every component is optimized for the actual goal, not a proxy — no mismatch between locally-optimal stages and global performance.
@@ -464,6 +658,45 @@ y = act(w · x + b)
 2. **Add bias**: add a learned scalar `b`. The bias shifts the sum so the neuron can activate at a nonzero threshold rather than being forced through the origin.
 3. **Apply a non-linearity** `act` (ReLU, sigmoid, ...) to the result.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Inputs are multiplied by weights and summed with a bias, then passed through a non-linearity" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One neuron: y = act(w · x + b)</text>
+  <circle cx="30" cy="60" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="43.9,65.6 115.3,94.4"/>
+  <path d="M121.7,97.0L113.8,98.1L116.7,90.7Z" fill="var(--accent)"/>
+  <circle cx="30" cy="106" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="45.0,106.0 113.0,106.0"/>
+  <path d="M120.0,106.0L113.0,110.0L113.0,102.0Z" fill="var(--accent)"/>
+  <circle cx="30" cy="152" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">xn</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="43.9,146.4 115.3,117.6"/>
+  <path d="M121.7,115.0L116.7,121.3L113.8,113.9Z" fill="var(--accent)"/>
+  <text x="84" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">w1</text>
+  <text x="72" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">w2</text>
+  <text x="92" y="154" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">wn</text>
+  <circle cx="144" cy="106" r="24" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="144" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum</text>
+  <text x="144" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">b</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,54.0 144.0,75.0"/>
+  <path d="M144.0,82.0L140.0,75.0L148.0,75.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,106.0 225.0,106.0"/>
+  <path d="M232.0,106.0L225.0,110.0L225.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">z</text>
+  <rect x="232" y="88" width="84" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="274.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">act(z)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,106.0 349.0,106.0"/>
+  <path d="M356.0,106.0L349.0,110.0L349.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="372" cy="106" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="372" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <text x="274" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">non-linearity</text>
+  <text x="274" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(ReLU, sigmoid, ...)</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w and b are learned. z is the pre-activation, y the activation.</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without act, a stack of neurons is one linear map.</text>
+</svg>
+```
+
 ```python
 def neuron(x, w, b):
     z = (w * x).sum() + b     # pre-activation (a "logit"/"z")
@@ -504,6 +737,40 @@ The bias broadcasts across the batch (added to every row). "Fully-connected" des
 ### Q3. Walk through the forward pass of a small MLP, tracking every tensor shape.
 
 Take a 2-hidden-layer MLP classifying 784-dim inputs (flattened 28×28 images) into 10 classes, batch size 32.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="The feature count shrinks from 784 to 256 to 128 to 10 while the batch of 32 stays the same" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shapes through a 2-hidden-layer MLP</text>
+  <text x="56" y="46" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="66" y="32" width="235.2" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="309.2" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(32, 784)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,56.0 74.0,71.0"/>
+  <path d="M74.0,78.0L70.0,71.0L78.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="86" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@ W1 (784, 256) + b1, then act</text>
+  <text x="56" y="96" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">h1</text>
+  <rect x="66" y="82" width="76.8" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="150.8" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(32, 256)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,106.0 74.0,121.0"/>
+  <path d="M74.0,128.0L70.0,121.0L78.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="86" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@ W2 (256, 128) + b2, then act</text>
+  <text x="56" y="146" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">h2</text>
+  <rect x="66" y="132" width="38.4" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="112.4" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(32, 128)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,156.0 74.0,171.0"/>
+  <path d="M74.0,178.0L70.0,171.0L78.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="86" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@ W3 (128, 10) + b3, no act</text>
+  <text x="56" y="196" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">logits</text>
+  <rect x="66" y="182" width="3.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="77.0" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(32, 10)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,206.0 74.0,221.0"/>
+  <path d="M74.0,228.0L70.0,221.0L78.0,221.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="86" y="221" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">softmax</text>
+  <text x="56" y="246" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">probs</text>
+  <rect x="66" y="232" width="3.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="77.0" y="246" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">(32, 10)</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar length is the feature count. The batch of 32 never changes.</text>
+</svg>
+```
 
 ```
 X            (32, 784)     input batch
@@ -640,6 +907,31 @@ Everything an interviewer wants to see is here: **parameters** (`W1,b1,W2,b2`), 
 
 The **bias** is a learned per-neuron offset added before the non-linearity: `z = w·x + b`. Drop it and every neuron computes `z = w·x`, which is **forced to pass through the origin** — when `x = 0`, `z = 0`, always.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Without a bias every sigmoid curve passes through one half at zero; with a bias the curve shifts sideways" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the bias adds</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sigmoid(w x): no bias</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,166.0 190.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="102.0,166.0 102.0,56.0"/>
+  <text x="102" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x = 0</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,160.8C14.5,160.7 16.0,160.4 16.9,160.3C17.9,160.1 18.9,159.9 19.9,159.7C20.8,159.5 21.8,159.3 22.8,159.1C23.8,158.9 24.8,158.6 25.7,158.4C26.7,158.2 27.7,157.9 28.7,157.7C29.6,157.4 30.6,157.1 31.6,156.9C32.6,156.6 33.6,156.3 34.5,156.0C35.5,155.7 36.5,155.4 37.5,155.0C38.4,154.7 39.4,154.4 40.4,154.0C41.4,153.6 42.4,153.3 43.3,152.9C44.3,152.5 45.3,152.1 46.3,151.7C47.2,151.3 48.2,150.8 49.2,150.4C50.2,149.9 51.2,149.5 52.1,149.0C53.1,148.5 54.1,148.0 55.1,147.5C56.0,147.0 57.0,146.5 58.0,145.9C59.0,145.4 60.0,144.8 60.9,144.2C61.9,143.7 62.9,143.1 63.9,142.4C64.8,141.8 65.8,141.2 66.8,140.5C67.8,139.9 68.8,139.2 69.7,138.5C70.7,137.8 71.7,137.1 72.7,136.4C73.6,135.7 74.6,135.0 75.6,134.2C76.6,133.5 77.6,132.7 78.5,131.9C79.5,131.1 80.5,130.3 81.5,129.5C82.4,128.7 83.4,127.9 84.4,127.0C85.4,126.2 86.4,125.3 87.3,124.5C88.3,123.6 89.3,122.7 90.3,121.9C91.2,121.0 92.2,120.1 93.2,119.2C94.2,118.3 95.2,117.4 96.1,116.5C97.1,115.6 98.1,114.7 99.1,113.7C100.0,112.8 101.0,111.9 102.0,111.0C103.0,110.1 104.0,109.2 104.9,108.3C105.9,107.3 106.9,106.4 107.9,105.5C108.8,104.6 109.8,103.7 110.8,102.8C111.8,101.9 112.8,101.0 113.7,100.1C114.7,99.3 115.7,98.4 116.7,97.5C117.6,96.7 118.6,95.8 119.6,95.0C120.6,94.1 121.6,93.3 122.5,92.5C123.5,91.7 124.5,90.9 125.5,90.1C126.4,89.3 127.4,88.5 128.4,87.8C129.4,87.0 130.4,86.3 131.3,85.6C132.3,84.9 133.3,84.2 134.3,83.5C135.2,82.8 136.2,82.1 137.2,81.5C138.2,80.8 139.2,80.2 140.1,79.6C141.1,78.9 142.1,78.3 143.1,77.8C144.0,77.2 145.0,76.6 146.0,76.1C147.0,75.5 148.0,75.0 148.9,74.5C149.9,74.0 150.9,73.5 151.9,73.0C152.8,72.5 153.8,72.1 154.8,71.6C155.8,71.2 156.8,70.7 157.7,70.3C158.7,69.9 159.7,69.5 160.7,69.1C161.6,68.7 162.6,68.4 163.6,68.0C164.6,67.6 165.6,67.3 166.5,67.0C167.5,66.6 168.5,66.3 169.5,66.0C170.4,65.7 171.4,65.4 172.4,65.1C173.4,64.9 174.4,64.6 175.3,64.3C176.3,64.1 177.3,63.8 178.3,63.6C179.2,63.4 180.2,63.1 181.2,62.9C182.2,62.7 183.2,62.5 184.1,62.3C185.1,62.1 186.1,61.9 187.1,61.7C188.0,61.6 189.5,61.3 190.0,61.2"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,165.7C14.5,165.7 16.0,165.7 16.9,165.7C17.9,165.6 18.9,165.6 19.9,165.6C20.8,165.6 21.8,165.5 22.8,165.5C23.8,165.5 24.8,165.4 25.7,165.4C26.7,165.4 27.7,165.3 28.7,165.3C29.6,165.2 30.6,165.2 31.6,165.1C32.6,165.0 33.6,165.0 34.5,164.9C35.5,164.8 36.5,164.8 37.5,164.7C38.4,164.6 39.4,164.5 40.4,164.4C41.4,164.3 42.4,164.2 43.3,164.0C44.3,163.9 45.3,163.8 46.3,163.6C47.2,163.4 48.2,163.3 49.2,163.1C50.2,162.9 51.2,162.7 52.1,162.4C53.1,162.2 54.1,162.0 55.1,161.7C56.0,161.4 57.0,161.1 58.0,160.8C59.0,160.5 60.0,160.1 60.9,159.7C61.9,159.3 62.9,158.9 63.9,158.4C64.8,157.9 65.8,157.4 66.8,156.9C67.8,156.3 68.8,155.7 69.7,155.0C70.7,154.4 71.7,153.7 72.7,152.9C73.6,152.1 74.6,151.3 75.6,150.4C76.6,149.5 77.6,148.5 78.5,147.5C79.5,146.5 80.5,145.4 81.5,144.2C82.4,143.1 83.4,141.8 84.4,140.5C85.4,139.2 86.4,137.9 87.3,136.4C88.3,135.0 89.3,133.5 90.3,131.9C91.2,130.3 92.2,128.7 93.2,127.0C94.2,125.3 95.2,123.6 96.1,121.9C97.1,120.1 98.1,118.3 99.1,116.5C100.0,114.7 101.0,112.8 102.0,111.0C103.0,109.2 104.0,107.3 104.9,105.5C105.9,103.7 106.9,101.9 107.9,100.1C108.8,98.4 109.8,96.7 110.8,95.0C111.8,93.3 112.8,91.7 113.7,90.1C114.7,88.5 115.7,87.0 116.7,85.6C117.6,84.1 118.6,82.8 119.6,81.5C120.6,80.2 121.6,78.9 122.5,77.8C123.5,76.6 124.5,75.5 125.5,74.5C126.4,73.5 127.4,72.5 128.4,71.6C129.4,70.7 130.4,69.9 131.3,69.1C132.3,68.3 133.3,67.6 134.3,67.0C135.2,66.3 136.2,65.7 137.2,65.1C138.2,64.6 139.2,64.1 140.1,63.6C141.1,63.1 142.1,62.7 143.1,62.3C144.0,61.9 145.0,61.5 146.0,61.2C147.0,60.9 148.0,60.6 148.9,60.3C149.9,60.0 150.9,59.8 151.9,59.6C152.8,59.3 153.8,59.1 154.8,58.9C155.8,58.7 156.8,58.6 157.7,58.4C158.7,58.2 159.7,58.1 160.7,58.0C161.6,57.8 162.6,57.7 163.6,57.6C164.6,57.5 165.6,57.4 166.5,57.3C167.5,57.2 168.5,57.2 169.5,57.1C170.4,57.0 171.4,57.0 172.4,56.9C173.4,56.8 174.4,56.8 175.3,56.7C176.3,56.7 177.3,56.6 178.3,56.6C179.2,56.6 180.2,56.5 181.2,56.5C182.2,56.5 183.2,56.4 184.1,56.4C185.1,56.4 186.1,56.4 187.1,56.3C188.0,56.3 189.5,56.3 190.0,56.3"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,166.0C14.5,166.0 16.0,166.0 16.9,166.0C17.9,166.0 18.9,166.0 19.9,166.0C20.8,166.0 21.8,166.0 22.8,166.0C23.8,166.0 24.8,166.0 25.7,166.0C26.7,166.0 27.7,166.0 28.7,166.0C29.6,166.0 30.6,166.0 31.6,166.0C32.6,166.0 33.6,166.0 34.5,166.0C35.5,166.0 36.5,166.0 37.5,166.0C38.4,166.0 39.4,166.0 40.4,166.0C41.4,166.0 42.4,166.0 43.3,166.0C44.3,166.0 45.3,166.0 46.3,166.0C47.2,166.0 48.2,166.0 49.2,166.0C50.2,166.0 51.2,166.0 52.1,166.0C53.1,166.0 54.1,166.0 55.1,166.0C56.0,166.0 57.0,166.0 58.0,166.0C59.0,166.0 60.0,166.0 60.9,166.0C61.9,166.0 62.9,166.0 63.9,166.0C64.8,165.9 65.8,165.9 66.8,165.9C67.8,165.9 68.8,165.9 69.7,165.9C70.7,165.8 71.7,165.8 72.7,165.7C73.6,165.7 74.6,165.6 75.6,165.5C76.6,165.4 77.6,165.3 78.5,165.1C79.5,164.9 80.5,164.7 81.5,164.4C82.4,164.0 83.4,163.7 84.4,163.1C85.4,162.5 86.4,161.8 87.3,160.8C88.3,159.7 89.3,158.6 90.3,156.9C91.2,155.1 92.2,153.1 93.2,150.4C94.2,147.7 95.2,144.4 96.1,140.5C97.1,136.6 98.1,131.9 99.1,127.0C100.0,122.1 101.0,116.3 102.0,111.0C103.0,105.7 104.0,99.9 104.9,95.0C105.9,90.1 106.9,85.4 107.9,81.5C108.8,77.6 109.8,74.3 110.8,71.6C111.8,68.9 112.8,66.9 113.7,65.1C114.7,63.4 115.7,62.3 116.7,61.2C117.6,60.2 118.6,59.5 119.6,58.9C120.6,58.3 121.6,58.0 122.5,57.6C123.5,57.3 124.5,57.1 125.5,56.9C126.4,56.7 127.4,56.6 128.4,56.5C129.4,56.4 130.4,56.3 131.3,56.3C132.3,56.2 133.3,56.2 134.3,56.1C135.2,56.1 136.2,56.1 137.2,56.1C138.2,56.1 139.2,56.1 140.1,56.0C141.1,56.0 142.1,56.0 143.1,56.0C144.0,56.0 145.0,56.0 146.0,56.0C147.0,56.0 148.0,56.0 148.9,56.0C149.9,56.0 150.9,56.0 151.9,56.0C152.8,56.0 153.8,56.0 154.8,56.0C155.8,56.0 156.8,56.0 157.7,56.0C158.7,56.0 159.7,56.0 160.7,56.0C161.6,56.0 162.6,56.0 163.6,56.0C164.6,56.0 165.6,56.0 166.5,56.0C167.5,56.0 168.5,56.0 169.5,56.0C170.4,56.0 171.4,56.0 172.4,56.0C173.4,56.0 174.4,56.0 175.3,56.0C176.3,56.0 177.3,56.0 178.3,56.0C179.2,56.0 180.2,56.0 181.2,56.0C182.2,56.0 183.2,56.0 184.1,56.0C185.1,56.0 186.1,56.0 187.1,56.0C188.0,56.0 189.5,56.0 190.0,56.0"/>
+  <circle cx="102.0" cy="111.0" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="124" text-anchor="start" font-size="11.5" fill="var(--accent)">always 0.5</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sigmoid(w x + b)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,166.0 386.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="298.0,166.0 298.0,56.0"/>
+  <text x="298" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x = 0</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M210.0,166.0C210.5,166.0 212.0,166.0 212.9,166.0C213.9,166.0 214.9,166.0 215.9,166.0C216.8,166.0 217.8,166.0 218.8,166.0C219.8,166.0 220.8,166.0 221.7,166.0C222.7,166.0 223.7,166.0 224.7,166.0C225.6,166.0 226.6,166.0 227.6,166.0C228.6,166.0 229.6,166.0 230.5,166.0C231.5,166.0 232.5,166.0 233.5,166.0C234.4,166.0 235.4,166.0 236.4,166.0C237.4,166.0 238.4,166.0 239.3,166.0C240.3,166.0 241.3,166.0 242.3,166.0C243.2,166.0 244.2,166.0 245.2,166.0C246.2,166.0 247.2,166.0 248.1,166.0C249.1,166.0 250.1,166.0 251.1,166.0C252.0,166.0 253.0,165.9 254.0,165.9C255.0,165.9 256.0,165.9 256.9,165.9C257.9,165.9 258.9,165.9 259.9,165.9C260.8,165.9 261.8,165.9 262.8,165.9C263.8,165.8 264.8,165.8 265.7,165.8C266.7,165.8 267.7,165.8 268.7,165.7C269.6,165.7 270.6,165.7 271.6,165.6C272.6,165.6 273.6,165.6 274.5,165.5C275.5,165.5 276.5,165.4 277.5,165.3C278.4,165.3 279.4,165.2 280.4,165.1C281.4,165.0 282.4,164.9 283.3,164.8C284.3,164.7 285.3,164.5 286.3,164.4C287.2,164.2 288.2,164.0 289.2,163.8C290.2,163.6 291.2,163.4 292.1,163.1C293.1,162.8 294.1,162.5 295.1,162.1C296.0,161.7 297.0,161.3 298.0,160.8C299.0,160.3 300.0,159.7 300.9,159.1C301.9,158.4 302.9,157.7 303.9,156.9C304.8,156.0 305.8,155.1 306.8,154.0C307.8,152.9 308.8,151.7 309.7,150.4C310.7,149.1 311.7,147.6 312.7,145.9C313.6,144.3 314.6,142.5 315.6,140.5C316.6,138.6 317.6,136.5 318.5,134.2C319.5,132.0 320.5,129.5 321.5,127.0C322.4,124.5 323.4,121.9 324.4,119.2C325.4,116.5 326.4,113.7 327.3,111.0C328.3,108.3 329.3,105.5 330.3,102.8C331.2,100.1 332.2,97.5 333.2,95.0C334.2,92.5 335.2,90.0 336.1,87.8C337.1,85.5 338.1,83.4 339.1,81.5C340.0,79.5 341.0,77.7 342.0,76.1C343.0,74.4 344.0,72.9 344.9,71.6C345.9,70.3 346.9,69.1 347.9,68.0C348.8,66.9 349.8,66.0 350.8,65.1C351.8,64.3 352.8,63.6 353.7,62.9C354.7,62.3 355.7,61.7 356.7,61.2C357.6,60.7 358.6,60.3 359.6,59.9C360.6,59.5 361.6,59.2 362.5,58.9C363.5,58.6 364.5,58.4 365.5,58.2C366.4,58.0 367.4,57.8 368.4,57.6C369.4,57.5 370.4,57.3 371.3,57.2C372.3,57.1 373.3,57.0 374.3,56.9C375.2,56.8 376.2,56.7 377.2,56.7C378.2,56.6 379.2,56.5 380.1,56.5C381.1,56.4 382.1,56.4 383.1,56.4C384.0,56.3 385.5,56.3 386.0,56.3"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M210.0,166.0C210.5,166.0 212.0,166.0 212.9,166.0C213.9,166.0 214.9,166.0 215.9,166.0C216.8,166.0 217.8,166.0 218.8,166.0C219.8,166.0 220.8,166.0 221.7,166.0C222.7,166.0 223.7,165.9 224.7,165.9C225.6,165.9 226.6,165.9 227.6,165.9C228.6,165.9 229.6,165.9 230.5,165.9C231.5,165.9 232.5,165.9 233.5,165.9C234.4,165.8 235.4,165.8 236.4,165.8C237.4,165.8 238.4,165.8 239.3,165.7C240.3,165.7 241.3,165.7 242.3,165.6C243.2,165.6 244.2,165.6 245.2,165.5C246.2,165.5 247.2,165.4 248.1,165.3C249.1,165.3 250.1,165.2 251.1,165.1C252.0,165.0 253.0,164.9 254.0,164.8C255.0,164.7 256.0,164.5 256.9,164.4C257.9,164.2 258.9,164.0 259.9,163.8C260.8,163.6 261.8,163.4 262.8,163.1C263.8,162.8 264.8,162.5 265.7,162.1C266.7,161.7 267.7,161.3 268.7,160.8C269.6,160.3 270.6,159.7 271.6,159.1C272.6,158.4 273.6,157.7 274.5,156.9C275.5,156.0 276.5,155.1 277.5,154.0C278.4,152.9 279.4,151.7 280.4,150.4C281.4,149.1 282.4,147.6 283.3,145.9C284.3,144.3 285.3,142.5 286.3,140.5C287.2,138.6 288.2,136.5 289.2,134.2C290.2,132.0 291.2,129.5 292.1,127.0C293.1,124.5 294.1,121.9 295.1,119.2C296.0,116.5 297.0,113.7 298.0,111.0C299.0,108.3 300.0,105.5 300.9,102.8C301.9,100.1 302.9,97.5 303.9,95.0C304.8,92.5 305.8,90.0 306.8,87.8C307.8,85.5 308.8,83.4 309.7,81.5C310.7,79.5 311.7,77.7 312.7,76.1C313.6,74.4 314.6,72.9 315.6,71.6C316.6,70.3 317.6,69.1 318.5,68.0C319.5,66.9 320.5,66.0 321.5,65.1C322.4,64.3 323.4,63.6 324.4,62.9C325.4,62.3 326.4,61.7 327.3,61.2C328.3,60.7 329.3,60.3 330.3,59.9C331.2,59.5 332.2,59.2 333.2,58.9C334.2,58.6 335.2,58.4 336.1,58.2C337.1,58.0 338.1,57.8 339.1,57.6C340.0,57.5 341.0,57.3 342.0,57.2C343.0,57.1 344.0,57.0 344.9,56.9C345.9,56.8 346.9,56.7 347.9,56.7C348.8,56.6 349.8,56.5 350.8,56.5C351.8,56.4 352.8,56.4 353.7,56.4C354.7,56.3 355.7,56.3 356.7,56.3C357.6,56.2 358.6,56.2 359.6,56.2C360.6,56.2 361.6,56.2 362.5,56.1C363.5,56.1 364.5,56.1 365.5,56.1C366.4,56.1 367.4,56.1 368.4,56.1C369.4,56.1 370.4,56.1 371.3,56.1C372.3,56.1 373.3,56.0 374.3,56.0C375.2,56.0 376.2,56.0 377.2,56.0C378.2,56.0 379.2,56.0 380.1,56.0C381.1,56.0 382.1,56.0 383.1,56.0C384.0,56.0 385.5,56.0 386.0,56.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M210.0,165.7C210.5,165.7 212.0,165.7 212.9,165.6C213.9,165.6 214.9,165.6 215.9,165.5C216.8,165.5 217.8,165.4 218.8,165.3C219.8,165.3 220.8,165.2 221.7,165.1C222.7,165.0 223.7,164.9 224.7,164.8C225.6,164.7 226.6,164.5 227.6,164.4C228.6,164.2 229.6,164.0 230.5,163.8C231.5,163.6 232.5,163.4 233.5,163.1C234.4,162.8 235.4,162.5 236.4,162.1C237.4,161.7 238.4,161.3 239.3,160.8C240.3,160.3 241.3,159.7 242.3,159.1C243.2,158.4 244.2,157.7 245.2,156.9C246.2,156.0 247.2,155.1 248.1,154.0C249.1,152.9 250.1,151.7 251.1,150.4C252.0,149.1 253.0,147.6 254.0,145.9C255.0,144.3 256.0,142.5 256.9,140.5C257.9,138.6 258.9,136.5 259.9,134.2C260.8,132.0 261.8,129.5 262.8,127.0C263.8,124.5 264.8,121.9 265.7,119.2C266.7,116.5 267.7,113.7 268.7,111.0C269.6,108.3 270.6,105.5 271.6,102.8C272.6,100.1 273.6,97.5 274.5,95.0C275.5,92.5 276.5,90.0 277.5,87.8C278.4,85.5 279.4,83.4 280.4,81.5C281.4,79.5 282.4,77.7 283.3,76.1C284.3,74.4 285.3,72.9 286.3,71.6C287.2,70.3 288.2,69.1 289.2,68.0C290.2,66.9 291.2,66.0 292.1,65.1C293.1,64.3 294.1,63.6 295.1,62.9C296.0,62.3 297.0,61.7 298.0,61.2C299.0,60.7 300.0,60.3 300.9,59.9C301.9,59.5 302.9,59.2 303.9,58.9C304.8,58.6 305.8,58.4 306.8,58.2C307.8,58.0 308.8,57.8 309.7,57.6C310.7,57.5 311.7,57.3 312.7,57.2C313.6,57.1 314.6,57.0 315.6,56.9C316.6,56.8 317.6,56.7 318.5,56.7C319.5,56.6 320.5,56.5 321.5,56.5C322.4,56.4 323.4,56.4 324.4,56.4C325.4,56.3 326.4,56.3 327.3,56.3C328.3,56.2 329.3,56.2 330.3,56.2C331.2,56.2 332.2,56.2 333.2,56.1C334.2,56.1 335.2,56.1 336.1,56.1C337.1,56.1 338.1,56.1 339.1,56.1C340.0,56.1 341.0,56.1 342.0,56.1C343.0,56.1 344.0,56.0 344.9,56.0C345.9,56.0 346.9,56.0 347.9,56.0C348.8,56.0 349.8,56.0 350.8,56.0C351.8,56.0 352.8,56.0 353.7,56.0C354.7,56.0 355.7,56.0 356.7,56.0C357.6,56.0 358.6,56.0 359.6,56.0C360.6,56.0 361.6,56.0 362.5,56.0C363.5,56.0 364.5,56.0 365.5,56.0C366.4,56.0 367.4,56.0 368.4,56.0C369.4,56.0 370.4,56.0 371.3,56.0C372.3,56.0 373.3,56.0 374.3,56.0C375.2,56.0 376.2,56.0 377.2,56.0C378.2,56.0 379.2,56.0 380.1,56.0C381.1,56.0 382.1,56.0 383.1,56.0C384.0,56.0 385.5,56.0 386.0,56.0"/>
+  <text x="102" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w only changes the slope</text>
+  <text x="298" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">b moves the threshold</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Curves drawn for three values of w, then three of b.</text>
+</svg>
+```
+
 Geometrically, `w·x + b = 0` is a hyperplane; `w` sets its orientation and `b` sets its **offset from the origin.** Without `b`, all your decision boundaries must pass through the origin, which severely limits what the network can represent. You couldn't, for example, learn a neuron that outputs a constant nonzero value, or place a boundary anywhere except through zero.
 
 Concrete 1-D intuition: `sigmoid(w*x)` always outputs 0.5 at `x=0` no matter what `w` is. Only `sigmoid(w*x + b)` can shift *where* the neuron switches on. The bias is what lets you move the threshold.
@@ -771,6 +1063,34 @@ Two things are wrong, both stemming from **applying softmax twice / in the wrong
 1. **Double softmax.** `F.cross_entropy` in PyTorch **expects raw logits** — it applies `log_softmax` internally. Feeding it already-softmaxed probabilities means softmax is effectively applied twice, which flattens the distribution, weakens the gradient signal, and hurts learning.
 2. **Numerical instability.** The reason frameworks fuse softmax into the loss is the **log-sum-exp trick**: `log_softmax` computed directly on logits avoids computing `exp` of large numbers and then `log` of tiny ones. Splitting them (`softmax` in the model, `log` in the loss) reintroduces the overflow/underflow the fused version was designed to prevent.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Bars of class probabilities after one softmax and after two, the second much flatter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Softmax applied twice flattens the output</text>
+  <text x="102" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Once: model outputs logits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,170.0 184.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,60.0 184.0,60.0"/>
+  <text x="184" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1.0</text>
+  <rect x="34" y="74.7" width="36" height="95.3" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="52" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="84" y="157.1" width="36" height="12.9" fill="currentColor" fill-opacity="0.3"/>
+  <text x="102" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="134" y="168.3" width="36" height="1.7" fill="currentColor" fill-opacity="0.3"/>
+  <text x="152" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="298" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Twice: softmax in the model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,170.0 380.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="216.0,60.0 380.0,60.0"/>
+  <text x="380" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1.0</text>
+  <rect x="230" y="112.1" width="36" height="57.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="248" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="280" y="142.6" width="36" height="27.4" fill="currentColor" fill-opacity="0.3"/>
+  <text x="298" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="330" y="145.3" width="36" height="24.7" fill="currentColor" fill-opacity="0.3"/>
+  <text x="348" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative scores for classes A, B and C.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cross_entropy already applies softmax: give it raw logits.</text>
+</svg>
+```
+
 The fix — **output raw logits, let the loss handle softmax**:
 
 ```python
@@ -889,6 +1209,26 @@ Now `y` is a non-linear function of `x`, and stacking such layers lets the netwo
 sigmoid(x) = 1 / (1 + e^-x)
 derivative: sigmoid(x) * (1 - sigmoid(x))     # max value 0.25 at x=0
 ```
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The sigmoid curve flattens at both ends and its derivative peaks at one quarter at zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sigmoid and its derivative</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,44.0 34.0,178.0 380.0,178.0"/>
+  <text x="26" y="182.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="26" y="54.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="34.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-8</text>
+  <text x="207.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="380.0" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M34.0,178.0C35.0,178.0 37.8,177.9 39.8,177.9C41.7,177.9 43.6,177.9 45.5,177.9C47.5,177.9 49.4,177.9 51.3,177.9C53.2,177.9 55.1,177.9 57.1,177.9C59.0,177.9 60.9,177.9 62.8,177.8C64.8,177.8 66.7,177.8 68.6,177.8C70.5,177.8 72.4,177.7 74.4,177.7C76.3,177.7 78.2,177.7 80.1,177.6C82.1,177.6 84.0,177.6 85.9,177.5C87.8,177.5 89.7,177.4 91.7,177.4C93.6,177.3 95.5,177.3 97.4,177.2C99.4,177.1 101.3,177.0 103.2,177.0C105.1,176.9 107.0,176.8 109.0,176.6C110.9,176.5 112.8,176.4 114.7,176.2C116.7,176.1 118.6,175.9 120.5,175.7C122.4,175.5 124.3,175.3 126.3,175.0C128.2,174.7 130.1,174.5 132.0,174.1C134.0,173.8 135.9,173.4 137.8,173.0C139.7,172.6 141.6,172.1 143.6,171.5C145.5,171.0 147.4,170.4 149.3,169.7C151.3,169.0 153.2,168.2 155.1,167.4C157.0,166.5 158.9,165.5 160.9,164.4C162.8,163.4 164.7,162.2 166.6,160.9C168.6,159.5 170.5,158.1 172.4,156.5C174.3,154.9 176.2,153.2 178.2,151.3C180.1,149.4 182.0,147.4 183.9,145.2C185.9,143.1 187.8,140.7 189.7,138.3C191.6,135.9 193.5,133.3 195.5,130.7C197.4,128.0 199.3,125.3 201.2,122.5C203.2,119.7 205.1,116.8 207.0,114.0C208.9,111.2 210.8,108.3 212.8,105.5C214.7,102.7 216.6,100.0 218.5,97.3C220.5,94.7 222.4,92.1 224.3,89.7C226.2,87.3 228.1,84.9 230.1,82.8C232.0,80.6 233.9,78.6 235.8,76.7C237.8,74.8 239.7,73.1 241.6,71.5C243.5,69.9 245.4,68.5 247.4,67.1C249.3,65.8 251.2,64.6 253.1,63.6C255.1,62.5 257.0,61.5 258.9,60.6C260.8,59.8 262.7,59.0 264.7,58.3C266.6,57.6 268.5,57.0 270.4,56.5C272.4,55.9 274.3,55.4 276.2,55.0C278.1,54.6 280.0,54.2 282.0,53.9C283.9,53.5 285.8,53.3 287.7,53.0C289.7,52.7 291.6,52.5 293.5,52.3C295.4,52.1 297.3,51.9 299.3,51.8C301.2,51.6 303.1,51.5 305.0,51.4C307.0,51.2 308.9,51.1 310.8,51.0C312.7,51.0 314.6,50.9 316.6,50.8C318.5,50.7 320.4,50.7 322.3,50.6C324.3,50.6 326.2,50.5 328.1,50.5C330.0,50.4 331.9,50.4 333.9,50.4C335.8,50.3 337.7,50.3 339.6,50.3C341.6,50.3 343.5,50.2 345.4,50.2C347.3,50.2 349.2,50.2 351.2,50.2C353.1,50.1 355.0,50.1 356.9,50.1C358.9,50.1 360.8,50.1 362.7,50.1C364.6,50.1 366.5,50.1 368.5,50.1C370.4,50.1 372.3,50.1 374.2,50.1C376.2,50.1 379.0,50.0 380.0,50.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M34.0,178.0C35.0,178.0 37.8,177.9 39.8,177.9C41.7,177.9 43.6,177.9 45.5,177.9C47.5,177.9 49.4,177.9 51.3,177.9C53.2,177.9 55.1,177.9 57.1,177.9C59.0,177.9 60.9,177.9 62.8,177.8C64.8,177.8 66.7,177.8 68.6,177.8C70.5,177.8 72.4,177.7 74.4,177.7C76.3,177.7 78.2,177.7 80.1,177.6C82.1,177.6 84.0,177.6 85.9,177.5C87.8,177.5 89.7,177.4 91.7,177.4C93.6,177.3 95.5,177.3 97.4,177.2C99.4,177.1 101.3,177.1 103.2,177.0C105.1,176.9 107.0,176.8 109.0,176.7C110.9,176.5 112.8,176.4 114.7,176.3C116.7,176.1 118.6,175.9 120.5,175.7C122.4,175.5 124.3,175.3 126.3,175.1C128.2,174.8 130.1,174.6 132.0,174.2C134.0,173.9 135.9,173.6 137.8,173.2C139.7,172.8 141.6,172.4 143.6,171.9C145.5,171.4 147.4,170.8 149.3,170.2C151.3,169.6 153.2,169.0 155.1,168.2C157.0,167.5 158.9,166.7 160.9,165.9C162.8,165.0 164.7,164.1 166.6,163.2C168.6,162.2 170.5,161.2 172.4,160.1C174.3,159.1 176.2,158.0 178.2,156.9C180.1,155.8 182.0,154.7 183.9,153.6C185.9,152.6 187.8,151.5 189.7,150.6C191.6,149.7 193.5,148.8 195.5,148.2C197.4,147.5 199.3,146.9 201.2,146.6C203.2,146.2 205.1,146.0 207.0,146.0C208.9,146.0 210.8,146.2 212.8,146.6C214.7,146.9 216.6,147.5 218.5,148.2C220.5,148.8 222.4,149.7 224.3,150.6C226.2,151.5 228.1,152.6 230.1,153.6C232.0,154.7 233.9,155.8 235.8,156.9C237.8,158.0 239.7,159.1 241.6,160.1C243.5,161.2 245.4,162.2 247.4,163.2C249.3,164.1 251.2,165.0 253.1,165.9C255.1,166.7 257.0,167.5 258.9,168.2C260.8,169.0 262.7,169.6 264.7,170.2C266.6,170.8 268.5,171.4 270.4,171.9C272.4,172.4 274.3,172.8 276.2,173.2C278.1,173.6 280.0,173.9 282.0,174.2C283.9,174.6 285.8,174.8 287.7,175.1C289.7,175.3 291.6,175.5 293.5,175.7C295.4,175.9 297.3,176.1 299.3,176.3C301.2,176.4 303.1,176.5 305.0,176.7C307.0,176.8 308.9,176.9 310.8,177.0C312.7,177.1 314.6,177.1 316.6,177.2C318.5,177.3 320.4,177.3 322.3,177.4C324.3,177.4 326.2,177.5 328.1,177.5C330.0,177.6 331.9,177.6 333.9,177.6C335.8,177.7 337.7,177.7 339.6,177.7C341.6,177.7 343.5,177.8 345.4,177.8C347.3,177.8 349.2,177.8 351.2,177.8C353.1,177.9 355.0,177.9 356.9,177.9C358.9,177.9 360.8,177.9 362.7,177.9C364.6,177.9 366.5,177.9 368.5,177.9C370.4,177.9 372.3,177.9 374.2,177.9C376.2,177.9 379.0,178.0 380.0,178.0"/>
+  <text x="292" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sigmoid(x)</text>
+  <text x="248" y="144" text-anchor="start" font-size="11.5" fill="var(--accent)">derivative: at most 0.25</text>
+  <text x="44" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">flat: slope near 0</text>
+  <text x="378" y="170" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">slope near 0</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Backprop multiplies by the lower curve at every layer,</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the gradient shrinks each time.</text>
+</svg>
+```
+
 It's smooth, monotonic, and its output reads naturally as a probability — which is why it's still the right choice at the **output** of a binary classifier. But as a **hidden-layer** activation it has three serious problems that got it retired in favor of ReLU:
 
 1. **Saturation → vanishing gradients.** For large |x|, sigmoid flattens and its derivative → 0. Gradients flowing back through many sigmoid layers get multiplied by these tiny numbers (max 0.25 even at the best point), shrinking exponentially with depth. Early layers barely learn.
@@ -920,7 +1260,7 @@ What tanh does **not** fix:
 def tanh(x): return np.tanh(x)
 ```
 
-So the ranking for hidden layers is: **ReLU > tanh > sigmoid.** Tanh beats sigmoid (zero-centered, stronger gradient) but loses to ReLU (which doesn't saturate on the positive side at all). Tanh still has a home in specific places — notably the **gates and cell updates of LSTMs/GRUs**, where its bounded, zero-centered range is exactly what's wanted (see RNNs & LSTMs). But for a generic deep feedforward or conv net, ReLU is the default.
+So the ranking for hidden layers is: **ReLU > tanh > sigmoid.** Tanh beats sigmoid (zero-centered, stronger gradient) but loses to ReLU (which doesn't saturate on the positive side at all). Tanh still has a home in specific places — notably the **candidate and cell-output values of LSTMs/GRUs** (the gates themselves use sigmoid), where its bounded, zero-centered range is exactly what's wanted (see RNNs & LSTMs). But for a generic deep feedforward or conv net, ReLU is the default.
 
 ### Q4. What is ReLU, and why did it become the default hidden-layer activation?
 
@@ -945,6 +1285,24 @@ The downside is **dying ReLU** (next question): units can get stuck at 0. But th
 ### Q5. What is the "dying ReLU" problem, and how do Leaky ReLU / PReLU / ELU fix it?
 
 **Dying ReLU**: a unit gets pushed into a state where its pre-activation is negative for *every* input in the data. Then ReLU outputs 0, and its gradient is also 0 (`derivative = 0 for x < 0`), so **no gradient flows to that unit's weights — it can never update and is permanently dead.** A large gradient step (often from too high a learning rate) can knock a unit there, and it stays dead, wasting capacity. In bad cases a big fraction of units die.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="ReLU is flat for negative inputs while Leaky ReLU and ELU keep a slope there" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The negative side decides who can recover</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="262.7,190.0 262.7,46.0"/>
+  <text x="268.66666666666663" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">x = 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,121.5 262.7,121.5 359.7,46.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,140.4 262.7,121.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" d="M20.0,167.9C20.7,167.9 22.7,167.9 24.0,167.8C25.4,167.8 26.7,167.8 28.1,167.8C29.4,167.7 30.8,167.7 32.1,167.7C33.5,167.7 34.8,167.7 36.2,167.6C37.5,167.6 38.9,167.6 40.2,167.5C41.6,167.5 42.9,167.5 44.3,167.5C45.6,167.4 47.0,167.4 48.3,167.4C49.7,167.3 51.0,167.3 52.4,167.3C53.7,167.2 55.1,167.2 56.4,167.2C57.7,167.1 59.1,167.1 60.4,167.1C61.8,167.0 63.1,167.0 64.5,167.0C65.8,166.9 67.2,166.9 68.5,166.8C69.9,166.8 71.2,166.7 72.6,166.7C73.9,166.7 75.3,166.6 76.6,166.6C78.0,166.5 79.3,166.5 80.7,166.4C82.0,166.4 83.4,166.3 84.7,166.2C86.1,166.2 87.4,166.1 88.8,166.1C90.1,166.0 91.5,165.9 92.8,165.9C94.1,165.8 95.5,165.8 96.8,165.7C98.2,165.6 99.5,165.5 100.9,165.5C102.2,165.4 103.6,165.3 104.9,165.2C106.3,165.2 107.6,165.1 109.0,165.0C110.3,164.9 111.7,164.8 113.0,164.7C114.4,164.7 115.7,164.6 117.1,164.5C118.4,164.4 119.8,164.3 121.1,164.2C122.5,164.1 123.8,164.0 125.2,163.9C126.5,163.8 127.9,163.6 129.2,163.5C130.5,163.4 131.9,163.3 133.2,163.2C134.6,163.0 135.9,162.9 137.3,162.8C138.6,162.6 140.0,162.5 141.3,162.4C142.7,162.2 144.0,162.1 145.4,161.9C146.7,161.8 148.1,161.6 149.4,161.5C150.8,161.3 152.1,161.1 153.5,160.9C154.8,160.8 156.2,160.6 157.5,160.4C158.9,160.2 160.2,160.0 161.6,159.8C162.9,159.6 164.3,159.4 165.6,159.2C166.9,159.0 168.3,158.8 169.6,158.6C171.0,158.3 172.3,158.1 173.7,157.9C175.0,157.6 176.4,157.4 177.7,157.1C179.1,156.9 180.4,156.6 181.8,156.3C183.1,156.0 184.5,155.7 185.8,155.5C187.2,155.2 188.5,154.9 189.9,154.5C191.2,154.2 192.6,153.9 193.9,153.6C195.3,153.2 196.6,152.9 198.0,152.5C199.3,152.1 200.7,151.8 202.0,151.4C203.3,151.0 204.7,150.6 206.0,150.2C207.4,149.8 208.7,149.3 210.1,148.9C211.4,148.5 212.8,148.0 214.1,147.5C215.5,147.1 216.8,146.6 218.2,146.1C219.5,145.6 220.9,145.1 222.2,144.5C223.6,144.0 224.9,143.4 226.3,142.8C227.6,142.3 229.0,141.7 230.3,141.1C231.7,140.4 233.0,139.8 234.4,139.1C235.7,138.5 237.1,137.8 238.4,137.1C239.7,136.4 241.1,135.7 242.4,134.9C243.8,134.2 245.1,133.4 246.5,132.6C247.8,131.8 249.2,131.0 250.5,130.1C251.9,129.2 253.2,128.4 254.6,127.4C255.9,126.5 257.3,125.6 258.6,124.6C260.0,123.6 262.0,122.0 262.7,121.5"/>
+  <text x="24" y="113.54098360655738" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ReLU: gradient 0, a dead unit stays dead</text>
+  <text x="26" y="156.42622950819674" text-anchor="start" font-size="11.5" fill="var(--accent)">Leaky ReLU, PReLU</text>
+  <text x="177.73333333333335" y="175.42295081967214" text-anchor="start" font-size="11.5" fill="var(--accent)">ELU</text>
+  <text x="352" y="90" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">all: x</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A slope below zero lets a gradient through.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drawn with a leaky slope of 0.1 so it can be seen;</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 0.01 is typical.</text>
+</svg>
+```
 
 The fixes all give the negative region a **nonzero slope** so a gradient still flows:
 
@@ -972,6 +1330,24 @@ GELU(x) = x * Phi(x)        # Phi = standard Normal CDF, in [0,1]
 approx:  GELU(x) ~ 0.5 * x * (1 + tanh( sqrt(2/pi) * (x + 0.044715 x^3) ))
 ```
 Intuitively, GELU weights each input by "the probability that it's greater than a random Gaussian" — small/negative inputs are softly suppressed, large positive inputs pass through, but the transition is **smooth** rather than a hard corner at 0.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="GELU follows ReLU for large inputs but is smooth near zero and dips slightly below it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GELU against ReLU</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,167.5 384.0,167.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,167.5 228.0,167.5 363.2,44.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M20.0,167.5C20.6,167.5 22.5,167.5 23.8,167.5C25.1,167.5 26.4,167.5 27.6,167.5C28.9,167.5 30.2,167.5 31.5,167.5C32.7,167.5 34.0,167.5 35.3,167.5C36.6,167.5 37.8,167.5 39.1,167.5C40.4,167.5 41.7,167.5 42.9,167.5C44.2,167.5 45.5,167.5 46.8,167.5C48.0,167.5 49.3,167.5 50.6,167.6C51.9,167.6 53.1,167.6 54.4,167.6C55.7,167.6 57.0,167.6 58.2,167.6C59.5,167.6 60.8,167.6 62.1,167.6C63.3,167.6 64.6,167.6 65.9,167.6C67.2,167.6 68.4,167.7 69.7,167.7C71.0,167.7 72.3,167.7 73.5,167.7C74.8,167.7 76.1,167.7 77.4,167.8C78.6,167.8 79.9,167.8 81.2,167.8C82.5,167.8 83.7,167.9 85.0,167.9C86.3,167.9 87.6,167.9 88.8,168.0C90.1,168.0 91.4,168.0 92.7,168.1C93.9,168.1 95.2,168.1 96.5,168.2C97.8,168.2 99.0,168.3 100.3,168.3C101.6,168.4 102.9,168.4 104.1,168.5C105.4,168.5 106.7,168.6 108.0,168.7C109.2,168.7 110.5,168.8 111.8,168.9C113.1,168.9 114.3,169.0 115.6,169.1C116.9,169.2 118.2,169.2 119.4,169.3C120.7,169.4 122.0,169.5 123.3,169.6C124.5,169.7 125.8,169.8 127.1,169.9C128.4,170.0 129.6,170.1 130.9,170.2C132.2,170.4 133.5,170.5 134.7,170.6C136.0,170.7 137.3,170.9 138.6,171.0C139.8,171.1 141.1,171.3 142.4,171.4C143.7,171.5 144.9,171.7 146.2,171.8C147.5,172.0 148.8,172.1 150.0,172.3C151.3,172.4 152.6,172.6 153.9,172.7C155.1,172.9 156.4,173.0 157.7,173.2C159.0,173.3 160.2,173.5 161.5,173.6C162.8,173.8 164.1,173.9 165.3,174.0C166.6,174.2 167.9,174.3 169.2,174.4C170.4,174.6 171.7,174.7 173.0,174.8C174.3,174.9 175.5,175.0 176.8,175.1C178.1,175.2 179.4,175.3 180.6,175.3C181.9,175.4 183.2,175.5 184.5,175.5C185.7,175.5 187.0,175.6 188.3,175.6C189.6,175.6 190.8,175.6 192.1,175.5C193.4,175.5 194.7,175.4 195.9,175.4C197.2,175.3 198.5,175.2 199.8,175.1C201.0,174.9 202.3,174.8 203.6,174.6C204.9,174.4 206.1,174.2 207.4,174.0C208.7,173.8 210.0,173.5 211.2,173.2C212.5,172.9 213.8,172.6 215.1,172.2C216.3,171.9 217.6,171.5 218.9,171.1C220.2,170.7 221.4,170.2 222.7,169.7C224.0,169.2 225.3,168.7 226.5,168.2C227.8,167.6 229.1,167.0 230.4,166.4C231.6,165.8 232.9,165.1 234.2,164.4C235.5,163.7 236.7,163.0 238.0,162.2C239.3,161.5 240.6,160.7 241.8,159.8C243.1,159.0 244.4,158.2 245.7,157.3C246.9,156.4 248.2,155.5 249.5,154.5C250.8,153.6 252.0,152.6 253.3,151.6C254.6,150.6 255.9,149.6 257.1,148.5C258.4,147.5 259.7,146.4 261.0,145.3C262.2,144.2 263.5,143.1 264.8,141.9C266.1,140.8 267.3,139.6 268.6,138.5C269.9,137.3 271.2,136.1 272.4,134.9C273.7,133.7 275.0,132.4 276.3,131.2C277.5,130.0 278.8,128.7 280.1,127.4C281.4,126.2 282.6,124.9 283.9,123.6C285.2,122.3 286.5,121.1 287.7,119.8C289.0,118.5 290.3,117.2 291.6,115.9C292.8,114.6 294.1,113.3 295.4,111.9C296.7,110.6 297.9,109.3 299.2,108.0C300.5,106.7 301.8,105.4 303.0,104.1C304.3,102.7 305.6,101.4 306.9,100.1C308.1,98.8 309.4,97.5 310.7,96.2C312.0,94.9 313.2,93.6 314.5,92.3C315.8,91.0 317.1,89.7 318.3,88.4C319.6,87.1 320.9,85.8 322.2,84.5C323.4,83.2 324.7,81.9 326.0,80.7C327.3,79.4 328.5,78.1 329.8,76.8C331.1,75.6 332.4,74.3 333.6,73.0C334.9,71.8 336.2,70.5 337.5,69.3C338.7,68.0 340.0,66.8 341.3,65.5C342.6,64.3 343.8,63.1 345.1,61.8C346.4,60.6 347.7,59.4 348.9,58.1C350.2,56.9 351.5,55.7 352.8,54.5C354.0,53.2 355.3,52.0 356.6,50.8C357.9,49.6 359.1,48.4 360.4,47.2C361.7,46.0 363.6,44.2 364.2,43.6"/>
+  <text x="296" y="66" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">ReLU</text>
+  <text x="330" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">GELU</text>
+  <circle cx="188.9" cy="175.6" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="188.89600000000002" y="195.5736319099538" text-anchor="middle" font-size="11.5" fill="var(--accent)">small negative outputs, down to about -0.17</text>
+  <text x="220.0" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ReLU: hard corner at 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="188.0,145.0 218.8,161.2"/>
+  <path d="M225.0,164.5L216.9,164.8L220.7,157.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GELU(x) = x * Phi(x): a smooth gate instead of 0 or 1.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Large negative inputs still go to about 0.</text>
+</svg>
+```
 
 Why transformers favor it over ReLU:
 - **Smoothness → better gradients.** Unlike ReLU's flat-zero negative region (dying-ReLU risk, non-smooth kink), GELU is differentiable everywhere with a nonzero gradient for small negatives, which empirically trains large models a bit better and more stably.
@@ -1016,6 +1392,36 @@ They both squash into probabilities but model fundamentally different problems:
 | Models | **Multi-label** (classes not mutually exclusive) | **Single-label multi-class** (exactly one class) |
 | Binary case | Standard for 1-output binary classification | Softmax with 2 logits (equivalent) |
 | Pairs with loss | Binary cross-entropy (per output) | Categorical cross-entropy |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Sigmoid lets two tags both be likely, softmax makes them compete for a total of one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same scores through sigmoid and softmax</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sigmoid per class</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,170.0 184.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,60.0 184.0,60.0"/>
+  <text x="184" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1.0</text>
+  <rect x="32" y="68.3" width="36" height="101.7" fill="currentColor" fill-opacity="0.3"/>
+  <text x="50" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">beach</text>
+  <rect x="84" y="80.1" width="36" height="89.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="102" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sunset</text>
+  <rect x="136" y="156.9" width="36" height="13.1" fill="currentColor" fill-opacity="0.3"/>
+  <text x="154" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">people</text>
+  <text x="102" y="206" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">independent, any sum</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Softmax</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,170.0 380.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="216.0,60.0 380.0,60.0"/>
+  <text x="380" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1.0</text>
+  <rect x="228" y="90.2" width="36" height="79.8" fill="currentColor" fill-opacity="0.3"/>
+  <text x="246" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">beach</text>
+  <rect x="280" y="140.7" width="36" height="29.3" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="298" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sunset</text>
+  <rect x="332" y="169.1" width="36" height="0.9" fill="currentColor" fill-opacity="0.3"/>
+  <text x="350" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">people</text>
+  <text x="298" y="206" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">compete, sum to 1</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative scores. If both tags are true, softmax still pushes</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one down. Use it only when exactly one class is right.</text>
+</svg>
+```
 
 The distinction is about **exclusivity of classes**:
 
@@ -1073,7 +1479,7 @@ Two different jobs, two different rules.
 - **ReLU** is the default: non-saturating on the positive side (gradient 1 → good gradient flow), cheap, sparse, fast to train. Reach for it first.
 - **Leaky ReLU / PReLU / ELU** if you observe many dead units (dying ReLU).
 - **GELU / SiLU(Swish)** in transformers and large models where smoothness helps.
-- Avoid sigmoid/tanh in hidden layers of deep nets — they saturate and cause vanishing gradients. (tanh survives inside LSTM/GRU gates for its bounded, zero-centered range.)
+- Avoid sigmoid/tanh in hidden layers of deep nets — they saturate and cause vanishing gradients. (tanh survives inside LSTM/GRU cells, in the candidate values, for its bounded, zero-centered range.)
 
 **Output layer — match the task:**
 
@@ -1123,7 +1529,7 @@ The moment you insert a non-linearity `act` between layers, this substitution br
 | Activation | Formula | Range | Deriv. (max) | Saturates? | Zero-centered? | Cost | Typical use |
 |---|---|---|---|---|---|---|---|
 | **Sigmoid** | `1/(1+e^-x)` | (0, 1) | 0.25 | Both ends | No | High (exp) | Binary **output** only |
-| **Tanh** | `(e^x-e^-x)/(e^x+e^-x)` | (-1, 1) | 1.0 | Both ends | Yes | High (exp) | LSTM/GRU gates; legacy hidden |
+| **Tanh** | `(e^x-e^-x)/(e^x+e^-x)` | (-1, 1) | 1.0 | Both ends | Yes | High (exp) | LSTM/GRU candidate values; legacy hidden |
 | **ReLU** | `max(0, x)` | [0, ∞) | 1 (x>0) | No (positive) | No | Very low | **Default hidden** (CNN/MLP) |
 | **Leaky ReLU** | `x if x>0 else a·x` | (-∞, ∞) | 1 (x>0) | No | ~ | Very low | Hidden, when ReLUs die |
 | **GELU** | `x·Phi(x)` | (~-0.17, ∞) | ~1 | No (positive) | ~ | Medium | **Transformers**, large models |
@@ -1156,6 +1562,38 @@ The mechanism: backprop multiplies the local derivative of each layer's activati
 - The **loss barely decreases** (slow training).
 - **Early-layer weights barely change** (their gradients have all but vanished), while later layers learn a bit more.
 - The symptom is exactly what's described.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One quarter to the power of depth falls below one millionth after ten layers while a factor of one stays level" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Best case for the gradient in a sigmoid net</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,46.0 56.0,196.0 376.0,196.0"/>
+  <text x="50" y="56.0" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="50" y="101.0" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".85">0.01</text>
+  <text x="50" y="146.0" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".85">0.0001</text>
+  <text x="50" y="191.0" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".85">0.000001</text>
+  <text x="56.0" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="216.0" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="376.0" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="216" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">layers passed on the way back</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,52.0 376.0,52.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,52.0 88.0,65.5 120.0,79.1 152.0,92.6 184.0,106.2 216.0,119.7 248.0,133.3 280.0,146.8 312.0,160.4 344.0,173.9 376.0,187.5"/>
+  <circle cx="56.0" cy="52.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="88.0" cy="65.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="120.0" cy="79.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="152.0" cy="92.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="184.0" cy="106.2" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="216.0" cy="119.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="248.0" cy="133.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="280.0" cy="146.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="312.0" cy="160.4" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="344.0" cy="173.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="376.0" cy="187.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="372" y="70" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ReLU, active units: factor 1 each layer</text>
+  <text x="150" y="160" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">sigmoid:</text>
+  <text x="150" y="176" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">0.25^L</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Log scale. Activation derivatives only, weights left out.</text>
+</svg>
+```
 
 Fixes, roughly in order of impact:
 1. **Swap sigmoid for ReLU (or a variant) in hidden layers.** ReLU's positive-side derivative is 1, so it doesn't shrink gradients — the single biggest fix. Keep sigmoid only at a binary output.
@@ -1270,6 +1708,25 @@ Both measure regression error but weight it differently.
 | Optimum estimates | the **mean** | the **median** |
 | Smoothness | smooth everywhere | kink at 0 |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Squared error grows fast, absolute error grows in a straight line, Huber is curved near zero and straight beyond" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How each loss weighs an error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,186.0 376.0,186.0"/>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M61.0,51.8C61.8,53.2 64.3,57.7 65.9,60.6C67.5,63.5 69.2,66.3 70.8,69.1C72.4,71.9 74.1,74.6 75.7,77.3C77.3,80.0 79.0,82.6 80.6,85.2C82.2,87.8 83.9,90.3 85.5,92.8C87.1,95.3 88.8,97.7 90.4,100.1C92.0,102.5 93.7,104.8 95.3,107.1C96.9,109.4 98.6,111.6 100.2,113.8C101.8,116.0 103.5,118.1 105.1,120.2C106.7,122.3 108.4,124.4 110.0,126.3C111.6,128.3 113.3,130.3 114.9,132.2C116.5,134.1 118.2,135.9 119.8,137.7C121.4,139.5 123.1,141.2 124.7,142.9C126.3,144.6 128.0,146.2 129.6,147.8C131.2,149.4 132.9,151.0 134.5,152.4C136.1,153.9 137.8,155.4 139.4,156.8C141.0,158.2 142.7,159.5 144.3,160.8C145.9,162.1 147.6,163.3 149.2,164.5C150.8,165.7 152.5,166.9 154.1,168.0C155.7,169.0 157.4,170.1 159.0,171.1C160.6,172.1 162.3,173.0 163.9,173.9C165.5,174.8 167.2,175.7 168.8,176.5C170.4,177.3 172.1,178.0 173.7,178.7C175.3,179.4 177.0,180.0 178.6,180.6C180.2,181.2 181.9,181.8 183.5,182.3C185.1,182.8 186.8,183.2 188.4,183.6C190.0,184.0 191.7,184.4 193.3,184.7C194.9,185.0 196.6,185.2 198.2,185.4C199.8,185.6 201.5,185.8 203.1,185.9C204.7,186.0 206.4,186.0 208.0,186.0C209.6,186.0 211.3,186.0 212.9,185.9C214.5,185.8 216.2,185.6 217.8,185.4C219.4,185.2 221.1,185.0 222.7,184.7C224.3,184.4 226.0,184.0 227.6,183.6C229.2,183.2 230.9,182.8 232.5,182.3C234.1,181.8 235.8,181.2 237.4,180.6C239.0,180.0 240.7,179.4 242.3,178.7C243.9,178.0 245.6,177.3 247.2,176.5C248.8,175.7 250.5,174.8 252.1,173.9C253.7,173.0 255.4,172.1 257.0,171.1C258.6,170.1 260.3,169.0 261.9,168.0C263.5,166.9 265.2,165.7 266.8,164.5C268.4,163.3 270.1,162.1 271.7,160.8C273.3,159.5 275.0,158.2 276.6,156.8C278.2,155.4 279.9,153.9 281.5,152.4C283.1,151.0 284.8,149.4 286.4,147.8C288.0,146.2 289.7,144.6 291.3,142.9C292.9,141.2 294.6,139.5 296.2,137.7C297.8,135.9 299.5,134.1 301.1,132.2C302.7,130.3 304.4,128.3 306.0,126.3C307.6,124.4 309.3,122.3 310.9,120.2C312.5,118.1 314.2,116.0 315.8,113.8C317.4,111.6 319.1,109.4 320.7,107.1C322.3,104.8 324.0,102.5 325.6,100.1C327.2,97.7 328.9,95.3 330.5,92.8C332.1,90.3 333.8,87.8 335.4,85.2C337.0,82.6 338.7,80.0 340.3,77.3C341.9,74.6 343.6,71.9 345.2,69.1C346.8,66.3 348.5,63.5 350.1,60.6C351.7,57.7 354.2,53.2 355.0,51.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,113.0 208.0,186.0 376.0,113.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M40.0,128.2C40.6,128.4 42.3,129.2 43.5,129.7C44.7,130.2 45.8,130.7 47.0,131.2C48.2,131.7 49.3,132.2 50.5,132.7C51.7,133.2 52.8,133.8 54.0,134.3C55.2,134.8 56.3,135.3 57.5,135.8C58.7,136.3 59.8,136.8 61.0,137.3C62.2,137.8 63.3,138.3 64.5,138.8C65.7,139.3 66.8,139.8 68.0,140.3C69.2,140.9 70.3,141.4 71.5,141.9C72.7,142.4 73.8,142.9 75.0,143.4C76.2,143.9 77.3,144.4 78.5,144.9C79.7,145.4 80.8,145.9 82.0,146.4C83.2,146.9 84.3,147.4 85.5,148.0C86.7,148.5 87.8,149.0 89.0,149.5C90.2,150.0 91.3,150.5 92.5,151.0C93.7,151.5 94.8,152.0 96.0,152.5C97.2,153.0 98.3,153.5 99.5,154.0C100.7,154.6 101.8,155.1 103.0,155.6C104.2,156.1 105.3,156.6 106.5,157.1C107.7,157.6 108.8,158.1 110.0,158.6C111.2,159.1 112.3,159.6 113.5,160.1C114.7,160.6 115.8,161.1 117.0,161.7C118.2,162.2 119.3,162.7 120.5,163.2C121.7,163.7 122.8,164.2 124.0,164.7C125.2,165.2 126.3,165.7 127.5,166.2C128.7,166.7 129.8,167.2 131.0,167.7C132.2,168.2 133.3,168.8 134.5,169.3C135.7,169.8 136.8,170.3 138.0,170.8C139.2,171.3 140.3,171.8 141.5,172.3C142.7,172.7 143.8,173.2 145.0,173.7C146.2,174.1 147.3,174.6 148.5,175.0C149.7,175.4 150.8,175.9 152.0,176.3C153.2,176.7 154.3,177.1 155.5,177.4C156.7,177.8 157.8,178.2 159.0,178.5C160.2,178.9 161.3,179.2 162.5,179.6C163.7,179.9 164.8,180.2 166.0,180.5C167.2,180.8 168.3,181.1 169.5,181.4C170.7,181.7 171.8,181.9 173.0,182.2C174.2,182.4 175.3,182.7 176.5,182.9C177.7,183.1 178.8,183.4 180.0,183.6C181.2,183.8 182.3,184.0 183.5,184.1C184.7,184.3 185.8,184.5 187.0,184.6C188.2,184.8 189.3,184.9 190.5,185.0C191.7,185.2 192.8,185.3 194.0,185.4C195.2,185.5 196.3,185.6 197.5,185.7C198.7,185.7 199.8,185.8 201.0,185.8C202.2,185.9 203.3,185.9 204.5,186.0C205.7,186.0 206.8,186.0 208.0,186.0C209.2,186.0 210.3,186.0 211.5,186.0C212.7,185.9 213.8,185.9 215.0,185.8C216.2,185.8 217.3,185.7 218.5,185.7C219.7,185.6 220.8,185.5 222.0,185.4C223.2,185.3 224.3,185.2 225.5,185.0C226.7,184.9 227.8,184.8 229.0,184.6C230.2,184.5 231.3,184.3 232.5,184.1C233.7,184.0 234.8,183.8 236.0,183.6C237.2,183.4 238.3,183.1 239.5,182.9C240.7,182.7 241.8,182.4 243.0,182.2C244.2,181.9 245.3,181.7 246.5,181.4C247.7,181.1 248.8,180.8 250.0,180.5C251.2,180.2 252.3,179.9 253.5,179.6C254.7,179.2 255.8,178.9 257.0,178.5C258.2,178.2 259.3,177.8 260.5,177.4C261.7,177.1 262.8,176.7 264.0,176.3C265.2,175.9 266.3,175.4 267.5,175.0C268.7,174.6 269.8,174.1 271.0,173.7C272.2,173.2 273.3,172.7 274.5,172.3C275.7,171.8 276.8,171.3 278.0,170.8C279.2,170.3 280.3,169.8 281.5,169.3C282.7,168.8 283.8,168.2 285.0,167.7C286.2,167.2 287.3,166.7 288.5,166.2C289.7,165.7 290.8,165.2 292.0,164.7C293.2,164.2 294.3,163.7 295.5,163.2C296.7,162.7 297.8,162.2 299.0,161.7C300.2,161.1 301.3,160.6 302.5,160.1C303.7,159.6 304.8,159.1 306.0,158.6C307.2,158.1 308.3,157.6 309.5,157.1C310.7,156.6 311.8,156.1 313.0,155.6C314.2,155.1 315.3,154.6 316.5,154.0C317.7,153.5 318.8,153.0 320.0,152.5C321.2,152.0 322.3,151.5 323.5,151.0C324.7,150.5 325.8,150.0 327.0,149.5C328.2,149.0 329.3,148.5 330.5,148.0C331.7,147.4 332.8,146.9 334.0,146.4C335.2,145.9 336.3,145.4 337.5,144.9C338.7,144.4 339.8,143.9 341.0,143.4C342.2,142.9 343.3,142.4 344.5,141.9C345.7,141.4 346.8,140.9 348.0,140.3C349.2,139.8 350.3,139.3 351.5,138.8C352.7,138.3 353.8,137.8 355.0,137.3C356.2,136.8 357.3,136.3 358.5,135.8C359.7,135.3 360.8,134.8 362.0,134.3C363.2,133.8 364.3,133.2 365.5,132.7C366.7,132.2 367.8,131.7 369.0,131.2C370.2,130.7 371.3,130.2 372.5,129.7C373.7,129.2 375.4,128.4 376.0,128.2"/>
+  <text x="330" y="70" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">MSE</text>
+  <text x="374" y="100" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">MAE</text>
+  <text x="374" y="166" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Huber</text>
+  <text x="208" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">error 0</text>
+  <text x="376" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">large error</text>
+  <text x="40" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">large error</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slope is the gradient: MSE's grows with the error,</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">MAE's is constant. Huber drawn with delta = 1.</text>
+</svg>
+```
+
 **MSE** punishes large errors quadratically, so it aggressively fixes big misses — good when large errors are genuinely much worse, bad when your data has outliers that will dominate training. Its gradient scales with the error, which helps convergence. **MAE** is robust: one crazy label barely moves it, and it targets the median. Its constant-magnitude gradient can be harder to converge near the optimum. A common compromise is **Huber loss** — quadratic for small errors (smooth, MSE-like) and linear for large ones (robust, MAE-like) — controlled by a threshold delta.
 
 ### Q3. Derive binary cross-entropy and explain its pairing with sigmoid.
@@ -1278,6 +1735,23 @@ For a binary label `y in {0,1}` and predicted probability `p = sigmoid(z)`, bina
 
 ```
 BCE = -[ y*log(p) + (1-y)*log(1-p) ]
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Minus log p falls to zero as p nears one, minus log one minus p rises as p nears one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Binary cross-entropy for each label</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,180.0 376.0,180.0"/>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M43.4,49.9C43.4,50.2 43.5,51.3 43.6,52.0C43.7,52.8 43.8,53.5 43.9,54.2C44.0,54.9 44.1,55.7 44.2,56.4C44.3,57.1 44.5,57.8 44.6,58.6C44.7,59.3 44.8,60.0 44.9,60.7C45.1,61.5 45.2,62.2 45.3,62.9C45.5,63.6 45.6,64.4 45.8,65.1C45.9,65.8 46.1,66.5 46.2,67.3C46.4,68.0 46.5,68.7 46.7,69.4C46.9,70.2 47.1,70.9 47.3,71.6C47.4,72.3 47.6,73.1 47.8,73.8C48.0,74.5 48.2,75.2 48.5,76.0C48.7,76.7 48.9,77.4 49.1,78.1C49.4,78.9 49.6,79.6 49.9,80.3C50.1,81.0 50.4,81.8 50.7,82.5C50.9,83.2 51.2,83.9 51.5,84.7C51.8,85.4 52.1,86.1 52.4,86.8C52.8,87.6 53.1,88.3 53.4,89.0C53.8,89.7 54.1,90.5 54.5,91.2C54.9,91.9 55.3,92.6 55.7,93.4C56.1,94.1 56.5,94.8 56.9,95.5C57.3,96.3 57.8,97.0 58.3,97.7C58.7,98.4 59.2,99.2 59.7,99.9C60.2,100.6 60.8,101.3 61.3,102.1C61.9,102.8 62.4,103.5 63.0,104.2C63.6,105.0 64.2,105.7 64.9,106.4C65.5,107.1 66.2,107.9 66.8,108.6C67.5,109.3 68.2,110.0 69.0,110.8C69.7,111.5 70.5,112.2 71.3,112.9C72.1,113.7 72.9,114.4 73.8,115.1C74.7,115.8 75.6,116.6 76.5,117.3C77.5,118.0 78.4,118.7 79.4,119.5C80.4,120.2 81.5,120.9 82.6,121.6C83.7,122.4 84.8,123.1 86.0,123.8C87.2,124.5 88.4,125.3 89.7,126.0C91.0,126.7 92.3,127.4 93.7,128.2C95.0,128.9 96.5,129.6 97.9,130.3C99.4,131.1 101.0,131.8 102.6,132.5C104.2,133.2 105.9,134.0 107.6,134.7C109.3,135.4 111.1,136.1 113.0,136.9C114.9,137.6 116.8,138.3 118.8,139.0C120.9,139.8 123.0,140.5 125.1,141.2C127.3,141.9 129.6,142.7 132.0,143.4C134.3,144.1 136.8,144.8 139.3,145.6C141.9,146.3 144.5,147.0 147.3,147.7C150.0,148.5 152.9,149.2 155.8,149.9C158.8,150.6 161.9,151.4 165.1,152.1C168.3,152.8 171.6,153.5 175.1,154.3C178.6,155.0 182.2,155.7 185.9,156.4C189.7,157.2 193.5,157.9 197.6,158.6C201.6,159.3 205.8,160.1 210.2,160.8C214.6,161.5 219.1,162.2 223.8,163.0C228.5,163.7 233.4,164.4 238.5,165.1C243.6,165.9 248.9,166.6 254.4,167.3C259.9,168.0 265.6,168.8 271.6,169.5C277.5,170.2 283.7,170.9 290.1,171.7C296.5,172.4 303.1,173.1 310.1,173.8C317.0,174.6 324.2,175.3 331.7,176.0C339.2,176.7 347.6,177.5 355.0,178.2C362.4,178.8 372.5,179.7 376.0,180.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M372.6,49.9C372.6,50.2 372.5,51.3 372.4,52.0C372.3,52.8 372.2,53.5 372.1,54.2C372.0,54.9 371.9,55.7 371.8,56.4C371.7,57.1 371.5,57.8 371.4,58.6C371.3,59.3 371.2,60.0 371.1,60.7C370.9,61.5 370.8,62.2 370.7,62.9C370.5,63.6 370.4,64.4 370.2,65.1C370.1,65.8 369.9,66.5 369.8,67.3C369.6,68.0 369.5,68.7 369.3,69.4C369.1,70.2 368.9,70.9 368.7,71.6C368.6,72.3 368.4,73.1 368.2,73.8C368.0,74.5 367.8,75.2 367.5,76.0C367.3,76.7 367.1,77.4 366.9,78.1C366.6,78.9 366.4,79.6 366.1,80.3C365.9,81.0 365.6,81.8 365.3,82.5C365.1,83.2 364.8,83.9 364.5,84.7C364.2,85.4 363.9,86.1 363.6,86.8C363.2,87.6 362.9,88.3 362.6,89.0C362.2,89.7 361.9,90.5 361.5,91.2C361.1,91.9 360.7,92.6 360.3,93.4C359.9,94.1 359.5,94.8 359.1,95.5C358.7,96.3 358.2,97.0 357.7,97.7C357.3,98.4 356.8,99.2 356.3,99.9C355.8,100.6 355.2,101.3 354.7,102.1C354.1,102.8 353.6,103.5 353.0,104.2C352.4,105.0 351.8,105.7 351.1,106.4C350.5,107.1 349.8,107.9 349.2,108.6C348.5,109.3 347.8,110.0 347.0,110.8C346.3,111.5 345.5,112.2 344.7,112.9C343.9,113.7 343.1,114.4 342.2,115.1C341.3,115.8 340.4,116.6 339.5,117.3C338.5,118.0 337.6,118.7 336.6,119.5C335.6,120.2 334.5,120.9 333.4,121.6C332.3,122.4 331.2,123.1 330.0,123.8C328.8,124.5 327.6,125.3 326.3,126.0C325.0,126.7 323.7,127.4 322.3,128.2C321.0,128.9 319.5,129.6 318.1,130.3C316.6,131.1 315.0,131.8 313.4,132.5C311.8,133.2 310.1,134.0 308.4,134.7C306.7,135.4 304.9,136.1 303.0,136.9C301.1,137.6 299.2,138.3 297.2,139.0C295.1,139.8 293.0,140.5 290.9,141.2C288.7,141.9 286.4,142.7 284.0,143.4C281.7,144.1 279.2,144.8 276.7,145.6C274.1,146.3 271.5,147.0 268.7,147.7C266.0,148.5 263.1,149.2 260.2,149.9C257.2,150.6 254.1,151.4 250.9,152.1C247.7,152.8 244.4,153.5 240.9,154.3C237.4,155.0 233.8,155.7 230.1,156.4C226.3,157.2 222.5,157.9 218.4,158.6C214.4,159.3 210.2,160.1 205.8,160.8C201.4,161.5 196.9,162.2 192.2,163.0C187.5,163.7 182.6,164.4 177.5,165.1C172.4,165.9 167.1,166.6 161.6,167.3C156.1,168.0 150.4,168.8 144.4,169.5C138.5,170.2 132.3,170.9 125.9,171.7C119.5,172.4 112.9,173.1 105.9,173.8C99.0,174.6 91.8,175.3 84.3,176.0C76.8,176.7 68.4,177.5 61.0,178.2C53.6,178.8 43.5,179.7 40.0,180.0"/>
+  <text x="62" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">y = 1: -log(p)</text>
+  <text x="356" y="72" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">y = 0: -log(1 - p)</text>
+  <text x="40" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="376" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="208" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">predicted p</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right and sure: near 0. Wrong and sure: very large.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Through the sigmoid, the gradient is just p - y.</text>
+</svg>
 ```
 
 Read it: when `y=1`, loss is `-log(p)` (zero if p->1, huge if p->0); when `y=0`, loss is `-log(1-p)`. It is the **negative log-likelihood** of a Bernoulli model, so minimizing it is maximum likelihood. It pairs with **sigmoid** because sigmoid maps the single logit `z` to a valid probability in (0,1). The pairing is not decorative — the derivatives compose cleanly:
@@ -1322,6 +1796,29 @@ Three reasons, in increasing depth:
 
 3. **Loss geometry.** MSE composed with sigmoid/softmax is non-convex and bumpy in the logits; cross-entropy is convex in the logits and better behaved for optimization.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Cross-entropy keeps a large gradient when confidently wrong while MSE on a sigmoid falls to zero there" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gradient at the logit when the truth is y = 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,180.0 376.0,180.0"/>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">size of dL/dz</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,56.2C40.9,56.2 43.7,56.2 45.6,56.2C47.5,56.2 49.3,56.3 51.2,56.3C53.1,56.3 54.9,56.3 56.8,56.3C58.7,56.3 60.5,56.3 62.4,56.3C64.3,56.3 66.1,56.3 68.0,56.3C69.9,56.4 71.7,56.4 73.6,56.4C75.5,56.4 77.3,56.4 79.2,56.5C81.1,56.5 82.9,56.5 84.8,56.5C86.7,56.6 88.5,56.6 90.4,56.6C92.3,56.7 94.1,56.7 96.0,56.8C97.9,56.8 99.7,56.9 101.6,57.0C103.5,57.0 105.3,57.1 107.2,57.2C109.1,57.3 110.9,57.4 112.8,57.5C114.7,57.6 116.5,57.8 118.4,57.9C120.3,58.1 122.1,58.2 124.0,58.4C125.9,58.6 127.7,58.8 129.6,59.1C131.5,59.3 133.3,59.6 135.2,59.9C137.1,60.3 138.9,60.6 140.8,61.0C142.7,61.5 144.5,61.9 146.4,62.4C148.3,63.0 150.1,63.6 152.0,64.2C153.9,64.9 155.7,65.6 157.6,66.5C159.5,67.3 161.3,68.3 163.2,69.3C165.1,70.3 166.9,71.5 168.8,72.8C170.7,74.1 172.5,75.4 174.4,77.0C176.3,78.5 178.1,80.2 180.0,82.0C181.9,83.8 183.7,85.8 185.6,87.9C187.5,90.0 189.3,92.2 191.2,94.6C193.1,96.9 194.9,99.4 196.8,102.0C198.7,104.5 200.5,107.2 202.4,109.9C204.3,112.6 206.1,115.4 208.0,118.1C209.9,120.8 211.7,123.6 213.6,126.3C215.5,129.0 217.3,131.7 219.2,134.2C221.1,136.8 222.9,139.3 224.8,141.6C226.7,144.0 228.5,146.2 230.4,148.3C232.3,150.4 234.1,152.4 236.0,154.2C237.9,156.0 239.7,157.7 241.6,159.2C243.5,160.7 245.3,162.1 247.2,163.4C249.1,164.7 250.9,165.8 252.8,166.9C254.7,167.9 256.5,168.9 258.4,169.7C260.3,170.5 262.1,171.3 264.0,172.0C265.9,172.6 267.7,173.2 269.6,173.7C271.5,174.3 273.3,174.7 275.2,175.2C277.1,175.6 278.9,175.9 280.8,176.3C282.7,176.6 284.5,176.9 286.4,177.1C288.3,177.4 290.1,177.6 292.0,177.8C293.9,178.0 295.7,178.1 297.6,178.3C299.5,178.4 301.3,178.6 303.2,178.7C305.1,178.8 306.9,178.9 308.8,179.0C310.7,179.1 312.5,179.2 314.4,179.2C316.3,179.3 318.1,179.4 320.0,179.4C321.9,179.5 323.7,179.5 325.6,179.5C327.5,179.6 329.3,179.6 331.2,179.7C333.1,179.7 334.9,179.7 336.8,179.7C338.7,179.8 340.5,179.8 342.4,179.8C344.3,179.8 346.1,179.8 348.0,179.8C349.9,179.9 351.7,179.9 353.6,179.9C355.5,179.9 357.3,179.9 359.2,179.9C361.1,179.9 362.9,179.9 364.8,179.9C366.7,179.9 368.5,179.9 370.4,179.9C372.3,180.0 375.1,180.0 376.0,180.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M40.0,180.0C40.9,180.0 43.7,180.0 45.6,179.9C47.5,179.9 49.3,179.9 51.2,179.9C53.1,179.9 54.9,179.9 56.8,179.9C58.7,179.9 60.5,179.9 62.4,179.9C64.3,179.9 66.1,179.9 68.0,179.8C69.9,179.8 71.7,179.8 73.6,179.8C75.5,179.8 77.3,179.8 79.2,179.7C81.1,179.7 82.9,179.7 84.8,179.7C86.7,179.6 88.5,179.6 90.4,179.5C92.3,179.5 94.1,179.5 96.0,179.4C97.9,179.4 99.7,179.3 101.6,179.2C103.5,179.2 105.3,179.1 107.2,179.0C109.1,178.9 110.9,178.8 112.8,178.7C114.7,178.6 116.5,178.5 118.4,178.3C120.3,178.2 122.1,178.0 124.0,177.9C125.9,177.7 127.7,177.5 129.6,177.2C131.5,177.0 133.3,176.8 135.2,176.5C137.1,176.2 138.9,175.9 140.8,175.5C142.7,175.2 144.5,174.8 146.4,174.4C148.3,173.9 150.1,173.5 152.0,173.0C153.9,172.5 155.7,171.9 157.6,171.3C159.5,170.8 161.3,170.1 163.2,169.5C165.1,168.9 166.9,168.2 168.8,167.6C170.7,166.9 172.5,166.2 174.4,165.6C176.3,165.0 178.1,164.3 180.0,163.8C181.9,163.3 183.7,162.8 185.6,162.5C187.5,162.1 189.3,161.8 191.2,161.7C193.1,161.6 194.9,161.6 196.8,161.8C198.7,162.0 200.5,162.3 202.4,162.8C204.3,163.2 206.1,163.9 208.0,164.5C209.9,165.2 211.7,166.0 213.6,166.8C215.5,167.6 217.3,168.5 219.2,169.3C221.1,170.2 222.9,171.0 224.8,171.8C226.7,172.6 228.5,173.3 230.4,174.0C232.3,174.6 234.1,175.2 236.0,175.7C237.9,176.3 239.7,176.7 241.6,177.1C243.5,177.5 245.3,177.8 247.2,178.1C249.1,178.4 250.9,178.6 252.8,178.8C254.7,178.9 256.5,179.1 258.4,179.2C260.3,179.3 262.1,179.4 264.0,179.5C265.9,179.6 267.7,179.6 269.6,179.7C271.5,179.8 273.3,179.8 275.2,179.8C277.1,179.8 278.9,179.9 280.8,179.9C282.7,179.9 284.5,179.9 286.4,179.9C288.3,179.9 290.1,180.0 292.0,180.0C293.9,180.0 295.7,180.0 297.6,180.0C299.5,180.0 301.3,180.0 303.2,180.0C305.1,180.0 306.9,180.0 308.8,180.0C310.7,180.0 312.5,180.0 314.4,180.0C316.3,180.0 318.1,180.0 320.0,180.0C321.9,180.0 323.7,180.0 325.6,180.0C327.5,180.0 329.3,180.0 331.2,180.0C333.1,180.0 334.9,180.0 336.8,180.0C338.7,180.0 340.5,180.0 342.4,180.0C344.3,180.0 346.1,180.0 348.0,180.0C349.9,180.0 351.7,180.0 353.6,180.0C355.5,180.0 357.3,180.0 359.2,180.0C361.1,180.0 362.9,180.0 364.8,180.0C366.7,180.0 368.5,180.0 370.4,180.0C372.3,180.0 375.1,180.0 376.0,180.0"/>
+  <text x="220" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">cross-entropy: |p - y|</text>
+  <text x="254" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">MSE on sigmoid</text>
+  <text x="48" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">MSE: no push,</text>
+  <text x="48" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">learning stalls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,153.0 62.0,168.0"/>
+  <path d="M62.0,175.0L58.0,168.0L66.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="40" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">z very negative:</text>
+  <text x="40" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">confidently wrong</text>
+  <text x="208" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">z = 0</text>
+  <text x="376" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">z large:</text>
+  <text x="376" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">right</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The factor sigmoid'(z) kills the MSE gradient</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exactly where the mistake is worst.</text>
+</svg>
+```
+
 So MSE trains slowly and can get stuck on confident errors, while cross-entropy gives strong, well-scaled gradients and matches the probabilistic model.
 
 ### Q6. Why do frameworks fuse softmax/sigmoid into the loss instead of the model?
@@ -1349,6 +1846,27 @@ Hinge loss is the **max-margin** objective behind SVMs. For a binary label `y in
 Hinge = max(0, 1 - y*s)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Hinge loss reaches zero at a margin of one, cross-entropy approaches zero but never reaches it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hinge loss stops, cross-entropy keeps pushing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,176.0 376.0,176.0"/>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M40.0,89.6C40.9,90.1 43.7,91.9 45.6,93.1C47.5,94.3 49.3,95.5 51.2,96.6C53.1,97.8 54.9,98.9 56.8,100.1C58.7,101.2 60.5,102.4 62.4,103.5C64.3,104.6 66.1,105.7 68.0,106.8C69.9,108.0 71.7,109.1 73.6,110.1C75.5,111.2 77.3,112.3 79.2,113.4C81.1,114.4 82.9,115.5 84.8,116.5C86.7,117.6 88.5,118.6 90.4,119.6C92.3,120.6 94.1,121.6 96.0,122.6C97.9,123.6 99.7,124.6 101.6,125.6C103.5,126.5 105.3,127.5 107.2,128.4C109.1,129.3 110.9,130.3 112.8,131.2C114.7,132.1 116.5,133.0 118.4,133.8C120.3,134.7 122.1,135.6 124.0,136.4C125.9,137.3 127.7,138.1 129.6,138.9C131.5,139.7 133.3,140.5 135.2,141.3C137.1,142.1 138.9,142.8 140.8,143.6C142.7,144.3 144.5,145.0 146.4,145.7C148.3,146.5 150.1,147.1 152.0,147.8C153.9,148.5 155.7,149.2 157.6,149.8C159.5,150.5 161.3,151.1 163.2,151.7C165.1,152.3 166.9,152.9 168.8,153.5C170.7,154.0 172.5,154.6 174.4,155.1C176.3,155.7 178.1,156.2 180.0,156.7C181.9,157.2 183.7,157.7 185.6,158.2C187.5,158.7 189.3,159.2 191.2,159.6C193.1,160.1 194.9,160.5 196.8,160.9C198.7,161.3 200.5,161.7 202.4,162.1C204.3,162.5 206.1,162.9 208.0,163.3C209.9,163.6 211.7,164.0 213.6,164.3C215.5,164.7 217.3,165.0 219.2,165.3C221.1,165.6 222.9,165.9 224.8,166.2C226.7,166.5 228.5,166.8 230.4,167.0C232.3,167.3 234.1,167.6 236.0,167.8C237.9,168.1 239.7,168.3 241.6,168.5C243.5,168.8 245.3,169.0 247.2,169.2C249.1,169.4 250.9,169.6 252.8,169.8C254.7,170.0 256.5,170.2 258.4,170.3C260.3,170.5 262.1,170.7 264.0,170.8C265.9,171.0 267.7,171.2 269.6,171.3C271.5,171.5 273.3,171.6 275.2,171.7C277.1,171.9 278.9,172.0 280.8,172.1C282.7,172.2 284.5,172.4 286.4,172.5C288.3,172.6 290.1,172.7 292.0,172.8C293.9,172.9 295.7,173.0 297.6,173.1C299.5,173.2 301.3,173.3 303.2,173.4C305.1,173.4 306.9,173.5 308.8,173.6C310.7,173.7 312.5,173.8 314.4,173.8C316.3,173.9 318.1,174.0 320.0,174.0C321.9,174.1 323.7,174.2 325.6,174.2C327.5,174.3 329.3,174.3 331.2,174.4C333.1,174.4 334.9,174.5 336.8,174.5C338.7,174.6 340.5,174.6 342.4,174.7C344.3,174.7 346.1,174.8 348.0,174.8C349.9,174.8 351.7,174.9 353.6,174.9C355.5,174.9 357.3,175.0 359.2,175.0C361.1,175.0 362.9,175.1 364.8,175.1C366.7,175.1 368.5,175.2 370.4,175.2C372.3,175.2 375.1,175.2 376.0,175.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,54.1 208.0,176.0 376.0,176.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="152.0,176.0 152.0,115.0"/>
+  <text x="116" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">hinge: max(0, 1 - y*s)</text>
+  <text x="228" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">cross-entropy: above 0</text>
+  <text x="40.0" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">-2</text>
+  <text x="152.0" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="208.0" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="376.0" y="192" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="300" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y*s</text>
+  <text x="98" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong side</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Past a margin of 1 the hinge is exactly 0: no gradient.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cross-entropy goes on raising confidence.</text>
+</svg>
+```
+
 Once `y*s >= 1` (correct side of the decision boundary AND at least a unit margin away) the loss is exactly **zero** — the example contributes no gradient. Contrast with cross-entropy, which keeps pushing correctly-classified points to ever-higher confidence (loss never reaches zero). So hinge cares about a **margin**, not calibrated probabilities: it stops caring about points that are safely classified and focuses on the boundary. Consequences: hinge does not give you probabilities (SVMs need Platt scaling for that), tends to yield sparse "support" behavior, and is a bit more robust to already-correct points. Cross-entropy dominates in deep learning because it produces probabilities and smoother gradients, but multi-class hinge is still a valid alternative.
 
 ### Q9. How do contrastive and triplet losses work, and when do you use them?
@@ -1362,6 +1880,43 @@ L = y * d^2 + (1-y) * max(0, m - d)^2      # d = distance, y=1 if similar
 - **Triplet loss** works on triples `(anchor a, positive p, negative n)`: the anchor should be closer to the positive than to the negative by a margin:
 ```
 L = max(0, d(a,p) - d(a,n) + margin)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Training pulls the positive close and pushes the negative beyond it by at least the margin" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Triplet loss: distances from the anchor</text>
+  <text x="14" y="54" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: the negative is closer, loss above 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.0,84.0 117.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="143.0,84.0 177.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="203.0,84.0 379.0,84.0"/>
+  <path d="M386.0,84.0L379.0,88.0L379.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="30" cy="84" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <circle cx="190" cy="84" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="190" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p</text>
+  <circle cx="130" cy="84" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">n</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After: negative past p + margin, loss 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.0,172.0 99.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,172.0 249.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="275.0,172.0 379.0,172.0"/>
+  <path d="M386.0,172.0L379.0,176.0L379.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="30" cy="172" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <circle cx="112" cy="172" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p</text>
+  <circle cx="262" cy="172" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="262" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">n</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,189.0 112.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="212.0,164.0 212.0,204.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="119.0,199.0 205.0,199.0"/>
+  <path d="M212.0,199.0L205.0,203.0L205.0,195.0Z" fill="var(--accent)"/>
+  <path d="M112.0,199.0L119.0,195.0L119.0,203.0Z" fill="var(--accent)"/>
+  <text x="162" y="216" text-anchor="middle" font-size="11.5" fill="var(--accent)">margin</text>
+  <text x="352" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">distance</text>
+  <text x="352" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">distance</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">L = max(0, d(a,p) - d(a,n) + margin)</text>
+</svg>
 ```
 
 The key practical difficulty is **mining** informative pairs/triplets — random negatives are usually too easy and give zero gradient, so hard-negative or semi-hard mining matters a lot. Use these when you want a similarity space (verification, clustering, few-shot) rather than fixed-label classification. Modern self-supervised methods (SimCLR, InfoNCE) are contrastive at scale.
@@ -1382,6 +1937,23 @@ Focal loss is a modification of cross-entropy for **extreme class imbalance** (e
 
 ```
 FL = -(1 - p_t)^gamma * log(p_t)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Focal loss with gamma two is close to cross-entropy for hard examples and almost zero for easy ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Focal loss quiets the easy examples</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,50.0 40.0,180.0 376.0,180.0"/>
+  <text x="40" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M46.2,50.1C46.3,50.5 46.5,51.6 46.6,52.3C46.8,53.1 46.9,53.8 47.1,54.5C47.2,55.3 47.4,56.0 47.6,56.7C47.7,57.5 47.9,58.2 48.1,58.9C48.3,59.7 48.5,60.4 48.7,61.1C48.9,61.9 49.1,62.6 49.3,63.3C49.5,64.1 49.7,64.8 49.9,65.5C50.2,66.3 50.4,67.0 50.6,67.7C50.9,68.5 51.1,69.2 51.4,69.9C51.6,70.7 51.9,71.4 52.2,72.1C52.4,72.9 52.7,73.6 53.0,74.3C53.3,75.1 53.6,75.8 53.9,76.5C54.2,77.3 54.6,78.0 54.9,78.7C55.2,79.5 55.6,80.2 55.9,80.9C56.3,81.7 56.7,82.4 57.1,83.1C57.4,83.9 57.8,84.6 58.3,85.3C58.7,86.1 59.1,86.8 59.5,87.5C60.0,88.3 60.4,89.0 60.9,89.7C61.4,90.5 61.9,91.2 62.4,91.9C62.9,92.7 63.4,93.4 63.9,94.1C64.5,94.9 65.0,95.6 65.6,96.3C66.2,97.1 66.8,97.8 67.4,98.5C68.0,99.3 68.6,100.0 69.3,100.7C70.0,101.5 70.7,102.2 71.4,102.9C72.1,103.7 72.8,104.4 73.6,105.1C74.3,105.9 75.1,106.6 75.9,107.3C76.7,108.1 77.5,108.8 78.4,109.5C79.3,110.3 80.2,111.0 81.1,111.7C82.0,112.5 83.0,113.2 84.0,113.9C85.0,114.7 86.0,115.4 87.1,116.1C88.1,116.8 89.2,117.6 90.4,118.3C91.5,119.0 92.7,119.8 93.9,120.5C95.1,121.2 96.4,122.0 97.7,122.7C99.0,123.4 100.3,124.2 101.7,124.9C103.1,125.6 104.5,126.4 106.0,127.1C107.5,127.8 109.0,128.6 110.6,129.3C112.2,130.0 113.9,130.8 115.6,131.5C117.3,132.2 119.0,133.0 120.9,133.7C122.7,134.4 124.6,135.2 126.5,135.9C128.5,136.6 130.5,137.4 132.6,138.1C134.7,138.8 136.8,139.6 139.1,140.3C141.3,141.0 143.6,141.8 146.0,142.5C148.4,143.2 150.9,144.0 153.4,144.7C156.0,145.4 158.6,146.2 161.4,146.9C164.1,147.6 166.9,148.4 169.8,149.1C172.8,149.8 175.8,150.6 178.9,151.3C182.1,152.0 185.3,152.8 188.7,153.5C192.0,154.2 195.5,155.0 199.1,155.7C202.7,156.4 206.4,157.2 210.2,157.9C214.0,158.6 218.0,159.4 222.1,160.1C226.2,160.8 230.5,161.6 234.9,162.3C239.3,163.0 243.8,163.8 248.5,164.5C253.2,165.2 258.1,166.0 263.1,166.7C268.1,167.4 273.3,168.2 278.7,168.9C284.1,169.6 289.7,170.4 295.4,171.1C301.2,171.8 307.1,172.6 313.3,173.3C319.5,174.0 325.8,174.8 332.4,175.5C339.0,176.2 345.6,176.9 352.9,177.7C360.2,178.4 372.2,179.6 376.0,180.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M46.7,57.5C46.7,57.9 46.9,59.0 47.1,59.8C47.2,60.6 47.4,61.4 47.6,62.2C47.7,63.1 47.9,63.9 48.1,64.7C48.3,65.5 48.5,66.4 48.7,67.2C48.9,68.0 49.1,68.9 49.3,69.7C49.5,70.5 49.7,71.4 49.9,72.2C50.2,73.0 50.4,73.9 50.6,74.7C50.9,75.6 51.1,76.4 51.4,77.3C51.6,78.1 51.9,79.0 52.2,79.8C52.4,80.7 52.7,81.5 53.0,82.4C53.3,83.2 53.6,84.1 53.9,84.9C54.2,85.8 54.6,86.7 54.9,87.5C55.2,88.4 55.6,89.2 55.9,90.1C56.3,91.0 56.7,91.8 57.1,92.7C57.4,93.6 57.8,94.5 58.3,95.3C58.7,96.2 59.1,97.1 59.5,98.0C60.0,98.8 60.4,99.7 60.9,100.6C61.4,101.5 61.9,102.4 62.4,103.3C62.9,104.1 63.4,105.0 63.9,105.9C64.5,106.8 65.0,107.7 65.6,108.6C66.2,109.5 66.8,110.4 67.4,111.3C68.0,112.2 68.6,113.1 69.3,114.0C70.0,114.8 70.7,115.7 71.4,116.6C72.1,117.5 72.8,118.4 73.6,119.3C74.3,120.2 75.1,121.1 75.9,122.0C76.7,122.9 77.5,123.8 78.4,124.7C79.3,125.6 80.2,126.5 81.1,127.4C82.0,128.3 83.0,129.2 84.0,130.1C85.0,131.0 86.0,131.9 87.1,132.8C88.1,133.6 89.2,134.5 90.4,135.4C91.5,136.3 92.7,137.2 93.9,138.1C95.1,138.9 96.4,139.8 97.7,140.7C99.0,141.6 100.3,142.4 101.7,143.3C103.1,144.1 104.5,145.0 106.0,145.8C107.5,146.7 109.0,147.5 110.6,148.4C112.2,149.2 113.9,150.0 115.6,150.9C117.3,151.7 119.0,152.5 120.9,153.3C122.7,154.1 124.6,154.9 126.5,155.7C128.5,156.5 130.5,157.2 132.6,158.0C134.7,158.8 136.8,159.5 139.1,160.3C141.3,161.0 143.6,161.7 146.0,162.4C148.4,163.1 150.9,163.8 153.4,164.5C156.0,165.2 158.6,165.8 161.4,166.5C164.1,167.1 166.9,167.8 169.8,168.4C172.8,169.0 175.8,169.6 178.9,170.1C182.1,170.7 185.3,171.2 188.7,171.8C192.0,172.3 195.5,172.8 199.1,173.3C202.7,173.7 206.4,174.2 210.2,174.6C214.0,175.0 218.0,175.4 222.1,175.8C226.2,176.2 230.5,176.6 234.9,176.9C239.3,177.2 243.8,177.5 248.5,177.8C253.2,178.0 258.1,178.3 263.1,178.5C268.1,178.7 273.3,178.9 278.7,179.1C284.1,179.2 289.7,179.4 295.4,179.5C301.2,179.6 307.1,179.7 313.3,179.8C319.5,179.8 325.8,179.9 332.4,179.9C339.0,180.0 345.6,180.0 352.9,180.0C360.2,180.0 372.2,180.0 376.0,180.0"/>
+  <text x="140" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">cross-entropy</text>
+  <text x="376" y="70" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">focal, gamma = 2: the lower curve</text>
+  <text x="40" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0: hard</text>
+  <text x="208" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">p of the true class</text>
+  <text x="376" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1: easy</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The factor (1 - p)^gamma goes to 0 as p goes to 1,</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so a flood of easy background no longer dominates.</text>
+</svg>
 ```
 
 where `p_t` is the predicted probability of the true class and `gamma > 0` (typically 2) is the focusing parameter. When an example is easy (`p_t -> 1`), the modulating factor `(1 - p_t)^gamma -> 0` and its loss is suppressed; hard examples (`p_t` small) keep near-full weight. Often combined with a class-balancing alpha weight. It is the loss that made single-stage detectors (RetinaNet) competitive. It illustrates the theme of this topic: reshaping the loss reshapes *which examples the gradient listens to*.
@@ -1414,7 +1986,7 @@ The discipline: state the objective in words, identify what errors cost, and cho
 Trace the output-layer gradient. With sigmoid output `a = sigmoid(z)` and MSE `L = (a - y)^2`:
 
 ```
-dL/dz = (a - y) * sigmoid'(z)      and   sigmoid'(z) = a*(1-a)
+dL/dz = 2*(a - y) * sigmoid'(z)    and   sigmoid'(z) = a*(1-a)
 ```
 
 The factor `a*(1-a)` collapses to ~0 whenever the neuron saturates (`a` near 0 or 1). So if the network confidently outputs `a ~ 0.99` but the truth is `y = 0` (confidently wrong), `sigmoid'(z)` is tiny and `dL/dz ~ 0` — the weight barely updates and the model stays wrong for many epochs. Cross-entropy fixes this by design: `dL/dz = a - y` with no `sigmoid'` factor, so a confidently-wrong prediction gives a gradient near the maximum magnitude and gets corrected fast. This saturation-vs-clean-gradient contrast is the mechanistic core of "use cross-entropy for classification" and previews the broader vanishing-gradient theme.
@@ -1523,6 +2095,63 @@ Training a batch has two phases over the same computational graph:
 
 **Backward pass** (loss -> weights): seed `dL/dL = 1`, then walk the graph in reverse. At each node, take the **upstream gradient** `dL/d(output)`, multiply by the node's **local gradient** `d(output)/d(input)` (chain rule) to get the **downstream gradient** `dL/d(input)`, and separately compute `dL/d(parameters)`. Pass the downstream gradient to the previous node.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="The forward pass stores X, the ReLU mask and a1, and the backward pass reads them to form gradients" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Forward caches, backward reuses</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Forward: inputs to loss</text>
+  <text x="10" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Backward: loss to weights</text>
+  <rect x="48" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Linear 1</text>
+  <rect x="56" y="108" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="87.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">X</text>
+  <rect x="48" y="174" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="87.0" y="193.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">dW1, db1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="87.0,82.0 87.0,101.0"/>
+  <path d="M87.0,108.0L83.0,101.0L91.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="87.0,134.0 87.0,167.0"/>
+  <path d="M87.0,174.0L83.0,167.0L91.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,67.0 41.0,67.0"/>
+  <path d="M48.0,67.0L41.0,71.0L41.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ReLU</text>
+  <rect x="154" y="108" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="185.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">z1 &gt; 0</text>
+  <rect x="146" y="174" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="185.0" y="193.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">gate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="185.0,82.0 185.0,101.0"/>
+  <path d="M185.0,108.0L181.0,101.0L189.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="185.0,134.0 185.0,167.0"/>
+  <path d="M185.0,174.0L181.0,167.0L189.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,67.0 139.0,67.0"/>
+  <path d="M146.0,67.0L139.0,71.0L139.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,189.0 133.0,189.0"/>
+  <path d="M126.0,189.0L133.0,185.0L133.0,193.0Z" fill="var(--accent)"/>
+  <rect x="244" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="283.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Linear 2</text>
+  <rect x="252" y="108" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="283.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a1</text>
+  <rect x="244" y="174" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="283.0" y="193.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">dW2, db2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="283.0,82.0 283.0,101.0"/>
+  <path d="M283.0,108.0L279.0,101.0L287.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="283.0,134.0 283.0,167.0"/>
+  <path d="M283.0,174.0L279.0,167.0L287.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,67.0 237.0,67.0"/>
+  <path d="M244.0,67.0L237.0,71.0L237.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,189.0 231.0,189.0"/>
+  <path d="M224.0,189.0L231.0,185.0L231.0,193.0Z" fill="var(--accent)"/>
+  <text x="18" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="342" y="52" width="48" height="152" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loss</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,67.0 335.0,67.0"/>
+  <path d="M342.0,67.0L335.0,71.0L335.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="342.0,189.0 329.0,189.0"/>
+  <path d="M322.0,189.0L329.0,185.0L329.0,193.0Z" fill="var(--accent)"/>
+  <text x="24" y="125" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">cache</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing is recomputed, so activations must stay in memory.</text>
+</svg>
+```
+
 ```python
 # forward
 z1 = X @ W1 + b1      # cache X
@@ -1545,7 +2174,7 @@ dL/db = g                (sum over the batch dimension)
 dL/dx = W^T · g          (to pass further back)
 ```
 
-Why: each entry `y_i = sum_j W_ij x_j + b_i`, so `dy_i/dW_ij = x_j` (giving the outer product `g x^T`), `dy_i/db_i = 1` (so `dL/db = g`), and `dy_i/dx_j = W_ij` (so summing over i gives `W^T g`). **Shapes are the sanity check**: if `x` is (d_in), `W` is (d_out, d_in), `y` and `g` are (d_out), then `g x^T` is (d_out, d_in) = shape of W (correct), and `W^T g` is (d_in) = shape of x (correct). With a batch of N, `x` is (N, d_in), and `dL/dW = X^T @ g` sums the contributions across the batch. This single derivation — `dL/dW = dL/dy · x^T` and `dL/dx = W^T · dL/dy` — is the backbone of backprop through any dense network.
+Why: each entry `y_i = sum_j W_ij x_j + b_i`, so `dy_i/dW_ij = x_j` (giving the outer product `g x^T`), `dy_i/db_i = 1` (so `dL/db = g`), and `dy_i/dx_j = W_ij` (so summing over i gives `W^T g`). **Shapes are the sanity check**: if `x` is (d_in), `W` is (d_out, d_in), `y` and `g` are (d_out), then `g x^T` is (d_out, d_in) = shape of W (correct), and `W^T g` is (d_in) = shape of x (correct). With a batch of N, `x` is (N, d_in), `g` is (N, d_out), and `dL/dW = g^T @ X` sums the contributions across the batch. This single derivation — `dL/dW = dL/dy · x^T` and `dL/dx = W^T · dL/dy` — is the backbone of backprop through any dense network.
 
 ### Q5. Derive the gradient through a ReLU and explain the "gradient gate."
 
@@ -1614,6 +2243,51 @@ Its gradients **add up**. If a value `x` feeds two downstream operations that ea
 dL/dx = dL/dx (via path 1) + dL/dx (via path 2)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="In y equals F of x plus x, the gradient reaching x is the sum of the path through F and the identity path" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A value used twice gets two gradients</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Forward: y = F(x) + x</text>
+  <circle cx="44" cy="92" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="44" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="140" y="77" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F(x)</text>
+  <circle cx="300" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <circle cx="368" cy="92" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="368" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="59.0,92.0 133.0,92.0"/>
+  <path d="M140.0,92.0L133.0,96.0L133.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,92.0 280.0,92.0"/>
+  <path d="M287.0,92.0L280.0,96.0L280.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="313.0,92.0 346.0,92.0"/>
+  <path d="M353.0,92.0L346.0,96.0L346.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,77.0 44.0,56.0 300.0,56.0 300.0,72.0"/>
+  <path d="M300.0,79.0L296.0,72.0L304.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Backward: gradients from both paths add</text>
+  <circle cx="44" cy="200" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="44" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="140" y="185" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F(x)</text>
+  <circle cx="300" cy="200" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <circle cx="368" cy="200" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="368" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,200.0 66.0,200.0"/>
+  <path d="M59.0,200.0L66.0,196.0L66.0,204.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="287.0,200.0 231.0,200.0"/>
+  <path d="M224.0,200.0L231.0,196.0L231.0,204.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="353.0,200.0 320.0,200.0"/>
+  <path d="M313.0,200.0L320.0,196.0L320.0,204.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,187.0 300.0,164.0 44.0,164.0 44.0,178.0"/>
+  <path d="M44.0,185.0L40.0,178.0L48.0,178.0Z" fill="var(--accent)"/>
+  <text x="182" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">through F: may be tiny</text>
+  <text x="330" y="178" text-anchor="start" font-size="11.5" fill="var(--accent)">dL/dy</text>
+  <text x="182" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">identity: unchanged</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dL/dx = dL/dy + the gradient through F.</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The sum rule holds for any value used more than once.</text>
+</svg>
+```
+
 This follows from the multivariable chain rule — the loss depends on `x` through multiple routes, and total derivative sums the routes. This is exactly why **skip/residual connections** work: in `y = F(x) + x`, the input `x` is used twice, so the backward gradient to `x` is `dL/dy` (through the identity branch) **plus** the gradient through `F` — the identity term gives gradients a direct highway back, which is what prevents vanishing in very deep nets. In frameworks this summation is automatic (gradients accumulate into `.grad`), which is also why you must **zero the gradients** (`optimizer.zero_grad()`) between steps — otherwise the next batch's gradients add onto the previous batch's leftovers.
 
 ### Q10. How does backprop explain vanishing and exploding gradients?
@@ -1666,6 +2340,66 @@ Every gradient line is one of the two rules (linear layer, ReLU gate). Note the 
 
 The backward pass needs the **forward activations** to compute local gradients — e.g. the linear layer needs its input `x` to form `dL/dW = x^T · g`, and ReLU needs the sign mask. So the forward pass **stores** these activations, and total activation memory scales with (depth × layer width × batch size). For very deep or wide models this dominates memory and can exceed the GPU. **Gradient checkpointing** trades compute for memory: instead of storing every activation, you store only a few "checkpoints" and **recompute** the intermediate activations on the fly during the backward pass. This roughly cuts activation memory from O(N layers) to O(sqrt(N)) at the cost of one extra forward pass per segment (~30% more compute). It is a standard trick for training large models and only makes sense once you understand that the backward pass's memory cost comes from caching forward activations.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Normal training stores all nine activations, checkpointing stores three and recomputes the others" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gradient checkpointing</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Normal: store every activation</text>
+  <text x="14" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Checkpointed: store a few</text>
+  <rect x="18" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="35.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="18" y="132" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="35.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="59" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="76.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="59" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="76.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="100" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="100" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="117.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="141" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="158.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="141" y="132" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="158.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="182" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="182" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="199.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="223" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="223" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="240.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="264" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="264" y="132" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="305" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="305" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="322.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="346" y="54" width="34" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="363.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="346" y="132" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="363.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="35.0,160.0 35.0,178.0 117.0,178.0 117.0,167.0"/>
+  <path d="M117.0,160.0L121.0,167.0L113.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,178.0 76.0,167.0"/>
+  <path d="M76.0,160.0L80.0,167.0L72.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,160.0 158.0,178.0 240.0,178.0 240.0,167.0"/>
+  <path d="M240.0,160.0L244.0,167.0L236.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,178.0 199.0,167.0"/>
+  <path d="M199.0,160.0L203.0,167.0L195.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="281.0,160.0 281.0,178.0 363.0,178.0 363.0,167.0"/>
+  <path d="M363.0,160.0L367.0,167.0L359.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,178.0 322.0,167.0"/>
+  <path d="M322.0,160.0L326.0,167.0L318.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">backward pass: recompute the dashed ones when needed</text>
+  <text x="200" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9 layers, 9 stored</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Memory falls from O(N) to about O(sqrt(N)) layers:</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">here 3 stored of 9. The price is extra forward compute.</text>
+</svg>
+```
+
 ### Q13. What breaks backprop? Name operations/mistakes that stop gradients flowing.
 
 Anything that severs the chain-rule path or zeros a local gradient:
@@ -1706,6 +2440,29 @@ Use **gradient checking**: compare your analytic backprop gradient against a **f
 
 ```
 numerical_grad = (L(w + eps) - L(w - eps)) / (2 * eps)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The slope of the line through the losses at w minus eps and w plus eps is close to the slope at w" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gradient checking with a centered difference</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="36.0,50.0 36.0,188.0 376.0,188.0"/>
+  <text x="36" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">L</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M36.0,172.6C36.9,172.5 39.7,172.5 41.5,172.4C43.3,172.4 45.1,172.3 47.0,172.3C48.8,172.2 50.6,172.1 52.5,172.1C54.3,172.0 56.1,172.0 57.9,171.9C59.8,171.9 61.6,171.8 63.4,171.7C65.2,171.7 67.1,171.6 68.9,171.5C70.7,171.5 72.6,171.4 74.4,171.3C76.2,171.3 78.0,171.2 79.9,171.1C81.7,171.0 83.5,170.9 85.4,170.8C87.2,170.7 89.0,170.7 90.8,170.6C92.7,170.5 94.5,170.4 96.3,170.3C98.2,170.1 100.0,170.0 101.8,169.9C103.6,169.8 105.5,169.7 107.3,169.5C109.1,169.4 110.9,169.3 112.8,169.1C114.6,169.0 116.4,168.8 118.3,168.7C120.1,168.5 121.9,168.4 123.7,168.2C125.6,168.0 127.4,167.9 129.2,167.7C131.1,167.5 132.9,167.3 134.7,167.1C136.5,166.9 138.4,166.7 140.2,166.5C142.0,166.2 143.8,166.0 145.7,165.8C147.5,165.5 149.3,165.3 151.2,165.0C153.0,164.8 154.8,164.5 156.6,164.2C158.5,164.0 160.3,163.7 162.1,163.4C164.0,163.1 165.8,162.8 167.6,162.5C169.4,162.1 171.3,161.8 173.1,161.5C174.9,161.1 176.8,160.8 178.6,160.4C180.4,160.0 182.2,159.7 184.1,159.3C185.9,158.9 187.7,158.5 189.5,158.1C191.4,157.7 193.2,157.2 195.0,156.8C196.9,156.4 198.7,155.9 200.5,155.4C202.3,155.0 204.2,154.5 206.0,154.0C207.8,153.5 209.7,153.0 211.5,152.5C213.3,151.9 215.1,151.4 217.0,150.8C218.8,150.3 220.6,149.7 222.5,149.1C224.3,148.5 226.1,147.9 227.9,147.3C229.8,146.7 231.6,146.1 233.4,145.4C235.2,144.8 237.1,144.1 238.9,143.4C240.7,142.7 242.6,142.0 244.4,141.3C246.2,140.6 248.0,139.8 249.9,139.1C251.7,138.3 253.5,137.5 255.4,136.8C257.2,136.0 259.0,135.2 260.8,134.3C262.7,133.5 264.5,132.6 266.3,131.8C268.2,130.9 270.0,130.0 271.8,129.1C273.6,128.2 275.5,127.3 277.3,126.3C279.1,125.4 280.9,124.4 282.8,123.4C284.6,122.4 286.4,121.4 288.3,120.4C290.1,119.4 291.9,118.3 293.7,117.2C295.6,116.2 297.4,115.1 299.2,113.9C301.1,112.8 302.9,111.7 304.7,110.5C306.5,109.4 308.4,108.2 310.2,107.0C312.0,105.8 313.8,104.5 315.7,103.3C317.5,102.0 319.3,100.7 321.2,99.4C323.0,98.1 324.8,96.8 326.6,95.4C328.5,94.1 330.3,92.7 332.1,91.3C334.0,89.9 335.8,88.5 337.6,87.0C339.4,85.6 341.3,84.1 343.1,82.6C344.9,81.1 346.8,79.6 348.6,78.0C350.4,76.5 352.2,74.9 354.1,73.3C355.9,71.7 357.7,70.0 359.5,68.4C361.4,66.7 364.1,64.1 365.0,63.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.8,169.1 310.2,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="101.8,184.0 321.2,120.9"/>
+  <circle cx="112.8" cy="169.1" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="112.8,174.1 112.8,188.0"/>
+  <circle cx="310.2" cy="107.0" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="310.2,112.0 310.2,188.0"/>
+  <circle cx="211.5" cy="152.5" r="4.5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="112.7741935483871" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w - eps</text>
+  <text x="211.48387096774192" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w</text>
+  <text x="310.19354838709677" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">w + eps</text>
+  <text x="204" y="78" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">numerical slope</text>
+  <text x="318" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">slope at w</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">(L(w + eps) - L(w - eps)) / (2 * eps)</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It should match backprop. eps is drawn huge; use about 1e-5.</text>
+</svg>
 ```
 
 Then compare to the backprop `analytic_grad` with a relative error:
@@ -1852,6 +2609,61 @@ v := beta * v + grad          # accumulate velocity (beta ~ 0.9)
 w := w - lr * v
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="From the same start, plain steps zig-zag across the steep walls while momentum damps the zig-zag and travels further" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A ravine: plain SGD and momentum</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Plain SGD: zig-zags, crawls</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M330.0,74.4C329.0,74.4 325.8,74.4 323.7,74.4C321.6,74.4 319.5,74.4 317.5,74.5C315.4,74.5 313.3,74.5 311.2,74.5C309.2,74.6 307.1,74.6 305.1,74.6C303.0,74.7 301.0,74.7 298.9,74.8C296.9,74.8 294.9,74.9 292.9,75.0C290.9,75.0 289.0,75.1 287.0,75.2C285.0,75.2 283.1,75.3 281.2,75.4C279.3,75.5 277.4,75.6 275.5,75.7C273.7,75.7 271.8,75.8 270.0,75.9C268.2,76.0 266.4,76.2 264.6,76.3C262.9,76.4 261.2,76.5 259.5,76.6C257.8,76.7 256.1,76.9 254.5,77.0C252.9,77.1 251.3,77.2 249.7,77.4C248.1,77.5 246.6,77.6 245.1,77.8C243.7,77.9 242.2,78.1 240.8,78.2C239.4,78.4 238.1,78.5 236.7,78.7C235.4,78.9 234.1,79.0 232.9,79.2C231.7,79.3 230.5,79.5 229.4,79.7C228.2,79.8 227.1,80.0 226.1,80.2C225.0,80.4 224.0,80.5 223.1,80.7C222.1,80.9 221.2,81.1 220.4,81.3C219.5,81.5 218.7,81.7 218.0,81.8C217.2,82.0 216.5,82.2 215.9,82.4C215.2,82.6 214.6,82.8 214.1,83.0C213.5,83.2 213.1,83.4 212.6,83.6C212.2,83.8 211.8,84.0 211.5,84.2C211.1,84.4 210.9,84.6 210.7,84.8C210.4,85.0 210.3,85.2 210.2,85.4C210.1,85.6 210.0,85.8 210.0,86.0C210.0,86.2 210.1,86.4 210.2,86.6C210.3,86.8 210.4,87.0 210.7,87.2C210.9,87.4 211.1,87.6 211.5,87.8C211.8,88.0 212.2,88.2 212.6,88.4C213.1,88.6 213.5,88.8 214.1,89.0C214.6,89.2 215.2,89.4 215.9,89.6C216.5,89.8 217.2,90.0 218.0,90.2C218.7,90.3 219.5,90.5 220.4,90.7C221.2,90.9 222.1,91.1 223.1,91.3C224.0,91.5 225.0,91.6 226.1,91.8C227.1,92.0 228.2,92.2 229.4,92.3C230.5,92.5 231.7,92.7 232.9,92.8C234.1,93.0 235.4,93.1 236.7,93.3C238.1,93.5 239.4,93.6 240.8,93.8C242.2,93.9 243.7,94.1 245.1,94.2C246.6,94.4 248.1,94.5 249.7,94.6C251.3,94.8 252.9,94.9 254.5,95.0C256.1,95.1 257.8,95.3 259.5,95.4C261.2,95.5 262.9,95.6 264.6,95.7C266.4,95.8 268.2,96.0 270.0,96.1C271.8,96.2 273.7,96.3 275.5,96.3C277.4,96.4 279.3,96.5 281.2,96.6C283.1,96.7 285.0,96.8 287.0,96.8C289.0,96.9 290.9,97.0 292.9,97.0C294.9,97.1 296.9,97.2 298.9,97.2C301.0,97.3 303.0,97.3 305.1,97.4C307.1,97.4 309.2,97.4 311.2,97.5C313.3,97.5 315.4,97.5 317.5,97.5C319.5,97.6 321.6,97.6 323.7,97.6C325.8,97.6 329.0,97.6 330.0,97.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M330.0,57.0C327.4,57.0 319.5,57.0 314.3,57.0C309.1,57.0 303.8,57.1 298.6,57.1C293.4,57.2 288.2,57.3 283.1,57.3C277.9,57.4 272.7,57.5 267.6,57.6C262.5,57.7 257.4,57.8 252.4,58.0C247.3,58.1 242.3,58.2 237.3,58.4C232.3,58.6 227.4,58.7 222.5,58.9C217.6,59.1 212.8,59.3 208.0,59.5C203.2,59.7 198.5,59.9 193.8,60.1C189.1,60.4 184.5,60.6 180.0,60.9C175.5,61.1 171.0,61.4 166.6,61.7C162.2,61.9 157.9,62.2 153.7,62.5C149.4,62.8 145.3,63.1 141.2,63.4C137.1,63.8 133.2,64.1 129.3,64.4C125.4,64.8 121.6,65.1 117.9,65.5C114.2,65.8 110.6,66.2 107.1,66.6C103.6,67.0 100.1,67.3 96.9,67.7C93.6,68.1 90.4,68.5 87.3,68.9C84.2,69.4 81.2,69.8 78.4,70.2C75.5,70.6 72.8,71.1 70.2,71.5C67.6,71.9 65.1,72.4 62.7,72.8C60.3,73.3 58.1,73.7 55.9,74.2C53.8,74.7 51.8,75.1 49.9,75.6C48.1,76.1 46.3,76.6 44.7,77.0C43.1,77.5 41.6,78.0 40.2,78.5C38.9,79.0 37.6,79.5 36.6,80.0C35.5,80.5 34.5,81.0 33.7,81.5C32.9,82.0 32.2,82.5 31.6,83.0C31.1,83.5 30.7,84.0 30.4,84.5C30.1,85.0 30.0,85.5 30.0,86.0C30.0,86.5 30.1,87.0 30.4,87.5C30.7,88.0 31.1,88.5 31.6,89.0C32.2,89.5 32.9,90.0 33.7,90.5C34.5,91.0 35.5,91.5 36.6,92.0C37.6,92.5 38.9,93.0 40.2,93.5C41.6,94.0 43.1,94.5 44.7,95.0C46.3,95.4 48.1,95.9 49.9,96.4C51.8,96.9 53.8,97.3 55.9,97.8C58.1,98.3 60.3,98.7 62.7,99.2C65.1,99.6 67.6,100.1 70.2,100.5C72.8,100.9 75.5,101.4 78.4,101.8C81.2,102.2 84.2,102.6 87.3,103.1C90.4,103.5 93.6,103.9 96.9,104.3C100.1,104.7 103.6,105.0 107.1,105.4C110.6,105.8 114.2,106.2 117.9,106.5C121.6,106.9 125.4,107.2 129.3,107.6C133.2,107.9 137.1,108.2 141.2,108.6C145.3,108.9 149.4,109.2 153.7,109.5C157.9,109.8 162.2,110.1 166.6,110.3C171.0,110.6 175.5,110.9 180.0,111.1C184.5,111.4 189.1,111.6 193.8,111.9C198.5,112.1 203.2,112.3 208.0,112.5C212.8,112.7 217.6,112.9 222.5,113.1C227.4,113.3 232.3,113.4 237.3,113.6C242.3,113.8 247.3,113.9 252.4,114.0C257.4,114.2 262.5,114.3 267.6,114.4C272.7,114.5 277.9,114.6 283.1,114.7C288.2,114.7 293.4,114.8 298.6,114.9C303.8,114.9 309.1,115.0 314.3,115.0C319.5,115.0 327.4,115.0 330.0,115.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,54.0 42.0,114.8 53.5,60.1 64.6,109.3 75.2,65.0 85.4,104.9 95.2,69.0 104.6,101.3 113.6,72.2 122.2,98.4 130.6,74.8 138.5,96.0 146.2,77.0 153.5,94.1 160.6,78.7 167.4,92.6 173.9,80.1"/>
+  <circle cx="30.0" cy="54.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="42.0" cy="114.8" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="53.5" cy="60.1" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="64.6" cy="109.3" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="75.2" cy="65.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="85.4" cy="104.9" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="95.2" cy="69.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="104.6" cy="101.3" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="113.6" cy="72.2" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="122.2" cy="98.4" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="130.6" cy="74.8" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="138.5" cy="96.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="146.2" cy="77.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="153.5" cy="94.1" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="160.6" cy="78.7" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="167.4" cy="92.6" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="173.9" cy="80.1" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="330" cy="86" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">min</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Momentum: damped and faster</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M330.0,182.4C329.0,182.4 325.8,182.4 323.7,182.4C321.6,182.4 319.5,182.4 317.5,182.5C315.4,182.5 313.3,182.5 311.2,182.5C309.2,182.6 307.1,182.6 305.1,182.6C303.0,182.7 301.0,182.7 298.9,182.8C296.9,182.8 294.9,182.9 292.9,183.0C290.9,183.0 289.0,183.1 287.0,183.2C285.0,183.2 283.1,183.3 281.2,183.4C279.3,183.5 277.4,183.6 275.5,183.7C273.7,183.7 271.8,183.8 270.0,183.9C268.2,184.0 266.4,184.2 264.6,184.3C262.9,184.4 261.2,184.5 259.5,184.6C257.8,184.7 256.1,184.9 254.5,185.0C252.9,185.1 251.3,185.2 249.7,185.4C248.1,185.5 246.6,185.6 245.1,185.8C243.7,185.9 242.2,186.1 240.8,186.2C239.4,186.4 238.1,186.5 236.7,186.7C235.4,186.9 234.1,187.0 232.9,187.2C231.7,187.3 230.5,187.5 229.4,187.7C228.2,187.8 227.1,188.0 226.1,188.2C225.0,188.4 224.0,188.5 223.1,188.7C222.1,188.9 221.2,189.1 220.4,189.3C219.5,189.5 218.7,189.7 218.0,189.8C217.2,190.0 216.5,190.2 215.9,190.4C215.2,190.6 214.6,190.8 214.1,191.0C213.5,191.2 213.1,191.4 212.6,191.6C212.2,191.8 211.8,192.0 211.5,192.2C211.1,192.4 210.9,192.6 210.7,192.8C210.4,193.0 210.3,193.2 210.2,193.4C210.1,193.6 210.0,193.8 210.0,194.0C210.0,194.2 210.1,194.4 210.2,194.6C210.3,194.8 210.4,195.0 210.7,195.2C210.9,195.4 211.1,195.6 211.5,195.8C211.8,196.0 212.2,196.2 212.6,196.4C213.1,196.6 213.5,196.8 214.1,197.0C214.6,197.2 215.2,197.4 215.9,197.6C216.5,197.8 217.2,198.0 218.0,198.2C218.7,198.3 219.5,198.5 220.4,198.7C221.2,198.9 222.1,199.1 223.1,199.3C224.0,199.5 225.0,199.6 226.1,199.8C227.1,200.0 228.2,200.2 229.4,200.3C230.5,200.5 231.7,200.7 232.9,200.8C234.1,201.0 235.4,201.1 236.7,201.3C238.1,201.5 239.4,201.6 240.8,201.8C242.2,201.9 243.7,202.1 245.1,202.2C246.6,202.4 248.1,202.5 249.7,202.6C251.3,202.8 252.9,202.9 254.5,203.0C256.1,203.1 257.8,203.3 259.5,203.4C261.2,203.5 262.9,203.6 264.6,203.7C266.4,203.8 268.2,204.0 270.0,204.1C271.8,204.2 273.7,204.3 275.5,204.3C277.4,204.4 279.3,204.5 281.2,204.6C283.1,204.7 285.0,204.8 287.0,204.8C289.0,204.9 290.9,205.0 292.9,205.0C294.9,205.1 296.9,205.2 298.9,205.2C301.0,205.3 303.0,205.3 305.1,205.4C307.1,205.4 309.2,205.4 311.2,205.5C313.3,205.5 315.4,205.5 317.5,205.5C319.5,205.6 321.6,205.6 323.7,205.6C325.8,205.6 329.0,205.6 330.0,205.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M330.0,165.0C327.4,165.0 319.5,165.0 314.3,165.0C309.1,165.0 303.8,165.1 298.6,165.1C293.4,165.2 288.2,165.3 283.1,165.3C277.9,165.4 272.7,165.5 267.6,165.6C262.5,165.7 257.4,165.8 252.4,166.0C247.3,166.1 242.3,166.2 237.3,166.4C232.3,166.6 227.4,166.7 222.5,166.9C217.6,167.1 212.8,167.3 208.0,167.5C203.2,167.7 198.5,167.9 193.8,168.1C189.1,168.4 184.5,168.6 180.0,168.9C175.5,169.1 171.0,169.4 166.6,169.7C162.2,169.9 157.9,170.2 153.7,170.5C149.4,170.8 145.3,171.1 141.2,171.4C137.1,171.8 133.2,172.1 129.3,172.4C125.4,172.8 121.6,173.1 117.9,173.5C114.2,173.8 110.6,174.2 107.1,174.6C103.6,175.0 100.1,175.3 96.9,175.7C93.6,176.1 90.4,176.5 87.3,176.9C84.2,177.4 81.2,177.8 78.4,178.2C75.5,178.6 72.8,179.1 70.2,179.5C67.6,179.9 65.1,180.4 62.7,180.8C60.3,181.3 58.1,181.7 55.9,182.2C53.8,182.7 51.8,183.1 49.9,183.6C48.1,184.1 46.3,184.6 44.7,185.0C43.1,185.5 41.6,186.0 40.2,186.5C38.9,187.0 37.6,187.5 36.6,188.0C35.5,188.5 34.5,189.0 33.7,189.5C32.9,190.0 32.2,190.5 31.6,191.0C31.1,191.5 30.7,192.0 30.4,192.5C30.1,193.0 30.0,193.5 30.0,194.0C30.0,194.5 30.1,195.0 30.4,195.5C30.7,196.0 31.1,196.5 31.6,197.0C32.2,197.5 32.9,198.0 33.7,198.5C34.5,199.0 35.5,199.5 36.6,200.0C37.6,200.5 38.9,201.0 40.2,201.5C41.6,202.0 43.1,202.5 44.7,203.0C46.3,203.4 48.1,203.9 49.9,204.4C51.8,204.9 53.8,205.3 55.9,205.8C58.1,206.3 60.3,206.7 62.7,207.2C65.1,207.6 67.6,208.1 70.2,208.5C72.8,208.9 75.5,209.4 78.4,209.8C81.2,210.2 84.2,210.6 87.3,211.1C90.4,211.5 93.6,211.9 96.9,212.3C100.1,212.7 103.6,213.0 107.1,213.4C110.6,213.8 114.2,214.2 117.9,214.5C121.6,214.9 125.4,215.2 129.3,215.6C133.2,215.9 137.1,216.2 141.2,216.6C145.3,216.9 149.4,217.2 153.7,217.5C157.9,217.8 162.2,218.1 166.6,218.3C171.0,218.6 175.5,218.9 180.0,219.1C184.5,219.4 189.1,219.6 193.8,219.9C198.5,220.1 203.2,220.3 208.0,220.5C212.8,220.7 217.6,220.9 222.5,221.1C227.4,221.3 232.3,221.4 237.3,221.6C242.3,221.8 247.3,221.9 252.4,222.0C257.4,222.2 262.5,222.3 267.6,222.4C272.7,222.5 277.9,222.6 283.1,222.7C288.2,222.7 293.4,222.8 298.6,222.9C303.8,222.9 309.1,223.0 314.3,223.0C319.5,223.0 327.4,223.0 330.0,223.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,162.0 42.0,222.8 59.5,198.5 79.1,177.8 98.9,198.2 118.1,200.4 136.1,189.3 152.9,192.7 168.4,196.9 182.6,193.5 195.6,192.8 207.5,194.7 218.3,194.3 228.2,193.5 237.2,194.0 245.4,194.2 252.9,193.9"/>
+  <circle cx="30.0" cy="162.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="42.0" cy="222.8" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="59.5" cy="198.5" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="79.1" cy="177.8" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="98.9" cy="198.2" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="118.1" cy="200.4" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="136.1" cy="189.3" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="152.9" cy="192.7" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="168.4" cy="196.9" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="182.6" cy="193.5" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="195.6" cy="192.8" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="207.5" cy="194.7" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="218.3" cy="194.3" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="228.2" cy="193.5" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="237.2" cy="194.0" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="245.4" cy="194.2" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="252.9" cy="193.9" r="2.4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="330" cy="194" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">min</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Computed: same start, same learning rate, 16 steps, beta 0.5.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Steps that flip sign cancel, steps that agree add up.</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed lines: equal loss.</text>
+</svg>
+```
+
 The oscillating components (which flip sign each step) **cancel** in the running average, while the consistent downhill component **accumulates and accelerates**. Intuition: a heavy ball rolling downhill smooths out the zig-zag and builds speed on long consistent slopes, powering through small bumps and flat spots. `beta` (typically 0.9) controls how much history to keep — higher means more smoothing and momentum. Momentum both **accelerates convergence** and **damps oscillation**, which is why nearly all SGD in practice is SGD *with* momentum. It is emphatically not the same as just raising the learning rate, which would worsen the oscillation rather than cancel it.
 
 ### Q4. What is Nesterov momentum and how does it differ from classical momentum?
@@ -1861,6 +2673,35 @@ Both accumulate a velocity, but they evaluate the gradient at different points. 
 ```
 classical:  v := beta*v + grad(w);            w := w - lr*v
 nesterov:   v := beta*v + grad(w - lr*beta*v); w := w - lr*v
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Classical momentum measures the gradient at the current point, Nesterov measures it after the momentum step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the gradient is measured</text>
+  <text x="100" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Classical</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,160.0 124.3,94.0"/>
+  <path d="M130.0,90.0L126.6,97.3L122.0,90.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,160.0 56.4,204.0"/>
+  <path d="M60.0,210.0L53.0,206.1L59.8,201.9Z" fill="var(--accent)"/>
+  <circle cx="30" cy="160" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="30" y="146" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">w</text>
+  <text x="72" y="104" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">momentum</text>
+  <text x="298" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nesterov</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,160.0 322.3,94.0"/>
+  <path d="M328.0,90.0L324.6,97.3L320.0,90.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="328.0,90.0 354.4,134.0"/>
+  <path d="M358.0,140.0L351.0,136.1L357.8,131.9Z" fill="var(--accent)"/>
+  <circle cx="328" cy="90" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="228" cy="160" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="228" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">w</text>
+  <text x="270" y="104" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">momentum</text>
+  <text x="66" y="206" text-anchor="start" font-size="11.5" fill="var(--accent)">gradient at w</text>
+  <text x="326" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">look-ahead</text>
+  <text x="300" y="158" text-anchor="start" font-size="11.5" fill="var(--accent)">gradient at the</text>
+  <text x="300" y="174" text-anchor="start" font-size="11.5" fill="var(--accent)">look-ahead</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Momentum will carry you there anyway, so read the slope</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">there: an overshoot is seen and corrected earlier.</text>
+</svg>
 ```
 
 The intuition: momentum is going to carry you forward anyway, so measure the slope where you're *about to be*, not where you *are*. This look-ahead lets Nesterov "see" that it's about to overshoot and correct earlier, giving slightly faster convergence and less overshoot, with better theoretical guarantees on convex problems. In practice the improvement over classical momentum is modest for deep nets, but it's a free, commonly-available option (`nesterov=True` in the SGD optimizer). The key idea to articulate: **gradient evaluated at the look-ahead point rather than the current point.**
@@ -1878,7 +2719,7 @@ Effect: parameters with **large or noisy** gradients get their steps **shrunk** 
 
 ### Q6. Write Adam's update rule from memory and explain each part.
 
-Adam = **Adam**tive Moment Estimation = momentum (1st moment) + RMSProp (2nd moment) + bias correction. Per parameter, per step t:
+Adam = **Ada**ptive **M**oment Estimation = momentum (1st moment) + RMSProp (2nd moment) + bias correction. Per parameter, per step t:
 
 ```
 m := beta1*m + (1-beta1)*grad          # 1st moment: momentum (mean of grads)
@@ -1892,7 +2733,7 @@ w := w - lr * m_hat / (sqrt(v_hat) + eps)
 
 - `m` is the **momentum** term (smoothed gradient direction), `beta1 ~ 0.9`.
 - `v` is the **RMSProp** term (per-parameter step scaling from squared-gradient magnitude), `beta2 ~ 0.999`.
-- **Bias correction** (`m_hat`, `v_hat`): `m` and `v` start at 0, so early in training they are biased toward zero; dividing by `(1 - beta^t)` rescales them to be unbiased. Without it the first steps would be far too small.
+- **Bias correction** (`m_hat`, `v_hat`): `m` and `v` start at 0, so early in training they are biased toward zero; dividing by `(1 - beta^t)` rescales them to be unbiased. Without it the first steps would be too large, because `v` is biased toward zero far more than `m`.
 - The update divides the momentum direction by the RMS scale — combining "which way, smoothed" with "how big a step per parameter."
 
 Defaults `lr=1e-3` (or 3e-4), `beta1=0.9`, `beta2=0.999`, `eps=1e-8` work across a huge range of problems, which is why Adam is so popular as a robust first choice.
@@ -1906,6 +2747,48 @@ Adam (L2):   grad := grad + wd*w;  then Adam update       # decay warped by 1/sq
 AdamW:       Adam update from grad;  then  w := w - lr*wd*w  # decay applied straight to w
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="In Adam with L2 the decay is scaled with the gradient, in AdamW it goes straight to the weights" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where weight decay enters</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Adam with L2</text>
+  <rect x="14" y="54" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">grad</text>
+  <rect x="112" y="54" width="76" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wd * w</text>
+  <rect x="14" y="118" width="174" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/ sqrt(v_hat)</text>
+  <rect x="14" y="190" width="174" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">weights w</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,82.0 52.0,111.0"/>
+  <path d="M52.0,118.0L48.0,111.0L56.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,148.0 52.0,183.0"/>
+  <path d="M52.0,190.0L48.0,183.0L56.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,82.0 150.0,111.0"/>
+  <path d="M150.0,118.0L146.0,111.0L154.0,111.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,148.0 150.0,183.0"/>
+  <path d="M150.0,190.0L146.0,183.0L154.0,183.0Z" fill="var(--accent)"/>
+  <text x="101" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decay is warped</text>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AdamW</text>
+  <rect x="212" y="54" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">grad</text>
+  <rect x="310" y="54" width="76" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="348.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wd * w</text>
+  <rect x="212" y="118" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="268.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/ sqrt(v_hat)</text>
+  <rect x="212" y="190" width="174" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">weights w</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,82.0 250.0,111.0"/>
+  <path d="M250.0,118.0L246.0,111.0L254.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,148.0 250.0,183.0"/>
+  <path d="M250.0,190.0L246.0,183.0L254.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="348.0,82.0 348.0,183.0"/>
+  <path d="M348.0,190.0L344.0,183.0L352.0,183.0Z" fill="var(--accent)"/>
+  <text x="340" y="173" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">x lr</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">L2: weights with large gradients get less decay.</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">AdamW: every weight shrinks at the same rate.</text>
+</svg>
+```
+
 Decoupling makes weight decay behave as intended (uniform shrinkage independent of gradient scale), which measurably improves generalization and makes the decay hyperparameter tunable independently of the learning rate. That's why **AdamW is the modern default** — the standard optimizer for transformers and most large-scale training. Remembering this distinction ("AdamW decouples weight decay") is a common senior-signal question.
 
 ### Q8. Why is the learning rate the most important hyperparameter?
@@ -1917,6 +2800,47 @@ Because it sets the **step size**, and both failure modes are catastrophic. **To
 - Good -> smooth, fast decrease to a low value.
 - Too low -> smooth but very slow decrease.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Small steps creep, moderate steps reach the minimum, large steps climb the other side and diverge" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Six steps with three learning rates</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M9.6,55.4C9.9,56.6 10.9,60.0 11.6,62.3C12.2,64.5 12.9,66.7 13.6,68.9C14.3,71.1 14.9,73.2 15.6,75.3C16.3,77.4 16.9,79.4 17.6,81.5C18.3,83.5 19.0,85.4 19.6,87.4C20.3,89.3 21.0,91.2 21.6,93.1C22.3,94.9 23.0,96.8 23.7,98.5C24.3,100.3 25.0,102.1 25.7,103.8C26.3,105.5 27.0,107.1 27.7,108.8C28.4,110.4 29.0,112.0 29.7,113.5C30.4,115.1 31.0,116.6 31.7,118.1C32.4,119.5 33.1,121.0 33.7,122.4C34.4,123.7 35.1,125.1 35.7,126.4C36.4,127.7 37.1,129.0 37.8,130.3C38.4,131.5 39.1,132.7 39.8,133.9C40.4,135.0 41.1,136.1 41.8,137.2C42.5,138.3 43.1,139.4 43.8,140.4C44.5,141.4 45.1,142.3 45.8,143.3C46.5,144.2 47.2,145.1 47.8,145.9C48.5,146.8 49.2,147.6 49.9,148.4C50.5,149.2 51.2,149.9 51.9,150.6C52.5,151.3 53.2,151.9 53.9,152.6C54.6,153.2 55.2,153.8 55.9,154.3C56.6,154.8 57.2,155.4 57.9,155.8C58.6,156.3 59.3,156.7 59.9,157.1C60.6,157.5 61.3,157.8 61.9,158.1C62.6,158.5 63.3,158.7 64.0,159.0C64.6,159.2 65.3,159.4 66.0,159.5C66.6,159.7 67.3,159.8 68.0,159.9C68.7,160.0 69.3,160.0 70.0,160.0C70.7,160.0 71.3,160.0 72.0,159.9C72.7,159.8 73.4,159.7 74.0,159.5C74.7,159.4 75.4,159.2 76.0,159.0C76.7,158.7 77.4,158.5 78.1,158.1C78.7,157.8 79.4,157.5 80.1,157.1C80.7,156.7 81.4,156.3 82.1,155.8C82.8,155.4 83.4,154.8 84.1,154.3C84.8,153.8 85.4,153.2 86.1,152.6C86.8,151.9 87.5,151.3 88.1,150.6C88.8,149.9 89.5,149.2 90.2,148.4C90.8,147.6 91.5,146.8 92.2,145.9C92.8,145.1 93.5,144.2 94.2,143.3C94.9,142.3 95.5,141.4 96.2,140.4C96.9,139.4 97.5,138.3 98.2,137.2C98.9,136.1 99.6,135.0 100.2,133.9C100.9,132.7 101.6,131.5 102.2,130.3C102.9,129.0 103.6,127.7 104.3,126.4C104.9,125.1 105.6,123.7 106.3,122.4C106.9,121.0 107.6,119.5 108.3,118.1C109.0,116.6 109.6,115.1 110.3,113.5C111.0,112.0 111.6,110.4 112.3,108.8C113.0,107.1 113.7,105.5 114.3,103.8C115.0,102.1 115.7,100.3 116.3,98.5C117.0,96.8 117.7,94.9 118.4,93.1C119.0,91.2 119.7,89.3 120.4,87.4C121.0,85.4 121.7,83.5 122.4,81.5C123.1,79.4 123.7,77.4 124.4,75.3C125.1,73.2 125.7,71.1 126.4,68.9C127.1,66.7 127.8,64.5 128.4,62.3C129.1,60.0 130.1,56.6 130.4,55.4"/>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Too low</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="17.3,80.5 21.5,92.7 25.4,103.1 29.0,111.8 32.2,119.2 35.3,125.5 38.0,130.8"/>
+  <circle cx="17.3" cy="80.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="21.5" cy="92.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="25.4" cy="103.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="29.0" cy="111.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="32.2" cy="119.2" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="35.3" cy="125.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="38.0" cy="130.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="70" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">creeps</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M139.6,55.4C139.9,56.6 140.9,60.0 141.6,62.3C142.2,64.5 142.9,66.7 143.6,68.9C144.3,71.1 144.9,73.2 145.6,75.3C146.3,77.4 146.9,79.4 147.6,81.5C148.3,83.5 149.0,85.4 149.6,87.4C150.3,89.3 151.0,91.2 151.6,93.1C152.3,94.9 153.0,96.8 153.7,98.5C154.3,100.3 155.0,102.1 155.7,103.8C156.3,105.5 157.0,107.1 157.7,108.8C158.4,110.4 159.0,112.0 159.7,113.5C160.4,115.1 161.0,116.6 161.7,118.1C162.4,119.5 163.1,121.0 163.7,122.4C164.4,123.7 165.1,125.1 165.7,126.4C166.4,127.7 167.1,129.0 167.8,130.3C168.4,131.5 169.1,132.7 169.8,133.9C170.4,135.0 171.1,136.1 171.8,137.2C172.5,138.3 173.1,139.4 173.8,140.4C174.5,141.4 175.1,142.3 175.8,143.3C176.5,144.2 177.2,145.1 177.8,145.9C178.5,146.8 179.2,147.6 179.8,148.4C180.5,149.2 181.2,149.9 181.9,150.6C182.5,151.3 183.2,151.9 183.9,152.6C184.6,153.2 185.2,153.8 185.9,154.3C186.6,154.8 187.2,155.4 187.9,155.8C188.6,156.3 189.3,156.7 189.9,157.1C190.6,157.5 191.3,157.8 191.9,158.1C192.6,158.5 193.3,158.7 194.0,159.0C194.6,159.2 195.3,159.4 196.0,159.5C196.6,159.7 197.3,159.8 198.0,159.9C198.7,160.0 199.3,160.0 200.0,160.0C200.7,160.0 201.3,160.0 202.0,159.9C202.7,159.8 203.4,159.7 204.0,159.5C204.7,159.4 205.4,159.2 206.0,159.0C206.7,158.7 207.4,158.5 208.1,158.1C208.7,157.8 209.4,157.5 210.1,157.1C210.7,156.7 211.4,156.3 212.1,155.8C212.8,155.4 213.4,154.8 214.1,154.3C214.8,153.8 215.4,153.2 216.1,152.6C216.8,151.9 217.5,151.3 218.1,150.6C218.8,149.9 219.5,149.2 220.2,148.4C220.8,147.6 221.5,146.8 222.2,145.9C222.8,145.1 223.5,144.2 224.2,143.3C224.9,142.3 225.5,141.4 226.2,140.4C226.9,139.4 227.5,138.3 228.2,137.2C228.9,136.1 229.6,135.0 230.2,133.9C230.9,132.7 231.6,131.5 232.2,130.3C232.9,129.0 233.6,127.7 234.3,126.4C234.9,125.1 235.6,123.7 236.3,122.4C236.9,121.0 237.6,119.5 238.3,118.1C239.0,116.6 239.6,115.1 240.3,113.5C241.0,112.0 241.6,110.4 242.3,108.8C243.0,107.1 243.7,105.5 244.3,103.8C245.0,102.1 245.7,100.3 246.3,98.5C247.0,96.8 247.7,94.9 248.4,93.1C249.0,91.2 249.7,89.3 250.4,87.4C251.0,85.4 251.7,83.5 252.4,81.5C253.1,79.4 253.7,77.4 254.4,75.3C255.1,73.2 255.7,71.1 256.4,68.9C257.1,66.7 257.8,64.5 258.4,62.3C259.1,60.0 260.1,56.6 260.4,55.4"/>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Good</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="147.3,80.5 181.0,149.7 193.2,158.7 197.5,159.8 199.1,160.0 199.7,160.0 199.9,160.0"/>
+  <circle cx="147.3" cy="80.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="181.0" cy="149.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="193.2" cy="158.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="197.5" cy="159.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="199.1" cy="160.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="199.7" cy="160.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="199.9" cy="160.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">settles fast</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M269.6,55.4C269.9,56.6 270.9,60.0 271.6,62.3C272.2,64.5 272.9,66.7 273.6,68.9C274.3,71.1 274.9,73.2 275.6,75.3C276.3,77.4 276.9,79.4 277.6,81.5C278.3,83.5 279.0,85.4 279.6,87.4C280.3,89.3 281.0,91.2 281.6,93.1C282.3,94.9 283.0,96.8 283.7,98.5C284.3,100.3 285.0,102.1 285.7,103.8C286.3,105.5 287.0,107.1 287.7,108.8C288.4,110.4 289.0,112.0 289.7,113.5C290.4,115.1 291.0,116.6 291.7,118.1C292.4,119.5 293.1,121.0 293.7,122.4C294.4,123.7 295.1,125.1 295.7,126.4C296.4,127.7 297.1,129.0 297.8,130.3C298.4,131.5 299.1,132.7 299.8,133.9C300.4,135.0 301.1,136.1 301.8,137.2C302.5,138.3 303.1,139.4 303.8,140.4C304.5,141.4 305.1,142.3 305.8,143.3C306.5,144.2 307.2,145.1 307.8,145.9C308.5,146.8 309.2,147.6 309.9,148.4C310.5,149.2 311.2,149.9 311.9,150.6C312.5,151.3 313.2,151.9 313.9,152.6C314.6,153.2 315.2,153.8 315.9,154.3C316.6,154.8 317.2,155.4 317.9,155.8C318.6,156.3 319.3,156.7 319.9,157.1C320.6,157.5 321.3,157.8 321.9,158.1C322.6,158.5 323.3,158.7 324.0,159.0C324.6,159.2 325.3,159.4 326.0,159.5C326.6,159.7 327.3,159.8 328.0,159.9C328.7,160.0 329.3,160.0 330.0,160.0C330.7,160.0 331.3,160.0 332.0,159.9C332.7,159.8 333.4,159.7 334.0,159.5C334.7,159.4 335.4,159.2 336.0,159.0C336.7,158.7 337.4,158.5 338.1,158.1C338.7,157.8 339.4,157.5 340.1,157.1C340.7,156.7 341.4,156.3 342.1,155.8C342.8,155.4 343.4,154.8 344.1,154.3C344.8,153.8 345.4,153.2 346.1,152.6C346.8,151.9 347.5,151.3 348.1,150.6C348.8,149.9 349.5,149.2 350.1,148.4C350.8,147.6 351.5,146.8 352.2,145.9C352.8,145.1 353.5,144.2 354.2,143.3C354.9,142.3 355.5,141.4 356.2,140.4C356.9,139.4 357.5,138.3 358.2,137.2C358.9,136.1 359.6,135.0 360.2,133.9C360.9,132.7 361.6,131.5 362.2,130.3C362.9,129.0 363.6,127.7 364.3,126.4C364.9,125.1 365.6,123.7 366.3,122.4C366.9,121.0 367.6,119.5 368.3,118.1C369.0,116.6 369.6,115.1 370.3,113.5C371.0,112.0 371.6,110.4 372.3,108.8C373.0,107.1 373.7,105.5 374.3,103.8C375.0,102.1 375.7,100.3 376.3,98.5C377.0,96.8 377.7,94.9 378.4,93.1C379.0,91.2 379.7,89.3 380.4,87.4C381.0,85.4 381.7,83.5 382.4,81.5C383.1,79.4 383.7,77.4 384.4,75.3C385.1,73.2 385.7,71.1 386.4,68.9C387.1,66.7 387.8,64.5 388.4,62.3C389.1,60.0 390.1,56.6 390.4,55.4"/>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Too high</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="317.0,155.1 346.4,152.3 309.3,147.8 356.0,140.6 297.2,129.2 371.3,111.1 277.9,82.3"/>
+  <circle cx="317.0" cy="155.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="346.4" cy="152.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="309.3" cy="147.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="356.0" cy="140.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="297.2" cy="129.2" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="371.3" cy="111.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="277.9" cy="82.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">overshoots, diverges</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Computed on loss = w^2. Up is a higher loss.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Diverging steps are what turn the loss into NaN.</text>
+</svg>
+```
+
 Practical tools: an **LR range test** (sweep lr up and watch where loss starts dropping vs blowing up), starting from sane defaults (SGD ~0.1, Adam ~3e-4), and using a **schedule** so you don't have to pick one fixed value forever. No other single knob so reliably determines whether training works at all.
 
 ### Q9. What are learning-rate schedules and why use warmup and decay?
@@ -1925,6 +2849,24 @@ A **schedule** varies the learning rate over training instead of holding it fixe
 
 - **Warmup**: start at a very small lr and ramp up over the first few hundred/thousand steps. Early on, the weights (and Adam's moment estimates) are unreliable, so a big step can destabilize training; warming up avoids early divergence. Essential for transformers and large-batch training.
 - **Decay** (after warmup): gradually lower the lr so you take big exploratory steps early and small settling steps late, converging smoothly into a minimum. Variants: **step decay** (drop by a factor at set epochs), **cosine annealing** (smoothly follow a cosine from max to ~0 — very popular), **exponential**, and **linear** decay.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The learning rate climbs in a straight line to its peak and then follows a cosine down to about zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Linear warmup, then cosine decay</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,170.0 376.0,170.0"/>
+  <text x="376" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">training step</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">lr</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,170.0 80.3,56.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M80.3,56.0C81.1,56.0 83.6,56.0 85.2,56.1C86.9,56.1 88.5,56.2 90.2,56.3C91.8,56.4 93.5,56.5 95.1,56.7C96.7,56.9 98.4,57.0 100.0,57.2C101.7,57.5 103.3,57.7 105.0,57.9C106.6,58.2 108.2,58.5 109.9,58.8C111.5,59.1 113.2,59.4 114.8,59.8C116.5,60.1 118.1,60.5 119.7,60.9C121.4,61.3 123.0,61.8 124.7,62.2C126.3,62.7 128.0,63.1 129.6,63.6C131.2,64.1 132.9,64.7 134.5,65.2C136.2,65.7 137.8,66.3 139.5,66.9C141.1,67.5 142.7,68.1 144.4,68.7C146.0,69.3 147.7,70.0 149.3,70.6C151.0,71.3 152.6,72.0 154.2,72.7C155.9,73.4 157.5,74.1 159.2,74.9C160.8,75.6 162.5,76.4 164.1,77.1C165.7,77.9 167.4,78.7 169.0,79.5C170.7,80.3 172.3,81.1 174.0,82.0C175.6,82.8 177.2,83.6 178.9,84.5C180.5,85.4 182.2,86.2 183.8,87.1C185.5,88.0 187.1,88.9 188.7,89.8C190.4,90.7 192.0,91.6 193.7,92.6C195.3,93.5 196.9,94.4 198.6,95.4C200.2,96.3 201.9,97.3 203.5,98.2C205.2,99.2 206.8,100.2 208.4,101.1C210.1,102.1 211.7,103.1 213.4,104.1C215.0,105.1 216.7,106.1 218.3,107.0C219.9,108.0 221.6,109.0 223.2,110.0C224.9,111.0 226.5,112.0 228.2,113.0C229.8,114.0 231.4,115.0 233.1,116.0C234.7,117.0 236.4,118.0 238.0,119.0C239.7,119.9 241.3,120.9 242.9,121.9C244.6,122.9 246.2,123.9 247.9,124.9C249.5,125.8 251.2,126.8 252.8,127.8C254.4,128.7 256.1,129.7 257.7,130.6C259.4,131.6 261.0,132.5 262.7,133.4C264.3,134.4 265.9,135.3 267.6,136.2C269.2,137.1 270.9,138.0 272.5,138.9C274.2,139.8 275.8,140.6 277.4,141.5C279.1,142.4 280.7,143.2 282.4,144.0C284.0,144.9 285.7,145.7 287.3,146.5C288.9,147.3 290.6,148.1 292.2,148.9C293.9,149.6 295.5,150.4 297.2,151.1C298.8,151.9 300.4,152.6 302.1,153.3C303.7,154.0 305.4,154.7 307.0,155.4C308.7,156.0 310.3,156.7 311.9,157.3C313.6,157.9 315.2,158.5 316.9,159.1C318.5,159.7 320.1,160.3 321.8,160.8C323.4,161.3 325.1,161.9 326.7,162.4C328.4,162.9 330.0,163.3 331.6,163.8C333.3,164.2 334.9,164.7 336.6,165.1C338.2,165.5 339.9,165.9 341.5,166.2C343.1,166.6 344.8,166.9 346.4,167.2C348.1,167.5 349.7,167.8 351.4,168.1C353.0,168.3 354.6,168.5 356.3,168.8C357.9,169.0 359.6,169.1 361.2,169.3C362.9,169.5 364.5,169.6 366.1,169.7C367.8,169.8 369.4,169.9 371.1,169.9C372.7,170.0 375.2,170.0 376.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="80.3,170.0 80.3,56.0"/>
+  <text x="88.32" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">warmup ends:</text>
+  <text x="88.32" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">at the peak lr</text>
+  <text x="232" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">big steps: explore</text>
+  <text x="380" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">small steps: settle</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Warmup covers the shaky start, when Adam's estimates are</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unreliable. Its length here is illustrative.</text>
+</svg>
+```
 
 The canonical modern recipe is **linear warmup + cosine decay**. Intuition: big steps early to make fast progress and explore, small steps late to fine-tune and not bounce out of the minimum. A well-chosen schedule often buys a meaningful accuracy improvement over any single fixed rate.
 
@@ -1978,6 +2920,31 @@ Yes — this is a subtle but important point. Two optimizers can both drive the 
 
 - **SGD (with momentum)** tends to find **flatter** minima — regions where the loss is low over a wide neighborhood — which correlate with better generalization. Its gradient noise (from mini-batches) acts as an **implicit regularizer**, biasing it toward simpler, flatter solutions.
 - **Adam** converges fast but can settle into **sharper** minima that fit the training data slightly better while generalizing slightly worse; on some vision benchmarks Adam-trained models test a bit below well-tuned SGD.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The same shift in the weights raises the loss a lot in a sharp minimum and little in a flat one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A sharp minimum and a flat one</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,180.0 384.0,180.0"/>
+  <text x="384" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">weights</text>
+  <text x="30" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M30.0,56.3C30.5,56.3 32.0,56.3 33.0,56.4C33.9,56.4 34.9,56.5 35.9,56.5C36.9,56.6 37.9,56.6 38.9,56.8C39.8,56.9 40.8,57.0 41.8,57.2C42.8,57.3 43.8,57.5 44.8,57.8C45.7,58.1 46.7,58.4 47.7,58.8C48.7,59.2 49.7,59.7 50.6,60.3C51.6,61.0 52.6,61.7 53.6,62.6C54.6,63.5 55.6,64.5 56.6,65.8C57.5,67.1 58.5,68.5 59.5,70.2C60.5,71.8 61.5,73.7 62.4,75.9C63.4,78.0 64.4,80.4 65.4,83.1C66.4,85.7 67.4,88.6 68.3,91.8C69.3,94.9 70.3,98.3 71.3,101.8C72.3,105.3 73.3,109.1 74.2,112.9C75.2,116.7 76.2,120.6 77.2,124.5C78.2,128.3 79.2,132.2 80.2,135.8C81.1,139.5 82.1,143.1 83.1,146.2C84.1,149.4 85.1,152.4 86.0,154.8C87.0,157.2 88.0,159.3 89.0,160.8C90.0,162.3 91.0,163.4 91.9,163.8C92.9,164.3 93.9,164.1 94.9,163.5C95.9,162.8 96.9,161.5 97.9,159.8C98.8,158.2 99.8,155.9 100.8,153.3C101.8,150.8 102.8,147.7 103.8,144.5C104.7,141.3 105.7,137.7 106.7,134.1C107.7,130.6 108.7,126.8 109.6,123.1C110.6,119.4 111.6,115.7 112.6,112.2C113.6,108.6 114.6,105.1 115.5,101.9C116.5,98.7 117.5,95.7 118.5,92.9C119.5,90.1 120.5,87.6 121.5,85.4C122.4,83.1 123.4,81.1 124.4,79.4C125.4,77.6 126.4,76.2 127.4,74.9C128.3,73.7 129.3,72.7 130.3,71.8C131.3,71.0 132.3,70.4 133.2,69.9C134.2,69.4 135.2,69.1 136.2,68.9C137.2,68.7 138.2,68.6 139.2,68.6C140.1,68.6 141.1,68.8 142.1,68.9C143.1,69.1 144.1,69.4 145.0,69.6C146.0,69.9 147.0,70.3 148.0,70.7C149.0,71.1 150.0,71.5 150.9,71.9C151.9,72.4 152.9,72.9 153.9,73.4C154.9,73.9 155.9,74.5 156.8,75.0C157.8,75.6 158.8,76.2 159.8,76.8C160.8,77.4 161.8,78.0 162.8,78.7C163.7,79.3 164.7,80.0 165.7,80.7C166.7,81.4 167.7,82.1 168.7,82.9C169.6,83.6 170.6,84.3 171.6,85.1C172.6,85.9 173.6,86.7 174.6,87.5C175.5,88.3 176.5,89.1 177.5,90.0C178.5,90.8 179.5,91.7 180.5,92.5C181.4,93.4 182.4,94.3 183.4,95.2C184.4,96.1 185.4,97.1 186.3,98.0C187.3,98.9 188.3,99.9 189.3,100.9C190.3,101.8 191.3,102.8 192.2,103.8C193.2,104.8 194.2,105.8 195.2,106.8C196.2,107.8 197.2,108.8 198.2,109.9C199.1,110.9 200.1,111.9 201.1,113.0C202.1,114.0 203.1,115.1 204.0,116.1C205.0,117.2 206.0,118.2 207.0,119.3C208.0,120.3 209.0,121.4 209.9,122.4C210.9,123.5 211.9,124.5 212.9,125.6C213.9,126.6 214.9,127.6 215.8,128.7C216.8,129.7 217.8,130.7 218.8,131.7C219.8,132.7 220.8,133.7 221.8,134.7C222.7,135.7 223.7,136.6 224.7,137.6C225.7,138.5 226.7,139.5 227.7,140.4C228.6,141.3 229.6,142.2 230.6,143.1C231.6,143.9 232.6,144.8 233.5,145.6C234.5,146.4 235.5,147.2 236.5,148.0C237.5,148.7 238.5,149.5 239.4,150.2C240.4,150.9 241.4,151.6 242.4,152.2C243.4,152.8 244.4,153.4 245.3,154.0C246.3,154.6 247.3,155.1 248.3,155.6C249.3,156.1 250.3,156.6 251.2,157.0C252.2,157.4 253.2,157.8 254.2,158.1C255.2,158.5 256.2,158.8 257.1,159.0C258.1,159.3 259.1,159.5 260.1,159.7C261.1,159.8 262.1,160.0 263.1,160.1C264.0,160.1 265.0,160.2 266.0,160.2C267.0,160.2 268.0,160.1 269.0,160.1C269.9,160.0 270.9,159.8 271.9,159.7C272.9,159.5 273.9,159.3 274.9,159.0C275.8,158.8 276.8,158.5 277.8,158.1C278.8,157.8 279.8,157.4 280.8,157.0C281.7,156.6 282.7,156.1 283.7,155.6C284.7,155.1 285.7,154.6 286.7,154.0C287.6,153.4 288.6,152.8 289.6,152.2C290.6,151.6 291.6,150.9 292.6,150.2C293.5,149.5 294.5,148.7 295.5,148.0C296.5,147.2 297.5,146.4 298.4,145.6C299.4,144.8 300.4,143.9 301.4,143.1C302.4,142.2 303.4,141.3 304.3,140.4C305.3,139.5 306.3,138.5 307.3,137.6C308.3,136.6 309.3,135.7 310.2,134.7C311.2,133.7 312.2,132.7 313.2,131.7C314.2,130.7 315.2,129.7 316.1,128.7C317.1,127.6 318.1,126.6 319.1,125.6C320.1,124.5 321.1,123.5 322.1,122.4C323.0,121.4 324.0,120.3 325.0,119.3C326.0,118.2 327.0,117.2 327.9,116.1C328.9,115.1 329.9,114.0 330.9,113.0C331.9,111.9 332.9,110.9 333.8,109.9C334.8,108.8 335.8,107.8 336.8,106.8C337.8,105.8 338.8,104.8 339.8,103.8C340.7,102.8 341.7,101.8 342.7,100.9C343.7,99.9 344.7,98.9 345.7,98.0C346.6,97.1 347.6,96.1 348.6,95.2C349.6,94.3 350.6,93.4 351.6,92.5C352.5,91.7 353.5,90.8 354.5,90.0C355.5,89.1 356.5,88.3 357.4,87.5C358.4,86.7 359.4,85.9 360.4,85.1C361.4,84.3 362.4,83.6 363.4,82.8C364.3,82.1 365.3,81.4 366.3,80.7C367.3,80.0 368.3,79.3 369.2,78.7C370.2,78.0 371.2,77.4 372.2,76.8C373.2,76.2 374.2,75.6 375.2,75.0C376.1,74.4 377.1,73.8 378.1,73.3C379.1,72.8 380.1,72.2 381.1,71.7C382.0,71.2 383.5,70.5 384.0,70.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="92.9,164.1 116.5,164.1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="116.5,164.1 116.5,105.8"/>
+  <path d="M116.5,98.8L120.5,105.8L112.5,105.8Z" fill="var(--accent)"/>
+  <circle cx="92.9" cy="164.1" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="116.5" cy="98.8" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="266.0,160.2 289.6,160.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="289.6,160.2 289.6,152.2"/>
+  <circle cx="266.0" cy="160.2" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="289.6" cy="152.2" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="62" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sharp</text>
+  <text x="266" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">flat</text>
+  <text x="126.46666666666665" y="128" text-anchor="start" font-size="11.5" fill="var(--accent)">big rise</text>
+  <text x="268" y="132" text-anchor="middle" font-size="11.5" fill="var(--accent)">small rise</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. The dashed shift in weights is the same.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SGD tends to find flat minima, Adam can land in sharper ones.</text>
+</svg>
+```
 
 This is why, despite Adam's convenience, competitive image-classification results are often reported with **SGD+momentum**. It's also part of the motivation for **AdamW** (proper weight decay narrows the gap) and for schedules that anneal the lr to zero (settling into flatter regions). The takeaway for an interview: the optimizer is not just a speed knob — it shapes *which* solution you converge to, so "does it generalize?" is a legitimate reason to prefer one over another.
 
@@ -2078,6 +3045,30 @@ Because of **symmetry**. Consider one layer feeding into the next. If all weight
 - Update: they all change by the same amount, so they remain identical after the step. Forever.
 
 A layer of 512 neurons collapses to the expressive power of 1. Random init breaks this: different initial weights → different outputs → different gradients → the neurons diverge and specialize.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="With equal starting weights four neurons follow one line, with random weights they follow four" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equal weights never separate</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All weights equal</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,52.0 14.0,172.0 188.0,172.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,101.7C14.7,101.7 16.9,101.9 18.4,101.8C19.8,101.7 21.3,101.4 22.7,101.2C24.2,101.0 25.6,100.8 27.0,100.7C28.5,100.5 30.0,100.4 31.4,100.3C32.9,100.2 34.3,100.1 35.8,100.0C37.2,100.0 38.6,99.9 40.1,99.8C41.5,99.8 43.0,99.7 44.5,99.7C45.9,99.7 47.4,99.6 48.8,99.6C50.2,99.6 51.7,99.6 53.1,99.5C54.6,99.5 56.0,99.5 57.5,99.5C59.0,99.5 60.4,99.5 61.9,99.5C63.3,99.5 64.7,99.5 66.2,99.5C67.6,99.5 69.1,99.4 70.6,99.4C72.0,99.4 73.5,99.4 74.9,99.4C76.4,99.4 77.8,99.4 79.2,99.4C80.7,99.4 82.2,99.4 83.6,99.4C85.1,99.4 86.5,99.4 88.0,99.4C89.4,99.4 90.8,99.4 92.3,99.4C93.8,99.4 95.2,99.4 96.6,99.4C98.1,99.4 99.5,99.4 101.0,99.4C102.5,99.4 103.9,99.4 105.4,99.4C106.8,99.4 108.2,99.5 109.7,99.5C111.2,99.5 112.6,99.5 114.0,99.5C115.5,99.5 116.9,99.5 118.4,99.5C119.8,99.5 121.3,99.5 122.8,99.5C124.2,99.5 125.7,99.5 127.1,99.5C128.6,99.5 130.0,99.5 131.4,99.5C132.9,99.5 134.4,99.5 135.8,99.5C137.2,99.5 138.7,99.5 140.1,99.5C141.6,99.5 143.1,99.5 144.5,99.5C145.9,99.5 147.4,99.5 148.8,99.5C150.3,99.5 151.8,99.5 153.2,99.5C154.7,99.5 156.1,99.5 157.5,99.5C159.0,99.5 160.4,99.5 161.9,99.5C163.4,99.5 164.8,99.5 166.2,99.5C167.7,99.5 169.1,99.5 170.6,99.5C172.1,99.5 173.5,99.5 175.0,99.5C176.4,99.5 177.8,99.5 179.3,99.5C180.7,99.5 182.2,99.5 183.7,99.5C185.1,99.5 187.3,99.5 188.0,99.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,101.7C14.7,101.7 16.9,101.9 18.4,101.8C19.8,101.7 21.3,101.4 22.7,101.2C24.2,101.0 25.6,100.8 27.0,100.7C28.5,100.5 30.0,100.4 31.4,100.3C32.9,100.2 34.3,100.1 35.8,100.0C37.2,100.0 38.6,99.9 40.1,99.8C41.5,99.8 43.0,99.7 44.5,99.7C45.9,99.7 47.4,99.6 48.8,99.6C50.2,99.6 51.7,99.6 53.1,99.5C54.6,99.5 56.0,99.5 57.5,99.5C59.0,99.5 60.4,99.5 61.9,99.5C63.3,99.5 64.7,99.5 66.2,99.5C67.6,99.5 69.1,99.4 70.6,99.4C72.0,99.4 73.5,99.4 74.9,99.4C76.4,99.4 77.8,99.4 79.2,99.4C80.7,99.4 82.2,99.4 83.6,99.4C85.1,99.4 86.5,99.4 88.0,99.4C89.4,99.4 90.8,99.4 92.3,99.4C93.8,99.4 95.2,99.4 96.6,99.4C98.1,99.4 99.5,99.4 101.0,99.4C102.5,99.4 103.9,99.4 105.4,99.4C106.8,99.4 108.2,99.5 109.7,99.5C111.2,99.5 112.6,99.5 114.0,99.5C115.5,99.5 116.9,99.5 118.4,99.5C119.8,99.5 121.3,99.5 122.8,99.5C124.2,99.5 125.7,99.5 127.1,99.5C128.6,99.5 130.0,99.5 131.4,99.5C132.9,99.5 134.4,99.5 135.8,99.5C137.2,99.5 138.7,99.5 140.1,99.5C141.6,99.5 143.1,99.5 144.5,99.5C145.9,99.5 147.4,99.5 148.8,99.5C150.3,99.5 151.8,99.5 153.2,99.5C154.7,99.5 156.1,99.5 157.5,99.5C159.0,99.5 160.4,99.5 161.9,99.5C163.4,99.5 164.8,99.5 166.2,99.5C167.7,99.5 169.1,99.5 170.6,99.5C172.1,99.5 173.5,99.5 175.0,99.5C176.4,99.5 177.8,99.5 179.3,99.5C180.7,99.5 182.2,99.5 183.7,99.5C185.1,99.5 187.3,99.5 188.0,99.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,101.7C14.7,101.7 16.9,101.9 18.4,101.8C19.8,101.7 21.3,101.4 22.7,101.2C24.2,101.0 25.6,100.8 27.0,100.7C28.5,100.5 30.0,100.4 31.4,100.3C32.9,100.2 34.3,100.1 35.8,100.0C37.2,100.0 38.6,99.9 40.1,99.8C41.5,99.8 43.0,99.7 44.5,99.7C45.9,99.7 47.4,99.6 48.8,99.6C50.2,99.6 51.7,99.6 53.1,99.5C54.6,99.5 56.0,99.5 57.5,99.5C59.0,99.5 60.4,99.5 61.9,99.5C63.3,99.5 64.7,99.5 66.2,99.5C67.6,99.5 69.1,99.4 70.6,99.4C72.0,99.4 73.5,99.4 74.9,99.4C76.4,99.4 77.8,99.4 79.2,99.4C80.7,99.4 82.2,99.4 83.6,99.4C85.1,99.4 86.5,99.4 88.0,99.4C89.4,99.4 90.8,99.4 92.3,99.4C93.8,99.4 95.2,99.4 96.6,99.4C98.1,99.4 99.5,99.4 101.0,99.4C102.5,99.4 103.9,99.4 105.4,99.4C106.8,99.4 108.2,99.5 109.7,99.5C111.2,99.5 112.6,99.5 114.0,99.5C115.5,99.5 116.9,99.5 118.4,99.5C119.8,99.5 121.3,99.5 122.8,99.5C124.2,99.5 125.7,99.5 127.1,99.5C128.6,99.5 130.0,99.5 131.4,99.5C132.9,99.5 134.4,99.5 135.8,99.5C137.2,99.5 138.7,99.5 140.1,99.5C141.6,99.5 143.1,99.5 144.5,99.5C145.9,99.5 147.4,99.5 148.8,99.5C150.3,99.5 151.8,99.5 153.2,99.5C154.7,99.5 156.1,99.5 157.5,99.5C159.0,99.5 160.4,99.5 161.9,99.5C163.4,99.5 164.8,99.5 166.2,99.5C167.7,99.5 169.1,99.5 170.6,99.5C172.1,99.5 173.5,99.5 175.0,99.5C176.4,99.5 177.8,99.5 179.3,99.5C180.7,99.5 182.2,99.5 183.7,99.5C185.1,99.5 187.3,99.5 188.0,99.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,101.7C14.7,101.7 16.9,101.9 18.4,101.8C19.8,101.7 21.3,101.4 22.7,101.2C24.2,101.0 25.6,100.8 27.0,100.7C28.5,100.5 30.0,100.4 31.4,100.3C32.9,100.2 34.3,100.1 35.8,100.0C37.2,100.0 38.6,99.9 40.1,99.8C41.5,99.8 43.0,99.7 44.5,99.7C45.9,99.7 47.4,99.6 48.8,99.6C50.2,99.6 51.7,99.6 53.1,99.5C54.6,99.5 56.0,99.5 57.5,99.5C59.0,99.5 60.4,99.5 61.9,99.5C63.3,99.5 64.7,99.5 66.2,99.5C67.6,99.5 69.1,99.4 70.6,99.4C72.0,99.4 73.5,99.4 74.9,99.4C76.4,99.4 77.8,99.4 79.2,99.4C80.7,99.4 82.2,99.4 83.6,99.4C85.1,99.4 86.5,99.4 88.0,99.4C89.4,99.4 90.8,99.4 92.3,99.4C93.8,99.4 95.2,99.4 96.6,99.4C98.1,99.4 99.5,99.4 101.0,99.4C102.5,99.4 103.9,99.4 105.4,99.4C106.8,99.4 108.2,99.5 109.7,99.5C111.2,99.5 112.6,99.5 114.0,99.5C115.5,99.5 116.9,99.5 118.4,99.5C119.8,99.5 121.3,99.5 122.8,99.5C124.2,99.5 125.7,99.5 127.1,99.5C128.6,99.5 130.0,99.5 131.4,99.5C132.9,99.5 134.4,99.5 135.8,99.5C137.2,99.5 138.7,99.5 140.1,99.5C141.6,99.5 143.1,99.5 144.5,99.5C145.9,99.5 147.4,99.5 148.8,99.5C150.3,99.5 151.8,99.5 153.2,99.5C154.7,99.5 156.1,99.5 157.5,99.5C159.0,99.5 160.4,99.5 161.9,99.5C163.4,99.5 164.8,99.5 166.2,99.5C167.7,99.5 169.1,99.5 170.6,99.5C172.1,99.5 173.5,99.5 175.0,99.5C176.4,99.5 177.8,99.5 179.3,99.5C180.7,99.5 182.2,99.5 183.7,99.5C185.1,99.5 187.3,99.5 188.0,99.5"/>
+  <text x="101" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training steps</text>
+  <text x="101" y="206" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4 neurons, 1 line</text>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Random weights</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,52.0 212.0,172.0 386.0,172.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,111.5C212.7,111.5 214.9,111.7 216.3,111.8C217.8,111.8 219.2,111.8 220.7,111.8C222.1,111.8 223.6,111.8 225.1,111.8C226.5,111.8 228.0,111.8 229.4,111.8C230.8,111.8 232.3,111.8 233.8,111.8C235.2,111.8 236.7,111.8 238.1,111.8C239.5,111.8 241.0,111.8 242.4,111.8C243.9,111.8 245.4,111.8 246.8,111.8C248.2,111.8 249.7,111.8 251.2,111.8C252.6,111.8 254.1,111.8 255.5,111.8C256.9,111.8 258.4,111.8 259.9,111.8C261.3,111.8 262.8,111.8 264.2,111.8C265.6,111.8 267.1,111.8 268.6,111.8C270.0,111.8 271.4,111.8 272.9,111.8C274.3,111.8 275.8,111.8 277.2,111.8C278.7,111.8 280.2,111.8 281.6,111.8C283.1,111.8 284.5,111.8 285.9,111.8C287.4,111.8 288.9,111.8 290.3,111.8C291.8,111.8 293.2,111.8 294.6,111.8C296.1,111.8 297.6,111.8 299.0,111.8C300.4,111.8 301.9,111.8 303.4,111.8C304.8,111.8 306.2,111.8 307.7,111.8C309.1,111.8 310.6,111.8 312.1,111.8C313.5,111.8 314.9,111.8 316.4,111.8C317.8,111.8 319.3,111.8 320.8,111.8C322.2,111.8 323.7,111.8 325.1,111.8C326.6,111.8 328.0,111.8 329.4,111.8C330.9,111.8 332.4,111.8 333.8,111.8C335.2,111.8 336.7,111.8 338.1,111.8C339.6,111.8 341.1,111.8 342.5,111.8C343.9,111.8 345.4,111.8 346.9,111.8C348.3,111.8 349.8,111.8 351.2,111.8C352.7,111.8 354.1,111.8 355.5,111.8C357.0,111.8 358.4,111.8 359.9,111.8C361.3,111.8 362.8,111.8 364.2,111.8C365.7,111.8 367.2,111.8 368.6,111.8C370.1,111.8 371.5,111.8 373.0,111.8C374.4,111.8 375.8,111.8 377.3,111.8C378.7,111.8 380.2,111.8 381.6,111.8C383.1,111.8 385.3,111.8 386.0,111.8"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,127.8C212.7,127.3 214.9,125.3 216.3,124.7C217.8,124.2 219.2,124.5 220.7,124.5C222.1,124.4 223.6,124.4 225.1,124.4C226.5,124.4 228.0,124.4 229.4,124.4C230.8,124.4 232.3,124.4 233.8,124.3C235.2,124.3 236.7,124.3 238.1,124.3C239.5,124.3 241.0,124.3 242.4,124.3C243.9,124.3 245.4,124.3 246.8,124.2C248.2,124.2 249.7,124.2 251.2,124.2C252.6,124.2 254.1,124.2 255.5,124.2C256.9,124.2 258.4,124.2 259.9,124.1C261.3,124.1 262.8,124.1 264.2,124.1C265.6,124.1 267.1,124.1 268.6,124.1C270.0,124.1 271.4,124.1 272.9,124.1C274.3,124.1 275.8,124.0 277.2,124.0C278.7,124.0 280.2,124.0 281.6,124.0C283.1,124.0 284.5,124.0 285.9,124.0C287.4,124.0 288.9,124.0 290.3,124.0C291.8,123.9 293.2,123.9 294.6,123.9C296.1,123.9 297.6,123.9 299.0,123.9C300.4,123.9 301.9,123.9 303.4,123.9C304.8,123.9 306.2,123.9 307.7,123.9C309.1,123.9 310.6,123.8 312.1,123.8C313.5,123.8 314.9,123.8 316.4,123.8C317.8,123.8 319.3,123.8 320.8,123.8C322.2,123.8 323.7,123.8 325.1,123.8C326.6,123.8 328.0,123.8 329.4,123.8C330.9,123.7 332.4,123.7 333.8,123.7C335.2,123.7 336.7,123.7 338.1,123.7C339.6,123.7 341.1,123.7 342.5,123.7C343.9,123.7 345.4,123.7 346.9,123.7C348.3,123.7 349.8,123.7 351.2,123.7C352.7,123.7 354.1,123.6 355.5,123.6C357.0,123.6 358.4,123.6 359.9,123.6C361.3,123.6 362.8,123.6 364.2,123.6C365.7,123.6 367.2,123.6 368.6,123.6C370.1,123.6 371.5,123.6 373.0,123.6C374.4,123.6 375.8,123.6 377.3,123.6C378.7,123.6 380.2,123.5 381.6,123.5C383.1,123.5 385.3,123.5 386.0,123.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,117.1C212.7,115.7 214.9,110.4 216.3,108.9C217.8,107.3 219.2,108.2 220.7,108.0C222.1,107.9 223.6,107.9 225.1,107.9C226.5,107.8 228.0,107.8 229.4,107.8C230.8,107.8 232.3,107.7 233.8,107.7C235.2,107.7 236.7,107.7 238.1,107.6C239.5,107.6 241.0,107.6 242.4,107.5C243.9,107.5 245.4,107.5 246.8,107.5C248.2,107.4 249.7,107.4 251.2,107.4C252.6,107.4 254.1,107.3 255.5,107.3C256.9,107.3 258.4,107.3 259.9,107.2C261.3,107.2 262.8,107.2 264.2,107.2C265.6,107.2 267.1,107.1 268.6,107.1C270.0,107.1 271.4,107.1 272.9,107.0C274.3,107.0 275.8,107.0 277.2,107.0C278.7,107.0 280.2,106.9 281.6,106.9C283.1,106.9 284.5,106.9 285.9,106.9C287.4,106.8 288.9,106.8 290.3,106.8C291.8,106.8 293.2,106.8 294.6,106.7C296.1,106.7 297.6,106.7 299.0,106.7C300.4,106.7 301.9,106.6 303.4,106.6C304.8,106.6 306.2,106.6 307.7,106.6C309.1,106.5 310.6,106.5 312.1,106.5C313.5,106.5 314.9,106.5 316.4,106.5C317.8,106.4 319.3,106.4 320.8,106.4C322.2,106.4 323.7,106.4 325.1,106.3C326.6,106.3 328.0,106.3 329.4,106.3C330.9,106.3 332.4,106.3 333.8,106.2C335.2,106.2 336.7,106.2 338.1,106.2C339.6,106.2 341.1,106.2 342.5,106.2C343.9,106.1 345.4,106.1 346.9,106.1C348.3,106.1 349.8,106.1 351.2,106.1C352.7,106.0 354.1,106.0 355.5,106.0C357.0,106.0 358.4,106.0 359.9,106.0C361.3,106.0 362.8,105.9 364.2,105.9C365.7,105.9 367.2,105.9 368.6,105.9C370.1,105.9 371.5,105.9 373.0,105.8C374.4,105.8 375.8,105.8 377.3,105.8C378.7,105.8 380.2,105.8 381.6,105.8C383.1,105.8 385.3,105.7 386.0,105.7"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,82.8C212.7,82.8 214.9,82.5 216.3,82.4C217.8,82.3 219.2,82.3 220.7,82.4C222.1,82.4 223.6,82.4 225.1,82.4C226.5,82.5 228.0,82.5 229.4,82.6C230.8,82.6 232.3,82.6 233.8,82.7C235.2,82.7 236.7,82.7 238.1,82.8C239.5,82.8 241.0,82.8 242.4,82.9C243.9,82.9 245.4,82.9 246.8,82.9C248.2,83.0 249.7,83.0 251.2,83.0C252.6,83.1 254.1,83.1 255.5,83.1C256.9,83.2 258.4,83.2 259.9,83.2C261.3,83.3 262.8,83.3 264.2,83.3C265.6,83.3 267.1,83.4 268.6,83.4C270.0,83.4 271.4,83.5 272.9,83.5C274.3,83.5 275.8,83.5 277.2,83.6C278.7,83.6 280.2,83.6 281.6,83.6C283.1,83.7 284.5,83.7 285.9,83.7C287.4,83.7 288.9,83.8 290.3,83.8C291.8,83.8 293.2,83.9 294.6,83.9C296.1,83.9 297.6,83.9 299.0,84.0C300.4,84.0 301.9,84.0 303.4,84.0C304.8,84.0 306.2,84.1 307.7,84.1C309.1,84.1 310.6,84.1 312.1,84.2C313.5,84.2 314.9,84.2 316.4,84.2C317.8,84.3 319.3,84.3 320.8,84.3C322.2,84.3 323.7,84.4 325.1,84.4C326.6,84.4 328.0,84.4 329.4,84.4C330.9,84.5 332.4,84.5 333.8,84.5C335.2,84.5 336.7,84.5 338.1,84.6C339.6,84.6 341.1,84.6 342.5,84.6C343.9,84.7 345.4,84.7 346.9,84.7C348.3,84.7 349.8,84.7 351.2,84.8C352.7,84.8 354.1,84.8 355.5,84.8C357.0,84.8 358.4,84.9 359.9,84.9C361.3,84.9 362.8,84.9 364.2,84.9C365.7,85.0 367.2,85.0 368.6,85.0C370.1,85.0 371.5,85.0 373.0,85.0C374.4,85.1 375.8,85.1 377.3,85.1C378.7,85.1 380.2,85.1 381.6,85.2C383.1,85.2 385.3,85.2 386.0,85.2"/>
+  <text x="299" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training steps</text>
+  <text x="299" y="206" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4 neurons, 4 lines</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One weight of each hidden neuron, from a small trained net.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same output, same gradient, same update, forever.</text>
+</svg>
+```
 
 **Biases can be zero** because the *weights* are already random — the neurons are distinguished by their weight rows, so there is no symmetry left for a zero bias to preserve. (One common exception: ReLU nets sometimes use a small positive bias to reduce dead units, but zero is fine and standard.)
 
@@ -2189,6 +3180,30 @@ torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 optimizer.step()
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Clipping by norm shortens the gradient but keeps its direction, clipping by value changes the direction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clip by norm, clip by value</text>
+  <text x="101" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">By norm</text>
+  <circle cx="58" cy="136" r="40" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="58.0,136.0 171.5,90.6"/>
+  <path d="M178.0,88.0L173.0,94.3L170.0,86.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="58.0,136.0 88.6,123.7"/>
+  <path d="M95.1,121.1L90.1,127.5L87.2,120.0Z" fill="var(--accent)"/>
+  <text x="178.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g</text>
+  <text x="101" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">same direction</text>
+  <text x="299" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">By value</text>
+  <rect x="216" y="96" width="80" height="80" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,136.0 369.5,90.6"/>
+  <path d="M376.0,88.0L371.0,94.3L368.0,86.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,136.0 291.1,100.9"/>
+  <path d="M296.0,96.0L293.9,103.8L288.2,98.1Z" fill="var(--accent)"/>
+  <text x="376.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g</text>
+  <text x="299" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">direction changed</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: the raw gradient. Shaded: the allowed region.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Clipping bounds explosion; it cannot revive a vanished gradient.</text>
+</svg>
+```
+
 **Clip by value** clamps each component to [-c, c] instead; less common because it distorts direction.
 
 Use it whenever gradients can spike — the canonical case is **RNNs/LSTMs** over long sequences (repeated `W_h` multiplication) and transformer training, where a norm cap of ~1.0 is standard. It's a targeted fix for *exploding* gradients; it does nothing for vanishing (you can't un-shrink a zero by clipping).
@@ -2221,6 +3236,39 @@ So: weights random and fan-scaled, biases zero by default, with a couple of well
 Read the **loss vs step** (and the train-vs-validation gap):
 
 **Healthy** — loss drops fast early, then decelerates and flattens into a smooth asymptote; validation tracks training with a modest, stable gap.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Six small loss curves: healthy, flat, diverging, stuck high, overfitting and noisy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading a loss curve</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="10.0,48.0 10.0,122.0 126.0,122.0"/>
+  <text x="68" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Healthy</text>
+  <text x="68" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fast, then level</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M10.0,53.6C10.6,55.2 12.6,60.1 13.9,63.0C15.2,65.9 16.4,68.5 17.7,70.9C19.0,73.4 20.3,75.6 21.6,77.7C22.9,79.8 24.2,81.6 25.5,83.4C26.8,85.1 28.0,86.7 29.3,88.2C30.6,89.7 31.9,91.0 33.2,92.3C34.5,93.5 35.8,94.7 37.1,95.7C38.4,96.8 39.6,97.8 40.9,98.7C42.2,99.6 43.5,100.4 44.8,101.1C46.1,101.9 47.4,102.6 48.7,103.2C50.0,103.9 51.2,104.5 52.5,105.0C53.8,105.6 55.1,106.1 56.4,106.5C57.7,107.0 59.0,107.4 60.3,107.8C61.6,108.2 62.8,108.5 64.1,108.9C65.4,109.2 66.7,109.5 68.0,109.8C69.3,110.1 70.6,110.3 71.9,110.5C73.2,110.8 74.4,111.0 75.7,111.2C77.0,111.4 78.3,111.6 79.6,111.8C80.9,111.9 82.2,112.1 83.5,112.2C84.8,112.4 86.0,112.5 87.3,112.6C88.6,112.7 89.9,112.8 91.2,113.0C92.5,113.1 93.8,113.1 95.1,113.2C96.4,113.3 97.6,113.4 98.9,113.5C100.2,113.5 101.5,113.6 102.8,113.7C104.1,113.7 105.4,113.8 106.7,113.9C108.0,113.9 109.2,114.0 110.5,114.0C111.8,114.0 113.1,114.1 114.4,114.1C115.7,114.2 117.0,114.2 118.3,114.2C119.6,114.3 120.8,114.3 122.1,114.3C123.4,114.3 125.4,114.4 126.0,114.4"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M10.0,53.6C10.6,55.0 12.6,59.3 13.9,61.8C15.2,64.4 16.4,66.7 17.7,68.8C19.0,71.0 20.3,72.9 21.6,74.8C22.9,76.6 24.2,78.3 25.5,79.8C26.8,81.4 28.0,82.8 29.3,84.1C30.6,85.4 31.9,86.6 33.2,87.8C34.5,88.9 35.8,89.9 37.1,90.9C38.4,91.8 39.6,92.7 40.9,93.5C42.2,94.3 43.5,95.0 44.8,95.7C46.1,96.4 47.4,97.1 48.7,97.6C50.0,98.2 51.2,98.8 52.5,99.3C53.8,99.8 55.1,100.2 56.4,100.6C57.7,101.0 59.0,101.4 60.3,101.8C61.6,102.1 62.8,102.5 64.1,102.8C65.4,103.1 66.7,103.4 68.0,103.6C69.3,103.9 70.6,104.1 71.9,104.3C73.2,104.6 74.4,104.8 75.7,104.9C77.0,105.1 78.3,105.3 79.6,105.5C80.9,105.6 82.2,105.8 83.5,105.9C84.8,106.0 86.0,106.1 87.3,106.3C88.6,106.4 89.9,106.5 91.2,106.6C92.5,106.7 93.8,106.8 95.1,106.8C96.4,106.9 97.6,107.0 98.9,107.1C100.2,107.1 101.5,107.2 102.8,107.3C104.1,107.3 105.4,107.4 106.7,107.4C108.0,107.5 109.2,107.5 110.5,107.6C111.8,107.6 113.1,107.6 114.4,107.7C115.7,107.7 117.0,107.7 118.3,107.8C119.6,107.8 120.8,107.8 122.1,107.9C123.4,107.9 125.4,107.9 126.0,107.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="141.0,48.0 141.0,122.0 257.0,122.0"/>
+  <text x="199" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flat</text>
+  <text x="199" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">LR too small, or a bug</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M141.0,57.2C141.6,57.2 143.6,57.2 144.9,57.2C146.2,57.2 147.4,57.2 148.7,57.2C150.0,57.2 151.3,57.2 152.6,57.2C153.9,57.2 155.2,57.2 156.5,57.2C157.8,57.2 159.0,57.2 160.3,57.2C161.6,57.2 162.9,57.2 164.2,57.2C165.5,57.2 166.8,57.2 168.1,57.2C169.4,57.2 170.6,57.2 171.9,57.2C173.2,57.2 174.5,57.2 175.8,57.2C177.1,57.2 178.4,57.2 179.7,57.2C181.0,57.2 182.2,57.2 183.5,57.2C184.8,57.2 186.1,57.2 187.4,57.2C188.7,57.2 190.0,57.2 191.3,57.2C192.6,57.2 193.8,57.2 195.1,57.2C196.4,57.2 197.7,57.2 199.0,57.2C200.3,57.2 201.6,57.2 202.9,57.2C204.2,57.2 205.4,57.2 206.7,57.2C208.0,57.2 209.3,57.2 210.6,57.2C211.9,57.2 213.2,57.2 214.5,57.2C215.8,57.2 217.0,57.2 218.3,57.2C219.6,57.2 220.9,57.2 222.2,57.2C223.5,57.2 224.8,57.2 226.1,57.2C227.4,57.2 228.6,57.2 229.9,57.2C231.2,57.2 232.5,57.2 233.8,57.2C235.1,57.2 236.4,57.2 237.7,57.2C239.0,57.2 240.2,57.2 241.5,57.2C242.8,57.2 244.1,57.2 245.4,57.2C246.7,57.2 248.0,57.2 249.3,57.2C250.6,57.2 251.8,57.2 253.1,57.2C254.4,57.2 256.4,57.2 257.0,57.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,48.0 272.0,122.0 388.0,122.0"/>
+  <text x="330" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rises</text>
+  <text x="330" y="139" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">LR too high</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M272.0,101.1C272.6,101.1 274.6,100.9 275.9,100.8C277.2,100.7 278.4,100.6 279.7,100.5C281.0,100.4 282.3,100.3 283.6,100.2C284.9,100.0 286.2,99.9 287.5,99.8C288.8,99.6 290.0,99.5 291.3,99.3C292.6,99.2 293.9,99.0 295.2,98.9C296.5,98.7 297.8,98.5 299.1,98.3C300.4,98.2 301.6,98.0 302.9,97.8C304.2,97.6 305.5,97.3 306.8,97.1C308.1,96.9 309.4,96.7 310.7,96.4C312.0,96.2 313.2,95.9 314.5,95.7C315.8,95.4 317.1,95.1 318.4,94.8C319.7,94.5 321.0,94.2 322.3,93.9C323.6,93.6 324.8,93.2 326.1,92.9C327.4,92.5 328.7,92.1 330.0,91.7C331.3,91.3 332.6,90.9 333.9,90.5C335.2,90.0 336.4,89.6 337.7,89.1C339.0,88.6 340.3,88.1 341.6,87.6C342.9,87.1 344.2,86.5 345.5,85.9C346.8,85.3 348.0,84.7 349.3,84.1C350.6,83.4 351.9,82.8 353.2,82.1C354.5,81.4 355.8,80.6 357.1,79.8C358.4,79.1 359.6,78.3 360.9,77.4C362.2,76.5 363.5,75.6 364.8,74.7C366.1,73.7 367.4,72.8 368.7,71.7C370.0,70.7 371.2,69.6 372.5,68.4C373.8,67.3 375.1,66.1 376.4,64.8C377.7,63.6 379.0,62.3 380.3,60.9C381.6,59.5 382.8,58.0 384.1,56.5C385.4,54.9 387.4,52.5 388.0,51.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="10.0,174.0 10.0,248.0 126.0,248.0"/>
+  <text x="68" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stuck high</text>
+  <text x="68" y="265" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">underfitting</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M10.0,179.6C10.6,180.6 12.6,184.0 13.9,185.8C15.2,187.7 16.4,189.2 17.7,190.6C19.0,192.0 20.3,193.2 21.6,194.3C22.9,195.3 24.2,196.2 25.5,197.1C26.8,197.9 28.0,198.6 29.3,199.2C30.6,199.8 31.9,200.4 33.2,200.9C34.5,201.3 35.8,201.7 37.1,202.1C38.4,202.5 39.6,202.8 40.9,203.1C42.2,203.4 43.5,203.6 44.8,203.8C46.1,204.0 47.4,204.2 48.7,204.4C50.0,204.6 51.2,204.7 52.5,204.8C53.8,204.9 55.1,205.1 56.4,205.2C57.7,205.3 59.0,205.3 60.3,205.4C61.6,205.5 62.8,205.5 64.1,205.6C65.4,205.7 66.7,205.7 68.0,205.8C69.3,205.8 70.6,205.8 71.9,205.9C73.2,205.9 74.4,205.9 75.7,206.0C77.0,206.0 78.3,206.0 79.6,206.0C80.9,206.0 82.2,206.1 83.5,206.1C84.8,206.1 86.0,206.1 87.3,206.1C88.6,206.1 89.9,206.1 91.2,206.1C92.5,206.2 93.8,206.2 95.1,206.2C96.4,206.2 97.6,206.2 98.9,206.2C100.2,206.2 101.5,206.2 102.8,206.2C104.1,206.2 105.4,206.2 106.7,206.2C108.0,206.2 109.2,206.2 110.5,206.2C111.8,206.2 113.1,206.2 114.4,206.2C115.7,206.2 117.0,206.2 118.3,206.2C119.6,206.2 120.8,206.2 122.1,206.2C123.4,206.2 125.4,206.2 126.0,206.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="141.0,174.0 141.0,248.0 257.0,248.0"/>
+  <text x="199" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Overfitting</text>
+  <text x="199" y="265" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">train falls, val rises</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M141.0,179.6C141.6,181.2 143.6,186.1 144.9,189.0C146.2,191.9 147.4,194.5 148.7,196.9C150.0,199.4 151.3,201.6 152.6,203.7C153.9,205.8 155.2,207.6 156.5,209.4C157.8,211.1 159.0,212.7 160.3,214.2C161.6,215.7 162.9,217.0 164.2,218.3C165.5,219.5 166.8,220.7 168.1,221.7C169.4,222.8 170.6,223.8 171.9,224.7C173.2,225.6 174.5,226.4 175.8,227.1C177.1,227.9 178.4,228.6 179.7,229.2C181.0,229.9 182.2,230.5 183.5,231.0C184.8,231.6 186.1,232.1 187.4,232.5C188.7,233.0 190.0,233.4 191.3,233.8C192.6,234.2 193.8,234.5 195.1,234.9C196.4,235.2 197.7,235.5 199.0,235.8C200.3,236.1 201.6,236.3 202.9,236.5C204.2,236.8 205.4,237.0 206.7,237.2C208.0,237.4 209.3,237.6 210.6,237.8C211.9,237.9 213.2,238.1 214.5,238.2C215.8,238.4 217.0,238.5 218.3,238.6C219.6,238.7 220.9,238.8 222.2,239.0C223.5,239.1 224.8,239.1 226.1,239.2C227.4,239.3 228.6,239.4 229.9,239.5C231.2,239.5 232.5,239.6 233.8,239.7C235.1,239.7 236.4,239.8 237.7,239.9C239.0,239.9 240.2,240.0 241.5,240.0C242.8,240.0 244.1,240.1 245.4,240.1C246.7,240.2 248.0,240.2 249.3,240.2C250.6,240.3 251.8,240.3 253.1,240.3C254.4,240.3 256.4,240.4 257.0,240.4"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" d="M141.0,175.3C141.6,176.8 143.6,181.8 144.9,184.7C146.2,187.6 147.4,190.2 148.7,192.6C150.0,195.1 151.3,197.3 152.6,199.4C153.9,201.4 155.2,203.3 156.5,205.1C157.8,206.8 159.0,208.4 160.3,209.9C161.6,211.4 162.9,212.7 164.2,214.0C165.5,215.2 166.8,216.4 168.1,217.4C169.4,218.5 170.6,219.4 171.9,220.2C173.2,221.0 174.5,221.5 175.8,222.1C177.1,222.6 178.4,223.1 179.7,223.5C181.0,223.9 182.2,224.2 183.5,224.5C184.8,224.8 186.1,225.0 187.4,225.1C188.7,225.3 190.0,225.4 191.3,225.5C192.6,225.6 193.8,225.6 195.1,225.6C196.4,225.6 197.7,225.6 199.0,225.5C200.3,225.5 201.6,225.4 202.9,225.2C204.2,225.1 205.4,225.0 206.7,224.8C208.0,224.6 209.3,224.4 210.6,224.2C211.9,224.0 213.2,223.8 214.5,223.6C215.8,223.3 217.0,223.0 218.3,222.8C219.6,222.5 220.9,222.2 222.2,221.9C223.5,221.6 224.8,221.3 226.1,220.9C227.4,220.6 228.6,220.3 229.9,219.9C231.2,219.5 232.5,219.2 233.8,218.8C235.1,218.4 236.4,218.1 237.7,217.7C239.0,217.3 240.2,216.9 241.5,216.5C242.8,216.1 244.1,215.7 245.4,215.2C246.7,214.8 248.0,214.4 249.3,214.0C250.6,213.5 251.8,213.1 253.1,212.6C254.4,212.2 256.4,211.5 257.0,211.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,174.0 272.0,248.0 388.0,248.0"/>
+  <text x="330" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Noisy</text>
+  <text x="330" y="265" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">LR high, batch small</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.0,189.6 275.4,198.8 278.8,199.1 282.2,208.6 285.6,214.5 289.1,212.0 292.5,205.5 295.9,210.5 299.3,213.5 302.7,225.8 306.1,221.7 309.5,228.1 312.9,231.3 316.4,233.7 319.8,232.7 323.2,220.2 326.6,222.8 330.0,223.8 333.4,224.5 336.8,236.3 340.2,234.6 343.6,229.0 347.1,227.3 350.5,225.3 353.9,225.0 357.3,240.1 360.7,230.5 364.1,229.5 367.5,232.7 370.9,238.9 374.4,233.5 377.8,240.8 381.2,225.0 384.6,226.4 388.0,232.4"/>
+  <text x="200" y="288" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Loss against step, illustrative. Dashed: validation loss.</text>
+</svg>
+```
 
 **Sick patterns and their usual causes:**
 
@@ -2273,6 +3321,31 @@ Caveat worth stating in an interview: later work argued the *real* reason BatchN
 | Large random (e.g. N(0, 1)) | fixed large | activations grow → **exploding**, NaN |
 | Xavier `2/(fan_in+fan_out)` | fan-based | designed for tanh; on ReLU it under-scales (ignores the half-zeroing) → activations gradually shrink with depth |
 | **He `2/fan_in`** | fan-based, ×2 | tuned for ReLU's half-rectification → **variance preserved**, deep net trains |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Only He initialization keeps the activation variance level, Xavier shrinks slowly and fixed scales vanish or explode fast" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signal size through 30 ReLU layers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,44.0 52.0,202.0 376.0,202.0"/>
+  <text x="46" y="55.66666666666666" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">1e10</text>
+  <text x="46" y="129.0" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="46" y="202.33333333333334" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">1e-10</text>
+  <text x="52.0" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="160.0" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="268.0" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20</text>
+  <text x="376.0" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,125.0 62.8,141.1 73.6,156.9 84.4,173.4 95.2,189.3 103.5,202.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,125.0 62.8,111.8 73.6,98.2 84.4,85.4 95.2,72.0 106.0,59.1 114.5,48.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,125.0 62.8,127.2 73.6,129.1 84.4,131.8 95.2,133.8 106.0,136.4 116.8,137.8 127.6,139.8 138.4,142.2 149.2,144.3 160.0,146.6 170.8,149.6 181.6,151.7 192.4,153.8 203.2,156.7 214.0,158.8 224.8,161.2 235.6,163.2 246.4,165.5 257.2,167.6 268.0,169.8 278.8,172.2 289.6,173.8 300.4,176.4 311.2,178.7 322.0,180.8 332.8,183.1 343.6,185.4 354.4,187.5 365.2,189.5 376.0,192.1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="52.0,125.0 62.8,125.1 73.6,125.1 84.4,125.2 95.2,125.1 106.0,125.5 116.8,125.4 127.6,125.4 138.4,125.6 149.2,125.6 160.0,125.8 170.8,126.0 181.6,126.1 192.4,125.9 203.2,126.4 214.0,126.4 224.8,126.3 235.6,126.3 246.4,126.4 257.2,126.7 268.0,126.6 278.8,126.8 289.6,126.7 300.4,126.7 311.2,126.9 322.0,126.9 332.8,126.9 343.6,126.9 354.4,126.9 365.2,126.9 376.0,126.9"/>
+  <text x="120" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">large random: explodes</text>
+  <text x="118" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">small random: vanishes</text>
+  <text x="372" y="115.0" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">He: level</text>
+  <text x="372" y="156" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Xavier: shrinks</text>
+  <text x="214" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">layer</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Activation variance relative to the input, log scale.</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simulated with layers 128 wide.</text>
+</svg>
+```
 
 The point: for a deep ReLU net, only He keeps activation variance roughly constant across depth. Xavier is close but systematically too small (each ReLU halves variance and Xavier doesn't compensate), so a 30-layer net still degrades. Fixed-scale schemes fail because the right scale depends on layer width (`fan_in`) — a wide layer summing many inputs needs smaller per-weight variance than a narrow one. This is a classic interview trap: "you used `xavier_uniform_` on a ResNet and it trains slowly" → switch to `kaiming_normal_`.
 
@@ -2489,6 +3562,73 @@ x_hat = (x_j - mu) / sqrt(var + eps)
 y     = gamma * x_hat + beta
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="BatchNorm averages one feature over all examples, LayerNorm averages all features of one example" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same table of activations, two directions</text>
+  <text x="112" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BatchNorm</text>
+  <text x="112" y="58" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">features →</text>
+  <rect x="52" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="72" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="64" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="112" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="152" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="52" y="84" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="72" y="84" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="112" y="84" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="84" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="152" y="84" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="52" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="72" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="104" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="112" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="152" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="52" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="72" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="124" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="112" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="152" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="112" y="162" text-anchor="middle" font-size="11.5" fill="var(--accent)">one feature,</text>
+  <text x="112" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">every example</text>
+  <text x="308" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LayerNorm</text>
+  <text x="308" y="58" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">features →</text>
+  <rect x="248" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="288" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="308" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="328" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="348" y="64" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="248" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="268" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="288" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="308" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="328" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="348" y="84" width="20" height="20" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="248" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="288" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="308" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="328" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="348" y="104" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="248" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="288" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="308" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="328" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="348" y="124" width="20" height="20" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="308" y="162" text-anchor="middle" font-size="11.5" fill="var(--accent)">every feature,</text>
+  <text x="308" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">one example</text>
+  <text x="46" y="78" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">ex. 1</text>
+  <text x="46" y="98" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">ex. 2</text>
+  <text x="46" y="118" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">ex. 3</text>
+  <text x="46" y="138" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">ex. 4</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mean and variance are taken over the shaded cells.</text>
+</svg>
+```
+
 The key differences:
 
 | | BatchNorm | LayerNorm |
@@ -2555,11 +3695,131 @@ No. BatchNorm's normalization step subtracts the batch mean, which **cancels any
 
 And the effect the bias *would* have provided — an additive shift — is supplied instead by BatchNorm's learnable **beta**. So the bias is fully redundant; it just wastes parameters and a tiny bit of compute.
 
-That's why you'll see `nn.Conv2d(..., bias=False)` or `nn.Linear(..., bias=False)` immediately before a BatchNorm layer in essentially every modern architecture (ResNet, etc.). The same reasoning applies to LayerNorm's beta. It's a small but common code-review point: a `bias=True` layer directly feeding a norm layer is a (harmless but pointless) redundancy.
+That's why you'll see `nn.Conv2d(..., bias=False)` or `nn.Linear(..., bias=False)` immediately before a BatchNorm layer in essentially every modern architecture (ResNet, etc.). The cancellation does not carry over to LayerNorm: its mean is taken over features, so a different bias per feature is not subtracted out. It's a small but common code-review point: a `bias=True` layer directly feeding a BatchNorm layer is a (harmless but pointless) redundancy.
 
 ### Q12. Compare BatchNorm, LayerNorm, InstanceNorm, and GroupNorm — what axis does each normalize over?
 
 They're the same operation (normalize, then scale/shift) differing only in **which axis** the mean/var are computed over. For a conv activation of shape `(N, C, H, W)` — batch, channels, height, width:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Four grids of examples by channels, shaded to show what each normalization averages over" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which cells share one mean and variance</text>
+  <text x="104" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BatchNorm</text>
+  <rect x="50" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="68" y="46" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="46" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="46" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="46" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="46" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="64" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="68" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="82" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="68" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="100" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="68" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="104" y="133" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one channel, all examples</text>
+  <text x="45" y="86" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <text x="163" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="298" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LayerNorm</text>
+  <rect x="244" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="262" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="280" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="298" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="316" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="334" y="46" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="244" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="64" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="244" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="82" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="244" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="100" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="298" y="133" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one example, all channels</text>
+  <text x="239" y="86" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <text x="357" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="104" y="152" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">InstanceNorm</text>
+  <rect x="50" y="158" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="68" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="68" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="68" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="68" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="86" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="122" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="140" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="104" y="245" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one example, one channel</text>
+  <text x="45" y="198" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <text x="163" y="228" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="298" y="152" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GroupNorm</text>
+  <rect x="244" y="158" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="262" y="158" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="280" y="158" width="18" height="18" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="298" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="158" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="244" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="176" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="244" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="194" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="244" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="262" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="280" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="298" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="316" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="212" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="298" y="245" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one example, some channels</text>
+  <text x="239" y="198" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <text x="357" y="228" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rows: examples (N). Columns: channels (C).</text>
+  <text x="200" y="283" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each cell is a whole H x W map, always averaged too.</text>
+</svg>
+```
 
 | Norm | Normalizes over | Batch-dependent? | Typical use |
 |---|---|---|---|
@@ -2583,11 +3843,85 @@ out = relu(out)
 
 Why they pair: residual connections let you train very deep nets by giving gradients an identity highway, but the branch `F(x)` still needs its activations well-scaled or it destabilizes — BatchNorm provides exactly that, keeping each conv's output at unit variance so the sum `F(x) + x` stays in a healthy range across 100+ layers. Together, **normalization + residuals** are the two structural fixes that made very deep CNNs trainable (the degradation problem, covered in the ResNet material).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Post-norm normalizes after the residual add, pre-norm normalizes inside the branch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the LayerNorm sits in a transformer</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Post-norm</text>
+  <text x="386" y="42" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">LN(x + Sublayer(x))</text>
+  <text x="22" y="96" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.0,92.0 69.0,92.0"/>
+  <path d="M76.0,92.0L69.0,96.0L69.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="78" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sublayer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,92.0 200.0,92.0"/>
+  <path d="M207.0,92.0L200.0,96.0L200.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="218" cy="92" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="218" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="229.0,92.0 269.0,92.0"/>
+  <path d="M276.0,92.0L269.0,96.0L269.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="78" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="299.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,92.0 373.0,92.0"/>
+  <path d="M380.0,92.0L373.0,96.0L373.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,92.0 50.0,58.0 218.0,58.0 218.0,74.0"/>
+  <path d="M218.0,81.0L214.0,74.0L222.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pre-norm</text>
+  <text x="386" y="136" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">x + Sublayer(LN(x))</text>
+  <text x="22" y="190" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.0,186.0 69.0,186.0"/>
+  <path d="M76.0,186.0L69.0,190.0L69.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="172" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,186.0 143.0,186.0"/>
+  <path d="M150.0,186.0L143.0,190.0L143.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="172" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sublayer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,186.0 274.0,186.0"/>
+  <path d="M281.0,186.0L274.0,190.0L274.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="292" cy="186" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="292" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="303.0,186.0 373.0,186.0"/>
+  <path d="M380.0,186.0L373.0,190.0L373.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="50.0,186.0 50.0,152.0 292.0,152.0 292.0,168.0"/>
+  <path d="M292.0,175.0L288.0,168.0L296.0,168.0Z" fill="var(--accent)"/>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pre-norm: nothing sits on the skip path, so gradients</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flow more cleanly through a deep stack.</text>
+</svg>
+```
+
 Transformers use the analogous pattern with **LayerNorm** — either post-norm (`LN(x + Sublayer(x))`) or the now-more-common **pre-norm** (`x + Sublayer(LN(x))`), the latter giving even cleaner gradient flow for deep stacks. Same principle: a norm layer keeps each sublayer's activations scaled so the residual stream stays stable through depth.
 
 ### Q14. If normalization forces zero-mean/unit-variance, how can the network still represent arbitrary distributions?
 
 Because of the learnable **gamma/beta** applied *after* standardization — the network is not locked to zero-mean/unit-variance output.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Bell curves: the standardized activation, then rescaled, then shifted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gamma and beta can put any mean and spread back</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="12.0,168.0 128.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,168.0 70.0,173.0"/>
+  <text x="70" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="70" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">keep</text>
+  <text x="70" y="62" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">gamma ≈ 1, beta ≈ 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="142.0,168.0 258.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,168.0 200.0,173.0"/>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="200" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">rescale</text>
+  <text x="200" y="62" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">gamma ≠ 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,168.0 388.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,168.0 330.0,173.0"/>
+  <text x="330" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="330" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shift</text>
+  <text x="330" y="62" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">beta ≠ 0</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M41.2,167.5C41.4,167.5 41.8,167.4 42.1,167.4C42.4,167.3 42.7,167.2 43.0,167.1C43.3,167.0 43.6,166.9 43.9,166.8C44.2,166.7 44.5,166.6 44.8,166.5C45.1,166.3 45.4,166.1 45.7,166.0C46.0,165.8 46.3,165.6 46.6,165.3C46.9,165.1 47.2,164.9 47.5,164.6C47.8,164.3 48.1,164.0 48.4,163.6C48.7,163.3 49.0,162.9 49.3,162.5C49.6,162.0 49.9,161.6 50.2,161.1C50.5,160.6 50.8,160.0 51.1,159.4C51.4,158.8 51.7,158.1 52.0,157.4C52.3,156.7 52.6,156.0 52.9,155.2C53.2,154.4 53.5,153.5 53.8,152.6C54.1,151.6 54.4,150.7 54.7,149.6C55.0,148.6 55.3,147.5 55.6,146.3C55.9,145.2 56.2,143.9 56.5,142.7C56.8,141.4 57.1,140.1 57.4,138.7C57.7,137.4 58.0,135.9 58.3,134.5C58.6,133.0 58.9,131.5 59.2,130.0C59.5,128.5 59.8,127.0 60.1,125.4C60.4,123.8 60.7,122.3 61.0,120.7C61.3,119.1 61.6,117.5 61.9,116.0C62.2,114.4 62.5,112.9 62.8,111.3C63.1,109.8 63.4,108.4 63.7,106.9C64.0,105.5 64.3,104.1 64.6,102.8C64.9,101.5 65.2,100.3 65.5,99.2C65.8,98.0 66.1,96.9 66.4,96.0C66.7,95.0 67.0,94.2 67.3,93.4C67.6,92.7 67.9,92.0 68.2,91.5C68.5,91.0 68.8,90.6 69.1,90.4C69.4,90.1 69.7,90.0 70.0,90.0C70.3,90.0 70.6,90.1 70.9,90.4C71.2,90.6 71.5,91.0 71.8,91.5C72.1,92.0 72.4,92.7 72.7,93.4C73.0,94.2 73.3,95.0 73.6,96.0C73.9,96.9 74.2,98.0 74.5,99.2C74.8,100.3 75.1,101.5 75.4,102.8C75.7,104.1 76.0,105.5 76.3,106.9C76.6,108.4 76.9,109.8 77.2,111.3C77.5,112.9 77.8,114.4 78.1,116.0C78.4,117.5 78.7,119.1 79.0,120.7C79.3,122.3 79.6,123.8 79.9,125.4C80.2,127.0 80.5,128.5 80.8,130.0C81.1,131.5 81.4,133.0 81.7,134.5C82.0,135.9 82.3,137.4 82.6,138.7C82.9,140.1 83.2,141.4 83.5,142.7C83.8,143.9 84.1,145.2 84.4,146.3C84.7,147.5 85.0,148.6 85.3,149.6C85.6,150.7 85.9,151.6 86.2,152.6C86.5,153.5 86.8,154.4 87.1,155.2C87.4,156.0 87.7,156.7 88.0,157.4C88.3,158.1 88.6,158.8 88.9,159.4C89.2,160.0 89.5,160.6 89.8,161.1C90.1,161.6 90.4,162.0 90.7,162.5C91.0,162.9 91.3,163.3 91.6,163.6C91.9,164.0 92.2,164.3 92.5,164.6C92.8,164.9 93.1,165.1 93.4,165.3C93.7,165.6 94.0,165.8 94.3,166.0C94.6,166.1 94.9,166.3 95.2,166.5C95.5,166.6 95.8,166.7 96.1,166.8C96.4,166.9 96.7,167.0 97.0,167.1C97.3,167.2 97.6,167.3 97.9,167.4C98.2,167.4 98.7,167.5 98.8,167.5"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M171.2,167.5C171.3,167.5 171.8,167.4 172.1,167.4C172.4,167.3 172.7,167.2 173.0,167.1C173.3,167.0 173.6,166.9 173.9,166.8C174.2,166.7 174.5,166.6 174.8,166.5C175.1,166.3 175.4,166.1 175.7,166.0C176.0,165.8 176.3,165.6 176.6,165.3C176.9,165.1 177.2,164.9 177.5,164.6C177.8,164.3 178.1,164.0 178.4,163.6C178.7,163.3 179.0,162.9 179.3,162.5C179.6,162.0 179.9,161.6 180.2,161.1C180.5,160.6 180.8,160.0 181.1,159.4C181.4,158.8 181.7,158.1 182.0,157.4C182.3,156.7 182.6,156.0 182.9,155.2C183.2,154.4 183.5,153.5 183.8,152.6C184.1,151.6 184.4,150.7 184.7,149.6C185.0,148.6 185.3,147.5 185.6,146.3C185.9,145.2 186.2,143.9 186.5,142.7C186.8,141.4 187.1,140.1 187.4,138.7C187.7,137.4 188.0,135.9 188.3,134.5C188.6,133.0 188.9,131.5 189.2,130.0C189.5,128.5 189.8,127.0 190.1,125.4C190.4,123.8 190.7,122.3 191.0,120.7C191.3,119.1 191.6,117.5 191.9,116.0C192.2,114.4 192.5,112.9 192.8,111.3C193.1,109.8 193.4,108.4 193.7,106.9C194.0,105.5 194.3,104.1 194.6,102.8C194.9,101.5 195.2,100.3 195.5,99.2C195.8,98.0 196.1,96.9 196.4,96.0C196.7,95.0 197.0,94.2 197.3,93.4C197.6,92.7 197.9,92.0 198.2,91.5C198.5,91.0 198.8,90.6 199.1,90.4C199.4,90.1 199.7,90.0 200.0,90.0C200.3,90.0 200.6,90.1 200.9,90.4C201.2,90.6 201.5,91.0 201.8,91.5C202.1,92.0 202.4,92.7 202.7,93.4C203.0,94.2 203.3,95.0 203.6,96.0C203.9,96.9 204.2,98.0 204.5,99.2C204.8,100.3 205.1,101.5 205.4,102.8C205.7,104.1 206.0,105.5 206.3,106.9C206.6,108.4 206.9,109.8 207.2,111.3C207.5,112.9 207.8,114.4 208.1,116.0C208.4,117.5 208.7,119.1 209.0,120.7C209.3,122.3 209.6,123.8 209.9,125.4C210.2,127.0 210.5,128.5 210.8,130.0C211.1,131.5 211.4,133.0 211.7,134.5C212.0,135.9 212.3,137.4 212.6,138.7C212.9,140.1 213.2,141.4 213.5,142.7C213.8,143.9 214.1,145.2 214.4,146.3C214.7,147.5 215.0,148.6 215.3,149.6C215.6,150.7 215.9,151.6 216.2,152.6C216.5,153.5 216.8,154.4 217.1,155.2C217.4,156.0 217.7,156.7 218.0,157.4C218.3,158.1 218.6,158.8 218.9,159.4C219.2,160.0 219.5,160.6 219.8,161.1C220.1,161.6 220.4,162.0 220.7,162.5C221.0,162.9 221.3,163.3 221.6,163.6C221.9,164.0 222.2,164.3 222.5,164.6C222.8,164.9 223.1,165.1 223.4,165.3C223.7,165.6 224.0,165.8 224.3,166.0C224.6,166.1 224.9,166.3 225.2,166.5C225.5,166.6 225.8,166.7 226.1,166.8C226.4,166.9 226.7,167.0 227.0,167.1C227.3,167.2 227.6,167.3 227.9,167.4C228.2,167.4 228.7,167.5 228.8,167.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M148.2,167.7C148.4,167.7 149.2,167.7 149.8,167.6C150.3,167.6 150.9,167.6 151.4,167.5C151.9,167.5 152.5,167.4 153.0,167.4C153.6,167.3 154.1,167.2 154.6,167.1C155.2,167.1 155.7,167.0 156.3,166.9C156.8,166.8 157.3,166.7 157.9,166.5C158.4,166.4 159.0,166.3 159.5,166.1C160.0,165.9 160.6,165.8 161.1,165.6C161.7,165.4 162.2,165.2 162.7,164.9C163.3,164.7 163.8,164.4 164.4,164.1C164.9,163.9 165.4,163.6 166.0,163.2C166.5,162.9 167.1,162.5 167.6,162.1C168.1,161.7 168.7,161.3 169.2,160.9C169.8,160.4 170.3,159.9 170.8,159.4C171.4,158.9 171.9,158.4 172.5,157.8C173.0,157.2 173.5,156.6 174.1,155.9C174.6,155.3 175.2,154.6 175.7,153.9C176.2,153.2 176.8,152.5 177.3,151.7C177.9,151.0 178.4,150.2 178.9,149.4C179.5,148.6 180.0,147.7 180.6,146.9C181.1,146.1 181.6,145.2 182.2,144.3C182.7,143.5 183.3,142.6 183.8,141.7C184.3,140.8 184.9,140.0 185.4,139.1C186.0,138.2 186.5,137.4 187.0,136.5C187.6,135.7 188.1,134.9 188.7,134.1C189.2,133.3 189.7,132.5 190.3,131.8C190.8,131.1 191.4,130.4 191.9,129.8C192.4,129.1 193.0,128.5 193.5,128.0C194.1,127.5 194.6,127.0 195.1,126.6C195.7,126.2 196.2,125.8 196.8,125.5C197.3,125.2 197.8,125.0 198.4,124.9C198.9,124.7 199.5,124.7 200.0,124.7C200.5,124.7 201.1,124.7 201.6,124.9C202.2,125.0 202.7,125.2 203.2,125.5C203.8,125.8 204.3,126.2 204.9,126.6C205.4,127.0 205.9,127.5 206.5,128.0C207.0,128.5 207.6,129.1 208.1,129.8C208.6,130.4 209.2,131.1 209.7,131.8C210.3,132.5 210.8,133.3 211.3,134.1C211.9,134.9 212.4,135.7 213.0,136.5C213.5,137.4 214.0,138.2 214.6,139.1C215.1,140.0 215.7,140.8 216.2,141.7C216.7,142.6 217.3,143.5 217.8,144.3C218.4,145.2 218.9,146.1 219.4,146.9C220.0,147.7 220.5,148.6 221.1,149.4C221.6,150.2 222.1,151.0 222.7,151.7C223.2,152.5 223.8,153.2 224.3,153.9C224.8,154.6 225.4,155.3 225.9,155.9C226.5,156.6 227.0,157.2 227.5,157.8C228.1,158.4 228.6,158.9 229.2,159.4C229.7,159.9 230.2,160.4 230.8,160.9C231.3,161.3 231.9,161.7 232.4,162.1C232.9,162.5 233.5,162.9 234.0,163.2C234.6,163.6 235.1,163.9 235.6,164.1C236.2,164.4 236.7,164.7 237.3,164.9C237.8,165.2 238.3,165.4 238.9,165.6C239.4,165.8 240.0,165.9 240.5,166.1C241.0,166.3 241.6,166.4 242.1,166.5C242.7,166.7 243.2,166.8 243.7,166.9C244.3,167.0 244.8,167.1 245.4,167.1C245.9,167.2 246.4,167.3 247.0,167.4C247.5,167.4 248.1,167.5 248.6,167.5C249.1,167.6 249.7,167.6 250.2,167.6C250.8,167.7 251.6,167.7 251.8,167.7"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M301.2,167.5C301.4,167.5 301.8,167.4 302.1,167.4C302.4,167.3 302.7,167.2 303.0,167.1C303.3,167.0 303.6,166.9 303.9,166.8C304.2,166.7 304.5,166.6 304.8,166.5C305.1,166.3 305.4,166.1 305.7,166.0C306.0,165.8 306.3,165.6 306.6,165.3C306.9,165.1 307.2,164.9 307.5,164.6C307.8,164.3 308.1,164.0 308.4,163.6C308.7,163.3 309.0,162.9 309.3,162.5C309.6,162.0 309.9,161.6 310.2,161.1C310.5,160.6 310.8,160.0 311.1,159.4C311.4,158.8 311.7,158.1 312.0,157.4C312.3,156.7 312.6,156.0 312.9,155.2C313.2,154.4 313.5,153.5 313.8,152.6C314.1,151.6 314.4,150.7 314.7,149.6C315.0,148.6 315.3,147.5 315.6,146.3C315.9,145.2 316.2,143.9 316.5,142.7C316.8,141.4 317.1,140.1 317.4,138.7C317.7,137.4 318.0,135.9 318.3,134.5C318.6,133.0 318.9,131.5 319.2,130.0C319.5,128.5 319.8,127.0 320.1,125.4C320.4,123.8 320.7,122.3 321.0,120.7C321.3,119.1 321.6,117.5 321.9,116.0C322.2,114.4 322.5,112.9 322.8,111.3C323.1,109.8 323.4,108.4 323.7,106.9C324.0,105.5 324.3,104.1 324.6,102.8C324.9,101.5 325.2,100.3 325.5,99.2C325.8,98.0 326.1,96.9 326.4,96.0C326.7,95.0 327.0,94.2 327.3,93.4C327.6,92.7 327.9,92.0 328.2,91.5C328.5,91.0 328.8,90.6 329.1,90.4C329.4,90.1 329.7,90.0 330.0,90.0C330.3,90.0 330.6,90.1 330.9,90.4C331.2,90.6 331.5,91.0 331.8,91.5C332.1,92.0 332.4,92.7 332.7,93.4C333.0,94.2 333.3,95.0 333.6,96.0C333.9,96.9 334.2,98.0 334.5,99.2C334.8,100.3 335.1,101.5 335.4,102.8C335.7,104.1 336.0,105.5 336.3,106.9C336.6,108.4 336.9,109.8 337.2,111.3C337.5,112.9 337.8,114.4 338.1,116.0C338.4,117.5 338.7,119.1 339.0,120.7C339.3,122.3 339.6,123.8 339.9,125.4C340.2,127.0 340.5,128.5 340.8,130.0C341.1,131.5 341.4,133.0 341.7,134.5C342.0,135.9 342.3,137.4 342.6,138.7C342.9,140.1 343.2,141.4 343.5,142.7C343.8,143.9 344.1,145.2 344.4,146.3C344.7,147.5 345.0,148.6 345.3,149.6C345.6,150.7 345.9,151.6 346.2,152.6C346.5,153.5 346.8,154.4 347.1,155.2C347.4,156.0 347.7,156.7 348.0,157.4C348.3,158.1 348.6,158.8 348.9,159.4C349.2,160.0 349.5,160.6 349.8,161.1C350.1,161.6 350.4,162.0 350.7,162.5C351.0,162.9 351.3,163.3 351.6,163.6C351.9,164.0 352.2,164.3 352.5,164.6C352.8,164.9 353.1,165.1 353.4,165.3C353.7,165.6 354.0,165.8 354.3,166.0C354.6,166.1 354.9,166.3 355.2,166.5C355.5,166.6 355.8,166.7 356.1,166.8C356.4,166.9 356.7,167.0 357.0,167.1C357.3,167.2 357.6,167.3 357.9,167.4C358.2,167.4 358.6,167.5 358.8,167.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M326.2,167.5C326.4,167.5 326.8,167.4 327.1,167.4C327.4,167.3 327.7,167.2 328.0,167.1C328.3,167.0 328.6,166.9 328.9,166.8C329.2,166.7 329.5,166.6 329.8,166.5C330.1,166.3 330.4,166.1 330.7,166.0C331.0,165.8 331.3,165.6 331.6,165.3C331.9,165.1 332.2,164.9 332.5,164.6C332.8,164.3 333.1,164.0 333.4,163.6C333.7,163.3 334.0,162.9 334.3,162.5C334.6,162.0 334.9,161.6 335.2,161.1C335.5,160.6 335.8,160.0 336.1,159.4C336.4,158.8 336.7,158.1 337.0,157.4C337.3,156.7 337.6,156.0 337.9,155.2C338.2,154.4 338.5,153.5 338.8,152.6C339.1,151.6 339.4,150.7 339.7,149.6C340.0,148.6 340.3,147.5 340.6,146.3C340.9,145.2 341.2,143.9 341.5,142.7C341.8,141.4 342.1,140.1 342.4,138.7C342.7,137.4 343.0,135.9 343.3,134.5C343.6,133.0 343.9,131.5 344.2,130.0C344.5,128.5 344.8,127.0 345.1,125.4C345.4,123.8 345.7,122.3 346.0,120.7C346.3,119.1 346.6,117.5 346.9,116.0C347.2,114.4 347.5,112.9 347.8,111.3C348.1,109.8 348.4,108.4 348.7,106.9C349.0,105.5 349.3,104.1 349.6,102.8C349.9,101.5 350.2,100.3 350.5,99.2C350.8,98.0 351.1,96.9 351.4,96.0C351.7,95.0 352.0,94.2 352.3,93.4C352.6,92.7 352.9,92.0 353.2,91.5C353.5,91.0 353.8,90.6 354.1,90.4C354.4,90.1 354.7,90.0 355.0,90.0C355.3,90.0 355.6,90.1 355.9,90.4C356.2,90.6 356.5,91.0 356.8,91.5C357.1,92.0 357.4,92.7 357.7,93.4C358.0,94.2 358.3,95.0 358.6,96.0C358.9,96.9 359.2,98.0 359.5,99.2C359.8,100.3 360.1,101.5 360.4,102.8C360.7,104.1 361.0,105.5 361.3,106.9C361.6,108.4 361.9,109.8 362.2,111.3C362.5,112.9 362.8,114.4 363.1,116.0C363.4,117.5 363.7,119.1 364.0,120.7C364.3,122.3 364.6,123.8 364.9,125.4C365.2,127.0 365.5,128.5 365.8,130.0C366.1,131.5 366.4,133.0 366.7,134.5C367.0,135.9 367.3,137.4 367.6,138.7C367.9,140.1 368.2,141.4 368.5,142.7C368.8,143.9 369.1,145.2 369.4,146.3C369.7,147.5 370.0,148.6 370.3,149.6C370.6,150.7 370.9,151.6 371.2,152.6C371.5,153.5 371.8,154.4 372.1,155.2C372.4,156.0 372.7,156.7 373.0,157.4C373.3,158.1 373.6,158.8 373.9,159.4C374.2,160.0 374.5,160.6 374.8,161.1C375.1,161.6 375.4,162.0 375.7,162.5C376.0,162.9 376.3,163.3 376.6,163.6C376.9,164.0 377.2,164.3 377.5,164.6C377.8,164.9 378.1,165.1 378.4,165.3C378.7,165.6 379.0,165.8 379.3,166.0C379.6,166.1 379.9,166.3 380.2,166.5C380.5,166.6 380.8,166.7 381.1,166.8C381.4,166.9 381.7,167.0 382.0,167.1C382.3,167.2 382.6,167.3 382.9,167.4C383.2,167.4 383.6,167.5 383.8,167.5"/>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: the standardized value x_hat. Solid: the output y.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y = gamma * x_hat + beta, both learned. Illustrative.</text>
+</svg>
+```
 
 The standardization (`x_hat = (x - mu)/sqrt(var+eps)`) is only the intermediate step. The layer's actual output is `y = gamma * x_hat + beta`, and gamma/beta are trained parameters. So the net can learn:
 
@@ -2736,6 +4070,90 @@ Regularization is one leg of the bias-variance / capacity story: it's how you mo
 
 During training, Dropout randomly sets each unit in a layer to zero with probability `p` (independently, fresh mask every forward pass). At inference, dropout is turned off — the full network is used.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A full network at inference beside two thinned networks from two training passes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dropout: a new random sub-network each pass</text>
+  <text x="66" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training pass 1</text>
+  <line x1="28" y1="88.0" x2="66" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="28" y1="88.0" x2="66" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="28" y1="148.0" x2="66" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="28" y1="148.0" x2="66" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="66" y1="103.0" x2="104" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="66" y1="103.0" x2="104" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="66" y1="133.0" x2="104" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="66" y1="133.0" x2="104" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <circle cx="28" cy="88.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="28" cy="118.0" r="9" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/>
+  <path d="M24,114.0L32,122.0M32,114.0L24,122.0" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="28" cy="148.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="66" cy="73.0" r="9" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/>
+  <path d="M62,69.0L70,77.0M70,69.0L62,77.0" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="66" cy="103.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="66" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="66" cy="163.0" r="9" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/>
+  <path d="M62,159.0L70,167.0M70,159.0L62,167.0" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="104" cy="103.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="104" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <text x="200" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training pass 2</text>
+  <line x1="162" y1="118.0" x2="200" y2="73.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="162" y1="118.0" x2="200" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="162" y1="118.0" x2="200" y2="163.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="162" y1="148.0" x2="200" y2="73.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="162" y1="148.0" x2="200" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="162" y1="148.0" x2="200" y2="163.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="73.0" x2="238" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="73.0" x2="238" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="133.0" x2="238" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="133.0" x2="238" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="163.0" x2="238" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="200" y1="163.0" x2="238" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <circle cx="162" cy="88.0" r="9" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/>
+  <path d="M158,84.0L166,92.0M166,84.0L158,92.0" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="162" cy="118.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="162" cy="148.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="200" cy="73.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="200" cy="103.0" r="9" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/>
+  <path d="M196,99.0L204,107.0M204,99.0L196,107.0" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="200" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="200" cy="163.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="238" cy="103.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="238" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <text x="334" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inference</text>
+  <line x1="296" y1="88.0" x2="334" y2="73.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="88.0" x2="334" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="88.0" x2="334" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="88.0" x2="334" y2="163.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="118.0" x2="334" y2="73.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="118.0" x2="334" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="118.0" x2="334" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="118.0" x2="334" y2="163.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="148.0" x2="334" y2="73.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="148.0" x2="334" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="148.0" x2="334" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="296" y1="148.0" x2="334" y2="163.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="73.0" x2="372" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="73.0" x2="372" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="103.0" x2="372" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="103.0" x2="372" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="133.0" x2="372" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="133.0" x2="372" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="163.0" x2="372" y2="103.0" stroke="currentColor" stroke-opacity=".4"/>
+  <line x1="334" y1="163.0" x2="372" y2="133.0" stroke="currentColor" stroke-opacity=".4"/>
+  <circle cx="296" cy="88.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="296" cy="118.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="296" cy="148.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="334" cy="73.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="334" cy="103.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="334" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="334" cy="163.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="372" cy="103.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <circle cx="372" cy="133.0" r="9" fill="var(--accent)" stroke="var(--accent)"/>
+  <text x="133" y="192" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">fresh random mask each time</text>
+  <text x="334" y="192" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">dropout off</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No unit can count on another one being there.</text>
+</svg>
+```
+
 Two ways to see why it regularizes:
 
 1. **Prevents co-adaptation.** If any neuron might vanish on a given step, no neuron can depend on the exact presence of another. Each unit must learn a feature that's useful *on its own*, producing redundant, robust representations instead of fragile pathways that overfit.
@@ -2752,6 +4170,31 @@ The noise it injects is the regularizer — the net can't trust any single activ
 ### Q2. Explain inverted dropout and why the scaling factor exists.
 
 The problem dropout creates: if you zero a fraction `p` of units, the *expected sum* of activations feeding the next layer drops by a factor `(1-p)`. So a layer sees a different total magnitude during training (dropout on) than at inference (dropout off) — a distribution mismatch.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Expected activation in training and inference for no fix, original dropout and inverted dropout" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keeping the expected sum the same size</text>
+  <text x="214" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training</text>
+  <text x="328" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inference</text>
+  <text x="14" y="68" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No fix</text>
+  <rect x="172" y="54" width="42.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="286" y="54" width="84.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="270" y="89" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sizes do not match</text>
+  <text x="14" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Original</text>
+  <text x="14" y="132" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">inference x (1 - p)</text>
+  <rect x="172" y="108" width="42.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="286" y="108" width="42.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="286" y="143" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">scaled down</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Inverted</text>
+  <text x="14" y="186" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">training / (1 - p)</text>
+  <rect x="172" y="162" width="84.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="286" y="162" width="84.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="172" y="197" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">scaled up</text>
+  <text x="286" y="197" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">nothing to do</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar length: expected sum of activations, drawn for p = 0.5.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Inverted dropout leaves inference a plain forward pass.</text>
+</svg>
+```
 
 There are two ways to fix the scale:
 
@@ -2814,6 +4257,45 @@ w := w - lr * adam_step(dL_data/dw)
 w := w - lr * lambda * w
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="With L2 the decay passes through Adam's divisor, in AdamW it goes straight to the weights" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the decay enters: Adam with L2, AdamW</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Adam with L2</text>
+  <rect x="14" y="52" width="78" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gradient</text>
+  <rect x="14" y="88" width="78" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lambda * w</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,65.0 135.2,75.4"/>
+  <path d="M142.0,77.0L134.3,79.3L136.1,71.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,101.0 135.2,90.6"/>
+  <path d="M142.0,89.0L136.1,94.5L134.3,86.7Z" fill="var(--accent)"/>
+  <rect x="142" y="68" width="146" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="87.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">divide by sqrt(v) + eps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,83.0 315.0,83.0"/>
+  <path d="M322.0,83.0L315.0,87.0L315.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="322" y="68" width="64" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">w</text>
+  <text x="215" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the decay gets rescaled too</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">AdamW</text>
+  <rect x="14" y="162" width="78" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gradient</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,175.0 135.0,175.0"/>
+  <path d="M142.0,175.0L135.0,179.0L135.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="160" width="146" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="179.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">divide by sqrt(v) + eps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,175.0 315.0,175.0"/>
+  <path d="M322.0,175.0L315.0,179.0L315.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="322" y="160" width="64" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">w</text>
+  <rect x="14" y="200" width="118" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="73.0" y="217.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lr * lambda * w</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="132.0,213.0 354.0,213.0 354.0,197.0"/>
+  <path d="M354.0,190.0L358.0,197.0L350.0,197.0Z" fill="var(--accent)"/>
+  <text x="240" y="206" text-anchor="middle" font-size="11.5" fill="var(--accent)">straight to the weights</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">AdamW: every weight decays at the same, predictable rate.</text>
+</svg>
+```
+
 Now every weight decays at the same, predictable rate, independent of its gradient statistics — which matches the intended L2/weight-decay behavior and, empirically, generalizes better and makes `lambda` easier to tune. This is why **AdamW is the modern default** optimizer for training deep nets (transformers especially) rather than Adam-with-L2. The optimizer topic covers Adam's mechanics; the regularization takeaway is: under Adam, use *decoupled* weight decay (AdamW), not L2-in-the-loss.
 
 ### Q6. What is early stopping and how does it act as regularization?
@@ -2829,6 +4311,30 @@ for epoch in ...:
     else:
         wait += 1
         if wait >= patience: break   # stop; restore best checkpoint
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Training loss keeps falling while validation loss turns up; the best checkpoint is at the turn" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Early stopping: keep the best validation score</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,48.0 40.0,196.0 386.0,196.0"/>
+  <text x="386" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">epochs</text>
+  <text x="40" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M44.0,62.0C44.8,63.0 47.3,66.1 49.0,68.1C50.7,70.1 52.3,72.0 54.0,73.9C55.7,75.8 57.3,77.6 59.0,79.4C60.7,81.2 62.3,82.9 64.0,84.6C65.7,86.3 67.3,88.0 69.0,89.6C70.7,91.2 72.3,92.7 74.0,94.2C75.7,95.8 77.3,97.2 79.0,98.7C80.7,100.1 82.3,101.5 84.0,102.9C85.7,104.3 87.3,105.6 89.0,106.9C90.7,108.2 92.3,109.4 94.0,110.7C95.7,111.9 97.3,113.1 99.0,114.3C100.7,115.4 102.3,116.6 104.0,117.7C105.7,118.8 107.3,119.8 109.0,120.9C110.7,121.9 112.3,123.0 114.0,123.9C115.7,124.9 117.3,125.9 119.0,126.8C120.7,127.8 122.3,128.7 124.0,129.6C125.7,130.5 127.3,131.4 129.0,132.2C130.7,133.0 132.3,133.9 134.0,134.7C135.7,135.5 137.3,136.3 139.0,137.0C140.7,137.8 142.3,138.5 144.0,139.2C145.7,140.0 147.3,140.7 149.0,141.3C150.7,142.0 152.3,142.7 154.0,143.3C155.7,144.0 157.3,144.6 159.0,145.2C160.7,145.8 162.3,146.4 164.0,147.0C165.7,147.6 167.3,148.2 169.0,148.7C170.7,149.3 172.3,149.8 174.0,150.3C175.7,150.9 177.3,151.4 179.0,151.9C180.7,152.4 182.3,152.8 184.0,153.3C185.7,153.8 187.3,154.2 189.0,154.7C190.7,155.1 192.3,155.6 194.0,156.0C195.7,156.4 197.3,156.8 199.0,157.2C200.7,157.6 202.3,158.0 204.0,158.4C205.7,158.8 207.3,159.1 209.0,159.5C210.7,159.9 212.3,160.2 214.0,160.6C215.7,160.9 217.3,161.2 219.0,161.5C220.7,161.9 222.3,162.2 224.0,162.5C225.7,162.8 227.3,163.1 229.0,163.4C230.7,163.7 232.3,164.0 234.0,164.2C235.7,164.5 237.3,164.8 239.0,165.0C240.7,165.3 242.3,165.6 244.0,165.8C245.7,166.1 247.3,166.3 249.0,166.5C250.7,166.8 252.3,167.0 254.0,167.2C255.7,167.4 257.3,167.7 259.0,167.9C260.7,168.1 262.3,168.3 264.0,168.5C265.7,168.7 267.3,168.9 269.0,169.1C270.7,169.3 272.3,169.5 274.0,169.6C275.7,169.8 277.3,170.0 279.0,170.2C280.7,170.3 282.3,170.5 284.0,170.7C285.7,170.8 287.3,171.0 289.0,171.1C290.7,171.3 292.3,171.4 294.0,171.6C295.7,171.7 297.3,171.9 299.0,172.0C300.7,172.1 302.3,172.3 304.0,172.4C305.7,172.5 307.3,172.7 309.0,172.8C310.7,172.9 312.3,173.0 314.0,173.1C315.7,173.3 317.3,173.4 319.0,173.5C320.7,173.6 322.3,173.7 324.0,173.8C325.7,173.9 327.3,174.0 329.0,174.1C330.7,174.2 332.3,174.3 334.0,174.4C335.7,174.5 337.3,174.6 339.0,174.7C340.7,174.8 343.2,174.9 344.0,175.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,62.0C44.8,63.1 47.3,66.3 49.0,68.4C50.7,70.5 52.3,72.5 54.0,74.4C55.7,76.3 57.3,78.2 59.0,80.0C60.7,81.8 62.3,83.6 64.0,85.2C65.7,86.9 67.3,88.6 69.0,90.2C70.7,91.7 72.3,93.3 74.0,94.7C75.7,96.2 77.3,97.6 79.0,99.0C80.7,100.4 82.3,101.7 84.0,103.0C85.7,104.3 87.3,105.5 89.0,106.7C90.7,107.9 92.3,109.1 94.0,110.2C95.7,111.3 97.3,112.3 99.0,113.4C100.7,114.4 102.3,115.4 104.0,116.3C105.7,117.3 107.3,118.2 109.0,119.1C110.7,120.0 112.3,120.8 114.0,121.6C115.7,122.4 117.3,123.2 119.0,124.0C120.7,124.7 122.3,125.4 124.0,126.1C125.7,126.8 127.3,127.4 129.0,128.1C130.7,128.7 132.3,129.3 134.0,129.9C135.7,130.4 137.3,131.0 139.0,131.5C140.7,132.0 142.3,132.5 144.0,133.0C145.7,133.4 147.3,133.9 149.0,134.3C150.7,134.7 152.3,135.1 154.0,135.4C155.7,135.8 157.3,136.2 159.0,136.5C160.7,136.8 162.3,137.1 164.0,137.4C165.7,137.7 167.3,137.9 169.0,138.2C170.7,138.4 172.3,138.6 174.0,138.9C175.7,139.1 177.3,139.2 179.0,139.4C180.7,139.6 182.3,139.7 184.0,139.9C185.7,140.0 187.3,140.1 189.0,140.2C190.7,140.3 192.3,140.4 194.0,140.4C195.7,140.5 197.3,140.6 199.0,140.6C200.7,140.6 202.3,140.6 204.0,140.6C205.7,140.7 207.3,140.6 209.0,140.6C210.7,140.6 212.3,140.6 214.0,140.5C215.7,140.5 217.3,140.4 219.0,140.3C220.7,140.2 222.3,140.1 224.0,140.0C225.7,139.9 227.3,139.8 229.0,139.7C230.7,139.6 232.3,139.4 234.0,139.3C235.7,139.1 237.3,138.9 239.0,138.8C240.7,138.6 242.3,138.4 244.0,138.2C245.7,138.0 247.3,137.8 249.0,137.6C250.7,137.4 252.3,137.1 254.0,136.9C255.7,136.6 257.3,136.4 259.0,136.1C260.7,135.9 262.3,135.6 264.0,135.3C265.7,135.0 267.3,134.7 269.0,134.4C270.7,134.1 272.3,133.8 274.0,133.5C275.7,133.2 277.3,132.9 279.0,132.5C280.7,132.2 282.3,131.8 284.0,131.5C285.7,131.1 287.3,130.8 289.0,130.4C290.7,130.0 292.3,129.7 294.0,129.3C295.7,128.9 297.3,128.5 299.0,128.1C300.7,127.7 302.3,127.3 304.0,126.8C305.7,126.4 307.3,126.0 309.0,125.6C310.7,125.1 312.3,124.7 314.0,124.2C315.7,123.8 317.3,123.3 319.0,122.8C320.7,122.4 322.3,121.9 324.0,121.4C325.7,120.9 327.3,120.5 329.0,120.0C330.7,119.5 332.3,119.0 334.0,118.5C335.7,117.9 337.3,117.4 339.0,116.9C340.7,116.4 343.2,115.6 344.0,115.3"/>
+  <text x="350" y="119.31220463300204" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">val</text>
+  <text x="350" y="178.9598428595076" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">train</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.8,74.0 204.8,127.7"/>
+  <path d="M204.8,134.7L200.8,127.7L208.8,127.7Z" fill="var(--accent)"/>
+  <text x="204.8" y="68" text-anchor="middle" font-size="11.5" fill="var(--accent)">best checkpoint: keep</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="276.8,100.0 276.8,196.0"/>
+  <text x="282.8" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="211.8,190.0 269.8,190.0"/>
+  <path d="M276.8,190.0L269.8,194.0L269.8,186.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M204.8,190.0L211.8,186.0L211.8,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="198.8" y="192" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">patience</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No new best within the patience window: stop and restore.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative curves.</text>
+</svg>
 ```
 
 Why it regularizes: as training proceeds, a net first learns the broad, generalizable structure (train and val loss both fall), then starts fitting noise specific to the training set (train loss keeps falling but **val loss turns back up**). Early stopping catches the model at the turning point — the moment of best generalization — before it memorizes. In effect it limits how far the weights move from their (small, smooth) initialization, which is closely related to an L2 constraint on the weights.
@@ -2926,6 +4432,59 @@ y = lam * y_a + (1 - lam) * y_b      # blended (soft) label
 
 - **CutMix**: instead of blending pixels, **paste a rectangular patch** from image B into image A, and mix the labels *in proportion to the patch area*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two source images, their mixup blend, and a CutMix image with a pasted patch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mixup blends pixels, CutMix pastes a patch</text>
+  <line x1="16" y1="60" x2="88" y2="60" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="68" x2="88" y2="68" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="76" x2="88" y2="76" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="84" x2="88" y2="84" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="92" x2="88" y2="92" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="100" x2="88" y2="100" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="108" x2="88" y2="108" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="116" x2="88" y2="116" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="16" y1="124" x2="88" y2="124" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <rect x="112" y="56" width="72" height="72" fill="var(--accent)" fill-opacity="0.7"/>
+  <line x1="208" y1="60" x2="280" y2="60" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="68" x2="280" y2="68" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="76" x2="280" y2="76" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="84" x2="280" y2="84" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="92" x2="280" y2="92" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="100" x2="280" y2="100" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="108" x2="280" y2="108" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="116" x2="280" y2="116" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="208" y1="124" x2="280" y2="124" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+  <rect x="208" y="56" width="72" height="72" fill="var(--accent)" fill-opacity="0.35"/>
+  <line x1="312" y1="60" x2="384" y2="60" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="68" x2="384" y2="68" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="76" x2="384" y2="76" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="84" x2="384" y2="84" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="92" x2="384" y2="92" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="100" x2="384" y2="100" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="108" x2="384" y2="108" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="116" x2="384" y2="116" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <line x1="312" y1="124" x2="384" y2="124" stroke="currentColor" stroke-opacity="0.7" stroke-width="3"/>
+  <rect x="348" y="92" width="36" height="36" fill="var(--accent)" fill-opacity="0.7"/>
+  <rect x="16" y="56" width="72" height="72" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2"/>
+  <text x="52.0" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Image A</text>
+  <rect x="112" y="56" width="72" height="72" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2"/>
+  <text x="148.0" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Image B</text>
+  <rect x="208" y="56" width="72" height="72" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2"/>
+  <text x="244.0" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mixup</text>
+  <rect x="312" y="56" width="72" height="72" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2"/>
+  <text x="348.0" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CutMix</text>
+  <text x="52" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">label y_a</text>
+  <text x="148" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">label y_b</text>
+  <text x="244" y="146" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">lam of A,</text>
+  <text x="244" y="161" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1 - lam of B</text>
+  <text x="348" y="146" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">patch of B</text>
+  <text x="348" y="161" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">on top of A</text>
+  <text x="14" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Mixup label: lam * y_a + (1 - lam) * y_b</text>
+  <text x="14" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CutMix label: split by area. Here the patch is a quarter</text>
+  <text x="14" y="225" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">of the image, so 3/4 y_a + 1/4 y_b.</text>
+</svg>
+```
+
 Why they regularize:
 
 - They force the model to behave **linearly / smoothly between examples** rather than being over-confident and jagged, which reduces overfitting and improves calibration and robustness (including to adversarial noise).
@@ -2943,6 +4502,81 @@ Stochastic depth randomly **drops entire residual blocks** during training. For 
 y = x + b * F(x)           # b=0 -> block is skipped, identity only
 # inference: use the expected contribution
 y = x + survival_prob * F(x)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Three residual blocks; in training one block's branch is dropped and only the skip path carries the signal" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stochastic depth: skip whole blocks at random</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One training pass</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,96.0 41.0,96.0"/>
+  <path d="M48.0,96.0L41.0,100.0L41.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="48" y="83" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,96.0 104.0,96.0"/>
+  <path d="M111.0,96.0L104.0,100.0L104.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="120" cy="96" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,96.0 24.0,66.0 120.0,66.0 120.0,80.0"/>
+  <path d="M120.0,87.0L116.0,80.0L124.0,80.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="129.0,96.0 156.0,96.0"/>
+  <path d="M163.0,96.0L156.0,100.0L156.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="163" y="83" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="185.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="207.0,96.0 219.0,96.0"/>
+  <path d="M226.0,96.0L219.0,100.0L219.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="235" cy="96" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="235" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="139.0,96.0 139.0,66.0 235.0,66.0 235.0,80.0"/>
+  <path d="M235.0,87.0L231.0,80.0L239.0,80.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,96.0 271.0,96.0"/>
+  <path d="M278.0,96.0L271.0,100.0L271.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="83" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,96.0 334.0,96.0"/>
+  <path d="M341.0,96.0L334.0,100.0L334.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="350" cy="96" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="350" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="254.0,96.0 254.0,66.0 350.0,66.0 350.0,80.0"/>
+  <path d="M350.0,87.0L346.0,80.0L354.0,80.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="359.0,96.0 378.0,96.0"/>
+  <path d="M385.0,96.0L378.0,100.0L378.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inference: every block, scaled</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,204.0 41.0,204.0"/>
+  <path d="M48.0,204.0L41.0,208.0L41.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="48" y="191" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,204.0 104.0,204.0"/>
+  <path d="M111.0,204.0L104.0,208.0L104.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="120" cy="204" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,204.0 24.0,174.0 120.0,174.0 120.0,188.0"/>
+  <path d="M120.0,195.0L116.0,188.0L124.0,188.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.0,204.0 156.0,204.0"/>
+  <path d="M163.0,204.0L156.0,208.0L156.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="163" y="191" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="207.0,204.0 219.0,204.0"/>
+  <path d="M226.0,204.0L219.0,208.0L219.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="235" cy="204" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="235" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="139.0,204.0 139.0,174.0 235.0,174.0 235.0,188.0"/>
+  <path d="M235.0,195.0L231.0,188.0L239.0,188.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,204.0 271.0,204.0"/>
+  <path d="M278.0,204.0L271.0,208.0L271.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="191" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,204.0 334.0,204.0"/>
+  <path d="M341.0,204.0L334.0,208.0L334.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="350" cy="204" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="350" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="254.0,204.0 254.0,174.0 350.0,174.0 350.0,188.0"/>
+  <path d="M350.0,195.0L346.0,188.0L354.0,188.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="359.0,204.0 378.0,204.0"/>
+  <path d="M385.0,204.0L378.0,208.0L378.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="186" y="124" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">b = 0: branch dropped, x passes on the skip path</text>
+  <text x="186" y="232" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">each F(x) is multiplied by survival_prob</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dropout for whole blocks. It needs the skip connection.</text>
+</svg>
 ```
 
 The relationship to Dropout: it's **Dropout at the level of whole layers/blocks** instead of individual units. The same logic applies — it's an implicit ensemble (each pass trains a network of random effective depth, all sharing weights) and it prevents blocks from co-adapting. It only works with **residual connections**, because the skip path guarantees a valid signal even when `F` is dropped.
@@ -3074,6 +4708,25 @@ error |  \          <- classical descent (bias falling)
         (train error hits 0)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Test error falls, rises to a peak at the interpolation threshold, then falls a second time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Double descent: test error against capacity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,46.0 30.0,204.0 386.0,204.0"/>
+  <text x="386" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">model capacity</text>
+  <text x="30" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">test error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="227.4,58.0 227.4,204.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" points="38.0,156.4 81.8,160.5 107.5,165.7 125.7,171.4 139.8,176.4 151.3,179.2 169.5,184.9 183.6,187.0 195.1,185.6 204.9,177.8 213.3,163.9 220.8,139.9 227.4,81.7 233.4,124.5 241.5,143.3 250.9,157.1 261.0,165.4 274.3,170.1 291.4,175.2 315.1,178.6 340.7,183.7 373.0,186.3"/>
+  <text x="219.41302345850866" y="62" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">interpolation threshold:</text>
+  <text x="219.41302345850866" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">train error hits 0</text>
+  <text x="88" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first descent</text>
+  <text x="253.41302345850866" y="116" text-anchor="start" font-size="11.5" fill="var(--accent)">second descent</text>
+  <text x="167.41302345850866" y="198" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">too small</text>
+  <text x="267.41302345850863" y="198" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">over-parameterized</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Danger zone: near the threshold. Well past it is often fine.</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simulated on a toy regression, log scales.</text>
+</svg>
+```
+
 Three regimes:
 1. **Under-parameterized** — too little capacity; increasing it reduces error (classical descent).
 2. **Interpolation threshold** — capacity just enough to fit the training set exactly; the model is forced into a single, brittle, high-variance interpolating solution and test error *peaks*.
@@ -3084,6 +4737,52 @@ The same shape appears along other axes — **epoch-wise** double descent (error
 ### Q4. What is the interpolation threshold and why does test error peak there?
 
 The interpolation threshold is the capacity at which the model can *just barely* fit the training data exactly — train error reaches 0 with essentially no capacity to spare. Right there, there is (roughly) a *unique* solution that threads every training point, and to hit every point — including noisy ones — that solution must be wildly wiggly. High curvature between points = high variance = large test error. It's the worst of both worlds: enough capacity to memorize noise, not enough to do so *smoothly*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A small model misses points smoothly, one at the threshold wiggles through them, a large one passes through smoothly" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fitting the same noisy points at three sizes</text>
+  <text x="68" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Below</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,135.0C14.2,135.4 14.9,136.4 15.4,137.0C15.8,137.7 16.3,138.3 16.7,138.8C17.2,139.4 17.6,139.9 18.0,140.4C18.5,141.0 18.9,141.4 19.4,141.9C19.8,142.3 20.3,142.7 20.8,143.1C21.2,143.5 21.7,143.8 22.1,144.1C22.6,144.4 23.0,144.7 23.5,145.0C23.9,145.3 24.3,145.5 24.8,145.7C25.2,145.9 25.7,146.1 26.1,146.2C26.6,146.4 27.1,146.5 27.5,146.6C27.9,146.7 28.4,146.7 28.9,146.8C29.3,146.8 29.8,146.9 30.2,146.9C30.7,146.8 31.1,146.8 31.5,146.8C32.0,146.7 32.4,146.6 32.9,146.5C33.4,146.4 33.8,146.3 34.2,146.2C34.7,146.0 35.1,145.9 35.6,145.7C36.1,145.5 36.5,145.3 37.0,145.1C37.4,144.9 37.8,144.6 38.3,144.3C38.8,144.1 39.2,143.8 39.6,143.5C40.1,143.2 40.5,142.9 41.0,142.5C41.5,142.2 41.9,141.9 42.4,141.5C42.8,141.1 43.2,140.7 43.7,140.3C44.2,139.9 44.6,139.5 45.0,139.1C45.5,138.6 45.9,138.2 46.4,137.7C46.9,137.3 47.3,136.8 47.8,136.3C48.2,135.8 48.6,135.3 49.1,134.8C49.6,134.3 50.0,133.8 50.5,133.2C50.9,132.7 51.3,132.2 51.8,131.6C52.2,131.1 52.7,130.5 53.1,129.9C53.6,129.3 54.0,128.7 54.5,128.2C55.0,127.6 55.4,127.0 55.9,126.3C56.3,125.7 56.8,125.1 57.2,124.5C57.7,123.9 58.1,123.2 58.5,122.6C59.0,122.0 59.4,121.3 59.9,120.7C60.4,120.0 60.8,119.4 61.2,118.7C61.7,118.0 62.1,117.4 62.6,116.7C63.1,116.1 63.5,115.4 64.0,114.7C64.4,114.0 64.8,113.4 65.3,112.7C65.8,112.0 66.2,111.3 66.7,110.7C67.1,110.0 67.5,109.3 68.0,108.6C68.5,107.9 68.9,107.3 69.3,106.6C69.8,105.9 70.2,105.2 70.7,104.6C71.2,103.9 71.6,103.2 72.0,102.5C72.5,101.9 73.0,101.2 73.4,100.5C73.9,99.9 74.3,99.2 74.8,98.6C75.2,97.9 75.6,97.3 76.1,96.6C76.5,96.0 77.0,95.3 77.5,94.7C77.9,94.1 78.3,93.4 78.8,92.8C79.2,92.2 79.7,91.6 80.2,91.0C80.6,90.4 81.0,89.8 81.5,89.2C82.0,88.6 82.4,88.0 82.8,87.4C83.3,86.9 83.8,86.3 84.2,85.7C84.7,85.2 85.1,84.7 85.5,84.1C86.0,83.6 86.5,83.1 86.9,82.6C87.4,82.1 87.8,81.6 88.2,81.1C88.7,80.6 89.1,80.2 89.6,79.7C90.0,79.3 90.5,78.8 91.0,78.4C91.4,78.0 91.8,77.6 92.3,77.2C92.8,76.8 93.2,76.4 93.7,76.0C94.1,75.7 94.5,75.3 95.0,75.0C95.5,74.7 95.9,74.4 96.3,74.1C96.8,73.8 97.2,73.5 97.7,73.3C98.2,73.0 98.6,72.8 99.0,72.6C99.5,72.4 100.0,72.2 100.4,72.0C100.9,71.8 101.3,71.7 101.8,71.5C102.2,71.4 102.6,71.3 103.1,71.2C103.5,71.1 104.0,71.1 104.5,71.0C104.9,71.0 105.3,71.0 105.8,71.0C106.2,71.0 106.7,71.0 107.2,71.1C107.6,71.2 108.0,71.3 108.5,71.4C109.0,71.5 109.4,71.6 109.8,71.8C110.3,71.9 110.8,72.1 111.2,72.4C111.7,72.6 112.1,72.8 112.5,73.1C113.0,73.4 113.5,73.7 113.9,74.0C114.4,74.4 114.8,74.7 115.2,75.1C115.7,75.5 116.1,75.9 116.6,76.4C117.0,76.8 117.5,77.3 118.0,77.9C118.4,78.4 118.8,78.9 119.3,79.5C119.8,80.1 120.2,80.7 120.7,81.4C121.1,82.0 121.8,83.1 122.0,83.4"/>
+  <circle cx="14.0" cy="139.5" r="3" fill="currentColor"/>
+  <circle cx="27.5" cy="135.0" r="3" fill="currentColor"/>
+  <circle cx="41.0" cy="152.4" r="3" fill="currentColor"/>
+  <circle cx="54.5" cy="120.8" r="3" fill="currentColor"/>
+  <circle cx="68.0" cy="114.5" r="3" fill="currentColor"/>
+  <circle cx="81.5" cy="96.1" r="3" fill="currentColor"/>
+  <circle cx="95.0" cy="62.2" r="3" fill="currentColor"/>
+  <circle cx="108.5" cy="75.4" r="3" fill="currentColor"/>
+  <circle cx="122.0" cy="84.0" r="3" fill="currentColor"/>
+  <text x="68" y="182" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">too small to fit</text>
+  <text x="68" y="197" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the noise: smooth</text>
+  <text x="200" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">At threshold</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M146.0,139.5C146.2,135.3 146.9,120.7 147.3,113.9C147.8,107.2 148.2,102.6 148.7,99.1C149.1,95.5 149.6,93.6 150.1,92.4C150.5,91.2 151.0,91.3 151.4,91.7C151.8,92.2 152.3,93.7 152.8,95.3C153.2,97.0 153.7,99.3 154.1,101.7C154.5,104.1 155.0,106.9 155.4,109.7C155.9,112.5 156.4,115.5 156.8,118.3C157.2,121.2 157.7,124.2 158.2,126.9C158.6,129.7 159.1,132.5 159.5,135.0C159.9,137.5 160.4,139.9 160.8,142.1C161.3,144.3 161.8,146.3 162.2,148.1C162.6,149.8 163.1,151.4 163.6,152.7C164.0,154.1 164.5,155.2 164.9,156.1C165.3,157.0 165.8,157.6 166.2,158.1C166.7,158.5 167.2,158.8 167.6,158.9C168.0,158.9 168.5,158.8 168.9,158.5C169.4,158.3 169.9,157.8 170.3,157.2C170.8,156.7 171.2,155.9 171.7,155.1C172.1,154.3 172.6,153.4 173.0,152.4C173.4,151.4 173.9,150.3 174.3,149.2C174.8,148.1 175.2,146.9 175.7,145.7C176.1,144.5 176.6,143.2 177.1,142.0C177.5,140.7 178.0,139.5 178.4,138.3C178.8,137.1 179.3,135.8 179.8,134.7C180.2,133.5 180.7,132.3 181.1,131.2C181.5,130.2 182.0,129.1 182.4,128.1C182.9,127.1 183.4,126.2 183.8,125.3C184.2,124.4 184.7,123.6 185.2,122.9C185.6,122.1 186.1,121.4 186.5,120.8C186.9,120.2 187.4,119.6 187.8,119.1C188.3,118.6 188.8,118.2 189.2,117.8C189.6,117.4 190.1,117.1 190.6,116.8C191.0,116.5 191.5,116.3 191.9,116.1C192.3,115.9 192.8,115.8 193.2,115.7C193.7,115.5 194.2,115.4 194.6,115.4C195.0,115.3 195.5,115.2 195.9,115.2C196.4,115.1 196.9,115.1 197.3,115.0C197.8,114.9 198.2,114.9 198.7,114.8C199.1,114.7 199.6,114.6 200.0,114.5C200.4,114.4 200.9,114.2 201.3,114.0C201.8,113.8 202.2,113.6 202.7,113.3C203.1,113.1 203.6,112.7 204.1,112.4C204.5,112.0 205.0,111.6 205.4,111.1C205.8,110.6 206.3,110.1 206.8,109.5C207.2,108.9 207.7,108.2 208.1,107.5C208.5,106.8 209.0,106.0 209.4,105.1C209.9,104.3 210.4,103.4 210.8,102.4C211.2,101.5 211.7,100.5 212.2,99.4C212.6,98.4 213.1,97.3 213.5,96.1C213.9,95.0 214.4,93.8 214.8,92.6C215.3,91.4 215.8,90.1 216.2,88.9C216.6,87.6 217.1,86.3 217.6,85.0C218.0,83.7 218.5,82.4 218.9,81.2C219.3,79.9 219.8,78.6 220.2,77.4C220.7,76.1 221.2,74.9 221.6,73.7C222.0,72.5 222.5,71.3 222.9,70.2C223.4,69.2 223.9,68.1 224.3,67.1C224.8,66.2 225.2,65.3 225.7,64.4C226.1,63.6 226.6,62.9 227.0,62.2C227.4,61.6 227.9,61.0 228.3,60.6C228.8,60.2 229.2,59.8 229.7,59.6C230.1,59.4 230.6,59.3 231.1,59.3C231.5,59.3 232.0,59.4 232.4,59.7C232.8,59.9 233.3,60.3 233.8,60.8C234.2,61.2 234.7,61.8 235.1,62.5C235.5,63.2 236.0,64.1 236.4,65.0C236.9,65.9 237.4,66.9 237.8,68.0C238.2,69.1 238.7,70.3 239.2,71.5C239.6,72.7 240.1,74.1 240.5,75.4C240.9,76.7 241.4,78.1 241.8,79.4C242.3,80.8 242.8,82.2 243.2,83.5C243.6,84.8 244.1,86.1 244.6,87.3C245.0,88.5 245.5,89.7 245.9,90.7C246.3,91.7 246.8,92.6 247.2,93.3C247.7,94.0 248.2,94.6 248.6,94.9C249.0,95.2 249.5,95.3 249.9,95.0C250.4,94.8 250.9,94.4 251.3,93.5C251.8,92.7 252.2,91.5 252.7,89.9C253.1,88.3 253.8,85.0 254.0,84.0"/>
+  <circle cx="146.0" cy="139.5" r="3" fill="currentColor"/>
+  <circle cx="159.5" cy="135.0" r="3" fill="currentColor"/>
+  <circle cx="173.0" cy="152.4" r="3" fill="currentColor"/>
+  <circle cx="186.5" cy="120.8" r="3" fill="currentColor"/>
+  <circle cx="200.0" cy="114.5" r="3" fill="currentColor"/>
+  <circle cx="213.5" cy="96.1" r="3" fill="currentColor"/>
+  <circle cx="227.0" cy="62.2" r="3" fill="currentColor"/>
+  <circle cx="240.5" cy="75.4" r="3" fill="currentColor"/>
+  <circle cx="254.0" cy="84.0" r="3" fill="currentColor"/>
+  <text x="200" y="182" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one solution hits</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">them all: it wiggles</text>
+  <text x="332" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Far above</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M278.0,139.5C278.2,139.5 278.9,139.4 279.4,139.3C279.8,139.1 280.2,138.9 280.7,138.7C281.1,138.4 281.6,138.2 282.1,138.0C282.5,137.7 282.9,137.4 283.4,137.2C283.8,136.9 284.3,136.7 284.8,136.4C285.2,136.2 285.7,135.9 286.1,135.7C286.6,135.5 287.0,135.3 287.4,135.1C287.9,134.9 288.4,134.8 288.8,134.7C289.2,134.6 289.7,134.5 290.1,134.5C290.6,134.6 291.1,134.7 291.5,135.0C291.9,135.3 292.4,135.8 292.9,136.4C293.3,136.9 293.8,137.6 294.2,138.3C294.6,139.0 295.1,139.7 295.6,140.5C296.0,141.2 296.4,142.0 296.9,142.8C297.3,143.6 297.8,144.3 298.2,145.1C298.7,145.9 299.2,146.6 299.6,147.3C300.1,148.0 300.5,148.7 300.9,149.4C301.4,150.0 301.9,150.6 302.3,151.0C302.8,151.5 303.2,152.0 303.6,152.3C304.1,152.5 304.6,152.6 305.0,152.4C305.4,152.1 305.9,151.5 306.4,150.8C306.8,150.1 307.2,149.1 307.7,148.1C308.1,147.2 308.6,146.1 309.1,145.0C309.5,143.9 309.9,142.7 310.4,141.5C310.8,140.3 311.3,139.1 311.8,137.8C312.2,136.6 312.7,135.4 313.1,134.1C313.6,132.9 314.0,131.6 314.4,130.4C314.9,129.2 315.4,128.0 315.8,126.8C316.2,125.7 316.7,124.5 317.1,123.5C317.6,122.5 318.1,121.5 318.5,120.8C318.9,120.1 319.4,119.6 319.9,119.1C320.3,118.7 320.8,118.4 321.2,118.1C321.6,117.9 322.1,117.6 322.6,117.4C323.0,117.2 323.4,117.1 323.9,116.9C324.3,116.8 324.8,116.7 325.2,116.5C325.7,116.4 326.2,116.3 326.6,116.2C327.1,116.1 327.5,116.1 327.9,116.0C328.4,115.8 328.9,115.7 329.3,115.6C329.8,115.5 330.2,115.4 330.6,115.2C331.1,115.0 331.6,114.8 332.0,114.5C332.4,114.2 332.9,113.8 333.4,113.4C333.8,113.0 334.2,112.6 334.7,112.1C335.1,111.6 335.6,111.1 336.1,110.6C336.5,110.0 336.9,109.5 337.4,108.9C337.8,108.4 338.3,107.8 338.8,107.2C339.2,106.6 339.7,106.0 340.1,105.3C340.6,104.7 341.0,104.0 341.4,103.4C341.9,102.7 342.4,102.0 342.8,101.2C343.2,100.5 343.7,99.7 344.1,98.9C344.6,98.0 345.1,97.1 345.5,96.1C345.9,95.1 346.4,94.0 346.9,92.8C347.3,91.6 347.8,90.3 348.2,89.1C348.6,87.8 349.1,86.6 349.6,85.3C350.0,84.0 350.4,82.7 350.9,81.4C351.3,80.1 351.8,78.8 352.2,77.5C352.7,76.2 353.2,75.0 353.6,73.7C354.1,72.5 354.5,71.3 354.9,70.2C355.4,69.0 355.9,67.9 356.3,66.9C356.8,65.9 357.2,64.9 357.6,64.1C358.1,63.3 358.6,62.6 359.0,62.2C359.4,61.9 359.9,61.8 360.4,61.9C360.8,61.9 361.2,62.2 361.7,62.5C362.1,62.8 362.6,63.1 363.1,63.5C363.5,63.9 363.9,64.4 364.4,64.9C364.8,65.4 365.3,66.0 365.8,66.5C366.2,67.1 366.7,67.7 367.1,68.3C367.6,68.9 368.0,69.5 368.4,70.1C368.9,70.7 369.4,71.3 369.8,71.9C370.2,72.5 370.7,73.1 371.1,73.7C371.6,74.3 372.1,74.9 372.5,75.4C372.9,75.9 373.4,76.3 373.9,76.8C374.3,77.2 374.8,77.6 375.2,78.0C375.6,78.4 376.1,78.7 376.6,79.1C377.0,79.5 377.4,79.8 377.9,80.1C378.3,80.5 378.8,80.8 379.2,81.1C379.7,81.4 380.2,81.6 380.6,81.9C381.1,82.2 381.5,82.4 381.9,82.7C382.4,82.9 382.9,83.1 383.3,83.3C383.8,83.5 384.2,83.6 384.6,83.8C385.1,83.9 385.8,83.9 386.0,84.0"/>
+  <circle cx="278.0" cy="139.5" r="3" fill="currentColor"/>
+  <circle cx="291.5" cy="135.0" r="3" fill="currentColor"/>
+  <circle cx="305.0" cy="152.4" r="3" fill="currentColor"/>
+  <circle cx="318.5" cy="120.8" r="3" fill="currentColor"/>
+  <circle cx="332.0" cy="114.5" r="3" fill="currentColor"/>
+  <circle cx="345.5" cy="96.1" r="3" fill="currentColor"/>
+  <circle cx="359.0" cy="62.2" r="3" fill="currentColor"/>
+  <circle cx="372.5" cy="75.4" r="3" fill="currentColor"/>
+  <circle cx="386.0" cy="84.0" r="3" fill="currentColor"/>
+  <text x="332" y="182" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">many solutions: a</text>
+  <text x="332" y="197" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">smoother one is picked</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dots: training points with noise. Computed toy fits.</text>
+</svg>
+```
 
 Below the threshold the model can't fit the noise so it stays smooth (classical regime). Above it, there are many interpolating solutions and the optimizer's implicit bias picks a smooth, low-norm one — so error falls again. The peak is precisely the transition where flexibility to memorize appears before flexibility to memorize *gracefully*.
 
@@ -3156,6 +4855,25 @@ acc  1.0 |__train_______________________
               memorize      grok
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Training accuracy reaches 100 percent early, validation accuracy stays at chance then jumps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Grokking: validation catches up much later</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,186.0 386.0,186.0"/>
+  <text x="386" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">training steps</text>
+  <text x="40" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">accuracy</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M44.0,177.6C44.7,177.5 46.8,177.4 48.2,177.1C49.6,176.9 51.0,176.7 52.4,176.3C53.8,175.9 55.2,175.4 56.6,174.6C58.0,173.8 59.4,172.9 60.8,171.4C62.2,169.9 63.6,168.2 65.0,165.6C66.4,163.0 67.8,159.8 69.2,155.6C70.6,151.5 72.0,146.3 73.4,140.7C74.8,135.1 76.2,128.2 77.6,122.0C79.0,115.8 80.4,108.9 81.8,103.3C83.2,97.7 84.6,92.5 86.0,88.4C87.4,84.2 88.8,81.0 90.2,78.4C91.6,75.8 93.0,74.1 94.4,72.6C95.8,71.1 97.2,70.2 98.6,69.4C100.0,68.6 101.4,68.1 102.8,67.7C104.2,67.3 105.6,67.1 107.0,66.9C108.4,66.6 109.8,66.5 111.2,66.4C112.6,66.3 114.0,66.3 115.4,66.2C116.8,66.2 118.2,66.1 119.6,66.1C121.0,66.1 122.4,66.1 123.8,66.1C125.2,66.0 126.6,66.0 128.0,66.0C129.4,66.0 130.8,66.0 132.2,66.0C133.6,66.0 135.0,66.0 136.4,66.0C137.8,66.0 139.2,66.0 140.6,66.0C142.0,66.0 143.4,66.0 144.8,66.0C146.2,66.0 147.6,66.0 149.0,66.0C150.4,66.0 151.8,66.0 153.2,66.0C154.6,66.0 156.0,66.0 157.4,66.0C158.8,66.0 160.2,66.0 161.6,66.0C163.0,66.0 164.4,66.0 165.8,66.0C167.2,66.0 168.6,66.0 170.0,66.0C171.4,66.0 172.8,66.0 174.2,66.0C175.6,66.0 177.0,66.0 178.4,66.0C179.8,66.0 181.2,66.0 182.6,66.0C184.0,66.0 185.4,66.0 186.8,66.0C188.2,66.0 189.6,66.0 191.0,66.0C192.4,66.0 193.8,66.0 195.2,66.0C196.6,66.0 198.0,66.0 199.4,66.0C200.8,66.0 202.2,66.0 203.6,66.0C205.0,66.0 206.4,66.0 207.8,66.0C209.2,66.0 210.6,66.0 212.0,66.0C213.4,66.0 214.8,66.0 216.2,66.0C217.6,66.0 219.0,66.0 220.4,66.0C221.8,66.0 223.2,66.0 224.6,66.0C226.0,66.0 227.4,66.0 228.8,66.0C230.2,66.0 231.6,66.0 233.0,66.0C234.4,66.0 235.8,66.0 237.2,66.0C238.6,66.0 240.0,66.0 241.4,66.0C242.8,66.0 244.2,66.0 245.6,66.0C247.0,66.0 248.4,66.0 249.8,66.0C251.2,66.0 252.6,66.0 254.0,66.0C255.4,66.0 256.8,66.0 258.2,66.0C259.6,66.0 261.0,66.0 262.4,66.0C263.8,66.0 265.2,66.0 266.6,66.0C268.0,66.0 269.4,66.0 270.8,66.0C272.2,66.0 273.6,66.0 275.0,66.0C276.4,66.0 277.8,66.0 279.2,66.0C280.6,66.0 282.0,66.0 283.4,66.0C284.8,66.0 286.2,66.0 287.6,66.0C289.0,66.0 290.4,66.0 291.8,66.0C293.2,66.0 294.6,66.0 296.0,66.0C297.4,66.0 298.8,66.0 300.2,66.0C301.6,66.0 303.0,66.0 304.4,66.0C305.8,66.0 307.2,66.0 308.6,66.0C310.0,66.0 311.4,66.0 312.8,66.0C314.2,66.0 315.6,66.0 317.0,66.0C318.4,66.0 319.8,66.0 321.2,66.0C322.6,66.0 324.0,66.0 325.4,66.0C326.8,66.0 328.2,66.0 329.6,66.0C331.0,66.0 332.4,66.0 333.8,66.0C335.2,66.0 336.6,66.0 338.0,66.0C339.4,66.0 340.8,66.0 342.2,66.0C343.6,66.0 345.0,66.0 346.4,66.0C347.8,66.0 349.2,66.0 350.6,66.0C352.0,66.0 353.4,66.0 354.8,66.0C356.2,66.0 357.6,66.0 359.0,66.0C360.4,66.0 361.8,66.0 363.2,66.0C364.6,66.0 366.0,66.0 367.4,66.0C368.8,66.0 370.2,66.0 371.6,66.0C373.0,66.0 374.4,66.0 375.8,66.0C377.2,66.0 379.3,66.0 380.0,66.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,173.5C44.7,173.5 46.8,173.5 48.2,173.5C49.6,173.5 51.0,173.5 52.4,173.5C53.8,173.5 55.2,173.5 56.6,173.5C58.0,173.5 59.4,173.5 60.8,173.5C62.2,173.5 63.6,173.5 65.0,173.5C66.4,173.5 67.8,173.5 69.2,173.5C70.6,173.5 72.0,173.5 73.4,173.5C74.8,173.5 76.2,173.5 77.6,173.5C79.0,173.5 80.4,173.5 81.8,173.5C83.2,173.5 84.6,173.5 86.0,173.5C87.4,173.5 88.8,173.5 90.2,173.5C91.6,173.5 93.0,173.5 94.4,173.5C95.8,173.5 97.2,173.5 98.6,173.5C100.0,173.5 101.4,173.5 102.8,173.5C104.2,173.5 105.6,173.5 107.0,173.5C108.4,173.5 109.8,173.5 111.2,173.5C112.6,173.5 114.0,173.5 115.4,173.5C116.8,173.5 118.2,173.5 119.6,173.5C121.0,173.5 122.4,173.5 123.8,173.5C125.2,173.5 126.6,173.5 128.0,173.5C129.4,173.5 130.8,173.5 132.2,173.5C133.6,173.5 135.0,173.5 136.4,173.5C137.8,173.5 139.2,173.5 140.6,173.5C142.0,173.5 143.4,173.5 144.8,173.5C146.2,173.5 147.6,173.5 149.0,173.5C150.4,173.5 151.8,173.5 153.2,173.5C154.6,173.5 156.0,173.5 157.4,173.5C158.8,173.5 160.2,173.5 161.6,173.5C163.0,173.5 164.4,173.5 165.8,173.5C167.2,173.5 168.6,173.5 170.0,173.5C171.4,173.5 172.8,173.5 174.2,173.5C175.6,173.5 177.0,173.5 178.4,173.5C179.8,173.5 181.2,173.5 182.6,173.5C184.0,173.5 185.4,173.5 186.8,173.5C188.2,173.5 189.6,173.5 191.0,173.5C192.4,173.5 193.8,173.5 195.2,173.5C196.6,173.5 198.0,173.5 199.4,173.5C200.8,173.5 202.2,173.5 203.6,173.5C205.0,173.5 206.4,173.5 207.8,173.5C209.2,173.5 210.6,173.5 212.0,173.5C213.4,173.5 214.8,173.5 216.2,173.5C217.6,173.5 219.0,173.5 220.4,173.5C221.8,173.5 223.2,173.5 224.6,173.4C226.0,173.4 227.4,173.4 228.8,173.4C230.2,173.4 231.6,173.4 233.0,173.3C234.4,173.3 235.8,173.3 237.2,173.2C238.6,173.1 240.0,173.1 241.4,173.0C242.8,172.9 244.2,172.8 245.6,172.7C247.0,172.5 248.4,172.3 249.8,172.1C251.2,171.9 252.6,171.6 254.0,171.2C255.4,170.8 256.8,170.4 258.2,169.7C259.6,169.1 261.0,168.4 262.4,167.4C263.8,166.4 265.2,165.3 266.6,163.8C268.0,162.3 269.4,160.6 270.8,158.4C272.2,156.2 273.6,153.7 275.0,150.7C276.4,147.8 277.8,144.3 279.2,140.5C280.6,136.8 282.0,132.5 283.4,128.2C284.8,124.0 286.2,119.3 287.6,115.0C289.0,110.7 290.4,106.3 291.8,102.4C293.2,98.5 294.6,94.9 296.0,91.7C297.4,88.6 298.8,85.9 300.2,83.6C301.6,81.2 303.0,79.4 304.4,77.7C305.8,76.1 307.2,74.9 308.6,73.8C310.0,72.7 311.4,72.0 312.8,71.3C314.2,70.6 315.6,70.1 317.0,69.7C318.4,69.3 319.8,69.0 321.2,68.7C322.6,68.4 324.0,68.2 325.4,68.1C326.8,67.9 328.2,67.8 329.6,67.7C331.0,67.6 332.4,67.5 333.8,67.5C335.2,67.4 336.6,67.4 338.0,67.3C339.4,67.3 340.8,67.3 342.2,67.3C343.6,67.2 345.0,67.2 346.4,67.2C347.8,67.2 349.2,67.2 350.6,67.2C352.0,67.2 353.4,67.2 354.8,67.1C356.2,67.1 357.6,67.1 359.0,67.1C360.4,67.1 361.8,67.1 363.2,67.1C364.6,67.1 366.0,67.1 367.4,67.1C368.8,67.1 370.2,67.1 371.6,67.1C373.0,67.1 374.4,67.1 375.8,67.1C377.2,67.1 379.3,67.1 380.0,67.1"/>
+  <text x="101.12" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">train: 100% early</text>
+  <text x="272.48" y="122.0" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">val: jumps late</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.1,146.0 245.3,146.0"/>
+  <path d="M252.3,146.0L245.3,150.0L245.3,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M101.1,146.0L108.1,142.0L108.1,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="176.72" y="140" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">memorized, val at chance</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both solutions fit the training set, only the later generalizes.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative curves.</text>
+</svg>
+```
+
 Interpretation: the net first finds a *memorizing* solution (fits train, doesn't generalize), and only later — pushed by weight decay / continued optimization — transitions to a *structured, generalizing* solution that also fits train but has smaller norm. It's a vivid demonstration that (a) zero train loss can coexist with zero generalization for a long time, (b) generalization is about *which* zero-loss solution you occupy, and (c) implicit + explicit regularization (weight decay is usually needed for grokking) slowly drive the net from the memorizing manifold to the generalizing one.
 
 It's mostly a curiosity on toy problems, but conceptually it's the cleanest evidence that generalization is a *selection among interpolants*, decoupled from fitting the training set.
@@ -3189,6 +4907,30 @@ sharp:   \    /      flat:   \____ ____/
 ```
 
 Intuition for why flat generalizes: train and test loss surfaces are slightly shifted versions of each other (different samples). A **flat** minimum stays low under that shift, so low train loss implies low test loss. A **sharp** minimum can have low train loss but the shift moves you up the steep walls, so test loss is high. Flatness = robustness to the train/test distribution gap and to weight noise.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A sharp and a flat minimum with the test curve shifted slightly; the test loss rises far more at the sharp one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same small shift, very different test loss</text>
+  <text x="104" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sharp minimum</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M87.0,68.0C87.1,69.7 87.6,74.8 87.8,78.1C88.1,81.4 88.4,84.6 88.7,87.7C89.0,90.8 89.3,93.9 89.5,96.8C89.8,99.8 90.1,102.6 90.4,105.4C90.7,108.2 91.0,110.9 91.2,113.5C91.5,116.1 91.8,118.6 92.1,121.0C92.4,123.4 92.7,125.8 93.0,128.0C93.2,130.3 93.5,132.5 93.8,134.5C94.1,136.6 94.4,138.6 94.7,140.5C94.9,142.4 95.2,144.3 95.5,146.0C95.8,147.7 96.1,149.4 96.3,150.9C96.6,152.5 96.9,154.0 97.2,155.4C97.5,156.7 97.8,158.0 98.0,159.3C98.3,160.5 98.6,161.6 98.9,162.6C99.2,163.7 99.5,164.6 99.8,165.5C100.0,166.4 100.3,167.1 100.6,167.8C100.9,168.5 101.2,169.1 101.5,169.7C101.7,170.2 102.0,170.6 102.3,171.0C102.6,171.3 102.9,171.6 103.2,171.7C103.4,171.9 103.7,172.0 104.0,172.0C104.3,172.0 104.6,171.9 104.8,171.7C105.1,171.6 105.4,171.3 105.7,171.0C106.0,170.6 106.3,170.2 106.5,169.7C106.8,169.1 107.1,168.5 107.4,167.8C107.7,167.1 108.0,166.4 108.2,165.5C108.5,164.6 108.8,163.7 109.1,162.6C109.4,161.6 109.7,160.5 110.0,159.3C110.2,158.0 110.5,156.7 110.8,155.4C111.1,154.0 111.4,152.5 111.7,150.9C111.9,149.4 112.2,147.7 112.5,146.0C112.8,144.3 113.1,142.4 113.3,140.5C113.6,138.6 113.9,136.6 114.2,134.5C114.5,132.5 114.8,130.3 115.0,128.0C115.3,125.8 115.6,123.4 115.9,121.0C116.2,118.6 116.5,116.1 116.8,113.5C117.0,110.9 117.3,108.2 117.6,105.4C117.9,102.6 118.2,99.8 118.5,96.8C118.7,93.9 119.0,90.8 119.3,87.7C119.6,84.6 119.9,81.4 120.2,78.1C120.4,74.8 120.9,69.7 121.0,68.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" d="M100.0,68.0C100.1,69.7 100.6,74.8 100.8,78.1C101.1,81.4 101.4,84.6 101.7,87.7C102.0,90.8 102.3,93.9 102.5,96.8C102.8,99.8 103.1,102.6 103.4,105.4C103.7,108.2 104.0,110.9 104.2,113.5C104.5,116.1 104.8,118.6 105.1,121.0C105.4,123.4 105.7,125.8 106.0,128.0C106.2,130.3 106.5,132.5 106.8,134.5C107.1,136.6 107.4,138.6 107.7,140.5C107.9,142.4 108.2,144.3 108.5,146.0C108.8,147.7 109.1,149.4 109.3,150.9C109.6,152.5 109.9,154.0 110.2,155.4C110.5,156.7 110.8,158.0 111.0,159.3C111.3,160.5 111.6,161.6 111.9,162.6C112.2,163.7 112.5,164.6 112.8,165.5C113.0,166.4 113.3,167.1 113.6,167.8C113.9,168.5 114.2,169.1 114.5,169.7C114.7,170.2 115.0,170.6 115.3,171.0C115.6,171.3 115.9,171.6 116.2,171.7C116.4,171.9 116.7,172.0 117.0,172.0C117.3,172.0 117.6,171.9 117.8,171.7C118.1,171.6 118.4,171.3 118.7,171.0C119.0,170.6 119.3,170.2 119.5,169.7C119.8,169.1 120.1,168.5 120.4,167.8C120.7,167.1 121.0,166.4 121.2,165.5C121.5,164.6 121.8,163.7 122.1,162.6C122.4,161.6 122.7,160.5 123.0,159.3C123.2,158.0 123.5,156.7 123.8,155.4C124.1,154.0 124.4,152.5 124.7,150.9C124.9,149.4 125.2,147.7 125.5,146.0C125.8,144.3 126.1,142.4 126.3,140.5C126.6,138.6 126.9,136.6 127.2,134.5C127.5,132.5 127.8,130.3 128.1,128.0C128.3,125.8 128.6,123.4 128.9,121.0C129.2,118.6 129.5,116.1 129.8,113.5C130.0,110.9 130.3,108.2 130.6,105.4C130.9,102.6 131.2,99.8 131.4,96.8C131.7,93.9 132.0,90.8 132.3,87.7C132.6,84.6 132.9,81.4 133.2,78.1C133.4,74.8 133.9,69.7 134.0,68.0"/>
+  <circle cx="104.0" cy="172.0" r="3" fill="currentColor"/>
+  <circle cx="104" cy="111.2" r="3.5" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,167.0 104.0,123.2"/>
+  <path d="M104.0,116.2L108.0,123.2L100.0,123.2Z" fill="var(--accent)"/>
+  <text x="296" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flat minimum</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M208.0,75.2C208.7,76.8 210.9,81.6 212.4,84.6C213.9,87.7 215.3,90.7 216.8,93.6C218.3,96.5 219.7,99.3 221.2,102.1C222.7,104.8 224.1,107.5 225.6,110.0C227.1,112.6 228.5,115.1 230.0,117.5C231.5,120.0 232.9,122.3 234.4,124.6C235.9,126.8 237.3,129.0 238.8,131.1C240.3,133.2 241.7,135.2 243.2,137.2C244.7,139.1 246.1,140.9 247.6,142.7C249.1,144.5 250.5,146.2 252.0,147.8C253.5,149.4 254.9,150.9 256.4,152.4C257.9,153.8 259.3,155.2 260.8,156.5C262.3,157.8 263.7,159.0 265.2,160.1C266.7,161.3 268.1,162.3 269.6,163.3C271.1,164.3 272.5,165.1 274.0,165.9C275.5,166.8 276.9,167.5 278.4,168.1C279.9,168.8 281.3,169.3 282.8,169.8C284.3,170.3 285.7,170.7 287.2,171.0C288.7,171.4 290.1,171.6 291.6,171.8C293.1,171.9 294.5,172.0 296.0,172.0C297.5,172.0 298.9,171.9 300.4,171.8C301.9,171.6 303.3,171.4 304.8,171.0C306.3,170.7 307.7,170.3 309.2,169.8C310.7,169.3 312.1,168.8 313.6,168.1C315.1,167.5 316.5,166.8 318.0,165.9C319.5,165.1 320.9,164.3 322.4,163.3C323.9,162.3 325.3,161.3 326.8,160.1C328.3,159.0 329.7,157.8 331.2,156.5C332.7,155.2 334.1,153.8 335.6,152.4C337.1,150.9 338.5,149.4 340.0,147.8C341.5,146.2 342.9,144.5 344.4,142.7C345.9,140.9 347.3,139.1 348.8,137.2C350.3,135.2 351.7,133.2 353.2,131.1C354.7,129.0 356.1,126.8 357.6,124.6C359.1,122.3 360.5,120.0 362.0,117.5C363.5,115.1 364.9,112.6 366.4,110.0C367.9,107.5 369.3,104.8 370.8,102.1C372.3,99.3 373.7,96.5 375.2,93.6C376.7,90.7 378.1,87.7 379.6,84.6C381.1,81.6 383.3,76.8 384.0,75.2"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" d="M221.0,75.2C221.7,76.8 223.9,81.6 225.4,84.6C226.9,87.7 228.3,90.7 229.8,93.6C231.3,96.5 232.7,99.3 234.2,102.1C235.7,104.8 237.1,107.5 238.6,110.0C240.1,112.6 241.5,115.1 243.0,117.5C244.5,120.0 245.9,122.3 247.4,124.6C248.9,126.8 250.3,129.0 251.8,131.1C253.3,133.2 254.7,135.2 256.2,137.2C257.7,139.1 259.1,140.9 260.6,142.7C262.1,144.5 263.5,146.2 265.0,147.8C266.5,149.4 267.9,150.9 269.4,152.4C270.9,153.8 272.3,155.2 273.8,156.5C275.3,157.8 276.7,159.0 278.2,160.1C279.7,161.3 281.1,162.3 282.6,163.3C284.1,164.3 285.5,165.1 287.0,165.9C288.5,166.8 289.9,167.5 291.4,168.1C292.9,168.8 294.3,169.3 295.8,169.8C297.3,170.3 298.7,170.7 300.2,171.0C301.7,171.4 303.1,171.6 304.6,171.8C306.1,171.9 307.5,172.0 309.0,172.0C310.5,172.0 311.9,171.9 313.4,171.8C314.9,171.6 316.3,171.4 317.8,171.0C319.3,170.7 320.7,170.3 322.2,169.8C323.7,169.3 325.1,168.8 326.6,168.1C328.1,167.5 329.5,166.8 331.0,165.9C332.5,165.1 333.9,164.3 335.4,163.3C336.9,162.3 338.3,161.3 339.8,160.1C341.3,159.0 342.7,157.8 344.2,156.5C345.7,155.2 347.1,153.8 348.6,152.4C350.1,150.9 351.5,149.4 353.0,147.8C354.5,146.2 355.9,144.5 357.4,142.7C358.9,140.9 360.3,139.1 361.8,137.2C363.3,135.2 364.7,133.2 366.2,131.1C367.7,129.0 369.1,126.8 370.6,124.6C372.1,122.3 373.5,120.0 375.0,117.5C376.5,115.1 377.9,112.6 379.4,110.0C380.9,107.5 382.3,104.8 383.8,102.1C385.3,99.3 386.7,96.5 388.2,93.6C389.7,90.7 391.1,87.7 392.6,84.6C394.1,81.6 396.3,76.8 397.0,75.2"/>
+  <circle cx="296.0" cy="172.0" r="3" fill="currentColor"/>
+  <circle cx="296" cy="169.9" r="3.5" fill="var(--accent)"/>
+  <text x="70" y="146" text-anchor="end" font-size="11.5" fill="var(--accent)">test loss</text>
+  <text x="70" y="161" text-anchor="end" font-size="11.5" fill="var(--accent)">jumps</text>
+  <text x="296" y="192" text-anchor="middle" font-size="11.5" fill="var(--accent)">test loss barely moves</text>
+  <text x="104" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trained weights</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Solid: train loss. Dashed: test loss, slightly shifted.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative.</text>
+</svg>
+```
 
 This connects to optimization: **small-batch SGD** injects gradient noise that behaves like temperature, discouraging settling into narrow sharp basins (hence the folklore that very large batches can generalize slightly worse without tuning). Methods like SAM (Sharpness-Aware Minimization) explicitly seek flat minima. Flatness is one concrete mechanism behind SGD's implicit regularization (Q5).
 
@@ -3403,6 +5145,67 @@ Everything in **CNN Architectures & Components** — pooling and strided conv fo
 
 A convolution slides a small learnable **filter** (kernel) over the input and, at every spatial position, computes a **dot product** between the filter weights and the patch of input it currently covers, producing one output number. Sweep the whole input and you get a 2D **feature map**: high values where the input locally matches the filter's pattern.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="A 3 by 3 filter over a 5 by 5 input gives one cell of a 3 by 3 feature map" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A filter slides, one dot product per position</text>
+  <rect x="16" y="58" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="38" y="58" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="60" y="58" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="82" y="58" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="104" y="58" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="80" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="38" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="60" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="82" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="104" y="80" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="102" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="38" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="60" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="82" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="104" y="102" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="38" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="82" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="146" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="38" y="146" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="146" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="82" y="146" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="104" y="146" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="71" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input x</text>
+  <rect x="176" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="198" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="220" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="176" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="198" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="220" y="102" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="176" y="124" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="198" y="124" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="220" y="124" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="209" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">filter W_k</text>
+  <rect x="312" y="80" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="80" width="22" height="22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="356" y="80" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="312" y="102" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="102" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="356" y="102" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="312" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="334" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="356" y="124" width="22" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="345" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature map</text>
+  <text x="151" y="118" text-anchor="middle" font-size="22" font-weight="600" fill="currentColor">·</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,113.0 297.0,113.0"/>
+  <path d="M304.0,113.0L297.0,117.0L297.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="277" y="104" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sum + b</text>
+  <text x="209" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same weights at</text>
+  <text x="209" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every position</text>
+  <text x="345" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one cell per</text>
+  <text x="345" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">patch</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Valid padding, stride 1: a 5 x 5 input gives a 3 x 3 map.</text>
+</svg>
+```
+
 ```python
 # 2D conv of one filter over a single-channel input (valid padding, stride 1)
 # x:  (H, W)      W_k: (k, k)      out: (H-k+1, W-k+1)
@@ -3468,6 +5271,49 @@ Both describe how conv layers *restrict* connections compared to a dense layer.
 - **Local receptive field** — each output unit depends only on a small **local patch** of the input (the `k x k` region the filter covers), not the whole image. So an output neuron "sees" only its neighborhood.
 - **Sparse connectivity** — as a consequence, most input-output pairs are *not* connected. A dense layer is fully connected (every input to every output); a conv layer connects each output only to its local receptive field, so the connectivity matrix is sparse (and structured/Toeplitz).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="In a dense layer an output connects to every input, in a conv layer only to a local patch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dense layer against a conv layer</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dense: sees everything</text>
+  <circle cx="34.0" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="34.0,91.0 200.0,69.0"/>
+  <circle cx="75.5" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="75.5,91.0 200.0,69.0"/>
+  <circle cx="117.0" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="117.0,91.0 200.0,69.0"/>
+  <circle cx="158.5" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.5,91.0 200.0,69.0"/>
+  <circle cx="200.0" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,91.0 200.0,69.0"/>
+  <circle cx="241.5" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="241.5,91.0 200.0,69.0"/>
+  <circle cx="283.0" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="283.0,91.0 200.0,69.0"/>
+  <circle cx="324.5" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="324.5,91.0 200.0,69.0"/>
+  <circle cx="366.0" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="366.0,91.0 200.0,69.0"/>
+  <circle cx="200" cy="60" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="216" y="64" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">one output</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Conv: sees a local patch</text>
+  <circle cx="34.0" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="75.5" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="117.0" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="158.5" cy="188" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.5,179.0 200.0,157.0"/>
+  <circle cx="200.0" cy="188" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,179.0 200.0,157.0"/>
+  <circle cx="241.5" cy="188" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="241.5,179.0 200.0,157.0"/>
+  <circle cx="283.0" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="324.5" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="366.0" cy="188" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="200" cy="148" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="216" y="152" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">one output</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stacking conv layers widens the patch, so depth restores reach.</text>
+</svg>
+```
+
 Why it's right for images: low-level structure is local, so a unit doesn't need to see distant pixels to detect an edge. Sparsity plus sharing is what collapses the parameter count. And crucially, **depth restores global reach**: although one layer is local, stacking layers grows the **receptive field** — a unit two conv layers deep sees a larger original-image region, and deep units can eventually see the whole image. So you get locality's efficiency at each layer *and* global context through depth (the receptive-field growth is developed in the next topic).
 
 ### Q7. What is translation equivariance and how is it different from invariance?
@@ -3475,6 +5321,128 @@ Why it's right for images: low-level structure is local, so a unit doesn't need 
 **Equivariance**: if you shift the input, the output shifts the *same way*. Formally, conv(shift(x)) = shift(conv(x)). A convolution is translation-*equivariant* — move the cat two pixels right and its feature-map activation moves two pixels right, unchanged in value.
 
 **Invariance**: if you shift the input, the output *doesn't change at all*. classify(shift(x)) = classify(x). That's what you ultimately want for image *classification* — "cat" regardless of where the cat is.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Shifting the input shifts the conv feature map by the same amount, while the pooled class stays the same" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equivariant: moves with it. Invariant: no change</text>
+  <rect x="16" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="73" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="50" y="73" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="67" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="90" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="50" y="90" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="67" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,90.0 145.0,90.0"/>
+  <path d="M152.0,90.0L145.0,94.0L145.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="156" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="56" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="73" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="190" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="73" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="90" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="107" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,90.0 289.0,90.0"/>
+  <path d="M296.0,90.0L289.0,94.0L289.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="298" y="74" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cat</text>
+  <rect x="16" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="165" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="84" y="165" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="101" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="182" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="84" y="182" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="101" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="16" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="33" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="50" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="67" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="84" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="101" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,182.0 145.0,182.0"/>
+  <path d="M152.0,182.0L145.0,186.0L145.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="156" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="148" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="165" width="17" height="17" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="224" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="165" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="182" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="156" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="190" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="224" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="241" y="199" width="17" height="17" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,182.0 289.0,182.0"/>
+  <path d="M296.0,182.0L289.0,186.0L289.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="298" y="166" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cat</text>
+  <text x="67" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input</text>
+  <text x="207" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">after conv</text>
+  <text x="341" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">class</text>
+  <text x="67" y="139" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">shifted 2 right</text>
+  <text x="207" y="139" text-anchor="middle" font-size="11" fill="var(--accent)">also 2 right</text>
+  <text x="341" y="139" text-anchor="middle" font-size="11" fill="var(--accent)">same</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Conv keeps track of where: equivariance.</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pooling and the head drop the where: invariance.</text>
+</svg>
+```
 
 The distinction matters because the **conv layer gives equivariance, not invariance.** Invariance is produced *later* by operations that discard spatial position:
 - **Pooling** (max/avg) gives *local* approximate invariance to small shifts.
@@ -3510,6 +5478,42 @@ stride 1: . . . . .   -> sample every position (H_out ~ H)
 stride 2: .   .   .   -> sample every 2nd       (H_out ~ H/2)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Over 7 inputs a width 3 filter gives 5 outputs at stride 1 and 3 outputs at stride 2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stride: how far the filter jumps</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">stride 1</text>
+  <rect x="62" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="130" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="164" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="198" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="232" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="266" y="52" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,94.0 161.0,94.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="99.0,101.0 195.0,101.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="133.0,108.0 229.0,108.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="167.0,115.0 263.0,115.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="201.0,122.0 297.0,122.0"/>
+  <text x="306" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">7 inputs</text>
+  <text x="306" y="110" text-anchor="start" font-size="11.5" fill="var(--accent)">5 outputs</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">stride 2</text>
+  <rect x="62" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="130" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="164" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="198" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="232" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="266" y="156" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,198.0 161.0,198.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="133.0,205.0 229.0,205.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="201.0,212.0 297.0,212.0"/>
+  <text x="306" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">7 inputs</text>
+  <text x="306" y="214" text-anchor="start" font-size="11.5" fill="var(--accent)">3 outputs</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each bar is one filter position, 3 wide, with no padding.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">out = floor((H - k + 2p) / s) + 1</text>
+</svg>
+```
+
 Effects:
 - **Downsampling** — stride > 1 shrinks the feature map, reducing spatial resolution and compute, and enlarging the receptive field faster. It's an alternative to pooling for downsampling (next topic compares them).
 - **Output size** — enters the formula as division: `out = floor((H - k + 2p) / s) + 1`.
@@ -3528,6 +5532,134 @@ Padding adds extra pixels (usually zeros) around the input border before convolv
 # stride 1
 # valid:  out = H - k + 1        (shrinks by k-1)
 # same:   pad = (k-1)//2  ->  out = H
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="A 5 by 5 input with a 3 by 3 filter gives 3 by 3 without padding and 5 by 5 with one ring of zeros" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Valid shrinks the map, same keeps its size</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Valid: no padding</text>
+  <rect x="60" y="64" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="64" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="64" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="64" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="64" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="80" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="80" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="80" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="80" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="80" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="96" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="96" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="96" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="96" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="96" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="112" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="112" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="112" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="112" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="112" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="128" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="128" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="128" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="128" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="128" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="64" width="48" height="48" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,104.0 209.0,104.0"/>
+  <path d="M216.0,104.0L209.0,108.0L209.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="80.0" width="16" height="16" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="252" y="80.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="80.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="96.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="96.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="96.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="112.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="112.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="112.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="332" y="102.0" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">5 x 5 in,</text>
+  <text x="332" y="117.0" text-anchor="start" font-size="11" fill="var(--accent)">3 x 3 out</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Same: 1 ring of zeros</text>
+  <text x="52.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="68.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="84.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="100.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="116.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="132.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="188" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="204" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="204" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="220" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="220" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="236" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="236" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="252" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="252" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="268" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="268" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="68.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="84.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="100.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="116.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="132.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="148.0" y="284" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="44" y="176" width="112" height="112" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="3 3"/>
+  <rect x="60" y="192" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="192" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="192" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="192" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="192" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="208" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="208" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="208" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="208" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="208" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="224" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="224" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="224" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="224" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="224" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="240" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="240" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="240" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="240" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="240" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="256" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="76" y="256" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="92" y="256" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="108" y="256" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="124" y="256" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="44" y="176" width="48" height="48" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,232.0 209.0,232.0"/>
+  <path d="M216.0,232.0L209.0,236.0L209.0,228.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="192.0" width="16" height="16" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="252" y="192.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="192.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="284" y="192.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="300" y="192.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="208.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="208.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="208.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="284" y="208.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="300" y="208.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="224.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="224.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="224.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="284" y="224.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="300" y="224.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="240.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="240.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="240.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="284" y="240.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="300" y="240.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="236" y="256.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="252" y="256.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="268" y="256.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="284" y="256.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="300" y="256.0" width="16" height="16" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="332" y="230.0" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">5 x 5 in,</text>
+  <text x="332" y="245.0" text-anchor="start" font-size="11" fill="var(--accent)">5 x 5 out</text>
+  <text x="200" y="311" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 x 3 filter, stride 1. Outline: its first position.</text>
+</svg>
 ```
 
 Why it matters:
@@ -3613,6 +5745,52 @@ Interview-sharp version: convolution supplies the *structured, weight-shared lin
 ### Q15. What determines the receptive field of a neuron, and why does it grow with depth?
 
 The **receptive field** of a neuron is the region of the *original input* that can influence its value. In the first conv layer it's just the kernel (e.g. 3x3). But a neuron in the *second* layer looks at a 3x3 patch of first-layer neurons, and each of *those* looks at a 3x3 input patch — so the second-layer neuron effectively sees a 5x5 input region. Receptive field **grows with depth**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="One neuron in layer 2 looks at 3 neurons in layer 1, which together see 5 input pixels" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The receptive field grows with depth</text>
+  <text x="14" y="63" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Layer 2</text>
+  <rect x="105" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="139" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="207" y="46" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="241" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="275" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="309" y="46" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="14" y="123" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Layer 1</text>
+  <rect x="105" y="106" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="139" y="106" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="173" y="106" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="207" y="106" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="241" y="106" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="275" y="106" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="309" y="106" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <text x="14" y="183" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Input</text>
+  <rect x="105" y="166" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="139" y="166" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="173" y="166" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="207" y="166" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="241" y="166" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="275" y="166" width="34" height="34" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.2"/>
+  <rect x="309" y="166" width="34" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,80.0 190.0,106.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,140.0 156.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,140.0 190.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,140.0 224.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,80.0 224.0,106.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,140.0 190.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,140.0 224.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,140.0 258.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,80.0 258.0,106.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,140.0 224.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,140.0 258.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,140.0 292.0,166.0"/>
+  <text x="350" y="63" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="350" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sees 3</text>
+  <text x="350" y="183" text-anchor="start" font-size="11.5" fill="var(--accent)">sees 5</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Width shown. L layers of 3 x 3, stride 1: 1 + 2L pixels wide.</text>
+</svg>
+```
 
 Drivers (stride 1, kernel k):
 - Each additional conv layer adds `(k - 1)` to the receptive-field width. Stacking L layers of 3x3 gives receptive field `1 + L*(k-1) = 1 + 2L`.
@@ -3804,6 +5982,35 @@ nn.Conv2d(64,  64, 3, padding=1)   # 3x3 spatial work at LOW depth (the savings)
 nn.Conv2d(64,  256, 1)    # 1x1 restore channels
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Channels go 256, 64, 64, 256, with the 3 by 3 convolution on the narrow part" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bottleneck: do the 3x3 where it is narrow</text>
+  <rect x="20.0" y="36" width="200" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="52.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">256 channels</text>
+  <rect x="78.0" y="92" width="84" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="108.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">64 channels</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,60.0 120.0,85.0"/>
+  <path d="M120.0,92.0L116.0,85.0L124.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="78.0" y="148" width="84" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="164.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">64 channels</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,116.0 120.0,141.0"/>
+  <path d="M120.0,148.0L116.0,141.0L124.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20.0" y="204" width="200" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="220.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">256 channels</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,172.0 120.0,197.0"/>
+  <path d="M120.0,204.0L116.0,197.0L124.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="230" y="40" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">multiplies per position</text>
+  <text x="230" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1x1 reduce</text>
+  <text x="230" y="88" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">256 x 64 = 16,384</text>
+  <text x="230" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">3x3 at low depth</text>
+  <text x="230" y="144" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">64 x 64 x 9 = 36,864</text>
+  <text x="230" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1x1 restore</text>
+  <text x="230" y="200" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">64 x 256 = 16,384</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Total 69,632. A plain 3x3 at 256 channels: 589,824,</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 8.5 times as many.</text>
+</svg>
+```
+
 Why it saves compute: the cost of a conv scales with `C_in * C_out * k*k * H * W`. The expensive 3x3 is the term with `k*k = 9`; running it at 64 channels instead of 256 cuts that term by ~16x (64*64 vs 256*256). The two 1x1s are cheap (k=1). Net result: far fewer FLOPs and params for a similar-capacity block.
 
 Compare a plain block `3x3(256->256)` = 256*256*9 multiply-terms, versus the bottleneck's `256*64 + 64*64*9 + 64*256` — dramatically less. This is why deep ResNets (50/101/152 layers) use bottlenecks: you get depth without the compute blowing up. It's the same trick Inception used with its 1x1 reductions before 3x3/5x5 branches.
@@ -3840,6 +6047,79 @@ The through-line: a decade-long search for how to make the conv funnel **deeper 
 ### Q8. Why did VGG stack small 3x3 convolutions instead of using larger kernels?
 
 Because a **stack of small 3x3 convs matches the receptive field of a big kernel with fewer parameters and more nonlinearity.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Nested 3, 5 and 7 pixel squares beside bars for 27 and 49 C squared parameters" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three 3x3 convs cover the same area as one 7x7</text>
+  <rect x="24" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="52" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="70" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="88" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="106" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="124" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="142" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="42" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="60" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="78" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="96" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="114" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="132" y="160" width="18" height="18" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+  <rect x="24" y="52" width="126" height="126" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="24" y="52" width="126" height="126" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <rect x="42" y="70" width="90" height="90" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <rect x="60" y="88" width="54" height="54" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="87" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input region seen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,60.0 151.0,64.0"/>
+  <text x="166" y="64" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">3 layers: 7 x 7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,78.0 133.0,82.0"/>
+  <text x="166" y="82" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">2 layers: 5 x 5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,96.0 115.0,100.0"/>
+  <text x="166" y="100" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">1 layer: 3 x 3</text>
+  <text x="166" y="132" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">Parameters, C channels in and out</text>
+  <rect x="166" y="140" width="70.2" height="18" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="242.2" y="153" text-anchor="start" font-size="11" fill="var(--accent)">3 of 3x3: 27 C²</text>
+  <rect x="166" y="164" width="127.4" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="299.4" y="177" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">7x7: 49 C²</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same coverage for about 45% fewer weights,</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with three ReLUs instead of one.</text>
+</svg>
+```
 
 - **Receptive field**: two stacked 3x3 convs (stride 1) see a 5x5 input region; three stacked see 7x7. So 3x 3x3 ≈ one 7x7 in *coverage*.
 - **Fewer parameters**: for C channels in and out, three 3x3s cost `3 * (3*3*C*C) = 27 C^2`; one 7x7 costs `7*7*C*C = 49 C^2`. The small-kernel stack is ~45% cheaper for the same receptive field.
@@ -3927,6 +6207,42 @@ Linear(512, num_classes)      # class logits
 # softmax + cross-entropy at training time
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Tensor sizes from a 224 pixel image through stem and four stages to class scores" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Space shrinks while channels grow</text>
+  <rect x="40.3" y="45.9" width="7.5" height="124.1" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44" y="188" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">image</text>
+  <text x="44" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">224 x 224</text>
+  <text x="44" y="221" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3 ch</text>
+  <rect x="106.3" y="65.9" width="31.3" height="84.1" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="122" y="188" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">stem, stage 1</text>
+  <text x="122" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">56 x 56</text>
+  <text x="122" y="221" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">64 ch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="49.7,108.0 97.3,108.0"/>
+  <path d="M104.3,108.0L97.3,112.0L97.3,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="177.6" y="75.9" width="36.7" height="64.1" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="196" y="188" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">stage 2</text>
+  <text x="196" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">28 x 28</text>
+  <text x="196" y="221" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">128 ch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="139.7,108.0 168.6,108.0"/>
+  <path d="M175.6,108.0L168.6,112.0L168.6,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248.9" y="85.9" width="42.1" height="44.1" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="270" y="188" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">stage 3</text>
+  <text x="270" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">14 x 14</text>
+  <text x="270" y="221" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">256 ch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.4,108.0 239.9,108.0"/>
+  <path d="M246.9,108.0L239.9,112.0L239.9,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="320.2" y="95.9" width="47.5" height="24.1" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344" y="188" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">stage 4</text>
+  <text x="344" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7 x 7</text>
+  <text x="344" y="221" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">512 ch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="293.1,108.0 311.2,108.0"/>
+  <path d="M318.2,108.0L311.2,112.0L311.2,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Then global average pool to a 512-vector, then Linear.</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Height: map size. Width: channels. Both on a log scale.</text>
+</svg>
+```
+
 The principles to articulate:
 - **Stem** cheaply reduces the huge input resolution early (where FLOPs are worst).
 - **Stages** are groups of conv blocks at fixed resolution; at boundaries you **downsample and double channels** — the resolution-down / depth-up funnel.
@@ -3938,7 +6254,7 @@ Swap the conv blocks for *residual* blocks and this is literally ResNet — whic
 
 ### Q14. Why not just keep stacking plain conv layers to make the network arbitrarily deep?
 
-Because plain (non-residual) very-deep nets hit the **degradation problem**: past ~20 layers, adding more layers makes **training** error *worse*, not just test error. This is *not* overfitting (train error rises too) and *not* purely vanishing gradients (normalization helps but doesn't fix it) — deep plain nets are simply hard to optimize. A 56-layer plain net underperforms a 34-layer one on both train and test.
+Because plain (non-residual) very-deep nets hit the **degradation problem**: past ~20 layers, adding more layers makes **training** error *worse*, not just test error. This is *not* overfitting (train error rises too) and *not* purely vanishing gradients (normalization helps but doesn't fix it) — deep plain nets are simply hard to optimize. A 56-layer plain net underperforms a 20-layer one on both train and test.
 
 The intuition: even the *identity* mapping is hard for a stack of nonlinear layers to learn, so extra layers, instead of harmlessly passing information through, distort it and the optimizer can't recover the shallower solution.
 
@@ -4074,6 +6390,38 @@ plain-20:  low train error, decent test error
 plain-56:  HIGHER train error, worse test error   <-- degradation
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="If the deeper net overfit its training error would be lower; in fact both its errors are higher" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Degradation is not overfitting</text>
+  <text x="102" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">If it were overfitting</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,186.0 186.0,186.0"/>
+  <rect x="34" y="142" width="28" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="66" y="116" width="28" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <text x="48" y="136" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">train</text>
+  <text x="80" y="110" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="64" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">20 layers</text>
+  <rect x="112" y="160" width="28" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="144" y="90" width="28" height="96" fill="currentColor" fill-opacity="0.3"/>
+  <text x="126" y="154" text-anchor="middle" font-size="11" fill="var(--accent)">train</text>
+  <text x="158" y="84" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="142" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">56 layers</text>
+  <text x="296" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What plain nets do</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,186.0 380.0,186.0"/>
+  <rect x="228" y="142" width="28" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="260" y="116" width="28" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <text x="242" y="136" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">train</text>
+  <text x="274" y="110" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="258" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">20 layers</text>
+  <rect x="306" y="114" width="28" height="72" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="338" y="82" width="28" height="104" fill="currentColor" fill-opacity="0.3"/>
+  <text x="320" y="108" text-anchor="middle" font-size="11" fill="var(--accent)">train</text>
+  <text x="352" y="76" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="336" y="202" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">56 layers</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Higher training error at 56 layers: an optimization failure.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars show error. Heights are illustrative.</text>
+</svg>
+```
+
 Higher training error rules out overfitting (that is a generalization gap) and rules out a capacity problem (the deeper net is strictly more expressive). It is an **optimization** failure: the deeper plain net *could* represent the shallower solution by setting its extra layers to identity, but SGD cannot easily *find* that solution. Plain conv+ReLU stacks are bad at learning the identity map, so the extra layers actively hurt. Residual connections fix this by making identity the default.
 
 ### Q2. Write down a residual block and explain each part.
@@ -4085,6 +6433,46 @@ y = F(x, W) + x
 ```
 
 where `F(x, W)` is a small stack of layers (typically conv → BN → ReLU → conv → BN) and `x` is the block's input added straight onto the output, followed by a final ReLU.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The input goes through two conv layers and also straight round them to an add" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A basic residual block: y = F(x) + x</text>
+  <text x="150" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,45.0 150.0,59.0"/>
+  <path d="M150.0,66.0L146.0,59.0L154.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="95" y="66" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">conv 3x3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,90.0 150.0,95.0"/>
+  <path d="M150.0,102.0L146.0,95.0L154.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="95" y="102" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">BN, ReLU</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,126.0 150.0,131.0"/>
+  <path d="M150.0,138.0L146.0,131.0L154.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="95" y="138" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">conv 3x3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,162.0 150.0,167.0"/>
+  <path d="M150.0,174.0L146.0,167.0L154.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="95" y="174" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">BN</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,198.0 150.0,207.0"/>
+  <path d="M150.0,214.0L146.0,207.0L154.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="150" cy="225" r="11" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="229.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,54.0 282.0,54.0 282.0,225.0 168.0,225.0"/>
+  <path d="M161.0,225.0L168.0,221.0L168.0,229.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,236.0 150.0,243.0"/>
+  <path d="M150.0,250.0L146.0,243.0L154.0,243.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="95" y="250" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="266.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ReLU</text>
+  <text x="82" y="122" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">F(x):</text>
+  <text x="82" y="138" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">only the</text>
+  <text x="82" y="153" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">difference</text>
+  <text x="290" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">identity</text>
+  <text x="290" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">shortcut:</text>
+  <text x="290" y="154" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">no parameters</text>
+  <text x="216" y="266" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+</svg>
+```
 
 ```python
 class BasicBlock(nn.Module):
@@ -4133,6 +6521,65 @@ Contrast a plain deep net, where the gradient is a long *product* of Jacobians:
 
 ```
 dL/dx0 = J_n * J_{n-1} * ... * J_1     (product -> shrinks or explodes)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Backward pass: in a plain net the gradient is multiplied at every layer, in a residual net a copy also bypasses each block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The gradient has a second path back</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Plain: one long product</text>
+  <line x1="386" y1="66" x2="363" y2="66" stroke="currentColor" stroke-opacity=".75" stroke-width="5.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="364.0,66.0 363.0,66.0"/>
+  <path d="M356.0,66.0L363.0,62.0L363.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="53" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x J4</text>
+  <line x1="300" y1="66" x2="277" y2="66" stroke="currentColor" stroke-opacity=".75" stroke-width="3.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,66.0 277.0,66.0"/>
+  <path d="M270.0,66.0L277.0,62.0L277.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="53" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="242.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x J3</text>
+  <line x1="214" y1="66" x2="191" y2="66" stroke="currentColor" stroke-opacity=".75" stroke-width="2.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,66.0 191.0,66.0"/>
+  <path d="M184.0,66.0L191.0,62.0L191.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="128" y="53" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x J2</text>
+  <line x1="128" y1="66" x2="105" y2="66" stroke="currentColor" stroke-opacity=".75" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,66.0 105.0,66.0"/>
+  <path d="M98.0,66.0L105.0,62.0L105.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="42" y="53" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x J1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="42.0,66.0 21.0,66.0"/>
+  <path d="M14.0,66.0L21.0,62.0L21.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="98" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">if each factor is below 1 the gradient fades to nothing</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Residual: (dF/dx + 1) at every block</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="386.0,184.0 363.0,184.0"/>
+  <path d="M356.0,184.0L363.0,180.0L363.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="171" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dF/dx</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="366.0,184.0 366.0,152.0 288.0,152.0 288.0,177.0"/>
+  <path d="M288.0,184.0L284.0,177.0L292.0,177.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,184.0 277.0,184.0"/>
+  <path d="M270.0,184.0L277.0,180.0L277.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="171" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="242.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dF/dx</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,184.0 280.0,152.0 202.0,152.0 202.0,177.0"/>
+  <path d="M202.0,184.0L198.0,177.0L206.0,177.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,184.0 191.0,184.0"/>
+  <path d="M184.0,184.0L191.0,180.0L191.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="128" y="171" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dF/dx</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="194.0,184.0 194.0,152.0 116.0,152.0 116.0,177.0"/>
+  <path d="M116.0,184.0L112.0,177.0L120.0,177.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,184.0 105.0,184.0"/>
+  <path d="M98.0,184.0L105.0,180.0L105.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="42" y="171" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dF/dx</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="108.0,184.0 108.0,152.0 30.0,152.0 30.0,177.0"/>
+  <path d="M30.0,184.0L26.0,177.0L34.0,177.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="42.0,184.0 21.0,184.0"/>
+  <path d="M14.0,184.0L21.0,180.0L21.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="var(--accent)">+ dL/dy: an undiminished copy on the shortcut</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read right to left: from the loss back to the early layers.</text>
+</svg>
 ```
 
 If each Jacobian has norm < 1 the product decays exponentially with depth (vanishing gradient). Residual connections turn that pure product into `product + 1` at every block, giving gradients a highway back to the early layers. This is why 100+ layer ResNets train while 30-layer plain nets stall.
@@ -4224,6 +6671,56 @@ ResNet **adds** the shortcut: `y = F(x) + x`. DenseNet **concatenates** instead:
 x_l = H_l( [x_0, x_1, ..., x_{l-1}] )    # [.] = channel-wise concat
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="ResNet sums the shortcut into the output, DenseNet stacks every earlier feature map beside the new one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ResNet adds, DenseNet concatenates</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ResNet: y = F(x) + x</text>
+  <rect x="14" y="54" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,68.0 103.0,68.0"/>
+  <path d="M110.0,68.0L103.0,72.0L103.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="54" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,68.0 202.0,68.0"/>
+  <path d="M209.0,68.0L202.0,72.0L202.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="220" cy="68" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="220" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,68.0 84.0,96.0 220.0,96.0 220.0,86.0"/>
+  <path d="M220.0,79.0L224.0,86.0L216.0,86.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="231.0,68.0 269.0,68.0"/>
+  <path d="M276.0,68.0L269.0,72.0L269.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="54" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <text x="332" y="72" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">same width</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">DenseNet: each layer reads all earlier maps</text>
+  <rect x="14" y="142" width="26" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,156.0 105.0,156.0"/>
+  <path d="M112.0,156.0L105.0,160.0L105.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="74.0" y="150" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">H1</text>
+  <rect x="112" y="142" width="26" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x0</text>
+  <rect x="138" y="142" width="26" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="151.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,156.0 229.0,156.0"/>
+  <path d="M236.0,156.0L229.0,160.0L229.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="198.0" y="150" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">H2</text>
+  <rect x="236" y="142" width="26" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x0</text>
+  <rect x="262" y="142" width="26" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="275.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x1</text>
+  <rect x="288" y="142" width="26" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="160.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,156.0 345.0,156.0"/>
+  <path d="M352.0,156.0L345.0,160.0L345.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="331" y="150" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">H3</text>
+  <text x="356" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">...</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11" fill="var(--accent)">new maps are stacked on as extra channels</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reuse means fewer parameters. The width keeps growing,</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so transition layers shrink it between blocks.</text>
+</svg>
+```
+
 Consequences:
 
 - **Feature reuse** — every layer has direct access to all earlier features, so the network can reuse them instead of relearning; this makes DenseNets very parameter-efficient.
@@ -4241,6 +6738,43 @@ depth      = alpha ^ phi
 width      = beta  ^ phi
 resolution = gamma ^ phi
 with alpha * beta^2 * gamma^2 ~= 2   (fix the FLOP growth per step)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A base network, versions scaled in only one dimension, and one scaled in all three" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Compound scaling: grow all three together</text>
+  <rect x="32.0" y="153" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="32.0" y="138" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="32.0" y="123" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="36.0" y="172" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <text x="44" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <rect x="110.0" y="153" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110.0" y="138" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110.0" y="123" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110.0" y="108" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110.0" y="93" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="110.0" y="78" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="114.0" y="172" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <text x="122" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deeper</text>
+  <rect x="178.0" y="153" width="44" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="178.0" y="138" width="44" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="178.0" y="123" width="44" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="192.0" y="172" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <text x="200" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wider</text>
+  <rect x="266.0" y="153" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="266.0" y="138" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="266.0" y="123" width="24" height="11" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="263.0" y="172" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <text x="278" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">higher res</text>
+  <rect x="339.0" y="153" width="34" height="11" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="339.0" y="138" width="34" height="11" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="339.0" y="123" width="34" height="11" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="339.0" y="108" width="34" height="11" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="345.0" y="172" width="22" height="22" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+  <text x="356" y="48" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">compound</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars: layers (depth) and their channels (width).</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Square: input resolution. One knob, phi, sets all three.</text>
+</svg>
 ```
 
 You pick a base network (found by neural architecture search, using efficient MBConv blocks), then dial one knob `phi` to scale it up (B0 → B7). Because depth, width, and resolution grow in concert, you get much better accuracy-per-FLOP than scaling any single dimension. The takeaway for interviews: model scaling is a *balanced* multi-dimensional problem, not just "add more layers."
@@ -4437,6 +6971,57 @@ Because the weights are shared, the gradient for each shared matrix is the **sum
 dL/dW_h = sum over t of  dL_t/dW_h
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The same cell copied at each timestep, with gradients flowing back from the loss to step 1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Unroll the loop, then backpropagate</text>
+  <rect x="40" y="92" width="56" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cell</text>
+  <text x="68" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,149.0 68.0,131.0"/>
+  <path d="M68.0,124.0L72.0,131.0L64.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="92" width="56" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cell</text>
+  <text x="162" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,149.0 162.0,131.0"/>
+  <path d="M162.0,124.0L166.0,131.0L158.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="228" y="92" width="56" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="256.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cell</text>
+  <text x="256" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_T</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,149.0 256.0,131.0"/>
+  <path d="M256.0,124.0L260.0,131.0L252.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,102.0 127.0,102.0"/>
+  <path d="M134.0,102.0L127.0,106.0L127.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="115" y="94" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">h_1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="190.0,102.0 221.0,102.0"/>
+  <path d="M228.0,102.0L221.0,106.0L221.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="209" y="94" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">...</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,102.0 315.0,102.0"/>
+  <path d="M322.0,102.0L315.0,106.0L315.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="303" y="94" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">h_T</text>
+  <rect x="322" y="92" width="62" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="353.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loss</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="322.0,116.0 291.0,116.0"/>
+  <path d="M284.0,116.0L291.0,112.0L291.0,120.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="228.0,116.0 197.0,116.0"/>
+  <path d="M190.0,116.0L197.0,112.0L197.0,120.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,116.0 103.0,116.0"/>
+  <path d="M96.0,116.0L103.0,112.0L103.0,120.0Z" fill="var(--accent)"/>
+  <rect x="108" y="36" width="108" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared weights</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,48.0 68.0,48.0 68.0,85.0"/>
+  <path d="M68.0,92.0L64.0,85.0L72.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,60.0 162.0,85.0"/>
+  <path d="M162.0,92.0L158.0,85.0L166.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,48.0 256.0,48.0 256.0,85.0"/>
+  <path d="M256.0,92.0L252.0,85.0L260.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,190.0 77.0,190.0"/>
+  <path d="M70.0,190.0L77.0,186.0L77.0,194.0Z" fill="var(--accent)"/>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="var(--accent)">gradient walks back from T to 1</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step adds its share to the gradient of the shared weights.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T steps behave like a network T layers deep.</text>
+</svg>
+```
+
 Forward pass caches all h_t; the backward pass walks from t = T down to t = 1, accumulating gradients. The subtlety versus normal backprop is that the recurrence makes the effective network depth equal to the sequence length T, so a 1000-step sequence is like backpropagating through a 1000-layer net — which is exactly why gradients vanish or explode.
 
 ### Q5. Derive why gradients vanish or explode in an RNN over long sequences.
@@ -4461,6 +7046,24 @@ So the gradient over (T - k) steps contains the **product of ~(T-k) copies of W_
 
 - If `lambda < 1` → the product shrinks **exponentially** → **vanishing gradient**: early steps get essentially no learning signal, so long-range dependencies are never learned.
 - If `lambda > 1` → the product grows **exponentially** → **exploding gradient**: gradients become huge, weights jump, loss goes NaN.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Gradient size against steps back: it decays to zero below 1 and blows up above 1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Repeated multiplication: lambda^(T - k)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,48.0 40.0,190.0 330.0,190.0"/>
+  <text x="330" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">steps back, T - k</text>
+  <text x="40" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gradient size</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M40.0,156.0C41.5,155.7 46.1,154.9 49.2,154.3C52.3,153.7 55.3,153.1 58.4,152.5C61.5,151.9 64.5,151.3 67.6,150.6C70.7,150.0 73.7,149.3 76.8,148.7C79.9,148.0 82.9,147.3 86.0,146.6C89.1,145.9 92.1,145.2 95.2,144.4C98.3,143.7 101.3,142.9 104.4,142.2C107.5,141.4 110.5,140.6 113.6,139.8C116.7,138.9 119.7,138.1 122.8,137.3C125.9,136.4 128.9,135.5 132.0,134.6C135.1,133.7 138.1,132.8 141.2,131.8C144.3,130.9 147.3,129.9 150.4,128.9C153.5,127.9 156.5,126.9 159.6,125.9C162.7,124.8 165.7,123.8 168.8,122.7C171.9,121.6 174.9,120.5 178.0,119.3C181.1,118.2 184.1,117.0 187.2,115.8C190.3,114.6 193.3,113.3 196.4,112.1C199.5,110.8 202.5,109.5 205.6,108.2C208.7,106.8 211.7,105.5 214.8,104.1C217.9,102.7 220.9,101.3 224.0,99.8C227.1,98.3 230.1,96.8 233.2,95.3C236.3,93.7 239.3,92.2 242.4,90.5C245.5,88.9 248.5,87.3 251.6,85.6C254.7,83.9 257.7,82.1 260.8,80.3C263.9,78.6 266.9,76.7 270.0,74.9C273.1,73.0 276.1,71.1 279.2,69.1C282.3,67.1 285.3,65.1 288.4,63.1C291.5,61.0 296.1,57.8 297.6,56.7"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,156.0C41.5,156.8 46.1,159.5 49.2,161.1C52.3,162.7 55.3,164.1 58.4,165.4C61.5,166.8 64.5,168.0 67.6,169.1C70.7,170.3 73.7,171.3 76.8,172.3C79.9,173.2 82.9,174.1 86.0,174.9C89.1,175.7 92.1,176.5 95.2,177.2C98.3,177.9 101.3,178.5 104.4,179.1C107.5,179.7 110.5,180.2 113.6,180.7C116.7,181.2 119.7,181.7 122.8,182.1C125.9,182.6 128.9,182.9 132.0,183.3C135.1,183.7 138.1,184.0 141.2,184.3C144.3,184.6 147.3,184.9 150.4,185.2C153.5,185.4 156.5,185.7 159.6,185.9C162.7,186.1 165.7,186.3 168.8,186.5C171.9,186.7 174.9,186.9 178.0,187.0C181.1,187.2 184.1,187.3 187.2,187.5C190.3,187.6 193.3,187.7 196.4,187.9C199.5,188.0 202.5,188.1 205.6,188.2C208.7,188.3 211.7,188.4 214.8,188.4C217.9,188.5 220.9,188.6 224.0,188.7C227.1,188.8 230.1,188.8 233.2,188.9C236.3,188.9 239.3,189.0 242.4,189.0C245.5,189.1 248.5,189.1 251.6,189.2C254.7,189.2 257.7,189.3 260.8,189.3C263.9,189.3 266.9,189.4 270.0,189.4C273.1,189.4 276.1,189.5 279.2,189.5C282.3,189.5 285.3,189.6 288.4,189.6C291.5,189.6 296.1,189.6 297.6,189.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,156.0 306.8,156.0"/>
+  <text x="305.59999999999997" y="60.71560929240573" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">lambda &gt; 1:</text>
+  <text x="305.59999999999997" y="76.71560929240573" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">explodes</text>
+  <text x="312.79999999999995" y="160" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">lambda = 1</text>
+  <text x="122.8" y="173.0" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">lambda &lt; 1: vanishes</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lambda is the largest eigenvalue size of W_h.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drawn for 1.05 and 0.85, to show the shape.</text>
+</svg>
+```
 
 The tanh saturation makes vanishing worse (its derivative is < 1, near 0 when saturated). This repeated-multiplication-by-W_h is the core reason vanilla RNNs cannot learn dependencies more than ~10–20 steps apart.
 
@@ -4488,6 +7091,31 @@ if ||g|| > threshold:
 ```
 
 This caps the size of any single update so a huge gradient can't blow the weights up or produce NaNs. It is cheap and standard for training RNNs.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A long gradient arrow is shortened to the threshold circle, a tiny gradient is left alone" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clipping caps the length, keeps the direction</text>
+  <text x="86" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exploding</text>
+  <circle cx="86" cy="150" r="62" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <circle cx="86.0" cy="150.0" r="3" fill="currentColor"/>
+  <text x="284" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Vanishing</text>
+  <circle cx="284" cy="150" r="62" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <circle cx="284.0" cy="150.0" r="3" fill="currentColor"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="86.0,150.0 176.6,79.2"/>
+  <path d="M182.1,74.9L179.1,82.4L174.2,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="86.0,150.0 129.3,116.1"/>
+  <path d="M134.9,111.8L131.8,119.3L126.9,113.0Z" fill="var(--accent)"/>
+  <text x="170" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g</text>
+  <text x="82" y="166" text-anchor="middle" font-size="11.5" fill="var(--accent)">clipped g</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,150.0 288.7,146.3"/>
+  <path d="M294.2,142.0L291.2,149.5L286.3,143.2Z" fill="var(--accent)"/>
+  <text x="284" y="172" text-anchor="middle" font-size="11.5" fill="var(--accent)">still tiny</text>
+  <text x="185" y="206" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">threshold</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,200.0 138.0,188.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,200.0 231.0,186.0"/>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Clipping only bounds from above: no help for vanishing.</text>
+</svg>
+```
 
 **It does not fix vanishing gradients.** Clipping only bounds gradients from *above*; a vanishing gradient is already tiny, and scaling a tiny vector does not add back the long-range signal that was lost. Vanishing requires an *architectural* fix — LSTM/GRU gating (an additive cell-state highway), or better initialization of W_h (e.g. orthogonal/identity init), or switching to attention. Conflating the two fixes is a classic junior mistake.
 
@@ -4532,6 +7160,112 @@ RNNs flexibly map between sequences and vectors:
 | many-to-many (aligned) | seq → seq, same length | per-token tagging (POS, NER) |
 | many-to-many (seq2seq) | seq → seq, diff length | translation, summarization |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" role="img" aria-label="One-to-many, many-to-one, aligned many-to-many and seq2seq drawn as unrolled networks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four input and output shapes</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One-to-many</text>
+  <rect x="55" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="77.0,99.0 82.0,99.0"/>
+  <path d="M89.0,99.0L82.0,103.0L82.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="66.0" cy="136" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,129.0 66.0,117.0"/>
+  <path d="M66.0,110.0L70.0,117.0L62.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="66.0" cy="62" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,88.0 66.0,76.0"/>
+  <path d="M66.0,69.0L70.0,76.0L62.0,76.0Z" fill="var(--accent)"/>
+  <rect x="89" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="111.0,99.0 116.0,99.0"/>
+  <path d="M123.0,99.0L116.0,103.0L116.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="100.0" cy="62" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,88.0 100.0,76.0"/>
+  <path d="M100.0,69.0L104.0,76.0L96.0,76.0Z" fill="var(--accent)"/>
+  <rect x="123" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="134.0" cy="62" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,88.0 134.0,76.0"/>
+  <path d="M134.0,69.0L138.0,76.0L130.0,76.0Z" fill="var(--accent)"/>
+  <text x="100" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">image captioning</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many-to-one</text>
+  <rect x="255" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="277.0,99.0 282.0,99.0"/>
+  <path d="M289.0,99.0L282.0,103.0L282.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="266.0" cy="136" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,129.0 266.0,117.0"/>
+  <path d="M266.0,110.0L270.0,117.0L262.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="289" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,99.0 316.0,99.0"/>
+  <path d="M323.0,99.0L316.0,103.0L316.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300.0" cy="136" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,129.0 300.0,117.0"/>
+  <path d="M300.0,110.0L304.0,117.0L296.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="323" y="88" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="334.0" cy="136" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,129.0 334.0,117.0"/>
+  <path d="M334.0,110.0L338.0,117.0L330.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="334.0" cy="62" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="334.0,88.0 334.0,76.0"/>
+  <path d="M334.0,69.0L338.0,76.0L330.0,76.0Z" fill="var(--accent)"/>
+  <text x="300" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sentiment</text>
+  <text x="100" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many-to-many, aligned</text>
+  <rect x="55" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="77.0,245.0 82.0,245.0"/>
+  <path d="M89.0,245.0L82.0,249.0L82.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="66.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,275.0 66.0,263.0"/>
+  <path d="M66.0,256.0L70.0,263.0L62.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="66.0" cy="208" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,234.0 66.0,222.0"/>
+  <path d="M66.0,215.0L70.0,222.0L62.0,222.0Z" fill="var(--accent)"/>
+  <rect x="89" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="111.0,245.0 116.0,245.0"/>
+  <path d="M123.0,245.0L116.0,249.0L116.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="100.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,275.0 100.0,263.0"/>
+  <path d="M100.0,256.0L104.0,263.0L96.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="100.0" cy="208" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,234.0 100.0,222.0"/>
+  <path d="M100.0,215.0L104.0,222.0L96.0,222.0Z" fill="var(--accent)"/>
+  <rect x="123" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="134.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,275.0 134.0,263.0"/>
+  <path d="M134.0,256.0L138.0,263.0L130.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="134.0" cy="208" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,234.0 134.0,222.0"/>
+  <path d="M134.0,215.0L138.0,222.0L130.0,222.0Z" fill="var(--accent)"/>
+  <text x="100" y="304" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">tagging each token</text>
+  <text x="300" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seq2seq</text>
+  <rect x="221" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="243.0,245.0 248.0,245.0"/>
+  <path d="M255.0,245.0L248.0,249.0L248.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="232.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="232.0,275.0 232.0,263.0"/>
+  <path d="M232.0,256.0L236.0,263.0L228.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="255" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="277.0,245.0 282.0,245.0"/>
+  <path d="M289.0,245.0L282.0,249.0L282.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="266.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,275.0 266.0,263.0"/>
+  <path d="M266.0,256.0L270.0,263.0L262.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="289" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,245.0 316.0,245.0"/>
+  <path d="M323.0,245.0L316.0,249.0L316.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300.0" cy="282" r="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,275.0 300.0,263.0"/>
+  <path d="M300.0,256.0L304.0,263.0L296.0,263.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="323" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="345.0,245.0 350.0,245.0"/>
+  <path d="M357.0,245.0L350.0,249.0L350.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="334.0" cy="208" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="334.0,234.0 334.0,222.0"/>
+  <path d="M334.0,215.0L338.0,222.0L330.0,222.0Z" fill="var(--accent)"/>
+  <rect x="357" y="234" width="22" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="368.0" cy="208" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="368.0,234.0 368.0,222.0"/>
+  <path d="M368.0,215.0L372.0,222.0L364.0,222.0Z" fill="var(--accent)"/>
+  <text x="300" y="304" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">translation</text>
+  <text x="200" y="322" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bottom: inputs. Shaded, top: outputs.</text>
+</svg>
+```
+
 - **many-to-one** reads the whole sequence and uses the final hidden state h_T as a summary for a classifier.
 - **seq2seq** uses an **encoder** RNN to compress the source into a state, then a **decoder** RNN to generate the target step by step. This is the shape where attention was invented (to relieve the single-vector bottleneck) — see the Attention & Transformers topic.
 
@@ -4546,6 +7280,46 @@ h_t = [ h_t_forward ; h_t_backward ]
 ```
 
 So the representation at position t sees **both** the left context (past) and the right context (future).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A forward and a backward RNN over the same tokens, joined at each position" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two RNNs, one from each end</text>
+  <text x="92" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_1</text>
+  <rect x="67" y="162" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="67" y="46" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="117.0,175.0 140.0,175.0"/>
+  <path d="M147.0,175.0L140.0,179.0L140.0,171.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="147.0,59.0 124.0,59.0"/>
+  <path d="M117.0,59.0L124.0,55.0L124.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x_2</text>
+  <rect x="147" y="162" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="147" y="46" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.0,175.0 220.0,175.0"/>
+  <path d="M227.0,175.0L220.0,179.0L220.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="227.0,59.0 204.0,59.0"/>
+  <path d="M197.0,59.0L204.0,55.0L204.0,63.0Z" fill="var(--accent)"/>
+  <text x="252" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_3</text>
+  <rect x="227" y="162" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="46" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="277.0,175.0 300.0,175.0"/>
+  <path d="M307.0,175.0L300.0,179.0L300.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="307.0,59.0 284.0,59.0"/>
+  <path d="M277.0,59.0L284.0,55.0L284.0,63.0Z" fill="var(--accent)"/>
+  <text x="332" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x_4</text>
+  <rect x="307" y="162" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="307" y="46" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="58" y="179" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">forward</text>
+  <text x="58" y="63" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">backward</text>
+  <rect x="100" y="103" width="144" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_2 = [fwd ; bwd]</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,72.0 172.0,96.0"/>
+  <path d="M172.0,103.0L168.0,96.0L176.0,96.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,162.0 172.0,138.0"/>
+  <path d="M172.0,131.0L176.0,138.0L168.0,138.0Z" fill="var(--accent)"/>
+  <text x="254" y="121" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">joined at each position</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Position 2 sees x_1 on its left and x_3, x_4 on its right.</text>
+</svg>
+```
 
 - **Use it when the whole sequence is available up front** and each position's meaning depends on both sides — e.g. named-entity recognition, POS tagging, or encoding a sentence for classification. Knowing what comes *after* a word often disambiguates it.
 - **Do NOT use it for streaming or autoregressive generation** — you cannot look at future tokens you have not produced/received yet (real-time speech, next-word prediction). There the backward pass is impossible.
@@ -4582,6 +7356,68 @@ The **bottleneck**: everything about the source — a 3-word or a 50-word senten
 
 ```
 context_t = sum_i  alpha_{t,i} * h_i_encoder     # alpha = softmax attention weights
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Without attention the decoder gets only the last encoder state, with attention it gets a weighted sum of all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One fixed vector, or a look at every state</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bottleneck</text>
+  <rect x="16" y="52" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,65.0 69.0,65.0"/>
+  <path d="M76.0,65.0L69.0,69.0L69.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="52" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,65.0 129.0,65.0"/>
+  <path d="M136.0,65.0L129.0,69.0L129.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="52" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,65.0 189.0,65.0"/>
+  <path d="M196.0,65.0L189.0,69.0L189.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="196" y="52" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_4</text>
+  <rect x="300" y="52" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">decoder</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,65.0 293.0,65.0"/>
+  <path d="M300.0,65.0L293.0,69.0L293.0,61.0Z" fill="var(--accent)"/>
+  <text x="268" y="58" text-anchor="middle" font-size="11" fill="var(--accent)">h_4 only</text>
+  <text x="200" y="98" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the whole source squeezed into one vector</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With attention</text>
+  <rect x="16" y="150" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="36.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,163.0 69.0,163.0"/>
+  <path d="M76.0,163.0L69.0,167.0L69.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="150" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,163.0 129.0,163.0"/>
+  <path d="M136.0,163.0L129.0,167.0L129.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="150" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,163.0 189.0,163.0"/>
+  <path d="M196.0,163.0L189.0,167.0L189.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="196" y="150" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">h_4</text>
+  <rect x="300" y="150" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">decoder</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="36.0,176.0 36.0,201.0"/>
+  <path d="M36.0,208.0L32.0,201.0L40.0,201.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="96.0,176.0 96.0,201.0"/>
+  <path d="M96.0,208.0L92.0,201.0L100.0,201.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,176.0 156.0,201.0"/>
+  <path d="M156.0,208.0L152.0,201.0L160.0,201.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,176.0 216.0,201.0"/>
+  <path d="M216.0,208.0L212.0,201.0L220.0,201.0Z" fill="var(--accent)"/>
+  <rect x="16" y="208" width="220" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="126.0" y="225.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weighted sum = context_t</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,221.0 343.0,221.0 343.0,183.0"/>
+  <path d="M343.0,176.0L347.0,183.0L339.0,183.0Z" fill="var(--accent)"/>
+  <text x="42" y="196" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">α1</text>
+  <text x="102" y="196" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">α2</text>
+  <text x="162" y="196" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">α3</text>
+  <text x="222" y="196" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">α4</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The weights are recomputed at every output step, so the</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decoder can focus on the source words it needs now.</text>
+</svg>
 ```
 
 Now the decoder can attend directly to any source position, removing the single-vector bottleneck. This mechanism, originally a patch on RNN seq2seq, became the core of the transformer — see the Attention & Transformers topic.
@@ -4789,6 +7625,48 @@ h~_t = tanh(W_h [r_t * h_{t-1}, x_t])              # candidate (reset applied to
 h_t = (1 - z_t) * h_{t-1} + z_t * h~_t             # interpolate old vs new
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The old state scaled by 1 minus z and the candidate scaled by z are added to give the new state" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GRU: one update gate blends old and new</text>
+  <rect x="14" y="40" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">h_(t-1)</text>
+  <rect x="302" y="40" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">h_t</text>
+  <rect x="132" y="40" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="171.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">× (1 - z)</text>
+  <circle cx="252" cy="55" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="252" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,55.0 125.0,55.0"/>
+  <path d="M132.0,55.0L125.0,59.0L125.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,55.0 232.0,55.0"/>
+  <path d="M239.0,55.0L232.0,59.0L232.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="265.0,55.0 295.0,55.0"/>
+  <path d="M302.0,55.0L295.0,59.0L295.0,51.0Z" fill="var(--accent)"/>
+  <rect x="14" y="112" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">× r</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,70.0 56.0,105.0"/>
+  <path d="M56.0,112.0L52.0,105.0L60.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="64" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reset gate</text>
+  <rect x="138" y="112" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="173.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tanh</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,127.0 131.0,127.0"/>
+  <path d="M138.0,127.0L131.0,131.0L131.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="112" width="52" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">× z</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.0,127.0 219.0,127.0"/>
+  <path d="M226.0,127.0L219.0,131.0L219.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,112.0 252.0,75.0"/>
+  <path d="M252.0,68.0L256.0,75.0L248.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="262" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gated candidate</text>
+  <rect x="138" y="168" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="173.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x_t</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="173.0,168.0 173.0,149.0"/>
+  <path d="M173.0,142.0L177.0,149.0L169.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">z near 0: carry the past forward. z near 1: replace it.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r near 0: build the candidate from the input alone.</text>
+</svg>
+```
+
 - **Update gate z_t** — plays the combined role of the LSTM's forget + input gates: it interpolates between keeping the old state and adopting the new candidate. `z ≈ 0` → carry the past forward unchanged (the memory-preserving, gradient-friendly case); `z ≈ 1` → replace with the new candidate.
 - **Reset gate r_t** — controls how much of the past state feeds into the candidate; `r ≈ 0` lets the unit ignore the past and act on the current input alone.
 
@@ -4813,6 +7691,28 @@ Takeaways: vanilla RNNs are cheapest but suffer vanishing gradients. GRUs and LS
 Because you want the LSTM to **default to remembering** at the start of training.
 
 The forget gate is `f_t = sigmoid(W_f [...] + b_f)`. With a zero bias and small initial weights, `f_t ≈ sigmoid(0) = 0.5`, so each step the cell state is roughly halved — memory decays quickly and the additive highway is only half-open, which weakens gradient flow through the cell early on before the network has learned useful gate behavior.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Share of the cell state left after up to ten steps for forget bias 0, 1 and 2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How much memory survives each step</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,48.0 44.0,196.0 290.0,196.0"/>
+  <text x="44" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">share of the cell state left</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M44.0,56.0C48.0,67.7 60.0,108.5 68.0,126.0C76.0,143.5 84.0,152.2 92.0,161.0C100.0,169.8 108.0,174.1 116.0,178.5C124.0,182.9 132.0,185.1 140.0,187.2C148.0,189.4 156.0,190.5 164.0,191.6C172.0,192.7 180.0,193.3 188.0,193.8C196.0,194.4 204.0,194.6 212.0,194.9C220.0,195.2 228.0,195.3 236.0,195.5C244.0,195.6 252.0,195.7 260.0,195.7C268.0,195.8 280.0,195.8 284.0,195.9"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M44.0,56.0C48.0,62.3 60.0,82.8 68.0,93.7C76.0,104.5 84.0,113.2 92.0,121.2C100.0,129.1 108.0,135.5 116.0,141.3C124.0,147.1 132.0,151.8 140.0,156.0C148.0,160.3 156.0,163.7 164.0,166.8C172.0,169.9 180.0,172.4 188.0,174.6C196.0,176.9 204.0,178.7 212.0,180.4C220.0,182.0 228.0,183.4 236.0,184.6C244.0,185.8 252.0,186.8 260.0,187.6C268.0,188.5 280.0,189.5 284.0,189.9"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,56.0C48.0,58.8 60.0,67.5 68.0,72.7C76.0,77.9 84.0,82.8 92.0,87.4C100.0,92.0 108.0,96.3 116.0,100.3C124.0,104.4 132.0,108.2 140.0,111.7C148.0,115.3 156.0,118.6 164.0,121.8C172.0,124.9 180.0,127.9 188.0,130.6C196.0,133.4 204.0,136.0 212.0,138.4C220.0,140.9 228.0,143.1 236.0,145.3C244.0,147.4 252.0,149.4 260.0,151.3C268.0,153.2 280.0,155.8 284.0,156.7"/>
+  <text x="44" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="164" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="284" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="224" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">steps</text>
+  <text x="38" y="60" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="38" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="294" y="156" text-anchor="start" font-size="11.5" fill="var(--accent)">bias 2: f = 0.88</text>
+  <text x="294" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bias 1: f = 0.73</text>
+  <text x="294" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bias 0: f = 0.5</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The old cell state is multiplied by f at every step.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A positive bias starts the LSTM off remembering.</text>
+</svg>
+```
 
 Setting the forget bias to a positive constant (commonly **1 or 2**) makes `f_t ≈ sigmoid(1..2) ≈ 0.73..0.88` initially, so the cell state is preserved by default. This keeps the gradient highway open from the first steps, letting the model learn long-range dependencies faster. It is a small, well-known trick that meaningfully improves LSTM training, especially on tasks needing long memory. The network can still *learn* to forget by driving the weights negative where appropriate.
 
@@ -4862,11 +7762,73 @@ The activation choice reflects two different jobs:
 - **Gates use sigmoid (0..1)** because they are **scaling factors / soft switches** — "how much of this passes?" A value must be a fraction between fully-block (0) and fully-pass (1). Sigmoid's range is exactly right for element-wise gating.
 - **The candidate uses tanh (-1..1)** because it is **data**, not a gate. It should be able to push the cell state up *or* down (add or subtract information), so it needs a zero-centered, signed range. tanh also keeps the added content bounded, so the cell state does not blow up.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Sigmoid runs from 0 to 1, tanh runs from minus 1 to 1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sigmoid for gates, tanh for content</text>
+  <text x="24" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sigmoid: a gate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,120.0 174.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,56.0 99.0,184.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,118.9C24.8,118.9 27.1,118.7 28.7,118.6C30.2,118.5 31.8,118.4 33.4,118.2C34.9,118.1 36.5,117.9 38.1,117.8C39.6,117.6 41.2,117.4 42.8,117.2C44.3,116.9 45.9,116.7 47.4,116.4C49.0,116.1 50.6,115.8 52.1,115.4C53.7,115.1 55.2,114.7 56.8,114.3C58.4,113.8 59.9,113.4 61.5,112.8C63.1,112.3 64.6,111.7 66.2,111.1C67.8,110.5 69.3,109.8 70.9,109.1C72.4,108.3 74.0,107.5 75.6,106.6C77.1,105.8 78.7,104.8 80.2,103.9C81.8,102.9 83.4,101.8 84.9,100.8C86.5,99.7 88.1,98.5 89.6,97.3C91.2,96.2 92.8,95.0 94.3,93.7C95.9,92.5 97.4,91.2 99.0,90.0C100.6,88.8 102.1,87.5 103.7,86.3C105.2,85.0 106.8,83.8 108.4,82.7C109.9,81.5 111.5,80.3 113.1,79.2C114.6,78.2 116.2,77.1 117.8,76.1C119.3,75.2 120.9,74.2 122.4,73.4C124.0,72.5 125.6,71.7 127.1,70.9C128.7,70.2 130.2,69.5 131.8,68.9C133.4,68.3 134.9,67.7 136.5,67.2C138.1,66.6 139.6,66.2 141.2,65.7C142.8,65.3 144.3,64.9 145.9,64.6C147.4,64.2 149.0,63.9 150.6,63.6C152.1,63.3 153.7,63.1 155.2,62.8C156.8,62.6 158.4,62.4 159.9,62.2C161.5,62.1 163.1,61.9 164.6,61.8C166.2,61.6 167.8,61.5 169.3,61.4C170.9,61.3 173.2,61.1 174.0,61.1"/>
+  <text x="93" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="106" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="99" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">how much passes?</text>
+  <text x="218" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">tanh: the candidate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,120.0 368.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="293.0,56.0 293.0,184.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M218.0,180.0C218.8,180.0 221.1,179.9 222.7,179.9C224.2,179.9 225.8,179.9 227.4,179.9C228.9,179.9 230.5,179.9 232.1,179.8C233.6,179.8 235.2,179.8 236.8,179.7C238.3,179.7 239.9,179.6 241.4,179.5C243.0,179.4 244.6,179.3 246.1,179.2C247.7,179.1 249.2,178.9 250.8,178.7C252.4,178.5 253.9,178.2 255.5,177.8C257.1,177.5 258.6,177.1 260.2,176.5C261.8,175.9 263.3,175.2 264.9,174.3C266.4,173.4 268.0,172.3 269.6,170.9C271.1,169.5 272.7,167.8 274.2,165.7C275.8,163.6 277.4,161.1 278.9,158.1C280.5,155.1 282.1,151.6 283.6,147.7C285.2,143.8 286.8,139.3 288.3,134.7C289.9,130.1 291.4,124.9 293.0,120.0C294.6,115.1 296.1,109.9 297.7,105.3C299.2,100.7 300.8,96.2 302.4,92.3C303.9,88.4 305.5,84.9 307.1,81.9C308.6,78.9 310.2,76.4 311.8,74.3C313.3,72.2 314.9,70.5 316.4,69.1C318.0,67.7 319.6,66.6 321.1,65.7C322.7,64.8 324.2,64.1 325.8,63.5C327.4,62.9 328.9,62.5 330.5,62.2C332.1,61.8 333.6,61.5 335.2,61.3C336.8,61.1 338.3,60.9 339.9,60.8C341.4,60.7 343.0,60.6 344.6,60.5C346.1,60.4 347.7,60.3 349.2,60.3C350.8,60.2 352.4,60.2 353.9,60.2C355.5,60.1 357.1,60.1 358.6,60.1C360.2,60.1 361.8,60.1 363.3,60.1C364.9,60.1 367.2,60.0 368.0,60.0"/>
+  <text x="287" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="300" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="300" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">-1</text>
+  <text x="293" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what to add, signed</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Signed content can push the cell state up or down.</text>
+</svg>
+```
+
 So the pattern is: **sigmoid for gates** (magnitudes of flow), **tanh for content** (signed values). You see the same split in the GRU (sigmoid z_t/r_t gates, tanh candidate) and it is a good thing to be able to explain.
 
 ### Q14. Trace how an LSTM handles a long-range dependency, e.g. subject-verb agreement.
 
 Consider: "The **keys** to the cabinet ... **are** on the table." The verb ("are") must agree with the distant subject ("keys", plural), across intervening words.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The plural feature is written at keys, held by the forget gate, and read out at the verb" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Carrying “plural” from noun to verb</text>
+  <rect x="8" y="148" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="50.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">keys</text>
+  <rect x="108" y="148" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">to the</text>
+  <rect x="208" y="148" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cabinet</text>
+  <rect x="308" y="148" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="350.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">are</text>
+  <rect x="16" y="78" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="50.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plural</text>
+  <rect x="116" y="78" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plural</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,92.0 109.0,92.0"/>
+  <path d="M116.0,92.0L109.0,96.0L109.0,88.0Z" fill="var(--accent)"/>
+  <text x="100.0" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f near 1</text>
+  <rect x="216" y="78" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plural</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="184.0,92.0 209.0,92.0"/>
+  <path d="M216.0,92.0L209.0,96.0L209.0,88.0Z" fill="var(--accent)"/>
+  <text x="200.0" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f near 1</text>
+  <rect x="316" y="78" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="350.0" y="96.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plural</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,92.0 309.0,92.0"/>
+  <path d="M316.0,92.0L309.0,96.0L309.0,88.0Z" fill="var(--accent)"/>
+  <text x="300.0" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f near 1</text>
+  <text x="8" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One slot of the cell state</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,148.0 50.0,113.0"/>
+  <path d="M50.0,106.0L54.0,113.0L46.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="58" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">input gate writes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,106.0 350.0,141.0"/>
+  <path d="M350.0,148.0L346.0,141.0L354.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="342" y="131" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">output gate exposes</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In between, the forget gate holds the slot near 1.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A vanilla RNN would have overwritten it on the way.</text>
+</svg>
+```
 
 Step by step:
 
@@ -5027,6 +7989,49 @@ weights = softmax(scores, axis=-1) # (n, n)  each row sums to 1
 out     = weights @ V              # (n, d_v) weighted average of values
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="X becomes Q, K and V, then an n by n weight matrix, then the output" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shapes through scaled dot-product attention</text>
+  <rect x="140" y="30" width="120" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <text x="200" y="61" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(n, d_model)</text>
+  <rect x="14" y="100" width="110" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Q</text>
+  <text x="69" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(n, d_k)</text>
+  <rect x="145" y="100" width="110" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K</text>
+  <text x="200" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(n, d_k)</text>
+  <rect x="276" y="100" width="110" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">V</text>
+  <text x="331" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(n, d_v)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,68.0 75.6,97.7"/>
+  <path d="M69.0,100.0L74.3,93.9L76.9,101.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,68.0 200.0,93.0"/>
+  <path d="M200.0,100.0L196.0,93.0L204.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,68.0 324.4,97.7"/>
+  <path d="M331.0,100.0L323.1,101.5L325.7,93.9Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">W_q</text>
+  <text x="206" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">W_k</text>
+  <text x="300" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">W_v</text>
+  <rect x="14" y="172" width="241" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">softmax(Q K^T / sqrt(d_k))</text>
+  <text x="134" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weights (n, n)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,138.0 69.0,165.0"/>
+  <path d="M69.0,172.0L65.0,165.0L73.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,138.0 200.0,165.0"/>
+  <path d="M200.0,172.0L196.0,165.0L204.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="238" width="120" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="254" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">output</text>
+  <text x="200" y="269" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(n, d_v)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,212.0 200.0,231.0"/>
+  <path d="M200.0,238.0L196.0,231.0L204.0,231.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,138.0 331.0,257.0 267.0,257.0"/>
+  <path d="M260.0,257.0L267.0,253.0L267.0,261.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="254" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Each row of</text>
+  <text x="14" y="269" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">weights sums to 1.</text>
+</svg>
+```
+
 Reading it: `scores[i][j]` is how much token i attends to token j (dot product of query i with key j). Softmax turns each row into a probability distribution over the n positions. The output for token i is the softmax-weighted sum of all value vectors.
 
 ```python
@@ -5047,6 +8052,36 @@ Cost: the `Q @ K.T` is `n x n`, hence O(n^2) in sequence length — the transfor
 
 To keep the softmax out of its saturated regime. If Q and K entries are roughly zero-mean unit-variance and independent, a dot product of two d_k-dimensional vectors has variance about d_k, so raw scores grow with d_k. Large scores push softmax toward a near one-hot distribution where almost all the probability sits on one key.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Unscaled scores give a near one-hot softmax, scaled scores spread over several keys" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same scores, before and after scaling</text>
+  <text x="22" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Raw scores</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,170.0 184.0,170.0"/>
+  <rect x="28" y="169.2" width="20" height="0.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="54" y="169.2" width="20" height="0.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="80" y="169.2" width="20" height="0.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="106" y="169.2" width="20" height="0.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="132" y="169.2" width="20" height="0.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="158" y="66.2" width="20" height="103.8" fill="currentColor" fill-opacity="0.3"/>
+  <text x="168" y="60.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1.00</text>
+  <text x="103" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weight on each of 6 keys</text>
+  <text x="216" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Divided by sqrt(d_k)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,170.0 378.0,170.0"/>
+  <rect x="222" y="148.9" width="20" height="21.1" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="232" y="142.9" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.20</text>
+  <rect x="248" y="167.3" width="20" height="2.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="274" y="149.1" width="20" height="20.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="284" y="143.1" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.20</text>
+  <rect x="300" y="163.0" width="20" height="7.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="326" y="168.2" width="20" height="1.8" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="352" y="119.5" width="20" height="50.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="362" y="113.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.49</text>
+  <text x="297" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weight on each of 6 keys</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Near one-hot: one position wins and gradients vanish.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Computed from random vectors with d_k = 64.</text>
+</svg>
+```
+
 Two problems with that: (1) the layer effectively picks a single position (loses the weighted-average benefit early in training), and (2) softmax gradients vanish when it saturates, so learning stalls. Dividing by `sqrt(d_k)` rescales the dot product back to roughly unit variance, keeping the softmax in a responsive range with usable gradients. It's a normalization constant chosen to match the variance introduced by the dimension — nothing more exotic.
 
 ### Q4. What is the difference between self-attention and cross-attention?
@@ -5062,6 +8097,37 @@ Q = dec @ W_q;  K = dec @ W_k;  V = dec @ W_v
 Q = dec @ W_q;  K = enc @ W_k;  V = enc @ W_v
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="In self-attention Q, K and V come from one sequence, in cross-attention K and V come from the encoder" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Self or cross: where do K and V come from?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Self-attention</text>
+  <rect x="14" y="52" width="120" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one sequence</text>
+  <rect x="286" y="52" width="100" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attention</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,66.0 279.0,66.0"/>
+  <path d="M286.0,66.0L279.0,70.0L279.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="61" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Q</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,92.0 279.0,92.0"/>
+  <path d="M286.0,92.0L279.0,96.0L279.0,88.0Z" fill="var(--accent)"/>
+  <text x="210" y="87" text-anchor="middle" font-size="11.5" fill="var(--accent)">K, V</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cross-attention</text>
+  <rect x="14" y="148" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">decoder</text>
+  <rect x="14" y="188" width="120" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="205.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">encoder output</text>
+  <rect x="286" y="148" width="100" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attention</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,161.0 279.0,161.0"/>
+  <path d="M286.0,161.0L279.0,165.0L279.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Q</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,201.0 279.0,201.0"/>
+  <path d="M286.0,201.0L279.0,205.0L279.0,197.0Z" fill="var(--accent)"/>
+  <text x="210" y="196" text-anchor="middle" font-size="11.5" fill="var(--accent)">K, V</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cross-attention is how the decoder reads the source.</text>
+</svg>
+```
+
 So the difference is purely *where K and V come from*. Self = same sequence; cross = a different sequence.
 
 ### Q5. What is multi-head attention and why use multiple heads instead of one big one?
@@ -5072,6 +8138,40 @@ Instead of one attention over the full d_model dimension, split into h **heads**
 for each head i:  Q_i = X @ W_q_i, K_i = X @ W_k_i, V_i = X @ W_v_i   # (n, d_k) with d_k = d_model/h
    head_i = attention(Q_i, K_i, V_i)
 out = concat(head_1, ..., head_h) @ W_o
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The input goes to h heads working in smaller subspaces, whose outputs are concatenated and projected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Multi-head attention: split, attend, recombine</text>
+  <rect x="130" y="30" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X: d_model wide</text>
+  <rect x="14" y="92" width="104" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head 1</text>
+  <text x="66" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">d_model / h</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 72.8,90.3"/>
+  <path d="M66.0,92.0L71.8,86.4L73.8,94.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,134.0 133.2,161.4"/>
+  <path d="M139.7,164.0L131.7,165.1L134.7,157.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="148" y="92" width="104" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head 2</text>
+  <text x="200" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">d_model / h</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,85.0"/>
+  <path d="M200.0,92.0L196.0,85.0L204.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,134.0 200.0,157.0"/>
+  <path d="M200.0,164.0L196.0,157.0L204.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="92" width="104" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head h</text>
+  <text x="334" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">d_model / h</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 327.2,90.3"/>
+  <path d="M334.0,92.0L326.2,94.2L328.2,86.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,134.0 266.8,161.4"/>
+  <path d="M260.3,164.0L265.3,157.7L268.3,165.1Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="267" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <rect x="100" y="164" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">concat, then W_o</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each head can track a different kind of relationship.</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Total compute is about that of one full-width head.</text>
+</svg>
 ```
 
 Why: a single softmax attention produces one weighting pattern — it can only "focus" one way per position. Multiple heads let the model attend to **different kinds of relationships simultaneously** — one head might track syntactic dependencies, another local adjacency, another long-range coreference. Concatenating and projecting recombines them.
@@ -5127,6 +8227,67 @@ scores = scores.masked_fill(mask == 0, float('-inf'))
 weights = F.softmax(scores, dim=-1)          # future positions get weight 0
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A lower-triangular grid where each token can attend to itself and earlier tokens only" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The causal mask: no looking ahead</text>
+  <text x="56" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">t0</text>
+  <text x="78" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t0</text>
+  <rect x="64" y="60" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="92" y="60" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="106.0" y="78.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="120" y="60" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="78.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="148" y="60" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="78.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="176" y="60" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="78.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <text x="56" y="106" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">t1</text>
+  <text x="106" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t1</text>
+  <rect x="64" y="88" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="92" y="88" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="120" y="88" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="106.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="148" y="88" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="106.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="176" y="88" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="106.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <text x="56" y="134" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">t2</text>
+  <text x="134" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t2</text>
+  <rect x="64" y="116" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="92" y="116" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="120" y="116" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="148" y="116" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="134.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <rect x="176" y="116" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="134.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <text x="56" y="162" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">t3</text>
+  <text x="162" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t3</text>
+  <rect x="64" y="144" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="92" y="144" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="120" y="144" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="148" y="144" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="176" y="144" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="162.2" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">-inf</text>
+  <text x="56" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">t4</text>
+  <text x="190" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t4</text>
+  <rect x="64" y="172" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="92" y="172" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="120" y="172" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="148" y="172" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="176" y="172" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="64" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">attended to</text>
+  <text x="222" y="84" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Row: the token attending</text>
+  <rect x="222" y="100" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248" y="113" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">itself or earlier: kept</text>
+  <rect x="222" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248" y="141" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">future: score -inf</text>
+  <text x="222" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">After softmax, a -inf</text>
+  <text x="222" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">score has weight 0.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All rows are computed at once, so training is parallel</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and still leaks nothing from the future.</text>
+</svg>
+```
+
 This is what lets a decoder be trained on a whole sequence in parallel (teacher forcing) while still respecting the left-to-right constraint: position i's output depends only on positions 0..i. Without the mask, the model would trivially "cheat" by attending to the token it's supposed to predict, and would generate garbage at inference when the future isn't available.
 
 ### Q10. What is inside a transformer block besides attention?
@@ -5141,6 +8302,51 @@ x = x + FFN(LayerNorm(x))
 
 # FFN: two linears with a non-linearity, applied identically to each position
 FFN(z) = Linear2(GELU(Linear1(z)))   # usually 4x expansion: d_model -> 4*d_model -> d_model
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Layer norm and attention with a residual, then layer norm and feed-forward with a residual" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One pre-norm transformer block</text>
+  <text x="120" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="40" y="74" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LayerNorm</text>
+  <rect x="40" y="112" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="129.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Multi-head attention</text>
+  <rect x="40" y="190" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LayerNorm</text>
+  <rect x="40" y="228" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="245.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Feed-forward (FFN)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,46.0 120.0,67.0"/>
+  <path d="M120.0,74.0L116.0,67.0L124.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,100.0 120.0,105.0"/>
+  <path d="M120.0,112.0L116.0,105.0L124.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="120" cy="160" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,138.0 120.0,143.0"/>
+  <path d="M120.0,150.0L116.0,143.0L124.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,170.0 120.0,183.0"/>
+  <path d="M120.0,190.0L116.0,183.0L124.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,216.0 120.0,221.0"/>
+  <path d="M120.0,228.0L116.0,221.0L124.0,221.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="120" cy="276" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="280.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,254.0 120.0,259.0"/>
+  <path d="M120.0,266.0L116.0,259.0L124.0,259.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,58.0 18.0,58.0 18.0,160.0 103.0,160.0"/>
+  <path d="M110.0,160.0L103.0,164.0L103.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,180.0 18.0,180.0 18.0,276.0 103.0,276.0"/>
+  <path d="M110.0,276.0L103.0,280.0L103.0,272.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,276.0 153.0,276.0"/>
+  <path d="M160.0,276.0L153.0,280.0L153.0,272.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="164" y="280" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">next block</text>
+  <text x="214" y="122" text-anchor="start" font-size="11.5" fill="var(--accent)">mixes information</text>
+  <text x="214" y="138" text-anchor="start" font-size="11.5" fill="var(--accent)">across positions</text>
+  <text x="214" y="238" text-anchor="start" font-size="11.5" fill="var(--accent)">transforms within</text>
+  <text x="214" y="254" text-anchor="start" font-size="11.5" fill="var(--accent)">each position</text>
+  <text x="214" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Side path: x is added</text>
+  <text x="214" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">back, an identity route</text>
+  <text x="214" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">for the gradient</text>
+</svg>
 ```
 
 Three ingredients beyond attention:
@@ -5181,6 +8387,68 @@ A ViT applies a near-vanilla transformer encoder to images by turning an image i
 2. Flatten each patch and linearly project it to a d_model embedding — now each patch is a "token", like a word.
 3. Add positional encodings (patches have 2D position) and usually a learnable `[CLS]` token for the classification output.
 4. Run a standard transformer encoder; self-attention lets every patch attend to every other patch — global receptive field from layer 1, unlike a CNN which grows its receptive field gradually with depth.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="An image is cut into patches, each projected to a token, and a transformer encoder processes them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ViT: an image becomes a sentence of patches</text>
+  <rect x="14" y="44" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.0" y="61.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="40" y="44" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="61.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="66" y="44" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="61.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="14" y="70" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.0" y="87.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="40" y="70" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="87.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="66" y="70" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="87.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="14" y="96" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="40" y="96" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="66" y="96" width="26" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <text x="53" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixed patches</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,83.0 127.0,83.0"/>
+  <path d="M134.0,83.0L127.0,87.0L127.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="58" width="118" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="193" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">flatten, project</text>
+  <text x="193" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to d_model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,83.0 277.0,83.0"/>
+  <path d="M284.0,83.0L277.0,87.0L277.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="58" width="102" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+ position</text>
+  <text x="335" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">encoding</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="335.0,108.0 335.0,145.0"/>
+  <path d="M335.0,152.0L331.0,145.0L339.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="152" width="48" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="38.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[CLS]</text>
+  <rect x="66" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="102" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="138" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="174" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="210" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="226.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="246" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="282" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="318" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="354" y="152" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="370.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,178.0 200.0,191.0"/>
+  <path d="M200.0,198.0L196.0,191.0L204.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="70" y="198" width="260" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">standard transformer encoder</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every patch can attend to every other from layer 1.</text>
+</svg>
+```
 
 The trade-off vs CNNs: a CNN bakes in locality and translation equivariance (strong inductive bias, data-efficient); a ViT has almost no visual prior, so it needs **large datasets** (or heavy augmentation / pretraining) to match CNNs — but given enough data it matches or beats them and scales better. It's the clearest demonstration that attention is a general architecture, not a language-only trick.
 
@@ -5367,6 +8635,46 @@ Why: it makes training **stable and parallel**. If you fed the model's own predi
 - **Training** (teacher forcing) — the decoder always sees the *ground-truth* previous tokens. It only ever conditions on perfect prefixes.
 - **Inference** — there is no ground truth, so the decoder conditions on its *own* generated tokens, which may contain errors.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="In training the decoder reads gold tokens, at inference it reads its own outputs and an error spreads" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exposure bias: trained one way, used another</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Training: the prefix is always correct</text>
+  <rect x="14" y="54" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gold 1</text>
+  <rect x="112" y="54" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gold 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,68.0 105.0,68.0"/>
+  <path d="M112.0,68.0L105.0,72.0L105.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="54" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gold 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,68.0 203.0,68.0"/>
+  <path d="M210.0,68.0L203.0,72.0L203.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="308" y="54" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">predict 4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,68.0 301.0,68.0"/>
+  <path d="M308.0,68.0L301.0,72.0L301.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">teacher forcing feeds the ground-truth tokens</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inference: the prefix is its own output</text>
+  <rect x="14" y="146" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own 1</text>
+  <rect x="112" y="146" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="151.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wrong 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,160.0 105.0,160.0"/>
+  <path d="M112.0,160.0L105.0,164.0L105.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="146" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">off 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,160.0 203.0,160.0"/>
+  <path d="M210.0,160.0L203.0,164.0L203.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="308" y="146" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="347.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">off 4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,160.0 301.0,160.0"/>
+  <path d="M308.0,160.0L301.0,164.0L301.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="112" y="192" text-anchor="start" font-size="11.5" fill="var(--accent)">one slip, then an unfamiliar prefix</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It never saw a flawed prefix in training,</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it never learned to recover and errors compound.</text>
+</svg>
+```
+
 So at inference the model encounters prefix distributions it never saw in training. Once it makes one mistake, it's now in an unfamiliar state, and errors can **compound** — a small early slip cascades into a derailed sequence, because the model was never trained to recover from its own mistakes.
 
 Mitigations:
@@ -5388,6 +8696,40 @@ y_t = argmax_v P(v | y_0..y_{t-1}, source)
 Fast (one path), but **myopic**: a locally best token can force a globally worse sequence, and there's no recovery.
 
 **Beam search** — keep the top **k** partial sequences (beams). At each step, expand every beam by every possible next token, score all candidates by cumulative log-probability, and keep the best k. At the end, return the highest-scoring complete sequence.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Greedy takes the best first token, a beam of two keeps the runner-up which leads to the better sequence" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Greedy misses what beam search finds</text>
+  <rect x="14" y="108" width="62" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">start</text>
+  <rect x="140" y="62" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="140" y="154" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="170.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="270" y="62" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="270" y="154" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,116.0 134.1,79.7"/>
+  <path d="M140.0,76.0L136.2,83.1L131.9,76.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="76.0,128.0 134.1,164.3"/>
+  <path d="M140.0,168.0L131.9,167.7L136.2,160.9Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,76.0 263.0,76.0"/>
+  <path d="M270.0,76.0L263.0,80.0L263.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,168.0 263.0,168.0"/>
+  <path d="M270.0,168.0L263.0,172.0L263.0,164.0Z" fill="var(--accent)"/>
+  <text x="100" y="88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0.5</text>
+  <text x="100" y="164" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0.4</text>
+  <text x="235" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.4</text>
+  <text x="235" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.9</text>
+  <text x="338" y="81" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 0.20</text>
+  <text x="338" y="173" text-anchor="start" font-size="11.5" fill="var(--accent)">= 0.36</text>
+  <text x="140" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Greedy: best first token only</text>
+  <text x="140" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Beam, k = 2: keeps B alive too</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Greedy commits to A and can never come back to B.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative probabilities; real scores sum their logs.</text>
+</svg>
+```
 
 | | Greedy | Beam search |
 |---|---|---|
@@ -5475,7 +8817,7 @@ loss   = cross_entropy(
              ignore_index=PAD)                    # don't score padding
 ```
 
-Per position the model outputs a distribution over the vocabulary; the loss is `-log P(correct next token)` summed over target positions, averaged over the batch. This is maximum likelihood — maximize the probability of the ground-truth target given the source. Padding tokens are masked out (`ignore_index`) so they don't contribute. Optimized with Adam/AdamW, usually with warmup + decay (transformers are sensitive to LR schedule — see **Training Deep Networks in Practice**). Note training optimizes per-token likelihood while we often *evaluate* with sequence-level metrics like BLEU/WER — a mismatch that motivates sequence-level fine-tuning.
+Per position the model outputs a distribution over the vocabulary; the loss is `-log P(correct next token)` averaged over the non-padding target positions in the batch. This is maximum likelihood — maximize the probability of the ground-truth target given the source. Padding tokens are masked out (`ignore_index`) so they don't contribute. Optimized with Adam/AdamW, usually with warmup + decay (transformers are sensitive to LR schedule — see **Training Deep Networks in Practice**). Note training optimizes per-token likelihood while we often *evaluate* with sequence-level metrics like BLEU/WER — a mismatch that motivates sequence-level fine-tuning.
 
 ### Q11. How do you handle variable-length sequences in a seq2seq batch?
 
@@ -5491,6 +8833,48 @@ mask = (tokens != PAD)                 # 1 for real tokens, 0 for padding
 scores = scores.masked_fill(~mask, float('-inf'))   # attention ignores pads
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Three sequences padded to the longest length, with pad positions masked out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Padding makes a rectangle, masking hides it</text>
+  <rect x="24" y="38" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.5" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The</text>
+  <rect x="95" y="38" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="128.5" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cat</text>
+  <rect x="166" y="38" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199.5" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sat</text>
+  <rect x="237" y="38" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="270.5" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">down</text>
+  <rect x="308" y="38" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.5" y="56.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;eos&gt;</text>
+  <rect x="24" y="72" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.5" y="90.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hello</text>
+  <rect x="95" y="72" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="128.5" y="90.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">there</text>
+  <rect x="166" y="72" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199.5" y="90.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;eos&gt;</text>
+  <rect x="237" y="72" width="67" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="270.5" y="90.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;pad&gt;</text>
+  <rect x="308" y="72" width="67" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="341.5" y="90.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;pad&gt;</text>
+  <rect x="24" y="106" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.5" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Yes</text>
+  <rect x="95" y="106" width="67" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="128.5" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;eos&gt;</text>
+  <rect x="166" y="106" width="67" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="199.5" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;pad&gt;</text>
+  <rect x="237" y="106" width="67" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="270.5" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;pad&gt;</text>
+  <rect x="308" y="106" width="67" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="341.5" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;pad&gt;</text>
+  <rect x="24" y="152" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="50" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mask 1: real token</text>
+  <rect x="210" y="152" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="236" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mask 0: padding</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In attention, pad keys get a score of -inf: zero weight.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In the loss, ignore_index drops padded targets.</text>
+</svg>
+```
+
 At inference the decoder generates until it emits `<eos>` or hits a max length. Getting masking right is a common bug source: forget the padding mask and the model attends to meaningless pad tokens, or scores loss on padding and learns to predict `<pad>`.
 
 ### Q12. What is autoregressive decoding?
@@ -5502,6 +8886,58 @@ y_0 = <sos>
 for t in 1..max_len:
     y_t = sample_or_argmax( P(. | y_0..y_{t-1}, source) )
     if y_t == <eos>: break
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Each generated token is appended to the input of the next step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Autoregressive decoding, step by step</text>
+  <text x="10" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t = 1</text>
+  <rect x="50" y="50" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;sos&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,63.0 283.0,63.0"/>
+  <path d="M290.0,63.0L283.0,67.0L283.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="50" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="319.0,76.0 319.0,83.0 129.0,83.0 129.0,90.0"/>
+  <text x="10" y="107" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t = 2</text>
+  <rect x="50" y="90" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;sos&gt;</text>
+  <rect x="104" y="90" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="129.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,103.0 283.0,103.0"/>
+  <path d="M290.0,103.0L283.0,107.0L283.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="90" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="319.0,116.0 319.0,123.0 183.0,123.0 183.0,130.0"/>
+  <text x="10" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t = 3</text>
+  <rect x="50" y="130" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;sos&gt;</text>
+  <rect x="104" y="130" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y1</text>
+  <rect x="158" y="130" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="183.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,143.0 283.0,143.0"/>
+  <path d="M290.0,143.0L283.0,147.0L283.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="130" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="319.0,156.0 319.0,163.0 237.0,163.0 237.0,170.0"/>
+  <text x="10" y="187" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t = 4</text>
+  <rect x="50" y="170" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;sos&gt;</text>
+  <rect x="104" y="170" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y1</text>
+  <rect x="158" y="170" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y2</text>
+  <rect x="212" y="170" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="237.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,183.0 283.0,183.0"/>
+  <path d="M290.0,183.0L283.0,187.0L283.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="170" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">&lt;eos&gt;</text>
+  <text x="50" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">input so far (plus the source)</text>
+  <text x="319" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">output</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Step t needs the token from step t-1: no parallelism here.</text>
+</svg>
 ```
 
 Each token is conditioned on all previously generated tokens plus the source — hence "auto-regressive" (regressing on its own outputs). Consequences:
@@ -5530,6 +8966,28 @@ Beam search scores hypotheses by summed log-probabilities. Since every token's l
 
 ```
 score(y) = (1 / len(y)^alpha) * sum_t log P(y_t | y_<t, source)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Summed log-probabilities prefer the short sequence, dividing by length prefers the long one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why raw beam scores favour short outputs</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Sum of log-probs</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Divided by length (alpha = 1)</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3 tokens</text>
+  <rect x="78" y="54" width="120.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="204.0" y="68" text-anchor="start" font-size="11.5" fill="var(--accent)">-2.4 wins</text>
+  <text x="14" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">8 tokens</text>
+  <rect x="78" y="80" width="200.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="284.0" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">-4.0</text>
+  <text x="14" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3 tokens</text>
+  <rect x="78" y="148" width="176.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="260.0" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">-0.8</text>
+  <text x="14" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">8 tokens</text>
+  <rect x="78" y="174" width="110.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="194.0" y="188" text-anchor="start" font-size="11.5" fill="var(--accent)">-0.5 wins</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every token adds a negative number, so length costs score.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: -0.8 per token (short), -0.5 (long).</text>
+</svg>
 ```
 
 with alpha typically ~0.6-1.0. alpha = 1 divides by full length (per-token average log-prob); alpha = 0 is no normalization. Some systems add a **coverage penalty** too, rewarding hypotheses that attend to (cover) more of the source — discouraging translations that drop or repeat source content. Both are decoding-time heuristics layered on top of the trained model to counter beam search's biases; they don't change the model, only how you search it.
@@ -5654,6 +9112,29 @@ An empirical observation: training with **very large batches** often reaches a s
 
 The leading explanation is **sharp vs flat minima**. Small-batch SGD has noisy gradients; that noise acts like a random kick that pushes the optimizer *out* of sharp, narrow loss basins and toward **flat, wide** minima. Flat minima are more robust — small parameter or data perturbations barely change the loss — which correlates with better generalization. Large batches have low-noise gradients, so they settle into **sharp** minima that fit the training set precisely but generalize less well.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A small shift of the loss curve raises the loss a lot at a sharp minimum and little at a flat one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sharp and flat minima</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,48.0 24.0,196.0 380.0,196.0"/>
+  <text x="380" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">parameter value</text>
+  <text x="24" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,62.0C24.6,62.0 26.3,62.0 27.5,62.0C28.7,62.0 29.9,62.0 31.0,62.0C32.2,62.0 33.4,62.0 34.6,62.0C35.7,62.0 36.9,62.0 38.1,62.0C39.3,62.0 40.4,62.0 41.6,62.0C42.8,62.0 43.9,62.0 45.1,62.0C46.3,62.0 47.5,62.0 48.6,62.0C49.8,62.0 51.0,62.0 52.2,62.0C53.3,62.0 54.5,62.0 55.7,62.1C56.9,62.1 58.0,62.1 59.2,62.2C60.4,62.3 61.5,62.4 62.7,62.7C63.9,63.0 65.1,63.3 66.2,64.1C67.4,64.9 68.6,65.7 69.8,67.3C70.9,69.0 72.1,70.9 73.3,74.0C74.5,77.1 75.6,80.9 76.8,85.9C78.0,90.9 79.1,97.1 80.3,103.9C81.5,110.7 82.7,119.1 83.8,126.9C85.0,134.7 86.2,143.7 87.4,150.7C88.5,157.7 89.7,164.8 90.9,169.0C92.1,173.2 93.2,175.9 94.4,175.9C95.6,175.9 96.7,173.3 97.9,169.1C99.1,164.9 100.3,157.8 101.4,150.8C102.6,143.8 103.8,134.8 105.0,127.0C106.1,119.2 107.3,110.9 108.5,104.1C109.7,97.2 110.8,91.1 112.0,86.1C113.2,81.1 114.3,77.4 115.5,74.3C116.7,71.2 117.9,69.3 119.0,67.7C120.2,66.1 121.4,65.3 122.6,64.6C123.7,63.9 124.9,63.7 126.1,63.4C127.3,63.2 128.4,63.2 129.6,63.2C130.8,63.1 131.9,63.2 133.1,63.3C134.3,63.4 135.5,63.5 136.6,63.6C137.8,63.8 139.0,63.9 140.2,64.1C141.3,64.3 142.5,64.5 143.7,64.7C144.9,64.9 146.0,65.1 147.2,65.4C148.4,65.7 149.5,65.9 150.7,66.3C151.9,66.6 153.1,66.9 154.2,67.3C155.4,67.7 156.6,68.1 157.8,68.6C158.9,69.1 160.1,69.6 161.3,70.1C162.5,70.7 163.6,71.3 164.8,71.9C166.0,72.6 167.1,73.3 168.3,74.0C169.5,74.8 170.7,75.6 171.8,76.4C173.0,77.3 174.2,78.2 175.4,79.2C176.5,80.2 177.7,81.2 178.9,82.3C180.1,83.5 181.2,84.6 182.4,85.9C183.6,87.1 184.7,88.4 185.9,89.8C187.1,91.2 188.3,92.6 189.4,94.1C190.6,95.6 191.8,97.2 193.0,98.8C194.1,100.5 195.3,102.2 196.5,103.9C197.7,105.6 198.8,107.5 200.0,109.3C201.2,111.1 202.3,113.0 203.5,115.0C204.7,116.9 205.9,118.9 207.0,120.9C208.2,122.8 209.4,124.9 210.6,126.9C211.7,128.9 212.9,131.0 214.1,133.0C215.3,135.0 216.4,137.1 217.6,139.1C218.8,141.1 219.9,143.1 221.1,145.0C222.3,146.9 223.5,148.9 224.6,150.7C225.8,152.5 227.0,154.3 228.2,156.1C229.3,157.8 230.5,159.4 231.7,161.0C232.9,162.5 234.0,164.0 235.2,165.3C236.4,166.6 237.5,167.9 238.7,169.0C239.9,170.1 241.1,171.1 242.2,172.0C243.4,172.8 244.6,173.6 245.8,174.1C246.9,174.7 248.1,175.2 249.3,175.5C250.5,175.8 251.6,175.9 252.8,175.9C254.0,175.9 255.1,175.8 256.3,175.5C257.5,175.2 258.7,174.7 259.8,174.1C261.0,173.6 262.2,172.8 263.4,172.0C264.5,171.1 265.7,170.1 266.9,169.0C268.1,167.9 269.2,166.6 270.4,165.3C271.6,164.0 272.7,162.5 273.9,161.0C275.1,159.4 276.3,157.8 277.4,156.1C278.6,154.3 279.8,152.5 281.0,150.7C282.1,148.9 283.3,146.9 284.5,145.0C285.7,143.1 286.8,141.1 288.0,139.1C289.2,137.1 290.3,135.0 291.5,133.0C292.7,131.0 293.9,128.9 295.0,126.9C296.2,124.9 297.4,122.8 298.6,120.9C299.7,118.9 300.9,116.9 302.1,115.0C303.3,113.0 304.4,111.1 305.6,109.3C306.8,107.5 307.9,105.6 309.1,103.9C310.3,102.2 311.5,100.5 312.6,98.8C313.8,97.2 315.0,95.6 316.2,94.1C317.3,92.6 318.5,91.2 319.7,89.8C320.9,88.4 322.0,87.1 323.2,85.9C324.4,84.6 325.5,83.5 326.7,82.3C327.9,81.2 329.1,80.2 330.2,79.2C331.4,78.2 332.6,77.3 333.8,76.4C334.9,75.6 336.1,74.8 337.3,74.0C338.5,73.3 339.6,72.6 340.8,71.9C342.0,71.3 343.1,70.7 344.3,70.1C345.5,69.6 346.7,69.1 347.8,68.6C349.0,68.1 350.2,67.7 351.4,67.3C352.5,66.9 353.7,66.6 354.9,66.3C356.1,65.9 357.2,65.7 358.4,65.4C359.6,65.1 360.7,64.9 361.9,64.7C363.1,64.5 364.3,64.3 365.4,64.1C366.6,63.9 367.8,63.8 369.0,63.6C370.1,63.5 371.3,63.4 372.5,63.2C373.7,63.1 375.4,63.0 376.0,63.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" d="M24.0,62.0C24.6,62.0 26.3,62.0 27.5,62.0C28.7,62.0 29.9,62.0 31.0,62.0C32.2,62.0 33.4,62.0 34.6,62.0C35.7,62.0 36.9,62.0 38.1,62.0C39.3,62.0 40.4,62.0 41.6,62.0C42.8,62.0 43.9,62.0 45.1,62.0C46.3,62.0 47.5,62.0 48.6,62.0C49.8,62.0 51.0,62.0 52.2,62.0C53.3,62.0 54.5,62.0 55.7,62.0C56.9,62.0 58.0,62.0 59.2,62.0C60.4,62.0 61.5,62.0 62.7,62.0C63.9,62.0 65.1,62.0 66.2,62.0C67.4,62.0 68.6,62.0 69.8,62.1C70.9,62.1 72.1,62.1 73.3,62.2C74.5,62.3 75.6,62.4 76.8,62.7C78.0,63.0 79.1,63.3 80.3,64.1C81.5,64.9 82.7,65.7 83.8,67.3C85.0,69.0 86.2,70.9 87.4,74.0C88.5,77.1 89.7,80.9 90.9,85.9C92.1,90.9 93.2,97.1 94.4,103.9C95.6,110.7 96.7,119.1 97.9,126.9C99.1,134.7 100.3,143.7 101.4,150.7C102.6,157.7 103.8,164.8 105.0,169.0C106.1,173.2 107.3,175.9 108.5,175.9C109.7,175.9 110.8,173.3 112.0,169.1C113.2,164.9 114.3,157.8 115.5,150.8C116.7,143.8 117.9,134.8 119.0,127.0C120.2,119.2 121.4,110.9 122.6,104.1C123.7,97.2 124.9,91.1 126.1,86.1C127.3,81.1 128.4,77.4 129.6,74.3C130.8,71.2 131.9,69.3 133.1,67.7C134.3,66.1 135.5,65.3 136.6,64.6C137.8,63.9 139.0,63.7 140.2,63.4C141.3,63.2 142.5,63.2 143.7,63.2C144.9,63.1 146.0,63.2 147.2,63.3C148.4,63.4 149.5,63.5 150.7,63.6C151.9,63.8 153.1,63.9 154.2,64.1C155.4,64.3 156.6,64.5 157.8,64.7C158.9,64.9 160.1,65.1 161.3,65.4C162.5,65.7 163.6,65.9 164.8,66.3C166.0,66.6 167.1,66.9 168.3,67.3C169.5,67.7 170.7,68.1 171.8,68.6C173.0,69.1 174.2,69.6 175.4,70.1C176.5,70.7 177.7,71.3 178.9,71.9C180.1,72.6 181.2,73.3 182.4,74.0C183.6,74.8 184.7,75.6 185.9,76.4C187.1,77.3 188.3,78.2 189.4,79.2C190.6,80.2 191.8,81.2 193.0,82.3C194.1,83.5 195.3,84.6 196.5,85.9C197.7,87.1 198.8,88.4 200.0,89.8C201.2,91.2 202.3,92.6 203.5,94.1C204.7,95.6 205.9,97.2 207.0,98.8C208.2,100.5 209.4,102.2 210.6,103.9C211.7,105.6 212.9,107.5 214.1,109.3C215.3,111.1 216.4,113.0 217.6,115.0C218.8,116.9 219.9,118.9 221.1,120.9C222.3,122.8 223.5,124.9 224.6,126.9C225.8,128.9 227.0,131.0 228.2,133.0C229.3,135.0 230.5,137.1 231.7,139.1C232.9,141.1 234.0,143.1 235.2,145.0C236.4,146.9 237.5,148.9 238.7,150.7C239.9,152.5 241.1,154.3 242.2,156.1C243.4,157.8 244.6,159.4 245.8,161.0C246.9,162.5 248.1,164.0 249.3,165.3C250.5,166.6 251.6,167.9 252.8,169.0C254.0,170.1 255.1,171.1 256.3,172.0C257.5,172.8 258.7,173.6 259.8,174.1C261.0,174.7 262.2,175.2 263.4,175.5C264.5,175.8 265.7,175.9 266.9,175.9C268.1,175.9 269.2,175.8 270.4,175.5C271.6,175.2 272.7,174.7 273.9,174.1C275.1,173.6 276.3,172.8 277.4,172.0C278.6,171.1 279.8,170.1 281.0,169.0C282.1,167.9 283.3,166.6 284.5,165.3C285.7,164.0 286.8,162.5 288.0,161.0C289.2,159.4 290.3,157.8 291.5,156.1C292.7,154.3 293.9,152.5 295.0,150.7C296.2,148.9 297.4,146.9 298.6,145.0C299.7,143.1 300.9,141.1 302.1,139.1C303.3,137.1 304.4,135.0 305.6,133.0C306.8,131.0 307.9,128.9 309.1,126.9C310.3,124.9 311.5,122.8 312.6,120.9C313.8,118.9 315.0,116.9 316.2,115.0C317.3,113.0 318.5,111.1 319.7,109.3C320.9,107.5 322.0,105.6 323.2,103.9C324.4,102.2 325.5,100.5 326.7,98.8C327.9,97.2 329.1,95.6 330.2,94.1C331.4,92.6 332.6,91.2 333.8,89.8C334.9,88.4 336.1,87.1 337.3,85.9C338.5,84.6 339.6,83.5 340.8,82.3C342.0,81.2 343.1,80.2 344.3,79.2C345.5,78.2 346.7,77.3 347.8,76.4C349.0,75.6 350.2,74.8 351.4,74.0C352.5,73.3 353.7,72.6 354.9,71.9C356.1,71.3 357.2,70.7 358.4,70.1C359.6,69.6 360.7,69.1 361.9,68.6C363.1,68.1 364.3,67.7 365.4,67.3C366.6,66.9 367.8,66.6 369.0,66.3C370.1,65.9 371.3,65.7 372.5,65.4C373.7,65.1 375.4,64.8 376.0,64.7"/>
+  <circle cx="94.4" cy="175.9" r="3.5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="94.4" cy="103.9" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="252.8" cy="175.9" r="3.5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="252.8" cy="169.0" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="94" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sharp</text>
+  <text x="236" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flat</text>
+  <text x="138" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">training</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,40.0 222.0,40.0"/>
+  <text x="246" y="44" text-anchor="start" font-size="11.5" fill="var(--accent)">validation</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="310.0,40.0 342.0,40.0"/>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same training loss; a small shift hurts far more when sharp.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. Small-batch noise favours the flat basin.</text>
+</svg>
+```
+
 Mitigations that largely close the gap:
 
 - **Scale the LR** with batch size (linear scaling rule) plus **warmup**.
@@ -5683,6 +9164,31 @@ for epoch in range(max_epochs):
     # restore best checkpoint at the end
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Validation loss bottoms out, five epochs pass without improvement, and training stops" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Early stopping with patience 5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,48.0 24.0,196.0 330.0,196.0"/>
+  <text x="330" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">epochs</text>
+  <text x="24" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,71.3C28.1,76.3 40.4,92.7 48.7,101.3C56.9,110.0 65.1,117.0 73.3,123.3C81.6,129.7 89.8,134.8 98.0,139.4C106.2,144.1 114.4,147.8 122.7,151.2C130.9,154.6 139.1,157.3 147.3,159.8C155.6,162.3 163.8,164.3 172.0,166.1C180.2,167.9 188.4,169.4 196.7,170.7C204.9,172.0 213.1,173.1 221.3,174.1C229.6,175.1 237.8,175.8 246.0,176.5C254.2,177.3 262.4,177.8 270.7,178.4C278.9,178.9 287.1,179.3 295.3,179.7C303.6,180.1 315.9,180.5 320.0,180.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,62.2 48.7,93.0 73.3,117.8 98.0,129.0 122.7,140.2 147.3,146.3 172.0,144.3 196.7,146.8 221.3,146.1 246.0,143.3 270.7,140.6 295.3,140.1 320.0,136.7"/>
+  <circle cx="221.3" cy="146.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="246.0" cy="143.3" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="270.7" cy="140.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="295.3" cy="140.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="320.0" cy="136.7" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="196.7" cy="146.8" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.7,104.0 196.7,133.8"/>
+  <path d="M196.7,140.8L192.7,133.8L200.7,133.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="196.7" y="98" text-anchor="middle" font-size="11.5" fill="var(--accent)">best: checkpoint saved</text>
+  <text x="326" y="140.7" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">stop</text>
+  <text x="326" y="184.6" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">training</text>
+  <text x="60" y="76" text-anchor="start" font-size="11.5" fill="var(--accent)">validation</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Five epochs in a row fail to beat the best: stop.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Then restore the saved checkpoint. Illustrative run.</text>
+</svg>
+```
+
 It's one of the cheapest and most effective regularizers: it stops the model at the point of best generalization, right before validation loss starts rising (the onset of overfitting). Key details: use **patience** (don't stop on the first bad epoch — validation loss is noisy) and **save the best checkpoint** so you can restore it, since training past the minimum degrades the model.
 
 ### Q4. How do you find a good learning rate?
@@ -5701,6 +9207,24 @@ for step, batch in enumerate(loader):
     if loss > 4 * best_loss: break   # stop once it diverges
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Loss is flat at tiny rates, falls steeply, bottoms out, then diverges" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The learning-rate range test</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,48.0 24.0,196.0 380.0,196.0"/>
+  <text x="380" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">learning rate (log scale)</text>
+  <text x="24" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.7,67.9C25.9,67.9 29.3,67.9 31.6,67.9C33.9,67.9 36.2,68.0 38.5,68.0C40.8,68.0 43.1,68.0 45.4,68.1C47.7,68.1 50.0,68.1 52.3,68.2C54.6,68.2 56.9,68.3 59.3,68.3C61.6,68.4 63.9,68.4 66.2,68.5C68.5,68.5 70.8,68.6 73.1,68.7C75.4,68.7 77.7,68.8 80.0,68.9C82.3,69.0 84.6,69.1 86.9,69.2C89.2,69.3 91.5,69.4 93.8,69.5C96.1,69.6 98.4,69.8 100.7,69.9C103.0,70.1 105.3,70.2 107.6,70.4C109.9,70.6 112.2,70.8 114.5,71.0C116.8,71.2 119.1,71.5 121.4,71.7C123.7,72.0 126.0,72.3 128.3,72.6C130.6,72.9 132.9,73.3 135.2,73.7C137.5,74.0 139.8,74.4 142.1,74.9C144.4,75.4 146.7,75.8 149.0,76.4C151.3,76.9 153.6,77.5 155.9,78.2C158.2,78.8 160.5,79.5 162.8,80.2C165.1,81.0 167.4,81.8 169.7,82.7C172.0,83.6 174.3,84.5 176.6,85.6C178.9,86.6 181.2,87.7 183.6,88.9C185.9,90.1 188.2,91.3 190.5,92.7C192.8,94.0 195.1,95.4 197.4,97.0C199.7,98.5 202.0,100.1 204.3,101.7C206.6,103.4 208.9,105.2 211.2,107.0C213.5,108.8 215.8,110.7 218.1,112.6C220.4,114.5 222.7,116.5 225.0,118.5C227.3,120.5 229.6,122.6 231.9,124.6C234.2,126.6 236.5,128.6 238.8,130.6C241.1,132.5 243.4,134.5 245.7,136.4C248.0,138.2 250.3,140.0 252.6,141.8C254.9,143.5 257.2,145.1 259.5,146.7C261.8,148.2 264.1,149.7 266.4,151.1C268.7,152.4 271.0,153.7 273.3,154.9C275.6,156.1 277.9,157.2 280.2,158.3C282.5,159.3 284.8,160.3 287.1,161.2C289.4,162.0 291.7,162.8 294.0,163.5C296.3,164.2 298.6,164.8 300.9,165.2C303.2,165.7 305.5,166.0 307.9,166.2C310.2,166.5 312.5,166.6 314.8,166.5C317.1,166.4 319.4,166.2 321.7,165.8C324.0,165.4 326.3,164.9 328.6,164.1C330.9,163.3 333.2,162.4 335.5,161.1C337.8,159.8 340.1,158.4 342.4,156.4C344.7,154.4 347.0,152.3 349.3,149.2C351.6,146.1 353.9,143.1 356.2,137.8C358.5,132.6 360.8,128.8 363.1,117.7C365.4,106.7 368.8,79.2 370.0,71.5C371.2,63.8 370.0,71.5 370.0,71.5"/>
+  <circle cx="313.0" cy="166.5" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="231.9" cy="124.6" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="40" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">too small: flat</text>
+  <text x="221.9" y="130.6" text-anchor="end" font-size="11.5" fill="var(--accent)">pick here: steepest</text>
+  <text x="313.0" y="185.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">minimum</text>
+  <text x="332" y="82" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">diverges</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A good pick is roughly the minimum's rate divided by 10.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Curve from a simulated run on a noisy quadratic.</text>
+</svg>
+```
+
 Plot loss vs LR (log scale). You'll see: flat (LR too small, no progress) → **steeply decreasing** (the good range) → minimum → sharp increase (diverging). Pick an LR in the steepest-descent region, typically a bit below where the loss bottoms out (roughly the minimum divided by ~10).
 
 Other approaches: start from **published defaults** for the architecture/optimizer (Adam often ~3e-4 for transformers, SGD ~0.1 for ResNets), then tune by factors of 3-10. Almost always combine the chosen LR with a **schedule** (warmup then decay) rather than a constant.
@@ -5712,6 +9236,24 @@ Warmup starts training at a **very small LR and ramps it up** linearly over the 
 ```
 lr(step) = base_lr * min(step / warmup_steps, 1.0)     # linear warmup
 # then decay (cosine/step) after warmup_steps
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The learning rate ramps up linearly to the base rate and then falls along a cosine" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Warm up, then decay</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,180.0 380.0,180.0"/>
+  <text x="380" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">training step</text>
+  <text x="30" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">learning rate</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,180.0 33.4,168.6 36.8,157.2 40.2,145.8 43.6,134.4 47.0,123.0 50.4,111.6 53.8,100.2 57.2,88.8 60.6,77.4 64.0,66.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M64.0,66.0C66.8,66.1 75.3,66.3 81.0,66.9C86.7,67.4 92.3,68.3 98.0,69.4C103.7,70.6 109.3,72.0 115.0,73.6C120.7,75.3 126.3,77.2 132.0,79.3C137.7,81.5 143.3,83.8 149.0,86.4C154.7,88.9 160.3,91.6 166.0,94.5C171.7,97.4 177.3,100.4 183.0,103.5C188.7,106.6 194.3,109.9 200.0,113.1C205.7,116.4 211.3,119.7 217.0,123.0C222.7,126.3 228.3,129.6 234.0,132.9C239.7,136.1 245.3,139.4 251.0,142.5C256.7,145.6 262.3,148.6 268.0,151.5C273.7,154.4 279.3,157.1 285.0,159.6C290.7,162.2 296.3,164.5 302.0,166.7C307.7,168.8 313.3,170.7 319.0,172.4C324.7,174.0 330.3,175.4 336.0,176.6C341.7,177.7 347.3,178.6 353.0,179.1C358.7,179.7 367.2,179.9 370.0,180.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="64.0,66.0 64.0,180.0"/>
+  <text x="74" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">base_lr</text>
+  <text x="70" y="150" text-anchor="start" font-size="11.5" fill="var(--accent)">warmup: small steps while</text>
+  <text x="70" y="166" text-anchor="start" font-size="11.5" fill="var(--accent)">Adam's statistics settle</text>
+  <text x="262" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cosine decay</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A full rate on random weights can diverge at once.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: warmup drawn as 10% of the run.</text>
+</svg>
 ```
 
 Why it helps, especially for transformers and large-batch training:
@@ -5754,6 +9296,56 @@ Both are 16-bit floats but split their bits differently between range (exponent)
 | Precision | higher | lower |
 | Needs loss scaling | yes (small grads underflow) | usually no |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="fp16 has 5 exponent and 10 mantissa bits, bf16 has 8 exponent and 7 mantissa bits" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where fp16 and bf16 spend their 16 bits</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">fp16</text>
+  <rect x="16" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="39" y="52" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="62" y="52" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="85" y="52" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="108" y="52" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="131" y="52" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="154" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="177" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="200" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="223" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="246" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="269" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="292" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="315" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="338" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="361" y="52" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.5" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sign</text>
+  <text x="96.5" y="94" text-anchor="middle" font-size="11.5" fill="var(--accent)">5 exponent: range</text>
+  <text x="269.0" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10 mantissa: precision</text>
+  <text x="56" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">narrow range (max 65504), higher precision</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">bf16</text>
+  <rect x="16" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="39" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="62" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="85" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="108" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="131" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="154" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="177" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="200" y="138" width="23" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="223" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="246" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="269" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="292" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="315" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="338" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="361" y="138" width="23" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="27.5" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sign</text>
+  <text x="131.0" y="180" text-anchor="middle" font-size="11.5" fill="var(--accent)">8 exponent: range</text>
+  <text x="303.5" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7 mantissa: precision</text>
+  <text x="56" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fp32's range, lower precision</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fp16: small gradients underflow, so scale the loss.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bf16: usually no loss scaling needed.</text>
+</svg>
+```
+
 The key practical difference: **bf16 has fp32's exponent range**, so gradients rarely underflow/overflow — you can often drop loss scaling and it "just works," which is why bf16 is preferred for training large models on hardware that supports it (A100/H100, TPUs). **fp16** has more precision but a narrow range, so it needs loss scaling to avoid underflow and is more prone to overflow (NaN) — it was the earlier standard and is fine with the scaling machinery.
 
 Rule of thumb: **bf16 for training** (stability), fp16 where bf16 isn't available or for inference where its extra precision helps and range is controlled.
@@ -5791,6 +9383,52 @@ Use it when the batch size you want (for stable gradients, LR scaling, or matchi
 loss = model(local_shard); loss.backward()   # local gradients
 all_reduce(gradients, op='mean')             # sync: average across GPUs
 optimizer.step()                             # identical update everywhere
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Three GPUs each process a shard, average their gradients, and apply the same update" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One data-parallel training step</text>
+  <rect x="110" y="30" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mini-batch</text>
+  <rect x="14" y="168" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">all-reduce: average the gradients</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,56.0 75.4,85.1"/>
+  <path d="M69.0,88.0L73.7,81.5L77.0,88.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="110" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GPU 1</text>
+  <text x="69" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,136.0 69.0,161.0"/>
+  <path d="M69.0,168.0L65.0,161.0L73.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="69.0,196.0 69.0,209.0"/>
+  <path d="M69.0,216.0L65.0,209.0L73.0,209.0Z" fill="var(--accent)"/>
+  <rect x="14" y="216" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same update</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="145" y="88" width="110" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GPU 2</text>
+  <text x="200" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,136.0 200.0,161.0"/>
+  <path d="M200.0,168.0L196.0,161.0L204.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,196.0 200.0,209.0"/>
+  <path d="M200.0,216.0L196.0,209.0L204.0,209.0Z" fill="var(--accent)"/>
+  <rect x="145" y="216" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same update</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,56.0 324.6,85.1"/>
+  <path d="M331.0,88.0L323.0,88.8L326.3,81.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="88" width="110" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GPU 3</text>
+  <text x="331" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,136.0 331.0,161.0"/>
+  <path d="M331.0,168.0L327.0,161.0L335.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="331.0,196.0 331.0,209.0"/>
+  <path d="M331.0,216.0L327.0,209.0L335.0,209.0Z" fill="var(--accent)"/>
+  <rect x="276" y="216" width="110" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same update</text>
+  <text x="88" y="72" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">a shard each</text>
+  <text x="76" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">own gradient</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every replica stays identical after the step.</text>
+</svg>
 ```
 
 Effective batch size = per-GPU batch * number of GPUs, so you typically **scale the LR** accordingly (with warmup). PyTorch's `DistributedDataParallel` overlaps the all-reduce with the backward pass for efficiency.
@@ -5921,6 +9559,27 @@ optimizer.step()
 ```
 
 It computes the total norm of all gradients; if it exceeds `max_norm`, it scales *all* gradients down proportionally (preserving their direction, shrinking their size). There's also clip-by-value (clamp each element), but clip-by-norm is preferred because it keeps the update direction intact.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A gradient of norm 5 is scaled back to the norm limit of 1 and a small gradient is untouched" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clip by norm: shorter, same direction</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M92.0,190.0C92.0,189.6 92.0,188.3 91.9,187.5C91.8,186.7 91.7,185.8 91.6,185.0C91.5,184.2 91.3,183.3 91.1,182.5C90.9,181.7 90.7,180.9 90.4,180.1C90.2,179.3 89.9,178.5 89.6,177.8C89.2,177.0 88.9,176.2 88.5,175.5C88.1,174.7 87.7,174.0 87.3,173.3C86.8,172.6 86.4,171.9 85.9,171.2C85.4,170.5 84.9,169.9 84.3,169.2C83.8,168.6 83.2,168.0 82.6,167.4C82.0,166.8 81.4,166.2 80.8,165.7C80.1,165.1 79.5,164.6 78.8,164.1C78.1,163.6 77.4,163.2 76.7,162.7C76.0,162.3 75.3,161.9 74.5,161.5C73.8,161.1 73.0,160.8 72.2,160.4C71.5,160.1 70.7,159.8 69.9,159.6C69.1,159.3 68.3,159.1 67.5,158.9C66.7,158.7 65.8,158.5 65.0,158.4C64.2,158.3 63.3,158.2 62.5,158.1C61.7,158.0 60.4,158.0 60.0,158.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,60.0 60.0,190.0 240.0,190.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,190.0 182.4,98.2"/>
+  <path d="M188.0,94.0L184.8,101.4L180.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,190.0 80.0,175.0"/>
+  <path d="M85.6,170.8L82.4,178.2L77.6,171.8Z" fill="var(--accent)"/>
+  <text x="194" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">before: norm 5</text>
+  <text x="104" y="180" text-anchor="start" font-size="11.5" fill="var(--accent)">after: norm 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="38.0,128.0 61.1,151.1"/>
+  <path d="M66.0,156.0L58.2,153.9L63.9,148.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit 1</text>
+  <text x="226" y="128" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Every gradient is</text>
+  <text x="226" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">multiplied by 1/5 = 0.2</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A gradient already inside the limit is left alone.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Clipping cures exploding gradients, not vanishing ones.</text>
+</svg>
+```
 
 When to use it:
 
@@ -6073,6 +9732,26 @@ opt = torch.optim.AdamW([
 ])
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The learning rate grows from the early layers to the new head" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Discriminative learning rates</text>
+  <text x="14" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Early (layer1)</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">general features</text>
+  <rect x="122" y="40" width="42.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="170.0" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1e-6: barely move</text>
+  <text x="14" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Late (layer4)</text>
+  <text x="14" y="113" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">task-specific</text>
+  <rect x="122" y="86" width="126.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="254.0" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1e-4: adapt more</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">New head</text>
+  <text x="14" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">random start</text>
+  <rect x="122" y="132" width="168.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="284.0" y="150" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1e-3: fastest</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One rate for all is a bad compromise: too big for the early</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">layers or too small for the head. Bars on a log scale.</text>
+</svg>
+```
+
 **Why**: a single global LR forces a bad compromise. Big enough to train the fresh head fast → too big for the delicate pretrained early layers (destroys them). Small enough to protect early layers → the head learns painfully slowly. Discriminative LRs give each layer the rate that matches how much it should change, protecting general features while letting task-specific ones adapt. Popularized by the ULMFiT / fast.ai fine-tuning recipe.
 
 ### Q5. What is catastrophic forgetting and how do you avoid it during fine-tuning?
@@ -6130,9 +9809,43 @@ for p in model.parameters():
 opt = torch.optim.AdamW([
     {"params": model.layer1.parameters(), "lr": 1e-6},
     {"params": model.layer4.parameters(), "lr": 1e-4},
+    # add layer2, layer3 and the stem too: params not listed here are never updated
     {"params": model.fc.parameters(),     "lr": 1e-3},
 ])
 # ... train with augmentation + early stopping ...
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Phase A trains only the new head on a frozen backbone, phase B unfreezes everything at low rates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fine-tuning a ResNet in two phases</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A. Head only</text>
+  <rect x="14" y="54" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new fc head: 1e-3</text>
+  <rect x="14" y="98" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">layer4: frozen</text>
+  <rect x="14" y="142" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">layer1: frozen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,98.0 100.0,91.0"/>
+  <path d="M100.0,84.0L104.0,91.0L96.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,142.0 100.0,135.0"/>
+  <path d="M100.0,128.0L104.0,135.0L96.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B. Unfreeze, low LR</text>
+  <rect x="214" y="54" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new fc head: 1e-3</text>
+  <rect x="214" y="98" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">layer4: 1e-4</text>
+  <rect x="214" y="142" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">layer1: 1e-6</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,98.0 300.0,91.0"/>
+  <path d="M300.0,84.0L304.0,91.0L296.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,142.0 300.0,135.0"/>
+  <path d="M300.0,128.0L304.0,135.0L296.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.0,69.0 207.0,69.0"/>
+  <path d="M214.0,69.0L207.0,73.0L207.0,65.0Z" fill="var(--accent)"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Train A until the head converges, then switch to B.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The backbone never sees the random head's early gradients.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Match the backbone's preprocessing in both phases.</text>
+</svg>
 ```
 
 Also important and easy to forget: **match the preprocessing** (resize, normalize with ImageNet mean/std) the backbone was trained with, and keep batch-norm behaving correctly (it uses running stats in eval mode — see the batch-norm inference gotcha in the interview topic).
@@ -6161,7 +9874,7 @@ The paradigm is **pretrain-then-adapt**: one expensive pretraining run produces 
 
 ### Q12. What is self-supervised pretraining and why is it powerful for transfer?
 
-**Self-supervised pretraining** creates labels *from the data itself* — no human annotation — so you can pretrain on essentially unlimited unlabeled data. Examples: predict the next token (GPT), predict masked tokens (BERT), reconstruct masked image patches (MAE), or pull augmented views of the same image together and different images apart (contrastive: SimCLR, CLIP).
+**Self-supervised pretraining** creates labels *from the data itself* — no human annotation — so you can pretrain on essentially unlimited unlabeled data. Examples: predict the next token (GPT), predict masked tokens (BERT), reconstruct masked image patches (MAE), or pull matching pairs together and mismatched ones apart (contrastive: two augmented views of an image in SimCLR, an image and its caption in CLIP).
 
 It's powerful for transfer because (1) it removes the labeling bottleneck — you can learn from billions of unlabeled examples, far more than any labeled set — and (2) the pretext objectives force the model to learn deep, general structure (grammar, semantics, object composition) that transfers broadly. The result is a backbone whose features beat supervised-pretrained ones on many downstream tasks, especially when downstream labels are scarce. This is the engine behind foundation models; see the Large Language Models primer for the next-token-prediction case.
 
@@ -6177,6 +9890,24 @@ Instead of updating all (often billions of) weights, **parameter-efficient fine-
 - **Adapters** — insert tiny bottleneck layers between existing layers; train only those.
 - **LoRA (low-rank adaptation)** — freeze each weight matrix W and learn a low-rank update W + A·B where A, B are small; train only A and B.
 - **Prompt/prefix tuning** — learn a few continuous "virtual token" vectors, freeze the model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The frozen weight matrix W plus the product of two small trainable matrices A and B" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LoRA: a frozen matrix plus a thin update</text>
+  <rect x="24" y="46" width="110" height="110" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="79.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">W</text>
+  <text x="79" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frozen</text>
+  <text x="158" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <rect x="186" y="46" width="26" height="110" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="230" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">×</text>
+  <rect x="250" y="88" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="273" y="174" text-anchor="middle" font-size="11.5" fill="var(--accent)">train only these two</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A × B has the shape of W with far fewer numbers.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Share one base; swap a small A, B pair per task.</text>
+</svg>
+```
 
 **Why**: fine-tuning a huge model fully is expensive (memory for all gradients/optimizer states) and gives you a full-size copy per task. PEFT trains <1% of the parameters, so it's cheap, fits on smaller GPUs, resists catastrophic forgetting (the base is frozen), and lets you keep one shared backbone plus many small task-specific adapters you swap in. It's the modern default for adapting large foundation models; conceptually it's feature-extraction's spirit (freeze the backbone) with a smarter, trainable adapter instead of just a linear head. See the Large Language Models primer for LoRA in the LLM context.
 
@@ -6318,6 +10049,35 @@ x' = decoder(z)
 loss = ||x - x'||^2          # for continuous inputs
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Input x is compressed by an encoder to a small code z and rebuilt by a decoder" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An autoencoder squeezes, then rebuilds</text>
+  <rect x="20" y="40" width="44" height="110" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="92" y="60" width="44" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="178" y="78" width="44" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">z</text>
+  <rect x="264" y="60" width="44" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="336" y="40" width="44" height="110" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,95.0 85.0,95.0"/>
+  <path d="M92.0,95.0L85.0,99.0L85.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,95.0 171.0,95.0"/>
+  <path d="M178.0,95.0L171.0,99.0L171.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,95.0 257.0,95.0"/>
+  <path d="M264.0,95.0L257.0,99.0L257.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,95.0 329.0,95.0"/>
+  <path d="M336.0,95.0L329.0,99.0L329.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="114" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">encoder</text>
+  <text x="286" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">decoder</text>
+  <text x="200" y="70" text-anchor="middle" font-size="11.5" fill="var(--accent)">bottleneck</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="42.0,150.0 42.0,172.0 358.0,172.0 358.0,150.0"/>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loss = ||x - x'||^2</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">z is too small to memorize x, so it must hold the structure.</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Train on normal data only: a high loss flags an anomaly.</text>
+</svg>
+```
+
 The trick is the bottleneck: because z has far fewer dimensions than x, the network can't just memorize — it must learn the *essential structure* of the data to reconstruct it. That learned code is a compressed, useful representation.
 
 Uses:
@@ -6341,6 +10101,104 @@ A **VAE (variational autoencoder)** fixes this by making the latent **probabilis
 loss = reconstruction_error + KL( q(z|x) || N(0, I) )
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Autoencoder codes form scattered clumps with empty space, VAE codes fill a region around the origin" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Latent space: holes or a smooth cloud</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Plain autoencoder</text>
+  <rect x="14" y="50" width="176" height="134" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="45.4" cy="81.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="55.0" cy="85.3" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="45.0" cy="83.5" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="52.8" cy="78.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="45.4" cy="88.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="53.7" cy="81.2" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="57.3" cy="79.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="50.3" cy="84.3" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="61.8" cy="84.4" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="144.5" cy="82.7" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="148.3" cy="77.4" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="146.4" cy="78.3" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="149.1" cy="75.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152.6" cy="77.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="140.2" cy="75.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="141.8" cy="78.7" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="141.5" cy="78.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="144.5" cy="77.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="92.0" cy="158.8" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="81.3" cy="164.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="76.5" cy="155.8" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="77.3" cy="157.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="78.1" cy="162.8" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="80.1" cy="162.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="85.8" cy="160.7" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="80.7" cy="158.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="81.8" cy="161.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="160.3" cy="143.5" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="161.5" cy="140.4" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="156.6" cy="146.2" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="159.3" cy="141.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="163.1" cy="144.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="158.4" cy="140.9" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="157.2" cy="142.1" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="156.8" cy="145.5" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="151.6" cy="144.6" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">VAE</text>
+  <rect x="210" y="50" width="176" height="134" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="314.0" cy="77.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="324.4" cy="89.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="319.0" cy="98.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="303.0" cy="96.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="345.9" cy="125.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="279.3" cy="66.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="304.6" cy="91.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="321.6" cy="146.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="302.8" cy="97.4" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="301.4" cy="140.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="295.0" cy="107.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="328.1" cy="98.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="299.6" cy="81.8" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="277.5" cy="96.4" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="328.0" cy="124.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="249.7" cy="140.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="304.4" cy="103.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="339.8" cy="143.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="298.1" cy="100.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="293.7" cy="178.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="325.1" cy="140.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="286.9" cy="111.2" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="301.1" cy="76.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="295.8" cy="68.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="279.5" cy="129.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="317.5" cy="80.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="315.7" cy="109.2" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="248.8" cy="135.5" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="281.5" cy="130.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="313.8" cy="125.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="319.3" cy="114.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="289.0" cy="113.9" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="309.6" cy="94.7" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="285.1" cy="123.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="261.2" cy="75.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="337.2" cy="121.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="285.1" cy="149.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="302.6" cy="111.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="356.9" cy="110.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="336.1" cy="112.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="254.5" cy="112.3" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="328.2" cy="102.1" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="293.3" cy="172.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="294.6" cy="157.4" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="314.1" cy="172.6" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,112.0 106.0,120.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,120.0 106.0,112.0"/>
+  <text x="102" y="104" text-anchor="middle" font-size="11.5" fill="var(--accent)">random z</text>
+  <text x="102" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lands in a hole: garbage</text>
+  <text x="298" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">near the origin: plausible</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The KL term pulls every code distribution toward N(0, I).</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dots are codes of training inputs (illustrative).</text>
+</svg>
+```
+
 That KL term packs all the codes into a smooth, continuous region around the origin with no holes. Now sampling z ~ N(0, I) and decoding produces plausible *new* data — the VAE is a proper generative model. The cost: samples tend to be blurrier than GANs' because the objective averages over the latent distribution.
 
 ### Q3. Explain how a GAN works and what the generator and discriminator each learn.
@@ -6358,11 +10216,84 @@ maximize   log D(x_real) + log(1 - D(G(z)))
 minimize   log(1 - D(G(z)))     # (in practice: maximize log D(G(z)) for better gradients)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The generator turns noise into fakes, the discriminator judges real and fake, and its verdict trains both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A GAN is a two-player game</text>
+  <rect x="10" y="118" width="66" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">noise z</text>
+  <rect x="98" y="118" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="143.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">generator G</text>
+  <rect x="98" y="48" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">real data</text>
+  <rect x="238" y="82" width="136" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">discriminator D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,133.0 91.0,133.0"/>
+  <path d="M98.0,133.0L91.0,137.0L91.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="188.0,133.0 212.0,133.0 212.0,106.0 231.0,106.0"/>
+  <path d="M238.0,106.0L231.0,110.0L231.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="188.0,63.0 212.0,63.0 212.0,92.0 231.0,92.0"/>
+  <path d="M238.0,92.0L231.0,96.0L231.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="218" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fake G(z)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,82.0 306.0,69.0"/>
+  <path d="M306.0,62.0L310.0,69.0L302.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">probability it is real</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="340.0,116.0 340.0,176.0 143.0,176.0 143.0,155.0"/>
+  <path d="M143.0,148.0L147.0,155.0L139.0,155.0Z" fill="var(--accent)"/>
+  <text x="240" y="192" text-anchor="middle" font-size="11.5" fill="var(--accent)">G learns from how D scored its fakes</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D wants 1 on real, 0 on fake. G wants D(G(z)) near 1.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ideal end point: D outputs 0.5 everywhere.</text>
+</svg>
+```
+
 It's a minimax game. As D gets better at spotting fakes, G is pushed to make more realistic ones; at the ideal equilibrium G's samples are indistinguishable and D outputs 0.5 everywhere. The payoff is **sharp, realistic samples** (no averaging/blur like a VAE). The cost is a **hard, unstable optimization** — two networks chasing a moving target — prone to non-convergence and **mode collapse**.
 
 ### Q4. What is mode collapse and why do GANs suffer from it?
 
 **Mode collapse** — the generator produces only a small number of distinct outputs (a few "modes") instead of covering the full diversity of the data. E.g. trained on all digits 0-9, G outputs only convincing 1s and 7s.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="Real data covers all ten digits, a collapsed generator outputs only 1 and 7" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mode collapse: convincing but not diverse</text>
+  <text x="18" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Real data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="18.0,156.0 190.0,156.0"/>
+  <rect x="21" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="27.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="38" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="44.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="55" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="61.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="72" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="78.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="89" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="95.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="106" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="112.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="123" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="129.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="140" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="146.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="157" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="163.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="174" y="130" width="13" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="180.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <text x="212" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Collapsed generator</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,156.0 384.0,156.0"/>
+  <text x="221.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="232" y="66" width="13" height="90" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="238.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="255.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="272.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="289.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="306.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="323.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="334" y="66" width="13" height="90" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="340.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="357.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="374.5" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The loss only asks G to fool D, never to cover every digit.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar height: how often each digit appears (illustrative).</text>
+</svg>
+```
 
 Why it happens: G's objective is only to *fool D*, not to cover the distribution. If G finds one output that reliably fools the current D, it's rewarded for producing that output over and over — there's no term in the loss demanding diversity. D should punish this by learning "you always show me the same thing," but the two networks chase each other: G collapses to whatever D currently can't catch, D adapts, G hops to a different single mode, and it oscillates without covering everything.
 
@@ -6398,6 +10329,39 @@ loss = || eps - model(x_t, t) ||^2      # predict the noise, MSE
 ```
 
 **Generation**: start from pure random noise x_T ~ N(0, I) and run the learned denoiser repeatedly, t = T down to 0, each step removing a bit of predicted noise, until a clean image emerges. Text-to-image models (Stable Diffusion) condition the denoiser on a text embedding (via cross-attention) and run the process in a compressed VAE latent space for speed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The forward process adds noise in fixed steps and the reverse process removes predicted noise step by step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Diffusion: noise it, then learn to undo it</text>
+  <text x="200" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Forward: add a little noise T times. Nothing is learned.</text>
+  <rect x="14" y="74" width="78" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image</text>
+  <rect x="112" y="74" width="78" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">noisier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,86.0 105.0,86.0"/>
+  <path d="M112.0,86.0L105.0,90.0L105.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.0,106.0 99.0,106.0"/>
+  <path d="M92.0,106.0L99.0,102.0L99.0,110.0Z" fill="var(--accent)"/>
+  <rect x="210" y="74" width="78" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">noisier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,86.0 203.0,86.0"/>
+  <path d="M210.0,86.0L203.0,90.0L203.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,106.0 197.0,106.0"/>
+  <path d="M190.0,106.0L197.0,102.0L197.0,110.0Z" fill="var(--accent)"/>
+  <rect x="308" y="74" width="78" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">noise</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,86.0 301.0,86.0"/>
+  <path d="M308.0,86.0L301.0,90.0L301.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="308.0,106.0 295.0,106.0"/>
+  <path d="M288.0,106.0L295.0,102.0L295.0,110.0Z" fill="var(--accent)"/>
+  <text x="53" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t = 0</text>
+  <text x="347" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t = T</text>
+  <text x="200" y="156" text-anchor="middle" font-size="11.5" fill="var(--accent)">Reverse: predict the noise, subtract a bit, repeat.</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Training: guess the noise that was added, with an MSE loss.</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Generating: start at pure noise and walk back to an image.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Many network passes per image: that is why it is slow.</text>
+</svg>
+```
 
 Why it won: the objective is a stable regression (no adversarial game), it covers modes well (no collapse), and it produces state-of-the-art quality. The price is **slow sampling** (many network passes), which fast samplers/distillation aim to reduce.
 
@@ -6437,7 +10401,35 @@ Common losses:
 loss = max(0, d(anchor, pos) - d(anchor, neg) + margin)
 ```
 
-- **InfoNCE / self-supervised contrastive** (SimCLR, CLIP) — treat augmented views of the same item as positives, everything else in the batch as negatives.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The negative inside the margin ring gives a loss, the negative outside gives none" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Triplet loss: near the positive, by a margin</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loss above 0</text>
+  <circle cx="102" cy="124" r="60" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M136.0,124.0C135.9,124.9 135.9,127.6 135.6,129.3C135.3,131.1 134.9,132.8 134.3,134.5C133.8,136.2 133.1,137.9 132.3,139.4C131.5,141.0 130.5,142.6 129.5,144.0C128.5,145.4 127.3,146.8 126.0,148.0C124.8,149.3 123.4,150.5 122.0,151.5C120.6,152.5 119.0,153.5 117.4,154.3C115.9,155.1 114.2,155.8 112.5,156.3C110.8,156.9 109.1,157.3 107.3,157.6C105.6,157.9 103.8,158.0 102.0,158.0C100.2,158.0 98.4,157.9 96.7,157.6C94.9,157.3 93.2,156.9 91.5,156.3C89.8,155.8 88.1,155.1 86.6,154.3C85.0,153.5 83.4,152.5 82.0,151.5C80.6,150.5 79.2,149.3 78.0,148.0C76.7,146.8 75.5,145.4 74.5,144.0C73.5,142.6 72.5,141.0 71.7,139.4C70.9,137.9 70.2,136.2 69.7,134.5C69.1,132.8 68.7,131.1 68.4,129.3C68.1,127.6 68.0,125.8 68.0,124.0C68.0,122.2 68.1,120.4 68.4,118.7C68.7,116.9 69.1,115.2 69.7,113.5C70.2,111.8 70.9,110.1 71.7,108.6C72.5,107.0 73.5,105.4 74.5,104.0C75.5,102.6 76.7,101.2 78.0,100.0C79.2,98.7 80.6,97.5 82.0,96.5C83.4,95.5 85.0,94.5 86.6,93.7C88.1,92.9 89.8,92.2 91.5,91.7C93.2,91.1 94.9,90.7 96.7,90.4C98.4,90.1 100.2,90.0 102.0,90.0C103.8,90.0 105.6,90.1 107.3,90.4C109.1,90.7 110.8,91.1 112.5,91.7C114.2,92.2 115.9,92.9 117.4,93.7C119.0,94.5 120.6,95.5 122.0,96.5C123.4,97.5 124.8,98.7 126.0,100.0C127.3,101.2 128.5,102.6 129.5,104.0C130.5,105.4 131.5,107.0 132.3,108.6C133.1,110.1 133.8,111.8 134.3,113.5C134.9,115.2 135.3,116.9 135.6,118.7C135.9,120.4 135.9,123.1 136.0,124.0"/>
+  <circle cx="102" cy="124" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="109" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a</text>
+  <circle cx="78" cy="148" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="87" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pos</text>
+  <circle cx="141.3" cy="96.5" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="159.3" y="90.5" text-anchor="start" font-size="11.5" fill="var(--accent)">neg</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loss = 0</text>
+  <circle cx="298" cy="124" r="60" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M332.0,124.0C331.9,124.9 331.9,127.6 331.6,129.3C331.3,131.1 330.9,132.8 330.3,134.5C329.8,136.2 329.1,137.9 328.3,139.4C327.5,141.0 326.5,142.6 325.5,144.0C324.5,145.4 323.3,146.8 322.0,148.0C320.8,149.3 319.4,150.5 318.0,151.5C316.6,152.5 315.0,153.5 313.4,154.3C311.9,155.1 310.2,155.8 308.5,156.3C306.8,156.9 305.1,157.3 303.3,157.6C301.6,157.9 299.8,158.0 298.0,158.0C296.2,158.0 294.4,157.9 292.7,157.6C290.9,157.3 289.2,156.9 287.5,156.3C285.8,155.8 284.1,155.1 282.6,154.3C281.0,153.5 279.4,152.5 278.0,151.5C276.6,150.5 275.2,149.3 274.0,148.0C272.7,146.8 271.5,145.4 270.5,144.0C269.5,142.6 268.5,141.0 267.7,139.4C266.9,137.9 266.2,136.2 265.7,134.5C265.1,132.8 264.7,131.1 264.4,129.3C264.1,127.6 264.0,125.8 264.0,124.0C264.0,122.2 264.1,120.4 264.4,118.7C264.7,116.9 265.1,115.2 265.7,113.5C266.2,111.8 266.9,110.1 267.7,108.6C268.5,107.0 269.5,105.4 270.5,104.0C271.5,102.6 272.7,101.2 274.0,100.0C275.2,98.7 276.6,97.5 278.0,96.5C279.4,95.5 281.0,94.5 282.6,93.7C284.1,92.9 285.8,92.2 287.5,91.7C289.2,91.1 290.9,90.7 292.7,90.4C294.4,90.1 296.2,90.0 298.0,90.0C299.8,90.0 301.6,90.1 303.3,90.4C305.1,90.7 306.8,91.1 308.5,91.7C310.2,92.2 311.9,92.9 313.4,93.7C315.0,94.5 316.6,95.5 318.0,96.5C319.4,97.5 320.8,98.7 322.0,100.0C323.3,101.2 324.5,102.6 325.5,104.0C326.5,105.4 327.5,107.0 328.3,108.6C329.1,110.1 329.8,111.8 330.3,113.5C330.9,115.2 331.3,116.9 331.6,118.7C331.9,120.4 331.9,123.1 332.0,124.0"/>
+  <circle cx="298" cy="124" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="305" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a</text>
+  <circle cx="274" cy="148" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="283" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pos</text>
+  <circle cx="362.3" cy="70.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="370.3" y="74.0" text-anchor="start" font-size="11.5" fill="var(--accent)">neg</text>
+  <text x="102" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">neg is inside the margin</text>
+  <text x="298" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">neg is beyond the margin</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed ring: distance to pos. Outer ring: plus the margin.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A loss pushes neg out and pulls pos in.</text>
+</svg>
+```
+
+- **InfoNCE / self-supervised contrastive** (SimCLR, CLIP) — treat matching pairs (two augmented views of an image in SimCLR, an image and its caption in CLIP) as positives, everything else in the batch as negatives.
 
 Where it's used: **face recognition / verification** (embed faces so same-person pairs are close — enables one-shot matching without retraining per person), **image retrieval / search**, **recommendation**, **CLIP** (align image and text embeddings for zero-shot classification), and **self-supervised pretraining** to learn transferable features without labels (ties to Transfer Learning). The key advantage: you learn a *space*, not a fixed classifier, so you can add new classes/items at inference by embedding and comparing — no retraining.
 
@@ -6452,6 +10444,59 @@ for each layer:
     for each node v:
         m_v = aggregate({ h_u for u in neighbors(v) })   # e.g. sum/mean/max
         h_v = update(h_v, m_v)                            # e.g. an MLP + non-linearity
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Node v gathers from its neighbours in layer 1 and from two hops away after layer 2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Message passing: one more hop per layer</text>
+  <text x="14" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After 1 layer</text>
+  <text x="212" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After 2 layers</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.5,91.6 85.8,104.2"/>
+  <path d="M91.5,108.4L83.5,107.5L88.2,101.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="135.5,91.6 118.2,104.2"/>
+  <path d="M112.5,108.4L115.8,101.0L120.5,107.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,151.0 102.0,136.0"/>
+  <path d="M102.0,129.0L106.0,136.0L98.0,136.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="37.2,115.2 50.8,94.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.8,115.2 153.2,94.8"/>
+  <circle cx="102" cy="116" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="102" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <circle cx="58" cy="84" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="58" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <circle cx="146" cy="84" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="146" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <circle cx="102" cy="164" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="102" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <circle cx="30" cy="126" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">d</text>
+  <circle cx="174" cy="126" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="174" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">e</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="264.5,91.6 281.8,104.2"/>
+  <path d="M287.5,108.4L279.5,107.5L284.2,101.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="331.5,91.6 314.2,104.2"/>
+  <path d="M308.5,108.4L311.8,101.0L316.5,107.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,151.0 298.0,136.0"/>
+  <path d="M298.0,129.0L302.0,136.0L294.0,136.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="233.2,115.2 242.9,100.6"/>
+  <path d="M246.8,94.8L246.2,102.9L239.6,98.4Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="362.8,115.2 353.1,100.6"/>
+  <path d="M349.2,94.8L356.4,98.4L349.8,102.9Z" fill="var(--accent)"/>
+  <circle cx="298" cy="116" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="298" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <circle cx="254" cy="84" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="254" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <circle cx="342" cy="84" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="342" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <circle cx="298" cy="164" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="298" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <circle cx="226" cy="126" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="226" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">d</text>
+  <circle cx="370" cy="126" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="370" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">e</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each layer: aggregate the neighbours' vectors, then update.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sum, mean or max, because neighbours have no order.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After k layers, v has seen its k-hop neighbourhood.</text>
+</svg>
 ```
 
 After k layers, a node's representation incorporates information from its k-hop neighborhood. The aggregation must be **permutation-invariant** (neighbors have no inherent order), which is why sum/mean/max are used. Variants differ in aggregation: **GCN** (normalized neighbor mean), **GraphSAGE** (sample + aggregate for scalability), **GAT** (attention-weighted neighbors).
@@ -6626,6 +10671,45 @@ dL/db = dL/dz                # bias grad is just the upstream grad (sum over bat
 dL/dx = W^T  dL/dz           # gradient to pass to the previous layer
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The forward pass goes from x through z and a to the loss, the backward pass multiplies local gradients" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Forward caches values, backward reuses them</text>
+  <rect x="14" y="72" width="50" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="106" y="72" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">z = Wx + b</text>
+  <rect x="232" y="72" width="92" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a = relu(z)</text>
+  <rect x="352" y="72" width="34" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,80.0 99.0,80.0"/>
+  <path d="M106.0,80.0L99.0,84.0L99.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="106.0,97.0 71.0,97.0"/>
+  <path d="M64.0,97.0L71.0,93.0L71.0,101.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,80.0 225.0,80.0"/>
+  <path d="M232.0,80.0L225.0,84.0L225.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="232.0,97.0 201.0,97.0"/>
+  <path d="M194.0,97.0L201.0,93.0L201.0,101.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="324.0,80.0 345.0,80.0"/>
+  <path d="M352.0,80.0L345.0,84.0L345.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="352.0,97.0 331.0,97.0"/>
+  <path d="M324.0,97.0L331.0,93.0L331.0,101.0Z" fill="var(--accent)"/>
+  <text x="14" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Forward</text>
+  <text x="70" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">left to right, keep x and z</text>
+  <text x="14" y="132" text-anchor="start" font-size="11.5" fill="var(--accent)">Backward: upstream gradient × local gradient</text>
+  <rect x="14" y="144" width="234" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dL/dz = dL/da × (z &gt; 0)</text>
+  <text x="258" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ReLU is a gate</text>
+  <rect x="14" y="174" width="234" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dL/dW = dL/dz x^T,  dL/db = dL/dz</text>
+  <text x="258" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">an outer product</text>
+  <rect x="14" y="204" width="234" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="131.0" y="220.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dL/dx = W^T dL/dz</text>
+  <text x="258" y="220" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">to the layer before</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Where z was not positive, the gate blocks the gradient.</text>
+</svg>
+```
+
 That's it — each step multiplies the **upstream gradient** by the node's **local gradient**. Chain them layer by layer from the loss back to the input. Key insights: ReLU's backward pass is a *gate* (passes gradient where the unit was active, blocks it where it was off — this is why dead ReLUs get no gradient); the linear layer's dL/dW is an outer product of upstream gradient and input; and `dL/dx` becomes the next layer's upstream gradient. Backprop is exactly this, automated over the whole graph, caching forward activations so the backward pass can reuse them.
 
 ### Q2. Derive the gradient of softmax + cross-entropy and explain why it's so clean.
@@ -6643,11 +10727,45 @@ dL/dz_i = p_i - y_i
 
 In vector form, **dL/dz = p - y** — predicted probability minus the true one-hot. So the gradient is just the *error* in probability space: if you predicted 0.7 for the true class, the gradient there is 0.7 - 1 = -0.3 pushing that logit up; wrong classes get pushed down by their predicted probability.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Predicted probabilities, the one-hot label, and their difference for three classes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Softmax + cross-entropy: gradient = p - y</text>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p (softmax)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,136.0 118.0,136.0"/>
+  <rect x="28" y="87.0" width="24" height="49.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="40" y="82.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.7</text>
+  <rect x="58" y="122.0" width="24" height="14.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="70" y="117.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.2</text>
+  <rect x="88" y="129.0" width="24" height="7.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="100" y="124.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.1</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y (one-hot)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,136.0 248.0,136.0"/>
+  <rect x="158" y="66" width="24" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <text x="170" y="61" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="200" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="230" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p - y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,136.0 378.0,136.0"/>
+  <rect x="288" y="136" width="24" height="21.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="300" y="171.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-0.3</text>
+  <rect x="318" y="122.0" width="24" height="14.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="330" y="117.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+0.2</text>
+  <rect x="348" y="129.0" width="24" height="7.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="360" y="124.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+0.1</text>
+  <text x="135" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-</text>
+  <text x="265" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">=</text>
+  <text x="28" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">true class first</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Negative gradient: a descent step raises that logit.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Positive: the wrong class is pushed down by its probability.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">0.7 is the card's example; the 0.2 and 0.1 are illustrative.</text>
+</svg>
+```
+
 Why it's clean: the exp in softmax and the log in cross-entropy cancel. The messy term from differentiating the softmax denominator exactly cancels against the log's derivative, collapsing to p - y. This is *why* we pair softmax with cross-entropy (and sigmoid with binary cross-entropy) — the gradient is simple, well-scaled, and doesn't vanish when the prediction is confidently wrong (unlike MSE on a saturated sigmoid, whose gradient goes to zero exactly when you're most wrong). It's also why frameworks fuse them into one numerically stable op (`CrossEntropyLoss` takes raw logits).
 
 ### Q3. Why do gradients vanish, and what are all the ways to fix it?
 
-**Why**: backprop multiplies many local gradients together through depth (or through time in RNNs). If those factors are consistently < 1, the product shrinks exponentially toward zero — early layers get almost no gradient and stop learning. The classic culprits are **saturating activations** (sigmoid/tanh have derivatives ≤ 0.25 and near 0 in their tails), **bad initialization** (activation variance shrinks layer to layer), and **depth / long sequences** (more factors multiplied). (Exploding gradients are the mirror image — factors > 1.)
+**Why**: backprop multiplies many local gradients together through depth (or through time in RNNs). If those factors are consistently < 1, the product shrinks exponentially toward zero — early layers get almost no gradient and stop learning. The classic culprits are **saturating activations** (sigmoid's derivative is ≤ 0.25, tanh's is ≤ 1, and both are near 0 in their tails), **bad initialization** (activation variance shrinks layer to layer), and **depth / long sequences** (more factors multiplied). (Exploding gradients are the mirror image — factors > 1.)
 
 **Every fix**, and *why* each works:
 - **ReLU-family activations** — derivative is exactly 1 for x > 0, so no per-layer shrinkage from saturation.
@@ -6706,6 +10824,77 @@ The classic bug: forgetting to call `model.eval()`, so at test time batch norm k
 ### Q6. Why does dropout regularize a network?
 
 **Dropout** randomly zeros each unit with probability p during training (and scales the survivors, or uses inverted dropout so inference needs no change); at inference dropout is off and the full network is used.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Two training steps drop different hidden units, inference uses all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dropout trains a different sub-network each step</text>
+  <text x="68" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Step 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="27.5,77.2 59.6,65.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="25.1,113.8 62.3,68.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="23.5,152.8 64.0,70.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.9,113.8 73.7,68.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="25.1,86.2 62.3,131.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="27.5,122.8 59.6,134.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="27.3,156.7 59.8,141.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.5,122.8 76.4,134.8"/>
+  <circle cx="20" cy="80" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="20" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="20" cy="160" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="116" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="68" cy="62" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="68" cy="100" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="68" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">×</text>
+  <circle cx="68" cy="138" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="68" cy="176" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="68" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">×</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Step 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="157.1,86.2 194.3,131.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="159.5,122.8 191.6,134.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="159.3,156.7 191.8,141.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.5,122.8 208.4,134.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.6,87.2 196.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="157.2,126.1 194.1,169.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="159.6,162.5 191.5,173.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.8,126.1 205.9,169.2"/>
+  <circle cx="152" cy="80" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="160" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="248" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="200" cy="62" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">×</text>
+  <circle cx="200" cy="100" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">×</text>
+  <circle cx="200" cy="138" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="200" cy="176" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="332" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inference</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.5,77.2 323.6,65.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.1,113.8 326.3,68.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="287.5,152.8 328.0,70.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="374.9,113.8 337.7,68.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.4,83.1 323.7,96.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.4,116.9 323.7,103.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.0,153.8 326.4,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="372.6,116.9 340.3,103.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.1,86.2 326.3,131.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.5,122.8 323.6,134.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.3,156.7 323.8,141.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="372.5,122.8 340.4,134.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="287.6,87.2 328.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.2,126.1 326.1,169.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.6,162.5 323.5,173.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="374.8,126.1 337.9,169.2"/>
+  <circle cx="284" cy="80" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="284" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="284" cy="160" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="380" cy="120" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="332" cy="62" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="332" cy="100" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="332" cy="138" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="332" cy="176" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No unit can rely on another one always being there.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Using all units approximates averaging the sub-networks.</text>
+</svg>
+```
 
 Why it regularizes, two complementary views:
 - **Implicit ensemble** — each training step trains a different random sub-network (a different subset of units). Over training you're averaging over exponentially many thinned networks that share weights; at test time using all units approximates averaging that ensemble. Ensembles reduce variance → less overfitting.
@@ -6833,6 +11022,68 @@ Both normalize activations then apply a learnable scale/shift; they differ in *w
 | Train vs inference | Different (batch vs running stats) | Same behavior always |
 | Small-batch behavior | Degrades (noisy stats) | Unaffected |
 | Typical use | CNNs / vision | Transformers, RNNs, NLP |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Batch norm normalizes one feature down the batch, layer norm normalizes one example across its features" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which numbers share a mean and variance?</text>
+  <text x="108" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Batch norm</text>
+  <rect x="38" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="66" y="70" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="94" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="122" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="150" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="38" y="98" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="66" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="94" y="98" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="122" y="98" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="150" y="98" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="38" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="66" y="126" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="94" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="122" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="150" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="38" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="66" y="154" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="94" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="122" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="150" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features →</text>
+  <text x="108" y="202" text-anchor="middle" font-size="11.5" fill="var(--accent)">one feature, all examples</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Layer norm</text>
+  <rect x="230" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="258" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="342" y="70" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="230" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="258" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="286" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="314" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="342" y="98" width="28" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="230" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="258" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="342" y="126" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="230" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="258" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="342" y="154" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features →</text>
+  <text x="300" y="202" text-anchor="middle" font-size="11.5" fill="var(--accent)">one example, all features</text>
+  <text x="32" y="88" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex1</text>
+  <text x="224" y="88" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex1</text>
+  <text x="32" y="116" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex2</text>
+  <text x="224" y="116" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex2</text>
+  <text x="32" y="144" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex3</text>
+  <text x="224" y="144" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex3</text>
+  <text x="32" y="172" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex4</text>
+  <text x="224" y="172" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">ex4</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Batch norm depends on the rest of the batch.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Layer norm does not, so it is the same at inference.</text>
+</svg>
+```
 
 **Batch norm** computes mean/variance across the batch dimension for each feature — so a sample's normalization depends on the other samples in its batch, and it needs the train/inference running-stats machinery.
 
