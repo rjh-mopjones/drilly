@@ -381,7 +381,7 @@ class C implements A, B {
 
 **`finally`** (block) — always runs after try/catch (except `System.exit`, JVM crash, daemon kill). Used for resource cleanup; superseded by try-with-resources.
 
-**`finalize()`** (method) — called by GC before reclaiming an object. **Deprecated since Java 9, removed in Java 18+** for `java.lang.Object.finalize`. Unreliable timing, performance penalty, can resurrect objects. Use `AutoCloseable` + try-with-resources, or `Cleaner` API.
+**`finalize()`** (method) — called by GC before reclaiming an object. **Deprecated since Java 9, deprecated for removal since Java 18** (JEP 421); it is still there, but will go. Unreliable timing, performance penalty, can resurrect objects. Use `AutoCloseable` + try-with-resources, or `Cleaner` API.
 
 ### Q12. What is type erasure in Java generics?
 
@@ -541,7 +541,7 @@ public @interface Audited {
 
 `Serializable` lets the JVM convert object graphs to bytes via `ObjectOutputStream`. Sounds great. Real-world problems:
 
-- **Security** — deserialisation invokes constructors of arbitrary classes on the classpath. Attacker-controlled bytes → remote code execution. The Apache Commons Collections RCE was this. Don't deserialise untrusted input.
+- **Security** — deserialisation runs `readObject` and other methods of arbitrary classes on the classpath. Attacker-controlled bytes → remote code execution. The Apache Commons Collections RCE was this. Don't deserialise untrusted input.
 - **Coupling** — wire format is tied to class shape. Rename a field → deserialisation fails. `serialVersionUID` only partially helps.
 - **Bypasses constructors** — invariants checked in your constructor are skipped. Need defensive `readObject` to compensate.
 - **Surprises** — `transient` fields not serialised; statics not serialised; non-`Serializable` fields cause runtime errors; `enum` and `record` deserialisation has special rules.
@@ -605,7 +605,7 @@ Three you can't:
 
 Two you shouldn't:
 - `clone()` — broken (Q139)
-- `finalize()` — deprecated since Java 9, removed for `Object` in Java 18; use `Cleaner` or try-with-resources
+- `finalize()` — deprecated since Java 9, marked for removal in Java 18; use `Cleaner` or try-with-resources
 
 Records auto-generate `equals`, `hashCode`, and `toString` correctly. Use them for value types instead of writing these by hand.
 
@@ -1196,7 +1196,7 @@ String json = """
     """;
 ```
 
-**Indentation handling:** the compiler finds the minimum leading whitespace across all non-empty lines (including the line with the closing `"""`) and strips that much from every line. So the JSON above has zero leading whitespace per line — 4 spaces stripped. Move the closing `"""` left to keep more leading whitespace; right to strip more.
+**Indentation handling:** the compiler finds the minimum leading whitespace across all non-empty lines (including the line with the closing `"""`) and strips that much from every line. So 4 spaces are stripped from the JSON above: the braces sit at column 0 and the two fields keep a 4-space indent. Move the closing `"""` left to keep more leading whitespace; moving it right of the content changes nothing.
 
 **Escape rules:**
 - `\n`, `\t`, `\\`, `\"` — same as regular strings
@@ -2594,7 +2594,7 @@ set.contains(new Money(new BigDecimal("1.00"), USD));   // ??? depends on TreeSe
 
 ```java
 // To safely hold 100 entries:
-new HashMap<>(100 / 0.75 + 1);   // ~134
+new HashMap<>((int) (100 / 0.75) + 1);   // 134
 // Or, idiomatic:
 new HashMap<>((int) Math.ceil(100 / 0.75));
 ```
@@ -3851,8 +3851,8 @@ store.compute(tableId, (k, existing) -> {
   store.compute(tableId, (k, existing) -> { ... result.set(Optional.of(b)); ... });
   return result.get();
   ```
-- Holds the bin lock for the entire BiFunction — long-running logic blocks readers of that key
-- Function must be **deterministic** in `equals` sense — re-running it must produce the same result if the JVM retries
+- Holds the bin lock for the entire BiFunction — long-running logic blocks other updates to that bin (reads never block)
+- Function must be short and must not update the same map — it runs at most once per call, while the bin is locked
 
 **Variants:**
 - `computeIfAbsent` — only runs lambda if key missing; perfect for memoisation caches
@@ -4207,7 +4207,7 @@ CPU instruction that prevents reordering of memory operations across it.
 **Four kinds (per JMM):**
 - **`LoadLoad`** — prevents reordering of two loads
 - **`LoadStore`** — load before store
-- **`StoreStore`** — store before store (used after volatile writes for release semantics)
+- **`StoreStore`** — store before store (used before volatile writes for release semantics)
 - **`StoreLoad`** — store before load (the most expensive — full memory fence)
 
 **On x86:** `LoadLoad`, `LoadStore`, `StoreStore` are mostly free (Total Store Ordering). Only `StoreLoad` requires an explicit `MFENCE` or locked instruction. ARM and POWER are weaker — need explicit barriers more often.
@@ -4941,20 +4941,20 @@ public String build() {
 
 ### Q179. What was biased locking and why was it removed?
 
-**Biased locking** (deprecated in Java 15, removed/disabled by default in Java 18) was an optimisation for `synchronized` where the JVM tracked the *last thread* to acquire a monitor and made re-acquisition by that same thread nearly free. Common case: locks acquired only by one thread (legacy code adding superfluous synchronisation).
+**Biased locking** (deprecated and disabled by default in Java 15, flag made obsolete in Java 18) was an optimisation for `synchronized` where the JVM tracked the *last thread* to acquire a monitor and made re-acquisition by that same thread nearly free. Common case: locks acquired only by one thread (legacy code adding superfluous synchronisation).
 
 Removed because:
 - Cost of bias revocation was high when contention happened
 - Modern code uses fine-grained `ReentrantLock` and concurrent collections — biased locking helped less and less
 - The complexity slowed down JVM development
 
-`-XX:+UseBiasedLocking` still exists as an emergency flag in 18+ for legacy workloads, but expect it to disappear.
+`-XX:+UseBiasedLocking` could switch it back on in Java 15 to 17 for legacy workloads; from 18 the flag is obsolete and does nothing.
 
 Modern uncontended `synchronized` is still cheap — CAS on the object header, no kernel calls. Just no longer free.
 
 ### Q180. What are compressed OOPs?
 
-On 64-bit JVMs, object references would be 8 bytes each. **Compressed OOPs** (`-XX:+UseCompressedOops`, default) store them as 32-bit values, doubling the effective heap range to 32 GB.
+On 64-bit JVMs, object references would be 8 bytes each. **Compressed OOPs** (`-XX:+UseCompressedOops`, default) store them as 32-bit values that still reach a 32 GB heap, eight times the 4 GB a plain 32-bit address covers.
 
 **How it works:** all Java heap allocations are 8-byte aligned. So the bottom 3 bits of any heap address are zero. Shift right by 3, store the upper 32 bits. When dereferencing, shift left 3 and add a base. JVM does this transparently.
 
@@ -4963,7 +4963,7 @@ On 64-bit JVMs, object references would be 8 bytes each. **Compressed OOPs** (`-
 - Heap > 32 GB: must use full 64-bit refs, higher memory usage and worse cache locality
 - Common surprise: heap of 31 GB uses ~30% less memory than heap of 32 GB
 
-**Scaling alternative — Compressed Class Pointers + Compressed OOPs + Class Data Sharing** all reduce overhead. ZGC supports compressed OOPs since Java 15.
+**Scaling alternative — Compressed Class Pointers + Compressed OOPs + Class Data Sharing** all reduce overhead. ZGC does not use compressed OOPs (its pointers are 64-bit); since Java 15 it can still use compressed class pointers.
 
 When heap size matters, sizing just under the 32GB threshold can be more efficient than a slightly larger heap.
 
@@ -5170,7 +5170,7 @@ C2 inlining heuristics, controllable via `-XX:CompileCommand`:
 
 - **Hot method** detected (high invocation count or large back-edge counter)
 - **Size budget:** `MaxInlineSize` (default 35 bytes) for cold callees, `FreqInlineSize` (default 325 bytes) for hot callees
-- **Inlining depth limit:** `MaxInlineLevel` (default 9-15 depending on tier)
+- **Inlining depth limit:** `MaxInlineLevel` (default 15 since JDK 14, 9 before)
 - **Polymorphic call sites:** monomorphic (single concrete type) inlines easily; bimorphic (2 types) sometimes; **megamorphic** (3+ types) goes through vtable, no inline
 - **Calling convention:** `final` / `static` / `private` inlines best; virtual calls need type profile data
 
@@ -6900,7 +6900,7 @@ class NotificationService {
 
 **Critical gotchas:**
 - **Self-invocation bypass** — `this.async()` skips the proxy. Same as `@Transactional`. Call via injected dependency.
-- **Default executor** is `SimpleAsyncTaskExecutor` (creates a new thread per call!). Always provide a configured `ThreadPoolTaskExecutor`.
+- **Default executor** in plain Spring is `SimpleAsyncTaskExecutor` (creates a new thread per call!). Spring Boot auto-configures a `ThreadPoolTaskExecutor`, but with an unbounded queue. Always provide one sized for the job.
 - **Return types** must be `void`, `Future<T>`, `CompletableFuture<T>`, or `ListenableFuture<T>`. `void` swallows exceptions — register an `AsyncUncaughtExceptionHandler`.
 - Doesn't work on `private` or `final` methods (proxy can't intercept).
 
@@ -7319,7 +7319,7 @@ Backwards-compatible with B3 propagation if you have legacy services still on Sl
 ### Q296. AspectJ vs Spring AOP — when does Spring AOP fall short?
 
 **Spring AOP** (proxy-based):
-- Only intercepts public methods on Spring beans
+- Only intercepts calls that come through the proxy: public methods on Spring beans (with CGLIB, protected and package-visible ones too)
 - Doesn't work for self-invocation (covered in Q65)
 - Doesn't intercept fields, constructors, internal calls
 - Relies on the Spring container — only managed objects
@@ -7634,7 +7634,7 @@ em.persist(u);                       // managed — tracked
 em.flush();                          // SQL INSERT issued
 em.detach(u);                        // detached — changes not tracked
 u.setName("alice2");                  // no SQL
-em.merge(u);                         // managed — changes flushed
+u = em.merge(u);                     // merge returns the managed copy; the original stays detached
 em.remove(u);                        // removed
 ```
 
@@ -8305,7 +8305,7 @@ Two strategies for concurrent reads of data being modified:
 
 **MVCC (Multi-Version Concurrency Control)** — Postgres, Oracle, MySQL InnoDB, SQL Server (with snapshot iso enabled):
 - Each row has versions tagged with the transaction ID that created it
-- Readers see a consistent snapshot from when their tx started
+- Readers see a consistent snapshot (per statement under READ COMMITTED, per transaction under REPEATABLE READ and above)
 - Writers create a new version; old version still visible to other txs
 - Garbage collection ("VACUUM" in Postgres) removes versions no other tx can see
 
@@ -8447,7 +8447,7 @@ JPA's persistence context (the `EntityManager`'s session-level cache) holds mana
 **Flush modes:**
 - **`AUTO`** (default) — flush before queries that might see uncommitted changes, and on commit
 - **`COMMIT`** — flush only on transaction commit
-- **`MANUAL`** — never auto; you call `em.flush()`
+- **`MANUAL`** (Hibernate only, not in JPA's `FlushModeType`) — never auto; you call `flush()`
 
 ```java
 em.setFlushMode(FlushModeType.COMMIT);   // batch all writes until commit
@@ -10994,9 +10994,9 @@ Topic with 6 partitions:
 **Rebalancing** — when consumers join, leave, or crash, partitions reassign. During rebalance, all consumers in the group pause. Frequent rebalancing kills throughput.
 
 **Strategies:**
-- `range` (default in older versions) — assign contiguous partitions per consumer
+- `range` (the default; since 3.0 the default list is `range`, then `cooperative-sticky`) — assign contiguous partitions per consumer
 - `roundrobin` — distributes evenly
-- `sticky` — minimises movement during rebalances (current default)
+- `sticky` — minimises movement during rebalances
 - `cooperative-sticky` — incremental rebalances; only moving partitions pause
 
 **Tuning:**
@@ -11013,7 +11013,7 @@ Topic with 6 partitions:
 **Implications:**
 - Order matters → key by the entity id (`userId`, `orderId`)
 - All events for one entity → one partition → ordered
-- `null` key with default partitioner → round-robin across partitions → no order guarantee
+- `null` key with default partitioner → spread across partitions (sticky batches since Kafka 2.4, round-robin before) → no order guarantee
 
 **Producer-side gotchas:**
 - `max.in.flight.requests.per.connection > 1` + retries can reorder. With idempotent producer (`enable.idempotence=true`, default since 3.0), Kafka guarantees order even with up to 5 in-flight + retries.
@@ -11122,7 +11122,7 @@ void handle(Event e) {
 
 **4. Conditional updates.** `UPDATE ... WHERE version = ?` — second attempt is a no-op because version no longer matches.
 
-**5. CDC tools (Debezium)** — guarantee exactly-once semantics for Kafka-to-DB pipelines via offset coordination.
+**5. CDC tools (Debezium)** — read each change from the database log and deliver it at least once, so the consumer still needs one of the patterns above.
 
 ### Q117. When would you choose Kafka vs RabbitMQ vs SQS?
 
@@ -11150,7 +11150,7 @@ Use a consumer group: all instances share the same `group.id`. Kafka assigns eac
 
 ### Q302. How do you handle Kafka consumption failures in a financial system?
 
-Disable auto-commit; commit offsets only after the handler succeeds. Retry transient errors with backoff; on poison messages send to a dead-letter topic preserving the original key + headers so they can be replayed after a fix. Keep handlers idempotent — rebalances and retries cause redelivery. For strict guarantees use Kafka transactions (`isolation.level=read_committed`, transactional producer) so the offset commit and any downstream write are atomic. Never "commit then process" — you'll lose messages on a crash between the two.
+Disable auto-commit; commit offsets only after the handler succeeds. Retry transient errors with backoff; on poison messages send to a dead-letter topic preserving the original key + headers so they can be replayed after a fix. Keep handlers idempotent — rebalances and retries cause redelivery. For strict guarantees use Kafka transactions (`isolation.level=read_committed`, transactional producer) so the offset commit and any Kafka writes are atomic (a database write still needs the outbox or an idempotent handler). Never "commit then process" — you'll lose messages on a crash between the two.
 
 ---
 
@@ -11773,7 +11773,7 @@ validate → compile → test → package → verify → install → deploy
 - **`test-compile`** — `src/test/java` → `target/test-classes`
 - **`test`** — runs unit tests via Surefire
 - **`package`** — creates the JAR/WAR in `target/`
-- **`verify`** — runs integration tests via Failsafe; quality gates run here (JaCoCo check, Spotless check, dependency-check)
+- **`verify`** — checks the results of the integration tests (Failsafe runs them in the `integration-test` phase just before); quality gates run here (JaCoCo check, Spotless check, dependency-check)
 - **`install`** — installs to local `~/.m2/repository`
 - **`deploy`** — uploads to remote artifact repo (Nexus, Artifactory)
 
@@ -11781,7 +11781,7 @@ Running a phase runs **all preceding phases**. `mvn package` runs validate→com
 
 **Surefire vs Failsafe:**
 - Surefire — `*Test.java`, runs in `test` phase
-- Failsafe — `*IT.java`, runs in `verify` phase. Failsafe doesn't fail the build immediately on test failure; it lets `post-integration-test` (e.g. teardown of containers) run first
+- Failsafe — `*IT.java`, runs in `integration-test` and reports in `verify`. Failsafe doesn't fail the build immediately on test failure; it lets `post-integration-test` (e.g. teardown of containers) run first
 
 **`clean` lifecycle:** `pre-clean` → `clean` (deletes `target/`) → `post-clean`.
 
