@@ -170,7 +170,7 @@ These are two independent axes and candidates constantly conflate them. **Strong
 3 + True       # 4      — bool IS a subclass of int, so this is real arithmetic
 ```
 
-`1 + '2'` raises because the `+` operator asks `int.__add__(1, '2')`, which returns `NotImplemented`, then tries `str.__radd__('2', 1)`, which also returns `NotImplemented`, so Python raises `TypeError` rather than inventing a conversion. There's no rule that says "if one side is a string, stringify the other." That's strong typing: explicit is better than implicit. You convert deliberately — `1 + int('2')` or `str(1) + '2'`.
+`1 + '2'` raises because the `+` operator asks `int.__add__(1, '2')`, which returns `NotImplemented`, then looks for a reflected `str.__radd__`, which `str` does not define, so Python raises `TypeError` rather than inventing a conversion. There's no rule that says "if one side is a string, stringify the other." That's strong typing: explicit is better than implicit. You convert deliberately — `1 + int('2')` or `str(1) + '2'`.
 
 The senior nuance: strong-and-dynamic is why the whole *gradual typing* ecosystem exists. Type hints (`def f(x: int) -> str`) are annotations the interpreter does **not** enforce at runtime — they're stored in `__annotations__` and consumed by tools like `mypy`/`pyright` for static analysis, and by editors and libraries like `pydantic`/`dataclasses`. So you get optional static checking layered on a language that stays dynamically typed at runtime. Don't claim hints make Python statically typed; they don't change runtime behaviour at all unless something explicitly reads them.
 
@@ -181,6 +181,34 @@ Every object has a boolean value, and `if obj:`, `while obj:`, `and`, `or`, `not
 1. If the type defines `__bool__`, call it; it must return a real `bool`.
 2. Else if the type defines `__len__`, the object is falsy when `len(obj) == 0`, truthy otherwise.
 3. Otherwise the object is truthy (the default — most objects are always truthy).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Python looks for __bool__, then __len__, and otherwise calls the object truthy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How 'if obj:' is decided</text>
+  <rect x="14" y="34" width="200" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Type defines __bool__?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,50.0 239.0,50.0"/>
+  <path d="M246.0,50.0L239.0,54.0L239.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="229" y="44" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="252" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">its result decides</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,66.0 114.0,87.0"/>
+  <path d="M114.0,94.0L110.0,87.0L118.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="84" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="94" width="200" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Type defines __len__?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,110.0 239.0,110.0"/>
+  <path d="M246.0,110.0L239.0,114.0L239.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="229" y="104" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="252" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">falsy when len is 0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,126.0 114.0,147.0"/>
+  <path d="M114.0,154.0L110.0,147.0L118.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="144" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="154" width="200" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Truthy, the default</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">[] and '' have a __len__ of 0, so they are falsy.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 is falsy too: test 'is None' for a missing value.</text>
+</svg>
+```
 
 This is why empty containers are falsy without any special-casing in the interpreter: `list`, `dict`, `str`, `set`, `tuple` all define `__len__`, so `[]`, `{}`, `''` evaluate false. And `0`, `0.0`, `Decimal(0)`, and `None` are falsy via `__bool__`/being defined that way.
 
@@ -316,6 +344,38 @@ y.append(4)      # mutate the shared object
 print(x)         # [1, 2, 3, 4] — x sees it
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Appending through y changes the list x sees, while y = y + [4] points y at a new list" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mutate the object, or move the name</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">y = x, then y.append(4)</text>
+  <rect x="20" y="50" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="20" y="90" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="190" y="68" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 3, 4]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,63.0 183.0,77.2"/>
+  <path d="M190.0,78.0L182.6,81.2L183.5,73.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,103.0 183.0,88.8"/>
+  <path d="M190.0,88.0L183.5,92.8L182.6,84.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="265" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one list, both names see it</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">y = x, then y = y + [4]</text>
+  <rect x="20" y="160" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="20" y="200" width="40" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="190" y="158" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="265.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 3]</text>
+  <rect x="190" y="198" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 3, 4]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,173.0 183.0,173.0"/>
+  <path d="M190.0,173.0L183.0,177.0L183.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,213.0 183.0,213.0"/>
+  <path d="M190.0,213.0L183.0,217.0L183.0,209.0Z" fill="var(--accent)"/>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+ builds a new list. Only the name y moves.</text>
+</svg>
+```
+
 The crucial distinction is mutation versus rebinding. `y.append(4)` mutates the object both names share. But `y = y + [4]` builds a *new* list and rebinds `y` to it — `x` still points at the original and is unchanged. Same for `y = []`: that just repoints `y`. The name moves; the old object stays put (and gets garbage-collected when its last reference drops).
 
 For immutable objects this never bites you, because there's no mutating operation to begin with. `a = 5; b = a; b += 1` rebinds `b` to the object `6`; `a` is still `5`. There was never a way to "change the 5." That's the whole reason immutability is restful: aliasing is free of spooky action at a distance.
@@ -418,6 +478,50 @@ print(shallow[0] is original[0])  # True — aliased inner list
 deep = copy.deepcopy(original)
 deep[0].append(77)
 print(original)                # unchanged — deep copy shares nothing
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A shallow copy has a new outer list with the same inner lists, a deep copy has its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shallow copy shares the inner lists</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">shallow = original[:]</text>
+  <rect x="14" y="50" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">original</text>
+  <rect x="14" y="110" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shallow</text>
+  <rect x="210" y="50" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="270.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 99]</text>
+  <rect x="210" y="110" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="270.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[3, 4]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,60.0 203.0,60.0"/>
+  <path d="M210.0,60.0L203.0,64.0L203.0,56.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,70.0 203.6,115.2"/>
+  <path d="M210.0,118.0L202.0,118.9L205.1,111.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,118.0 203.6,72.8"/>
+  <path d="M210.0,70.0L205.1,76.4L202.0,69.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,130.0 203.0,130.0"/>
+  <path d="M210.0,130.0L203.0,134.0L203.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shallow[0].append(99) shows up in original too.</text>
+  <text x="14" y="188" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">deep = copy.deepcopy(original)</text>
+  <rect x="14" y="198" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">original</text>
+  <rect x="160" y="198" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 99]</text>
+  <rect x="270" y="198" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[3, 4]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,212.0 153.0,212.0"/>
+  <path d="M160.0,212.0L153.0,216.0L153.0,208.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,212.0 270.0,212.0"/>
+  <rect x="14" y="234" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="252.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deep</text>
+  <rect x="160" y="234" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="205.0" y="252.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own copy</text>
+  <rect x="270" y="234" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="252.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own copy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,248.0 153.0,248.0"/>
+  <path d="M160.0,248.0L153.0,252.0L153.0,244.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,248.0 270.0,248.0"/>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing mutable is shared, so neither can leak.</text>
+</svg>
 ```
 
 Note the asymmetry: `shallow[0].append(99)` *mutates* a shared inner list, so it leaks. But `shallow[0] = [9, 9]` would *rebind* the copy's slot 0 and leave `original` alone — same mutate-vs-rebind distinction from Q6/Q8, one level down. The classic real-world version of this is the `grid = [[0]*cols]*rows` trap, where `*rows` copies the *reference* to one row list `rows` times, so writing `grid[0][0] = 1` writes to every row. Use `[[0]*cols for _ in range(rows)]` instead.
@@ -560,6 +664,39 @@ A CPython dict is a hash table using **open addressing**, not chaining. To store
 
 The **insertion-order** guarantee comes from the "compact dict" layout introduced in 3.6 (made a language guarantee in 3.7). Instead of one sparse array holding entries directly, CPython splits it: a dense **entries array** that stores `(hash, key, value)` in insertion order, and a sparse **indices array** of integers that point into the entries array. Hashing indexes into the sparse array; iteration just walks the dense array front-to-back — which is exactly insertion order. The split also cut dict memory by roughly 20-25%. So ordering was a *free side effect* of a memory optimization, then promoted to a promise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A sparse array of positions points into a dense array of entries kept in insertion order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Compact dict: two arrays</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Indices: sparse, found by hash</text>
+  <rect x="16" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="62" y="48" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="85.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="108" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="154" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="200" y="48" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="223.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="246" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="292" y="48" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="338" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="110" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Entries: dense, in insertion order</text>
+  <text x="98" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="110" y="150" width="210" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash, first key, value</text>
+  <text x="98" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="110" y="178" width="210" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="196.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash, second key, value</text>
+  <text x="98" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="110" y="206" width="210" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="224.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash, third key, value</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="223.0,76.0 223.0,100.0 60.0,100.0 60.0,164.0 83.0,164.0"/>
+  <path d="M90.0,164.0L83.0,168.0L83.0,160.0Z" fill="var(--accent)"/>
+  <text x="232" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slot holds 0: go to entry 0</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lookup hashes into the top array.</text>
+  <text x="200" y="269" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Iteration walks the bottom one, front to back.</text>
+</svg>
+```
+
 A key must satisfy two things:
 
 ```python
@@ -632,6 +769,59 @@ prices = {("AAPL", "2026-06-10"): 412.50}   # composite key
 A **stack** (LIFO) is fine as a plain `list`: `append()` to push and `pop()` to pop, both operating at the *end* of the array, both amortized O(1). No need for anything fancier.
 
 A **queue** (FIFO) is where people get burned. The naive version uses a list with `append()` to enqueue and `pop(0)` to dequeue — and `pop(0)` is the trap. Because a list is a contiguous array, removing index 0 forces CPython to **shift every remaining element one slot left**, an O(n) operation. Do that for each of n dequeues and your "simple queue" is silently O(n²). The same applies to `insert(0, x)`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="list.pop(0) shifts every remaining element left, deque.popleft just removes from the left block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Taking the first item off a queue</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">list.pop(0): O(n)</text>
+  <rect x="14" y="48" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="44.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="74" y="48" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="134" y="48" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="164.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="194" y="48" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="224.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="254" y="48" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <rect x="14" y="108" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="44.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,76.0 50.2,104.7"/>
+  <path d="M44.0,108.0L48.3,101.2L52.1,108.2Z" fill="var(--accent)"/>
+  <rect x="74" y="108" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,76.0 110.2,104.7"/>
+  <path d="M104.0,108.0L108.3,101.2L112.1,108.2Z" fill="var(--accent)"/>
+  <rect x="134" y="108" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="164.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,76.0 170.2,104.7"/>
+  <path d="M164.0,108.0L168.3,101.2L172.1,108.2Z" fill="var(--accent)"/>
+  <rect x="194" y="108" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="224.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,76.0 230.2,104.7"/>
+  <path d="M224.0,108.0L228.3,101.2L232.1,108.2Z" fill="var(--accent)"/>
+  <text x="322" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">before</text>
+  <text x="322" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after</text>
+  <text x="200" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every element left behind moves one slot.</text>
+  <text x="14" y="186" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">deque.popleft(): O(1)</text>
+  <rect x="14" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="39.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="64" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="114" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="194" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="219.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="244" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="269.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <rect x="294" y="194" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="171.0,208.0 187.0,208.0"/>
+  <path d="M194.0,208.0L187.0,212.0L187.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M164.0,208.0L171.0,204.0L171.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Linked blocks: A goes, nothing else moves.</text>
+</svg>
+```
 
 The fix is `collections.deque`, which is a doubly-linked list of fixed-size blocks. `append`/`appendleft` and `pop`/`popleft` are all genuine O(1) — no shifting:
 
@@ -813,6 +1003,39 @@ fns = [lambda: i for i in range(3)]
 ```
 
 All three lambdas close over the *same* `i` cell. By the time you call them, the comprehension has finished and `i` is `2`, so every call reports `2`. (Each lambda has its own scope, but they share the comprehension's single `i`.)
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="All three lambdas share one cell for i, and a default argument gives each its own value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three lambdas, one i</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">[lambda: i for i in range(3)]</text>
+  <rect x="14" y="50" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">lambda 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,63.0 193.2,85.3"/>
+  <path d="M200.0,87.0L192.2,89.2L194.2,81.4Z" fill="var(--accent)"/>
+  <rect x="14" y="82" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">lambda 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,95.0 193.0,95.0"/>
+  <path d="M200.0,95.0L193.0,99.0L193.0,91.0Z" fill="var(--accent)"/>
+  <rect x="14" y="114" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="131.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">lambda 3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,127.0 193.2,104.7"/>
+  <path d="M200.0,103.0L194.2,108.6L192.2,100.8Z" fill="var(--accent)"/>
+  <rect x="200" y="76" width="84" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="242.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">i = 2</text>
+  <text x="292" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one cell, read</text>
+  <text x="292" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">at call time</text>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Called after the loop: 2, 2, 2</text>
+  <text x="14" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">[lambda i=i: i for i in range(3)]</text>
+  <rect x="14" y="200" width="116" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="72.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own i = 0</text>
+  <rect x="140" y="200" width="116" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own i = 1</text>
+  <rect x="266" y="200" width="116" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own i = 2</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The default is evaluated at definition time.</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Called after the loop: 0, 1, 2</text>
+</svg>
+```
 
 The fix is to bind the current value per-iteration. The idiomatic way is a default argument, which is evaluated *eagerly* at definition time:
 
@@ -1007,6 +1230,24 @@ def fetch(url): ...
 
 **Layer 1** — `retry(...)` is the *factory*. It runs when you write `@retry(attempts=5)`, captures the parameters in a closure, and returns `decorator`. **Layer 2** — `decorator(func)` is the actual decorator: it receives the function and returns the wrapper. **Layer 3** — `wrapper(*args, **kwargs)` holds the runtime logic, closing over both `func` (from layer 2) and the factory args (from layer 1).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="retry contains decorator, which contains wrapper, and each layer runs at a different moment" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">@retry(attempts=5): three layers</text>
+  <rect x="10" y="32" width="380" height="180" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. retry(attempts=5)</text>
+  <text x="22" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Keeps the settings, returns decorator.</text>
+  <rect x="28" y="78" width="344" height="124" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. decorator(func)</text>
+  <text x="40" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Receives fetch, returns wrapper.</text>
+  <rect x="46" y="124" width="308" height="68" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="58" y="143" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. wrapper(*args, **kwargs)</text>
+  <text x="58" y="161" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Calls func, sleeps and tries again on failure.</text>
+  <text x="58" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Closes over func and the settings.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Layers 1 and 2 run once, at definition.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Layer 3 runs on every call to fetch.</text>
+</svg>
+```
+
 Walk the desugaring: `@retry(attempts=5)` becomes `fetch = retry(attempts=5)(fetch)` — two calls. Note the `attempt == attempts` guard re-raises on the *last* try instead of swallowing; that's the bug people ship — they loop and silently return `None` after exhausting retries. Jitter avoids thundering-herd retries. A senior touch: catch a specific `exc`, not bare `Exception`, and consider `raise ... from e` plus structured logging of each attempt. For async targets, the wrapper must be `async def` and use `await func(...)` / `asyncio.sleep` — a sync retry can't wrap a coroutine.
 
 ### Q24. Function decorators vs class decorators vs decorating with a class (__call__). When would you use each, and how do you decorate while preserving state?
@@ -1064,6 +1305,28 @@ f = a(b(c(f)))
 
 So `c` wraps the original, `b` wraps that, `a` wraps the outside. At call time you enter `a`'s wrapper first, then `b`, then `c`, then `f` — and unwind in reverse. This matters for correctness: if you stack `@cache` and `@validate`, the order decides whether you validate before or after a cache hit. Put `@cache` outermost (top) to skip validation on hits, or innermost to always validate first.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Decorators nest with a outermost, and a call goes in through a, b, c to f and back out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stacked decorators: a(b(c(f)))</text>
+  <rect x="70" y="34" width="260" height="160" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="100" y="56" width="200" height="116" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <rect x="130" y="78" width="140" height="72" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <rect x="160" y="100" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="12.0,114.0 153.0,114.0"/>
+  <path d="M160.0,114.0L153.0,118.0L153.0,110.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,114.0 381.0,114.0"/>
+  <path d="M388.0,114.0L381.0,118.0L381.0,110.0Z" fill="var(--accent)"/>
+  <text x="36" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call in</text>
+  <text x="362" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Applied bottom-up: c wraps first, a wraps last.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Run top-down: a, b, c, f, then back out through c, b, a.</text>
+</svg>
+```
+
 For **methods**, an ordinary function decorator is fine because the wrapper is still a plain function, so the descriptor protocol binds `self` normally — `wrapper(*args)` receives `self` as `args[0]`. The subtle rule is `classmethod`/`staticmethod`: they must be the **outermost** (topmost) decorator.
 
 ```python
@@ -1073,7 +1336,7 @@ class Service:
     def connect(cls): ...
 ```
 
-Here `retry` wraps the underlying function (a normal callable closing over `cls`), and `classmethod` wraps *that*, turning it into a classmethod descriptor. Reverse them — `@retry` on top of `@classmethod` — and `retry` receives a `classmethod` object, which isn't callable the way you expect; calling it blows up or mis-binds. `classmethod`/`staticmethod` produce descriptors, not plain functions, so nothing should wrap them further. As of 3.11+, chaining `classmethod` with other descriptors (the old `@classmethod @property` combo) was removed, reinforcing the rule: put `classmethod`/`staticmethod` last in the stack and let plain function decorators sit beneath them.
+Here `retry` wraps the underlying function (a normal callable closing over `cls`), and `classmethod` wraps *that*, turning it into a classmethod descriptor. Reverse them — `@retry` on top of `@classmethod` — and `retry` receives a `classmethod` object, which isn't callable the way you expect; calling it blows up or mis-binds. `classmethod`/`staticmethod` produce descriptors, not plain functions, so nothing should wrap them further. Chaining `classmethod` with other descriptors (the old `@classmethod @property` combo) was deprecated in 3.11 and removed in 3.13, reinforcing the rule: put `classmethod`/`staticmethod` last in the stack and let plain function decorators sit beneath them.
 
 ---
 
@@ -1183,6 +1446,31 @@ list(it)                     # [1, 2, 3]
 list(it)                     # [] — exhausted, silently empty
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Each call to iter on a list gives a separate cursor with its own position" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One iterable, many iterators</text>
+  <text x="200" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nums = [1, 2, 3]: iterable, holds the data</text>
+  <rect x="125" y="52" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="175" y="52" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="225" y="52" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="220" y="130" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="275.0" y="149.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">i1 = iter(nums)</text>
+  <rect x="70" y="130" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125.0" y="149.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">i2 = iter(nums)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="275.0,130.0 253.2,88.2"/>
+  <path d="M250.0,82.0L256.8,86.4L249.7,90.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="125.0,130.0 186.3,86.1"/>
+  <path d="M192.0,82.0L188.6,89.3L184.0,82.8Z" fill="var(--accent)"/>
+  <text x="275" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">called twice: 3 is next</text>
+  <text x="125" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">called once: 2 is next</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each iterator keeps its own place, and only moves forward.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">When it runs out, next() raises StopIteration.</text>
+</svg>
+```
+
 A hand-rolled iterator separates the two concerns cleanly:
 
 ```python
@@ -1214,6 +1502,50 @@ g = gen()        # nothing printed — body hasn't run
 next(g)          # "start", returns 1
 next(g)          # "mid",   returns 2
 next(g)          # raises StopIteration
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The generator body stays frozen between next calls and resumes after each yield" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A generator runs one step per next()</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Caller</text>
+  <text x="208" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Generator body</text>
+  <rect x="14" y="50" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">g = gen()</text>
+  <rect x="208" y="50" width="178" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="297.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing runs yet</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="297.0,82.0 297.0,94.0"/>
+  <rect x="14" y="94" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next(g)</text>
+  <rect x="208" y="94" width="178" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="297.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prints start, yield 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,103.0 201.0,103.0"/>
+  <path d="M208.0,103.0L201.0,107.0L201.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,119.0 107.0,119.0"/>
+  <path d="M100.0,119.0L107.0,115.0L107.0,123.0Z" fill="var(--accent)"/>
+  <text x="154" y="114" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="297.0,126.0 297.0,138.0"/>
+  <rect x="14" y="138" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="158.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next(g)</text>
+  <rect x="208" y="138" width="178" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="297.0" y="158.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prints mid, yield 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,147.0 201.0,147.0"/>
+  <path d="M208.0,147.0L201.0,151.0L201.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,163.0 107.0,163.0"/>
+  <path d="M100.0,163.0L107.0,159.0L107.0,167.0Z" fill="var(--accent)"/>
+  <text x="154" y="158" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="297.0,170.0 297.0,182.0"/>
+  <rect x="14" y="182" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next(g)</text>
+  <rect x="208" y="182" width="178" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="297.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">body ends</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,191.0 201.0,191.0"/>
+  <path d="M208.0,191.0L201.0,195.0L201.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,207.0 107.0,207.0"/>
+  <path d="M100.0,207.0L107.0,203.0L107.0,211.0Z" fill="var(--accent)"/>
+  <text x="154" y="202" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">StopIteration</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Between calls the frame is frozen, with its locals kept.</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One frame and one value at a time: O(1) memory.</text>
+</svg>
 ```
 
 `yield` makes the function *lazy* because each value is computed on demand at `next()` time, not eagerly upfront. The frame — locals, instruction pointer, the suspended stack — lives on the heap and is reused across resumptions. So at any instant there is exactly **one** frame and **one** in-flight value alive, regardless of how many values the generator will ultimately produce. That's the O(1) memory property.
@@ -1449,7 +1781,7 @@ results = [y for x in data if (y := expensive(x)) is not None]
 
 Without the walrus you'd compute `expensive(x)` twice (once in the `if`, once in the output) or fall back to a loop. This is the canonical justified case.
 
-Where it's just clever: cramming assignment into an expression to save a line at the cost of a double-take. `[y := f(x), y**2, y**3]` leaks `y` from the comprehension into the enclosing scope (walrus deliberately does *not* respect comprehension scoping — a sharp edge), and reads like a puzzle. Likewise `if (n := len(a)) > 10:` is fine, but burying multiple walruses in a `while` condition or a nested ternary is write-only code.
+Where it's just clever: cramming assignment into an expression to save a line at the cost of a double-take. `[y := f(x), y**2, y**3]` binds `y` in the enclosing scope (a walrus inside a comprehension leaks the same way, since it deliberately does *not* respect comprehension scoping — a sharp edge), and reads like a puzzle. Likewise `if (n := len(a)) > 10:` is fine, but burying multiple walruses in a `while` condition or a nested ternary is write-only code.
 
 My tape-measure: use it for the sentinel `while` and the compute-once-in-a-comprehension cases, and reach for it anywhere else only if removing it would force a clearly worse structure. If a reviewer has to pause to find where `y` came from, it failed.
 
@@ -1484,7 +1816,7 @@ positives = [v for v in vals if v > 0]       # plain if AFTER the for -> filter
 This is the single most common comprehension bug. `[a if c else b for x in xs]` keeps every element, choosing `a` or `b`; `[a for x in xs if c]` keeps only the elements where `c` holds. If you want *both* — transform and filter — combine them, ternary in front and a plain `if` at the back:
 
 ```python
-[x*2 if x % 2 else x for x in xs if x > 0]   # filter x>0, then map evens->x*2
+[x*2 if x % 2 else x for x in xs if x > 0]   # filter x>0, then map odds->x*2
 ```
 
 When you genuinely need to build a list-of-lists (not flatten), nest a comprehension in the output slot: `[[x for x in row] for row in m]`. Two levels is the readable ceiling; beyond that, write the loop.
@@ -1572,6 +1904,34 @@ Descriptors and the MRO connect directly to **metaclasses and `__init_subclass__
 
 `__new__` is the constructor: a (implicitly) static method that receives the class and returns a new instance. `__init__` is the initialiser: it receives the already-built instance as `self` and mutates it, returning `None`. The two-phase rule that catches people: `__init__` is only called if `__new__` returns an instance of `cls` (or a subclass). Return something else and `__init__` is silently skipped.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Calling a class runs __new__, then __init__ only if the result is an instance of the class" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__new__ builds, __init__ fills in</text>
+  <rect x="130" y="32" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Config()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,75.0"/>
+  <path d="M200.0,82.0L196.0,75.0L204.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="82" width="200" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__new__(cls)</text>
+  <text x="208" y="130" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">returns an object</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,114.0 200.0,131.0"/>
+  <path d="M200.0,138.0L196.0,131.0L204.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="138" width="220" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An instance of cls?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,168.0 130.0,189.0"/>
+  <path d="M130.0,196.0L126.0,189.0L134.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,168.0 270.0,189.0"/>
+  <path d="M270.0,196.0L266.0,189.0L274.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="186" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="186" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="40" y="196" width="170" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__init__(self) runs</text>
+  <rect x="226" y="196" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="301.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__init__ skipped</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A cached singleton still gets __init__ on every call.</text>
+</svg>
+```
+
 For 99% of classes you only touch `__init__`, because the default `object.__new__` does the right thing. `__new__` matters in three cases.
 
 **Immutables.** You can't set attributes in `__init__` on an immutable type — its state is fixed at allocation. So subclassing `int`, `str`, `tuple`, etc. means doing the work in `__new__`:
@@ -1647,6 +2007,29 @@ Senior note: don't reach for `@staticmethod` just to "tidy up" — if it never u
 A descriptor is any object that lives on a *class* and defines at least one of `__get__`, `__set__`, `__delete__`. When you access `instance.attr` and `attr` is a descriptor on the type, Python invokes the descriptor instead of just returning the attribute. This is the mechanism behind methods, `@property`, `@classmethod`, `@staticmethod`, and `__slots__`.
 
 The crucial distinction is **data vs non-data**. A descriptor that defines `__set__` or `__delete__` is a *data descriptor* and wins over the instance `__dict__`. One defining only `__get__` is *non-data* and is shadowed by an instance attribute of the same name. That's why `@property` (which defines all three) can't be accidentally overwritten by `self.x = ...`, while a plain method (non-data) *can* be shadowed by an instance attribute.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A data descriptor on the class beats the instance dict, which beats a non-data descriptor" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who wins on instance.attr</text>
+  <rect x="14" y="34" width="236" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="132.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Data descriptor on the class</text>
+  <text x="262" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@property</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="132.0,66.0 132.0,77.0"/>
+  <path d="M132.0,84.0L128.0,77.0L136.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="142" y="79" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">not found</text>
+  <rect x="14" y="84" width="236" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="132.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. The instance __dict__</text>
+  <text x="262" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">self.x = 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="132.0,116.0 132.0,127.0"/>
+  <path d="M132.0,134.0L128.0,127.0L136.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="142" y="129" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">not found</text>
+  <rect x="14" y="134" width="236" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="132.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Non-data descriptor</text>
+  <text x="262" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a plain method</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data means it defines __set__ or __delete__.</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So self.x = ... can shadow a method, never a property.</text>
+</svg>
+```
 
 `property` is itself a class implementing the descriptor protocol; `@property` just builds one whose `__get__` calls your getter:
 
@@ -1868,6 +2251,49 @@ print([c.__name__ for c in D.__mro__])
 
 `A` appears exactly once, after both `B` and `C` — so an override on `C` is found before falling through to `A`. That's the fix.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="D inherits from B and C, which inherit from A, and the lookup order is D, B, C, A, object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The diamond, and the order C3 gives it</text>
+  <rect x="165" y="32" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="85" y="88" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="120.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="245" y="88" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="280.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="165" y="144" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,88.0 175.8,63.3"/>
+  <path d="M182.0,60.0L177.7,66.8L173.9,59.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,88.0 224.2,63.3"/>
+  <path d="M218.0,60.0L226.1,59.8L222.3,66.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,144.0 136.2,119.3"/>
+  <path d="M130.0,116.0L138.1,115.8L134.3,122.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,144.0 263.8,119.3"/>
+  <path d="M270.0,116.0L265.7,122.8L261.9,115.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="246" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">class D(B, C)</text>
+  <text x="14" y="200" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">D.__mro__</text>
+  <rect x="14" y="208" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,221.0 75.0,221.0"/>
+  <path d="M82.0,221.0L75.0,225.0L75.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="82" y="208" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,221.0 143.0,221.0"/>
+  <path d="M150.0,221.0L143.0,225.0L143.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="208" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,221.0 211.0,221.0"/>
+  <path d="M218.0,221.0L211.0,225.0L211.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="218" y="208" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,221.0 279.0,221.0"/>
+  <path d="M286.0,221.0L279.0,225.0L279.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="208" width="66" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">object</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A comes once, after C, so C's override is found first.</text>
+</svg>
+```
+
 The genuinely important consequence: C3 can fail. If you write inconsistent bases, the class statement raises immediately:
 
 ```python
@@ -1909,6 +2335,35 @@ print(Greeter().greet())
 ```
 
 Inside `Loud.greet`, `super()` resolves not to `Base` but to `Polite`, because in `Greeter().__mro__` the order is `Greeter, Loud, Polite, Base, object`. `Loud` was written without any knowledge of `Polite` — they cooperate purely through the MRO.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Loud's super call goes to its sibling Polite, not to its parent Base" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">super() means next in the MRO</text>
+  <rect x="60" y="34" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Greeter</text>
+  <text x="176" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">class Greeter(Loud, Polite)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,62.0 110.0,71.0"/>
+  <path d="M110.0,78.0L106.0,71.0L114.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="78" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loud</text>
+  <text x="176" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">adds 'LOUD', calls super()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,106.0 110.0,115.0"/>
+  <path d="M110.0,122.0L106.0,115.0L114.0,115.0Z" fill="var(--accent)"/>
+  <rect x="60" y="122" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Polite</text>
+  <text x="176" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">adds 'please', calls super()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,150.0 110.0,159.0"/>
+  <path d="M110.0,166.0L106.0,159.0L114.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="166" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base</text>
+  <text x="176" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">returns 'base', ends the chain</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,92.0 12.0,92.0 12.0,180.0 53.0,180.0"/>
+  <path d="M60.0,180.0L53.0,184.0L53.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="17" y="152" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">parent</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Loud's parent is Base, yet its super() reaches Polite.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The order comes from type(self), here Greeter.</text>
+</svg>
+```
 
 Two rules make cooperative chains survive in practice. First, **every method in the chain must call `super()` and forward `**kwargs`**; if `Loud` had hard-coded `Base.greet(self)` or dropped kwargs, `Polite` would be skipped or would crash on unexpected arguments. Second, **the root class must absorb the chain** — `Base.greet` doesn't call `super()` because `object` has no `greet`. A common bug is a mixin's `__init__` calling `super().__init__()` but a sibling's `__init__` accepting required positional args; the fix is the keyword-only-`**kwargs`-cooperative-`__init__` convention, or simply not using multiple inheritance for stateful constructors.
 
@@ -2086,7 +2541,7 @@ When do they *not* suffice? When you must intervene before the class body execut
 
 ### Q46. Type hints are optional and not enforced at runtime — so what are they for, and what enforces them (mypy/pyright, IDEs)?
 
-The first thing to be clear about: CPython does **nothing** with your annotations at call time. `def f(x: int) -> str:` does not check that `x` is an `int` or that you return a `str`. The annotations are evaluated (unless you've opted into string annotations) and stored in `f.__annotations__`, and then the interpreter moves on. You can call `f("hello")` and CPython is perfectly happy.
+The first thing to be clear about: CPython does **nothing** with your annotations at call time. `def f(x: int) -> str:` does not check that `x` is an `int` or that you return a `str`. The annotations are evaluated (lazily, on first access, since 3.14; never if you've opted into string annotations) and exposed as `f.__annotations__`, and then the interpreter moves on. You can call `f("hello")` and CPython is perfectly happy.
 
 ```python
 def add(a: int, b: int) -> int:
@@ -2159,7 +2614,7 @@ class Box[T]:                          # 3.12+ generic class
 type ListOrSet[T] = list[T] | set[T]   # 3.12 generic type alias
 ```
 
-For generic **classes** the older style is `class Box(Generic[T]):` with a module-level `T`; the 3.12 `class Box[T]:` form is cleaner and you no longer import `Generic`. You can bound a type parameter (`def f[T: Comparable](...)` / `TypeVar("T", bound=Comparable)`) to require capabilities, or constrain it to a fixed set (`TypeVar("T", int, str)`). 3.12 also added `TypeVarTuple`/`*Ts` (variadic generics, e.g. shape-typed arrays) and `ParamSpec` for typing decorators that preserve a wrapped function's signature — reach for `ParamSpec` the moment you write a decorator and want the checker to keep the inner signature instead of collapsing it to `Callable[..., Any]`.
+For generic **classes** the older style is `class Box(Generic[T]):` with a module-level `T`; the 3.12 `class Box[T]:` form is cleaner and you no longer import `Generic`. You can bound a type parameter (`def f[T: Comparable](...)` / `TypeVar("T", bound=Comparable)`) to require capabilities, or constrain it to a fixed set (`TypeVar("T", int, str)`). The same syntax covers `TypeVarTuple` (3.11, written `*Ts`: variadic generics, e.g. shape-typed arrays) and `ParamSpec` (3.10, written `**P`) for typing decorators that preserve a wrapped function's signature — reach for `ParamSpec` the moment you write a decorator and want the checker to keep the inner signature instead of collapsing it to `Callable[..., Any]`.
 
 ### Q49. Protocol (structural / duck typing) vs ABCs (nominal) — when do you reach for typing.Protocol, and why is it powerful for Pythonic code?
 
@@ -2173,6 +2628,39 @@ class Closeable(Protocol):
 
 def shutdown(resource: Closeable) -> None:
     resource.close()
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An ABC needs the class to inherit from it, a Protocol only needs matching methods" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ABC checks ancestry, Protocol checks shape</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ABC: nominal</text>
+  <text x="214" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Protocol: structural</text>
+  <rect x="14" y="52" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sequence</text>
+  <rect x="214" y="52" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">needs close()</text>
+  <rect x="14" y="140" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="159.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">class MySeq(Sequence)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,140.0 100.0,89.0"/>
+  <path d="M100.0,82.0L104.0,89.0L96.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="108" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">inherits</text>
+  <rect x="214" y="140" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="241.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">file</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="241.0,140.0 241.0,89.0"/>
+  <path d="M241.0,82.0L245.0,89.0L237.0,89.0Z" fill="var(--accent)"/>
+  <rect x="273" y="140" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">socket</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="300.0,140.0 300.0,89.0"/>
+  <path d="M300.0,82.0L304.0,89.0L296.0,89.0Z" fill="var(--accent)"/>
+  <rect x="332" y="140" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="359.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yours</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="359.0,140.0 359.0,89.0"/>
+  <path d="M359.0,82.0L363.0,89.0L355.0,89.0Z" fill="var(--accent)"/>
+  <text x="100" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or registers with it</text>
+  <text x="300" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each has close()</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Protocol fits types you do not own: no import, no base class.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It is duck typing that a type checker can verify.</text>
+</svg>
 ```
 
 Any object with a `close(self) -> None` method satisfies `Closeable` — a file, a socket, a DB connection, your own class — *without* importing or inheriting anything. That's the power: you type against behavior, and you can retroactively describe types you don't own (third-party classes, stdlib objects). It's the static-typing expression of "if it quacks like a duck."
@@ -2329,6 +2817,41 @@ The whole answer turns on *when the GIL is released*. CPython releases the GIL a
 
 CPU-bound work is the opposite. A pure-Python loop crunching numbers holds the GIL the entire time it runs bytecode, releasing it only briefly every switch interval. Two CPU-bound threads don't run in parallel — they *take turns*, and you even pay a small overhead for the context switching. So threading a CPU-bound job is at best break-even, often slightly slower.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="I/O waits overlap because the GIL is free, while CPU work takes turns holding it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two threads and one GIL</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">I/O-bound: the waits overlap</text>
+  <text x="14" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread A</text>
+  <rect x="80" y="50" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="106" y="50" width="180" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="286" y="50" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="14" y="93" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread B</text>
+  <rect x="106" y="78" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="132" y="78" width="180" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="312" y="78" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="196" y="65" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">waiting, GIL released</text>
+  <text x="222" y="93" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">waiting, GIL released</text>
+  <text x="14" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CPU-bound: they take turns</text>
+  <text x="14" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread A</text>
+  <rect x="80" y="140" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="156" y="140" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="232" y="140" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="308" y="140" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="14" y="183" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread B</text>
+  <rect x="118" y="168" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="194" y="168" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="270" y="168" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="346" y="168" width="38" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,204.0 377.0,204.0"/>
+  <path d="M384.0,204.0L377.0,208.0L377.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="384" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <rect x="80" y="210" width="22" height="14" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="108" y="221" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">holds the GIL, runs bytecode</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Threads speed up the first case, not the second.</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For CPU-bound work use processes: one GIL each.</text>
+</svg>
+```
+
 ```python
 import time, threading
 
@@ -2377,7 +2900,7 @@ The shared-memory vs IPC tradeoff is the thing to be precise about. Threads shar
 
 ### Q54. How do you get real CPU parallelism in Python today — multiprocessing, C extensions releasing the GIL, native libs (numpy)? Note the 3.12 per-interpreter GIL and 3.13 free-threaded build (PEP 703).
 
-There are four routes, in rough order of how often I reach for them.
+There are five routes, in rough order of how often I reach for them.
 
 **1. Separate processes.** `ProcessPoolExecutor`/`multiprocessing` — each process has its own GIL, so they run on real cores. The classic, portable answer for CPU-bound Python. Cost is pickling/IPC, as covered above.
 
@@ -2385,9 +2908,9 @@ There are four routes, in rough order of how often I reach for them.
 
 **3. Your own C/Cython/Rust extension.** Anything wrapping its work in `Py_BEGIN_ALLOW_THREADS ... Py_END_ALLOW_THREADS` (or Cython's `nogil`, or PyO3 releasing the GIL) computes lock-free while other threads run. This is how you parallelize a custom hot loop without spawning processes.
 
-**4. Subinterpreters with per-interpreter GIL (3.12, PEP 684).** Each subinterpreter can hold its *own* GIL, so multiple subinterpreters in one process can run Python in parallel — lighter than processes, isolated from each other. As of 3.12 the C API exists; the friendlier `interpreters` stdlib module (PEP 734) lands in 3.13/3.14, so it's still early for production.
+**4. Subinterpreters with per-interpreter GIL (3.12, PEP 684).** Each subinterpreter can hold its *own* GIL, so multiple subinterpreters in one process can run Python in parallel — lighter than processes, isolated from each other. As of 3.12 the C API exists; the friendlier `concurrent.interpreters` stdlib module (PEP 734) landed in 3.14, so it's still early for production.
 
-**5. The free-threaded build (3.13, PEP 703).** The big one: an experimental CPython build (`--disable-gil`, the "free-threaded" / 3.13t binaries) that removes the GIL entirely, making refcounting thread-safe through biased reference counting and finer locking. Pure-Python threads finally run on multiple cores. The caveats in 2026: it's experimental, single-threaded code is somewhat slower, and C extensions must be rebuilt and verified thread-safe. Don't assume your dependency stack supports it yet — check before betting on it.
+**5. The free-threaded build (3.13, PEP 703).** The big one: an experimental CPython build (`--disable-gil`, the "free-threaded" / 3.13t binaries) that removes the GIL entirely, making refcounting thread-safe through biased reference counting and finer locking. Pure-Python threads finally run on multiple cores. The caveats: it was experimental in 3.13 and is officially supported but still optional from 3.14 (PEP 779), single-threaded code is somewhat slower, and C extensions must be rebuilt and verified thread-safe. Don't assume your dependency stack supports it yet — check before betting on it.
 
 For most teams today the honest answer is still: vectorize into NumPy where you can, and use `ProcessPoolExecutor` for the rest. Free-threading is the future you should track, not yet the default you ship.
 
@@ -2407,7 +2930,7 @@ def bump():
 ts = [threading.Thread(target=bump) for _ in range(4)]
 for t in ts: t.start()
 for t in ts: t.join()
-print(counter)   # almost never 4_000_000
+print(counter)   # not guaranteed to be 4_000_000
 ```
 
 The fix is a `Lock` (or use `itertools.count`, or an `atomics`-style primitive):
@@ -2525,7 +3048,7 @@ Threads win when you need I/O concurrency but your libraries are blocking and sy
 
 Processes win for CPU-bound work, full stop. Neither async nor threads give you parallel Python computation under the standard GIL build. Use `multiprocessing` or `concurrent.futures.ProcessPoolExecutor`.
 
-My rule of thumb: I/O-bound and many connections → `asyncio`. I/O-bound but stuck with blocking libs, or just a handful of tasks → threads. CPU-bound → processes. And on 3.13's experimental free-threaded build (PEP 703, `--disable-gil`), threads finally get real parallelism, which shifts some CPU work back toward `threading` — but that build is still experimental in 2026.
+My rule of thumb: I/O-bound and many connections → `asyncio`. I/O-bound but stuck with blocking libs, or just a handful of tasks → threads. CPU-bound → processes. And on 3.13's experimental free-threaded build (PEP 703, `--disable-gil`), threads finally get real parallelism, which shifts some CPU work back toward `threading` — but that build is still a separate, optional one, not the default.
 
 ### Q58. Run things concurrently: asyncio.gather vs asyncio.TaskGroup (3.11) vs create_task. What does each give you for errors/cancellation?
 
@@ -2534,6 +3057,38 @@ My rule of thumb: I/O-bound and many connections → `asyncio`. I/O-bound but st
 `gather` runs many awaitables concurrently and collects results in order. Its error handling is the historical foot-gun. With the default `return_exceptions=False`, the *first* exception propagates to the awaiter immediately — but the **other tasks are not cancelled**; they keep running detached, and their later exceptions may surface as "never retrieved." With `return_exceptions=True`, exceptions come back as result values instead of raising, so nothing is lost but nothing is cancelled either.
 
 `TaskGroup` (3.11+) is the structured-concurrency fix and what I reach for now. The `async with` block doesn't exit until every child task finishes. If any task raises, the group **cancels all siblings**, waits for them, and re-raises the failures bundled in an `ExceptionGroup` — caught with `except*`. No leaked tasks, no swallowed errors.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="After a failure gather leaves the sibling running, while a TaskGroup cancels it and raises a group" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One task fails: gather or TaskGroup</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">gather(a(), b())</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a</text>
+  <rect x="34" y="52" width="120" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raises</text>
+  <text x="14" y="97" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">b</text>
+  <rect x="34" y="82" width="120" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <rect x="154" y="82" width="200" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="254.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps running, detached</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,46.0 154.0,82.0"/>
+  <text x="162" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error reaches the awaiter now</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">async with TaskGroup()</text>
+  <text x="14" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a</text>
+  <rect x="34" y="156" width="120" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raises</text>
+  <text x="14" y="201" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">b</text>
+  <rect x="34" y="186" width="120" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <text x="162" y="201" text-anchor="start" font-size="11.5" fill="var(--accent)">cancelled</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,156.0 154.0,216.0"/>
+  <text x="162" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">group waits for all, then raises</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,230.0 373.0,230.0"/>
+  <path d="M380.0,230.0L373.0,234.0L373.0,226.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="380" y="246" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TaskGroup bundles the failures in an ExceptionGroup.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Shown for gather's default, return_exceptions=False.</text>
+</svg>
+```
 
 ```python
 # Old way — sibling keeps running after the first failure
@@ -2555,6 +3110,52 @@ Rule: use `TaskGroup` for related work that should live and die together; use `g
 ### Q59. The blocking-in-async pitfall: what happens if you call a blocking/CPU-bound function inside a coroutine, and how do you fix it (run_in_executor / to_thread)?
 
 Because the loop is one thread and scheduling is cooperative, a blocking call inside a coroutine freezes the *entire* loop. `time.sleep(5)`, a synchronous `requests.get`, a `psycopg2` query, reading a big file with plain `open().read()`, or a tight CPU loop — none of them hit an `await`, so the loop never gets control back. Every other task, every timer, every incoming connection stalls until the call returns. This is the single most common async bug, and it's a correctness problem, not just a perf nit: heartbeats miss, timeouts fire late, throughput collapses to serial.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A blocking call stops every other task, moving it to a thread lets the loop keep serving them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A blocking call freezes the event loop</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">requests.get(url) in a coroutine</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Loop</text>
+  <rect x="66" y="52" width="34" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="83.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="100" y="52" width="190" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blocked, nothing else runs</text>
+  <rect x="290" y="52" width="32" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="322" y="52" width="32" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="354" y="52" width="32" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="370.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">await asyncio.to_thread(requests.get, url)</text>
+  <text x="14" y="143" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Loop</text>
+  <rect x="66" y="128" width="34" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="83.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="100" y="128" width="38" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="138" y="128" width="38" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="176" y="128" width="38" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="214" y="128" width="38" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="252" y="128" width="38" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="290" y="128" width="34" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="307.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="14" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread</text>
+  <rect x="100" y="170" width="190" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the blocking call</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,150.0 92.0,181.0 93.0,181.0"/>
+  <path d="M100.0,181.0L93.0,185.0L93.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,181.0 307.0,181.0 307.0,157.0"/>
+  <path d="M307.0,150.0L311.0,157.0L303.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,210.0 379.0,210.0"/>
+  <path d="M386.0,210.0L379.0,214.0L379.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="226" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="180" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A, B and C are tasks on one loop</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU-bound work needs a process pool instead.</text>
+</svg>
+```
 
 For **blocking I/O**, offload it to a thread so the loop stays free. `asyncio.to_thread` (3.9+) is the clean way; `loop.run_in_executor(None, ...)` is the older, more configurable form:
 
@@ -2658,7 +3259,7 @@ The cleanup gotcha is async generators specifically. Their teardown is itself as
 - **`weakref`** — a reference that does not increment the refcount and doesn't keep the target alive.
 - **`WeakValueDictionary`** — a dict whose values are weak; entries vanish when the value is otherwise collected.
 - **`gc.garbage`** — list of uncollectable objects (historically cycles with `__del__`; rare post-3.4).
-- **Arena/pool (pymalloc)** — CPython's small-object allocator carving 256 KiB arenas for sub-512-byte objects.
+- **Arena/pool (pymalloc)** — CPython's small-object allocator carving 1 MiB arenas (256 KiB before 3.10) for objects up to 512 bytes.
 - **Resurrection** — a finalizer re-storing a reference to `self`, aborting destruction.
 
 **Why interviewers ask this** — Memory is where Python's "it just works" abstraction leaks, and it separates people who've shipped long-running services from people who've only written scripts. A junior says "Python has a garbage collector" and stops. A senior knows the GC is the *secondary* mechanism, that refcounting does most of the work deterministically, that `__del__` is a footgun, that you can leak memory with a global cache or an accidental cycle holding a giant object, and that the diagnosis tools are `tracemalloc` and `objgraph` — not guesswork. The strongest signal is someone who can explain *why* a particular object isn't being freed (a lingering reference in a traceback, a closure, a module-level list, a logging handler) and reach for the right instrument. This question also surfaces whether a candidate understands that "leak" in Python usually means "unintended liveness," not C-style lost pointers.
@@ -2690,7 +3291,7 @@ sys.getrefcount(x)   # 2
 
 Always remember `getrefcount` reports **one extra** because the call holds a temporary reference to its argument. Two CPython quirks distort the picture for small immutables: **small integers** (`-5` to `256`) and many short strings/identifiers are **interned** and shared process-wide, so their refcounts are large and meaningless — never reason about object lifetime from an interned literal's count.
 
-Underneath refcounting sits **pymalloc**, CPython's small-object allocator: it manages 256 KiB arenas subdivided into pools and blocks for objects under 512 bytes, which is why allocating millions of tiny objects is fast but why freed memory often isn't returned to the OS (arenas are reused, not always released). The headline tradeoff of refcounting: cleanup is deterministic and cache-friendly, but it can't reclaim cycles, and every increment/decrement is overhead — under free-threaded 3.13 those operations must be atomic, which is a real single-thread cost.
+Underneath refcounting sits **pymalloc**, CPython's small-object allocator: it manages 1 MiB arenas (256 KiB before 3.10) subdivided into pools and blocks for objects under 512 bytes, which is why allocating millions of tiny objects is fast but why freed memory often isn't returned to the OS (arenas are reused, not always released). The headline tradeoff of refcounting: cleanup is deterministic and cache-friendly, but it can't reclaim cycles, and every increment/decrement is overhead — under free-threaded 3.13 those operations must be atomic, which is a real single-thread cost.
 
 ### Q62. Reference counting can't handle cycles — explain the cyclic garbage collector, the three generations, and when it runs.
 
@@ -2704,9 +3305,38 @@ del a, b                 # refcounts stay at 1 each — leaked by refcounting al
 gc.collect()             # returns a nonzero count; the cycle is reclaimed
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="After del a and b, two dicts still reference each other with a count of one each" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A cycle that refcounts cannot free</text>
+  <rect x="30" y="34" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="60.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name a</text>
+  <rect x="310" y="34" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="340.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name b</text>
+  <rect x="60" y="104" width="100" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dict 1</text>
+  <rect x="240" y="104" width="100" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="290.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dict 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,60.0 87.9,98.3"/>
+  <path d="M92.0,104.0L84.6,100.7L91.1,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,60.0 312.1,98.3"/>
+  <path d="M308.0,104.0L308.9,96.0L315.4,100.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="52" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">del a, b removes</text>
+  <text x="200" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">these references</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,114.0 233.0,114.0"/>
+  <path d="M240.0,114.0L233.0,118.0L233.0,110.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,134.0 167.0,134.0"/>
+  <path d="M160.0,134.0L167.0,130.0L167.0,138.0Z" fill="var(--accent)"/>
+  <text x="110" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refcount 1</text>
+  <text x="290" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refcount 1</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither count reaches 0, so refcounting never frees them.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The cyclic collector subtracts the inner references,</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finds nothing outside points in, and frees both.</text>
+</svg>
+```
+
 The collector tracks only **container** objects — things capable of holding references (lists, dicts, sets, instances, tuples-of-containers). Atomic objects like `int` and `str` can't form cycles, so the GC never tracks them (`gc.is_tracked(obj)` confirms). It uses a mark-and-sweep variant: it computes "effective" refcounts by subtracting internal references found within the tracked set; any object whose effective count is zero is reachable only from within a cycle and is collected.
 
-It's **generational** with three generations (0, 1, 2) based on the hypothesis that most objects die young. New tracked objects start in gen 0. A gen-0 collection runs when (allocations − deallocations) exceeds the gen-0 threshold — **default `(700, 10, 10)`** (`gc.get_threshold()`). Survivors are promoted to gen 1; gen 1 is collected after 10 gen-0 collections, and gen 2 (the full, expensive sweep) after 10 gen-1 collections. So the GC runs on an **allocation cadence, not a timer** — a service that allocates nothing triggers no collections.
+It's **generational** with three generations (0, 1, 2) based on the hypothesis that most objects die young. New tracked objects start in gen 0. A gen-0 collection runs when (allocations − deallocations) exceeds the gen-0 threshold — **default `(700, 10, 10)`, or `(2000, 10, 10)` on 3.14** (`gc.get_threshold()`). Survivors are promoted to gen 1; gen 1 is collected after 10 gen-0 collections, and gen 2 (the full, expensive sweep) after 10 gen-1 collections. So the GC runs on an **allocation cadence, not a timer** — a service that allocates nothing triggers no collections.
 
 Operationally: it's safe to `gc.disable()` in latency-sensitive, short-lived, or fork-heavy workloads (Instagram famously did this to avoid copy-on-write page faults after fork), since refcounting still frees everything acyclic — but you then own the risk of cycles accumulating. A common tuning move is calling `gc.freeze()` after startup to move long-lived objects out of the scanned generations. Since 3.4 (PEP 442) the collector can finalize objects with `__del__` even in cycles, so `gc.garbage` is almost always empty now.
 
@@ -2725,7 +3355,7 @@ weakref.finalize(c, lambda n: print(f"closing {n}"), c.name)  # don't capture c 
 del c   # prints "closing db" deterministically
 ```
 
-`weakref` is the tool for **non-owning references**: a weak reference doesn't increment the refcount, so it doesn't keep the target alive. This breaks cycles — a child holding a *weak* back-reference to its parent means the parent can still be collected. The classic application is **caches that shouldn't pin memory**: `weakref.WeakValueDictionary` holds weak references to its values, so once nothing else references a value, its entry vanishes automatically. That's exactly what you want for an identity-map / instance cache — the cache never extends an object's lifetime. (`WeakKeyDictionary` is the mirror, keyed weakly, for attaching metadata to objects you don't own.) Note weak refs aren't supported on every type — plain `int`, `str`, `tuple`, and `list` instances can't be weakly referenced unless subclassed; custom classes and most containers can.
+`weakref` is the tool for **non-owning references**: a weak reference doesn't increment the refcount, so it doesn't keep the target alive. This breaks cycles — a child holding a *weak* back-reference to its parent means the parent can still be collected. The classic application is **caches that shouldn't pin memory**: `weakref.WeakValueDictionary` holds weak references to its values, so once nothing else references a value, its entry vanishes automatically. That's exactly what you want for an identity-map / instance cache — the cache never extends an object's lifetime. (`WeakKeyDictionary` is the mirror, keyed weakly, for attaching metadata to objects you don't own.) Note weak refs aren't supported on every type — plain `list`, `dict`, and `str` instances can't be weakly referenced unless subclassed, and `int` and `tuple` can't even then; custom classes and `set` can.
 
 ### Q64. How would you find and diagnose a memory leak in a long-running Python service (tracemalloc, objgraph, growing refcounts)?
 
@@ -2831,6 +3461,34 @@ The root is `BaseException`. Directly under it sit the things you almost never w
 
 The four clauses have distinct jobs. `try` is the guarded body. `except` clauses are tested in order by `isinstance`, so order from most specific to most general or the specific ones become dead code. `else` runs only if the `try` body raised nothing. `finally` always runs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="With no error try is followed by else, with an error by except, and finally always runs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which clauses run</text>
+  <rect x="140" y="34" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">try</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,64.0 96.2,96.8"/>
+  <path d="M90.0,100.0L94.4,93.2L98.1,100.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,64.0 303.8,96.8"/>
+  <path d="M310.0,100.0L301.9,100.4L305.6,93.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="112" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no error</text>
+  <text x="288" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error matches</text>
+  <rect x="30" y="100" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">else</text>
+  <rect x="250" y="100" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">except</text>
+  <text x="90" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the success path</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,122.0 182.0,122.0 182.0,155.0"/>
+  <path d="M182.0,162.0L178.0,155.0L186.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,122.0 218.0,122.0 218.0,155.0"/>
+  <path d="M218.0,162.0L214.0,155.0L222.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="162" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">finally</text>
+  <text x="270" y="181" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">always runs</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Keep try down to the one line that can raise.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An error raised in else is not caught by this except.</text>
+</svg>
+```
+
 `else` is the one people skip. Its purpose is to keep the `try` body as small as possible — only the line that can raise — so an exception from the *success* path doesn't get accidentally caught by your handler:
 
 ```python
@@ -2894,6 +3552,40 @@ except* ValueError as eg:
     log.error("bad data: %r", eg.exceptions)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Each except* clause takes its matching errors, and the rest keeps propagating" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">except* splits the group</text>
+  <rect x="60" y="32" width="280" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ExceptionGroup</text>
+  <rect x="70" y="58" width="80" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Connection</text>
+  <rect x="160" y="58" width="80" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Value</text>
+  <rect x="250" y="58" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Key</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,90.0 79.0,134.3"/>
+  <path d="M75.0,140.0L75.7,132.0L82.3,136.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,90.0 200.0,133.0"/>
+  <path d="M200.0,140.0L196.0,133.0L204.0,133.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="290.0,90.0 321.0,134.3"/>
+  <path d="M325.0,140.0L317.7,136.6L324.3,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="140" width="124" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">except*</text>
+  <text x="74" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ConnectionError</text>
+  <rect x="142" y="140" width="116" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">except*</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ValueError</text>
+  <rect x="264" y="140" width="124" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no clause</text>
+  <text x="326" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for KeyError</text>
+  <text x="74" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">handler runs</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">handler runs</text>
+  <text x="326" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps propagating</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Several clauses can fire for one group.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each eg is itself a group of only the matching errors.</text>
+</svg>
+```
+
 The `eg` bound in each clause is itself an `ExceptionGroup` containing only the matched leaves. Don't mix `except` and `except*` in the same `try` — it's a `SyntaxError`. You can also raise groups manually (`raise ExceptionGroup("batch failed", [err1, err2])`) for any fan-out operation, not just asyncio. `contextlib.suppress` and friends were updated to understand groups, and there's `BaseExceptionGroup` for when the group might contain `KeyboardInterrupt`-style members. This is the senior tell: groups exist because "one operation, many simultaneous failures" needed a first-class representation.
 
 ### Q68. Context managers: the __enter__/__exit__ protocol and the `with` statement. How does __exit__ handle exceptions and resource cleanup?
@@ -2901,6 +3593,44 @@ The `eg` bound in each clause is itself an `ExceptionGroup` containing only the 
 A context manager is any object with `__enter__` and `__exit__`. The `with obj as x:` statement calls `obj.__enter__()` and binds its return value to `x` (note: `x` is whatever `__enter__` *returns*, not `obj` itself — for files they happen to be the same object, but they needn't be). On leaving the block — normally or via exception — `__exit__(exc_type, exc, tb)` runs. That `try/finally` guarantee is the whole value proposition: cleanup happens even if the body raises, `return`s, or `break`s.
 
 The signature carries the exception state. On a clean exit, all three args are `None`. If an exception is propagating, they hold its type, value, and traceback, letting `__exit__` decide what to do — roll back a transaction, close a socket, whatever. The subtle part is the *return value*: if `__exit__` returns a **truthy** value, the in-flight exception is **suppressed** (swallowed); any falsy value (including the easy-to-forget implicit `None`) lets it propagate. So a cleanup method that accidentally `return True`s will silently eat every error in the block — a real bug I've seen ship.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Enter runs first, exit always runs, and its return value decides whether an exception propagates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What 'with' does around the body</text>
+  <rect x="110" y="32" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__enter__()</text>
+  <text x="298" y="50" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">its result is x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,73.0"/>
+  <path d="M200.0,80.0L196.0,73.0L204.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="80" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">body of the with</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,108.0 150.0,135.0"/>
+  <path d="M150.0,142.0L146.0,135.0L154.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,108.0 250.0,135.0"/>
+  <path d="M250.0,142.0L246.0,135.0L254.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="142" y="129" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">finishes</text>
+  <text x="258" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">raises</text>
+  <rect x="60" y="142" width="280" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">__exit__(exc_type, exc, tb)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,170.0 100.0,205.0"/>
+  <path d="M100.0,212.0L96.0,205.0L104.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,170.0 200.0,205.0"/>
+  <path d="M200.0,212.0L196.0,205.0L204.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,170.0 310.0,205.0"/>
+  <path d="M310.0,212.0L306.0,205.0L314.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="106" y="195" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no error</text>
+  <text x="206" y="195" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">returns falsy</text>
+  <text x="316" y="195" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">returns truthy</text>
+  <rect x="40" y="212" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">carry on</text>
+  <rect x="148" y="212" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="203.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">propagates</text>
+  <rect x="268" y="212" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">swallowed</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cleanup runs on both paths.</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A stray 'return True' hides every error in the block.</text>
+</svg>
+```
 
 ```python
 class Transaction:
@@ -3042,6 +3772,45 @@ len(b)               # 5  — é is two bytes (0xC3 0xA9)
 b                    # b'caf\xc3\xa9'
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="The word café is four code points, and é takes two bytes in UTF-8" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4 code points, 5 bytes</text>
+  <text x="14" y="45" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">str</text>
+  <text x="14" y="135" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">bytes</text>
+  <rect x="66" y="52" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <rect x="66" y="116" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">63</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,82.0 95.0,109.0"/>
+  <path d="M95.0,116.0L91.0,109.0L99.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="124" y="52" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="124" y="116" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">61</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,82.0 153.0,109.0"/>
+  <path d="M153.0,116.0L149.0,109.0L157.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="182" y="52" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <rect x="182" y="116" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">66</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="211.0,82.0 211.0,109.0"/>
+  <path d="M211.0,116.0L207.0,109.0L215.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="52" width="116" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">é</text>
+  <rect x="240" y="116" width="58" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="269.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C3</text>
+  <rect x="298" y="116" width="58" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="327.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A9</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="269.0,82.0 269.0,109.0"/>
+  <path d="M269.0,116.0L265.0,109.0L273.0,109.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="327.0,82.0 327.0,109.0"/>
+  <path d="M327.0,116.0L323.0,109.0L331.0,109.0Z" fill="var(--accent)"/>
+  <text x="66" y="45" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">len 4</text>
+  <text x="211" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">UTF-8 bytes in hex, len 5</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The two lengths only match when the text is ASCII.</text>
+</svg>
+```
+
 So `len(str)` counts code points and `len(bytes)` counts bytes, and they only coincide for ASCII. This trips up off-by-one slicing, buffer-size assumptions, and "max 20 chars" validators that are really counting bytes. The senior reflex: decide whether a limit means code points or bytes, and never assume one byte per character.
 
 One more trap — even `len(str)` isn't "characters a human sees." A composed é can be one code point (`U+00E9`) or two (`e` + combining accent `U+0301`); they look identical but have different `len`. Use `unicodedata.normalize('NFC', s)` before comparing or measuring user-facing text.
@@ -3125,6 +3894,25 @@ open('data.txt').read()
 open('data.txt', encoding='utf-8').read()
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Bytes are decoded at the input edge, stay as str inside, and are encoded at the output edge" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The Unicode sandwich</text>
+  <rect x="40" y="32" width="320" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bytes in: file, socket, subprocess</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">decode('utf-8')</text>
+  <rect x="40" y="88" width="320" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">str everywhere inside</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,128.0 200.0,149.0"/>
+  <path d="M200.0,156.0L196.0,149.0L204.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">encode('utf-8')</text>
+  <rect x="40" y="156" width="320" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="174.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bytes out: file, socket, subprocess</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Name the encoding at each edge, never the default.</text>
+</svg>
+```
+
 `UnicodeDecodeError` means the bytes aren't valid in the codec you named — usually you guessed the wrong encoding, or the data is genuinely binary/corrupt. Don't paper over it with `errors='ignore'` (that silently drops data) reflexively. First confirm the *real* encoding; reach for the `errors=` handler only when you've decided how to treat bad bytes:
 
 | handler | effect | when |
@@ -3137,7 +3925,7 @@ open('data.txt', encoding='utf-8').read()
 
 `surrogateescape` is the senior's tool for filenames and other OS data of unknown encoding: undecodable bytes become lone surrogates in the `str`, and re-encoding with the *same* handler reproduces the original bytes exactly — so you can pass paths through without corrupting them.
 
-Modern fixes worth naming: Python 3.7+ UTF-8 Mode (`PYTHONUTF8=1` or `-X utf8`) forces UTF-8 for `open()` and stdio regardless of locale; and PEP 686 makes UTF-8 mode the default in a future release. For files where you control the format, prefer `utf-8` (and `utf-8-sig` only if a BOM-emitting tool like Excel produced it). For subprocess, pass `text=True, encoding='utf-8'` rather than decoding raw bytes yourself. The architectural answer the interviewer wants: enforce the **Unicode sandwich** — decode at every input edge, keep `str` internally, encode at every output edge — so encoding is a property of your boundaries, not a recurring surprise scattered through the code.
+Modern fixes worth naming: Python 3.7+ UTF-8 Mode (`PYTHONUTF8=1` or `-X utf8`) forces UTF-8 for `open()` and stdio regardless of locale; and PEP 686 makes UTF-8 mode the default from 3.15. For files where you control the format, prefer `utf-8` (and `utf-8-sig` only if a BOM-emitting tool like Excel produced it). For subprocess, pass `text=True, encoding='utf-8'` rather than decoding raw bytes yourself. The architectural answer the interviewer wants: enforce the **Unicode sandwich** — decode at every input edge, keep `str` internally, encode at every output edge — so encoding is a property of your boundaries, not a recurring surprise scattered through the code.
 
 ---
 
@@ -3289,6 +4077,36 @@ def thing(): ...
 # b.py
 from a import thing           # ImportError: 'thing' not defined yet
 def helper(): return thing()
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="a starts, imports b, and b asks for a name that a has not defined yet" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How a circular import fails</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">a.py</text>
+  <text x="214" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">b.py</text>
+  <rect x="14" y="52" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. a starts, still empty</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,82.0 100.0,91.0"/>
+  <path d="M100.0,98.0L96.0,91.0L104.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="98" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="117.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. from b import helper</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,113.0 207.0,113.0"/>
+  <path d="M214.0,113.0L207.0,117.0L207.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="98" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="117.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. b starts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,128.0 300.0,143.0"/>
+  <path d="M300.0,150.0L296.0,143.0L304.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="150" width="172" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4. from a import thing</text>
+  <rect x="14" y="150" width="172" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">def thing(): not reached</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,165.0 193.0,165.0"/>
+  <path d="M186.0,165.0L193.0,161.0L193.0,169.0Z" fill="var(--accent)"/>
+  <text x="300" y="198" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ImportError</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a is in sys.modules, but thing is not bound in it yet.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Best fix: move the shared piece into c.py.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Or import inside helper(), so it runs at call time.</text>
+</svg>
 ```
 
 Fixes, in order of preference: **(1) restructure** — the cycle usually signals a missing module; extract the shared piece into `c.py` that both import. **(2) Defer the import** — move `from a import thing` *inside* `helper()` so it runs at call time, after both modules are fully loaded. **(3) Import the module, not the name** — `import a` then reference `a.thing` lazily, since the module object is in `sys.modules` even when partial. For type-only cycles, guard imports with `if TYPE_CHECKING:` and use string annotations (or `from __future__ import annotations`) so they never execute at runtime. Restructuring is the real fix; the deferred-import tricks are tactical patches that hide coupling you'd ideally remove.
@@ -3454,6 +4272,42 @@ def fetch(): return get(URL).json()
 @patch("requests.get")
 # RIGHT — patches the name service actually uses
 @patch("myapp.service.get")
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="service has its own name for get, so patching requests.get leaves that name unchanged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Patch the name that service uses</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">service.py: from requests import get</text>
+  <text x="14" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@patch("requests.get"): wrong</text>
+  <rect x="14" y="80" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">requests.get</text>
+  <rect x="14" y="118" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service.get</text>
+  <rect x="270" y="80" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mock</text>
+  <rect x="270" y="118" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">real get</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,94.0 263.0,94.0"/>
+  <path d="M270.0,94.0L263.0,98.0L263.0,90.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,132.0 263.0,132.0"/>
+  <path d="M270.0,132.0L263.0,136.0L263.0,128.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="126" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fetch() uses this</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">@patch("myapp.service.get"): right</text>
+  <rect x="14" y="186" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">requests.get</text>
+  <rect x="14" y="224" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service.get</text>
+  <rect x="270" y="186" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">real get</text>
+  <rect x="270" y="224" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="242.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,200.0 263.0,200.0"/>
+  <path d="M270.0,200.0L263.0,204.0L263.0,196.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,238.0 263.0,238.0"/>
+  <path d="M270.0,238.0L263.0,242.0L263.0,234.0Z" fill="var(--accent)"/>
+  <text x="200" y="232" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fetch() uses this</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Patch where the name is looked up, not where it is defined.</text>
+</svg>
 ```
 
 This is the single most common mocking bug. The fix is mechanical once you internalize it: the patch target is `<module-under-test>.<name-as-used-there>`. A defensive habit is `import requests` then call `requests.get(...)`, which keeps the lookup on the `requests` module and makes the patch target obvious. And always pass `autospec=True` (or use `create_autospec`) so the mock rejects calls with the wrong signature instead of silently accepting anything.
@@ -3664,7 +4518,7 @@ fns = [lambda i=i: i for i in range(3)]  # FIX: default-arg captures value now
 
 ```python
 256 is 256      # True  (interned)
-1000 is 1000    # often False — DON'T rely on it
+int("5000") is int("5000")  # False — DON'T rely on it
 ```
 
 Use `is` only for `None`, `True`, `False`, and sentinels. Use `==` for values.
