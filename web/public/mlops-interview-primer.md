@@ -180,6 +180,34 @@ The senior point: the arrows back from monitor → retrain → data are what mak
 
 Google's model has three levels; the axis is **how automated the retraining and deployment path is.**
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Level 0 automates nothing, level 1 automates retraining, level 2 also automates shipping pipeline changes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Maturity: how much runs without a person</text>
+  <rect x="270" y="40" width="120" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CI/CD ships</text>
+  <text x="330" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pipeline changes</text>
+  <rect x="10" y="98" width="120" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="70" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">train, evaluate,</text>
+  <text x="70" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deploy by hand</text>
+  <rect x="140" y="98" width="120" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CT: pipeline</text>
+  <text x="200" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retrains itself</text>
+  <rect x="270" y="98" width="120" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CT: pipeline</text>
+  <text x="330" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retrains itself</text>
+  <text x="70" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Level 0</text>
+  <text x="70" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fine for a</text>
+  <text x="70" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">proof of concept</text>
+  <text x="200" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Level 1</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">where most serious</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">teams should live</text>
+  <text x="330" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Level 2</text>
+  <text x="330" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">many models or</text>
+  <text x="330" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frequent retrains</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Match the level to retraining cadence and risk.</text>
+</svg>
+```
+
 **Level 0 — Manual / notebook-driven.** Everything is hand-run. A data scientist trains in a notebook, manually evaluates, hands a model file to an engineer who wraps it in an API and deploys. No automated pipeline, no CT, infrequent releases (months). Train/serve skew is rampant because the notebook's preprocessing differs from the production code. Fine for a proof of concept; dangerous as a product.
 
 ```
@@ -195,6 +223,37 @@ The interview move: don't just recite the levels — say **"maturity should matc
 ### Q5. What roles are involved in an MLOps team and where do the seams fail?
 
 Four archetypes, and MLOps largely exists to close the seams between them:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Data scientist hands to ML engineer who hands to SRE, with a failure at each seam and the platform underneath" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the handoffs fail</text>
+  <rect x="8" y="36" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data scientist</text>
+  <rect x="150" y="36" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ML engineer</text>
+  <rect x="280" y="36" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SRE / DevOps</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,51.0 143.0,51.0"/>
+  <path d="M150.0,51.0L143.0,55.0L143.0,47.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,51.0 273.0,51.0"/>
+  <path d="M280.0,51.0L273.0,55.0L273.0,47.0Z" fill="var(--accent)"/>
+  <rect x="14" y="86" width="176" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">notebook preprocessing</text>
+  <text x="102" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">differs from production:</text>
+  <text x="102" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">train/serve skew</text>
+  <text x="102" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: a feature store</text>
+  <rect x="210" y="86" width="176" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">knows the service is up,</text>
+  <text x="298" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not that it is right:</text>
+  <text x="298" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">nobody watches the model</text>
+  <text x="298" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: name an owner</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="135.0,55.0 135.0,86.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="265.0,55.0 265.0,86.0"/>
+  <rect x="8" y="186" width="384" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="205.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Platform engineer: the paved road under everyone</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Third gap: which data and code trained the prod model?</text>
+</svg>
+```
 
 - **Data scientist** — owns modeling: features, architecture, training, offline evaluation. Optimizes for accuracy; often notebook-native; not always production-minded.
 - **ML engineer** — productionizes the model: turns notebook code into pipelines, serving services, and tests. The bridge role.
@@ -231,6 +290,37 @@ It also reframes drift: because behaviour depends on data, and live data drifts 
 
 **Train/serve skew** is when the model receives systematically different inputs at serving time than it did at training time, because the two paths compute features or preprocess data differently. The model was trained on one distribution and is asked to predict on another — quietly, with no error.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The same events pass through a training job and a serving service that compute a feature differently" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Train/serve skew: one feature, two code paths</text>
+  <rect x="140" y="32" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">same events</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,60.0 106.4,83.2"/>
+  <path d="M100.0,86.0L104.8,79.5L108.0,86.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,60.0 293.6,83.2"/>
+  <path d="M300.0,86.0L292.0,86.9L295.2,79.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="86" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="86" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training</text>
+  <text x="100" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">batch Python job</text>
+  <text x="300" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Serving</text>
+  <text x="300" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">low-latency service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,130.0 100.0,149.0"/>
+  <path d="M100.0,156.0L96.0,149.0L104.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,130.0 300.0,149.0"/>
+  <path d="M300.0,156.0L296.0,149.0L304.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="156" width="160" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="220" y="156" width="160" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100" y="174" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">avg_spend_30d</text>
+  <text x="100" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one window</text>
+  <text x="300" y="174" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">avg_spend_30d</text>
+  <text x="300" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">off by one, other nulls</text>
+  <text x="200" y="183" text-anchor="middle" font-size="20" font-weight="600" fill="var(--accent)">≠</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The model learned the left values and is served the right.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing errors: offline looks great, live is worse.</text>
+</svg>
+```
+
 Why it's so common: training and serving are usually **two different codebases in two different languages at two different times.** Training is a batch Python job over a warehouse table; serving is a low-latency service (maybe Java/Go) hitting a live key-value store. Any divergence produces skew:
 
 - **Definition skew** — the training SQL computes `avg_spend_30d` one way; the serving code computes it slightly differently (off-by-one window, different null handling).
@@ -257,6 +347,59 @@ Structured triage, cheapest checks first. The offline-online gap has a small num
 3. Did the input world change?    -> data/covariate drift
 4. Did the relationship change?   -> concept drift
 5. Was offline eval honest?       -> leakage / bad split / wrong metric
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-label="Five checks in order, each with the cause it points to" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Good offline, bad live: check in this order</text>
+  <rect x="10" y="32" width="228" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Errors, nulls, timeouts?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,46.0 265.0,46.0"/>
+  <path d="M272.0,46.0L265.0,50.0L265.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="41" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the pipeline broke</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,60.0 124.0,71.0"/>
+  <path d="M124.0,78.0L120.0,71.0L128.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="73" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="10" y="78" width="228" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="124.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Features built differently?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,92.0 265.0,92.0"/>
+  <path d="M272.0,92.0L265.0,96.0L265.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="87" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">train/serve skew</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,106.0 124.0,117.0"/>
+  <path d="M124.0,124.0L120.0,117.0L128.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="119" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="10" y="124" width="228" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Inputs moved (KS, PSI)?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,138.0 265.0,138.0"/>
+  <path d="M272.0,138.0L265.0,142.0L265.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="133" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">data drift</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,152.0 124.0,163.0"/>
+  <path d="M124.0,170.0L120.0,163.0L128.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="165" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="10" y="170" width="228" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Inputs same, accuracy down?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,184.0 265.0,184.0"/>
+  <path d="M272.0,184.0L265.0,188.0L265.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="179" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">concept drift</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,198.0 124.0,209.0"/>
+  <path d="M124.0,216.0L120.0,209.0L128.0,209.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="211" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="10" y="216" width="228" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="234.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. Leakage or a bad split?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,230.0 265.0,230.0"/>
+  <path d="M272.0,230.0L265.0,234.0L265.0,226.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="225" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="278" y="234" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">never truly good</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,244.0 124.0,255.0"/>
+  <path d="M124.0,262.0L120.0,255.0L128.0,255.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="257" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="124" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the offline-online gap: A/B test</text>
+  <text x="200" y="302" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Check 2 is the most common cause of a large gap.</text>
+</svg>
 ```
 
 **Step 1 — operational, not ML.** Check the boring stuff: are features arriving? Is an upstream pipeline dropping a column (nulls → the model imputes garbage)? Latency spikes causing timeouts that fall back to a default? Often "the model is bad" is really "the data pipeline broke." Rule this out first.
@@ -299,6 +442,34 @@ The registry then stores this bundle as **lineage** so any production model poin
 ### Q10. Why do ML models fail silently, and what do you do about it?
 
 **Why silent:** a model's output is structurally always valid. A classifier always returns a probability in [0,1]; a regressor always returns a number. There is no "invalid" output that a type system or exception handler can catch. So when the model is *wrong*, the plumbing is perfectly healthy — 200 OK, low latency, valid JSON — and the only symptom is that the numbers are subtly bad. Contrast a normal bug that throws and pages someone.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The service stays healthy while the model goes wrong, and the true label arrives 45 days later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Silent failure: healthy service, wrong model</text>
+  <text x="14" y="55" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <rect x="90" y="38" width="296" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238.0" y="55.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 OK, low latency, valid JSON</text>
+  <text x="14" y="91" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Model</text>
+  <rect x="90" y="74" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="91.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">right</text>
+  <rect x="180" y="74" width="206" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="283.0" y="91.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong, and nothing throws</text>
+  <text x="14" y="135" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Truth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,131.0 359.0,131.0"/>
+  <path d="M366.0,131.0L359.0,135.0L359.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="210" cy="131" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="372" cy="131" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prediction</text>
+  <text x="291" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">45 days</text>
+  <text x="386" y="153" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">chargeback</text>
+  <text x="14" y="183" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Watch now, before any label arrives</text>
+  <rect x="14" y="192" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="209.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inputs: drift, sudden nulls</text>
+  <rect x="206" y="192" width="180" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="296.0" y="209.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">predicted fraud: 2% to 0.1%</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Uptime alerts see only the top row.</text>
+</svg>
+```
 
 Worse, the **ground truth is delayed or absent.** You predicted "this transaction is legitimate"; you find out it was fraud when the chargeback lands 45 days later. You can't compute live accuracy because you don't have live labels. So even the metric that would reveal the failure isn't available in real time.
 
@@ -551,7 +722,40 @@ DevOps never needed this because code is small, text, and diffable — Git handl
 
 DVC solves the "can't put a terabyte in Git" problem with **content addressing and pointers.**
 
-Mechanically: instead of committing the data file, DVC hashes the file's contents, pushes the bytes to object storage (S3/GCS/etc.), and commits a small **pointer file** (`data.csv.dvc` containing the hash + remote location) to Git. So Git tracks a few KB; the bytes live in the object store.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="dvc add splits a data file into a small pointer committed to Git and bytes pushed to an object store" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DVC: the pointer in Git, the bytes elsewhere</text>
+  <rect x="135" y="32" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data/train.csv</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,60.0 165.0,78.0 84.0,78.0 84.0,97.0"/>
+  <path d="M84.0,104.0L80.0,97.0L88.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,60.0 235.0,78.0 316.0,78.0 316.0,97.0"/>
+  <path d="M316.0,104.0L312.0,97.0L320.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dvc add</text>
+  <rect x="14" y="104" width="140" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">train.csv.dvc</text>
+  <text x="84" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holds the hash</text>
+  <rect x="246" y="104" width="140" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DVC cache</text>
+  <text x="316" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,126.0 239.0,126.0"/>
+  <path d="M246.0,126.0L239.0,130.0L239.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash finds it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,148.0 84.0,175.0"/>
+  <path d="M84.0,182.0L80.0,175.0L88.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,148.0 316.0,175.0"/>
+  <path d="M316.0,182.0L312.0,175.0L320.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">git commit</text>
+  <text x="308" y="169" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">dvc push</text>
+  <rect x="14" y="182" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Git: a few KB</text>
+  <rect x="246" y="182" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S3 or GCS</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git checkout, then dvc checkout: code and data together.</text>
+</svg>
+```
+
+Mechanically: instead of committing the data file, DVC hashes the file's contents, pushes the bytes to object storage (S3/GCS/etc.), and commits a small **pointer file** (`data.csv.dvc` containing the hash, size and path) to Git. So Git tracks a few KB; the bytes live in the object store.
 
 ```bash
 dvc add data/train.csv          # hashes file, moves bytes to cache, writes train.csv.dvc pointer
@@ -594,6 +798,37 @@ source tables (v..) --transform--> features (v3) --train--> model (v12) --serves
       ^ CDC ingest        ^ code SHA a1b2        ^ run 987        ^ registry stage=Prod
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="Sources lead to features, a model and predictions; audits walk backward and impact analysis walks forward" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lineage is a graph you can walk both ways</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="392.0,60.0 15.0,60.0"/>
+  <path d="M8.0,60.0L15.0,56.0L15.0,64.0Z" fill="var(--accent)"/>
+  <text x="200" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Audit: which data and code made this decision?</text>
+  <rect x="8" y="80" width="84" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50" y="99" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">sources</text>
+  <text x="50" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw tables</text>
+  <rect x="108" y="80" width="84" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150" y="99" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">features</text>
+  <text x="150" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,103.0 101.0,103.0"/>
+  <path d="M108.0,103.0L101.0,107.0L101.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="80" width="84" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250" y="99" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">model</text>
+  <text x="250" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v12</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,103.0 201.0,103.0"/>
+  <path d="M208.0,103.0L201.0,107.0L201.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="308" y="80" width="84" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350" y="99" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">predictions</text>
+  <text x="350" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in Prod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,103.0 301.0,103.0"/>
+  <path d="M308.0,103.0L301.0,107.0L301.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="8.0,146.0 385.0,146.0"/>
+  <path d="M392.0,146.0L385.0,150.0L385.0,142.0Z" fill="var(--accent)"/>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Impact: this source is corrupt, so what is affected?</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow is recorded: the code SHA, the run, the stage.</text>
+</svg>
+```
+
 Why it matters operationally:
 
 - **Audit & regulation.** In finance/health, you must answer "which data and which code produced the model that made this decision?" and prove no prohibited data was used. Lineage is the evidence chain; without it you fail the audit.
@@ -606,6 +841,55 @@ The senior nuance: lineage isn't "nice documentation," it's an operational graph
 ### Q5. How do you version a 50 TB training dataset — you can't just commit it to Git?
 
 You never move the bytes into version control. The principle is **pointer not copy** via **content addressing.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Two dataset versions point at shared stored files, and only the changed file is stored again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two versions, unchanged files stored once</text>
+  <rect x="120" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Version 1: pointers</text>
+  <rect x="120" y="186" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Version 2: pointers</text>
+  <rect x="31" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,60.0 56.2,102.8"/>
+  <path d="M50.0,106.0L54.4,99.3L58.1,106.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,186.0 56.2,141.3"/>
+  <path d="M50.0,138.0L58.1,137.8L54.3,144.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="81" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,60.0 105.6,101.7"/>
+  <path d="M100.0,106.0L103.1,98.6L108.0,104.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,186.0 105.5,142.4"/>
+  <path d="M100.0,138.0L108.0,139.2L103.0,145.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="131" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,60.0 153.8,100.1"/>
+  <path d="M150.0,106.0L150.5,98.0L157.2,102.3Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="181" y="106" width="38" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,186.0 200.0,145.0"/>
+  <path d="M200.0,138.0L204.0,145.0L196.0,145.0Z" fill="var(--accent)"/>
+  <rect x="231" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,60.0 246.2,100.1"/>
+  <path d="M250.0,106.0L242.8,102.3L249.5,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,186.0 246.3,143.9"/>
+  <path d="M250.0,138.0L249.7,146.1L242.9,141.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="281" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,60.0 294.4,101.7"/>
+  <path d="M300.0,106.0L292.0,104.9L296.9,98.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,186.0 294.5,142.4"/>
+  <path d="M300.0,138.0L297.0,145.5L292.0,139.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="331" y="106" width="38" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,60.0 343.8,102.8"/>
+  <path d="M350.0,106.0L341.9,106.4L345.6,99.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,186.0 343.8,141.3"/>
+  <path d="M350.0,138.0L345.7,144.8L341.9,137.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One file changed, so one new file is stored, not six.</text>
+</svg>
+```
 
 - **Hash, don't copy.** The versioning tool (DVC/lakeFS/Delta) records a content hash and a location in object storage; version control tracks a tiny pointer (KB), while the 50 TB stays in S3/GCS exactly once.
 - **Dedup via content addressing.** Identical files/chunks across versions are stored **once**. If a new snapshot changes 1% of files, you store ~1% of new bytes plus a new pointer set — not another 50 TB. This makes "hundreds of versions" affordable.
@@ -713,6 +997,35 @@ Without data versioning, none of this works: you can't reproduce the good model 
 
 Streaming data has no natural "file to `dvc add`" — it's an unbounded, append-only flow. You version it by imposing **time-boxed, immutable checkpoints** over the stream:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="An event that arrives late goes into the next version instead of the sealed one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A sealed version never changes</text>
+  <rect x="12" y="54" width="172" height="74" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="216" y="54" width="172" height="74" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Version n</text>
+  <text x="302" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Version n+1</text>
+  <rect x="24" y="86" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <rect x="228" y="86" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">late</text>
+  <rect x="76" y="86" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <rect x="280" y="86" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <rect x="128" y="86" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <rect x="332" y="86" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,38.0 200.0,140.0"/>
+  <text x="192" y="44" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">sealed at event time T</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,152.0 250.0,121.0"/>
+  <path d="M250.0,114.0L254.0,121.0L246.0,121.0Z" fill="var(--accent)"/>
+  <text x="250" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">happened before T, arrived after the seal</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Backfilling version n would change what it reproduces.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Handles: VERSION AS OF n, or the topic offsets.</text>
+</svg>
+```
+
 - **Version by time-window snapshots.** Materialize the stream into a table with an append-only, time-partitioned layout, and treat a **table version at time T** as the dataset version. A **time-travel table format (Delta/Iceberg/Hudi)** is the standard answer: every micro-batch commit is a transaction, and `VERSION AS OF n` / `TIMESTAMP AS OF t` reconstructs the exact state the stream had produced at that moment — no copy, just the transaction log.
 - **Event-time, not processing-time.** Pin snapshots on **event time** with watermarks so late-arriving events don't retroactively mutate a "closed" version. A version must be reproducible: once you declare "data as of event-time T," late data goes into a *later* version, not backfilled into the sealed one — otherwise the snapshot isn't immutable and reproducibility breaks.
 - **Offsets as a version handle.** For the raw log (Kafka), the reproducible handle is the **topic + partition offsets** (or a Kafka log-compaction/retention-safe copy). "This dataset = topic `txns` up to offsets {...}" is a precise, replayable version — assuming retention hasn't expired, so you often land the stream to durable storage.
@@ -755,11 +1068,45 @@ Why it matters: the **stats profile** is what makes the dataset actionable downs
 
 This is the sharp tension in the topic: data versioning is built on **immutable snapshots**, but privacy law can require you to **delete** a specific person's data on request. Immutability vs erasure. You resolve it deliberately, not by accident.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Destroying one person's key makes their rows unreadable in every snapshot without rewriting any" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Crypto-shredding: destroy one key</text>
+  <text x="60" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keys</text>
+  <text x="182" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot 1</text>
+  <text x="270" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot 2</text>
+  <text x="358" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Snapshot 3</text>
+  <rect x="12" y="62" width="96" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="60.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key A gone</text>
+  <rect x="12" y="122" width="96" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="143.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key B</text>
+  <rect x="142" y="62" width="80" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="182.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unreadable</text>
+  <rect x="142" y="122" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">readable</text>
+  <rect x="230" y="62" width="80" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="270.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unreadable</text>
+  <rect x="230" y="122" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="270.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">readable</text>
+  <rect x="318" y="62" width="80" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="358.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unreadable</text>
+  <rect x="318" y="122" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">readable</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="108.0,79.0 135.0,79.0"/>
+  <path d="M142.0,79.0L135.0,83.0L135.0,75.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,139.0 135.0,139.0"/>
+  <path d="M142.0,139.0L135.0,143.0L135.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="60" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Person A</text>
+  <text x="60" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Person B</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A's rows stay in place, encrypted with a key that is gone.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No terabytes of history are rewritten.</text>
+</svg>
+```
+
 The conflict: if every training snapshot is a frozen copy, a deletion request means finding and purging that individual across *all* historical versions and any models trained on them — which naive "keep every version forever" designs make nearly impossible.
 
 Practical approaches:
 
-- **Reference, don't copy, PII; delete at the source.** Prefer versioning by **query + table version** over materialized extracts. If a snapshot is "SELECT ... FROM txns AS OF 42," you delete the person from the underlying store and the logical snapshot's *re-materialization* no longer includes them. Time-travel formats (Delta) support `DELETE` that rewrites affected files while preserving the version log — you can honor erasure while keeping structural versioning.
+- **Reference, don't copy, PII; delete at the source.** Prefer versioning by **query + table version** over materialized extracts. If a snapshot is "SELECT ... FROM txns AS OF 42," you delete the person from the underlying store and re-run the query against a post-deletion version, so the new *re-materialization* no longer includes them. Time-travel formats (Delta) support `DELETE` that rewrites affected files, but older versions still contain the person until `VACUUM` removes the old files, after which those versions can no longer be read.
 - **Tombstoning / crypto-shredding.** Store PII encrypted per-subject; "delete" by destroying that subject's key, rendering the data unreadable across every snapshot without physically rewriting terabytes of history. A common lakehouse pattern for right-to-be-forgotten at scale.
 - **Pseudonymize/anonymize early.** Version training data that's already de-identified (hashed ids, aggregates) so snapshots contain no directly erasable PII — the raw-PII layer with erasure obligations is separated from the versioned training layer.
 - **Bounded retention.** Don't keep raw-PII versions forever; retention policies cap how far back an erasure has to reach. Reproducibility is preserved via lineage + de-identified snapshots, not by hoarding raw PII.
@@ -1004,6 +1351,38 @@ Tracking fixes this by making every run an **immutable record of inputs → outp
 
 A hyperparameter sweep is a systematic search — grid, random, or Bayesian — over many hyperparameter combinations, each a **trial**. That's potentially hundreds of runs, and the tracker is what makes the sweep *legible*: every trial is a logged run with its params and metrics, so you can compare them, pick the winner, and reproduce it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A search strategy proposes parameters, each trial is trained and logged, and past results steer the next trial" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A sweep: every trial is a logged run</text>
+  <rect x="14" y="36" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Search strategy</text>
+  <rect x="246" y="36" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Train, evaluate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,52.0 239.0,52.0"/>
+  <path d="M246.0,52.0L239.0,56.0L239.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="45" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">params</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,68.0 316.0,103.0"/>
+  <path d="M316.0,110.0L312.0,103.0L320.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="308" y="93" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">val_auc</text>
+  <rect x="246" y="110" width="140" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tracker</text>
+  <text x="316" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one run per trial</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,132.0 84.0,132.0 84.0,75.0"/>
+  <path d="M84.0,68.0L88.0,75.0L80.0,75.0Z" fill="var(--accent)"/>
+  <text x="165" y="125" text-anchor="middle" font-size="11.5" fill="var(--accent)">past results</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,154.0 316.0,181.0"/>
+  <path d="M316.0,188.0L312.0,181.0L320.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="308" y="175" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">sort by val_auc</text>
+  <rect x="246" y="188" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Best run</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,203.0 161.0,203.0"/>
+  <path d="M154.0,203.0L161.0,199.0L161.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="188" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Model registry</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bayesian search uses past results; grid search does not.</text>
+</svg>
+```
+
 Without tracking, a sweep is a pile of terminal output you can't reason about. With it:
 
 - **Every trial is a run** in the same experiment, tagged with its config and resulting metric — so the sweep becomes a sortable, filterable table ("show top 5 by val_auc").
@@ -1025,6 +1404,53 @@ The senior points: (1) log the **data version and code SHA on every trial too**,
 ### Q6. Walk me through the run → model registry handoff.
 
 This is the seam where **experimentation becomes production** — a winning run's model gets promoted from the tracker (which holds *all* runs, good and bad) into the **model registry** (which holds the *few blessed* models). Keeping them distinct is the point: the tracker is the messy lab notebook; the registry is the curated shelf of production candidates.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="One winning run out of many is registered and moves through stages to production" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From many runs to one served model</text>
+  <rect x="10" y="50" width="150" height="150" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tracker: every run</text>
+  <circle cx="34" cy="74" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="68" cy="74" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="102" cy="74" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="136" cy="74" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="34" cy="108" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="68" cy="108" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="102" cy="108" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="136" cy="108" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="34" cy="142" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="68" cy="142" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="102" cy="142" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="136" cy="142" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="34" cy="176" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="68" cy="176" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="102" cy="176" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="136" cy="176" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <rect x="240" y="50" width="150" height="150" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Registry: the few</text>
+  <rect x="256" y="62" width="118" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">None</text>
+  <rect x="256" y="108" width="118" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Staging</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,90.0 315.0,101.0"/>
+  <path d="M315.0,108.0L311.0,101.0L319.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="256" y="154" width="118" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,136.0 315.0,147.0"/>
+  <path d="M315.0,154.0L311.0,147.0L319.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="145.0,108.0 200.0,108.0 200.0,76.0 249.0,76.0"/>
+  <path d="M256.0,76.0L249.0,80.0L249.0,72.0Z" fill="var(--accent)"/>
+  <text x="200" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">register</text>
+  <text x="200" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+ lineage</text>
+  <text x="323" y="104" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">gates</text>
+  <text x="323" y="150" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">approval</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,182.0 315.0,213.0"/>
+  <path d="M315.0,220.0L311.0,213.0L319.0,213.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="315" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">serving reads this stage</text>
+  <text x="85" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">good and bad,</text>
+  <text x="85" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">most never ship</text>
+</svg>
+```
 
 The flow:
 
@@ -1054,6 +1480,29 @@ Why the handoff matters: it's the *only* clean path from a good experiment to a 
 ### Q7. How do you organize experiments and runs when a team runs thousands a week?
 
 At scale, raw runs are noise; you need **structure and conventions** so anyone can find and compare the right runs. The hierarchy and hygiene:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A team workspace holds a named experiment, which holds tagged runs including the production baseline" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Workspace, experiment, run</text>
+  <rect x="8" y="30" width="384" height="184" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Workspace: fraud-team</text>
+  <rect x="20" y="60" width="360" height="144" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32" y="80" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">Experiment: fraud-model/2026-q3-featureset-v2</text>
+  <rect x="32" y="90" width="336" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">run 811</text>
+  <text x="112" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice, sweep s3, candidate</text>
+  <text x="358" y="108" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">auc 0.94</text>
+  <rect x="32" y="126" width="336" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">run 812</text>
+  <text x="112" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bob, sweep s3, candidate</text>
+  <text x="358" y="144" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">auc 0.93</text>
+  <rect x="32" y="162" width="336" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="42" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">baseline</text>
+  <text x="112" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stage = production</text>
+  <text x="358" y="180" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">auc 0.92</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The tagged baseline makes "do we beat prod?" one query.</text>
+</svg>
+```
 
 - **Run** — the atomic execution. Every run, no exceptions, logs code SHA + data version + config + metrics (enforce via a shared wrapper, not willpower).
 - **Experiment** — a *named* group of related runs, e.g. one per model+iteration (`fraud-model/2026-q3-featureset-v2`). Naming convention is load-bearing: `<model>/<purpose>/<date>` so experiments are self-describing and discoverable.
@@ -1099,6 +1548,38 @@ The connection is the **run → registry handoff**: a winning *run* in the track
 ### Q9. How does experiment tracking enable reproducibility — and where does it fall short?
 
 **How it enables it:** reproducibility means recreating a run's result, which requires knowing all of the run's inputs. The tracker's whole job is to record those inputs immutably — code SHA, data version, hyperparameters + seed, and environment — alongside the outputs. So "reproduce run 811" becomes: check out that code SHA, pull that data version, apply those params, rebuild that env, re-run. Tracking turns reproduction from archaeology into a lookup.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A run that logs a mutable table name cannot be rebuilt, a run that logs a snapshot id can" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A logged pointer is only as good as its target</text>
+  <text x="72" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Run logged</text>
+  <text x="204" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">At training</text>
+  <text x="330" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Later</text>
+  <rect x="8" y="56" width="128" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">customers_table</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,72.0 147.0,72.0"/>
+  <path d="M154.0,72.0L147.0,76.0L147.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="154" y="56" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,72.0 265.0,72.0"/>
+  <path d="M272.0,72.0L265.0,76.0L265.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="272" y="56" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="330.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows changed</text>
+  <rect x="8" y="144" width="128" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="72.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">txns@v7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,160.0 147.0,160.0"/>
+  <path d="M154.0,160.0L147.0,164.0L147.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="154" y="144" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,160.0 265.0,160.0"/>
+  <path d="M272.0,160.0L265.0,164.0L265.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="272" y="144" width="116" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same rows</text>
+  <text x="200" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same name, other data: the run cannot be rebuilt.</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An immutable snapshot resolves to the same bytes.</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tracking needs data versioning underneath it.</text>
+</svg>
+```
 
 **Where it falls short** — tracking is necessary but not sufficient; three gaps:
 
@@ -1428,6 +1909,46 @@ Secondary wins: **feature reuse** across teams (discover an existing feature ins
 
 They exist because training and serving have **opposite access patterns**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The offline store holds every past value per account, the online store only the newest one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Offline keeps history, online keeps the latest</text>
+  <text x="118" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Offline store</text>
+  <text x="324" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Online store</text>
+  <text x="16" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="32" y="58" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1</text>
+  <rect x="92" y="58" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v2</text>
+  <rect x="152" y="58" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="178.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,72.0 277.0,72.0"/>
+  <path d="M284.0,72.0L277.0,76.0L277.0,68.0Z" fill="var(--accent)"/>
+  <text x="296" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="310" y="58" width="56" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v3</text>
+  <text x="16" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="32" y="102" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1</text>
+  <rect x="92" y="102" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v2</text>
+  <rect x="152" y="102" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="178.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,116.0 277.0,116.0"/>
+  <path d="M284.0,116.0L277.0,120.0L277.0,112.0Z" fill="var(--accent)"/>
+  <text x="296" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="310" y="102" width="56" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.0,146.0 197.0,146.0"/>
+  <path d="M204.0,146.0L197.0,150.0L197.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="118" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="118" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scan it all, in minutes</text>
+  <text x="118" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to build training sets</text>
+  <text x="324" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one key, a few ms</text>
+  <text x="324" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to serve a request</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both are filled from one feature definition.</text>
+</svg>
+```
+
 | | Offline store | Online store |
 |---|---|---|
 | Purpose | Build training sets | Serve inference |
@@ -1442,6 +1963,33 @@ You can't serve millisecond lookups from a columnar warehouse, and you can't bui
 ### Q3. What is point-in-time correctness and why does it matter?
 
 Point-in-time correctness means each training row uses feature values **as they were at that row's event timestamp** — never values that only became known later. Violating it is a classic **label leakage** bug that produces amazing offline metrics and a model that collapses in production.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The label at t=100 takes the value written at t=50 and must not use the one written at t=120" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">As-of join: only what was known at t = 100</text>
+  <rect x="145.0" y="58" width="161.0" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="225.5" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1 is the latest value</text>
+  <rect x="306.0" y="58" width="80.5" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="346.25" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,150.0 386.4,150.0"/>
+  <path d="M393.4,150.0L386.4,154.0L386.4,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,146.0 145.0,154.0"/>
+  <text x="145.0" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,146.0 260.0,154.0"/>
+  <text x="260.0" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,146.0 306.0,154.0"/>
+  <text x="306.0" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">120</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,140.0 260.0,95.0"/>
+  <path d="M260.0,88.0L264.0,95.0L256.0,95.0Z" fill="var(--accent)"/>
+  <text x="252.0" y="120" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">the event looks up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="306.0,140.0 306.0,88.0"/>
+  <text x="312.0" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the future</text>
+  <text x="145.0" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">features for account A</text>
+  <text x="30.0" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">t</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The join picks the newest value with timestamp ≤ 100.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Joining today's value (v2) would leak the future.</text>
+</svg>
+```
 
 Example: label = "did this account commit fraud on 2026-03-10?". A feature "lifetime_chargeback_count" naively joined by account_id would pull *today's* count — which includes chargebacks that happened *because of* the very fraud you're predicting. The model "learns" from the future.
 
@@ -1523,6 +2071,36 @@ event stream (Kafka)
    -> also sink to OFFLINE store for training history
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Events flow through a stream processor into the online store for serving and the offline store for training" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Streaming features: compute early, look up late</text>
+  <rect x="10" y="40" width="92" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kafka</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,58.0 129.0,58.0"/>
+  <path d="M136.0,58.0L129.0,62.0L129.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="34" width="128" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flink</text>
+  <text x="200" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">window aggregates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,82.0 180.0,100.0 90.0,100.0 90.0,117.0"/>
+  <path d="M90.0,124.0L86.0,117.0L94.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,82.0 220.0,100.0 310.0,100.0 310.0,117.0"/>
+  <path d="M310.0,124.0L306.0,117.0L314.0,117.0Z" fill="var(--accent)"/>
+  <rect x="20" y="124" width="140" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Offline store</text>
+  <text x="90" y="159" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">history</text>
+  <rect x="240" y="124" width="140" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Online store</text>
+  <text x="310" y="159" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">latest per entity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,168.0 90.0,187.0"/>
+  <path d="M90.0,194.0L86.0,187.0L94.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,194.0 310.0,175.0"/>
+  <path d="M310.0,168.0L314.0,175.0L306.0,175.0Z" fill="var(--accent)"/>
+  <text x="90" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training sets</text>
+  <text x="310" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">request: just a lookup</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The heavy work sits in the stream, not on the request path.</text>
+</svg>
+```
+
 Two related patterns:
 - **Precomputed streaming features** — the stream keeps the online value fresh; serving just does a lookup.
 - **On-demand / request-time features** — computed at request time from data in the request (can't be precomputed because they depend on request inputs), sometimes combined with stored features.
@@ -1563,6 +2141,39 @@ SERVE PATH:
       -> allow / review / block
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Batch, streaming and request-time features feed one model inside a 50 ms limit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fraud scoring: three feature speeds, 50 ms</text>
+  <rect x="10" y="34" width="120" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Batch</text>
+  <text x="70" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">daily</text>
+  <text x="70" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30-day average</text>
+  <rect x="140" y="34" width="120" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Streaming</text>
+  <text x="200" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">seconds</text>
+  <text x="200" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">count in 60 s</text>
+  <rect x="270" y="34" width="120" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Request-time</text>
+  <text x="330" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in the call</text>
+  <text x="330" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this amount</text>
+  <text x="20" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Time used on one transaction</text>
+  <rect x="20" y="136" width="21.6" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="41.6" y="136" width="72.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="113.60000000000001" y="136" width="266.40000000000003" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="246.8" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 37 ms left</text>
+  <text x="20" y="182" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="380" y="182" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">50 ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.8,192.0 30.8,173.0"/>
+  <path d="M30.8,166.0L34.8,173.0L26.8,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="20" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Redis lookup ~3 ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,176.0 92.0,173.0"/>
+  <path d="M92.0,166.0L96.0,173.0L88.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="98.0" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">model ~10 ms</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Features and model must fit under 50 ms at p99.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Do not stream a feature that only changes daily.</text>
+</svg>
+```
+
 Design decisions to call out:
 - **Batch vs streaming split** by how fast the signal moves — don't stream what changes daily.
 - **Point-in-time-correct** training set so lifetime counts don't leak the fraud you're predicting (see Q3).
@@ -1584,6 +2195,22 @@ The theme: a feature store trades "two divergent code paths" for "one system who
 ### Q12. How do you handle feature freshness and its tradeoff with latency and cost?
 
 Freshness is *how recently the online value was updated*; it's a dial, not a free good. Three regimes:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Feature age climbs until each refresh: high teeth for batch, low for micro-batch, near zero for streaming" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How old is the value you serve?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,168.0 386.0,168.0"/>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">age of the online value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,168.0 153.3,54.0 153.3,168.0 266.7,54.0 266.7,168.0 380.0,54.0 380.0,168.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,168.0 58.9,149.0 58.9,168.0 77.8,149.0 77.8,168.0 96.7,149.0 96.7,168.0 115.6,149.0 115.6,168.0 134.4,149.0 134.4,168.0 153.3,149.0 153.3,168.0 172.2,149.0 172.2,168.0 191.1,149.0 191.1,168.0 210.0,149.0 210.0,168.0 228.9,149.0 228.9,168.0 247.8,149.0 247.8,168.0 266.7,149.0 266.7,168.0 285.6,149.0 285.6,168.0 304.4,149.0 304.4,168.0 323.3,149.0 323.3,168.0 342.2,149.0 342.2,168.0 361.1,149.0 361.1,168.0 380.0,149.0 380.0,168.0"/>
+  <text x="127.33333333333331" y="68.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">batch</text>
+  <text x="380.0" y="184" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="184" text-anchor="start" font-size="11.5" fill="var(--accent)">micro-batch (blue)</text>
+  <text x="210" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">streaming: on the axis</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Batch is stale by up to a whole cycle, then resets.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: hourly batch, 10-minute micro-batch.</text>
+</svg>
+```
 
 | Cadence | Freshness | Cost | Use for |
 |---|---|---|---|
@@ -1791,6 +2418,43 @@ ML makes this harder than ordinary software because of **extra nondeterminism**:
 
 Step caching (memoization) means the orchestrator **skips a step whose code and inputs are unchanged** and reuses its cached output artifact.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="After an edit to evaluate, the first four steps are reused and only evaluate and register run again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Edit evaluate, keep the six-hour train step</text>
+  <text x="8" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Run 1: everything runs</text>
+  <rect x="6" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ingest</text>
+  <rect x="71" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">validate</text>
+  <rect x="136" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">featurize</text>
+  <rect x="201" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="232.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">train</text>
+  <rect x="266" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="297.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evaluate</text>
+  <rect x="331" y="56" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="362.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">register</text>
+  <text x="8" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Run 2: only evaluate was edited</text>
+  <rect x="6" y="134" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="37.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ingest</text>
+  <rect x="71" y="134" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="102.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">validate</text>
+  <rect x="136" y="134" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="167.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">featurize</text>
+  <rect x="201" y="134" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="232.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">train</text>
+  <rect x="266" y="134" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="297.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evaluate</text>
+  <rect x="331" y="134" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="362.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">register</text>
+  <text x="232" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6 h</text>
+  <text x="135" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reused from cache</text>
+  <text x="331" y="181" text-anchor="middle" font-size="11.5" fill="var(--accent)">run again</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cache key: a hash of inputs + code + params.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Change any and that step and all after it rerun.</text>
+</svg>
+```
+
 Why it matters: training steps are expensive (hours, GPUs, dollars). Without caching, every re-run after a tiny change reruns everything.
 
 ```
@@ -1805,6 +2469,39 @@ The cache key is a hash of **inputs + code + params**; change any of them and th
 ### Q5. What does idempotency mean for a pipeline and why do you need it?
 
 Idempotency means **re-running a step or the whole pipeline produces the same result with no duplicate or corrupting side effects**. You need it because pipelines fail partway and get retried — by the orchestrator (transient error) or by a human (re-run). If a step isn't idempotent, a retry double-writes: two copies of a dataset, a duplicated model registration, appended-twice metrics.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Retrying an appending step leaves two copies, retrying an overwriting step leaves one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same retry, two results</text>
+  <text x="100" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Append</text>
+  <rect x="10" y="54" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">try 1: writes, then fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,82.0 100.0,93.0"/>
+  <path d="M100.0,100.0L96.0,93.0L104.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="100" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry: writes again</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,128.0 100.0,143.0"/>
+  <path d="M100.0,150.0L96.0,143.0L104.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="150" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows</text>
+  <rect x="40" y="178" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows again</text>
+  <text x="300" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Overwrite by run key</text>
+  <rect x="210" y="54" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">try 1: writes, then fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,82.0 300.0,93.0"/>
+  <path d="M300.0,100.0L296.0,93.0L304.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="100" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry: writes again</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,128.0 300.0,143.0"/>
+  <path d="M300.0,150.0L296.0,143.0L304.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="150" width="120" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rows</text>
+  <text x="300" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one copy, as intended</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Orchestrators retry on their own, so every step must be</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">safe to run twice: overwrite, upsert, atomic register.</text>
+</svg>
+```
 
 How you get it:
 - **Deterministic outputs** keyed by run/params, written to stable paths (overwrite, not append).
@@ -1821,6 +2518,36 @@ Each step is a **component**: a self-contained unit with declared, typed **input
 ```
 [featurize] --writes--> features.parquet (artifact) --read by--> [train]
 [train]     --writes--> model.pkl + metrics.json     --read by--> [evaluate]
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Each step writes its output to a store and the next step reads it from there" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Steps meet only through the artifact store</text>
+  <rect x="222" y="34" width="168" height="178" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="306" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Artifact store</text>
+  <rect x="14" y="40" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">featurize</text>
+  <rect x="14" y="110" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">train</text>
+  <rect x="14" y="180" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">evaluate</text>
+  <rect x="234" y="72" width="144" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features.parquet</text>
+  <rect x="234" y="142" width="144" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model, metrics</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,56.0 227.2,80.4"/>
+  <path d="M234.0,82.0L226.3,84.3L228.1,76.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,96.0 130.8,118.5"/>
+  <path d="M124.0,120.0L130.0,114.6L131.7,122.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,132.0 227.1,150.7"/>
+  <path d="M234.0,152.0L226.4,154.7L227.8,146.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,166.0 130.8,190.4"/>
+  <path d="M124.0,192.0L129.9,186.5L131.7,194.3Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="170" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes</text>
+  <text x="150" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No objects passed in memory, so any step can be</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cached, retried or tested alone.</text>
+</svg>
 ```
 
 Properties this buys:
@@ -1950,6 +2677,36 @@ Additional patterns:
 - **Checkpointing** long training steps so a retry resumes rather than restarts (essential on spot/preemptible instances).
 - **Timeouts** so a hung step doesn't block forever.
 - **Partial-artifact preservation** so you can inspect what the failed run produced.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Without checkpoints a failed training job starts over, with them it resumes from the last checkpoint" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A reclaimed node: restart or resume</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No checkpoints</text>
+  <rect x="14" y="52" width="153.0" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="90.5" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lost work</text>
+  <rect x="167.0" y="52" width="204" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="269.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all over again</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With checkpoints</text>
+  <rect x="14" y="132" width="136.0" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="82.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <rect x="150.0" y="132" width="17.0" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="167.0" y="132" width="68.0" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="201.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resume</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="48.0,160.0 48.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,160.0 82.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,160.0 116.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,160.0 150.0,168.0"/>
+  <text x="99.0" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ticks: checkpoints saved</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="167.0,100.0 167.0,89.0"/>
+  <path d="M167.0,82.0L171.0,89.0L163.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="167.0,112.0 167.0,123.0"/>
+  <path d="M167.0,130.0L163.0,123.0L171.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="175.0" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">node reclaimed</text>
+  <text x="243.0" y="150" text-anchor="start" font-size="11.5" fill="var(--accent)">done sooner</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the work since the last checkpoint is repeated.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: one failure, evenly spaced checkpoints.</text>
+</svg>
+```
 
 The goal is a pipeline that's **safe to run unattended** — which Continuous Training requires.
 
@@ -2131,7 +2888,7 @@ CD:  artifact ready -> deploy (canary/blue-green)
 CT:  data/world changes -> retrain -> validate -> deploy
 ```
 
-The key contrast: CI/CD is triggered by **code**; CT is triggered by **data/time/performance**. And CT's output is a **new model** that must prove it's better than the current one — so CT carries guardrails (validation gates, canary) that a code deploy's tests don't fully cover. CT is the hallmark of MLOps maturity level 2.
+The key contrast: CI/CD is triggered by **code**; CT is triggered by **data/time/performance**. And CT's output is a **new model** that must prove it's better than the current one — so CT carries guardrails (validation gates, canary) that a code deploy's tests don't fully cover. CT is the hallmark of MLOps maturity level 1; level 2 adds CI/CD for the pipeline itself.
 
 ### Q2. Walk through the continuous training loop.
 
@@ -2216,6 +2973,51 @@ The fix is **guardrails** (Q6): the candidate must clear a **validation gate** (
 
 Layered defenses, each catching what the previous might miss:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A retrained model must pass data validation, the model gate, canary and sometimes a person before promotion" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Automatic retraining, layer by layer</text>
+  <rect x="14" y="32" width="200" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Training data valid?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,47.0 237.0,47.0"/>
+  <path d="M244.0,47.0L237.0,51.0L237.0,43.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="41" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="250" y="51" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stop before training</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,62.0 114.0,79.0"/>
+  <path d="M114.0,86.0L110.0,79.0L118.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="78" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes, then retrain</text>
+  <rect x="14" y="86" width="200" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Beats prod, slices ok?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,101.0 237.0,101.0"/>
+  <path d="M244.0,101.0L237.0,105.0L237.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="95" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="250" y="105" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reject, keep prod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,116.0 114.0,133.0"/>
+  <path d="M114.0,140.0L110.0,133.0L118.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="132" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="140" width="200" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Canary healthy?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,155.0 237.0,155.0"/>
+  <path d="M244.0,155.0L237.0,159.0L237.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="149" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="250" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">auto rollback</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,170.0 114.0,187.0"/>
+  <path d="M114.0,194.0L110.0,187.0L118.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="186" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="194" width="200" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Person signs off?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,209.0 237.0,209.0"/>
+  <path d="M244.0,209.0L237.0,213.0L237.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="228" y="203" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="250" y="213" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keep prod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,224.0 114.0,241.0"/>
+  <path d="M114.0,248.0L110.0,241.0L118.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="240" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="248" width="200" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="267.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Promote to champion</text>
+  <text x="200" y="296" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Step 4 is for high-stakes or regulated decisions.</text>
+</svg>
+```
+
 1. **Data validation** (pre-train) — reject corrupted/anomalous training data before wasting compute (schema, distributions, volume).
 2. **Model validation gate** (post-train) — the candidate must (a) clear absolute metric thresholds, (b) show **no regression vs the current prod model** on the primary metric, and (c) pass **slice** and **fairness** checks. Fail any -> reject, keep prod.
 3. **Canary / shadow** — route a small % of live traffic (or shadow it) and compare real behavior before ramping.
@@ -2254,6 +3056,29 @@ CANARY
   5% traffic to candidate -> watch live metrics 
      unhealthy -> auto-rollback (re-point registry to prod version)
      healthy   -> ramp 25% -> 50% -> 100% (promote)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="Traffic to the candidate rises from 5 to 25 to 50 to 100 percent, with rollback if the canary is unhealthy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Canary, then ramp</text>
+  <rect x="70" y="164.5" width="60" height="5.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="100" y="158.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5%</text>
+  <rect x="150" y="142.5" width="60" height="27.500000000000004" fill="currentColor" fill-opacity="0.3"/>
+  <text x="180" y="136.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">25%</text>
+  <rect x="230" y="115.0" width="60" height="55.00000000000001" fill="currentColor" fill-opacity="0.3"/>
+  <text x="260" y="109.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50%</text>
+  <rect x="310" y="59.999999999999986" width="60" height="110.00000000000001" fill="currentColor" fill-opacity="0.3"/>
+  <text x="340" y="53.999999999999986" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,170.0 388.0,170.0"/>
+  <text x="100" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">canary</text>
+  <text x="180" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ramp</text>
+  <text x="260" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ramp</text>
+  <text x="340" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">promoted</text>
+  <text x="14" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">share of live traffic</text>
+  <text x="14" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">on the candidate</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Unhealthy at 5%: re-point the registry to the prod version.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Most users never saw the bad model.</text>
+</svg>
 ```
 
 Points to defend:
@@ -2312,6 +3137,24 @@ The senior framing: CT automates the **toil** of retraining, not the **judgment*
 
 Drive it from evidence, not habit:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A fast-decaying model hits the quality floor often and a slow one rarely, so they need different cadences" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Decay speed sets the retraining cadence</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Fast-moving domain: 5 retrains</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,52.0 80.0,92.0 80.0,52.0 140.0,92.0 140.0,52.0 200.0,92.0 200.0,52.0 260.0,92.0 260.0,52.0 320.0,92.0 320.0,52.0 380.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,92.0 380.0,92.0"/>
+  <text x="380" y="107.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">good enough</text>
+  <text x="20" y="107.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="20" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Slow-moving domain: 1 retrain</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,150.0 260.0,190.0 260.0,150.0 380.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,190.0 380.0,190.0"/>
+  <text x="380" y="205.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">good enough</text>
+  <text x="20" y="205.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each jump is a retrain, fired when quality hits the line.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: the same span, decay four times slower.</text>
+</svg>
+```
+
 1. **Measure how fast the model actually decays** — track live/proxy performance over time since last train; the decay slope tells you how long a model stays "good enough."
 2. **Measure how fast inputs drift** — PSI/KS trends show the domain's velocity.
 3. **Weigh cost and risk per retrain** — compute $, plus each retrain's chance of shipping a regression and amplifying feedback loops.
@@ -2334,6 +3177,37 @@ challenger (just retrained)
    -> validate offline: challenger beats champion? no -> reject
    -> canary/shadow live: challenger >= champion on primary + guardrails? no -> reject
    -> yes -> challenger promoted to champion; old champion archived (rollback target)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A challenger becomes champion only after winning offline and in canary, and the old champion is kept for rollback" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A challenger has to earn the slot</text>
+  <rect x="14" y="36" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Champion</text>
+  <text x="89" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">serving 100%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,58.0 229.0,58.0"/>
+  <path d="M236.0,58.0L229.0,62.0L229.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="36" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="311" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Archived</text>
+  <text x="311" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rollback target</text>
+  <text x="200" y="51" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">if beaten</text>
+  <rect x="14" y="176" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="69.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Challenger</text>
+  <rect x="150" y="176" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Offline win?</text>
+  <rect x="280" y="176" width="106" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="333.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Canary win?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,193.0 143.0,193.0"/>
+  <path d="M150.0,193.0L143.0,197.0L143.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,193.0 273.0,193.0"/>
+  <path d="M280.0,193.0L273.0,197.0L273.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="333.0,176.0 333.0,128.0 89.0,128.0 89.0,87.0"/>
+  <path d="M89.0,80.0L93.0,87.0L85.0,87.0Z" fill="var(--accent)"/>
+  <text x="211" y="121" text-anchor="middle" font-size="11.5" fill="var(--accent)">yes to both: takes the champion slot</text>
+  <text x="202" y="226" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">no: reject</text>
+  <text x="333" y="226" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">no: reject</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The default is to keep what already works.</text>
+</svg>
 ```
 
 Why it matters for CT:
@@ -2536,6 +3410,56 @@ training run  ->  register version v8  ->  [registry]  ->  serving reads @Produc
 
 They are orthogonal. A **version** is immutable identity; a **stage** is a movable role.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Promotion moves the Production label from v8 to v9 while every version stays the same" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Versions stay put, labels move</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <text x="59" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="59.0,67.0 59.0,75.0"/>
+  <path d="M59.0,82.0L55.0,75.0L63.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="82" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v6</text>
+  <text x="153" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,67.0 153.0,75.0"/>
+  <path d="M153.0,82.0L149.0,75.0L157.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="114" y="82" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v7</text>
+  <text x="247" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Production</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="247.0,67.0 247.0,75.0"/>
+  <path d="M247.0,82.0L243.0,75.0L251.0,75.0Z" fill="var(--accent)"/>
+  <rect x="208" y="82" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="247.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v8</text>
+  <text x="341" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Staging</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="341.0,67.0 341.0,75.0"/>
+  <path d="M341.0,82.0L337.0,75.0L345.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="82" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After promoting v9</text>
+  <text x="59" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="59.0,161.0 59.0,169.0"/>
+  <path d="M59.0,176.0L55.0,169.0L63.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="176" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v6</text>
+  <text x="153" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,161.0 153.0,169.0"/>
+  <path d="M153.0,176.0L149.0,169.0L157.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="114" y="176" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v7</text>
+  <text x="247" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="247.0,161.0 247.0,169.0"/>
+  <path d="M247.0,176.0L243.0,169.0L251.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="176" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="247.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v8</text>
+  <text x="341" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Production</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="341.0,161.0 341.0,169.0"/>
+  <path d="M341.0,176.0L337.0,169.0L345.0,169.0Z" fill="var(--accent)"/>
+  <rect x="302" y="176" width="78" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Serving asks for Production, never for a version number.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rollback moves the label back to v8.</text>
+</svg>
+```
+
 - **Version** — every training run that registers produces a new numbered version (v1, v2, v3…). Versions never change; v7 is forever the exact artifact + metadata from that run.
 - **Stage / alias** — a label you move between versions: **None** (just registered), **Staging** (under validation), **Production** (serving), **Archived** (retired). At most one version holds Production at a time.
 
@@ -2553,6 +3477,38 @@ Training cadence:   run -> validate -> register v10 -> promote to Staging
 
 Deployment cadence: serving always loads registry.get("fraud-model", stage="Production")
                         (changes only when the Production pointer moves)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Many versions are registered while the production pointer moves only twice" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training writes often, production moves rarely</text>
+  <text x="14" y="44" text-anchor="start" font-size="12" font-weight="600" fill="currentColor">Training: registers a version whenever it likes</text>
+  <rect x="22" y="54" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v5</text>
+  <rect x="84" y="54" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v6</text>
+  <rect x="146" y="54" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v7</text>
+  <rect x="208" y="54" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="231.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v8</text>
+  <rect x="270" y="54" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="293.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <rect x="332" y="54" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v10</text>
+  <text x="14" y="124" text-anchor="start" font-size="12" font-weight="600" fill="currentColor">Deployment: reads Production</text>
+  <rect x="22" y="134" width="186" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier version</text>
+  <rect x="208" y="134" width="124" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="270.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v8</text>
+  <rect x="332" y="134" width="56" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="360.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v10</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="231.0,82.0 231.0,127.0"/>
+  <path d="M231.0,134.0L227.0,127.0L235.0,127.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="355.0,82.0 355.0,127.0"/>
+  <path d="M355.0,134.0L351.0,127.0L359.0,127.0Z" fill="var(--accent)"/>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v9 is registered but never reaches users.</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: only two versions were promoted.</text>
+</svg>
 ```
 
 Why it matters:
@@ -2678,6 +3634,36 @@ The handoff: you pick the best run in tracking, then `register_model(run_id, "fr
 
 Promotion is a **metadata event**; a separate CD mechanism reacts to it. Two common wirings:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A promotion reaches serving either through a webhook and a CD job or through a manifest in git and a reconciler" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Registry decides, CD makes it live</text>
+  <rect x="110" y="32" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Promote v9 in registry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,62.0 150.0,78.0 95.0,78.0 95.0,97.0"/>
+  <path d="M95.0,104.0L91.0,97.0L99.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,62.0 250.0,78.0 305.0,78.0 305.0,97.0"/>
+  <path d="M305.0,104.0L301.0,97.0L309.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="88" y="94" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">webhook</text>
+  <text x="312" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">GitOps</text>
+  <rect x="20" y="104" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CD job</text>
+  <text x="95" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fetch v9, smoke test</text>
+  <rect x="230" y="104" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">manifest in git</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,134.0 305.0,147.0"/>
+  <path d="M305.0,154.0L301.0,147.0L309.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="230" y="154" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reconciler syncs</text>
+  <rect x="110" y="212" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Serving: canary, ramp</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,148.0 95.0,198.0 160.0,198.0 160.0,205.0"/>
+  <path d="M160.0,212.0L156.0,205.0L164.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,184.0 305.0,198.0 240.0,198.0 240.0,205.0"/>
+  <path d="M240.0,212.0L236.0,205.0L244.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rollback re-points the stage and takes the same path.</text>
+</svg>
+```
+
 - **Event/webhook-driven** — the registry emits a "stage changed to Production" webhook; a CD job pulls the new version, runs smoke tests, and rolls it out via canary.
 - **GitOps** — promotion writes a manifest (image digest + model version) to a git repo; a reconciler (Argo/Flux-style) syncs the serving deployment to match. The registry state and the deployed state converge through git.
 
@@ -2719,6 +3705,36 @@ Proposal: introduce a **model registry**. Training registers a numbered version 
 
 This is the dangerous case, because a pure model rollback can leave a schema mismatch. Handle it by treating the schema as part of the versioned contract:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Reverting only the weights leaves old weights behind a new feature pipeline, reverting the bundle keeps them matched" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Roll back the bundle, not just the weights</text>
+  <text x="14" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">v8 needs a new feature, txn_velocity_5m</text>
+  <text x="70" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Live now</text>
+  <rect x="10" y="82" width="120" height="100" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="92" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weights v8</text>
+  <rect x="20" y="138" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features v8</text>
+  <text x="200" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Weights only</text>
+  <rect x="140" y="82" width="120" height="100" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="150" y="92" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weights v7</text>
+  <rect x="150" y="138" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features v8</text>
+  <text x="330" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Whole bundle</text>
+  <rect x="270" y="82" width="120" height="100" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="280" y="92" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weights v7</text>
+  <rect x="280" y="138" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features v7</text>
+  <text x="70" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">matched, but bad</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">schema mismatch</text>
+  <text x="330" y="200" text-anchor="middle" font-size="11.5" fill="var(--accent)">matched, safe</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Store the input schema with each version, so that a</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mismatch fails loudly instead of silently.</text>
+</svg>
+```
+
 - **Version the signature with the model** — each registry version stores its input/output **schema (signature)**. Serving validates requests against the version's schema, so a mismatch fails loudly, not silently.
 - **Roll back the whole bundle, not just weights** — if v8 required a new feature `txn_velocity_5m`, rolling back to v7 must also revert any feature-pipeline changes v8 depended on. Package model + preprocessing together (see Model Packaging) so one rollback reverts both.
 - **Prefer additive, backward-compatible feature changes** — new features default-valued so old and new models can coexist during canary; avoids a hard cutover.
@@ -2756,6 +3772,39 @@ Promote the **same immutable version** through environments; never rebuild per e
 [prod]     promote v9 -> Production -> CD canary 5% -> ramp -> archive v8
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="The same model version v9 passes from dev to staging to prod with stricter gates each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One artifact, promoted through three environments</text>
+  <rect x="10" y="40" width="100" height="70" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dev</text>
+  <rect x="35" y="68" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="60.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <text x="60" y="128" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">train, register</text>
+  <rect x="150" y="40" width="100" height="70" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">staging</text>
+  <rect x="175" y="68" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,83.0 143.0,83.0"/>
+  <path d="M150.0,83.0L143.0,87.0L143.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="128" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">integration, shadow</text>
+  <rect x="290" y="40" width="100" height="70" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">prod</text>
+  <rect x="315" y="68" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v9</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,83.0 283.0,83.0"/>
+  <path d="M290.0,83.0L283.0,87.0L283.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="340" y="128" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">canary, ramp</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="130.0,140.0 130.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="270.0,140.0 270.0,90.0"/>
+  <text x="120" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">automated gate:</text>
+  <text x="120" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">metrics, slices</text>
+  <text x="285" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">human gate:</text>
+  <text x="285" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model card, compliance</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Build once: the bytes tested in staging are what ship.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never retrain or rebuild per environment.</text>
+</svg>
+```
+
 Principles:
 
 - **One artifact, many environments** — the exact bytes validated in staging are what ship to prod (build once, promote the reference). No per-env retraining.
@@ -2786,7 +3835,7 @@ registry version v8
 - **Config/environment** — hyperparameters, feature-set version, and pinned library versions / container digest (see Model Packaging).
 - **Model** — the registry version binds all of the above to the produced artifact via lineage.
 
-The payoff: "rebuild v8 bit-for-bit" is possible because the registry version records the exact inputs, and "what changed between v7 and v8" is a diff across these axes. Miss any axis and reproducibility silently breaks — a pinned code SHA with unversioned data still gives you a different model. Cross-references Data Versioning and Model Packaging & Reproducibility.
+The payoff: "rebuild v8" to equivalent performance is possible because the registry version records the exact inputs, and "what changed between v7 and v8" is a diff across these axes. Miss any axis and reproducibility silently breaks — a pinned code SHA with unversioned data still gives you a different model. Cross-references Data Versioning and Model Packaging & Reproducibility.
 
 ## Model Packaging & Reproducibility
 
@@ -2931,6 +3980,51 @@ train:  raw -> [fit+apply transform T] -> features -> model M
 serve:  raw -> [apply the SAME T]       -> features -> M   # must match exactly
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Training fits a transform and a model, and serving reuses both exactly as they were saved" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One transform, fitted once, used twice</text>
+  <text x="10" y="47" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Training</text>
+  <rect x="10" y="56" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw</text>
+  <rect x="98" y="56" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">transform</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,71.0 91.0,71.0"/>
+  <path d="M98.0,71.0L91.0,75.0L91.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="212" y="56" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,71.0 205.0,71.0"/>
+  <path d="M212.0,71.0L205.0,75.0L205.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="314" y="56" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,71.0 307.0,71.0"/>
+  <path d="M314.0,71.0L307.0,75.0L307.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="141" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Serving</text>
+  <rect x="10" y="150" width="58" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="39.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw</text>
+  <rect x="98" y="150" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">transform</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,165.0 91.0,165.0"/>
+  <path d="M98.0,165.0L91.0,169.0L91.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="212" y="150" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,165.0 205.0,165.0"/>
+  <path d="M212.0,165.0L205.0,169.0L205.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="314" y="150" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="352.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,165.0 307.0,165.0"/>
+  <path d="M314.0,165.0L307.0,169.0L307.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,86.0 140.0,143.0"/>
+  <path d="M140.0,150.0L136.0,143.0L144.0,143.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="352.0,86.0 352.0,143.0"/>
+  <path d="M352.0,150.0L348.0,143.0L356.0,143.0Z" fill="var(--accent)"/>
+  <text x="148" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fitted state:</text>
+  <text x="148" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mean, variance, vocabulary</text>
+  <text x="344" y="110" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">weights</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Accent parts ship as one artifact, so a rollback reverts both.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Refit the transform at serving and the inputs quietly differ.</text>
+</svg>
+```
+
 If preprocessing lives in a separate, independently-evolving service or a reimplementation:
 
 - A subtle divergence (different scaler stats, a changed bucket boundary, a reordered category encoding) produces **train/serve skew** — the model gets features shaped differently than it learned on, and quietly degrades.
@@ -2963,6 +4057,37 @@ EXPOSE 8080
 CMD ["python", "serve.py"]
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Docker image layers in build order; only the model layer and those after it rebuild when the model changes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New model version: which layers rebuild</text>
+  <rect x="14" y="32" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="50.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">FROM python:3.11-slim</text>
+  <rect x="14" y="65" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RUN apt-get: libgomp1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,60.0 117.0,65.0"/>
+  <rect x="14" y="98" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="116.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">COPY requirements.lock</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,93.0 117.0,98.0"/>
+  <rect x="14" y="131" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RUN pip install</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,126.0 117.0,131.0"/>
+  <rect x="14" y="164" width="206" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">COPY model/</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,159.0 117.0,164.0"/>
+  <rect x="14" y="197" width="206" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="215.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">COPY serve.py</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,192.0 117.0,197.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,32.0 236.0,159.0"/>
+  <text x="246" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">unchanged:</text>
+  <text x="246" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">taken from the cache</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,164.0 236.0,225.0"/>
+  <text x="246" y="191" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">model changed:</text>
+  <text x="246" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">rebuilt from here on</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Copy the model before the install step and every</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new model would reinstall all the dependencies.</text>
+</svg>
+```
+
 Principles:
 
 - **Pin everything** — a lockfile with exact versions (`torch==2.3.1`), and a fixed base image digest for real reproducibility (`python:3.11-slim@sha256:...`).
@@ -2986,6 +4111,26 @@ No — it's necessary but not sufficient. Pinning Python packages closes one gap
 
 ```
 requirements.txt (pinned) < lockfile (pinned + transitive + hashes) < container (+ OS/CUDA) < container + fixed data + seed
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Four steps from a pinned requirements file to a container with fixed data and seed, each freezing more" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each step freezes more of the stack</text>
+  <rect x="14" y="28" width="170" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="43" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">requirements.txt, pinned</text>
+  <text x="22" y="58" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">listed Python packages</text>
+  <rect x="14" y="70" width="222" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="85" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">lockfile</text>
+  <text x="22" y="100" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">+ transitive deps, hashes</text>
+  <rect x="14" y="112" width="290" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="22" y="127" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">container, by digest</text>
+  <text x="22" y="142" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">+ Python itself, OS libraries, CUDA</text>
+  <rect x="14" y="154" width="372" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="22" y="169" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">container, data and seed</text>
+  <text x="22" y="184" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">+ the inputs to training</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The container step is what gives reproducible inference.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bit-exact training may still need slower deterministic GPU ops.</text>
+</svg>
 ```
 
 So the honest answer: pin exact versions **via a lockfile**, wrap in a **container with a pinned base image**, and version data + model separately. That combination gets you reproducible *inference*; bit-exact *training* additionally needs seeding and possibly disabling GPU nondeterministic ops.
@@ -3069,6 +4214,56 @@ raw input -> preprocessing -> features -> model(weights) -> output
              ^^^^ most likely cause ^^^^          ^^ runtime numeric diff ^^
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Notebook and production pipelines side by side, compared at the feature vector" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same weights, different output: where to look</text>
+  <rect x="14" y="32" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same raw input</text>
+  <rect x="14" y="80" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">preprocessing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,62.0 74.0,73.0"/>
+  <path d="M74.0,80.0L70.0,73.0L78.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="128" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature vector</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,110.0 74.0,121.0"/>
+  <path d="M74.0,128.0L70.0,121.0L78.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="176" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same weights</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,158.0 74.0,169.0"/>
+  <path d="M74.0,176.0L70.0,169.0L78.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,206.0 74.0,215.0"/>
+  <path d="M74.0,222.0L70.0,215.0L78.0,215.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="74" y="236" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Notebook</text>
+  <rect x="266" y="32" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same raw input</text>
+  <rect x="266" y="80" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">preprocessing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,62.0 326.0,73.0"/>
+  <path d="M326.0,80.0L322.0,73.0L330.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="128" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature vector</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,110.0 326.0,121.0"/>
+  <path d="M326.0,128.0L322.0,121.0L330.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="176" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same weights</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,158.0 326.0,169.0"/>
+  <path d="M326.0,176.0L322.0,169.0L330.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,206.0 326.0,215.0"/>
+  <path d="M326.0,222.0L322.0,215.0L330.0,215.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="326" y="236" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="141.0,143.0 259.0,143.0"/>
+  <path d="M266.0,143.0L259.0,147.0L259.0,139.0Z" fill="var(--accent)"/>
+  <path d="M134.0,143.0L141.0,139.0L141.0,147.0Z" fill="var(--accent)"/>
+  <text x="200" y="135" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">1. diff these</text>
+  <text x="200" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">differ: the cause</text>
+  <text x="200" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is above</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">match: runtime,</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">conversion or</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hardware below</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Most often it is preprocessing that lives outside the artifact.</text>
+</svg>
+```
+
 - **Preprocessing skew (most common)** — serving applies a different transform: refit scaler instead of the training-time stats, different category encoding order, different imputation, or a feature computed differently. Compare the **feature vectors** notebook vs prod for the same raw input — they'll differ.
 - **Library version drift** — different numpy/sklearn/framework version changes numeric behaviour or defaults. Diff the pinned versions.
 - **Schema / dtype mismatch** — float32 vs float64, wrong column order, missing feature defaulted differently.
@@ -3098,6 +4293,44 @@ Where it lives: **experiment tracking** logs the run (params/metrics/versions), 
 ### Q14. Design a packaging strategy for a model that must survive a framework upgrade.
 
 Goal: bumping the training framework (or its libs) must not silently break or change the deployed model. Strategy:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two framework versions export to the same graph format, pass a golden test, and feed an unchanged serving runtime" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A stable interface absorbs the upgrade</text>
+  <rect x="10" y="48" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">framework v2</text>
+  <rect x="144" y="48" width="90" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ONNX graph</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,64.0 137.0,64.0"/>
+  <path d="M144.0,64.0L137.0,68.0L137.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="138" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">framework v3</text>
+  <rect x="144" y="138" width="90" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ONNX graph</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,154.0 137.0,154.0"/>
+  <path d="M144.0,154.0L137.0,158.0L137.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="62" y="113" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">upgrade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,118.0 62.0,131.0"/>
+  <path d="M62.0,138.0L58.0,131.0L66.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,80.0 62.0,101.0"/>
+  <rect x="294" y="48" width="96" height="122" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">serving</text>
+  <text x="342" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runtime</text>
+  <text x="342" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unchanged</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,64.0 287.0,64.0"/>
+  <path d="M294.0,64.0L287.0,68.0L287.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="234.0,154.0 287.0,154.0"/>
+  <path d="M294.0,154.0L287.0,158.0L287.0,150.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="189.0,87.0 189.0,131.0"/>
+  <path d="M189.0,138.0L185.0,131.0L193.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M189.0,80.0L193.0,87.0L185.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="197" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">same outputs</text>
+  <text x="197" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">within tol?</text>
+  <text x="264" y="190" text-anchor="middle" font-size="11.5" fill="var(--accent)">no match: does not ship</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="264.0,178.0 264.0,158.0"/>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The old artifact stays warm, so going back is a pointer move.</text>
+</svg>
+```
 
 - **Decouple serving from the training framework** — export to a **framework-independent format** (ONNX, or SavedModel/TorchScript) so the serving runtime doesn't depend on the exact training library. A PyTorch upgrade then can't break a running ONNX artifact.
 - **Version the artifact immutably** — each exported version is pinned in the registry; the running one is unaffected by any new training runs.
@@ -3273,6 +4506,33 @@ def test_txn_velocity_5m_excludes_future():
     assert txn_velocity_5m(events, now=120) == 30   # not 129
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Events at 0, 60 and 400 seconds; at time 120 the five minute window holds only the first two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the leakage test checks</text>
+  <rect x="22.0" y="56" width="180.0" height="66" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="10.0,122.0 385.0,122.0"/>
+  <path d="M392.0,122.0L385.0,126.0L385.0,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="76.0" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">5 minute window</text>
+  <circle cx="130.0" cy="94" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,107.0 130.0,122.0"/>
+  <text x="130.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0 s</text>
+  <circle cx="166.0" cy="94" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="166.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,107.0 166.0,122.0"/>
+  <text x="166.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">60 s</text>
+  <circle cx="370.0" cy="94" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="370.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,107.0 370.0,122.0"/>
+  <text x="370.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">400 s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="202.0,42.0 202.0,148.0"/>
+  <text x="202.0" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">now = 120 s</text>
+  <text x="370.0" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">future</text>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Correct answer: 10 + 20 = 30.</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Return 129 and the feature has read the future row.</text>
+</svg>
+```
+
 These tests are fast and deterministic (unlike model training), so run them on every commit as the first gate. They catch the bugs that would otherwise silently corrupt features and produce a subtly-wrong model — the failures hardest to spot downstream because the model still returns a plausible number.
 
 ### Q4. How do you validate incoming data in a pipeline, and with what tools?
@@ -3321,6 +4581,30 @@ Because an absolute threshold alone lets you ship a model that clears the bar bu
 gate:  AUC_candidate >= AUC_production - epsilon   (epsilon = tolerated noise)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="A quality scale with a floor and the live model; a candidate between them passes the floor but fails the no-regression gate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Good enough is not the same as no worse</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,112.0 383.0,112.0"/>
+  <path d="M390.0,112.0L383.0,116.0L383.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="392" y="103" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">eval metric</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,60.0 80.0,120.0"/>
+  <text x="80" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">absolute</text>
+  <text x="80" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">floor</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="235.0,60.0 235.0,120.0"/>
+  <text x="235" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">live model</text>
+  <text x="235" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">minus epsilon</text>
+  <circle cx="158" cy="112" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="300" cy="112" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="158" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">candidate A</text>
+  <text x="300" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">candidate B</text>
+  <text x="158" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clears the floor,</text>
+  <text x="158" y="151" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still blocked</text>
+  <text x="300" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">may promote</text>
+  <text x="200" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the second line, A would ship and users would</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">get a worse model. Epsilon allows for eval-set noise.</text>
+</svg>
+```
+
 Why it matters:
 
 - **Prevents silent backsliding** — data or code changes can produce a model that's "good enough" in absolute terms but a step down from prod. Users experience the regression even though the gate (naively) passed.
@@ -3338,6 +4622,42 @@ overall AUC: 0.90 -> 0.91   (looks like an improvement, gate passes)
   slice US:  0.92 -> 0.93
   slice DE:  0.88 -> 0.89
   slice mobile-new-users: 0.85 -> 0.71   <-- regressed hard, hidden by the average
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="AUC before and after for the overall set and three slices; three rise by 0.01 and mobile new users falls from 0.85 to 0.71" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The average rose, one slice fell</text>
+  <text x="8" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Overall</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,54.0 309.4,54.0"/>
+  <path d="M316.4,54.0L309.4,58.0L309.4,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,48.0 308.0,60.0"/>
+  <text x="324.4000000000001" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">+0.01</text>
+  <text x="8" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">US</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="324.8,88.0 326.2,88.0"/>
+  <path d="M333.2,88.0L326.2,92.0L326.2,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="324.8,82.0 324.8,94.0"/>
+  <text x="341.20000000000005" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">+0.01</text>
+  <text x="8" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">DE</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.2,122.0 292.6,122.0"/>
+  <path d="M299.6,122.0L292.6,126.0L292.6,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="291.2,116.0 291.2,128.0"/>
+  <text x="307.6" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">+0.01</text>
+  <text x="8" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mobile, new users</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="266.0,156.0 155.4,156.0"/>
+  <path d="M148.4,156.0L155.4,152.0L155.4,160.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,150.0 266.0,162.0"/>
+  <text x="274.0" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">-0.14</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,176.0 358.0,176.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,176.0 140.0,181.0"/>
+  <text x="140.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.70</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,176.0 224.0,181.0"/>
+  <text x="224.00000000000006" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.80</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,176.0 308.0,181.0"/>
+  <text x="308.00000000000006" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.90</text>
+  <text x="364" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">AUC</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tick: before. Arrow: after. Gate on the slices too,</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or the aggregate hides the group that got worse.</text>
+</svg>
 ```
 
 Reasons to slice:
@@ -3403,6 +4723,36 @@ git commit: "promote fraud-model to v9, canary 10%"
    -> full history: who changed what, when, revert = git revert
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A commit names a model version; a reconciler rolls it out from the registry" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Git holds the intent, stores hold the blobs</text>
+  <rect x="10" y="34" width="150" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="85" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Git</text>
+  <text x="85" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fraud-model: v9</text>
+  <text x="85" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">canary: 10%</text>
+  <text x="85" y="101" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">pipeline, config</text>
+  <rect x="202" y="52" width="86" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reconciler</text>
+  <rect x="326" y="52" width="66" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="359.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">live</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,71.0 195.0,71.0"/>
+  <path d="M202.0,71.0L195.0,75.0L195.0,67.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,71.0 319.0,71.0"/>
+  <path d="M326.0,71.0L319.0,75.0L319.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="245" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">desired vs live</text>
+  <rect x="10" y="148" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">registry, stores</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="85.0,108.0 85.0,141.0"/>
+  <path d="M85.0,148.0L81.0,141.0L89.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="93" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">digest only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,167.0 359.0,167.0 359.0,97.0"/>
+  <path d="M359.0,90.0L363.0,97.0L355.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="260" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the actual model files</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every change is a reviewed commit with an author and a date.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Undo is git revert: the reconciler rolls the old state back out.</text>
+</svg>
+```
+
 Why it fits ML: it gives an **audit trail** and **easy rollback** (revert the commit) for a system that can otherwise change opaquely, and it forces model/config changes through **review**. The nuance vs software GitOps: models and data are too big for git, so you commit **immutable references** to registry/data versions, keeping git the source of truth for *intent* while the registry/stores hold the *artifacts*. Cross-references Model Registry and Deployment Patterns.
 
 ### Q11. Why is Continuous Training dangerous, and how do you make it safe?
@@ -3422,6 +4772,49 @@ trigger -> data validation (schema+distribution) FAIL-> stop, alert
       -> integration test serving artifact
          -> canary (small %) with automated rollback on metric decay
             -> ramp only if healthy; else auto-rollback (registry pointer)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="An automated retrain passes data validation, model gates, an artifact test and a canary, each able to stop it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Continuous training, safe because of its gates</text>
+  <rect x="14" y="28" width="162" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="44.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trigger</text>
+  <rect x="14" y="62" width="162" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate the data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,52.0 95.0,55.0"/>
+  <path d="M95.0,62.0L91.0,55.0L99.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,74.0 205.0,74.0"/>
+  <path d="M212.0,74.0L205.0,78.0L205.0,70.0Z" fill="var(--accent)"/>
+  <text x="220" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fail: stop and alert</text>
+  <rect x="14" y="96" width="162" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">train</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,86.0 95.0,89.0"/>
+  <path d="M95.0,96.0L91.0,89.0L99.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="130" width="162" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">model gates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,120.0 95.0,123.0"/>
+  <path d="M95.0,130.0L91.0,123.0L99.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,142.0 205.0,142.0"/>
+  <path d="M212.0,142.0L205.0,146.0L205.0,138.0Z" fill="var(--accent)"/>
+  <text x="220" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fail: keep the champion</text>
+  <rect x="14" y="164" width="162" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="180.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">test serving artifact</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,154.0 95.0,157.0"/>
+  <path d="M95.0,164.0L91.0,157.0L99.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="198" width="162" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">canary, small %</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,188.0 95.0,191.0"/>
+  <path d="M95.0,198.0L91.0,191.0L99.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,210.0 205.0,210.0"/>
+  <path d="M212.0,210.0L205.0,214.0L205.0,206.0Z" fill="var(--accent)"/>
+  <text x="220" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">decay: automatic rollback</text>
+  <rect x="14" y="232" width="162" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="248.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ramp up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,222.0 95.0,225.0"/>
+  <path d="M95.0,232.0L91.0,225.0L99.0,225.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No human is in this loop, so the gates are the only brake.</text>
+  <text x="200" y="298" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">High-stakes models add a sign-off before promotion.</text>
+</svg>
 ```
 
 - **Validate the data before training** — never retrain on unvalidated input.
@@ -3618,6 +5011,30 @@ scheduled DAG (Airflow / Kubeflow):
 consumers (BI, CRM, downstream jobs) read the table
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The age of a daily batch score climbs from zero after each 2am run to 24 hours, then resets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A nightly score ages until the next run</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,44.0 44.0,160.0 388.0,160.0"/>
+  <text x="44" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">age of the score</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,63.2 53.2,54.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="53.2,160.0 163.6,54.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="53.2,54.4 53.2,160.0"/>
+  <text x="53.2" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2am run</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="163.6,160.0 274.0,54.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="163.6,54.4 163.6,160.0"/>
+  <text x="163.6" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2am run</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="274.0,160.0 375.2,63.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="274.0,54.4 274.0,160.0"/>
+  <text x="274.0" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2am run</text>
+  <text x="38" y="58.39999999999999" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">24 h</text>
+  <text x="38" y="164.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <circle cx="241.79999999999998" cy="85.19999999999999" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="232.79999999999998" y="81.19999999999999" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">evening</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Freshness is bounded by the schedule, not by the model.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If that age hurts, move to online or streaming.</text>
+</svg>
+```
+
 Properties you want: **idempotent** (re-running a day overwrites cleanly), each row tagged with model version + run timestamp for lineage, and validation on the output distribution before publish. The catch: freshness is bounded by the schedule — a score computed at 2am is stale by evening. If that staleness hurts, move to online/streaming.
 
 ### Q3. Explain blue-green deployment for models and its tradeoffs.
@@ -3644,6 +5061,36 @@ A canary routes a **small slice of live traffic** to the new model while the res
  1% ──► canary   (vN+1)  ──► compare metrics ──► promote or abort
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Traffic share to the new model rises 1, 5, 25, 50, 100 percent with a gate before each step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A canary ramps only through its gates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,158.0 384.0,158.0"/>
+  <rect x="24" y="156.9" width="48" height="1.1" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="48" y="150.9" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1%</text>
+  <rect x="100" y="152.5" width="48" height="5.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="124" y="146.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="86.0,126.0 86.0,176.0"/>
+  <text x="86" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gate</text>
+  <rect x="176" y="130.5" width="48" height="27.500000000000004" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200" y="124.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">25%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="162.0,126.0 162.0,176.0"/>
+  <text x="162" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gate</text>
+  <rect x="252" y="103.0" width="48" height="55.00000000000001" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="276" y="97.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="238.0,126.0 238.0,176.0"/>
+  <text x="238" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gate</text>
+  <rect x="328" y="47.999999999999986" width="48" height="110.00000000000001" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="352" y="41.999999999999986" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="314.0,126.0 314.0,176.0"/>
+  <text x="314" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gate</text>
+  <text x="24" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">share of live traffic</text>
+  <text x="24" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">on the new model</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each gate: errors, p99, score shift, quality vs champion</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Any regression: abort, and all traffic is on the champion.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Limits are written down before the ramp and checked by machine.</text>
+</svg>
+```
+
 Gates are the whole point. At each step, compare canary vs champion on: **operational** metrics (error rate, p99 latency, timeout/exception rate), **prediction-health** metrics (score distribution shift, null-feature rate, fallback rate), and where labels or a proxy are available, a **quality** metric on the canary slice. Define abort thresholds up front (e.g. error rate > champion + 0.5%, or p99 > budget) and automate the abort. Advantages: small **blast radius**, gradual exposure surfaces problems early. Costs: slower than blue-green, and you need per-cohort/per-version metric splitting to compare fairly. Canary is the default when you don't fully trust the new model's live behaviour.
 
 ### Q5. What is shadow (dark launch) deployment and what does it — and doesn't it — validate?
@@ -3654,6 +5101,39 @@ Shadow mode **mirrors real production traffic to the new model in parallel with 
 request ─┬─► champion (vN) ──► response to user
          └─► shadow   (vN+1) ─► logged, discarded
 compare champion vs shadow offline
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Each request goes to both models, but only the champion's answer reaches the user" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shadow: real traffic, no exposure</text>
+  <rect x="10" y="74" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">request</text>
+  <rect x="150" y="40" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">champion</text>
+  <rect x="150" y="110" width="104" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new model</text>
+  <rect x="310" y="40" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user</text>
+  <rect x="310" y="110" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="350.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">log only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,84.0 118.0,84.0 118.0,56.0 143.0,56.0"/>
+  <path d="M150.0,56.0L143.0,60.0L143.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="86.0,96.0 118.0,96.0 118.0,126.0 143.0,126.0"/>
+  <path d="M150.0,126.0L143.0,130.0L143.0,122.0Z" fill="var(--accent)"/>
+  <text x="70" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mirrored copy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,56.0 303.0,56.0"/>
+  <path d="M310.0,56.0L303.0,60.0L303.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="254.0,126.0 303.0,126.0"/>
+  <path d="M310.0,126.0L303.0,130.0L303.0,122.0Z" fill="var(--accent)"/>
+  <text x="350" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compare offline</text>
+  <rect x="10" y="164" width="184" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="183" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shows</text>
+  <text x="102" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">skew, latency, crashes</text>
+  <rect x="206" y="164" width="184" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="298" y="183" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cannot show</text>
+  <text x="298" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clicks, conversions</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No one acts on a shadow answer, so impact needs an A/B test.</text>
+</svg>
 ```
 
 What it validates: the new model runs on **real production inputs** at real volume — so it catches **train/serve skew**, feature-pipeline breakage, latency/throughput under real load, crashes, and gross prediction disagreement — all with **zero user risk**. What it does NOT validate: **business impact**. Because shadow outputs are never served, you can't measure whether the new model would drive more clicks/conversions/fewer frauds — there's no counterfactual outcome. So the pattern is: **shadow first** to prove the model is safe and skew-free, then **canary or A/B** to prove it's actually better. Shadow is also the cheapest way to build confidence before a high-stakes cutover.
@@ -3785,6 +5265,43 @@ Requirements: a **model registry** as source of truth for versions, **stable ver
 ### Q15. How do you handle deploying a model that requires new or changed input features?
 
 This is the dangerous case: the model *and its feature contract* change together, so deploying only the weights guarantees **train/serve skew**. Rules:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Model first reads nulls from the online store; features first means the store is filled, shadowed, then the model is activated" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Land the features before the model</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Model first</text>
+  <rect x="10" y="50" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new model</text>
+  <rect x="168" y="50" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">online store</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,66.0 161.0,66.0"/>
+  <path d="M168.0,66.0L161.0,70.0L161.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="141" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="272.0,66.0 301.0,66.0"/>
+  <path d="M308.0,66.0L301.0,70.0L301.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="314" y="63" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">null: feature</text>
+  <text x="314" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not there yet</text>
+  <text x="10" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Features first</text>
+  <rect x="10" y="122" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. backfill</text>
+  <text x="66" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">store filled,</text>
+  <text x="66" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pipeline healthy</text>
+  <rect x="144" y="122" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. shadow</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="122.0,138.0 137.0,138.0"/>
+  <path d="M144.0,138.0L137.0,142.0L137.0,134.0Z" fill="var(--accent)"/>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no value missing</text>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or different</text>
+  <rect x="278" y="122" width="112" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. flag on</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,138.0 271.0,138.0"/>
+  <path d="M278.0,138.0L271.0,142.0L271.0,134.0Z" fill="var(--accent)"/>
+  <text x="334" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model and its</text>
+  <text x="334" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">transform together</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Version the feature definitions with the model: roll back both,</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or old weights end up reading new features.</text>
+</svg>
+```
 
 - **Ship model + feature transform as one atomic artifact/version.** The preprocessing that produced training features must be the exact code that runs at serving. Never let the app compute features one way and training another.
 - **Land the features first.** New online features must be **backfilled and populated in the online store** (and their pipelines healthy) *before* the model that needs them goes live — otherwise the model reads nulls.
@@ -3954,6 +5471,44 @@ Considerations specific to models: **cold start is expensive** (loading multi-GB
 
 Scale-to-zero drops a service to **zero running replicas when it's idle**, so you pay nothing, and **cold-starts** a replica on the next request. Enabled by serverless serving layers (KServe/Knative, some managed endpoints).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Replicas drop to zero when idle; the next request waits for a cold start while later ones are fast" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scale to zero: the first caller waits</text>
+  <text x="10" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">requests</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,38.0 92.0,51.0"/>
+  <path d="M92.0,58.0L88.0,51.0L96.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,38.0 110.0,51.0"/>
+  <path d="M110.0,58.0L106.0,51.0L114.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,38.0 124.0,51.0"/>
+  <path d="M124.0,58.0L120.0,51.0L128.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,38.0 146.0,51.0"/>
+  <path d="M146.0,58.0L142.0,51.0L150.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258.0,38.0 258.0,51.0"/>
+  <path d="M258.0,58.0L254.0,51.0L262.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,38.0 338.0,51.0"/>
+  <path d="M338.0,58.0L334.0,51.0L342.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,38.0 352.0,51.0"/>
+  <path d="M352.0,58.0L348.0,51.0L356.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,38.0 370.0,51.0"/>
+  <path d="M370.0,58.0L366.0,51.0L374.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">replicas</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,84.0 190.0,84.0 190.0,120.0 326.0,120.0 326.0,84.0 388.0,84.0"/>
+  <text x="76" y="88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="76" y="124" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="224" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idle: free</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="258.0,62.0 258.0,142.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="326.0,124.0 326.0,142.0"/>
+  <rect x="258" y="142" width="68" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="292" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">cold start</text>
+  <text x="250" y="156" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">pull image, load weights</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,192.0 383.0,192.0"/>
+  <path d="M390.0,192.0L383.0,196.0L383.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="76" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fine for rarely used models that can wait once.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Wrong for an always-on path with a tight p99.</text>
+</svg>
+```
+
 Appropriate when: traffic is **intermittent or bursty**, the model is one of **many rarely-hit models** (dev/staging endpoints, long-tail per-tenant models), and callers can **tolerate a cold-start** on the first request after idle. Inappropriate when: the path is **latency-critical and always-on** (checkout fraud check) — the cold start (pull image + load multi-GB weights + warm GPU) can be seconds, blowing the p99 budget. Mitigations if you still want it: keep weights on fast local storage, use smaller/quantized models for faster load, keep a tiny warm pool (min 1) for hot models while zeroing cold ones, or pre-warm on a predictable schedule. The tradeoff is pure **cost vs cold-start latency**.
 
 ### Q6. In-app library vs sidecar vs central microservice — how do you decide where the model runs?
@@ -3993,11 +5548,74 @@ one GPU replica (Triton):
   model_B, model_C ... (loaded on demand, LRU-evicted)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="One GPU per model leaves most memory unused; one shared GPU holds a hot model and loads the others on demand" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many small models: pack them</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One GPU per model</text>
+  <rect x="10" y="50" width="88" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="15" y="55" width="28" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="29.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="70" y="78" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">unused</text>
+  <rect x="106" y="50" width="88" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="111" y="55" width="28" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="166" y="78" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">unused</text>
+  <rect x="202" y="50" width="88" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="207" y="55" width="28" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="262" y="78" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">unused</text>
+  <rect x="298" y="50" width="88" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="303" y="55" width="28" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="358" y="78" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">unused</text>
+  <text x="10" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One shared GPU</text>
+  <rect x="10" y="136" width="196" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="16" y="142" width="58" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="45.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="78" y="142" width="58" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="140" y="142" width="58" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="45" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hot, stays</text>
+  <rect x="300" y="142" width="58" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="329.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="293.0,160.0 213.0,160.0"/>
+  <path d="M206.0,160.0L213.0,156.0L213.0,164.0Z" fill="var(--accent)"/>
+  <path d="M300.0,160.0L293.0,164.0L293.0,156.0Z" fill="var(--accent)"/>
+  <text x="253" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load / evict</text>
+  <text x="329" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not loaded</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Better use of the hardware lowers cost per prediction.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price: a reload adds latency, and neighbours compete.</text>
+</svg>
+```
+
 Patterns: Triton's concurrent model instances, KServe/Seldon multi-model, or a model-mesh that routes a request to whichever replica currently has that model loaded. Watch-outs: **memory pressure** (can't fit all weights → eviction/cold-loads add latency), **noisy-neighbor** contention between models on one box, and per-model metrics/isolation. The payoff is dramatically better utilization and **cost per prediction** for fleets with many models.
 
 ### Q9. What health checks and readiness signals should a model server expose?
 
 Distinguish **liveness** (is the process alive — restart if not) from **readiness** (can it serve traffic *right now* — route to it only if yes). For a model server, readiness has a twist: the process can be up while **weights are still loading**, so readiness must gate on model-loaded.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A replica's process starts first, then weights load, a dummy inference runs, and only then does it take traffic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alive is not yet ready</text>
+  <text x="110" y="47" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">process alive</text>
+  <rect x="120" y="34" width="264" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="110" y="76" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">loading weights</text>
+  <rect x="126" y="63" width="120" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="110" y="105" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">dummy inference</text>
+  <rect x="246" y="92" width="38" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="110" y="134" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">ready</text>
+  <rect x="284" y="121" width="100" height="18" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="110" y="163" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">gets traffic</text>
+  <rect x="290" y="150" width="94" height="18" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="284.0,28.0 284.0,178.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,186.0 381.0,186.0"/>
+  <path d="M388.0,186.0L381.0,190.0L381.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="112" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Route on alive alone and requests hit a half-loaded replica.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A startup window stops liveness killing it while it loads.</text>
+</svg>
+```
 
 - **Liveness** — process responds; restart on hang/deadlock.
 - **Readiness** — model is **loaded into memory/GPU and warmed** (a dummy inference has succeeded); only then does the load balancer send traffic. This prevents routing to a replica that would 500 or time out while loading multi-GB weights.
@@ -4018,6 +5636,33 @@ Versioned endpoints make **which model is serving** explicit and addressable, wh
 ```text
 /v1/models/fraud-model/versions/12:predict   # pin to v12
 /v1/models/fraud-model:predict                # alias -> current prod
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="An alias points at the live version and can be moved to a prior one, while a pinned path always reaches version 12" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Callers use an alias, rollback moves it</text>
+  <rect x="10" y="48" width="172" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96" y="65" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alias</text>
+  <text x="96" y="81" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fraud-model:predict</text>
+  <rect x="10" y="130" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96" y="147" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pinned</text>
+  <text x="96" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">versions/12:predict</text>
+  <rect x="286" y="48" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">prior version</text>
+  <rect x="286" y="130" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v12</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,150.0 279.0,150.0"/>
+  <path d="M286.0,150.0L279.0,154.0L279.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="182.0,80.0 279.9,134.6"/>
+  <path d="M286.0,138.0L277.9,138.1L281.8,131.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="182.0,64.0 279.0,64.0"/>
+  <path d="M286.0,64.0L279.0,68.0L279.0,60.0Z" fill="var(--accent)"/>
+  <text x="234" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">rollback</text>
+  <text x="252" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">today</text>
+  <text x="338" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live today</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing is rebuilt and no caller changes: only the pointer.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Logs record the exact version, so a prediction can be replayed.</text>
+</svg>
 ```
 
 Uses: **rollback** re-points the alias to a prior version instantly; **canary/A-B** routes a traffic slice to a specific version while the alias stays on the champion; **debugging** — logs record the exact version that produced a prediction, so you can reproduce it. Servers like TF Serving and Triton do version management natively (serve multiple versions, configurable version policy). Keep the *contract* stable across versions where possible (same request/response schema); when the input schema changes, that's effectively a new endpoint/major version so callers don't break. Never let "latest" silently swap the model under callers without a rollout mechanism.
@@ -4245,6 +5890,71 @@ All three make inference cheaper/faster; they work differently and trade accurac
 | **Distillation** | train a small "student" to mimic a big "teacher" | much cheaper/faster model, keeps most quality | needs a training run; some quality loss |
 | **Pruning** | remove low-importance weights/structures | smaller, faster (esp. structured pruning) | unstructured pruning needs sparse-HW support to pay off; accuracy risk |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Quantization uses fewer bits per weight, distillation trains a small model to copy a big one, pruning removes weights" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three ways to shrink a model</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Quantization: fewer bits per weight</text>
+  <rect x="62" y="50" width="128" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="54" y="60" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">FP32</text>
+  <rect x="62" y="67" width="64" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="54" y="77" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">FP16</text>
+  <rect x="62" y="84" width="32" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="54" y="94" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">INT8</text>
+  <text x="206" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cheapest to try first</text>
+  <text x="10" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Distillation: a small model copies a big one</text>
+  <rect x="14" y="136" width="104" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">teacher</text>
+  <rect x="190" y="144" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="225.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">student</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,158.0 183.0,158.0"/>
+  <path d="M190.0,158.0L183.0,162.0L183.0,154.0Z" fill="var(--accent)"/>
+  <text x="154" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mimic</text>
+  <text x="270" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">needs a training run</text>
+  <text x="10" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pruning: drop the weights that matter least</text>
+  <rect x="14" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="14" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="14" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="31" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="31" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="31" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="48" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="48" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="48" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="65" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="65" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="65" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="82" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="82" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="82" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="99" y="216" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="99" y="230" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="99" y="244" width="13" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="166" y="216" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="166" y="230" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="166" y="244" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="183" y="216" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="183" y="230" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="183" y="244" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="200" y="216" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="200" y="230" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="200" y="244" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="217" y="216" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="217" y="230" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="217" y="244" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="234" y="216" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="234" y="230" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="234" y="244" width="13" height="10" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="251" y="216" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="251" y="230" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="251" y="244" width="13" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,235.0 155.0,235.0"/>
+  <path d="M162.0,235.0L155.0,239.0L155.0,231.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="276" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">whole channels, so</text>
+  <text x="276" y="248" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">real hardware gains</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">They stack: distill, then quantize. Recheck accuracy after.</text>
+</svg>
+```
+
 When to reach for each: **quantization** first — cheapest to apply (often post-training), big wins on INT8-capable hardware, minimal accuracy hit; use **QAT** (quantization-aware training) if post-training quant loses too much. **Distillation** when you want a permanently smaller/cheaper architecture and can afford a training run — great for shipping a heavy model's quality on cheap hardware. **Pruning** to slim a model, most effective as *structured* pruning (whole channels/heads) that real hardware speeds up. They **compose** (distill, then quantize the student, then run via TensorRT). Always **re-validate accuracy** on your eval set after optimization — the point is meeting the SLO/cost target without falling below the quality bar.
 
 ### Q5. What do ONNX Runtime and TensorRT do, and where do they fit?
@@ -4279,6 +5989,33 @@ p99 budget: 50ms end-to-end
   headroom .................. ~7ms
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A waterfall of 5 ms network, 15 ms feature fetch, 3 ms preprocess, 20 ms inference and 7 ms headroom" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where a 50 ms p99 budget goes</text>
+  <text x="126" y="46" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Network in/out</text>
+  <rect x="136.0" y="32" width="23.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="165.0" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5 ms</text>
+  <text x="126" y="74" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Feature fetch</text>
+  <rect x="159.0" y="60" width="69.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="234.0" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">15 ms</text>
+  <text x="126" y="102" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Preprocess</text>
+  <rect x="228.0" y="88" width="13.799999999999999" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="247.8" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3 ms</text>
+  <text x="126" y="130" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Inference</text>
+  <rect x="241.8" y="116" width="92.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="235.8" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">20 ms</text>
+  <text x="126" y="158" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Headroom</text>
+  <rect x="333.79999999999995" y="144" width="32.199999999999996" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="327.79999999999995" y="158" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">7 ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="366.0,26.0 366.0,178.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,178.0 366.0,178.0"/>
+  <text x="136.0" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="366.0" y="192" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50 ms</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cache the fetch; batch and quantize the inference. Measure</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each part under load, because queueing eats the headroom.</text>
+</svg>
+```
+
 Rules: **optimize the tail, not the mean** — p99 is what users and upstream timeouts feel; a great p50 with a bad p99 fails the SLO. Watch that **batching adds tail latency** (queue-delay), so tune it against p99. Instrument each segment separately so you know *where* the budget is being spent (commonly feature-fetch or an under-optimized model, not the framework). Add **timeouts + graceful fallbacks** per hop so one slow dependency doesn't blow the whole budget. And **load-test at target QPS** — latency under load (with queueing) is the real number, not latency on an idle box.
 
 ### Q8. How do load balancing and horizontal autoscaling affect serving latency and cost?
@@ -4307,6 +6044,25 @@ where predictions_per_hour = QPS_served * 3600
 
 Example: 4 GPU replicas at $1.00/hr serving 2,000 QPS →
 predictions/hr = 2000*3600 = 7.2M; cost/hr = $4.00; cost per 1k = 1000*4/7,200,000 ≈ **$0.00056**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Cost per thousand predictions falls as one over QPS for four replicas at one dollar an hour" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same GPUs, more traffic, cheaper predictions</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,46.0 50.0,178.0 388.0,178.0"/>
+  <text x="50" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost per 1k predictions</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M77.2,53.8C78.0,56.9 80.4,67.0 82.0,72.4C83.6,77.8 85.2,82.2 86.8,86.2C88.4,90.3 90.0,93.6 91.6,96.8C93.2,100.0 94.8,102.7 96.4,105.2C98.0,107.7 99.6,109.9 101.2,112.0C102.8,114.1 104.4,115.9 106.0,117.7C107.6,119.4 109.2,121.0 110.8,122.4C112.4,123.9 114.0,125.2 115.6,126.5C117.2,127.8 118.8,128.9 120.4,130.0C122.0,131.1 123.6,132.1 125.2,133.1C126.8,134.0 128.4,134.9 130.0,135.8C131.6,136.6 133.2,137.4 134.8,138.2C136.4,138.9 138.0,139.6 139.6,140.3C141.2,141.0 142.8,141.6 144.4,142.2C146.0,142.8 147.6,143.4 149.2,143.9C150.8,144.5 152.4,145.0 154.0,145.5C155.6,146.0 157.2,146.5 158.8,147.0C160.4,147.4 162.0,147.8 163.6,148.3C165.2,148.7 166.8,149.1 168.4,149.5C170.0,149.9 171.6,150.2 173.2,150.6C174.8,150.9 176.4,151.3 178.0,151.6C179.6,151.9 181.2,152.3 182.8,152.6C184.4,152.9 186.0,153.2 187.6,153.5C189.2,153.7 190.8,154.0 192.4,154.3C194.0,154.5 195.6,154.8 197.2,155.1C198.8,155.3 200.4,155.5 202.0,155.8C203.6,156.0 205.2,156.2 206.8,156.5C208.4,156.7 210.0,156.9 211.6,157.1C213.2,157.3 214.8,157.5 216.4,157.7C218.0,157.9 219.6,158.1 221.2,158.3C222.8,158.5 224.4,158.6 226.0,158.8C227.6,159.0 229.2,159.2 230.8,159.3C232.4,159.5 234.0,159.6 235.6,159.8C237.2,160.0 238.8,160.1 240.4,160.3C242.0,160.4 243.6,160.6 245.2,160.7C246.8,160.8 248.4,161.0 250.0,161.1C251.6,161.2 253.2,161.4 254.8,161.5C256.4,161.6 258.0,161.8 259.6,161.9C261.2,162.0 262.8,162.1 264.4,162.2C266.0,162.4 267.6,162.5 269.2,162.6C270.8,162.7 272.4,162.8 274.0,162.9C275.6,163.0 277.2,163.1 278.8,163.2C280.4,163.3 282.0,163.4 283.6,163.5C285.2,163.6 286.8,163.7 288.4,163.8C290.0,163.9 291.6,164.0 293.2,164.1C294.8,164.2 296.4,164.3 298.0,164.4C299.6,164.5 301.2,164.6 302.8,164.6C304.4,164.7 306.0,164.8 307.6,164.9C309.2,165.0 310.8,165.0 312.4,165.1C314.0,165.2 315.6,165.3 317.2,165.4C318.8,165.4 320.4,165.5 322.0,165.6C323.6,165.7 325.2,165.7 326.8,165.8C328.4,165.9 330.0,165.9 331.6,166.0C333.2,166.1 334.8,166.1 336.4,166.2C338.0,166.3 339.6,166.3 341.2,166.4C342.8,166.5 344.4,166.5 346.0,166.6C347.6,166.7 349.2,166.7 350.8,166.8C352.4,166.8 354.0,166.9 355.6,166.9C357.2,167.0 358.8,167.1 360.4,167.1C362.0,167.2 363.6,167.2 365.2,167.3C366.8,167.3 369.2,167.4 370.0,167.4"/>
+  <circle cx="82.0" cy="72.44444444444444" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="92.0" y="74.44444444444444" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">$0.0056</text>
+  <text x="82.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">200 QPS</text>
+  <circle cx="370.0" cy="167.44444444444446" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="356.0" y="155.44444444444446" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$0.00056</text>
+  <text x="370.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2,000 QPS</text>
+  <text x="210.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic served</text>
+  <text x="148.0" y="74.44444444444444" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">underfed: 10x more each</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 replicas at $1.00/hr cost $4.00/hr at either load,</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the unit price depends on how busy they are.</text>
+</svg>
+```
 
 Drivers and levers:
 - **Utilization** — an underfed GPU serving 200 QPS instead of 2,000 costs **10x more per prediction**. Batching, multi-model serving, and autoscaling-to-load raise it.
@@ -4339,7 +6095,29 @@ fan-out: a page makes 5 model calls; P(all fast) = (0.99)^5 ≈ 95%
   -> ~5% of page loads hit a p99-slow call even at "1% slow"
 ```
 
-Upstream **timeouts** fire on tail latency, not averages — a 50ms timeout with a 20ms mean but 200ms p99 sheds 1% of traffic as errors. So SLOs are written at **p99 (and p99.9 for critical paths)**, and optimization targets the tail: control queueing, cap batch-queue-delay, add timeouts+fallbacks, and eliminate GC/cold-start/contention spikes. Reporting a good average while the tail is bad is one of the classic junior mistakes this question screens for.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Share of pages with at least one slow call for 1, 5, 10 and 20 calls per page" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fan-out turns a 1% tail into a common one</text>
+  <text x="14" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pages that hit at least one slow call</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,168.0 376.0,168.0"/>
+  <rect x="46" y="162.6" width="52" height="5.400000000000005" fill="currentColor" fill-opacity="0.3"/>
+  <text x="72" y="156.6" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1%</text>
+  <text x="72" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="130" y="141.53462694599995" width="52" height="26.46537305400005" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="156" y="135.53462694599995" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4.9%</text>
+  <text x="156" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="214" y="116.36632050475438" width="52" height="51.63367949524562" fill="currentColor" fill-opacity="0.3"/>
+  <text x="240" y="110.36632050475438" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9.6%</text>
+  <text x="240" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="298" y="69.6697463025046" width="52" height="98.3302536974954" fill="currentColor" fill-opacity="0.3"/>
+  <text x="324" y="63.669746302504606" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">18.2%</text>
+  <text x="324" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model calls on the page, each slow 1% of the time</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Five calls: 1 - 0.99^5, about 5%. Assumes independent calls.</text>
+</svg>
+```
+
+Upstream **timeouts** fire on tail latency, not averages — a 50ms timeout with a 20ms mean but 200ms p99 sheds at least 1% of traffic as errors. So SLOs are written at **p99 (and p99.9 for critical paths)**, and optimization targets the tail: control queueing, cap batch-queue-delay, add timeouts+fallbacks, and eliminate GC/cold-start/contention spikes. Reporting a good average while the tail is bad is one of the classic junior mistakes this question screens for.
 
 ### Q12. When does batching hurt more than it helps, and how do you tune it?
 
@@ -4348,6 +6126,41 @@ Batching is a **throughput optimization that costs latency**, so it hurts when l
 - **Ultra-low-latency budgets** — if p99 is single-digit ms (HFT-style, tight interactive paths), the queue-delay to form a batch eats the whole budget; serve small or singleton batches.
 - **Low QPS** — not enough concurrent requests to fill a batch, so you just wait out `max_queue_delay` and add latency for no throughput gain. Batching pays off under **high concurrency**.
 - **CPU serving** — the throughput win is smaller than on a GPU, so the latency cost may not be worth it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Under high load a batch fills before the delay ends; at low load one request waits the full delay and runs alone" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Batching pays only if the batch fills</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Many requests at once</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,86.0 383.0,86.0"/>
+  <path d="M390.0,86.0L383.0,90.0L383.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="24" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="34" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="42" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="52" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="60" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="70" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="80" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="88" cy="70" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="204.0,52.0 204.0,96.0"/>
+  <rect x="100" y="56" width="100" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">batch of 8</text>
+  <text x="212" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">full early, runs early</text>
+  <text x="204" y="109" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">max queue delay ends</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Few requests</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,176.0 383.0,176.0"/>
+  <path d="M390.0,176.0L383.0,180.0L383.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="24" cy="160" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="204.0,142.0 204.0,186.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="32.0,160.0 197.0,160.0"/>
+  <path d="M204.0,160.0L197.0,164.0L197.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="118" y="153" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waiting for nobody</text>
+  <rect x="204" y="146" width="100" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="254.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">batch of 1</text>
+  <text x="204" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">max queue delay ends</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Low load: the wait is added and no throughput is gained.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Set the delay from the room left under the p99 budget.</text>
+</svg>
+```
 
 Tuning knobs: **`max_batch_size`** (cap it to bound worst-case latency and fit memory) and **`max_queue_delay`** (how long to wait to fill — set from your p99 headroom; e.g. 2ms if budget is generous, ~0 if tight). Adaptive batching helps by shrinking batches automatically at low load. The method: pick the batch/delay that **maximizes throughput subject to p99 ≤ budget**, verified under realistic load — never set a big fixed batch on a latency-critical low-QPS path.
 
@@ -4547,6 +6360,36 @@ streaming: [event log] --Flink------> [online store] --lookup--> serve
 on-demand: [request payload] --------compute at serve time----> serve
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Batch and streaming both write to the online store, which serving looks up; on-demand features are computed at serve time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three routes for a feature to reach the model</text>
+  <rect x="10" y="38" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">warehouse</text>
+  <rect x="10" y="92" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">event log</text>
+  <rect x="10" y="152" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">request</text>
+  <rect x="196" y="58" width="96" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">online store</text>
+  <rect x="326" y="58" width="66" height="126" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="359.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">serve</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,54.0 166.0,54.0 166.0,70.0 189.0,70.0"/>
+  <path d="M196.0,70.0L189.0,74.0L189.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,108.0 166.0,108.0 166.0,92.0 189.0,92.0"/>
+  <path d="M196.0,92.0L189.0,96.0L189.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="292.0,81.0 319.0,81.0"/>
+  <path d="M326.0,81.0L319.0,85.0L319.0,77.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,168.0 319.0,168.0"/>
+  <path d="M326.0,168.0L319.0,172.0L319.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nightly</text>
+  <text x="131" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Flink</text>
+  <text x="244" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one key lookup</text>
+  <text x="212" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">computed while the user waits</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Streaming adds freshness upstream, so serving stays a lookup.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Compute on demand only what needs the request itself.</text>
+</svg>
+```
+
 Rule of thumb: **start with batch; promote a feature to streaming only when staleness demonstrably hurts the metric.** Streaming is a real operational commitment (a running job that can lag, backfill pain, watermark tuning), so don't pay for it on slow signals. And keep the *definition* identical across batch and streaming to avoid train/serve skew — ideally one feature definition that both pipelines execute.
 
 ### Q5. The feature fetch dominates your latency budget. How do you cut it?
@@ -4610,6 +6453,44 @@ feature fetch
      3. drop the model, serve a simpler fallback model
      4. serve a business-rule default (e.g. "not fraud, review")
   -> ALWAYS: emit a metric (degraded=true, reason=timeout)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Four fallbacks from the last good cached value down to a business rule, all recorded as degraded" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The fetch timed out: step down, do not fail</text>
+  <text x="14" y="38" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature fetch hits its timeout</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="26.0,43.0 26.0,51.0"/>
+  <path d="M26.0,58.0L22.0,51.0L30.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="58" width="190" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. last good cached value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="204.0,72.0 319.0,72.0"/>
+  <path d="M326.0,72.0L319.0,76.0L319.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="92" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. default or mean value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="27.0,86.0 27.0,106.0 33.0,106.0"/>
+  <path d="M40.0,106.0L33.0,110.0L33.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="230.0,106.0 319.0,106.0"/>
+  <path d="M326.0,106.0L319.0,110.0L319.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="66" y="126" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. simpler fallback model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,120.0 53.0,140.0 59.0,140.0"/>
+  <path d="M66.0,140.0L59.0,144.0L59.0,136.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,140.0 319.0,140.0"/>
+  <path d="M326.0,140.0L319.0,144.0L319.0,136.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="92" y="160" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="187.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4. business-rule default</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,154.0 79.0,174.0 85.0,174.0"/>
+  <path d="M92.0,174.0L85.0,178.0L85.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="282.0,174.0 319.0,174.0"/>
+  <path d="M326.0,174.0L319.0,178.0L319.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="326" y="58" width="66" height="130" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="359" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">count</text>
+  <text x="359" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">it as</text>
+  <text x="359" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">degraded</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lower steps give a worse answer, but still in time.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A retry rarely fits the budget. An uncounted fallback is the</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dangerous one: every reply is a 200 and quality slips.</text>
+</svg>
 ```
 
 Principles:
@@ -4676,6 +6557,35 @@ request (user_id, context)
 top-K response
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="A catalog of millions is cut to about 500 by nearest neighbour search, hydrated, ranked, and trimmed to the top K" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Narrow cheaply, then rank a few</text>
+  <rect x="10" y="28" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">catalog: millions of items</text>
+  <rect x="10.0" y="71" width="230" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="88.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">~500 candidates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,54.0 125.0,64.0"/>
+  <path d="M125.0,71.0L121.0,64.0L129.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="88" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">ANN search: 5-10 ms</text>
+  <rect x="10.0" y="114" width="230" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">features for all 500</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,97.0 125.0,107.0"/>
+  <path d="M125.0,114.0L121.0,107.0L129.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="131" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">one multi-get: 10-20 ms</text>
+  <rect x="10.0" y="157" width="230" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ranked by the heavy model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,140.0 125.0,150.0"/>
+  <path d="M125.0,157.0L121.0,150.0L129.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="174" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">ranking: 10-20 ms</text>
+  <rect x="80.0" y="200" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="217.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">top K</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,183.0 125.0,193.0"/>
+  <path d="M125.0,200.0L121.0,193.0L129.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The three timed stages add up to 25-50 ms of the 100 ms budget.</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Scoring every item with the heavy model would never fit.</text>
+</svg>
+```
+
 Design decisions:
 
 - **Two stages** because you cannot score millions of items per request. ANN narrows to hundreds cheaply; the expensive ranker only touches the shortlist.
@@ -4708,6 +6618,47 @@ Key mechanics an interviewer wants to hear:
 - **Exactly-once / idempotent upserts** — so a replay or failure doesn't double-count and corrupt the feature.
 - **Write-through to the online store** — the job's output *is* the online feature; serving never touches Kafka on the hot path.
 - **Consistency with batch/training** — the same feature definition should populate the offline store for training (via the same logic or a backfill), or you reintroduce train/serve skew.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Events on an event-time axis joined to their arrival times; a late event still belongs to its window, which closes at the watermark" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Count events by when they happened</text>
+  <rect x="96" y="44" width="160" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="176" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">5 minute window</text>
+  <text x="10" y="65" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">happened</text>
+  <text x="10" y="165" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">arrived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,78.0 383.0,78.0"/>
+  <path d="M390.0,78.0L383.0,82.0L383.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,150.0 383.0,150.0"/>
+  <path d="M390.0,150.0L383.0,154.0L383.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="112" cy="66" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,72.0 121.0,137.1"/>
+  <path d="M122.0,144.0L117.1,137.6L125.0,136.5Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="122" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="150" cy="66" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,72.0 160.8,137.1"/>
+  <path d="M162.0,144.0L156.9,137.8L164.8,136.4Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="162" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="188" cy="66" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="188.0,72.0 198.8,137.1"/>
+  <path d="M200.0,144.0L194.9,137.8L202.8,136.4Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="232" cy="66" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="232.0,72.0 302.9,139.2"/>
+  <path d="M308.0,144.0L300.2,142.1L305.7,136.3Z" fill="var(--accent)"/>
+  <circle cx="308" cy="160" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="284" cy="66" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,72.0 291.2,137.0"/>
+  <path d="M292.0,144.0L287.3,137.5L295.2,136.6Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="292" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">late event</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,128.0 340.0,174.0"/>
+  <text x="340" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">watermark passes:</text>
+  <text x="340" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">window closes</text>
+  <text x="176" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">count for the window: 4</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Counting by arrival would drop the late one from its window.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative timings.</text>
+</svg>
+```
 
 The payoff: **the serving path reads a seconds-fresh aggregate with a single key lookup**; all the windowing/late-data complexity is absorbed by the streaming job off the hot path. Cross-references the Data Engineering primer's stream-processing coverage — don't rebuild it here.
 
@@ -4863,6 +6814,29 @@ operational  -----  service is down/slow        instant, loud (pages)
 ML-specific  -----  model is silently wrong      slow, quiet (proxies)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="A service that is down is caught by operations; a service that is up with a wrong model is only caught by ML monitoring" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two failure classes, two monitors</text>
+  <text x="168" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">model right</text>
+  <text x="314" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">model wrong</text>
+  <text x="10" y="84" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">service</text>
+  <text x="10" y="99" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">up</text>
+  <text x="10" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">service</text>
+  <text x="10" y="169" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">down</text>
+  <rect x="98" y="54" width="140" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="168.0" y="89.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">healthy</text>
+  <rect x="244" y="54" width="146" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="317" y="73" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">silent</text>
+  <text x="317" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ops stays green, only</text>
+  <text x="317" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ML monitoring sees it</text>
+  <rect x="98" y="124" width="292" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244" y="150" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loud</text>
+  <text x="244" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">errors and latency page the on-call</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With operational metrics alone, the accent cell</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looks exactly like the healthy one.</text>
+</svg>
+```
+
 You need **both** because they cover **non-overlapping failure classes**. A model can have perfect latency and zero errors while quietly destroying the business metric (ops green, ML red). Conversely a healthy model behind a saturated service helps no one (ML fine, ops red). The classic mistake is shipping only the operational layer — treating the model like any web service — and being blind to the entire category of failures unique to ML: the ones where the system keeps returning well-formed, confident, wrong answers.
 
 ### Q2. What does "the model is down vs the model is wrong" mean, and why does it matter?
@@ -4980,6 +6954,34 @@ You separate "measure the truth eventually" from "get a signal now."
 - **Build a delayed-label join pipeline** — persist every prediction with an id; when the outcome lands (a chargeback, a default, a renewal), join it back and compute accuracy/AUC/precision *retroactively*, backfilling the quality dashboard as of the prediction date.
 - Accept that the quality metric **lags**; it confirms what proxies warned about, it doesn't provide early warning.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A prediction is logged with an id; weeks later the outcome joins on that id and fills in quality for the original date" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Join the label back when it lands</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,140.0 383.0,140.0"/>
+  <path d="M390.0,140.0L383.0,144.0L383.0,136.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="388" y="156" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <rect x="14" y="84" width="118" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">prediction, id</text>
+  <rect x="262" y="84" width="118" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">label, same id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,122.0 73.0,140.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="321.0,122.0 321.0,140.0"/>
+  <text x="73" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">today</text>
+  <text x="321" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">later</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="321.0,84.0 321.0,50.0 73.0,50.0 73.0,77.0"/>
+  <path d="M73.0,84.0L69.0,77.0L77.0,77.0Z" fill="var(--accent)"/>
+  <text x="197" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">true quality, dated to the prediction</text>
+  <rect x="134" y="168" width="186" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="227.0" y="186.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">drift, prediction shift, KPI</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="134.0,182.0 73.0,182.0 73.0,162.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="320.0,182.0 369.0,182.0"/>
+  <path d="M376.0,182.0L369.0,186.0L369.0,178.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="227" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">proxies cover the gap</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The label confirms, it does not warn. Labels only on items the</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model chose to show make the estimate biased.</text>
+</svg>
+```
+
 **When labels never explicitly arrive** (was this recommendation "good"?):
 - **Use implicit feedback as a proxy label** — a click, dwell time, add-to-cart, or lack of a return stands in for "correct." Cheap and fast but biased (you only see feedback on what you showed).
 - **Sampled human labeling** — send a sample to labelers for a partial but faster accuracy read.
@@ -5085,6 +7087,32 @@ The one-line answer: **the operational layer is the same; the difference is that
 
 **What it buys you — a real-time, label-free early warning.** You track the distribution of the model's *outputs* over time (mean score, class/positive rate, score histogram) against a baseline. Because it needs **no labels**, it's one of the few model-health signals you get *instantly*. A sudden move — the fraud model flagging 8% of traffic when it historically flagged 1%, or a regression model's mean sliding — tells you *something changed* right now: an input pipeline broke, the population shifted, or an upstream feature went null. It's cheap, immediate, and catches a large fraction of silent failures well before labels could.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Daily share of traffic flagged as fraud sits at 1 percent and then jumps to 8 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A smoke detector that needs no labels</text>
+  <text x="14" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic flagged as fraud, per day</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,160.0 384.0,160.0"/>
+  <rect x="44" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="72" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="100" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="128" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="156" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="184" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="212" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="240" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="268" y="148" width="20" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="296" y="64" width="20" height="96" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="324" y="64" width="20" height="96" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="352" y="64" width="20" height="96" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="166" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">usually 1%</text>
+  <text x="286" y="88" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">8%</text>
+  <text x="286" y="104" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">investigate</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Broken input, new population, or fraud really rose?</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The shift says that something moved, not what or whether it is</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wrong. Feature monitoring localizes it, labels confirm it.</text>
+</svg>
+```
+
 **Its limits:**
 
 - **It's a proxy, not proof.** A shifted output distribution says "investigate," not "the model is wrong." The shift might be *correct* — maybe fraud genuinely spiked. And accuracy can degrade with the output distribution looking unchanged.
@@ -5124,6 +7152,32 @@ Threshold-setting is a precision/recall tradeoff on your *alerts*: too tight and
 
 - **Baseline from history, not guesses.** Compute normal variation from historical data (per feature, per prediction metric) and set thresholds in terms of that spread (e.g. N sigma, or an established band), not arbitrary constants.
 - **Use accepted rules of thumb where they exist.** For drift, the **PSI** bands (< 0.1 no significant shift, 0.1-0.25 moderate/watch, > 0.25 significant/act) give a defensible starting line; tune from there.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="A PSI scale with no significant shift below 0.1, watch from 0.1 to 0.25, and act above 0.25" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PSI bands: tie each one to an action</text>
+  <rect x="20" y="56" width="100.0" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="75" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no significant</text>
+  <text x="70.0" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shift</text>
+  <rect x="120.0" y="56" width="150.0" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">moderate</text>
+  <text x="195.0" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">watch: log it</text>
+  <text x="195.0" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or open a ticket</text>
+  <rect x="270.0" y="56" width="120.0" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">significant</text>
+  <text x="330.0" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">act: page or</text>
+  <text x="330.0" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trigger retraining</text>
+  <text x="20" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">PSI against the reference baseline</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,100.0 20.0,107.0"/>
+  <text x="20" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,100.0 120.0,107.0"/>
+  <text x="120.0" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0.1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,100.0 270.0,107.0"/>
+  <text x="270.0" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0.25</text>
+  <text x="200" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Require the shift to last a window, not one noisy bucket,</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then tune: these bands are only a starting line.</text>
+</svg>
+```
+
 - **Tier severity to action.** "Watch" (log/ticket, no page) vs "act" (page/trigger retraining). Not every anomaly deserves a 3 a.m. page — route by owner and urgency.
 - **Account for seasonality and known events.** Compare against the *right* baseline (same weekday/season) and suppress alerts during known campaigns/launches to avoid predictable false positives.
 - **Require persistence.** Alert on a shift sustained over a window, not a single noisy bucket, to filter transient spikes.
@@ -5141,6 +7195,33 @@ The principle: **set thresholds from historical variation, tier them by the acti
 ### Q14. What is train/serve skew and how does monitoring catch it?
 
 **Train/serve skew** is when a feature (or the model's input more broadly) is computed differently at **training** time than at **serving** time, so the model sees production inputs that don't match what it learned on. Causes: a feature reimplemented in the serving code in a different language, different null/default handling, a different aggregation window, a unit mismatch (cents vs dollars), or time-dependent leakage in training. The model doesn't error — it just gets subtly wrong inputs and returns subtly wrong outputs. It's a leading cause of "great offline, disappointing online."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="The same raw data goes through training code and serving code and gives two different feature distributions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Skew: the world is stable, the code differs</text>
+  <rect x="10" y="92" width="84" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52" y="110" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">raw data</text>
+  <text x="52" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unchanged</text>
+  <rect x="124" y="46" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training code</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,106.0 109.0,106.0 109.0,62.0 117.0,62.0"/>
+  <path d="M124.0,62.0L117.0,66.0L117.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,90.0 390.0,90.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M238.0,89.5C238.7,89.4 240.7,89.2 242.0,88.8C243.3,88.5 244.7,88.2 246.0,87.6C247.3,87.0 248.7,86.3 250.0,85.4C251.3,84.4 252.7,83.3 254.0,81.8C255.3,80.3 256.7,78.6 258.0,76.6C259.3,74.6 260.7,72.3 262.0,69.9C263.3,67.5 264.7,64.7 266.0,62.1C267.3,59.5 268.7,56.7 270.0,54.4C271.3,52.0 272.7,49.7 274.0,48.0C275.3,46.4 276.7,45.1 278.0,44.5C279.3,43.9 280.7,43.9 282.0,44.5C283.3,45.1 284.7,46.4 286.0,48.0C287.3,49.7 288.7,52.0 290.0,54.4C291.3,56.7 292.7,59.5 294.0,62.1C295.3,64.7 296.7,67.5 298.0,69.9C299.3,72.3 300.7,74.6 302.0,76.6C303.3,78.6 304.7,80.3 306.0,81.8C307.3,83.3 308.7,84.4 310.0,85.4C311.3,86.3 312.7,87.0 314.0,87.6C315.3,88.2 316.7,88.5 318.0,88.8C319.3,89.2 320.7,89.3 322.0,89.5C323.3,89.6 324.7,89.7 326.0,89.8C327.3,89.9 328.7,89.9 330.0,89.9C331.3,90.0 332.7,90.0 334.0,90.0C335.3,90.0 336.7,90.0 338.0,90.0C339.3,90.0 340.7,90.0 342.0,90.0C343.3,90.0 344.7,90.0 346.0,90.0C347.3,90.0 348.7,90.0 350.0,90.0C351.3,90.0 352.7,90.0 354.0,90.0C355.3,90.0 356.7,90.0 358.0,90.0C359.3,90.0 360.7,90.0 362.0,90.0C363.3,90.0 364.7,90.0 366.0,90.0C367.3,90.0 368.7,90.0 370.0,90.0C371.3,90.0 372.7,90.0 374.0,90.0C375.3,90.0 376.7,90.0 378.0,90.0C379.3,90.0 380.7,90.0 382.0,90.0C383.3,90.0 384.7,90.0 386.0,90.0C387.3,90.0 389.3,90.0 390.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,90.0 280.0,96.0"/>
+  <text x="314" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature_X in training</text>
+  <rect x="124" y="136" width="96" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">serving code</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,122.0 109.0,122.0 109.0,152.0 117.0,152.0"/>
+  <path d="M124.0,152.0L117.0,156.0L117.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,180.0 390.0,180.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M238.0,180.0C238.7,180.0 240.7,180.0 242.0,180.0C243.3,180.0 244.7,180.0 246.0,180.0C247.3,180.0 248.7,180.0 250.0,180.0C251.3,180.0 252.7,180.0 254.0,180.0C255.3,180.0 256.7,180.0 258.0,180.0C259.3,180.0 260.7,180.0 262.0,180.0C263.3,180.0 264.7,180.0 266.0,180.0C267.3,180.0 268.7,180.0 270.0,180.0C271.3,180.0 272.7,180.0 274.0,180.0C275.3,180.0 276.7,180.0 278.0,180.0C279.3,179.9 280.7,179.9 282.0,179.9C283.3,179.8 284.7,179.8 286.0,179.7C287.3,179.6 288.7,179.4 290.0,179.2C291.3,179.0 292.7,178.7 294.0,178.3C295.3,177.9 296.7,177.4 298.0,176.6C299.3,175.9 300.7,175.0 302.0,173.8C303.3,172.6 304.7,171.1 306.0,169.4C307.3,167.7 308.7,165.6 310.0,163.4C311.3,161.2 312.7,158.6 314.0,156.1C315.3,153.5 316.7,150.7 318.0,148.1C319.3,145.6 320.7,143.0 322.0,140.9C323.3,138.9 324.7,137.0 326.0,135.8C327.3,134.7 328.7,134.0 330.0,134.0C331.3,134.0 332.7,134.7 334.0,135.8C335.3,137.0 336.7,138.9 338.0,140.9C339.3,143.0 340.7,145.6 342.0,148.1C343.3,150.7 344.7,153.5 346.0,156.1C347.3,158.6 348.7,161.2 350.0,163.4C351.3,165.6 352.7,167.7 354.0,169.4C355.3,171.1 356.7,172.6 358.0,173.8C359.3,175.0 360.7,175.9 362.0,176.6C363.3,177.4 364.7,177.9 366.0,178.3C367.3,178.7 368.7,179.0 370.0,179.2C371.3,179.4 372.7,179.6 374.0,179.7C375.3,179.8 376.7,179.8 378.0,179.9C379.3,179.9 380.7,179.9 382.0,180.0C383.3,180.0 384.7,180.0 386.0,180.0C387.3,180.0 389.3,180.0 390.0,180.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,180.0 330.0,186.0"/>
+  <text x="314" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature_X at serving</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two pipelines disagree: share one feature definition.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Retraining is the cure for drift, not for this. Illustrative.</text>
+</svg>
+```
 
 **How monitoring catches it:**
 
@@ -5344,6 +7425,32 @@ The key distinction interviewers want: **data drift is about the inputs, concept
 
 ### Q2. Explain data (covariate) drift vs concept drift with an example.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Two panels: in data drift the input distribution shifts and the rule stays, in concept drift the rule shifts and the inputs stay" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data drift moves the inputs, concept drift the rule</text>
+  <text x="101.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data drift</text>
+  <text x="18" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Rule P(y|x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,118.0 188.0,118.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,115.9C14.7,115.8 17.0,115.8 18.5,115.8C19.9,115.8 21.4,115.8 22.9,115.7C24.4,115.7 25.9,115.7 27.4,115.6C28.9,115.6 30.4,115.6 31.8,115.5C33.3,115.5 34.8,115.4 36.3,115.3C37.8,115.3 39.3,115.2 40.8,115.1C42.3,115.0 43.7,114.9 45.2,114.8C46.7,114.7 48.2,114.5 49.7,114.4C51.2,114.2 52.7,114.0 54.2,113.8C55.6,113.6 57.1,113.3 58.6,113.1C60.1,112.8 61.6,112.5 63.1,112.1C64.6,111.7 66.1,111.3 67.5,110.8C69.0,110.4 70.5,109.8 72.0,109.2C73.5,108.7 75.0,108.0 76.5,107.3C77.9,106.6 79.4,105.8 80.9,104.9C82.4,104.0 83.9,103.1 85.4,102.1C86.9,101.1 88.4,100.0 89.8,98.9C91.3,97.9 92.8,96.7 94.3,95.5C95.8,94.4 97.3,93.2 98.8,92.0C100.3,90.8 101.7,89.7 103.2,88.5C104.7,87.4 106.2,86.3 107.7,85.2C109.2,84.2 110.7,83.2 112.2,82.3C113.6,81.4 115.1,80.5 116.6,79.7C118.1,78.9 119.6,78.2 121.1,77.6C122.6,76.9 124.1,76.3 125.5,75.8C127.0,75.3 128.5,74.8 130.0,74.4C131.5,74.0 133.0,73.7 134.5,73.3C135.9,73.0 137.4,72.7 138.9,72.5C140.4,72.3 141.9,72.1 143.4,71.9C144.9,71.7 146.4,71.5 147.8,71.4C149.3,71.2 150.8,71.1 152.3,71.0C153.8,70.9 155.3,70.8 156.8,70.8C158.3,70.7 159.7,70.6 161.2,70.6C162.7,70.5 164.2,70.5 165.7,70.4C167.2,70.4 168.7,70.3 170.2,70.3C171.6,70.3 173.1,70.2 174.6,70.2C176.1,70.2 177.6,70.2 179.1,70.2C180.6,70.1 182.1,70.1 183.5,70.1C185.0,70.1 187.3,70.1 188.0,70.1"/>
+  <text x="18" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Inputs P(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,202.0 188.0,202.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M14.0,198.4C14.7,198.2 17.0,197.8 18.5,197.4C19.9,197.0 21.4,196.5 22.9,196.0C24.4,195.4 25.9,194.7 27.4,193.9C28.9,193.1 30.4,192.2 31.8,191.2C33.3,190.2 34.8,189.0 36.3,187.7C37.8,186.4 39.3,185.0 40.8,183.5C42.3,181.9 43.7,180.3 45.2,178.6C46.7,176.8 48.2,175.0 49.7,173.2C51.2,171.4 52.7,169.5 54.2,167.7C55.6,166.0 57.1,164.2 58.6,162.6C60.1,161.0 61.6,159.4 63.1,158.1C64.6,156.9 66.1,155.7 67.5,154.9C69.0,154.1 70.5,153.5 72.0,153.2C73.5,152.9 75.0,152.9 76.5,153.1C77.9,153.4 79.4,154.0 80.9,154.8C82.4,155.6 83.9,156.7 85.4,158.0C86.9,159.2 88.4,160.8 89.8,162.4C91.3,164.0 92.8,165.8 94.3,167.5C95.8,169.3 97.3,171.2 98.8,173.0C100.3,174.8 101.7,176.6 103.2,178.3C104.7,180.1 106.2,181.7 107.7,183.3C109.2,184.8 110.7,186.2 112.2,187.5C113.6,188.8 115.1,190.0 116.6,191.1C118.1,192.1 119.6,193.0 121.1,193.8C122.6,194.6 124.1,195.3 125.5,195.9C127.0,196.5 128.5,196.9 130.0,197.4C131.5,197.8 133.0,198.1 134.5,198.4C135.9,198.6 137.4,198.8 138.9,199.0C140.4,199.2 141.9,199.3 143.4,199.4C144.9,199.6 146.4,199.6 147.8,199.7C149.3,199.8 150.8,199.8 152.3,199.8C153.8,199.9 155.3,199.9 156.8,199.9C158.3,199.9 159.7,199.9 161.2,200.0C162.7,200.0 164.2,200.0 165.7,200.0C167.2,200.0 168.7,200.0 170.2,200.0C171.6,200.0 173.1,200.0 174.6,200.0C176.1,200.0 177.6,200.0 179.1,200.0C180.6,200.0 182.1,200.0 183.5,200.0C185.0,200.0 187.3,200.0 188.0,200.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,200.0C14.7,200.0 17.0,200.0 18.5,200.0C19.9,200.0 21.4,200.0 22.9,200.0C24.4,200.0 25.9,200.0 27.4,200.0C28.9,200.0 30.4,200.0 31.8,200.0C33.3,200.0 34.8,200.0 36.3,200.0C37.8,200.0 39.3,200.0 40.8,200.0C42.3,199.9 43.7,199.9 45.2,199.9C46.7,199.9 48.2,199.9 49.7,199.8C51.2,199.8 52.7,199.8 54.2,199.7C55.6,199.6 57.1,199.6 58.6,199.4C60.1,199.3 61.6,199.2 63.1,199.0C64.6,198.8 66.1,198.6 67.5,198.4C69.0,198.1 70.5,197.8 72.0,197.4C73.5,196.9 75.0,196.5 76.5,195.9C77.9,195.3 79.4,194.6 80.9,193.8C82.4,193.0 83.9,192.1 85.4,191.1C86.9,190.0 88.4,188.8 89.8,187.5C91.3,186.2 92.8,184.8 94.3,183.3C95.8,181.7 97.3,180.1 98.8,178.3C100.3,176.6 101.7,174.8 103.2,173.0C104.7,171.2 106.2,169.3 107.7,167.5C109.2,165.8 110.7,164.0 112.2,162.4C113.6,160.8 115.1,159.2 116.6,158.0C118.1,156.7 119.6,155.6 121.1,154.8C122.6,154.0 124.1,153.4 125.5,153.1C127.0,152.9 128.5,152.9 130.0,153.2C131.5,153.5 133.0,154.1 134.5,154.9C135.9,155.7 137.4,156.9 138.9,158.1C140.4,159.4 141.9,161.0 143.4,162.6C144.9,164.2 146.4,166.0 147.8,167.7C149.3,169.5 150.8,171.4 152.3,173.2C153.8,175.0 155.3,176.8 156.8,178.6C158.3,180.3 159.7,181.9 161.2,183.5C162.7,185.0 164.2,186.4 165.7,187.7C167.2,189.0 168.7,190.2 170.2,191.2C171.6,192.2 173.1,193.1 174.6,193.9C176.1,194.7 177.6,195.4 179.1,196.0C180.6,196.5 182.1,197.0 183.5,197.4C185.0,197.8 187.3,198.2 188.0,198.4"/>
+  <text x="101.0" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">seen from inputs alone</text>
+  <text x="299.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Concept drift</text>
+  <text x="216" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Rule P(y|x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,118.0 386.0,118.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M212.0,115.5C212.7,115.5 215.0,115.4 216.5,115.3C217.9,115.2 219.4,115.2 220.9,115.1C222.4,115.0 223.9,114.9 225.4,114.7C226.9,114.6 228.4,114.5 229.8,114.3C231.3,114.1 232.8,113.9 234.3,113.7C235.8,113.5 237.3,113.2 238.8,112.9C240.3,112.6 241.7,112.3 243.2,111.9C244.7,111.5 246.2,111.1 247.7,110.6C249.2,110.1 250.7,109.6 252.2,109.0C253.6,108.3 255.1,107.7 256.6,106.9C258.1,106.2 259.6,105.4 261.1,104.5C262.6,103.6 264.1,102.6 265.5,101.6C267.0,100.6 268.5,99.5 270.0,98.4C271.5,97.3 273.0,96.1 274.5,95.0C275.9,93.8 277.4,92.6 278.9,91.4C280.4,90.3 281.9,89.1 283.4,88.0C284.9,86.9 286.4,85.8 287.8,84.8C289.3,83.7 290.8,82.7 292.3,81.8C293.8,80.9 295.3,80.1 296.8,79.3C298.3,78.6 299.7,77.9 301.2,77.3C302.7,76.6 304.2,76.1 305.7,75.6C307.2,75.1 308.7,74.6 310.2,74.2C311.6,73.8 313.1,73.5 314.6,73.2C316.1,72.9 317.6,72.6 319.1,72.4C320.6,72.2 322.1,72.0 323.5,71.8C325.0,71.6 326.5,71.5 328.0,71.3C329.5,71.2 331.0,71.1 332.5,71.0C333.9,70.9 335.4,70.8 336.9,70.7C338.4,70.7 339.9,70.6 341.4,70.5C342.9,70.5 344.4,70.4 345.8,70.4C347.3,70.4 348.8,70.3 350.3,70.3C351.8,70.3 353.3,70.2 354.8,70.2C356.3,70.2 357.7,70.2 359.2,70.2C360.7,70.1 362.2,70.1 363.7,70.1C365.2,70.1 366.7,70.1 368.2,70.1C369.6,70.1 371.1,70.1 372.6,70.1C374.1,70.1 375.6,70.1 377.1,70.0C378.6,70.0 380.1,70.0 381.5,70.0C383.0,70.0 385.3,70.0 386.0,70.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,116.0C212.7,116.0 215.0,116.0 216.5,116.0C217.9,116.0 219.4,116.0 220.9,116.0C222.4,116.0 223.9,116.0 225.4,116.0C226.9,116.0 228.4,116.0 229.8,116.0C231.3,116.0 232.8,116.0 234.3,115.9C235.8,115.9 237.3,115.9 238.8,115.9C240.3,115.9 241.7,115.9 243.2,115.9C244.7,115.9 246.2,115.9 247.7,115.9C249.2,115.9 250.7,115.8 252.2,115.8C253.6,115.8 255.1,115.8 256.6,115.8C258.1,115.7 259.6,115.7 261.1,115.7C262.6,115.6 264.1,115.6 265.5,115.6C267.0,115.5 268.5,115.5 270.0,115.4C271.5,115.3 273.0,115.3 274.5,115.2C275.9,115.1 277.4,115.0 278.9,114.9C280.4,114.8 281.9,114.7 283.4,114.5C284.9,114.4 286.4,114.2 287.8,114.0C289.3,113.8 290.8,113.6 292.3,113.3C293.8,113.1 295.3,112.8 296.8,112.4C298.3,112.1 299.7,111.7 301.2,111.3C302.7,110.8 304.2,110.3 305.7,109.8C307.2,109.2 308.7,108.6 310.2,108.0C311.6,107.3 313.1,106.5 314.6,105.7C316.1,104.9 317.6,104.0 319.1,103.0C320.6,102.1 322.1,101.1 323.5,100.0C325.0,98.9 326.5,97.8 328.0,96.6C329.5,95.5 331.0,94.3 332.5,93.1C333.9,92.0 335.4,90.8 336.9,89.6C338.4,88.5 339.9,87.3 341.4,86.3C342.9,85.2 344.4,84.2 345.8,83.2C347.3,82.2 348.8,81.3 350.3,80.5C351.8,79.7 353.3,78.9 354.8,78.2C356.3,77.5 357.7,76.9 359.2,76.3C360.7,75.8 362.2,75.3 363.7,74.8C365.2,74.4 366.7,74.0 368.2,73.7C369.6,73.3 371.1,73.0 372.6,72.7C374.1,72.5 375.6,72.3 377.1,72.1C378.6,71.8 380.1,71.7 381.5,71.5C383.0,71.4 385.3,71.2 386.0,71.1"/>
+  <text x="216" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Inputs P(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,202.0 386.0,202.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M212.0,199.9C212.7,199.9 215.0,199.9 216.5,199.9C217.9,199.8 219.4,199.8 220.9,199.7C222.4,199.7 223.9,199.6 225.4,199.5C226.9,199.4 228.4,199.3 229.8,199.1C231.3,199.0 232.8,198.8 234.3,198.6C235.8,198.3 237.3,198.0 238.8,197.6C240.3,197.3 241.7,196.8 243.2,196.3C244.7,195.7 246.2,195.1 247.7,194.4C249.2,193.6 250.7,192.8 252.2,191.8C253.6,190.8 255.1,189.7 256.6,188.5C258.1,187.2 259.6,185.8 261.1,184.4C262.6,182.9 264.1,181.3 265.5,179.6C267.0,177.9 268.5,176.1 270.0,174.3C271.5,172.5 273.0,170.6 274.5,168.8C275.9,167.0 277.4,165.2 278.9,163.6C280.4,161.9 281.9,160.3 283.4,158.9C284.9,157.6 286.4,156.4 287.8,155.4C289.3,154.5 290.8,153.8 292.3,153.4C293.8,153.0 295.3,152.8 296.8,153.0C298.3,153.2 299.7,153.6 301.2,154.3C302.7,155.0 304.2,156.1 305.7,157.2C307.2,158.4 308.7,159.9 310.2,161.4C311.6,163.0 313.1,164.7 314.6,166.5C316.1,168.2 317.6,170.1 319.1,171.9C320.6,173.7 322.1,175.6 323.5,177.3C325.0,179.0 326.5,180.8 328.0,182.3C329.5,183.9 331.0,185.4 332.5,186.7C333.9,188.1 335.4,189.3 336.9,190.4C338.4,191.5 339.9,192.5 341.4,193.3C342.9,194.2 344.4,194.9 345.8,195.5C347.3,196.2 348.8,196.7 350.3,197.1C351.8,197.5 353.3,197.9 354.8,198.2C356.3,198.5 357.7,198.7 359.2,198.9C360.7,199.1 362.2,199.2 363.7,199.4C365.2,199.5 366.7,199.6 368.2,199.6C369.6,199.7 371.1,199.8 372.6,199.8C374.1,199.9 375.6,199.9 377.1,199.9C378.6,199.9 380.1,199.9 381.5,200.0C383.0,200.0 385.3,200.0 386.0,200.0"/>
+  <text x="299.0" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">confirmed only by labels</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: at training. Highlighted: now. Plain: unchanged.</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative shapes.</text>
+</svg>
+```
+
 **Data / covariate drift — P(x) changes, the rule is intact.**
 Example: a loan-default model trained mostly on urban applicants. The product expands to rural markets, so the *input distribution* shifts — income ranges, property types, and geographies the model saw little of. The underlying relationship "high debt-to-income -> higher default risk" is unchanged; the model just now operates in a region of input space it's less confident about. Accuracy *might* hold up fine, or degrade only where it extrapolates. **Detectable immediately** by comparing current feature distributions to training (PSI/KS) — no labels required.
 
@@ -5393,6 +7500,37 @@ The honest caveat that scores senior points: **you cannot directly detect concep
 
 **PSI** measures how much a distribution has shifted from a reference (usually training) to a current window — a single number, widely used for scoring/feature stability.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A PSI scale split at 0.10 and 0.25, and why every changed bin adds to the total" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PSI: one number, three bands</text>
+  <rect x="20" y="36" width="103.0" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.5" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stable</text>
+  <rect x="123.0" y="36" width="154.5" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.25" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">watch</text>
+  <rect x="277.5" y="36" width="103.0" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="329.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">act</text>
+  <text x="20" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="123.0" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.10</text>
+  <text x="277.5" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.25</text>
+  <text x="380.5" y="86" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">higher</text>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Every bin that changes adds to the sum</text>
+  <rect x="14" y="128" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bin grew</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,142.0 141.0,142.0"/>
+  <path d="M148.0,142.0L141.0,146.0L141.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="148" y="128" width="238" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="267.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(+) × ln(above 1) = +</text>
+  <rect x="14" y="166" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bin shrank</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,180.0 141.0,180.0"/>
+  <path d="M148.0,180.0L141.0,184.0L141.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="148" y="166" width="238" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="267.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(−) × ln(below 1) = +</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each term is (actual − expected) × ln(actual / expected).</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bands are rules of thumb: tune them to your domain.</text>
+</svg>
+```
+
 **Formula (ASCII):**
 ```
 PSI = sum over bins i of  (actual_pct_i - expected_pct_i) * ln(actual_pct_i / expected_pct_i)
@@ -5422,6 +7560,25 @@ They answer "did this feature's distribution move?" but suit different data and 
 | **KS (Kolmogorov-Smirnov)** | Continuous | Max distance between two empirical CDFs | statistic + p-value | Continuous feature drift, two-sample |
 | **Chi-square** | Categorical | Observed vs expected bin frequencies | statistic + p-value | Categorical feature drift |
 | **PSI** | Cont. (binned) or categorical | Weighted sum of binned proportion differences | single index + bands | Score/feature stability, dashboards |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two cumulative curves, reference and current, with the largest vertical gap marked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KS: the widest gap between two CDFs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,196.0 384.0,196.0"/>
+  <text x="384" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">feature value</text>
+  <text x="34" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="34" y="54" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M40.0,195.8C41.3,195.8 45.2,195.7 47.7,195.7C50.3,195.6 52.9,195.6 55.5,195.5C58.0,195.4 60.6,195.3 63.2,195.1C65.8,195.0 68.3,194.9 70.9,194.7C73.5,194.5 76.1,194.3 78.6,194.0C81.2,193.7 83.8,193.4 86.4,193.0C88.9,192.6 91.5,192.2 94.1,191.7C96.7,191.1 99.2,190.6 101.8,189.9C104.4,189.2 107.0,188.4 109.5,187.5C112.1,186.6 114.7,185.6 117.3,184.4C119.8,183.3 122.4,182.0 125.0,180.6C127.6,179.2 130.2,177.6 132.7,175.9C135.3,174.2 137.9,172.3 140.5,170.3C143.0,168.3 145.6,166.2 148.2,163.9C150.8,161.6 153.3,159.2 155.9,156.6C158.5,154.1 161.1,151.4 163.6,148.6C166.2,145.8 168.8,142.9 171.4,140.0C173.9,137.0 176.5,134.0 179.1,130.9C181.7,127.9 184.2,124.8 186.8,121.7C189.4,118.6 192.0,115.5 194.5,112.5C197.1,109.4 199.7,106.4 202.3,103.5C204.8,100.6 207.4,97.8 210.0,95.0C212.6,92.3 215.2,89.7 217.7,87.2C220.3,84.7 222.9,82.4 225.5,80.2C228.0,78.0 230.6,75.9 233.2,74.0C235.8,72.1 238.3,70.3 240.9,68.7C243.5,67.1 246.1,65.6 248.6,64.2C251.2,62.9 253.8,61.7 256.4,60.6C258.9,59.6 261.5,58.6 264.1,57.8C266.7,56.9 269.2,56.2 271.8,55.6C274.4,54.9 277.0,54.4 279.5,53.9C282.1,53.4 284.7,53.0 287.3,52.7C289.8,52.3 292.4,52.0 295.0,51.8C297.6,51.5 300.2,51.3 302.7,51.2C305.3,51.0 307.9,50.9 310.5,50.7C313.0,50.6 315.6,50.5 318.2,50.5C320.8,50.4 323.3,50.3 325.9,50.3C328.5,50.2 331.1,50.2 333.6,50.2C336.2,50.1 338.8,50.1 341.4,50.1C343.9,50.1 346.5,50.1 349.1,50.1C351.7,50.0 354.2,50.0 356.8,50.0C359.4,50.0 362.0,50.0 364.5,50.0C367.1,50.0 369.7,50.0 372.3,50.0C374.8,50.0 378.7,50.0 380.0,50.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M40.0,196.0C41.3,196.0 45.2,196.0 47.7,196.0C50.3,196.0 52.9,196.0 55.5,196.0C58.0,196.0 60.6,195.9 63.2,195.9C65.8,195.9 68.3,195.9 70.9,195.9C73.5,195.9 76.1,195.8 78.6,195.8C81.2,195.8 83.8,195.7 86.4,195.7C88.9,195.6 91.5,195.6 94.1,195.5C96.7,195.4 99.2,195.3 101.8,195.2C104.4,195.0 107.0,194.9 109.5,194.7C112.1,194.5 114.7,194.3 117.3,194.0C119.8,193.7 122.4,193.4 125.0,193.1C127.6,192.7 130.2,192.2 132.7,191.7C135.3,191.2 137.9,190.6 140.5,189.9C143.0,189.2 145.6,188.5 148.2,187.5C150.8,186.6 153.3,185.6 155.9,184.5C158.5,183.4 161.1,182.1 163.6,180.7C166.2,179.3 168.8,177.7 171.4,176.0C173.9,174.4 176.5,172.5 179.1,170.5C181.7,168.5 184.2,166.4 186.8,164.1C189.4,161.8 192.0,159.4 194.5,156.8C197.1,154.3 199.7,151.6 202.3,148.8C204.8,146.1 207.4,143.2 210.0,140.2C212.6,137.3 215.2,134.2 217.7,131.2C220.3,128.1 222.9,125.0 225.5,121.9C228.0,118.9 230.6,115.8 233.2,112.7C235.8,109.7 238.3,106.7 240.9,103.8C243.5,100.9 246.1,98.0 248.6,95.3C251.2,92.6 253.8,89.9 256.4,87.4C258.9,84.9 261.5,82.6 264.1,80.4C266.7,78.1 269.2,76.1 271.8,74.1C274.4,72.2 277.0,70.4 279.5,68.8C282.1,67.2 284.7,65.7 287.3,64.4C289.8,63.0 292.4,61.8 295.0,60.7C297.6,59.7 300.2,58.7 302.7,57.9C305.3,57.0 307.9,56.3 310.5,55.6C313.0,55.0 315.6,54.4 318.2,53.9C320.8,53.5 323.3,53.1 325.9,52.7C328.5,52.3 331.1,52.1 333.6,51.8C336.2,51.6 338.8,51.4 341.4,51.2C343.9,51.0 346.5,50.9 349.1,50.8C351.7,50.6 354.2,50.6 356.8,50.5C359.4,50.4 362.0,50.3 364.5,50.3C367.1,50.2 369.7,50.2 372.3,50.2C374.8,50.1 378.7,50.1 380.0,50.1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="205.1,138.7 205.1,107.3"/>
+  <path d="M205.1,100.3L209.1,107.3L201.1,107.3Z" fill="var(--accent)"/>
+  <path d="M205.1,145.7L201.1,138.7L209.1,138.7Z" fill="var(--accent)"/>
+  <text x="261.1428571428571" y="143.44" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">KS statistic</text>
+  <text x="137.14285714285714" y="105.48" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">reference</text>
+  <text x="297.42857142857144" y="79.19999999999999" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">current</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Height: share of values at or below x. Illustrative curves.</text>
+</svg>
+```
 
 - **KS** — for **continuous** features. It's a nonparametric two-sample test using the maximum gap between the reference and current CDFs; no distribution assumption. Gives a p-value, so it's a proper hypothesis test — but at large N it flags trivially small, meaningless shifts as "significant."
 - **Chi-square** — for **categorical** features. Compares observed category counts against expected; the natural analog of KS for discrete data. Also p-value-based, same large-N caveat.
@@ -5455,6 +7612,73 @@ Why it matters: treating "drift detected" as "model degraded" gives you **both f
 ### Q8. How do you detect drift in unstructured data like text or images?
 
 Raw pixels/tokens aren't tabular, so per-feature PSI/KS doesn't apply directly. You move to **embedding drift** and proxies:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Inputs are encoded as vectors, then a classifier tries to separate reference vectors from current ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Drift for text and images: look in embedding space</text>
+  <rect x="14" y="32" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">text, image</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,46.0 143.0,46.0"/>
+  <path d="M150.0,46.0L143.0,50.0L143.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="32" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">encoder</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,46.0 277.0,46.0"/>
+  <path d="M284.0,46.0L277.0,50.0L277.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="32" width="102" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">embeddings</text>
+  <rect x="50" y="80" width="300" height="146" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="124.5" cy="133.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="97.8" cy="139.2" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="115.3" cy="165.5" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="171.4" cy="156.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="120.9" cy="144.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="151.3" cy="160.6" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137.3" cy="180.4" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="112.5" cy="169.2" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="87.4" cy="191.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="79.7" cy="165.0" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="117.5" cy="166.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="123.8" cy="188.0" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119.9" cy="155.0" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="141.5" cy="177.8" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="111.6" cy="202.3" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="108.9" cy="206.1" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="85.1" cy="136.9" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="64.8" cy="143.2" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="130.5" cy="166.6" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="133.9" cy="148.9" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="149.2" cy="164.8" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="106.6" cy="172.7" r="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="184.8" cy="148.3" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="190.0" cy="125.0" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="161.8" cy="170.4" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="185.6" cy="191.4" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="259.9" cy="198.0" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="203.0" cy="158.4" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="253.5" cy="189.1" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="238.3" cy="162.8" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="206.4" cy="161.5" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="227.1" cy="171.3" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="208.3" cy="140.0" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="258.2" cy="197.9" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="250.1" cy="127.5" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="197.8" cy="141.0" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="198.3" cy="112.8" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="215.8" cy="151.9" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="204.5" cy="151.6" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="205.8" cy="165.9" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="263.9" cy="187.5" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="116.7" cy="150.0" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="206.6" cy="139.6" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="205.1" cy="150.5" r="3.2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="167.5,84.0 163.6,222.0"/>
+  <text x="66" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reference</text>
+  <text x="334" y="98" text-anchor="end" font-size="11.5" fill="var(--accent)">current</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Train a classifier to tell the two sets apart.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">AUC well above 0.5: it can, so the inputs have drifted.</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative points.</text>
+</svg>
+```
 
 - **Embedding drift (primary).** Pass inputs through an encoder (a pretrained or your model's own embedding layer) to get dense vectors, then detect distribution shift *in embedding space*:
   - Compare summary statistics / centroids of reference vs current embeddings.
@@ -5562,6 +7786,29 @@ incremental __.-'‾      many small steps accumulating
 recurring  ‾\_/‾\_/     seasonal / cyclical (holidays, weekly patterns)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Sudden, gradual, incremental and recurring drift, each with the detection advice" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four shapes of drift over time</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Sudden</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,54.0 14.0,116.0 190.0,116.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,110.0 102.0,110.0 102.0,62.0 184.0,62.0"/>
+  <text x="102" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">check for a bug first</text>
+  <text x="210" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Gradual</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,54.0 210.0,116.0 386.0,116.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M216.0,108.6C217.4,108.5 221.8,108.2 224.6,108.0C227.5,107.8 230.4,107.5 233.3,107.2C236.1,106.8 239.0,106.4 241.9,106.0C244.8,105.5 247.6,105.0 250.5,104.4C253.4,103.8 256.3,103.1 259.2,102.3C262.0,101.5 264.9,100.6 267.8,99.6C270.7,98.6 273.5,97.5 276.4,96.3C279.3,95.1 282.2,93.8 285.1,92.5C287.9,91.1 290.8,89.6 293.7,88.2C296.6,86.8 299.4,85.2 302.3,83.8C305.2,82.4 308.1,80.9 310.9,79.5C313.8,78.2 316.7,76.9 319.6,75.7C322.5,74.5 325.3,73.4 328.2,72.4C331.1,71.4 334.0,70.5 336.8,69.7C339.7,68.9 342.6,68.2 345.5,67.6C348.4,67.0 351.2,66.5 354.1,66.0C357.0,65.6 359.9,65.2 362.7,64.8C365.6,64.5 368.5,64.2 371.4,64.0C374.2,63.8 378.6,63.5 380.0,63.4"/>
+  <text x="298" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compare to a fixed baseline</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Incremental</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,176.0 14.0,238.0 190.0,238.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,232.0 47.3,232.0 47.3,222.4 74.7,222.4 74.7,212.8 102.0,212.8 102.0,203.2 129.3,203.2 129.3,193.6 156.7,193.6 156.7,184.0 184.0,184.0"/>
+  <text x="102" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">small steps that add up</text>
+  <text x="210" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Recurring</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,176.0 210.0,238.0 386.0,238.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M216.0,232.0C216.6,231.7 218.3,231.3 219.4,230.2C220.6,229.0 221.7,227.1 222.8,225.0C224.0,222.8 225.1,220.0 226.2,217.2C227.4,214.4 228.5,211.1 229.7,208.0C230.8,204.9 231.9,201.6 233.1,198.8C234.2,196.0 235.4,193.2 236.5,191.0C237.6,188.9 238.8,187.0 239.9,185.8C241.1,184.7 242.2,184.0 243.3,184.0C244.5,184.0 245.6,184.7 246.8,185.8C247.9,187.0 249.0,188.9 250.2,191.0C251.3,193.2 252.4,196.0 253.6,198.8C254.7,201.6 255.9,204.9 257.0,208.0C258.1,211.1 259.3,214.4 260.4,217.2C261.6,220.0 262.7,222.8 263.8,225.0C265.0,227.1 266.1,229.0 267.2,230.2C268.4,231.3 269.5,232.0 270.7,232.0C271.8,232.0 272.9,231.3 274.1,230.2C275.2,229.0 276.4,227.1 277.5,225.0C278.6,222.8 279.8,220.0 280.9,217.2C282.1,214.4 283.2,211.1 284.3,208.0C285.5,204.9 286.6,201.6 287.8,198.8C288.9,196.0 290.0,193.2 291.2,191.0C292.3,188.9 293.4,187.0 294.6,185.8C295.7,184.7 296.9,184.0 298.0,184.0C299.1,184.0 300.3,184.7 301.4,185.8C302.6,187.0 303.7,188.9 304.8,191.0C306.0,193.2 307.1,196.0 308.2,198.8C309.4,201.6 310.5,204.9 311.7,208.0C312.8,211.1 313.9,214.4 315.1,217.2C316.2,220.0 317.4,222.8 318.5,225.0C319.6,227.1 320.8,229.0 321.9,230.2C323.1,231.3 324.2,232.0 325.3,232.0C326.5,232.0 327.6,231.3 328.8,230.2C329.9,229.0 331.0,227.1 332.2,225.0C333.3,222.8 334.4,220.0 335.6,217.2C336.7,214.4 337.9,211.1 339.0,208.0C340.1,204.9 341.3,201.6 342.4,198.8C343.6,196.0 344.7,193.2 345.8,191.0C347.0,188.9 348.1,187.0 349.2,185.8C350.4,184.7 351.5,184.0 352.7,184.0C353.8,184.0 354.9,184.7 356.1,185.8C357.2,187.0 358.4,188.9 359.5,191.0C360.6,193.2 361.8,196.0 362.9,198.8C364.1,201.6 365.2,204.9 366.3,208.0C367.5,211.1 368.6,214.4 369.8,217.2C370.9,220.0 372.0,222.8 373.2,225.0C374.3,227.1 375.4,229.0 376.6,230.2C377.7,231.3 379.4,231.7 380.0,232.0"/>
+  <text x="298" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">season-matched baseline</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Up: the feature's level. Across: time.</text>
+</svg>
+```
+
 - **Sudden / abrupt** — a step change at a point in time: a competitor launches, a regulation changes, an upstream feature breaks, a fraud attack begins. Easy to *detect* (sharp jump in drift metrics) but demands fast response; often a *sudden* drift is actually a **pipeline bug**, so investigate cause first.
 - **Gradual** — the distribution slowly slides over weeks/months (changing demographics, slow behavior change). Harder to catch — no single alarm-worthy jump — so you need trend monitoring against a *fixed* reference, not just week-over-week deltas that each look small.
 - **Incremental** — many tiny steps; similar detection challenge to gradual.
@@ -5599,6 +7846,31 @@ The takeaway: **prediction drift is the cheap, instant, downstream smoke detecto
 ### Q14. Which reference window do you compare current data against, and why?
 
 The **reference (baseline)** is what "drifted" is measured *from*, and the choice materially changes what you detect:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A slowly rising feature is far from the fixed training baseline but close to a recent rolling window" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A rolling baseline hides slow drift</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,46.0 24.0,194.0 384.0,194.0"/>
+  <text x="384" y="210" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">feature level</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,184.4 306.0,184.4"/>
+  <text x="107.7" y="176.4" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">training baseline</text>
+  <rect x="218.4" y="54" width="59.39999999999995" height="136" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="218.4,84.5 306.0,84.5"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,184.4C28.1,182.6 40.4,177.1 48.5,173.5C56.7,169.8 64.9,166.2 73.1,162.5C81.3,158.9 89.5,155.2 97.6,151.6C105.8,147.9 114.0,144.3 122.2,140.6C130.4,137.0 138.5,133.3 146.7,129.7C154.9,126.0 163.1,122.4 171.3,118.7C179.5,115.1 187.6,111.4 195.8,107.8C204.0,104.1 212.2,100.5 220.4,96.8C228.5,93.2 236.7,89.5 244.9,85.9C253.1,82.2 261.3,78.6 269.5,74.9C277.6,71.3 289.9,65.8 294.0,64.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,177.4 306.0,71.0"/>
+  <path d="M306.0,64.0L310.0,71.0L302.0,71.0Z" fill="var(--accent)"/>
+  <path d="M306.0,184.4L302.0,177.4L310.0,177.4Z" fill="var(--accent)"/>
+  <text x="314" y="131.2" text-anchor="start" font-size="11.5" fill="var(--accent)">gap to</text>
+  <text x="314" y="146.2" text-anchor="start" font-size="11.5" fill="var(--accent)">training:</text>
+  <text x="314" y="161.2" text-anchor="start" font-size="11.5" fill="var(--accent)">large</text>
+  <text x="314" y="71.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gap to last</text>
+  <text x="314" y="86.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">window: small</text>
+  <text x="212.4" y="68" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">rolling window</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The rolling window drifts along with the data.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Run both. Reset the fixed one after a retrain. Illustrative.</text>
+</svg>
+```
 
 **Options:**
 ```
@@ -5819,6 +8091,49 @@ request -------> |  serving  layer   | --> prediction
             scored_dataset(features, score, label, latency)  --> metrics + training data
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="A prediction is logged at once, outcomes arrive over days or weeks and are joined on id within a maximum wait window" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Log the prediction now, join the truth later</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,74.0 381.0,74.0"/>
+  <path d="M388.0,74.0L381.0,78.0L381.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="388" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <circle cx="68" cy="74" r="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="68" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prediction</text>
+  <circle cx="170" cy="74" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,79.0 170.0,133.0"/>
+  <path d="M170.0,140.0L166.0,133.0L174.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="206" cy="74" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="206.0,79.0 206.0,133.0"/>
+  <path d="M206.0,140.0L202.0,133.0L210.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="242" cy="74" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,79.0 242.0,133.0"/>
+  <path d="M242.0,140.0L238.0,133.0L246.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outcomes arrive</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="290.0,44.0 290.0,120.0"/>
+  <text x="296" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">max wait</text>
+  <circle cx="330" cy="74" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="334" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">late or never</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.0,81.0 68.0,133.0"/>
+  <path d="M68.0,140.0L64.0,133.0L72.0,133.0Z" fill="var(--accent)"/>
+  <rect x="14" y="140" width="108" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prediction log</text>
+  <text x="68" y="177" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">id, features, score</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,164.0 147.0,164.0"/>
+  <path d="M154.0,164.0L147.0,168.0L147.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="154" y="140" width="104" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Label joiner</text>
+  <text x="206" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">joins on id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,164.0 277.0,164.0"/>
+  <path d="M284.0,164.0L277.0,168.0L277.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="140" width="104" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scored data</text>
+  <text x="336" y="177" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">metric + training</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Decide early what a missing outcome means.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Counting 'not charged back yet' as legitimate hides fraud.</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A day's metric keeps moving until its labels mature.</text>
+</svg>
+```
+
 Design decisions that matter in the interview:
 
 - **Log the feature values used at inference**, not just the ID — otherwise you can't reproduce the metric or the training row (this is also your train/serve-skew guard).
@@ -5854,6 +8169,34 @@ The problem: you only get feedback on the tiny slice of items the model surfaced
 ```
 show A,B --> clicks on A,B only --> train "A,B good, everything else unknown->bad"
          --> show A,B even more --> ... rich get richer, C..Z starve
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A loop from shown items to clicks to training and back, with exploration feeding in unbiased clicks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What is never shown can never be clicked</text>
+  <rect x="14" y="34" width="150" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Model shows A, B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,50.0 229.0,50.0"/>
+  <path d="M236.0,50.0L229.0,54.0L229.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="34" width="150" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clicks on A, B only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,66.0 311.0,99.0"/>
+  <path d="M311.0,106.0L307.0,99.0L315.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="106" width="150" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Learns: A, B good</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,122.0 89.0,122.0 89.0,73.0"/>
+  <path d="M89.0,66.0L93.0,73.0L85.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="97" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">shows them even more</text>
+  <rect x="14" y="160" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C to Z: not shown, no clicks, so they look bad</text>
+  <rect x="14" y="206" width="150" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="89.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exploration</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,222.0 199.0,222.0"/>
+  <path d="M206.0,222.0L199.0,226.0L199.0,218.0Z" fill="var(--accent)"/>
+  <rect x="206" y="206" width="180" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="296.0" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">some clicks on C to Z too</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Not shown means unknown, not disliked.</text>
+</svg>
 ```
 
 Fixes, roughly in order of power:
@@ -5977,6 +8320,42 @@ The interview insight: you can't wait for the lagging truth (too slow) and you c
 
 **Fraud model example.** A fraud model flags transactions; flagged ones are blocked and never complete, so they never generate a "was this actually fraud?" outcome. Unflagged transactions that turn out fraudulent *do* generate chargebacks. Result: the training data over-represents fraud patterns the model *missed* and under-represents patterns it *caught* — retrain on it and the model slowly forgets how to catch the fraud it's currently stopping. Attackers using the caught pattern reappear because the model unlearned it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Blocked transactions give no outcome, let-through ones give chargebacks, so training data only holds missed fraud unless a sample of blocked cases is reviewed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Blocking a payment also blocks its label</text>
+  <rect x="140" y="32" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fraud model</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,46.0 105.0,46.0 105.0,77.0"/>
+  <path d="M105.0,84.0L101.0,77.0L109.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,46.0 311.0,46.0 311.0,77.0"/>
+  <path d="M311.0,84.0L307.0,77.0L315.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="84" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flagged: blocked</text>
+  <rect x="236" y="84" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Let through</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="105.0,114.0 105.0,137.0"/>
+  <path d="M105.0,144.0L101.0,137.0L109.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,114.0 311.0,137.0"/>
+  <path d="M311.0,144.0L307.0,137.0L315.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="144" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="105.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no outcome seen</text>
+  <rect x="236" y="144" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">chargeback if fraud</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,174.0 311.0,197.0"/>
+  <path d="M311.0,204.0L307.0,197.0L315.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="204" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="223.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Next training set</text>
+  <rect x="30" y="204" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="223.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sample checked</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,99.0 14.0,99.0 14.0,219.0 23.0,219.0"/>
+  <path d="M30.0,219.0L23.0,223.0L23.0,215.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="180.0,219.0 229.0,219.0"/>
+  <path d="M236.0,219.0L229.0,223.0L229.0,215.0Z" fill="var(--accent)"/>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the sample, the next model sees only missed fraud</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and slowly forgets the kind it was catching.</text>
+</svg>
+```
+
 Detection:
 
 - **Compare the deployed policy's data against a random-holdout slice** — if the model never scores a class of inputs, that's a coverage hole.
@@ -6020,6 +8399,29 @@ They answer different questions and neither replaces the other.
 | Timing | Immediate (leading) | Delayed (lagging) |
 | Answers | "Did the world change?" | "Is the model right?" |
 | Failure mode | False alarms (drift, no quality loss) | Blind spots (arrives too late) |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 218" role="img" aria-label="A two by two grid of drift against quality with the action for each combination" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Read drift and quality together</text>
+  <text x="159" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Quality down</text>
+  <text x="311" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Quality flat</text>
+  <text x="8" y="82" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Drift up</text>
+  <text x="8" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Drift flat</text>
+  <rect x="82" y="50" width="150" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157" y="75" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real decay</text>
+  <text x="157" y="93" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">retrain on fresh data</text>
+  <rect x="238" y="50" width="150" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="313" y="75" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Harmless shift</text>
+  <text x="313" y="93" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">adjust baselines</text>
+  <rect x="82" y="116" width="150" height="58" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="157" y="141" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Concept drift</text>
+  <text x="157" y="159" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the rule changed: retrain</text>
+  <rect x="238" y="116" width="150" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="313" y="141" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No sign of trouble</text>
+  <text x="313" y="159" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">keep watching</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Input monitoring alone misses the bottom-left case.</text>
+</svg>
+```
 
 Why both:
 
@@ -6246,6 +8648,29 @@ declare winner   Type I (alpha)  ✗      correct (power)
 declare tie      correct                Type II (beta)  ✗
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Two bell curves of the measured lift, one with no true effect and one with a real effect, and the significance cut-off between them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Significance and power guard different errors</text>
+  <path d="M218.2,182.0L218.2,165.1L220.2,166.6L222.1,168.1L224.1,169.5L226.1,170.7L228.0,171.9L230.0,173.0L232.0,173.9L233.9,174.8L235.9,175.6L237.9,176.3L239.8,177.0L241.8,177.6L243.7,178.1L245.7,178.6L247.7,179.0L249.6,179.4L251.6,179.7L253.6,180.0L255.5,180.3L257.5,180.5L259.5,180.7L261.4,180.9L263.4,181.1L265.4,181.2L267.3,181.3L269.3,181.4L271.3,181.5L273.2,181.6L275.2,181.6L275.2,182.0Z" fill="var(--accent)" fill-opacity="0.45"/>
+  <path d="M14.0,182.0L14.0,181.3L15.7,181.2L17.4,181.1L19.1,181.0L20.8,180.8L22.5,180.7L24.2,180.5L25.8,180.3L27.5,180.1L29.2,179.8L30.9,179.5L32.6,179.2L34.3,178.9L36.0,178.5L37.7,178.1L39.4,177.6L41.1,177.1L42.8,176.6L44.5,176.0L46.2,175.3L47.8,174.6L49.5,173.8L51.2,173.0L52.9,172.1L54.6,171.1L56.3,170.1L58.0,168.9L59.7,167.7L61.4,166.4L63.1,165.1L63.1,182.0Z" fill="var(--accent)" fill-opacity="0.45"/>
+  <path d="M116.9,182.0L116.9,181.6L120.4,181.5L123.9,181.4L127.4,181.2L130.9,180.9L134.4,180.6L137.9,180.1L141.3,179.6L144.8,178.9L148.3,178.1L151.8,177.2L155.3,176.0L158.8,174.6L162.3,172.9L165.8,170.9L169.3,168.6L172.8,166.0L176.3,163.0L179.8,159.6L183.3,155.8L186.8,151.7L190.3,147.1L193.7,142.1L197.2,136.8L200.7,131.2L204.2,125.3L207.7,119.3L211.2,113.1L214.7,106.9L218.2,100.8L218.2,182.0Z" fill="currentColor" fill-opacity="0.28"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,181.3C15.5,181.2 20.0,180.9 23.0,180.6C26.0,180.3 29.0,179.9 32.0,179.3C35.0,178.7 38.0,178.1 41.0,177.1C44.0,176.2 47.0,175.1 50.0,173.6C53.0,172.1 56.0,170.4 59.0,168.2C62.0,166.0 65.0,163.5 68.0,160.5C71.0,157.5 74.0,154.1 77.0,150.2C80.0,146.3 83.1,141.9 86.1,137.3C89.1,132.7 92.1,127.5 95.1,122.4C98.1,117.3 101.1,111.7 104.1,106.5C107.1,101.3 110.1,95.9 113.1,91.2C116.1,86.5 119.1,82.0 122.1,78.4C125.1,74.8 128.1,71.6 131.1,69.6C134.1,67.6 137.1,66.4 140.1,66.3C143.1,66.2 146.1,67.1 149.1,68.9C152.1,70.7 155.1,73.6 158.1,77.0C161.1,80.5 164.1,84.9 167.1,89.5C170.1,94.1 173.1,99.4 176.1,104.6C179.1,109.8 182.1,115.3 185.1,120.5C188.1,125.7 191.1,130.9 194.1,135.6C197.1,140.3 200.1,144.8 203.1,148.8C206.1,152.7 209.1,156.3 212.1,159.4C215.1,162.5 218.1,165.1 221.2,167.4C224.2,169.7 227.2,171.5 230.2,173.0C233.2,174.6 236.2,175.8 239.2,176.8C242.2,177.8 245.2,178.5 248.2,179.1C251.2,179.7 254.2,180.1 257.2,180.5C260.2,180.8 263.2,181.1 266.2,181.2C269.2,181.4 273.7,181.6 275.2,181.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M116.9,181.6C118.4,181.6 123.1,181.4 126.2,181.2C129.3,181.0 132.4,180.8 135.5,180.4C138.5,180.1 141.6,179.6 144.7,179.0C147.8,178.3 150.9,177.5 154.0,176.4C157.1,175.3 160.2,174.1 163.3,172.4C166.4,170.6 169.5,168.7 172.6,166.2C175.7,163.7 178.8,160.8 181.9,157.4C184.9,154.0 188.0,150.2 191.1,145.9C194.2,141.6 197.3,136.7 200.4,131.7C203.5,126.7 206.6,121.2 209.7,115.8C212.8,110.4 215.9,104.7 219.0,99.5C222.1,94.3 225.2,89.0 228.2,84.7C231.3,80.3 234.4,76.2 237.5,73.3C240.6,70.4 243.7,68.2 246.8,67.1C249.9,66.1 253.0,66.1 256.1,67.1C259.2,68.1 262.3,70.3 265.4,73.2C268.5,76.1 271.6,80.1 274.6,84.5C277.7,88.8 280.8,94.1 283.9,99.3C287.0,104.5 290.1,110.2 293.2,115.6C296.3,121.0 299.4,126.5 302.5,131.5C305.6,136.5 308.7,141.4 311.8,145.7C314.9,150.0 318.0,153.9 321.0,157.3C324.1,160.7 327.2,163.6 330.3,166.1C333.4,168.6 336.5,170.6 339.6,172.3C342.7,174.0 345.8,175.3 348.9,176.4C352.0,177.5 355.1,178.3 358.2,178.9C361.3,179.6 364.3,180.0 367.4,180.4C370.5,180.8 373.6,181.0 376.7,181.2C379.8,181.4 384.5,181.6 386.0,181.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,182.0 386.0,182.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="218.2,48.0 218.2,182.0"/>
+  <text x="218.2028300264787" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cut-off</text>
+  <text x="134.63829787234042" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no real effect</text>
+  <text x="265.5095426742579" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">effect = MDE</text>
+  <text x="226.2028300264787" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">power 80%</text>
+  <text x="178.2028300264787" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">declare a tie</text>
+  <text x="228.2028300264787" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">declare a winner</text>
+  <rect x="14" y="218" width="14" height="12" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="34" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alpha, false winner (5% over both tails)</text>
+  <rect x="14" y="240" width="14" height="12" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="34" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">beta, a real effect missed (20%)</text>
+</svg>
+```
+
 Key relationships:
 
 - Power rises with **sample size**, **effect size (MDE)**, and **alpha**, and falls with **metric variance**.
@@ -6263,6 +8688,25 @@ Sample size falls out of four inputs, fixed before you start:
 - **Metric variance** (from historical data).
 
 The intuition: smaller effects and noisier metrics need **more** samples; roughly, required n scales like variance / MDE^2 — halving the detectable effect roughly **quadruples** the sample size. Plug into a standard power calculation (or a simulator for ratio/rare-event metrics).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Users needed per arm for minimum detectable effects of 0.4, 0.2 and 0.1 percentage points" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Halve the effect, quadruple the users</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Smallest lift to detect</text>
+  <text x="386" y="42" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Users per arm</text>
+  <text x="14" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">+0.4 pp</text>
+  <rect x="76" y="54" width="15.3" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="97.3" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">39,000</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">+0.2 pp</text>
+  <rect x="76" y="92" width="59.7" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="141.7" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">154,000</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">+0.1 pp</text>
+  <rect x="76" y="130" width="236.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="318.0" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">610,000</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Conversion baseline 4%, alpha 0.05 two-sided, power 0.8.</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Required n scales like variance / MDE².</text>
+</svg>
+```
 
 Then duration:
 
@@ -6289,6 +8733,33 @@ true effect = 0.  daily p-value wanders: .3 .12 .07 .04(!) .11 ...
 peeker stops at the .04 day  --> false "winner"
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Daily p-values with no true effect wander and dip below 0.05 once, where a peeker stops" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Peeking: stop on a lucky day, ship a phantom</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,46.0 44.0,184.0 384.0,184.0"/>
+  <text x="384" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">daily look</text>
+  <text x="44" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">p-value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,162.5 384.0,162.5"/>
+  <text x="384" y="157.5" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0.05</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,55.0 136.0,132.4 202.0,153.9 268.0,166.8 334.0,136.7"/>
+  <circle cx="70" cy="55.0" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="79" y="59.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">.30</text>
+  <circle cx="136" cy="132.4" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="145" y="127.4" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">.12</text>
+  <circle cx="202" cy="153.9" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="211" y="148.9" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">.07</text>
+  <circle cx="268" cy="166.8" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="334" cy="136.7" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="343" y="140.7" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">.11</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,84.0 268.0,152.8"/>
+  <path d="M268.0,159.8L264.0,152.8L272.0,152.8Z" fill="var(--accent)"/>
+  <text x="268" y="60" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">.04: the peeker stops</text>
+  <text x="268" y="76" text-anchor="middle" font-size="11.5" fill="var(--accent)">and declares a winner</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The true effect here is zero. Each extra look is another</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">chance for noise to cross the line.</text>
+</svg>
+```
+
 Legitimate ways to look early:
 
 - **Fixed-horizon discipline.** Decide the sample size / end date in advance and only evaluate the primary metric once, at the end. Simplest and safest.
@@ -6308,6 +8779,43 @@ Three online-evaluation designs with different goals.
 | Best for | Clean decision, many metrics | Short-lived / many variants, exploit fast | Comparing two rankers |
 | Weakness | "Wastes" traffic on the loser | Muddy stats, hard with delayed metrics | Ranking-only; not general metrics |
 | Output | Significance + effect size | The winning arm, low cumulative loss | Which ranker users prefer, few samples |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="An A/B test keeps a fixed split, a bandit shifts traffic to the winner, interleaving mixes two rankers in one list" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three online designs, three uses of traffic</text>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A/B test</text>
+  <text x="70" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixed split:</text>
+  <text x="70" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clean measurement</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bandit</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic moves to</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the winner</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interleaving</text>
+  <text x="330" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both rankers in</text>
+  <text x="330" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one user's list</text>
+  <rect x="14" y="52" width="112" height="49" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="14" y="101" width="112" height="49" fill="currentColor" fill-opacity="0.3"/>
+  <text x="70" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new model</text>
+  <text x="70" y="129" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">current</text>
+  <path d="M144.0,52.0L144.0,101.0L147.9,101.2L151.7,101.4L155.6,101.6L159.4,102.0L163.3,102.5L167.2,103.2L171.0,104.0L174.9,105.2L178.8,106.6L182.6,108.3L186.5,110.4L190.3,112.9L194.2,115.6L198.1,118.6L201.9,121.6L205.8,124.5L209.7,127.3L213.5,129.7L217.4,131.8L221.2,133.6L225.1,135.0L229.0,136.1L232.8,137.0L236.7,137.6L240.6,138.1L244.4,138.5L248.3,138.8L252.1,139.0L256.0,139.1L256.0,52.0Z" fill="var(--accent)" fill-opacity="0.45"/>
+  <path d="M144.0,150.0L144.0,101.0L147.9,101.2L151.7,101.4L155.6,101.6L159.4,102.0L163.3,102.5L167.2,103.2L171.0,104.0L174.9,105.2L178.8,106.6L182.6,108.3L186.5,110.4L190.3,112.9L194.2,115.6L198.1,118.6L201.9,121.6L205.8,124.5L209.7,127.3L213.5,129.7L217.4,131.8L221.2,133.6L225.1,135.0L229.0,136.1L232.8,137.0L236.7,137.6L240.6,138.1L244.4,138.5L248.3,138.8L252.1,139.0L256.0,139.1L256.0,150.0Z" fill="currentColor" fill-opacity="0.28"/>
+  <text x="206" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">better arm</text>
+  <text x="174" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other</text>
+  <rect x="274" y="52" width="112" height="17" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="64.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">from A</text>
+  <rect x="274" y="72" width="112" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="84.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">from B</text>
+  <rect x="274" y="92" width="112" height="17" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="104.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">from A</text>
+  <rect x="274" y="112" width="112" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="124.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">from B</text>
+  <rect x="274" y="132" width="112" height="17" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="144.7" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">from A</text>
+  <text x="14" y="166" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">time →</text>
+  <text x="144" y="166" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">time →</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Decide with A/B. Cut regret with a bandit.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Compare two rankers cheaply with interleaving. Illustrative.</text>
+</svg>
+```
 
 - **A/B test** — the default when you need a **defensible, precise read** on one change, want to measure many metrics/guardrails, and can afford a fixed run. You accept that half of users get the (possibly worse) treatment for the sake of clean measurement.
 
@@ -6381,6 +8889,24 @@ metric
  +---------------------------> time
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A novelty effect starts high and falls to the true level, a primacy effect starts low and rises to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Early readings lie in both directions</text>
+  <rect x="26" y="48" width="92" height="132" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,44.0 24.0,184.0 384.0,184.0"/>
+  <text x="384" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time since launch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,116.0 384.0,116.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M24.0,58.0C26.1,59.5 32.3,64.4 36.4,67.2C40.6,70.0 44.7,72.5 48.8,74.9C53.0,77.3 57.1,79.4 61.2,81.4C65.4,83.4 69.5,85.2 73.7,86.9C77.8,88.6 81.9,90.1 86.1,91.5C90.2,92.9 94.3,94.2 98.5,95.4C102.6,96.6 106.8,97.6 110.9,98.7C115.0,99.7 119.2,100.6 123.3,101.4C127.4,102.2 131.6,103.0 135.7,103.7C139.9,104.4 144.0,105.1 148.1,105.7C152.3,106.3 156.4,106.8 160.6,107.3C164.7,107.8 168.8,108.3 173.0,108.7C177.1,109.1 181.2,109.5 185.4,109.8C189.5,110.2 193.7,110.5 197.8,110.8C201.9,111.1 206.1,111.4 210.2,111.6C214.3,111.9 218.5,112.1 222.6,112.3C226.8,112.5 230.9,112.7 235.0,112.9C239.2,113.1 243.3,113.2 247.4,113.4C251.6,113.5 255.7,113.7 259.9,113.8C264.0,113.9 268.1,114.0 272.3,114.2C276.4,114.3 280.6,114.4 284.7,114.4C288.8,114.5 293.0,114.6 297.1,114.7C301.2,114.8 305.4,114.8 309.5,114.9C313.7,115.0 317.8,115.0 321.9,115.1C326.1,115.1 330.2,115.2 334.3,115.2C338.5,115.3 342.6,115.3 346.8,115.3C350.9,115.4 355.0,115.4 359.2,115.4C363.3,115.5 367.4,115.5 371.6,115.5C375.7,115.6 381.9,115.6 384.0,115.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,174.0C26.1,172.5 32.3,167.6 36.4,164.8C40.6,162.0 44.7,159.5 48.8,157.1C53.0,154.7 57.1,152.6 61.2,150.6C65.4,148.6 69.5,146.8 73.7,145.1C77.8,143.4 81.9,141.9 86.1,140.5C90.2,139.1 94.3,137.8 98.5,136.6C102.6,135.4 106.8,134.4 110.9,133.3C115.0,132.3 119.2,131.4 123.3,130.6C127.4,129.8 131.6,129.0 135.7,128.3C139.9,127.6 144.0,126.9 148.1,126.3C152.3,125.7 156.4,125.2 160.6,124.7C164.7,124.2 168.8,123.7 173.0,123.3C177.1,122.9 181.2,122.5 185.4,122.2C189.5,121.8 193.7,121.5 197.8,121.2C201.9,120.9 206.1,120.6 210.2,120.4C214.3,120.1 218.5,119.9 222.6,119.7C226.8,119.5 230.9,119.3 235.0,119.1C239.2,118.9 243.3,118.8 247.4,118.6C251.6,118.5 255.7,118.3 259.9,118.2C264.0,118.1 268.1,118.0 272.3,117.8C276.4,117.7 280.6,117.6 284.7,117.6C288.8,117.5 293.0,117.4 297.1,117.3C301.2,117.2 305.4,117.2 309.5,117.1C313.7,117.0 317.8,117.0 321.9,116.9C326.1,116.9 330.2,116.8 334.3,116.8C338.5,116.7 342.6,116.7 346.8,116.7C350.9,116.6 355.0,116.6 359.2,116.6C363.3,116.5 367.4,116.5 371.6,116.5C375.7,116.4 381.9,116.4 384.0,116.4"/>
+  <text x="72" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">short test reads here</text>
+  <text x="130" y="82" text-anchor="start" font-size="11.5" fill="var(--accent)">novelty: looks too good, then fades</text>
+  <text x="130" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">primacy: looks bad, then recovers</text>
+  <text x="384" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">true level</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Judge the later, stable part of the run.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Up: the metric. Illustrative curves.</text>
+</svg>
+```
+
 How to handle them:
 
 - **Run long enough to reach steady state** — past the adaptation window; a week minimum, longer for habit-forming products.
@@ -6405,6 +8931,70 @@ naive A/B assumes:   treat(u) affects only u
 reality (network):   treat(u) also affects v, w  --> control polluted --> biased effect
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="User-level assignment puts linked users in different arms, cluster assignment keeps each linked group in one arm" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When users interact, randomize the group</text>
+  <text x="98" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Per user</text>
+  <text x="302" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Per cluster</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="47.0,76.0 65.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="34.0,89.0 34.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="78.0,89.0 78.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="47.0,120.0 65.0,120.0"/>
+  <circle cx="34" cy="76" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="34" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="78" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="78" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="34" cy="120" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="34" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="78" cy="120" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="78" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="133.0,76.0 151.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="120.0,89.0 120.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="164.0,89.0 164.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="133.0,120.0 151.0,120.0"/>
+  <circle cx="120" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="164" cy="76" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="164" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="120" cy="120" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="120" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="164" cy="120" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="164" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,76.0 269.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,89.0 238.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,89.0 282.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,120.0 269.0,120.0"/>
+  <circle cx="238" cy="76" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="238" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="282" cy="76" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="282" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="238" cy="120" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="238" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <circle cx="282" cy="120" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="282" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="337.0,76.0 355.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="324.0,89.0 324.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="368.0,89.0 368.0,107.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="337.0,120.0 355.0,120.0"/>
+  <circle cx="324" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="324" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="368" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="368" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="324" cy="120" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="324" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="368" cy="120" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="368" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="218" y="56" width="84" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="304" y="56" width="84" height="84" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="98" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dashed links: treatment</text>
+  <text x="98" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">leaks into control</text>
+  <text x="302" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">links stay inside</text>
+  <text x="302" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one arm</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T: treatment, C: control. Lines join users who interact.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price: fewer independent units, so less power.</text>
+</svg>
+```
+
 Mitigations:
 
 - **Cluster randomization** — randomize whole groups that interact (cities, social communities, markets) instead of individuals, so spillover stays *within* a bucket. Costs statistical power (fewer independent units).
@@ -6426,6 +9016,40 @@ mobile          2.0%             2.4%   <- treatment wins
 desktop         6.0%             6.5%   <- treatment wins
 -------------------------------------------------
 aggregate       4.5%             4.1%   <- treatment "loses" (mix differs!)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Treatment converts better on mobile and desktop but worse overall because its traffic holds more mobile users" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Simpson's paradox: the mix flips the result</text>
+  <rect x="40" y="122.0" width="36" height="28.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="58" y="117.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2.0%</text>
+  <rect x="80" y="116.4" width="36" height="33.6" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="98" y="111.4" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2.4%</text>
+  <text x="78" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mobile</text>
+  <rect x="162" y="66.0" width="36" height="84.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="180" y="61.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6.0%</text>
+  <rect x="202" y="59.0" width="36" height="91.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="220" y="54.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6.5%</text>
+  <text x="200" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">desktop</text>
+  <rect x="284" y="87.0" width="36" height="63.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="302" y="82.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4.5%</text>
+  <rect x="324" y="92.6" width="36" height="57.4" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="342" y="87.6" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4.1%</text>
+  <text x="322" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">all users</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,150.0 376.0,150.0"/>
+  <text x="14" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Who was in each arm</text>
+  <text x="14" y="216" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">control</text>
+  <rect x="84" y="200" width="112.5" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.25" y="215.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mobile 38%</text>
+  <rect x="196.5" y="200" width="187.5" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.25" y="215.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">desktop</text>
+  <text x="14" y="244" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">treatment</text>
+  <rect x="84" y="228" width="175.6" height="23" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="171.8" y="243.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mobile 59%</text>
+  <rect x="259.6" y="228" width="124.4" height="23" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.8" y="243.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">desktop</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted: treatment. Mix worked out from the rates.</text>
+</svg>
 ```
 
 Why it happens in experiments:
@@ -6628,6 +9252,65 @@ The senior nuance: GPUs aren't CPUs — you need **gang scheduling** (all N work
 
 **Distributed training** spreads one training job across many GPUs/nodes because the model or data won't fit or would train too slowly on one device. Two axes:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Data parallelism copies the whole model to each GPU, tensor parallelism splits each layer, pipeline parallelism splits by layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three ways to split a training job</text>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data</text>
+  <rect x="10" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 0</text>
+  <rect x="17" y="72" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="17" y="89" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="17" y="106" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="17" y="123" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="76" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="103" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 1</text>
+  <rect x="83" y="72" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="83" y="89" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="83" y="106" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="83" y="123" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,149.0 44.0,156.0 96.0,156.0 96.0,149.0"/>
+  <path d="M96.0,142.0L100.0,149.0L92.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M44.0,142.0L48.0,149.0L40.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="172" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sync gradients</text>
+  <text x="70" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">whole model on each,</text>
+  <text x="70" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">batch is split</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tensor</text>
+  <rect x="140" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 0</text>
+  <rect x="167" y="72" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="167" y="89" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="167" y="106" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="167" y="123" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="206" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 1</text>
+  <rect x="213" y="72" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="213" y="89" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="213" y="106" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="213" y="123" width="20" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,149.0 174.0,156.0 226.0,156.0 226.0,149.0"/>
+  <path d="M226.0,142.0L230.0,149.0L222.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M174.0,142.0L178.0,149.0L170.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="172" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">heavy traffic</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">each layer is cut</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">across GPUs</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pipeline</text>
+  <rect x="270" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="297" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 0</text>
+  <rect x="277" y="72" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="277" y="89" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="336" y="50" width="54" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="363" y="64" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">GPU 1</text>
+  <rect x="343" y="106" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="343" y="123" width="40" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,142.0 304.0,156.0 356.0,156.0 356.0,149.0"/>
+  <path d="M356.0,142.0L360.0,149.0L352.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="330" y="172" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">pass activations</text>
+  <text x="330" y="196" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">different layers</text>
+  <text x="330" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">on different GPUs</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each bar is a layer. Use data parallel until it does not fit.</text>
+</svg>
+```
+
 **Data parallelism (the common case).** Replicate the full model on each GPU, split the *batch* across them; each computes gradients on its shard, then all replicas **sync gradients** (all-reduce) and step together. Scales throughput well until the gradient-sync communication dominates.
 
 ```
@@ -6660,6 +9343,33 @@ The mechanism that makes it safe is **checkpointing**: periodically persist the 
 train... step 1000: checkpoint --> S3
 train... step 2000: checkpoint --> S3   <-- SPOT RECLAIMED here
 new node: load ckpt@2000 --> resume at step 2001  (lost only ~since last ckpt)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Training checkpoints at steps 1000 and 2000, the node is reclaimed, and a new node resumes from step 2000" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A reclaimed spot node costs only recent steps</text>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Spot node</text>
+  <rect x="20" y="54" width="240" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="260" y="54" width="50" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="316" y="70" text-anchor="start" font-size="11.5" fill="var(--accent)">reclaimed</text>
+  <text x="285" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">lost</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,78.0 140.0,109.0"/>
+  <path d="M140.0,116.0L136.0,109.0L144.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="94" y="116" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">step 1000</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,78.0 260.0,109.0"/>
+  <path d="M260.0,116.0L256.0,109.0L264.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="116" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">step 2000</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Checkpoints</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,142.0 260.0,173.0"/>
+  <path d="M260.0,180.0L256.0,173.0L264.0,173.0Z" fill="var(--accent)"/>
+  <text x="252" y="166" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">load and resume at 2001</text>
+  <text x="14" y="198" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">New node</text>
+  <rect x="260" y="180" width="118" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Save weights, optimizer, step, RNG and data position.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Too rare: more to redo. Too often: time lost writing.</text>
+</svg>
 ```
 
 Design choices:
@@ -6757,6 +9467,27 @@ QPS down --> HPA removes replicas --> empty node --> autoscaler removes it
 ```
 
 **Scale-to-zero** takes it further: at zero traffic, drop to **zero replicas** and pay nothing; spin up on the first request (Knative/KServe support this). Great for the long tail of rarely-called models.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 218" role="img" aria-label="A cold request waits for a node, an image pull and a model load before it is answered, a warm one is answered at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scale to zero: the first request pays</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Zero replicas: cold start</text>
+  <rect x="14" y="54" width="104" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">get a node</text>
+  <rect x="118" y="54" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pull image</text>
+  <rect x="206" y="54" width="118" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="265.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load the model</text>
+  <rect x="324" y="54" width="62" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">answer</text>
+  <text x="386" y="104" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">multi-GB weights can take tens of seconds</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One warm replica kept</text>
+  <rect x="14" y="144" width="62" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">answer</text>
+  <text x="88" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no wait, but you pay while it sits idle</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fine for rare models, wrong for tight p99. Not to scale.</text>
+</svg>
+```
 
 Why it's tricky:
 
@@ -6869,6 +9600,33 @@ GPUs:    1    2    4    8    16
 speedup: 1x  1.9x 3.6x 6.5x 10x   <- sublinear, gap widens (comms cost)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Speedup against number of GPUs falls further below the ideal straight line as GPUs are added" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">More GPUs, less and less extra speed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,208.0 384.0,208.0"/>
+  <text x="40" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">speedup</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,208.0 360.0,51.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,208.0 60.0,198.2 80.0,189.4 120.0,172.7 200.0,144.3 360.0,110.0"/>
+  <circle cx="60" cy="198.2" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="60" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <circle cx="80" cy="189.38" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="86" y="204.38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1.9x</text>
+  <text x="80" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <circle cx="120" cy="172.72" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="126" y="187.72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3.6x</text>
+  <text x="120" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <circle cx="200" cy="144.3" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="206" y="159.3" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">6.5x</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <circle cx="360" cy="110.0" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="366" y="125.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">10x</text>
+  <text x="360" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="360" y="45.19999999999999" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ideal 16x</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Across: GPUs. At 16: 10 / 16 = 62.5% efficiency.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Syncing gradients and slow workers eat the rest.</text>
+</svg>
+```
+
 Implications for the interview:
 
 - **Measure scaling efficiency** (achieved speedup / ideal), not just "we added GPUs." 70-80% efficiency is often the practical target.
@@ -6928,6 +9686,67 @@ The senior framing: you convert an unreliable-but-cheap resource into reliable t
 ### Q14. How does GPU/accelerator scheduling on Kubernetes differ from scheduling normal CPU services?
 
 GPUs break several assumptions the default K8s scheduler makes for stateless CPU services, so they need extra machinery.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="The default scheduler starts four of eight workers which wait forever, a gang scheduler starts all eight or none" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Half-scheduled jobs deadlock: reserve all or none</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Default: one pod at a time</text>
+  <rect x="16" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W1</text>
+  <rect x="62" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W2</text>
+  <rect x="108" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W3</text>
+  <rect x="154" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="174.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W4</text>
+  <rect x="200" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="220.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W5</text>
+  <rect x="246" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="266.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W6</text>
+  <rect x="292" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="312.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W7</text>
+  <rect x="338" y="50" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="358.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W8</text>
+  <text x="16" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">4 hold GPUs, idle</text>
+  <text x="384" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">4 cannot fit: deadlock</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Gang scheduler: not enough GPUs yet</text>
+  <rect x="16" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="36.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W1</text>
+  <rect x="62" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="82.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W2</text>
+  <rect x="108" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="128.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W3</text>
+  <rect x="154" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="174.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W4</text>
+  <rect x="200" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="220.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W5</text>
+  <rect x="246" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="266.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W6</text>
+  <rect x="292" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="312.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W7</text>
+  <rect x="338" y="134" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="358.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W8</text>
+  <text x="16" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">whole job queues and holds no GPU</text>
+  <text x="14" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Gang scheduler: 8 GPUs free</text>
+  <rect x="16" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="36.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W1</text>
+  <rect x="62" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="82.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W2</text>
+  <rect x="108" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="128.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W3</text>
+  <rect x="154" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="174.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W4</text>
+  <rect x="200" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="220.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W5</text>
+  <rect x="246" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W6</text>
+  <rect x="292" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W7</text>
+  <rect x="338" y="216" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="358.0" y="234.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">W8</text>
+  <text x="16" y="262" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all start together</text>
+</svg>
+```
 
 Key differences:
 
@@ -7159,6 +9978,41 @@ An ML model is both an asset to protect and a new attack surface. Threats cluste
 | **Model extraction / theft** | Querying the API to reconstruct a copy of the model | Rate limiting, query monitoring, output rounding, auth + quotas |
 | **Model inversion / membership inference** | Recovering training data or "was this record in training?" | Differential privacy, limit confidence-score exposure, output coarsening |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Data poisoning enters at the training data, supply chain attacks at training, and the prediction API is open to three query-based attacks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where each attack enters an ML system</text>
+  <rect x="14" y="36" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training data</text>
+  <rect x="150" y="36" width="92" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Training</text>
+  <rect x="266" y="36" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Model API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,52.0 143.0,52.0"/>
+  <path d="M150.0,52.0L143.0,56.0L143.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,52.0 259.0,52.0"/>
+  <path d="M266.0,52.0L259.0,56.0L259.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,104.0 70.0,75.0"/>
+  <path d="M70.0,68.0L74.0,75.0L66.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,104.0 196.0,75.0"/>
+  <path d="M196.0,68.0L200.0,75.0L192.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="326.0,104.0 326.0,75.0"/>
+  <path d="M326.0,68.0L330.0,75.0L322.0,75.0Z" fill="var(--accent)"/>
+  <text x="70" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Poisoning</text>
+  <text x="70" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">corrupt records</text>
+  <text x="70" y="155" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plant a backdoor</text>
+  <text x="196" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Supply chain</text>
+  <text x="196" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bad weights,</text>
+  <text x="196" y="155" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">packages, pickles</text>
+  <text x="326" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">By query</text>
+  <text x="326" y="139" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">adversarial input:</text>
+  <text x="326" y="155" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">forces a wrong answer</text>
+  <text x="326" y="177" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">extraction:</text>
+  <text x="326" y="193" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">copies the model</text>
+  <text x="326" y="215" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">inversion: recovers</text>
+  <text x="326" y="231" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">training data</text>
+</svg>
+```
+
 Plus the **ML supply chain**: pretrained weights from a public hub, a poisoned pip dependency, a malicious pickle (pickle executes arbitrary code on load — prefer safetensors/ONNX). This is where MLOps security overlaps most with classic AppSec — cross-ref the Security primer.
 
 The through-line: the model's **API is the exposed surface**. Every query is both a potential probe (extraction/inversion) and a potential attack (adversarial). So the same controls you'd put on any sensitive endpoint — auth, rate limits, monitoring, input validation — are the first line, and ML-specific defenses (adversarial training, DP, provenance) layer on top.
@@ -7166,6 +10020,44 @@ The through-line: the model's **API is the exposed surface**. Every query is bot
 ### Q7. Explain model extraction and model inversion attacks. Why do confidence scores matter?
 
 Both are **inference-time attacks that exploit the prediction API** — the attacker never needs access to your weights or data.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Extraction trains a copy from many queries, membership inference reads high confidence as a sign of training data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two attacks that need only your prediction API</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Extraction</text>
+  <rect x="14" y="52" width="74" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="51.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Attacker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,66.0 175.0,66.0"/>
+  <path d="M182.0,66.0L175.0,70.0L175.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,84.0 95.0,84.0"/>
+  <path d="M88.0,84.0L95.0,80.0L95.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="135" y="61" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">many queries</text>
+  <text x="135" y="99" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">outputs</text>
+  <rect x="182" y="52" width="74" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="219.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your API</text>
+  <text x="268" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">attacker</text>
+  <text x="268" y="86" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">trains a copy</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Membership inference</text>
+  <rect x="14" y="136" width="74" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="51.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Attacker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,150.0 175.0,150.0"/>
+  <path d="M182.0,150.0L175.0,154.0L175.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,168.0 95.0,168.0"/>
+  <path d="M88.0,168.0L95.0,164.0L95.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="135" y="145" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one record</text>
+  <text x="135" y="183" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">very confident</text>
+  <rect x="182" y="136" width="74" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="219.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your API</text>
+  <text x="268" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">attacker infers:</text>
+  <text x="268" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">likely trained on</text>
+  <text x="14" y="216" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">label only</text>
+  <text x="386" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">all class probabilities</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="82.0,212.0 233.0,212.0"/>
+  <path d="M240.0,212.0L233.0,216.0L233.0,208.0Z" fill="var(--accent)"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The more each answer reveals, the cheaper both attacks get.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Round the scores, cap the query rate, watch for probing.</text>
+</svg>
+```
 
 **Model extraction (theft)** — the attacker sends many queries, records the outputs, and trains a surrogate model to mimic yours. They get a free copy of an expensive asset and can then craft adversarial examples offline against the surrogate. Rich outputs make this easy: returning full class probabilities leaks far more signal per query than returning just the top label.
 
@@ -7209,6 +10101,43 @@ None  ->  Staging  ->  Production  ->  Archived
    (metrics, slice,  approval + recorded
     fairness, no-    sign-off
     regression)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A model moves from None to Staging, then through automated gates and a human sign-off to Production, then Archived, with a rollback arrow" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No path to Production without evidence</text>
+  <rect x="14" y="62" width="81" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.5" y="81.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">None</text>
+  <rect x="111" y="62" width="81" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.5" y="81.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Staging</text>
+  <rect x="208" y="62" width="81" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.5" y="81.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Production</text>
+  <rect x="305" y="62" width="81" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.5" y="81.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Archived</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,77.0 104.0,77.0"/>
+  <path d="M111.0,77.0L104.0,81.0L104.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.0,77.0 298.0,77.0"/>
+  <path d="M305.0,77.0L298.0,81.0L298.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="345.0,62.0 345.0,46.0 248.0,46.0 248.0,55.0"/>
+  <path d="M248.0,62.0L244.0,55.0L252.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="50" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">rollback: re-point</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,92.0 151.0,117.0"/>
+  <path d="M151.0,124.0L147.0,117.0L155.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="124" width="166" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Automated gates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,141.0 215.0,141.0"/>
+  <path d="M222.0,141.0L215.0,145.0L215.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="124" width="164" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Recorded sign-off</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,124.0 248.0,99.0"/>
+  <path d="M248.0,92.0L252.0,99.0L244.0,99.0Z" fill="var(--accent)"/>
+  <text x="107" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thresholds, slices,</text>
+  <text x="107" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fairness, no regression</text>
+  <text x="304" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">independent reviewer</text>
+  <text x="304" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for high-risk models</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Any failed gate blocks promotion.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The audit trail is a by-product of the path.</text>
+</svg>
 ```
 
 - **Automated gates (CI/CD/CT)** — the candidate must beat thresholds on the eval set, show **no regression vs the current production model**, pass **per-slice** and **fairness** checks, and pass integration tests of the serving artifact. Fail any gate, promotion blocks.
@@ -7316,6 +10245,41 @@ Both are techniques for training useful models **without centralizing raw sensit
 **Differential privacy (DP)** protects **against inference from the output.** It adds calibrated noise (e.g. DP-SGD clips and noises gradients) so that no single training record measurably changes the model, bounded by an epsilon budget. It defends against membership inference and memorization. Cost: accuracy degrades as epsilon shrinks — spend the budget where re-identification risk is real.
 
 **Federated learning (FL)** protects **against centralizing the data at all.** The model is sent to the data (phones, hospitals, banks); each site trains locally and returns **model updates**, which are aggregated centrally. Raw data never leaves the device/site. Common for on-device keyboards and cross-institution medical models.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A server sends the model to three sites, each trains on local data and returns only an update" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Federated learning: the model travels, not the data</text>
+  <rect x="90" y="32" width="220" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <text x="200" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adds up the updates only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,76.0 63.1,140.3"/>
+  <path d="M59.0,146.0L59.8,138.0L66.3,142.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="77.0,146.0 122.9,81.7"/>
+  <path d="M127.0,76.0L126.2,84.0L119.7,79.4Z" fill="var(--accent)"/>
+  <rect x="14" y="146" width="108" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Phone</text>
+  <text x="68" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw data stays</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="191.0,76.0 191.0,139.0"/>
+  <path d="M191.0,146.0L187.0,139.0L195.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="209.0,146.0 209.0,83.0"/>
+  <path d="M209.0,76.0L213.0,83.0L205.0,83.0Z" fill="var(--accent)"/>
+  <rect x="146" y="146" width="108" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hospital</text>
+  <text x="200" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw data stays</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="273.0,76.0 318.9,140.3"/>
+  <path d="M323.0,146.0L315.7,142.6L322.2,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="341.0,146.0 295.1,81.7"/>
+  <path d="M291.0,76.0L298.3,79.4L291.8,84.0Z" fill="var(--accent)"/>
+  <rect x="278" y="146" width="108" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332" y="167" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank</text>
+  <text x="332" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw data stays</text>
+  <text x="8" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">model down</text>
+  <text x="392" y="108" text-anchor="end" font-size="11.5" fill="var(--accent)">updates up</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Updates can still leak, so add two layers:</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">secure aggregation (the server sees only the sum)</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and differential privacy (noise on the updates).</text>
+</svg>
+```
 
 They compose: FL keeps data local, but the **updates themselves can leak**, so you add **secure aggregation** (the server sees only the sum) and **DP** (noise the updates) on top.
 
@@ -7474,6 +10438,33 @@ eval_set: evals://support/golden@v4
 eval_score: 0.91   # LLM-as-judge pass rate
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A production pointer selects bundle version 17, made of prompt, index, model and config, and rollback re-points to the prior bundle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An LLM release is a bundle, not a prompt</text>
+  <rect x="14" y="92" width="96" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production</text>
+  <rect x="170" y="34" width="216" height="146" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">support-assistant v17</text>
+  <rect x="180" y="60" width="196" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prompt: system@v9</text>
+  <rect x="180" y="89" width="196" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RAG index: dated snapshot</text>
+  <rect x="180" y="118" width="196" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="134.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">model: pinned version</text>
+  <rect x="180" y="147" width="196" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">config: top_k, temperature</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,109.0 163.0,109.0"/>
+  <path d="M170.0,109.0L163.0,113.0L163.0,105.0Z" fill="var(--accent)"/>
+  <rect x="170" y="192" width="216" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="278.0" y="209.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the prior bundle</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="62.0,126.0 62.0,205.0 163.0,205.0"/>
+  <path d="M170.0,205.0L163.0,209.0L163.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">roll back all</text>
+  <text x="70" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">four at once</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Changing any one part changes behavior, so version the set.</text>
+</svg>
+```
+
 The senior point: a "deployment" in LLMOps is a **bundle** of (prompt + index + model version + config), and you need to version and roll back the **bundle**, because changing any one of them changes behavior. Pin the vendor model version explicitly — a silent upgrade is an unversioned deploy you didn't authorize.
 
 ### Q3. How do you evaluate an LLM system, and how is it different from evaluating a classifier?
@@ -7555,6 +10546,39 @@ The senior point: LLM monitoring reintroduces the **ground-truth-delay** problem
 
 Cost and latency are the two axes that make or break an LLM product economically, and they're largely **the same axis** (fewer/shorter calls = cheaper and faster). Levers, roughly in order of impact:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A request tries the cache, then a small model, and reaches the large model only when the small one is not confident" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pay for the large model only when you must</text>
+  <rect x="14" y="34" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,62.0 99.0,75.0"/>
+  <path d="M99.0,82.0L95.0,75.0L103.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="82" width="170" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seen before?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,98.0 205.0,98.0"/>
+  <path d="M212.0,98.0L205.0,102.0L205.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="197" y="92" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="218" y="102" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">cached answer: no model call</text>
+  <text x="107" y="128" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,114.0 99.0,127.0"/>
+  <path d="M99.0,134.0L95.0,127.0L103.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="134" width="170" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Small model confident?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,150.0 205.0,150.0"/>
+  <path d="M212.0,150.0L205.0,154.0L205.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="197" y="144" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="218" y="154" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">return it: cheap, fast</text>
+  <text x="107" y="180" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,166.0 99.0,179.0"/>
+  <path d="M99.0,186.0L95.0,179.0L103.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="186" width="170" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Large model</text>
+  <text x="218" y="206" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">slow and expensive</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Caching plus routing is usually the biggest saving.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Trimming tokens cuts the cost of every step.</text>
+</svg>
+```
+
 - **Prompt/response caching** — cache identical or semantically-similar requests; huge wins for repeated queries. Providers also offer prompt caching for a stable system-prompt prefix.
 - **Model routing / cascades** — send easy requests to a small cheap model, escalate only hard ones to the large model. Often a classifier or the small model's own confidence decides.
 - **Token budgets** — trim prompts, cap `max_tokens`, retrieve fewer/tighter chunks (RAG top-k discipline), and avoid stuffing the whole history every turn.
@@ -7596,6 +10620,43 @@ The senior point: **RAG for knowledge, fine-tuning for behavior, prompting for e
 
 Guardrails are the **runtime input/output filters** wrapped around the model call — the LLM-era equivalent of input validation plus output sanitization. They exist because the model is non-deterministic and its inputs are untrusted.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Input checks run before the LLM call and output checks run after it, each with a defined failure path" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Guardrails sit on both sides of the model</text>
+  <rect x="14" y="34" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User input</text>
+  <rect x="14" y="80" width="140" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Input guardrails</text>
+  <rect x="14" y="134" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LLM call</text>
+  <rect x="14" y="180" width="140" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Output guardrails</text>
+  <rect x="14" y="234" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="253.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reply</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,64.0 84.0,73.0"/>
+  <path d="M84.0,80.0L80.0,73.0L88.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,110.0 84.0,127.0"/>
+  <path d="M84.0,134.0L80.0,127.0L88.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,164.0 84.0,173.0"/>
+  <path d="M84.0,180.0L80.0,173.0L88.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,210.0 84.0,227.0"/>
+  <path d="M84.0,234.0L80.0,227.0L88.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="226" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">pass</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,95.0 177.0,95.0"/>
+  <path d="M184.0,95.0L177.0,99.0L177.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="190" y="83" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">injection? PII? off-topic?</text>
+  <text x="190" y="101" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">block or sanitize, before</text>
+  <text x="190" y="117" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">a token is spent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,195.0 177.0,195.0"/>
+  <path d="M184.0,195.0L177.0,199.0L177.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="190" y="175" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unsafe? bad format?</text>
+  <text x="190" y="191" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ungrounded? PII?</text>
+  <text x="190" y="209" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">repair, regenerate,</text>
+  <text x="190" y="225" text-anchor="start" font-size="11.5" font-weight="600" fill="currentColor">fall back or refuse</text>
+  <text x="178" y="254" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Watch how often each one fires.</text>
+</svg>
+```
+
 Two sides:
 
 - **Input guardrails** — run *before* the model: detect **prompt injection** ("ignore previous instructions..."), strip/flag PII, enforce topic/scope (reject off-domain requests), rate-limit. Block or sanitize before spending a token.
@@ -7630,6 +10691,36 @@ Pitfalls sharpened for LLMs: **novelty effects** (users react to a new tone), **
 ### Q10. Prompt injection, PII leakage, hallucination — how do you handle LLM-specific failure modes in production?
 
 These are the three failure modes that don't exist in classical models, and each needs a defense in depth, not a single fix:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Hidden instructions in a document are retrieved into the prompt and try to trigger a tool, with defences at two points" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Indirect injection: the attack arrives as content</text>
+  <rect x="14" y="36" width="120" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Document</text>
+  <text x="74" y="71" text-anchor="middle" font-size="11.5" fill="var(--accent)">hidden orders</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,58.0 169.0,58.0"/>
+  <path d="M176.0,58.0L169.0,62.0L169.0,54.0Z" fill="var(--accent)"/>
+  <text x="155" y="50" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">RAG</text>
+  <rect x="176" y="34" width="210" height="78" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prompt</text>
+  <rect x="184" y="58" width="194" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trusted instructions</text>
+  <rect x="184" y="84" width="194" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retrieved text, untrusted</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="281.0,112.0 281.0,131.0"/>
+  <path d="M281.0,138.0L277.0,131.0L285.0,131.0Z" fill="var(--accent)"/>
+  <rect x="226" y="138" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LLM</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,153.0 157.0,153.0"/>
+  <path d="M150.0,153.0L157.0,149.0L157.0,157.0Z" fill="var(--accent)"/>
+  <rect x="14" y="138" width="136" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tool or data</text>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Break the chain</text>
+  <text x="14" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1. Keep instructions and content strictly separate.</text>
+  <text x="14" y="231" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2. Give tools the least privilege they need.</text>
+  <text x="14" y="248" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3. Ask a human before any high-stakes action.</text>
+</svg>
+```
 
 - **Prompt injection** — untrusted input overrides the system prompt (direct) or hides instructions in retrieved/linked content (indirect — the nastier one for RAG/agents). Defenses: input guardrails to detect injection, **strict separation** of trusted instructions from untrusted content, least-privilege on any tools the model can call (an injected prompt shouldn't be able to trigger a destructive action), and human confirmation for high-stakes actions. Treat it as the adversarial-input problem from [[Governance, Security & Responsible ML]].
 - **PII leakage** — the model emits sensitive data (from context, retrieval, or memorized training data). Defenses: PII detection/redaction on both input and output, minimize PII in prompts and RAG corpora, and access control so retrieval can't surface data the user shouldn't see.
@@ -7702,6 +10793,24 @@ The operational payoff: **the same governance and rollback guarantees you have f
 ### Q14. When do you host your own open-source LLM instead of calling a vendor API?
 
 This is the LLM-specific build-vs-buy, and the tradeoff is **control/cost-at-scale vs operational burden.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="API cost rises with volume from zero, self-hosted cost starts high and rises slowly, and the lines cross" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Self-hosting pays only past a break-even volume</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,46.0 34.0,190.0 384.0,190.0"/>
+  <text x="384" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">steady volume</text>
+  <text x="34" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,190.0 367.2,52.8"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="34.0,131.2 367.2,109.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="204.0,120.0 204.0,190.0"/>
+  <circle cx="204.0" cy="120.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204.0" y="206" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">break-even</text>
+  <text x="292.4" y="64.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">vendor API: per token</text>
+  <text x="367.2" y="139.6" text-anchor="end" font-size="11.5" fill="var(--accent)">own GPUs: paid even idle</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left of it, the API wins. Privacy or customization can</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still decide it the other way. Illustrative lines.</text>
+</svg>
+```
 
 Lean **self-host an open-weights model** when:
 
@@ -7906,6 +11015,29 @@ top-N  -->  response      -->  log (features + scores) for training/monitoring
                           back into training data -> retrain
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A funnel from a catalog of millions to hundreds of candidates to a top N list" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two stages: cheap filter, then costly ranking</text>
+  <rect x="14" y="34" width="372" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Catalog: millions of items</text>
+  <rect x="74" y="110" width="252" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Candidates: hundreds</text>
+  <rect x="134" y="186" width="132" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Top N shown</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,66.0 200.0,103.0"/>
+  <path d="M200.0,110.0L196.0,103.0L204.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,142.0 200.0,179.0"/>
+  <path d="M200.0,186.0L196.0,179.0L204.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">candidate generation:</text>
+  <text x="210" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nearest-neighbor search</text>
+  <text x="210" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ranking model: scores</text>
+  <text x="210" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">only the candidates</text>
+  <text x="190" y="168" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+ features by key</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The expensive model never sees the full catalog.</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">That is what keeps the latency budget.</text>
+</svg>
+```
+
 Key design moves:
 
 - **Two-stage architecture** — cheap **candidate generation** (ANN over embeddings) narrows millions to hundreds; expensive **ranking** scores only those. This is how you hit the latency budget at catalog scale.
@@ -8088,6 +11220,32 @@ serving reads: registry pointer -> "fraud-model : Production"  -> v42
  serving now loads v41  (seconds, no rebuild)  -> incident contained
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Serving reads the Production pointer, which is moved from version 42 back to version 41" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rollback moves a pointer, it rebuilds nothing</text>
+  <rect x="14" y="78" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Serving</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,95.0 121.0,95.0"/>
+  <path d="M128.0,95.0L121.0,99.0L121.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="128" y="78" width="104" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production</text>
+  <rect x="284" y="44" width="102" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="335.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v42: bad</text>
+  <rect x="284" y="112" width="102" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v41: good</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="232.0,88.0 258.0,88.0 258.0,61.0 277.0,61.0"/>
+  <path d="M284.0,61.0L277.0,65.0L277.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="232.0,102.0 258.0,102.0 258.0,129.0 277.0,129.0"/>
+  <path d="M284.0,129.0L277.0,133.0L277.0,125.0Z" fill="var(--accent)"/>
+  <text x="335" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">registry</text>
+  <text x="180" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pointer</text>
+  <text x="250" y="142" text-anchor="end" font-size="11.5" fill="var(--accent)">re-point: seconds</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both versions stay in the registry, unchanged.</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If a bad feature pipeline caused it, roll that back too.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A canary keeps the damage small until you do.</text>
+</svg>
+```
+
 What makes rollback safe:
 
 - **Immutable, registered versions** — every model version is retained in the registry with its artifact and lineage, so a prior known-good is always available to re-point to (ties to [[Model Registry & Versioning]]).
@@ -8101,6 +11259,48 @@ The senior framing: **rollback is a deploy-time design decision** — immutable 
 ### Q10. Why is train/serve skew so common, and how do you design a system to prevent it?
 
 Train/serve skew — training and serving see **different feature values or distributions** — is one of the top causes of a model that looks great offline and fails silently in production. It's common because training and serving are usually **two separate code paths written at different times by different people.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Two separate feature implementations give different values, one shared definition feeds both stores" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One definition, so the two paths cannot diverge</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Two code paths</text>
+  <rect x="14" y="50" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">batch job</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,63.0 163.0,63.0"/>
+  <path d="M170.0,63.0L163.0,67.0L163.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="50" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training value</text>
+  <rect x="14" y="84" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app code</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,97.0 163.0,97.0"/>
+  <path d="M170.0,97.0L163.0,101.0L163.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="84" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">serving value</text>
+  <text x="296" y="76" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">may differ:</text>
+  <text x="296" y="93" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">skew</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One feature definition</text>
+  <rect x="14" y="172" width="110" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="69.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">definition</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,192.0 147.0,192.0 147.0,169.0 163.0,169.0"/>
+  <path d="M170.0,169.0L163.0,173.0L163.0,165.0Z" fill="var(--accent)"/>
+  <rect x="170" y="156" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">offline store</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,169.0 297.0,169.0"/>
+  <path d="M304.0,169.0L297.0,173.0L297.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="304" y="156" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">training</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,192.0 147.0,192.0 147.0,215.0 163.0,215.0"/>
+  <path d="M170.0,215.0L163.0,219.0L163.0,211.0Z" fill="var(--accent)"/>
+  <rect x="170" y="202" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="219.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">online store</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,215.0 297.0,215.0"/>
+  <path d="M304.0,215.0L297.0,219.0L297.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="304" y="202" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="219.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">serving</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Point-in-time joins keep future data out of training.</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Log served features and compare them as a check.</text>
+</svg>
+```
 
 The classic ways it arises:
 
@@ -8191,7 +11391,7 @@ Getting the mechanism right:
 
 The failure modes to design against (this is what interviewers probe):
 
-- **Self-reinforcing loops** — the model only sees outcomes for what it **chose to show/act on** (exposure/selection bias). A recommender never learns about items it never surfaced; a fraud model never sees the fraud it wrongly approved as "clearly fraud." Mitigate with **exploration** (show some random/uncertain items) and **inverse-propensity weighting**.
+- **Self-reinforcing loops** — the model only sees outcomes for what it **chose to show/act on** (exposure/selection bias). A recommender never learns about items it never surfaced; a fraud model never learns whether the transactions it blocked were really fraud. Mitigate with **exploration** (show some random/uncertain items) and **inverse-propensity weighting**.
 - **Delayed-label bias** — training on only the fast-arriving labels skews the data (e.g. chargebacks that arrive quickly differ from slow ones). Wait for label maturity or model the delay.
 - **Feedback amplifying bias** — a biased model produces biased outcomes that become biased training data, entrenching the bias (ties to [[Governance, Security & Responsible ML]]).
 - **Degenerate loops** — the model's own predictions become inputs to future predictions, causing runaway behavior (e.g. pricing/ranking spirals).
@@ -8213,6 +11413,52 @@ frequent retrains (scheduled + drift-triggered)  -> produce CANDIDATES cheaply
                                                           |
                                                     pass -> canary -> compare live -> promote
                                                     fail -> discard candidate, keep champion, alert
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Many candidate models are trained over time, only those that pass the gate and canary replace the champion" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Retrain often, promote only through the gate</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Candidates from frequent retrains</text>
+  <rect x="14" y="96" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gate: thresholds, slices, no regression</text>
+  <circle cx="44" cy="60" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,69.0 44.0,89.0"/>
+  <path d="M44.0,96.0L40.0,89.0L48.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="44" y="142" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">discard</text>
+  <circle cx="104" cy="60" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,69.0 104.0,89.0"/>
+  <path d="M104.0,96.0L100.0,89.0L108.0,89.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,124.0 104.0,163.0"/>
+  <path d="M104.0,170.0L100.0,163.0L108.0,163.0Z" fill="var(--accent)"/>
+  <circle cx="164" cy="60" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,69.0 164.0,89.0"/>
+  <path d="M164.0,96.0L160.0,89.0L168.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="164" y="142" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">discard</text>
+  <circle cx="224" cy="60" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,69.0 224.0,89.0"/>
+  <path d="M224.0,96.0L220.0,89.0L228.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="224" y="142" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">discard</text>
+  <circle cx="284" cy="60" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,69.0 284.0,89.0"/>
+  <path d="M284.0,96.0L280.0,89.0L288.0,89.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,124.0 284.0,163.0"/>
+  <path d="M284.0,170.0L280.0,163.0L288.0,163.0Z" fill="var(--accent)"/>
+  <circle cx="344" cy="60" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,69.0 344.0,89.0"/>
+  <path d="M344.0,96.0L340.0,89.0L348.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="344" y="142" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">discard</text>
+  <text x="112" y="160" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">canary</text>
+  <text x="292" y="160" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">canary</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Champion</text>
+  <rect x="14" y="170" width="88" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="187.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">old model</text>
+  <rect x="104" y="170" width="178" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="193.0" y="187.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">new champion</text>
+  <rect x="284" y="170" width="102" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="187.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">new champion</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A discarded candidate changes nothing in production.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gate, not the retrain rate, protects users. Illustrative.</text>
+</svg>
 ```
 
 Design decisions:
