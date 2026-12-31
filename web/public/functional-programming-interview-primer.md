@@ -164,6 +164,45 @@ let taxRate = 0.2;
 const priceWithTax = order => price(order) * (1 + taxRate);  // changes if taxRate mutates
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A function reading a mutable global, and the fix of passing it as a parameter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A hidden input breaks substitution</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Not transparent: reads a global</text>
+  <rect x="14" y="54" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,68.0 123.0,68.0"/>
+  <path d="M130.0,68.0L123.0,72.0L123.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="54" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">priceWithTax</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,68.0 293.0,68.0"/>
+  <path d="M300.0,68.0L293.0,72.0L293.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="54" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">result?</text>
+  <rect x="130" y="106" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="195.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">let taxRate</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="195.0,106.0 195.0,89.0"/>
+  <path d="M195.0,82.0L199.0,89.0L191.0,89.0Z" fill="var(--accent)"/>
+  <text x="270" y="118" text-anchor="start" font-size="11.5" fill="var(--accent)">can change</text>
+  <text x="270" y="133" text-anchor="start" font-size="11.5" fill="var(--accent)">between calls</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Transparent: every input is a parameter</text>
+  <rect x="14" y="176" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order</text>
+  <rect x="14" y="208" width="70" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">taxRate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,189.0 123.1,196.7"/>
+  <path d="M130.0,198.0L122.4,200.6L123.9,192.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,221.0 123.1,213.3"/>
+  <path d="M130.0,212.0L123.9,217.3L122.4,209.4Z" fill="var(--accent)"/>
+  <rect x="130" y="191" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">priceWithTax</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,205.0 293.0,205.0"/>
+  <path d="M300.0,205.0L293.0,209.0L293.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="191" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same arguments, same result: safe to cache or reorder.</text>
+</svg>
+```
+
 `price(order)` can be memoised or parallelised freely. `priceWithTax` cannot be substituted safely, because two calls with the "same" argument can differ. Fix it by making the dependency explicit: `priceWithTax(order, taxRate)`. That single change — turning a hidden input into a parameter — is the everyday move that buys testability and thread-safety. It's also why interviewers probe it: it's the property from which every other FP benefit is derived.
 
 ### Q5. Declarative vs imperative — refactor an imperative loop into a functional pipeline.
@@ -204,7 +243,7 @@ Honest tradeoff: the pipeline is clearer for transform/filter/aggregate, but a p
 **Composition** glues small functions into bigger ones: `(f ∘ g)(x) = f(g(x))`. It's the functional analogue of building a pipeline, and it's how you get reuse without inheritance. Some languages give it directly; in others you write a two-line helper.
 
 ```kotlin
-// Kotlin has function composition built in
+// Kotlin: andThen comes from Arrow (or a one-line infix helper), not the stdlib
 val parse: (String) -> Int = String::toInt
 val square: (Int) -> Int = { it * it }
 val parseAndSquare = parse andThen square      // andThen = g after f
@@ -266,6 +305,34 @@ fun discounted(o: Order, rate: Double): Order =        // returns new value, no 
 Nobody in these languages writes monad transformers in production Java. The bar is: *pure core, effects at the edge, immutable-by-default data, expressions over statements.* That's "using FP" pragmatically — and it's exactly what an interviewer wants to hear instead of purity absolutism.
 
 ### Q9. Give the short history: lambda calculus to Lisp to ML/Haskell to today's mainstream FP features.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A timeline of functional programming from the 1930s to the 2010s" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From lambda calculus to mainstream features</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,44.0 104.0,220.0"/>
+  <circle cx="104" cy="44" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="48" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">1930s</text>
+  <text x="120" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lambda calculus (Church)</text>
+  <text x="120" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">computation built from functions</text>
+  <circle cx="104" cy="88" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="92" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">1958</text>
+  <text x="120" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lisp (McCarthy)</text>
+  <text x="120" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">first-class functions, code as data</text>
+  <circle cx="104" cy="132" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="136" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">1970s</text>
+  <text x="120" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ML (Milner)</text>
+  <text x="120" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">type inference, ADTs, pattern matching</text>
+  <circle cx="104" cy="176" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="180" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">1990</text>
+  <text x="120" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Haskell</text>
+  <text x="120" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pure and lazy, type classes, monads</text>
+  <circle cx="104" cy="220" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="90" y="224" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">2000s-2010s</text>
+  <text x="120" y="220" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mainstream languages</text>
+  <text x="120" y="236" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Scala, F#, Java 8, Kotlin, Rust, JS</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The ideas are old. Pragmatic languages took the useful part.</text>
+</svg>
+```
 
 - **1930s — Lambda calculus (Church).** A formal model of computation built entirely from functions and application; the theoretical root of FP and the meaning of "everything is a function."
 - **1958 — Lisp (McCarthy).** First practical functional-ish language: first-class functions, recursion, code-as-data, garbage collection. Not pure, but it put functions-as-values into practice.
@@ -378,6 +445,31 @@ A function is **pure** if it satisfies **both**:
 1. **Determinism** — for the same arguments it always returns the same result. No dependence on hidden inputs (clock, randomness, global mutable state, I/O).
 2. **No observable side effects** — evaluating it does nothing the outside world can detect except produce the return value: no mutation of shared state, no I/O, no throwing to signal control flow, no writing to logs or files.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A two by two grid of determinism against side effects, only one cell is pure" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pure needs both conditions</text>
+  <text x="170" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No side effects</text>
+  <text x="314" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Side effects</text>
+  <text x="14" y="86" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Same</text>
+  <text x="14" y="102" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <text x="14" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">varies</text>
+  <rect x="100" y="52" width="140" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="170.0" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">PURE</text>
+  <text x="170.0" y="104" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">add(a, b)</text>
+  <rect x="246" y="52" width="148" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Impure</text>
+  <text x="320.0" y="104" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">returns 42, writes a file</text>
+  <rect x="100" y="132" width="140" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="164" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Impure</text>
+  <text x="170.0" y="184" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">reads the clock</text>
+  <rect x="246" y="132" width="148" height="74" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="164" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Impure</text>
+  <text x="320.0" y="184" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">fails both tests</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the pure cell can be swapped for its return value.</text>
+</svg>
+```
+
 Both are required. A function reading `System.currentTimeMillis()` is effect-free but not deterministic. A function that always returns `42` but writes to a file is deterministic but not effect-free. Only when *both* hold do you get **referential transparency** — the ability to swap the call for its value.
 
 ```kotlin
@@ -444,6 +536,40 @@ fun sum(xs: List<Int>): Int {
     for (x in xs) acc += x      // mutation the caller cannot observe
     return acc                  // pure overall: same input -> same output
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A local accumulator hidden inside a function, against a caller's list changed in place" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who can see the mutation?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sum(xs): pure</text>
+  <rect x="14" y="52" width="74" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="51.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">caller</text>
+  <rect x="170" y="52" width="216" height="56" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="182" y="66" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="232.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">var acc</text>
+  <text x="292" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">changes, but</text>
+  <text x="292" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">never leaks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,62.0 163.0,62.0"/>
+  <path d="M170.0,62.0L163.0,66.0L163.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="129" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">xs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,82.0 95.0,82.0"/>
+  <path d="M88.0,82.0L95.0,78.0L95.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="129" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a number</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">addOneToEach(xs): impure</text>
+  <rect x="14" y="152" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="51.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">caller</text>
+  <rect x="260" y="152" width="126" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">addOneToEach</text>
+  <rect x="130" y="204" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">xs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="51.0,180.0 51.0,218.0 123.0,218.0"/>
+  <path d="M130.0,218.0L123.0,222.0L123.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="58" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">still holds</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="323.0,180.0 323.0,218.0 237.0,218.0"/>
+  <path d="M230.0,218.0L237.0,214.0L237.0,222.0Z" fill="var(--accent)"/>
+  <text x="316" y="200" text-anchor="end" font-size="11.5" fill="var(--accent)">writes into</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mutation the caller can still see is a side effect.</text>
+</svg>
 ```
 
 Contrast with mutating a *shared* input, which is observable and therefore impure:
@@ -559,6 +685,33 @@ Only **effect-tracked** languages make purity a *type-checked guarantee*. In **H
 
 You **push effects to the edges** and keep the middle pure — the *functional core, imperative shell* pattern, and the closest a mainstream codebase gets to Haskell's `IO` discipline without the type system.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The shell gathers input, a pure core decides, and the shell performs the effect" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gather, decide, act</text>
+  <rect x="14" y="34" width="372" height="172" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="26" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Imperative shell: all the I/O</text>
+  <rect x="26" y="88" width="92" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gather</text>
+  <rect x="154" y="74" width="92" height="72" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pure core</text>
+  <text x="200" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decides</text>
+  <rect x="282" y="88" width="92" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">act</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,110.0 147.0,110.0"/>
+  <path d="M154.0,110.0L147.0,114.0L147.0,106.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,110.0 275.0,110.0"/>
+  <path d="M282.0,110.0L275.0,114.0L275.0,106.0Z" fill="var(--accent)"/>
+  <text x="72" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load user,</text>
+  <text x="72" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read clock</text>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decideEmail</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(user, now)</text>
+  <text x="328" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mailer.send</text>
+  <text x="328" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(cmd)</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Values in, a description of the effect out.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The core never sends anything itself.</text>
+</svg>
+```
+
 - **Effects at the boundary**: reading config, DB, HTTP, clock, and random happen at the top (controllers, `main`, request handlers). They gather raw data.
 - **Pure core**: business logic takes plain values in, returns plain values (or a `Result`/command describing *what* to do). It decides; it doesn't act.
 - **Effects at the boundary again**: the shell interprets the core's decision — writes to the DB, sends the response.
@@ -587,6 +740,48 @@ const xs = [1,2,3,4,5];
 firstThree(xs);   // returns [1,2,3] ... but xs is now [4,5]!
 // pure version:
 const firstThreePure = arr => arr.slice(0, 3);   // slice copies, no mutation
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Splice leaves the caller's array with two elements, slice leaves all five" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">splice changes the input, slice copies</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">arr.splice(0, 3): impure</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">returns</text>
+  <rect x="76" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="104" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="132" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="146.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="190" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">xs is now</text>
+  <rect x="258" y="52" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="272.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="286" y="52" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <text x="200" y="102" text-anchor="middle" font-size="11.5" fill="var(--accent)">The caller's array lost three elements.</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,120.0 386.0,120.0"/>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">arr.slice(0, 3): pure</text>
+  <text x="14" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">returns</text>
+  <rect x="76" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="104" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="132" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="146.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="172" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">xs is still</text>
+  <rect x="240" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="254.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="268" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="296" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="324" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="352" y="156" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both return [1, 2, 3], so a test on the</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return value alone does not catch the difference.</text>
+</svg>
 ```
 
 The reverse trap: a **memoized** function looks impure (it has a hidden cache it writes to) but is *pure to observers* — the cache is unobservable and the returned value depends only on inputs:
@@ -718,6 +913,38 @@ record Order(List<Item> items) {                 // items is an immutable list
 
 **Value semantics:** a variable *is* its value; passing or assigning conceptually copies it, so no two variables share mutable state. **Reference semantics:** a variable is a handle; two variables can point at the *same* mutable object, so a write through one is visible through the other (aliasing).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Variables a and b point at one object, while x and y each hold their own value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two names, one object</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reference semantics</text>
+  <rect x="14" y="54" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="14" y="96" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <rect x="190" y="72" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="245.0" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{ n: 2 }</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,68.0 183.0,81.2"/>
+  <path d="M190.0,82.0L182.6,85.2L183.5,77.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.0,110.0 183.0,97.7"/>
+  <path d="M190.0,97.0L183.5,101.7L182.6,93.8Z" fill="var(--accent)"/>
+  <text x="84" y="128" text-anchor="start" font-size="11.5" fill="var(--accent)">b.n = 2</text>
+  <text x="308" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a.n is</text>
+  <text x="308" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">now 2 too</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Value semantics</text>
+  <rect x="14" y="172" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <rect x="74" y="172" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="190" y="172" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="250" y="172" width="54" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="277.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="312" y="190" text-anchor="start" font-size="11.5" fill="var(--accent)">y = 2</text>
+  <text x="74" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x is still 1</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If nothing can change, sharing one object is harmless.</text>
+</svg>
+```
+
 ```js
 // JS objects: reference semantics — aliasing bites
 const a = { n: 1 };
@@ -787,6 +1014,30 @@ Note what each one *doesn't* give you: `final`/`val`/`const` freeze the binding,
 
 No — they make the **binding** immutable, not the referenced object. This is the single most common immutability bug.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="A final variable cannot point elsewhere, but the list it points to can change" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">final freezes the arrow, not the list</text>
+  <rect x="14" y="60" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">final xs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,76.0 193.0,76.0"/>
+  <path d="M200.0,76.0L193.0,80.0L193.0,72.0Z" fill="var(--accent)"/>
+  <text x="152" y="68" text-anchor="middle" font-size="11.5" fill="var(--accent)">locked</text>
+  <rect x="200" y="52" width="186" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="293" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ArrayList</text>
+  <rect x="210" y="62" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"boom"</text>
+  <rect x="286" y="62" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="293" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">xs.add("boom") is allowed</text>
+  <rect x="200" y="140" width="186" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="293.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">other list</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="59.0,92.0 59.0,156.0 193.0,156.0"/>
+  <path d="M200.0,156.0L193.0,160.0L193.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="68" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">xs = other: error</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">const in JS and val in Kotlin work the same way.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">For fixed contents, use an immutable type or a freeze.</text>
+</svg>
+```
+
 ```java
 final List<String> xs = new ArrayList<>();
 xs.add("boom");        // fine — the list mutates; only reassigning `xs` is forbidden
@@ -820,6 +1071,30 @@ function deepFreeze(o) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The top object is frozen while its nested user object and tags array stay mutable" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object.freeze stops one level down</text>
+  <rect x="110" y="34" width="180" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state: frozen</text>
+  <rect x="24" y="112" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user { name }</text>
+  <rect x="216" y="112" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tags [1, 2]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,68.0 109.5,107.7"/>
+  <path d="M104.0,112.0L107.0,104.5L112.0,110.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,68.0 290.5,107.7"/>
+  <path d="M296.0,112.0L288.0,110.8L293.0,104.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not frozen</text>
+  <text x="386" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">not frozen</text>
+  <text x="104" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user.name = "bob"</text>
+  <text x="104" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">succeeds</text>
+  <text x="296" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tags.push(3)</text>
+  <text x="296" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">succeeds</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A deep freeze has to recurse into every nested object,</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or the nested values must be immutable themselves.</text>
+</svg>
+```
+
 ```java
 List<StringBuilder> xs = List.of(new StringBuilder("a"));
 xs.get(0).append("!");     // the *elements* are still mutable
@@ -836,10 +1111,47 @@ A **persistent data structure** is an immutable collection whose "update" operat
 Concretely, these collections are shallow, wide trees (branching factor ~32). Updating one element rebuilds only the nodes from the root to that element — **O(log₃₂ n)** ≈ effectively constant for realistic sizes — and shares everything else:
 
 ```
-v1:  root ── A ── B ── C          (a persistent vector)
-              \
+v1:  root  ── [A, B, C]           (a persistent vector)
+
 v2 = v1.set(i,x):
-     root' ── A ── B ── C'        root', C' are new; A and B are SHARED with v1
+     root' ── [A, B, C']          root', C' are new; A and B are SHARED with v1
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two versions of a tree share nodes A and B, only the root and C are new" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Structural sharing: copy only the path</text>
+  <rect x="74" y="40" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root</text>
+  <rect x="242" y="40" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="284.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root'</text>
+  <text x="66" y="59" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">v1</text>
+  <text x="334" y="59" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">v2</text>
+  <rect x="14" y="140" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="114" y="140" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="214" y="140" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="314" y="140" width="72" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="350.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,70.0 53.7,134.1"/>
+  <path d="M50.0,140.0L50.3,131.9L57.1,136.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,70.0 139.6,133.4"/>
+  <path d="M142.0,140.0L135.8,134.8L143.3,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,70.0 230.3,135.9"/>
+  <path d="M236.0,140.0L228.0,139.2L232.6,132.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="262.0,70.0 169.7,135.9"/>
+  <path d="M164.0,140.0L167.4,132.7L172.0,139.2Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,70.0 260.4,133.4"/>
+  <path d="M258.0,140.0L256.7,132.0L264.2,134.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,70.0 346.3,134.1"/>
+  <path d="M350.0,140.0L342.9,136.2L349.7,131.9Z" fill="var(--accent)"/>
+  <text x="50" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only v1</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared by both versions</text>
+  <text x="350" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only v2</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v2 = v1.set(i, x) allocates root' and C', nothing else.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1 is never touched, so both versions stay valid.</text>
+</svg>
 ```
 
 Because the old nodes are never mutated, `v1` still sees `C` and `v2` sees `C'` — both valid, no copying of A/B. This is why "immutable = slow copying" is a myth for structures designed this way. The map/set variant uses a **HAMT** (Hash Array Mapped Trie): the key's hash is chopped into 5-bit chunks that index bitmap-compressed nodes down the trie.
@@ -922,11 +1234,75 @@ function dispatch(reducer, action) {
 const undo = () => history.pop();
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Three states in a history list, the last two sharing the same users object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">History is a list of references</text>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">history</text>
+  <rect x="76" y="64" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="122.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state 0</text>
+  <rect x="180" y="64" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="226.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state 1</text>
+  <rect x="284" y="64" width="92" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,64.0 330.0,52.0 226.0,52.0 226.0,57.0"/>
+  <path d="M226.0,64.0L222.0,57.0L230.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="278" y="45" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">undo: pop</text>
+  <rect x="20" y="150" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old part</text>
+  <rect x="148" y="150" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">users</text>
+  <rect x="276" y="150" width="104" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new part</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,94.0 196.0,120.0 72.0,120.0 72.0,143.0"/>
+  <path d="M72.0,150.0L68.0,143.0L76.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,94.0 212.0,143.0"/>
+  <path d="M212.0,150.0L208.0,143.0L216.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="312.0,94.0 312.0,120.0 232.0,120.0 232.0,143.0"/>
+  <path d="M232.0,150.0L228.0,143.0L236.0,143.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,94.0 340.0,143.0"/>
+  <path d="M340.0,150.0L336.0,143.0L344.0,143.0Z" fill="var(--accent)"/>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same object in both states</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prev.users === next.users: unchanged, checked in O(1).</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each new state costs only the part that differs.</text>
+</svg>
+```
+
 With structural sharing, each snapshot only costs the O(log n) delta from the previous one, so keeping the whole history is affordable — this is exactly how Redux DevTools "time-travel" and editor undo work. It also gives **cheap change detection**: since an unchanged subtree is *the same object*, `prevState.users === nextState.users` is a correct, O(1) "did users change?" test. Mutable state can't do either — mutation destroys the old value and makes reference-equality meaningless.
 
 ### Q11. Does immutability make equality and hashing easier? What's the catch?
 
 Yes — an immutable value's contents never change, so its hash is **stable for life**, which is exactly what a hash-based collection needs. Mutating an object after using it as a `Map` key is a classic bug: the hash moves and the entry becomes unreachable.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A key is stored under its old hash, then changed, so lookup goes to a different bucket" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A mutated key gets lost</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. put(key): stored by its hash</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. key mutates, then get(key)</text>
+  <rect x="14" y="60" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key</text>
+  <rect x="140" y="60" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="188" y="60" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212.0" y="78.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <rect x="236" y="60" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="60" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="332" y="60" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,88.0 44.0,106.0 212.0,106.0 212.0,95.0"/>
+  <path d="M212.0,88.0L216.0,95.0L208.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="160" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="44.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">key'</text>
+  <rect x="140" y="160" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="188" y="160" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <rect x="236" y="160" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="284" y="160" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="332" y="160" width="48" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,188.0 44.0,206.0 308.0,206.0 308.0,195.0"/>
+  <path d="M308.0,188.0L312.0,195.0L304.0,195.0Z" fill="var(--accent)"/>
+  <text x="84" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hash picks this bucket</text>
+  <text x="84" y="226" text-anchor="start" font-size="11.5" fill="var(--accent)">new hash, wrong bucket: nothing found</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An immutable key's hash is stable for life.</text>
+</svg>
+```
 
 ```java
 // Safe: record is immutable, so its hashCode is stable — valid map key forever
@@ -1074,6 +1450,64 @@ Both directions at once is `compose`: `compose(f, g)` takes two functions and re
 
 They are the three canonical shapes a loop takes: **map** transforms (same length out), **filter** selects (shorter out), **reduce/fold** collapses (one value out). Most data processing is a chain of these.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Ten numbers are filtered to five evens, squared, then summed to 220" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Filter, map, reduce on 1 to 10</text>
+  <rect x="20" y="34" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="38.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="56" y="34" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="92" y="34" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="128" y="34" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="146.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="164" y="34" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="200" y="34" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="218.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="236" y="34" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="254.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <rect x="272" y="34" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="290.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="308" y="34" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="344" y="34" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="362.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">filter: keep the evens</text>
+  <rect x="100" y="88" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="100" y="142" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="140" y="88" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="160.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="140" y="142" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="160.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">16</text>
+  <rect x="180" y="88" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="180" y="142" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">36</text>
+  <rect x="220" y="88" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8</text>
+  <rect x="220" y="142" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">64</text>
+  <rect x="260" y="88" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="280.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="260" y="142" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="280.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,114.0 200.0,135.0"/>
+  <path d="M200.0,142.0L196.0,135.0L204.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="133" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">map: square each</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,168.0 200.0,189.0"/>
+  <path d="M200.0,196.0L196.0,189.0L204.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="187" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reduce: add them up</text>
+  <rect x="170" y="196" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">220</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10 in, 5 kept, 5 squared, 1 value out.</text>
+</svg>
+```
+
 "Sum of the squares of the even numbers" in three languages:
 
 ```kotlin
@@ -1134,6 +1568,38 @@ orders.map { it.items }       // [[a, b], [c]]   nested
 orders.flatMap { it.items }   // [a, b, c]        flat
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Two orders with item lists, mapped to nested lists or flat mapped to one list" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map nests, flatMap flattens one level</text>
+  <rect x="50" y="34" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order: a, b</text>
+  <rect x="220" y="34" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">order: c</text>
+  <text x="14" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">map</text>
+  <rect x="100" y="78" width="200" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="108" y="84" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="114" y="87" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="160" y="87" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <rect x="216" y="84" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="233" y="87" width="42" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="254.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <text x="310" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">[[a, b], [c]]</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">flatMap</text>
+  <rect x="100" y="140" width="200" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="125" y="149" width="46" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="148.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="177" y="149" width="46" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <rect x="229" y="149" width="46" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <text x="310" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">[a, b, c]</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Does the mapper return a container? Use flatMap.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Does it return a plain value? Use map.</text>
+</svg>
+```
+
 It also drops "empty" results, which makes it the idiomatic filter-and-map for optionals:
 
 ```java
@@ -1160,7 +1626,7 @@ The specialised helpers exist because expressing them via raw `reduce` is possib
 ```kotlin
 val (adults, minors) = people.partition { it.age >= 18 }
 val byCity = people.groupBy { it.city }               // Map<String, List<Person>>
-val names  = ids.zip(names).toMap()                   // Map<Id, Name>
+val nameById = ids.zip(names).toMap()                 // Map<Id, Name>
 val prefix = readings.takeWhile { it < threshold }    // stops at first breach
 ```
 
@@ -1190,6 +1656,57 @@ Key behavioural gotchas: **Java Streams and Rust iterators are lazy** — nothin
 ```
 foldLeft (seed=0):   (((0 - 1) - 2) - 3) = -6
 foldRight (seed=0):   1 - (2 - (3 - 0)) =  2
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Left fold tree gives minus six and right fold tree gives two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Subtracting 1, 2, 3 from each side</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foldLeft</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foldRight</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="121.9,76.2 106.1,95.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.1,76.2 153.9,95.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.9,116.2 74.1,135.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.1,116.2 121.9,135.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.9,156.2 42.1,175.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.1,156.2 89.9,175.8"/>
+  <circle cx="130" cy="66" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="98" cy="106" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="98" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="162" cy="106" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="162" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <circle cx="66" cy="146" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="66" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="130" cy="146" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="34" cy="186" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="34" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="98" cy="186" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="98" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.1,76.2 293.9,95.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="261.9,76.2 246.1,95.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.1,116.2 325.9,135.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="293.9,116.2 278.1,135.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="342.1,156.2 357.9,175.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.9,156.2 310.1,175.8"/>
+  <circle cx="270" cy="66" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="302" cy="106" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="302" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="238" cy="106" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="238" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="334" cy="146" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="334" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">−</text>
+  <circle cx="270" cy="146" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="366" cy="186" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="366" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="302" cy="186" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="302" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="100" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">((0 − 1) − 2) − 3 = −6</text>
+  <text x="300" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 − (2 − (3 − 0)) = 2</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The seed 0 sits at the far left, or at the far right.</text>
+</svg>
 ```
 
 For an **associative and commutative** operation with a neutral seed (sum, max, product) they agree, so it does not matter. It matters the moment the operation is non-associative (subtraction, division), order-sensitive, or builds a structure:
@@ -1249,6 +1766,49 @@ What the refactor bought: (1) **no mutable state** — `total` and the loop inde
 They are not free, and pretending otherwise is a junior tell. The real costs:
 
 - **Intermediate allocation.** On eager collections (Kotlin `List`, JS `Array`, Python comprehension-per-stage), `list.map().filter().map()` allocates a full throwaway collection per stage. On a hot loop this matters — switch to a lazy `Sequence`/`Stream`/iterator so the stages *fuse* into one pass, or just write the loop.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Eager stages each build a new list, lazy stages pass one element at a time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A list per stage, or one fused pass</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Eager: map, filter, map</text>
+  <rect x="20" y="54" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="70" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="86" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="102" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="126" y="54" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="126" y="70" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="126" y="86" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="126" y="102" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="232" y="54" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="232" y="70" width="34" height="16" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="338" y="54" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="338" y="70" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,78.0 113.0,78.0"/>
+  <path d="M120.0,78.0L113.0,82.0L113.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="90" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">map</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,78.0 219.0,78.0"/>
+  <path d="M226.0,78.0L219.0,82.0L219.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="196" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,78.0 325.0,78.0"/>
+  <path d="M332.0,78.0L325.0,82.0L325.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="302" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">map</text>
+  <text x="196" y="138" text-anchor="middle" font-size="11.5" fill="var(--accent)">two throwaway lists</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lazy: Sequence, Stream, iterator</text>
+  <rect x="20" y="180" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="196" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="212" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="228" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="118" y="198" width="164" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map · filter · map</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,212.0 111.0,212.0"/>
+  <path d="M118.0,212.0L111.0,216.0L111.0,208.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,212.0 325.0,212.0"/>
+  <path d="M332.0,212.0L325.0,216.0L325.0,208.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="338" y="196" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="338" y="212" width="34" height="16" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each element goes through every stage before the next one.</text>
+</svg>
+```
+
 - **Debuggability.** Stepping through a deep lambda chain in a debugger is worse than a loop with a breakpoint on a line; stack traces through `map`/`flatMap` are noisier.
 - **Early exit is awkward.** `break`/`continue`/early `return` from inside a `forEach` lambda is impossible in most languages — you need `takeWhile`, `find`, or `anyMatch`, and if the logic does not fit those, a loop is clearer.
 - **Over-chaining hides intent.** A seven-stage pipeline where a well-named helper function or a single comprehension would do is showing off, not communicating.
@@ -1366,6 +1926,29 @@ const add10 = makeAdder(10);
 add10(5);                 // 15 — x is still alive, held by the closure
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The returned function keeps a reference to the scope holding x equal to 10" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x outlives the call that made it</text>
+  <rect x="14" y="36" width="150" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="89.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">makeAdder(10)</text>
+  <text x="89" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has returned</text>
+  <rect x="236" y="36" width="150" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x = 10</text>
+  <text x="311" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">captured scope</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="164.0,54.0 229.0,54.0"/>
+  <path d="M236.0,54.0L229.0,58.0L229.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">created</text>
+  <rect x="14" y="128" width="150" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">add10</text>
+  <text x="89" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y =&gt; x + y</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,152.0 311.0,152.0 311.0,105.0"/>
+  <path d="M311.0,98.0L315.0,105.0L307.0,105.0Z" fill="var(--accent)"/>
+  <text x="240" y="144" text-anchor="middle" font-size="11.5" fill="var(--accent)">holds a reference</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">add10(5) finds x in the captured scope: 10 + 5 = 15.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The scope lives as long as the closure does.</text>
+</svg>
+```
+
 `makeAdder` has already returned, its stack frame conceptually gone — yet `x` survives because the returned closure holds a reference to it. That's the defining trick: **captured variables outlive their enclosing call.**
 
 ### Q2. Lexical scope vs dynamic scope — what's the difference and why did lexical win?
@@ -1377,6 +1960,38 @@ const x = "global";
 function inner() { return x; }      // lexical: x is the global, always
 function outer() { const x = "local"; return inner(); }
 outer();   // "global" in JS (lexical). Under dynamic scope it'd be "local".
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Lexical scope looks outward in the source, dynamic scope looks at the caller" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where does inner() look for x?</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lexical: source nesting</text>
+  <rect x="10" y="52" width="180" height="142" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">x = "global"</text>
+  <rect x="20" y="98" width="74" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.0" y="121.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inner()</text>
+  <rect x="106" y="98" width="74" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer()</text>
+  <text x="143" y="129" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x="local"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="57.0,98.0 57.0,85.0"/>
+  <path d="M57.0,78.0L61.0,85.0L53.0,85.0Z" fill="var(--accent)"/>
+  <text x="100" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outward from the</text>
+  <text x="100" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">definition</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dynamic: call stack</text>
+  <rect x="210" y="52" width="180" height="142" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="240" y="62" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inner()</text>
+  <rect x="240" y="116" width="120" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer()</text>
+  <text x="300" y="147" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">x = "local"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,90.0 300.0,109.0"/>
+  <path d="M300.0,116.0L296.0,109.0L304.0,109.0Z" fill="var(--accent)"/>
+  <text x="300" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to whoever called it</text>
+  <text x="100" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">returns "global"</text>
+  <text x="300" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">returns "local"</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer() calls inner() in both. JavaScript is lexical,</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the caller's x is never seen.</text>
+</svg>
 ```
 
 Lexical won because it's **predictable and analyzable**: you can understand a function by reading the code around it, the compiler can resolve and optimize names, and behaviour doesn't change based on the caller. Dynamic scope makes a function's meaning depend on its entire call history — great for a few niche cases (Bash environment variables, Emacs Lisp `let`, dependency-injection-ish overrides) but a nightmare for reasoning. Almost every mainstream language is lexically scoped; closures only make sense *because* scope is lexical.
@@ -1391,6 +2006,52 @@ for (var i = 0; i < 3; i++) {
   fns.push(function () { return i; });
 }
 fns.map(f => f());   // [3, 3, 3]  — all share one i, which ended at 3
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Three closures share one var binding, or each has its own let binding" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One shared i, or a fresh i each time</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">var: one binding for the whole loop</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">let: a new binding per iteration</text>
+  <rect x="14" y="52" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 0</text>
+  <rect x="14" y="164" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 0</text>
+  <rect x="14" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">i = 0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="54.0,190.0 54.0,207.0"/>
+  <path d="M54.0,214.0L50.0,207.0L58.0,207.0Z" fill="var(--accent)"/>
+  <rect x="106" y="52" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="146.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 1</text>
+  <rect x="106" y="164" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="146.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 1</text>
+  <rect x="106" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="146.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">i = 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,190.0 146.0,207.0"/>
+  <path d="M146.0,214.0L142.0,207.0L150.0,207.0Z" fill="var(--accent)"/>
+  <rect x="198" y="52" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 2</text>
+  <rect x="198" y="164" width="80" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="238.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure 2</text>
+  <rect x="198" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="238.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">i = 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="238.0,190.0 238.0,207.0"/>
+  <path d="M238.0,214.0L234.0,207.0L242.0,207.0Z" fill="var(--accent)"/>
+  <rect x="106" y="104" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="146.0" y="121.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">i = 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="54.0,78.0 111.5,101.4"/>
+  <path d="M118.0,104.0L110.0,105.1L113.0,97.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,78.0 146.0,97.0"/>
+  <path d="M146.0,104.0L142.0,97.0L150.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,78.0 180.5,101.4"/>
+  <path d="M174.0,104.0L179.0,97.7L182.0,105.1Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="300" y="90" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">[3, 3, 3]</text>
+  <text x="300" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all see the</text>
+  <text x="300" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">final value</text>
+  <text x="300" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">[0, 1, 2]</text>
+  <text x="300" y="218" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">each sees</text>
+  <text x="300" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">its own</text>
+</svg>
 ```
 
 There's exactly one `i`. All three closures reference it; by the time they run, the loop is done and `i` is 3. Three fixes, each attacking a different part:
@@ -1490,6 +2151,30 @@ auto byRef = [&x]() { return x; };  // live reference to x
 x = 99;
 byVal();  // 10   (captured the value)
 byRef();  // 99   (captured the variable)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="By value capture keeps ten, by reference capture sees ninety nine" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Copy the value or point at the variable</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After x = 99</text>
+  <rect x="14" y="54" width="120" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">byVal  [x]</text>
+  <text x="74" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own copy: 10</text>
+  <rect x="14" y="138" width="120" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">byRef  [&amp;x]</text>
+  <text x="74" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no copy</text>
+  <rect x="212" y="138" width="80" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x = 99</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,163.0 205.0,163.0"/>
+  <path d="M212.0,163.0L205.0,167.0L205.0,159.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,79.0 293.0,79.0"/>
+  <path d="M300.0,79.0L293.0,83.0L293.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306" y="83" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">returns 10</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,163.0 302.0,163.0"/>
+  <text x="306" y="167" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">returns 99</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C++ makes you choose for each variable.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">By value is a snapshot, by reference is a live link.</text>
+</svg>
 ```
 
 Senior takeaway: "capture by reference" and "the loop bug" are the *same phenomenon*. Languages that capture by reference (JS, Python, Go) all had the loop trap; the fix in each case is to manufacture a fresh binding or a value copy.
@@ -1594,6 +2279,34 @@ function setup() {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A long-lived closure holds a scope that still references a huge array" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A small closure can pin a big array</text>
+  <rect x="14" y="60" width="92" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">closure</text>
+  <text x="60" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">() =&gt; id</text>
+  <text x="60" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">long-lived</text>
+  <rect x="150" y="44" width="90" height="76" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared scope</text>
+  <rect x="158" y="52" width="74" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">huge</text>
+  <rect x="158" y="86" width="74" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,82.0 143.0,82.0"/>
+  <path d="M150.0,82.0L143.0,86.0L143.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="40" width="100" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336" y="60" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">array</text>
+  <text x="336" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1,000,000 items</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="232.0,65.0 279.0,65.0"/>
+  <path d="M286.0,65.0L279.0,69.0L279.0,61.0Z" fill="var(--accent)"/>
+  <text x="336" y="108" text-anchor="middle" font-size="11.5" fill="var(--accent)">still reachable,</text>
+  <text x="336" y="124" text-anchor="middle" font-size="11.5" fill="var(--accent)">so not collected</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The closure only needs id, but in a naive engine the</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scope it holds keeps huge alive too.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Capture only the small value, and drop the rest.</text>
+</svg>
+```
+
 The mitigation is to capture only the small value you need (`const id = huge.length`) and let `huge` go out of scope, or null out references. Classic leak sources: event handlers that close over DOM nodes and are never removed, and caches (memoization) that grow unbounded — use a bounded/LRU cache or `WeakMap`. Performance-wise, closures allocate an environment record on the heap, so a hot inner loop that creates millions of tiny closures has real allocation/GC pressure; hoist the closure out of the loop if it doesn't need per-iteration capture. For most code the cost is negligible and clarity wins — but "closure pins a big graph" and "unbounded memo cache" are the two leaks worth naming in an interview.
 
 ### Q12. The interview one-liner: closures in one crisp paragraph.
@@ -1666,7 +2379,7 @@ Because it separates people who *memorized* "use recursion in FP" from people wh
 - "Recursion is always tail-recursive" — no; `n * f(n-1)` is *not* tail-recursive, the multiply is pending after the call.
 - "Tail recursion is automatically optimized" — only if the runtime does TCO. On the JVM, CPython, and Node/Chrome it is not, so a tail-recursive function still overflows.
 - "JavaScript has TCO because ES6 specced it" — the spec mandates PTC, but in practice only JavaScriptCore/Safari ships it; V8 (Node, Chrome) removed its implementation.
-- "`@tailrec`/`tailrec` makes recursion faster" — it doesn't speed anything up; it *guarantees at compile time* the call is in tail position and rewrites it to a loop, failing to compile otherwise.
+- "`@tailrec`/`tailrec` makes recursion faster" — it doesn't speed anything up; it rewrites a self tail call to a loop, and if the call isn't in tail position Scala fails to compile while Kotlin only warns.
 - "Deep recursion is fine, the GC handles it" — the GC manages the heap; recursion depth is a *stack* limit, unrelated.
 
 **What follows from this topic**
@@ -1714,6 +2427,35 @@ def total(t: Tree): Int = t match {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Leaf values one, two and three are summed up a small tree to six" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">total(tree): the code follows the shape</text>
+  <rect x="140" y="36" width="120" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch</text>
+  <text x="200" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 + 3 = 6</text>
+  <rect x="56" y="106" width="120" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116" y="122" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch</text>
+  <text x="116" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 + 2 = 3</text>
+  <rect x="246" y="106" width="90" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="129.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaf(3)</text>
+  <rect x="20" y="176" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaf(1)</text>
+  <rect x="128" y="176" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaf(2)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,106.0 169.3,78.1"/>
+  <path d="M175.0,74.0L171.6,81.3L167.0,74.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,106.0 231.1,77.5"/>
+  <path d="M225.0,74.0L233.1,74.1L229.0,81.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="66.0,176.0 91.2,149.1"/>
+  <path d="M96.0,144.0L94.1,151.8L88.3,146.4Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="166.0,176.0 140.8,149.1"/>
+  <path d="M136.0,144.0L143.7,146.4L137.9,151.8Z" fill="var(--accent)"/>
+  <text x="224" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Leaf: return its value</text>
+  <text x="224" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Branch: add both sides</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An example tree. One case per constructor, always smaller.</text>
+</svg>
+```
+
 The tree case shows why recursion beats loops for nested data: a `for` loop naturally walks a flat sequence, but a tree needs the call stack to remember the parent while you descend a child. That's structural recursion doing implicit backtracking for you.
 
 ### Q3. What is a tail call, and why does tail position matter?
@@ -1732,6 +2474,38 @@ function factTail(n, acc = 1) {
   if (n <= 1) return acc;
   return factTail(n - 1, n * acc);   // last action → tail position
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Plain factorial stacks four frames, the tail version reuses one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pending work keeps the frame alive</text>
+  <text x="98" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fact(4)</text>
+  <rect x="28" y="54" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 * fact(3)</text>
+  <rect x="28" y="88" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 * fact(2)</text>
+  <rect x="28" y="122" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 * fact(1)</text>
+  <rect x="28" y="156" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="175.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return 1</text>
+  <text x="98" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 frames: each multiply</text>
+  <text x="98" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for the call below</text>
+  <text x="302" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">factTail(4)</text>
+  <rect x="222" y="54" width="160" height="132" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 4, acc = 1</text>
+  <text x="302" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 3, acc = 4</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,80.0 302.0,87.0"/>
+  <path d="M302.0,94.0L298.0,87.0L306.0,87.0Z" fill="var(--accent)"/>
+  <text x="302" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 2, acc = 12</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,112.0 302.0,119.0"/>
+  <path d="M302.0,126.0L298.0,119.0L306.0,119.0Z" fill="var(--accent)"/>
+  <text x="302" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 1, acc = 24</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,144.0 302.0,151.0"/>
+  <path d="M302.0,158.0L298.0,151.0L306.0,151.0Z" fill="var(--accent)"/>
+  <text x="302" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 frame, reused: nothing</text>
+  <text x="302" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is left to do afterwards</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The reuse only happens on a runtime with TCO.</text>
+</svg>
 ```
 
 The distinction is purely about *where the recursive call sits*. `n * fact(n-1)` must keep the frame alive to do the multiply when the call returns, so the stack grows to depth `n`. `factTail` does the multiply *before* recursing and carries it in `acc`, so the frame is dead the moment it recurses. Note: a call inside a `try` block is *not* in tail position — the exception handler is pending work.
@@ -1761,7 +2535,7 @@ This is where overclaiming gets you caught. The accurate map:
 | Language / runtime | TCO? | Notes |
 |---|---|---|
 | Scheme, Racket | Yes (guaranteed) | The standard *requires* proper tail calls. |
-| Scala | Opt-in | `@tailrec` verifies + rewrites *self*-recursion to a loop; general/mutual tail calls are not optimized on the JVM. |
+| Scala | Self-recursion only | The compiler rewrites *self* tail calls to a loop, and `@tailrec` makes it an error if it can't; general/mutual tail calls are not optimized on the JVM. |
 | Kotlin | Opt-in | `tailrec` modifier, same story — self tail-recursion only. |
 | Elixir/Erlang, F#, OCaml, Haskell | Yes | Core to the runtime/idiom. |
 | Clojure | Manual | No auto-TCO on JVM; use explicit `recur` (loop) or `trampoline`. |
@@ -1769,7 +2543,7 @@ This is where overclaiming gets you caught. The accurate map:
 | **Python (CPython)** | **No** | Guido rejected it *deliberately* — he values readable tracebacks and explicit loops over TCO. |
 | **JavaScript** | Spec: yes; reality: mostly no | ES2015 mandates Proper Tail Calls, but only JavaScriptCore (Safari) ships it. V8 (Node, Chrome) removed it; SpiderMonkey (Firefox) never shipped it. |
 
-The senior takeaway: on the three platforms most people interview and work in — JVM, CPython, Node/V8 — you **cannot** rely on TCO. So there you keep an explicit loop, use an explicit stack for tree traversal, or trampoline. `@tailrec`/`tailrec` are worth reaching for precisely because they turn "I hope this is a tail call" into a compile error if it isn't.
+The senior takeaway: on the three platforms most people interview and work in — JVM, CPython, Node/V8 — you **cannot** rely on TCO. So there you keep an explicit loop, use an explicit stack for tree traversal, or trampoline. `@tailrec`/`tailrec` are worth reaching for precisely because they turn "I hope this is a tail call" into a compile error (Scala) or a compiler warning (Kotlin) if it isn't.
 
 ### Q6. What does Scala's `@tailrec` (or Kotlin's `tailrec`) actually do?
 
@@ -1788,11 +2562,37 @@ def factBad(n: Int): Int =
 // ^ compile ERROR: "recursive call not in tail position" (the * wraps it)
 ```
 
-Because it rewrites to a loop, it also sidesteps the JVM's lack of TCO. The limitation: it only handles a function calling *itself*. Mutual recursion between two functions won't qualify — for that you need a trampoline. Kotlin's `tailrec` keyword behaves the same way.
+Because it rewrites to a loop, it also sidesteps the JVM's lack of TCO. The limitation: it only handles a function calling *itself*. Mutual recursion between two functions won't qualify — for that you need a trampoline. Kotlin's `tailrec` keyword does the same rewrite, but a call that is not in tail position is only a compiler warning, not an error.
 
 ### Q7. What is trampolining and when do you need it?
 
 A trampoline lets you get TCO-like flat-stack behaviour on a runtime that lacks TCO. The trick: instead of a function *calling* the next step (which grows the stack), it *returns a thunk* describing the next step. A driver loop — the trampoline — repeatedly invokes whatever thunk it gets back until a final value appears. The recursion depth becomes iterations of that loop plus heap-allocated thunks, so the native stack stays flat.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A driver loop calls each step, which returns a thunk until a final value appears" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trampoline: return the next step</text>
+  <rect x="14" y="50" width="130" height="60" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">trampoline</text>
+  <text x="79" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">while loop</text>
+  <rect x="256" y="50" width="130" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one step</text>
+  <text x="321" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sumTo(n, acc)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,66.0 249.0,66.0"/>
+  <path d="M256.0,66.0L249.0,70.0L249.0,62.0Z" fill="var(--accent)"/>
+  <text x="200" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,94.0 151.0,94.0"/>
+  <path d="M144.0,94.0L151.0,90.0L151.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">returns a thunk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,110.0 79.0,137.0"/>
+  <path d="M79.0,144.0L75.0,137.0L83.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="88" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not a function: done</text>
+  <rect x="14" y="144" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">final value</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step returns before the next one starts,</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the native stack stays flat.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The cost: every step allocates a closure.</text>
+</svg>
+```
 
 ```javascript
 // each step returns EITHER a final value OR a function to call next
@@ -1988,6 +2788,45 @@ cadd(5, 10)(20);         // 35  -- this helper also allows partial groups
 cadd(5)(10, 20);         // 35
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Partial application fixes one argument, currying takes them one at a time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">add(a, b, c) with 5, 10 and 20</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Partial application: fix some now</text>
+  <rect x="14" y="52" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bind a = 5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,67.0 157.0,67.0"/>
+  <path d="M164.0,67.0L157.0,71.0L157.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="164" y="52" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="219.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">(b, c) =&gt; …</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,67.0 329.0,67.0"/>
+  <path d="M336.0,67.0L329.0,71.0L329.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="305" y="59" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">10, 20</text>
+  <rect x="336" y="52" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">35</text>
+  <text x="219" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still takes two at once</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Currying: always one at a time</text>
+  <rect x="14" y="152" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a =&gt; …</text>
+  <rect x="124" y="152" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="159.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b =&gt; …</text>
+  <rect x="234" y="152" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="269.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c =&gt; …</text>
+  <rect x="336" y="152" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">35</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,167.0 117.0,167.0"/>
+  <path d="M124.0,167.0L117.0,171.0L117.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="104.0" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,167.0 227.0,167.0"/>
+  <path d="M234.0,167.0L227.0,171.0L227.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214.0" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">10</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,167.0 329.0,167.0"/>
+  <path d="M336.0,167.0L329.0,171.0L329.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="320.0" y="158" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">20</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">three calls, each strictly unary</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Currying is the shape. Partial application is the act.</text>
+</svg>
+```
+
 `add.bind(null, 5)` is partial application — you handed over one argument and got a still-binary function. `a => b => c => …` is currying — every step is strictly unary. The `curry` helper blurs the two deliberately, which is why real-world JS "currying" is usually partial application in disguise.
 
 ### Q3. Which mainstream languages curry by default, and what does that buy you?
@@ -2132,6 +2971,36 @@ const fakeDb = { query: (_sql, id) => ({ id, name: "alice" }) };
 const testRepo = { find: (id) => findUser(fakeDb, id) };
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="The same findUser function is bound to a real database or to a fake one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The dependency is just an argument</text>
+  <rect x="14" y="44" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Postgres db</text>
+  <rect x="14" y="150" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fakeDb</text>
+  <rect x="150" y="92" width="110" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="205" y="109" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findUser</text>
+  <text x="205" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(db, id)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,59.0 180.0,59.0 180.0,85.0"/>
+  <path d="M180.0,92.0L176.0,85.0L184.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,165.0 180.0,165.0 180.0,139.0"/>
+  <path d="M180.0,132.0L184.0,139.0L176.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="44" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">userRepo</text>
+  <rect x="290" y="150" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">testRepo</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,92.0 230.0,59.0 283.0,59.0"/>
+  <path d="M290.0,59.0L283.0,63.0L283.0,55.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,132.0 230.0,165.0 283.0,165.0"/>
+  <path d="M290.0,165.0L283.0,169.0L283.0,161.0Z" fill="var(--accent)"/>
+  <text x="338" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in production</text>
+  <text x="338" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in tests</text>
+  <text x="66" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bound as db</text>
+  <text x="66" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bound as db</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both repos expose find(id): the db is already filled in.</text>
+</svg>
+```
+
 `findUser` never reaches out for a global connection — the dependency arrives as an argument, and partial application binds the *real* one in production and a *stub* in tests. That's textbook dependency inversion achieved with a closure. The senior framing: **partial application is dependency injection without the container** — testable, explicit, and with the wiring visible at the composition root instead of hidden in annotations.
 
 ### Q10. What are the main gotchas and performance caveats?
@@ -2235,6 +3104,46 @@ Composition combines two or more functions so the output of one becomes the inpu
 - **`compose`** runs **right-to-left**, matching math's `f ∘ g` meaning "f after g": `compose(f, g)(x) === f(g(x))`.
 - **`pipe`** runs **left-to-right**, in execution order: `pipe(f, g)(x) === g(f(x))`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Pipe lists functions in execution order, compose lists them in reverse" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same functions, opposite reading order</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">pipe(f, g): left to right</text>
+  <rect x="130" y="54" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <rect x="220" y="54" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="245.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g</text>
+  <rect x="40" y="54" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,69.0 123.0,69.0"/>
+  <path d="M130.0,69.0L123.0,73.0L123.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,69.0 213.0,69.0"/>
+  <path d="M220.0,69.0L213.0,73.0L213.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,69.0 303.0,69.0"/>
+  <path d="M310.0,69.0L303.0,73.0L303.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="310" y="54" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g(f(x))</text>
+  <rect x="130" y="148" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <rect x="220" y="148" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="245.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g</text>
+  <rect x="310" y="148" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,163.0 277.0,163.0"/>
+  <path d="M270.0,163.0L277.0,159.0L277.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,163.0 187.0,163.0"/>
+  <path d="M180.0,163.0L187.0,159.0L187.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,163.0 97.0,163.0"/>
+  <path d="M90.0,163.0L97.0,159.0L97.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="148" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f(g(x))</text>
+  <text x="200" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f runs first</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">compose(f, g): right to left</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">g runs first</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pipe reads the way the data flows.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compose reads the way nested calls are written.</text>
+</svg>
+```
+
 Both are trivial to implement with `reduce`:
 
 ```js
@@ -2252,7 +3161,7 @@ slugify("  Hello World  ");  // -> "hello-world"
 
 ### Q2. Show composition across a few mainstream languages.
 
-Kotlin ships `compose` and `andThen` on function types via the stdlib:
+Kotlin's stdlib has no `compose` or `andThen` on function types; Arrow provides both as infix functions:
 
 ```kotlin
 val trim: (String) -> String = { it.trim() }
@@ -2304,7 +3213,7 @@ const isLongName = user => user.name.length > 20;
 
 // point-free — no argument mentioned
 const nameLength = pipe(prop("name"), length);
-const isLong     = pipe(nameLength, gt(20));   // reads: name -> length -> >20
+const isLong     = pipe(nameLength, lt(20));   // name -> length -> 20 < length (Ramda's lt(20)(n) is 20 < n)
 ```
 
 **When it helps:** short, linear pipelines where naming the argument adds noise — `const clean = pipe(trim, toLower)` is clearly better than `s => toLower(trim(s))`. It emphasises the *transformation* over the *data*.
@@ -2357,7 +3266,7 @@ const f = pipe(add(1), mul(3));       // x -> (x+1) -> *3
 f(4);                                 // 15
 ```
 
-Without currying you'd have to wrap every multi-arg call in a lambda — `x => mul(3, x)` — which is just manual partial application. Ramda/Lodmash-fp curry their whole API precisely so `map`, `filter`, `add`, `prop` slot into `pipe` argument-first. This is why the currying topic and this one are inseparable: currying manufactures the unary building blocks that composition consumes. Kotlin/Java don't auto-curry, so you use lambdas or method references to reach the same unary shape.
+Without currying you'd have to wrap every multi-arg call in a lambda — `x => mul(3, x)` — which is just manual partial application. Ramda and lodash/fp curry their whole API precisely so `map`, `filter`, `add`, `prop` slot into `pipe` argument-first. This is why the currying topic and this one are inseparable: currying manufactures the unary building blocks that composition consumes. Kotlin/Java don't auto-curry, so you use lambdas or method references to reach the same unary shape.
 
 ### Q7. What does it mean that `compose` is associative, and why should I care?
 
@@ -2374,6 +3283,46 @@ const full = pipe(parse, validate, enrich, save);
 // extract a middle sub-pipeline — guaranteed identical behaviour
 const prepare = pipe(validate, enrich);
 const full2   = pipe(parse, prepare, save);   // same as `full`
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Four pipeline stages with the middle two extracted into a named sub-pipeline" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Regroup freely, never reorder</text>
+  <rect x="14" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parse</text>
+  <rect x="111" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,67.0 104.0,67.0"/>
+  <path d="M111.0,67.0L104.0,71.0L104.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="247.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">enrich</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="189.0,67.0 201.0,67.0"/>
+  <path d="M208.0,67.0L201.0,71.0L201.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="305" y="52" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">save</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,67.0 298.0,67.0"/>
+  <path d="M305.0,67.0L298.0,71.0L298.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parse</text>
+  <rect x="111" y="126" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,141.0 104.0,141.0"/>
+  <path d="M111.0,141.0L104.0,145.0L104.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="126" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="247.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">enrich</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="189.0,141.0 201.0,141.0"/>
+  <path d="M208.0,141.0L201.0,145.0L201.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="305" y="126" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">save</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,141.0 298.0,141.0"/>
+  <path d="M305.0,141.0L298.0,145.0L298.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">full</text>
+  <text x="14" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">full2</text>
+  <rect x="104" y="116" width="189" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="198" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">prepare</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same order, so the same behaviour: associative.</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Swapping two stages can change the result: not commutative.</text>
+</svg>
 ```
 
 Crucially, composition is associative but **not commutative** — you can regroup, but you cannot reorder. `pipe(f, g) !== pipe(g, f)` in general. Associativity is also the law that lets libraries offer both `compose(...fns)` variadic forms and let you build them incrementally; and it's the same law (in a fancier dress) that underpins monoid/monad composition later.
@@ -2418,7 +3367,7 @@ const R = require("ramda");
 const topSpenders = R.pipe(
   R.filter(o => o.status === "paid"),
   R.groupBy(o => o.userId),
-  R.map(R.sumBy(o => o.amount)),   // { userId: total }
+  R.map(R.pipe(R.map(o => o.amount), R.sum)),   // { userId: total }
   R.toPairs,
   R.sortWith([R.descend(R.nth(1))]),
   R.take(3),
@@ -2438,6 +3387,41 @@ Plain composition assumes `g` returns exactly what `f` expects. It breaks the mo
 ```
 
 The fix is **monadic (Kleisli) composition** — chain with `flatMap` instead of plain application, so each step unwraps before feeding the next:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Plain composition hands an Optional to getEmail, flatMap unwraps it first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A wrapped value does not fit the next step</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">pipe(findUser, getEmail): broken</text>
+  <rect x="14" y="54" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findUser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,69.0 129.0,69.0"/>
+  <path d="M136.0,69.0L129.0,73.0L129.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="52" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="196.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Optional&lt;User&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,69.0 289.0,69.0"/>
+  <path d="M296.0,69.0L289.0,73.0L289.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="296" y="54" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">getEmail</text>
+  <text x="341" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wants a User</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">findUser(id).flatMap(getEmail): works</text>
+  <rect x="14" y="160" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findUser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,175.0 129.0,175.0"/>
+  <path d="M136.0,175.0L129.0,179.0L129.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="158" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="196.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Optional&lt;User&gt;</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,175.0 289.0,175.0"/>
+  <path d="M296.0,175.0L289.0,179.0L289.0,171.0Z" fill="var(--accent)"/>
+  <text x="276" y="152" text-anchor="middle" font-size="11.5" fill="var(--accent)">User</text>
+  <rect x="296" y="160" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">getEmail</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="341.0,190.0 341.0,218.0 307.0,218.0"/>
+  <path d="M300.0,218.0L307.0,214.0L307.0,222.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="203" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="225.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Optional&lt;String&gt;</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap unwraps the value, applies the step, re-wraps.</text>
+</svg>
+```
 
 ```java
 Optional<String> email = findUser(id)      // Optional<User>
@@ -2576,6 +3560,40 @@ An **algebraic data type** is a composite type built from two operations:
 | `Option<A>` | `1 + |A|` |
 | function `A -> B` | `|B|^|A|` |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A struct of two booleans has four values, a sum of Ready and Pending has three" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Count the values a type allows</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Product: 2 × 2 = 4</text>
+  <text x="100" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ready AND value</text>
+  <rect x="24" y="70" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="88.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <rect x="100" y="70" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="88.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <rect x="24" y="102" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <rect x="100" y="102" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <rect x="24" y="134" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <rect x="100" y="134" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <rect x="24" y="166" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <rect x="100" y="166" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sum: 2 + 1 = 3</text>
+  <text x="300" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ready(Bool) OR Pending</text>
+  <rect x="236" y="70" width="128" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="88.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ready(true)</text>
+  <rect x="236" y="102" width="128" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ready(false)</text>
+  <rect x="236" y="134" width="128" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pending</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If not ready, a value makes no sense, yet the struct</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allows it. The sum type leaves no room for that.</text>
+</svg>
+```
+
 So a struct `{ ready: Bool, value: Bool }` has 2×2 = 4 inhabitants; a sum "`Ready(Bool)` or `Pending`" has 2+1 = 3. The lens is practical, not academic: **fewer inhabitants means fewer invalid states means fewer bugs.** When you design a type, ask "how many values does this allow, and are all of them legal?" If the count is bigger than the number of *valid* states, you've left room for a bug.
 
 ### Q2. What does "make illegal states unrepresentable" mean? Show the classic before/after.
@@ -2591,6 +3609,58 @@ interface RemoteData<T> {
   data: T | null;
   error: Error | null;
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A table of loading, data and error combinations marking the four valid states" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three flags: 8 combinations, 4 make sense</text>
+  <text x="62" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">isLoading</text>
+  <text x="146" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data</text>
+  <text x="226" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">error</text>
+  <text x="320" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">meaning</text>
+  <rect x="14" y="48" width="372" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="146" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="226" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="320" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">idle</text>
+  <rect x="14" y="70" width="372" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <text x="146" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="226" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="320" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loading</text>
+  <rect x="14" y="92" width="372" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="146" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="226" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="320" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">success</text>
+  <rect x="14" y="114" width="372" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="146" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="226" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="320" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">failure</text>
+  <rect x="14" y="136" width="372" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <text x="146" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="226" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="320" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <rect x="14" y="158" width="372" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <text x="146" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">null</text>
+  <text x="226" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="320" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <rect x="14" y="180" width="372" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="146" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="226" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="320" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <rect x="14" y="202" width="372" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <text x="146" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="226" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">set</text>
+  <text x="320" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A sum type has only the top four, so the rest</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cannot be written at all.</text>
+</svg>
 ```
 
 The **sum-type** version has exactly the four states that make sense, and no others:
@@ -2680,7 +3750,7 @@ The corollary: a wildcard `_`/`default` arm **turns exhaustiveness off** for fut
 
 A C/JS `switch` compares one scalar against constants. **Pattern matching** matches on *structure* and *binds* substructure in the same step, supports **nesting**, and adds **guards**. Destructuring is the binding half of it (pulling fields out); pattern matching is destructuring *plus* choosing a branch by shape.
 
-Rust shows all of it at once — nested patterns, binding, a guard, and a range:
+Rust shows all of it at once — literals inside a pattern, binding, and guards:
 
 ```rust
 enum Msg { Move { x: i32, y: i32 }, Write(String), Quit }
@@ -2744,6 +3814,39 @@ fn eval(e: &Expr) -> f64 {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The tree for two plus three times minus four evaluates to minus ten" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An expression is a tree, eval walks it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,66.0 100.0,94.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,66.0 220.0,94.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,122.0 180.0,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.5,122.0 292.5,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,178.0 310.0,200.0"/>
+  <rect x="126" y="38" width="68" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="160.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Add</text>
+  <text x="200" y="56" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">−10</text>
+  <rect x="46" y="94" width="68" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Num 2</text>
+  <text x="120" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">2</text>
+  <rect x="206" y="94" width="68" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mul</text>
+  <text x="280" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">−12</text>
+  <rect x="126" y="150" width="68" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Num 3</text>
+  <text x="200" y="168" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">3</text>
+  <rect x="276" y="150" width="68" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Neg</text>
+  <text x="350" y="168" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">−4</text>
+  <rect x="276" y="200" width="68" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Num 4</text>
+  <text x="350" y="218" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">4</text>
+  <text x="14" y="36" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2 + 3 × (−4)</text>
+  <text x="14" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Beside each node:</text>
+  <text x="14" y="215" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">what eval returns</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">eval has one case per variant and calls itself on the children.</text>
+</svg>
+```
+
 Scala 3 says the same thing very compactly:
 
 ```scala
@@ -2765,6 +3868,37 @@ Adding a `Div` variant makes `eval` fail to compile until you handle it — the 
 ### Q8. ADT + match vs OOP polymorphism / Visitor — which should I use? (the expression problem)
 
 They're duals, and the deciding question is **which axis you expect to grow**: variants (data cases) or operations (functions over them). This is the *expression problem*.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Adding an operation is one new function with ADTs, adding a variant is one new class with OOP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which axis do you expect to grow?</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ADT: one function</text>
+  <text x="100" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">per operation</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OOP: one class</text>
+  <text x="300" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">per variant</text>
+  <rect x="20" y="70" width="48" height="90" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="216" y="70" width="168" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">eval</text>
+  <text x="300" y="87" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">variant A</text>
+  <rect x="76" y="70" width="48" height="90" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="216" y="102" width="168" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">print</text>
+  <text x="300" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">variant B</text>
+  <rect x="132" y="70" width="48" height="90" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="216" y="134" width="168" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="156" y="119" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new</text>
+  <text x="300" y="151" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new</text>
+  <text x="100" y="182" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New operation:</text>
+  <text x="100" y="198" text-anchor="middle" font-size="11.5" fill="var(--accent)">add one function</text>
+  <text x="300" y="182" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New variant:</text>
+  <text x="300" y="198" text-anchor="middle" font-size="11.5" fill="var(--accent)">add one class</text>
+  <text x="100" y="222" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New variant:</text>
+  <text x="100" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">edit every match</text>
+  <text x="300" y="222" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New operation:</text>
+  <text x="300" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">edit every class</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With ADTs the compiler lists the matches to edit.</text>
+</svg>
+```
 
 - **ADT + pattern matching** makes **adding an operation** trivial: write one new function with a match; touch nothing else. Adding a **variant** is the expensive direction — every match must be updated (though exhaustiveness *tells you* exactly where).
 - **OOP subtype polymorphism** (a method per subclass) is the mirror image: **adding a variant** is trivial (new subclass implements the interface), but **adding an operation** means editing every existing class — which is what the **Visitor** pattern exists to work around (and Visitor essentially re-implements a sum-type match by hand). See the OOD & Design Patterns primer for Visitor.
@@ -2959,11 +4093,74 @@ o.map(x => Some(x + 1))    // Some(Some(3))    — nesting bug!
 o.flatMap(x => Some(x+1))  // Some(3)          — flatMap flattens
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Map wraps the result twice while flatMap leaves a single wrapper" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When the function returns Some(…)</text>
+  <rect x="14" y="88" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some</text>
+  <rect x="38" y="95" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="56" y="146" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">x =&gt; Some(x+1)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,100.0 193.4,64.4"/>
+  <path d="M200.0,62.0L194.8,68.2L192.0,60.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,116.0 193.5,153.4"/>
+  <path d="M200.0,156.0L192.0,157.2L194.9,149.7Z" fill="var(--accent)"/>
+  <text x="140" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map</text>
+  <text x="140" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">flatMap</text>
+  <rect x="200" y="38" width="110" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="255" y="32" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some</text>
+  <rect x="212" y="44" width="86" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some</text>
+  <rect x="262" y="49" width="30" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="277.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="318" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nested:</text>
+  <text x="318" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a bug</text>
+  <rect x="200" y="136" width="110" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="255" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some</text>
+  <rect x="237" y="143" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="318" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">flat</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the function returns a bare value, map is enough:</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some(2).map(x =&gt; x + 1) is Some(3).</text>
+</svg>
+```
+
 The trigger: **if your transforming function is itself fallible (returns `Option`/`Result`), you need `flatMap`** (Rust `and_then`, Scala/Kotlin `flatMap`). If it always succeeds and returns a bare value, use `map`. This is exactly monadic **bind**: `flatMap : F<A> -> (A -> F<B>) -> F<B>` is the signature of `>>=`. `map` is the weaker `Functor` operation; `flatMap` is what makes these types *monads* and is what lets you *sequence* dependent fallible steps.
 
 ### Q4. What is railway-oriented programming?
 
 A way of composing fallible steps so the happy path reads as a flat pipeline while errors short-circuit automatically. Picture two parallel tracks — success and failure. Each step either stays on the success track or switches to failure; once on failure, every later step is skipped and the error slides straight to the output.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A failure at checkAuth moves to the failure track and skips the later steps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two tracks: checkAuth fails here</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">success track</text>
+  <rect x="14" y="54" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parse</text>
+  <rect x="111" y="54" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="151.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">checkAuth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,70.0 104.0,70.0"/>
+  <path d="M111.0,70.0L104.0,74.0L104.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="208" y="54" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="248.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loadUser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="191.0,70.0 201.0,70.0"/>
+  <path d="M208.0,70.0L201.0,74.0L201.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="305" y="54" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="345.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">render</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="288.0,70.0 298.0,70.0"/>
+  <path d="M305.0,70.0L298.0,74.0L298.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="54.0,86.0 84.0,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="248.0,86.0 278.0,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,150.0 181.0,150.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="151.0,86.0 181.0,150.0 323.0,150.0"/>
+  <path d="M330.0,150.0L323.0,154.0L323.0,146.0Z" fill="var(--accent)"/>
+  <text x="334" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Left</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">failure track</text>
+  <text x="296" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">skipped</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loadUser and render never run: the error is the result.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">render cannot fail, so it is a map, not a flatMap.</text>
+</svg>
+```
 
 ```scala
 def validate(r: Request): Either[Error, Response] =
@@ -3255,6 +4452,44 @@ Two refinements turn a raw thunk into something useful:
 1. **Memoisation** — cache the result so repeated forces don't recompute (next question).
 2. **Sequences of thunks** — a lazy list is conceptually `(head, () -> tail)`: a value plus a thunk producing the rest. That recursive "head + deferred tail" is literally how infinite streams are built.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Each cell holds a value and a thunk; forcing the thunk builds the next cell" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A lazy list: a head and a thunk</text>
+  <text x="14" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Only the first cell exists</text>
+  <rect x="14" y="58" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="48" y="58" width="46" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="71.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ) -&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="94.0,73.0 119.0,73.0"/>
+  <path d="M126.0,73.0L119.0,77.0L119.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="58" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="172.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not built</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After forcing two thunks</text>
+  <rect x="14" y="138" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="48" y="138" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ) -&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,153.0 119.0,153.0"/>
+  <path d="M126.0,153.0L119.0,157.0L119.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="138" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="160" y="138" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ) -&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="206.0,153.0 231.0,153.0"/>
+  <path d="M238.0,153.0L231.0,157.0L231.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="238" y="138" width="34" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="272" y="138" width="46" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="295.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ) -&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="318.0,153.0 343.0,153.0"/>
+  <path d="M350.0,153.0L343.0,157.0L343.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="350" y="138" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="370.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Blue is a thunk nobody has called: the rest of the list,</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not computed yet. That is how a list can be infinite.</text>
+</svg>
+```
+
 Thunks are also how you fake non-strict function arguments: pass `() -> T` instead of `T` and the callee decides whether to force it. Java's `Supplier<T>`, Kotlin's `() -> T`, Scala's by-name `=> T`, and JS arrow functions are all thunk vehicles.
 
 ### Q3. Show the same lazy pipeline avoiding a full intermediate list in Java, Kotlin, and Rust.
@@ -3307,7 +4542,7 @@ List<Integer> firstFive = Stream.iterate(0, n -> n + 1) // infinite: 0,1,2,...
     .collect(Collectors.toList()); // [0, 1, 4, 9, 16]
 ```
 
-`limit(5)` is a short-circuiting intermediate op: the terminal `collect` pulls, `limit` says "stop after 5," and the infinite generator is only ever asked for 6 values. Put `collect` before `limit` and you'd hang forever, because `collect` would try to drain an infinite source.
+`limit(5)` is a short-circuiting intermediate op: the terminal `collect` pulls, `limit` says "stop after 5," and the infinite generator is only ever asked for 5 values. Put `collect` before `limit` and you'd hang forever, because `collect` would try to drain an infinite source.
 
 Caveat: `sorted` and `distinct` are *stateful* — `sorted` on an infinite stream never terminates because it must buffer everything before emitting. Laziness doesn't save you from an op that inherently needs the whole input.
 
@@ -3333,6 +4568,64 @@ But `Sequence` is **not free**: each element pays iterator/closure-call overhead
 ### Q6. Build an infinite Fibonacci stream and take the first 10 — in three languages.
 
 The pattern is "seed + a function producing the next state," consumed with `take`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Each state is a pair a, b; the next state is b, a plus b, and a is yielded" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fibonacci: carry a pair, yield its first half</text>
+  <text x="147" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <text x="217" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <text x="45" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">yielded</text>
+  <rect x="122" y="50" width="50" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="192" y="50" width="50" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,62.0 69.0,62.0"/>
+  <path d="M62.0,62.0L69.0,58.0L69.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="45" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="122" y="88" width="50" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="192" y="88" width="50" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,100.0 69.0,100.0"/>
+  <path d="M62.0,100.0L69.0,96.0L69.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="45" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,74.0 170.6,85.7"/>
+  <path d="M164.0,88.0L169.3,81.9L171.9,89.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 0 + 1</text>
+  <rect x="122" y="126" width="50" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="192" y="126" width="50" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,138.0 69.0,138.0"/>
+  <path d="M62.0,138.0L69.0,134.0L69.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="45" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,112.0 170.6,123.7"/>
+  <path d="M164.0,126.0L169.3,119.9L171.9,127.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 1 + 1</text>
+  <rect x="122" y="164" width="50" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="192" y="164" width="50" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,176.0 69.0,176.0"/>
+  <path d="M62.0,176.0L69.0,172.0L69.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="45" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,150.0 170.6,161.7"/>
+  <path d="M164.0,164.0L169.3,157.9L171.9,165.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 1 + 2</text>
+  <rect x="122" y="202" width="50" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="192" y="202" width="50" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,214.0 69.0,214.0"/>
+  <path d="M62.0,214.0L69.0,210.0L69.0,218.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="45" y="218" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,188.0 170.6,199.7"/>
+  <path d="M164.0,202.0L169.3,195.9L171.9,203.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="218" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">= 2 + 3</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Old b becomes the new a; the new b is a + b.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The loop waits at each yield until the next value is asked for.</text>
+</svg>
+```
 
 JS generator — the most direct expression of a lazy infinite sequence:
 
@@ -3388,6 +4681,65 @@ nums = range(1, 1_000_000)
 next(n for n in nums if n % 7 == 0)      # 7 — generator stops immediately
 any(n > 100 for n in nums)               # True — stops at 101, doesn't scan a million
 all(n > 0 for n in nums)                 # True here, but stops at first n <= 0 if present
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Find, any, all and takeWhile each stop at the first element that settles the answer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each one stops as soon as it knows</text>
+  <text x="200" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">predicate result per element</text>
+  <text x="332" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">answer</text>
+  <text x="14" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">find, first</text>
+  <rect x="95" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="126" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="157" y="52" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="171.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="188" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="219" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="250" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="52" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="332" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">that item</text>
+  <text x="14" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">any</text>
+  <rect x="95" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="126" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="157" y="88" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="171.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="188" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="219" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="250" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="88" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="332" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">all</text>
+  <rect x="95" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="126" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="157" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="171.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="188" y="124" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="219" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="250" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="124" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="332" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="14" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">takeWhile</text>
+  <rect x="95" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="126" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T</text>
+  <rect x="157" y="160" width="28" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="171.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <rect x="188" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="219" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="250" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="160" width="28" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="332" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">first two</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T true, F false. Blue settles the answer.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed elements are never pulled from the source.</text>
+</svg>
 ```
 
 Why it matters: short-circuiting is *only possible* because evaluation is demand-driven. In an eager world you'd `filter` the whole million-element range into a list and then take `[0]` — a million predicate calls and a huge allocation to answer a question that needed 7. Laziness turns "find one" and "does any exist" from O(n) worst-effort into "stop as soon as you know." This composes with infinite streams: `fib().first { it > 1000 }` terminates precisely because `first` short-circuits an unbounded source.
@@ -3446,6 +4798,42 @@ in (total, length xs)         -- BAD: xs held for both traversals; whole list re
 ```haskell
 foldl (+) 0 [1..1000000]      -- builds ((0+1)+2)+... as thunks -> space leak / stack blow
 foldl' (+) 0 [1..1000000]     -- strict fold forces each step -> constant space. FIX.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A lazy left fold nests pending additions; a strict fold keeps one number" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lazy fold and strict fold of 1, 2, 3</text>
+  <text x="105" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foldl: a tower of thunks</text>
+  <text x="305" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foldl': one number</text>
+  <rect x="14" y="54" width="182" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ... ) + 3</text>
+  <rect x="32" y="66" width="146" height="100" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">( ... ) + 2</text>
+  <rect x="52" y="80" width="106" height="52" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0 + 1</text>
+  <rect x="290" y="54" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="315.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <text x="280" y="71" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">start</text>
+  <rect x="290" y="92" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="315.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,80.0 315.0,85.0"/>
+  <path d="M315.0,92.0L311.0,85.0L319.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="280" y="109" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+ 1</text>
+  <rect x="290" y="130" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="315.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,118.0 315.0,123.0"/>
+  <path d="M315.0,130.0L311.0,123.0L319.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="280" y="147" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+ 2</text>
+  <rect x="290" y="168" width="50" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,156.0 315.0,161.0"/>
+  <path d="M315.0,168.0L311.0,161.0L319.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="280" y="185" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+ 3</text>
+  <text x="105" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing added yet</text>
+  <text x="305" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">old totals are dropped</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One pending + per element: a million of them can blow the</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stack when forced. Forcing each step keeps space constant.</text>
+</svg>
 ```
 
 The pragmatic-language echo: even in Java/JS, keeping a reference to a generator's start, or buffering an infinite stream, retains memory unboundedly. The defences are the same everywhere: **consume-and-discard** (don't alias the head), **force strictly** when accumulating (`foldl'`, or `reduce` with a primitive accumulator), and **bound infinite sources** with `take`/`limit` before any op that must see everything.
@@ -3539,7 +4927,7 @@ A junior says "generics let you reuse code" and stops. A senior reasons about **
 - **"Static means verbose."** No — HM infers everything in Haskell; Kotlin/Rust infer most locals. Verbosity is a language choice, not a static-typing tax.
 - **"Dynamic means weak / static means strong."** Independent axes. Python is dynamically *and strongly* typed; it won't silently add `"3" + 5`.
 - **"`var` makes Java dynamic."** No. `var x = 3` is a fully-typed `int`, resolved at compile time; you just didn't type the word.
-- **"Generics exist at runtime on the JVM."** Java erases them — `List<String>` and `List<Integer>` share one class. Rust and C++ monomorphise; C#/Kotlin-on-JVM erase (Kotlin has `reified` only in inline funcs).
+- **"Generics exist at runtime on the JVM."** Java erases them — `List<String>` and `List<Integer>` share one class. Rust and C++ monomorphise; Kotlin on the JVM erases too (`reified` only in inline funcs), while C# keeps them at runtime.
 - **"Covariance is always safe."** Only for read-only (producer) positions. Java's covariant arrays are a known soundness hole (`ArrayStoreException`).
 - **"A newtype has runtime cost."** Rust `struct Meters(f64)` and Haskell `newtype` are zero-cost; the wrapper vanishes after compilation.
 
@@ -3662,7 +5050,7 @@ fn twice(f: impl Fn(i32) -> i32, x: i32) -> i32 { f(f(x)) }  // params MUST be a
 let y = twice(|n| n + 1, 10);   // locals inferred: y: i32
 ```
 
-Why the retreat from full HM? Three reasons: (1) HM doesn't play nicely with subtyping and overloading, which the mainstream OO languages have; (2) full inference makes error messages point far from the actual mistake; (3) explicit signatures at API boundaries are *good documentation*. So the pragmatic languages keep inference local — inside a function you annotate almost nothing, but the public shape of each function is spelled out. Kotlin even forbids inferring the return type of a public API function without opting in, precisely so signatures stay readable.
+Why the retreat from full HM? Three reasons: (1) HM doesn't play nicely with subtyping and overloading, which the mainstream OO languages have; (2) full inference makes error messages point far from the actual mistake; (3) explicit signatures at API boundaries are *good documentation*. So the pragmatic languages keep inference local — inside a function you annotate almost nothing, but the public shape of each function is spelled out. Kotlin does infer the return type of an expression-bodied function, but its opt-in explicit API mode requires library authors to write it on public ones, precisely so signatures stay readable.
 
 ### Q5. "Make illegal states unrepresentable" — what does that mean concretely?
 
@@ -3679,6 +5067,67 @@ type Fetch =
   | { status: "loading" }
   | { status: "ok"; data: User }
   | { status: "err"; message: string };
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Loading, data and error fields allow eight combinations but only three are real states" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three loose fields: 8 combinations, 3 meant</text>
+  <rect x="14" y="34" width="87" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="21" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="46" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="71" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="57.5" y="87" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not a state</text>
+  <rect x="109" y="34" width="87" height="66" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="116" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="127.5" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="141" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="166" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="152.5" y="87" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loading</text>
+  <rect x="204" y="34" width="87" height="66" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="211" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="236" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="247.5" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="261" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="247.5" y="87" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ok</text>
+  <rect x="299" y="34" width="87" height="66" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="306" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="331" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="356" y="42" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="367.5" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="342.5" y="87" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">err</text>
+  <rect x="14" y="112" width="87" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="21" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="46" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="71" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="57.5" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not a state</text>
+  <rect x="109" y="112" width="87" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="116" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="127.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="141" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="166" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="177.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="152.5" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not a state</text>
+  <rect x="204" y="112" width="87" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="211" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="236" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="247.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="261" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="272.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="247.5" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not a state</text>
+  <rect x="299" y="112" width="87" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="306" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L</text>
+  <rect x="331" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="356" y="120" width="23" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="367.5" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="342.5" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not a state</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">L = loading is true, D = data set, E = error set</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The tagged union has exactly the three blue shapes,</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the other five cannot be written down.</text>
+</svg>
 ```
 
 Now `loading && error` can't exist, and a `switch` on `status` forces you to handle every case. Other everyday instances of the principle:
@@ -3702,6 +5151,35 @@ At the strong end, types become **proofs**: a function of type `a -> a` (Q7) is 
 - `fun <T> f(x: T): T` — on total, pure inputs the *only* thing it can return is `x`. It's the identity. It can't invent a `T` (doesn't know what `T` is) and has nothing else of type `T` to return.
 - `fun <T> f(xs: List<T>): List<T>` — can only reorder/drop/duplicate elements; it can't *conjure* new ones. So `map g (f xs) == f (map g xs)` for any `g` — the free theorem: `f` commutes with `map` because it can't depend on the values, only their positions.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Applying f then map g gives the same list as map g then f" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A theorem for free: f and map commute</text>
+  <rect x="24" y="46" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 3]</text>
+  <rect x="266" y="46" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[10, 20, 30]</text>
+  <rect x="24" y="146" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[3, 2, 1]</text>
+  <rect x="266" y="146" width="110" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[30, 20, 10]</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,62.0 259.0,62.0"/>
+  <path d="M266.0,62.0L259.0,66.0L259.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">map g</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,162.0 259.0,162.0"/>
+  <path d="M266.0,162.0L259.0,166.0L259.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">map g</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,78.0 79.0,139.0"/>
+  <path d="M79.0,146.0L75.0,139.0L83.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="88" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="321.0,78.0 321.0,139.0"/>
+  <path d="M321.0,146.0L317.0,139.0L325.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="312" y="116" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <text x="200" y="116" text-anchor="middle" font-size="11.5" fill="var(--accent)">both ways agree</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Here f reverses and g multiplies by 10. Any f of type</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">List&lt;T&gt; to List&lt;T&gt; passes: it moves items, never reads them.</text>
+</svg>
+```
+
 Why it matters practically: unconstrained generic code is the *most* reusable and *most* predictable code you can write, because the compiler's freedom is your certainty. When you see `<T>` with no bounds, you already know the function is "structural" — it shuffles data without understanding it. Caveats: parametricity holds cleanly in a pure total language; escape hatches (reflection, `instanceof`/downcasts, `null`, side effects, exceptions) weaken it. That's a concrete reason FP frowns on runtime type inspection — it breaks the free theorems.
 
 ### Q8. Explain variance with a real gotcha.
@@ -3718,6 +5196,39 @@ The canonical gotcha is **Java's covariant arrays**, which the language allows b
 Object[] arr = new String[3];   // allowed: arrays are covariant
 arr[0] = 42;                     // compiles fine...
                                  // ...throws ArrayStoreException at RUNTIME
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A String array seen as an Object array accepts an int at compile time and throws at run time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The hole in Java's covariant arrays</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Array: the compiler lets it through</text>
+  <rect x="14" y="54" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object[] arr</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,69.0 153.0,69.0"/>
+  <path d="M160.0,69.0L153.0,73.0L153.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="54" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">String</text>
+  <rect x="222" y="54" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">String</text>
+  <rect x="284" y="54" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">String</text>
+  <rect x="171" y="112" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="191.0" y="129.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">42</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="191.0,112.0 191.0,91.0"/>
+  <path d="M191.0,84.0L195.0,91.0L187.0,91.0Z" fill="var(--accent)"/>
+  <text x="222" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">arr[0] = 42 compiles, then</text>
+  <text x="222" y="129" text-anchor="start" font-size="11.5" fill="var(--accent)">ArrayStoreException</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Generic list: stopped at compile time</text>
+  <rect x="14" y="184" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">List&lt;Object&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,199.0 229.0,199.0"/>
+  <path d="M236.0,199.0L229.0,203.0L229.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,193.0 182.0,205.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,205.0 182.0,193.0"/>
+  <rect x="236" y="184" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">List&lt;String&gt;</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lists are invariant, so the bad assignment never builds.</text>
+</svg>
 ```
 
 The type checker let a hole through and the JVM has to patch it with a runtime check. Generics fixed this by being **invariant** by default — `List<String>` is *not* a `List<Object>`, so the analogous mistake won't compile. You then opt into variance explicitly:
@@ -3756,7 +5267,7 @@ maxOf :: Ord a => a -> a -> a
 maxOf a b = if a >= b then a else b     -- 'Ord a =>' is the constraint
 ```
 
-Bounds trade some genericity for capability: `maxOf` no longer works for *every* type, only orderable ones, but in exchange it can compare. Multiple bounds compose (`<T : Comparable<T> & Serializable>` in Java, `T: Ord + Clone` in Rust, `(Ord a, Show a) =>` in Haskell). This is also where "generic" quietly becomes "type class / trait" — the constraint is a dictionary of operations the type must provide.
+Bounds trade some genericity for capability: `maxOf` no longer works for *every* type, only orderable ones, but in exchange it can compare. Multiple bounds compose (`<T extends Comparable<T> & Serializable>` in Java, `T: Ord + Clone` in Rust, `(Ord a, Show a) =>` in Haskell). This is also where "generic" quietly becomes "type class / trait" — the constraint is a dictionary of operations the type must provide.
 
 ### Q10. Newtype and phantom types — cheap extra safety.
 
@@ -3771,6 +5282,37 @@ fn speed(d: Meters, t: Seconds) -> f64 { d.0 / t.0 }
 
 ```haskell
 newtype UserId = UserId Int   -- distinct from OrderId, no runtime cost; can't pass one for the other
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Meters and Seconds both wrap a float, and swapping them is refused by the compiler" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Newtypes: same number inside, different type</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">speed takes</text>
+  <rect x="104" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="149.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">d: Meters</text>
+  <rect x="204" y="40" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t: Seconds</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">right order</text>
+  <rect x="104" y="92" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="149.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Meters</text>
+  <rect x="204" y="92" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seconds</text>
+  <text x="304" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">compiles</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">swapped</text>
+  <rect x="104" y="134" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="149.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Seconds</text>
+  <rect x="204" y="134" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Meters</text>
+  <text x="304" y="152" text-anchor="start" font-size="11.5" fill="var(--accent)">refused</text>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">at run time</text>
+  <rect x="104" y="176" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="149.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f64</text>
+  <rect x="204" y="176" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="249.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">f64</text>
+  <text x="304" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no wrapper</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two bare f64s would swap silently.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The check costs nothing once the program is built.</text>
+</svg>
 ```
 
 The payoff: `userId`/`orderId` mix-ups, unvalidated-vs-validated strings, and unit errors become type errors. In Kotlin, `value class UserId(val raw: String)` is the inline, zero-overhead equivalent; in TS, a branded type (`type UserId = string & { __brand: "UserId" }`) approximates it.
@@ -3960,12 +5502,42 @@ An OOP interface must be declared at the type's definition site (`class Foo impl
 
 ### Q5. If they decouple so freely, what stops two conflicting implementations? Explain coherence / orphan rules.
 
-If two libraries both defined "how `Int` is `Ord`" differently, a call site couldn't know which to use — and a `HashSet<Int>` built with one ordering would corrupt under the other. So languages enforce **coherence**: at most one instance of a class per type, globally. Rust operationalizes this with the **orphan rule** — you may write `impl Trait for Type` only if you own the trait *or* you own the type. You cannot implement someone else's trait for someone else's type.
+If two libraries both defined "how `Int` is `Ord`" differently, a call site couldn't know which to use — and a `TreeSet<Int>` built with one ordering would corrupt under the other. So languages enforce **coherence**: at most one instance of a class per type, globally. Rust operationalizes this with the **orphan rule** — you may write `impl Trait for Type` only if you own the trait *or* you own the type. You cannot implement someone else's trait for someone else's type.
 
 ```rust
 // Allowed: we own Humanize (our trait), Duration is foreign  -> OK
 // Allowed: implement foreign Display for our own Color        -> OK
 // Forbidden: impl std::fmt::Display for std::time::Duration   -> orphan, rejected
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A two by two grid of who owns the trait and the type; only foreign trait for foreign type is refused" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The orphan rule: own the trait or the type</text>
+  <text x="165" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">our trait</text>
+  <text x="314" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foreign trait</text>
+  <text x="14" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">our type</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">foreign</text>
+  <text x="14" y="153" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">type</text>
+  <rect x="94" y="54" width="142" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Humanize</text>
+  <text x="165" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for Color</text>
+  <text x="165" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allowed</text>
+  <rect x="243" y="54" width="142" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="314" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Display</text>
+  <text x="314" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for Color</text>
+  <text x="314" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allowed</text>
+  <rect x="94" y="116" width="142" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165" y="132" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Humanize</text>
+  <text x="165" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for Duration</text>
+  <text x="165" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allowed</text>
+  <rect x="243" y="116" width="142" height="54" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="314" y="132" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Display</text>
+  <text x="314" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for Duration</text>
+  <text x="314" y="163" text-anchor="middle" font-size="11.5" fill="var(--accent)">refused</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two libraries could both write the blue one and clash.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Way out: wrap it, struct MyDur(Duration). Now the type is</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yours, and you may implement Display for it.</text>
+</svg>
 ```
 
 The workaround is the **newtype**: wrap the foreign type in a struct you own (`struct MyDur(Duration)`) and implement the foreign trait on the wrapper. Haskell has the same coherence guarantee (relies on a global instance uniqueness assumption); Scala is *looser* — givens are scoped by imports, which is more flexible but can produce ambiguous-implicit errors.
@@ -4008,6 +5580,34 @@ class Monoid' a where
 instance Monoid' [b] where
   mempty'  = []
   mappend' = (++)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A method call is picked by its receiver; default has no receiver so the expected type picks it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What picks the implementation?</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Interface method: the receiver picks</text>
+  <rect x="14" y="56" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="39.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="64" y="56" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">.compareTo(b)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,71.0 229.0,71.0"/>
+  <path d="M236.0,71.0L229.0,75.0L229.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="56" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">code in a's class</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,104.0 386.0,104.0"/>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">default(): there is no receiver</text>
+  <rect x="14" y="138" width="82" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="55.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">let x: i32</text>
+  <rect x="96" y="138" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">= default()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="51.0,168.0 51.0,190.0 311.0,190.0 311.0,175.0"/>
+  <path d="M311.0,168.0L315.0,175.0L307.0,175.0Z" fill="var(--accent)"/>
+  <rect x="236" y="138" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">impl for i32</text>
+  <text x="181" y="184" text-anchor="middle" font-size="11.5" fill="var(--accent)">the expected type picks</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Java has no value to call it on, so you</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name a static factory yourself.</text>
+</svg>
 ```
 
 Haskell resolves `mempty'` from the *return type* / usage context. Rust does it with an associated function: `trait Default { fn default() -> Self; }` — `Self` in return position, resolved by the expected type (`let x: i32 = Default::default();`). Java/Kotlin interfaces cannot do this cleanly because there's no instance to call the method on; you fall back to a static factory that you must name explicitly, losing the automatic resolution.
@@ -4176,6 +5776,55 @@ Ok::<_, String>(2).map(|x| x + 1);       // Result maps the Ok side
 vec![1, 2, 3].iter().map(|x| x * 2);     // iterator adapter
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The same doubling function mapped over a list, a full and empty option, and a result" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One function, many containers</text>
+  <text x="200" y="38" text-anchor="middle" font-size="11.5" fill="var(--accent)">map(x =&gt; x * 2)</text>
+  <text x="10" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">List</text>
+  <rect x="64" y="48" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2, 3]</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,61.0 185.0,61.0"/>
+  <path d="M192.0,61.0L185.0,65.0L185.0,57.0Z" fill="var(--accent)"/>
+  <rect x="192" y="48" width="82" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[2, 4, 6]</text>
+  <text x="284" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">every element</text>
+  <text x="10" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Option</text>
+  <rect x="64" y="82" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some(2)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,95.0 185.0,95.0"/>
+  <path d="M192.0,95.0L185.0,99.0L185.0,91.0Z" fill="var(--accent)"/>
+  <rect x="192" y="82" width="82" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some(4)</text>
+  <text x="284" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">present: apply</text>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Option</text>
+  <rect x="64" y="116" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">None</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="146.0,129.0 185.0,129.0"/>
+  <path d="M192.0,129.0L185.0,133.0L185.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="116" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">None</text>
+  <text x="284" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">absent: skip</text>
+  <text x="10" y="168" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <rect x="64" y="150" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ok(2)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,163.0 185.0,163.0"/>
+  <path d="M192.0,163.0L185.0,167.0L185.0,159.0Z" fill="var(--accent)"/>
+  <rect x="192" y="150" width="82" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ok(4)</text>
+  <text x="284" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">success: apply</text>
+  <text x="10" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <rect x="64" y="184" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Err(e)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="146.0,197.0 185.0,197.0"/>
+  <path d="M192.0,197.0L185.0,201.0L185.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="184" width="82" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Err(e)</text>
+  <text x="284" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">failed: skip</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You write the function once. The container decides</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">how to apply it, and its shape never changes.</text>
+</svg>
+```
+
 The container decides what `map` *means* per shape: for `List` it applies to every element; for `Option` it applies only if present (`None.map(f) == None`); for `Result` it applies only to the success side. You write the same `A => B` and the functor handles the "how many / is it there / did it fail" bookkeeping. That uniformity — one interface, many containers — is the entire value proposition.
 
 ### Q2. State the functor laws and explain why anyone should care.
@@ -4216,6 +5865,43 @@ val user: Option<User> = Option.map(firstName, lastName, age) { f, l, a -> User(
 const map2 = <A, B, C>(a: A | null, b: B | null, f: (a: A, b: B) => C): C | null =>
   a !== null && b !== null ? f(a, b) : null;
 map2(width, height, (w, h) => w * h);      // area, only if both present
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A wrapped three argument function takes each option in turn until a user is left" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ap: feed one wrapped argument at a time</text>
+  <rect x="14" y="34" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some( f, l, a → User )</text>
+  <rect x="290" y="34" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some(first)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,48.0 221.0,48.0"/>
+  <path d="M214.0,48.0L221.0,44.0L221.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="43" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,62.0 114.0,73.0"/>
+  <path d="M114.0,80.0L110.0,73.0L118.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="80" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some( l, a → User )</text>
+  <rect x="290" y="80" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some(last)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,94.0 221.0,94.0"/>
+  <path d="M214.0,94.0L221.0,90.0L221.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="89" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,108.0 114.0,119.0"/>
+  <path d="M114.0,126.0L110.0,119.0L118.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Some( a → User )</text>
+  <rect x="290" y="126" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="144.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some(age)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,140.0 221.0,140.0"/>
+  <path d="M214.0,140.0L221.0,136.0L221.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="135" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,154.0 114.0,165.0"/>
+  <path d="M114.0,172.0L110.0,165.0L118.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="172" width="200" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Some( User )</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each ap leaves a function that wants one argument fewer.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If any argument is None, the result is None.</text>
+</svg>
 ```
 
 The key restriction: the wrapped values are **independent** — `F[B]` cannot depend on the *runtime result* inside `F[A]`. When it can, you need a monad (`flatMap`). That independence is not a weakness; it's what makes accumulation possible (Q4).
@@ -4315,6 +6001,37 @@ const promises: Promise<User>[] = ids.map(fetchUser);   // List[F[A]]
 const all: Promise<User[]>     = Promise.all(promises);  // F[List[A]]  <- this IS sequence
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="A list of three promises becomes one promise of a list of three users" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sequence turns the nesting inside out</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">List of promises</text>
+  <rect x="14" y="50" width="372" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="30" y="58" width="104" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="50" y="65" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <rect x="148" y="58" width="104" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="168" y="65" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <rect x="266" y="58" width="104" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="286" y="65" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,106.0 200.0,133.0"/>
+  <path d="M200.0,140.0L196.0,133.0L204.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Promise.all</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One promise of a list</text>
+  <rect x="14" y="150" width="372" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="30" y="159" width="340" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="50" y="168" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <rect x="168" y="168" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <rect x="286" y="168" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Blue is the promise, grey is the list. Now you wait once.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traverse does the map and this flip in one pass.</text>
+</svg>
+```
+
 `Promise.all` is literally `sequence` for Promises. The same shape appears with `Option`/`Result`:
 
 ```rust
@@ -4353,6 +6070,53 @@ Two things are tangled here: some steps are **dependent** (`user` needs `cart.us
 const order = map3(findCart(id), findUserByCart(id), findAddressByCart(id),
   (cart, user, address) => new Order(cart, user, address));
 // one expression, null handled uniformly, and (with an accumulating type) all misses reported
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Dependent lookups form a chain; independent lookups fan out and are combined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Does the next lookup need the last answer?</text>
+  <text x="95" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dependent: flatMap</text>
+  <text x="295" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Independent: map3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,52.0 196.0,226.0"/>
+  <rect x="40" y="54" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findCart</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,82.0 95.0,105.0"/>
+  <path d="M95.0,112.0L91.0,105.0L99.0,105.0Z" fill="var(--accent)"/>
+  <text x="103" y="101" text-anchor="start" font-size="11.5" fill="var(--accent)">cart.userId</text>
+  <rect x="40" y="112" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findUser</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,140.0 95.0,163.0"/>
+  <path d="M95.0,170.0L91.0,163.0L99.0,163.0Z" fill="var(--accent)"/>
+  <text x="103" y="159" text-anchor="start" font-size="11.5" fill="var(--accent)">user.id</text>
+  <rect x="40" y="170" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">findAddress</text>
+  <text x="95" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one miss stops the rest</text>
+  <rect x="270" y="54" width="50" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="295.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">id</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,80.0 241.2,108.7"/>
+  <path d="M235.0,112.0L239.3,105.2L243.1,112.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="112" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="235.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cart</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,140.0 258.7,164.9"/>
+  <path d="M263.5,170.0L255.8,167.7L261.6,162.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,80.0 295.0,105.0"/>
+  <path d="M295.0,112.0L291.0,105.0L299.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="269" y="112" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,140.0 295.7,163.0"/>
+  <path d="M295.0,170.0L291.7,162.6L299.7,163.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,80.0 354.7,108.9"/>
+  <path d="M361.0,112.0L353.0,112.5L356.4,105.3Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="332" y="112" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">address</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="361.0,140.0 331.8,165.4"/>
+  <path d="M326.5,170.0L329.2,162.4L334.4,168.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="240" y="170" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="295.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Order</text>
+  <text x="295" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every miss can be reported</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sort each step into one of these two before refactoring.</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap for everything works, but over-sequences.</text>
+</svg>
 ```
 
 The refactor lesson: **classify each step as dependent or independent.** Dependent chains → `flatMap` (monad, short-circuit). Independent combinations → `map2`/`mapN` (applicative, optionally accumulating). Mixing them thoughtlessly — `flatMap` everywhere — works but discards accumulation and over-sequences independent work.
@@ -4514,6 +6278,41 @@ balance uid = do
   getBalance account
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="Each step either passes its value on or drops to the empty track, which skips the rest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three steps, two tracks</text>
+  <rect x="14" y="46" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="67.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">find user</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,63.0 113.0,63.0"/>
+  <path d="M120.0,63.0L113.0,67.0L113.0,59.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,80.0 56.0,131.0"/>
+  <path d="M56.0,138.0L52.0,131.0L60.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="46" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="67.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">get account</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,63.0 219.0,63.0"/>
+  <path d="M226.0,63.0L219.0,67.0L219.0,59.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,80.0 162.0,131.0"/>
+  <path d="M162.0,138.0L158.0,131.0L166.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="46" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="268.0" y="67.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">get balance</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,63.0 325.0,63.0"/>
+  <path d="M332.0,63.0L325.0,67.0L325.0,59.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,80.0 268.0,131.0"/>
+  <path d="M268.0,138.0L264.0,131.0L272.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="332" y="46" width="58" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="361.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,138.0 325.0,138.0"/>
+  <path d="M332.0,138.0L325.0,142.0L325.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="332" y="121" width="58" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">empty</text>
+  <text x="64" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">absent</text>
+  <text x="170" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">absent</text>
+  <text x="276" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">absent</text>
+  <text x="200" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap does the switching: once on the lower track, later</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">steps are skipped. No unwrapping in the middle.</text>
+</svg>
+```
+
 Four languages, one pattern: chain steps, each returning a wrapped value, short-circuit on the "bad" case, never manually unwrap in the middle.
 
 ### Q3. Which everyday monads am I already using?
@@ -4590,6 +6389,34 @@ val result = for {
 - **Rust** `?` — a targeted desugar for `Result`/`Option`: `let a = stepA()?;` desugars to "match, return `Err`/`None` early, else bind `a`".
 - **Kotlin** — no built-in, but Arrow's `either { }` / `option { }` blocks with `.bind()` do the same.
 - **JS** `async/await` — do-notation for the Promise monad; `await` = the `<-` bind arrow.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Each line of a Scala for-comprehension becomes one nested call: flatMap, then map" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the compiler makes of a for</text>
+  <text x="74" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you write</text>
+  <text x="285" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">it becomes</text>
+  <rect x="14" y="56" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a &lt;- stepA</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,71.0 173.0,71.0"/>
+  <path d="M180.0,71.0L173.0,75.0L173.0,67.0Z" fill="var(--accent)"/>
+  <rect x="180" y="56" width="210" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="285.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stepA.flatMap(a =&gt;</text>
+  <rect x="14" y="100" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">b &lt;- stepB(a)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,115.0 197.0,115.0"/>
+  <path d="M204.0,115.0L197.0,119.0L197.0,111.0Z" fill="var(--accent)"/>
+  <rect x="204" y="100" width="186" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="297.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stepB(a).map(b =&gt;</text>
+  <rect x="14" y="144" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yield a + b</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,159.0 221.0,159.0"/>
+  <path d="M228.0,159.0L221.0,163.0L221.0,155.0Z" fill="var(--accent)"/>
+  <rect x="228" y="144" width="162" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="309.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a + b ))</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step nests inside the one before, so it can use a.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">async/await and Haskell's do are the same trick.</text>
+</svg>
+```
 
 All of these desugar to the same thing. Scala's `for` is literally rewritten by the compiler to `stepA.flatMap(a => stepB(a).map(b => a + b))`. Understanding this demystifies both: async/await isn't magic, and Haskell's `do` isn't imperative — they're the same trick applied to different monads.
 
@@ -4807,6 +6634,41 @@ fun applyDiscount(userId: String) {                    // imperative shell: just
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Before, logic sits among effects; after, the shell does effects and calls a pure core" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pull the decision out of the effects</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: one function does it all</text>
+  <rect x="14" y="50" width="372" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="58" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load user</text>
+  <rect x="114" y="58" width="82" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pick tier</text>
+  <rect x="204" y="58" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">save tier</text>
+  <rect x="294" y="58" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">send mail</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After: a shell</text>
+  <rect x="14" y="134" width="372" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="142" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">load user</text>
+  <rect x="204" y="142" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">save tier</text>
+  <rect x="294" y="142" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">send mail</text>
+  <rect x="90" y="212" width="130" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="233.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">decideTier</text>
+  <text x="232" y="233" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">and a pure core</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="65.0,172.0 65.0,229.0 83.0,229.0"/>
+  <path d="M90.0,229.0L83.0,233.0L83.0,225.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="57" y="204" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">spend</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="165.0,212.0 165.0,157.0 197.0,157.0"/>
+  <path d="M204.0,157.0L197.0,161.0L197.0,153.0Z" fill="var(--accent)"/>
+  <text x="174" y="204" text-anchor="start" font-size="11.5" fill="var(--accent)">Decision</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decideTier(1500) is a one-line test:</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no database, no mailer, nothing to mock.</text>
+</svg>
+```
+
 Now `decideTier(1500)` is a one-line assertion. The shell has no branching worth testing.
 
 ### Q3. Show the same refactor in Python and JS/TS — is the idea language-independent?
@@ -4877,7 +6739,7 @@ Rule of thumb: DI is enough when the effectful thing is genuinely at the boundar
 
 ### Q5. What actually is the IO monad, explained for someone who will never write Haskell?
 
-An `IO[A]` is a **value that represents a not-yet-run computation which, when executed, performs effects and yields an `A`**. Building it is pure — `IO { println("hi") }` prints *nothing*; it's a recipe. You compose recipes with `map` and `flatMap` (same shape as Option/Either and Result), and the whole assembled program is one big `IO` value. Then, at the *end of the world* (`main`), the runtime calls `.unsafeRun()` once and the effects fire in order. Why bother? Because it restores **referential transparency**: `val x = IO(println("a")); x.flatMap { x }` prints "a" twice, exactly as if you'd inlined it — effects become ordinary composable values you can pass around, retry, sequence, and reason about with equational rules. Scala's cats-effect `IO` and ZIO's `Task`/`ZIO` are the mainstream homes.
+An `IO[A]` is a **value that represents a not-yet-run computation which, when executed, performs effects and yields an `A`**. Building it is pure — `IO { println("hi") }` prints *nothing*; it's a recipe. You compose recipes with `map` and `flatMap` (same shape as Option/Either and Result), and the whole assembled program is one big `IO` value. Then, at the *end of the world* (`main`), the runtime calls `.unsafeRun()` once and the effects fire in order. Why bother? Because it restores **referential transparency**: `val x = IO(println("a")); x.flatMap(_ => x)` prints "a" twice, exactly as if you'd inlined it — effects become ordinary composable values you can pass around, retry, sequence, and reason about with equational rules. Scala's cats-effect `IO` and ZIO's `Task`/`ZIO` are the mainstream homes.
 
 ```scala
 val program: IO[Unit] =
@@ -4904,11 +6766,66 @@ const program = chain(log("a"), () => log("b"));  // nothing printed yet
 program();                                        // NOW it runs — end of the world
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="A promise fires its effect when created; a thunk returning a promise fires only when called" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When does the effect fire?</text>
+  <text x="150" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">create</text>
+  <text x="246" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">compose</text>
+  <text x="342" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">call it</text>
+  <text x="8" y="75" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Promise</text>
+  <rect x="106" y="54" width="88" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">effect runs</text>
+  <rect x="202" y="54" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">add .then</text>
+  <rect x="298" y="54" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="342.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">too late</text>
+  <text x="8" y="127" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">( ) =&gt; Promise</text>
+  <rect x="106" y="106" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="150.0" y="127.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing</text>
+  <rect x="202" y="106" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="246.0" y="127.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing</text>
+  <rect x="298" y="106" width="88" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="127.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">effect runs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,158.0 379.0,158.0"/>
+  <path d="M386.0,158.0L379.0,162.0L379.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="162" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A Promise is already running before you compose it.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The thunk is only a description, which is what an IO is.</text>
+</svg>
+```
+
 Naming it in an interview — "Promise is monad-*shaped* but eager, so not a pure IO" — is a strong senior signal.
 
 ### Q7. Effect systems and algebraic effects — what problem do they solve beyond the IO monad?
 
 A plain `IO[A]` says "this does *some* I/O" but not *which*, and errors aren't in the type. **Effect systems** push more into the type. ZIO's `ZIO[R, E, A]` reads "given environment `R`, may fail with `E`, or succeed with `A`" — so the *dependencies* and *error channel* are statically tracked and testable by providing a different `R`. Haskell's `IO` is the coarse version; libraries like `mtl`/`Polysemy` refine it. **Algebraic effects** (Koka, OCaml 5 effect handlers, and the pattern behind React's Suspense/generators) go further: code *declares* an operation like `perform Ask` and a **handler**, chosen at the call site, decides how to interpret it — one handler does real I/O, another returns canned values for a test, another logs. It's a generalisation of exceptions (which are a one-shot, non-resumable effect) to *resumable*, composable effects. Practical takeaway for the interview: these give you (a) "what effects can this code do?" as a type, and (b) swap the interpreter, not the code, to test. In mainstream languages you approximate all of this with injected capabilities and the core/shell split — which is why that pattern earns its keep even without an effect library.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Code performs an Ask operation and a handler chosen by the caller decides what it means" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same code, three handlers</text>
+  <text x="74" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the code says what</text>
+  <text x="310" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a handler says how</text>
+  <rect x="14" y="88" width="120" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">perform Ask</text>
+  <rect x="234" y="56" width="152" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">does the real I/O</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.7,98.1 227.3,72.9"/>
+  <path d="M234.0,71.0L228.4,76.8L226.2,69.1Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M134.0,100.0L139.6,94.2L141.8,101.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="234" y="100" width="152" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">returns a test value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="141.0,113.1 227.0,114.9"/>
+  <path d="M234.0,115.0L226.9,118.9L227.1,110.9Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M134.0,113.0L141.1,109.1L140.9,117.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="234" y="144" width="152" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logs the request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.6,128.2 227.4,156.8"/>
+  <path d="M234.0,159.0L226.1,160.6L228.6,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M134.0,126.0L141.9,124.4L139.4,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The answer comes back and the code carries on, unlike an</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exception. To test, swap the handler and not the code.</text>
+</svg>
+```
 
 ### Q8. Concretely, how do you test a functional core *without mocks*?
 
@@ -5116,6 +7033,63 @@ const s2 = {
 // state is untouched; s2.user.address is a new object; s2.theme still === state.theme (shared, unchanged).
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="The old and new state share every branch that was not on the path to the city" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Changing the city copies only the path to it</text>
+  <rect x="18" y="50" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state</text>
+  <rect x="298" y="50" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,78.0 60.0,95.0"/>
+  <path d="M60.0,102.0L56.0,95.0L64.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,78.0 340.0,95.0"/>
+  <path d="M340.0,102.0L336.0,95.0L344.0,95.0Z" fill="var(--accent)"/>
+  <rect x="18" y="102" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user</text>
+  <rect x="298" y="102" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">user</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,130.0 60.0,147.0"/>
+  <path d="M60.0,154.0L56.0,147.0L64.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,130.0 340.0,147.0"/>
+  <path d="M340.0,154.0L336.0,147.0L344.0,147.0Z" fill="var(--accent)"/>
+  <rect x="18" y="154" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">address</text>
+  <rect x="298" y="154" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">address</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,182.0 60.0,199.0"/>
+  <path d="M60.0,206.0L56.0,199.0L64.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,182.0 340.0,199.0"/>
+  <path d="M340.0,206.0L336.0,199.0L344.0,199.0Z" fill="var(--accent)"/>
+  <rect x="18" y="206" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="224.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">'Dublin'</text>
+  <rect x="298" y="206" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="224.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">'Cork'</text>
+  <rect x="158" y="102" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">theme</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,64.0 152.7,107.4"/>
+  <path d="M158.0,112.0L150.1,110.5L155.3,104.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,64.0 247.3,107.4"/>
+  <path d="M242.0,112.0L244.7,104.4L249.9,110.5Z" fill="var(--accent)"/>
+  <rect x="158" y="154" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">name</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,116.0 152.7,159.4"/>
+  <path d="M158.0,164.0L150.1,162.5L155.3,156.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,116.0 247.3,159.4"/>
+  <path d="M242.0,164.0L244.7,156.4L249.9,162.5Z" fill="var(--accent)"/>
+  <rect x="158" y="206" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="224.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">zip</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,168.0 152.7,211.4"/>
+  <path d="M158.0,216.0L150.1,214.5L155.3,208.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,168.0 247.3,211.4"/>
+  <path d="M242.0,216.0L244.7,208.4L249.9,214.5Z" fill="var(--accent)"/>
+  <text x="60" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">before</text>
+  <text x="340" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">after</text>
+  <text x="200" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared by both</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Blue is new. theme is the same reference in both,</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so a component watching it can skip its render.</text>
+</svg>
+```
+
 Kotlin's `data class` gives you `copy` per level:
 
 ```kotlin
@@ -5185,6 +7159,47 @@ val balance = events.fold(0) { acc, e ->
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Folding all three events gives 120, folding two gives 70, and a snapshot saves the first two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One log, many answers</text>
+  <rect x="84" y="34" width="74" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deposited</text>
+  <text x="121" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <rect x="162" y="34" width="74" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">withdrew</text>
+  <text x="199" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30</text>
+  <rect x="240" y="34" width="74" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="277" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deposited</text>
+  <text x="277" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50</text>
+  <text x="8" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">the log</text>
+  <text x="8" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">now</text>
+  <rect x="84" y="92" width="230" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fold all three</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,106.0 329.0,106.0"/>
+  <path d="M336.0,106.0L329.0,110.0L329.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="336" y="92" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="363.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <text x="8" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">back then</text>
+  <rect x="84" y="134" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fold the first two</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,148.0 329.0,148.0"/>
+  <path d="M336.0,148.0L329.0,152.0L329.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="336" y="134" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="363.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">70</text>
+  <text x="8" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">faster</text>
+  <rect x="84" y="176" width="152" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="160.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">snapshot: 70</text>
+  <rect x="240" y="176" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="277.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="314.0,190.0 329.0,190.0"/>
+  <path d="M336.0,190.0L329.0,194.0L329.0,186.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="336" y="176" width="54" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="363.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">120</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The events are the truth; every balance is derived from them.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A saved fold means you need not start from zero.</text>
+</svg>
+```
+
 It's functional to the core because it *is* a fold with a pure step function — the same shape as a reducer, just with the events persisted rather than discarded. This buys a full audit trail (you can answer "how did we get here?"), the ability to rebuild any past state or derive brand-new read models (projections) by re-folding, and temporal queries ("what was the balance on Tuesday?" = fold up to Tuesday). The costs are real: unbounded logs need **snapshots** (persist a fold result, replay forward from it), schema evolution of old events is fiddly, and eventual consistency between the log and projections must be designed for.
 
 ### Q6. What is the State monad, and how does it relate to reducers?
@@ -5205,6 +7220,36 @@ function flatMap<S, A, B>(m: State<S, A>, f: (a: A) => State<S, B>): State<S, B>
     return f(a)(s1);
   };
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Two steps each take a state and return a value and a new state, chained by flatMap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The State monad passes the state for you</text>
+  <rect x="14" y="128" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="34.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="54.0,142.0 91.0,142.0"/>
+  <path d="M98.0,142.0L91.0,146.0L91.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="98" y="100" width="84" height="64" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">step m</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,142.0 231.0,142.0"/>
+  <path d="M238.0,142.0L231.0,146.0L231.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s1</text>
+  <rect x="238" y="100" width="84" height="64" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="280.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">step f(a)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,100.0 140.0,62.0 280.0,62.0 280.0,93.0"/>
+  <path d="M280.0,100.0L276.0,93.0L284.0,93.0Z" fill="var(--accent)"/>
+  <text x="210" y="54" text-anchor="middle" font-size="11.5" fill="var(--accent)">value a</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,114.0 343.0,114.0"/>
+  <path d="M350.0,114.0L343.0,118.0L343.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,148.0 343.0,148.0"/>
+  <path d="M350.0,148.0L343.0,152.0L343.0,144.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="350" y="100" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <rect x="350" y="134" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="369.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s2</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step is a function: old state in, value and new state out.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap does the wiring, so no variable is ever overwritten.</text>
+</svg>
 ```
 
 The connection: a reducer `(state, action) → newState` is a *specialization* of this idea where the "computation" is picked by an action and returns only the next state. The State monad is the general version that also carries a result value and composes many steps purely. In mainstream FP you rarely reach for a literal `State` monad — Haskell/Scala use it to make imperative-looking-but-pure code; in Kotlin/TS you'd more likely just write a reducer or thread state explicitly. The value of knowing it is conceptual: it explains *why* reducers are pure and composable — they're the applied, stripped-down face of a well-understood formal pattern. See monads for the general sequencing story.
@@ -5267,6 +7312,41 @@ function undo<S>(h: History<S>): History<S> {
   };
 }
 // redo is the mirror image; a new action clears `future`.
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="On undo the last past state becomes present and the old present moves to future" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Undo moves the present, it rebuilds nothing</text>
+  <text x="126.0" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">past</text>
+  <rect x="68" y="54" width="116" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="68" y="134" width="116" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231.0" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">present</text>
+  <rect x="200" y="54" width="62" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="200" y="134" width="62" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">future</text>
+  <rect x="278" y="54" width="108" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="278" y="134" width="108" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="8" y="79" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">before</text>
+  <text x="8" y="159" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">after</text>
+  <rect x="76" y="61" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s0</text>
+  <rect x="130" y="61" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="153.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s1</text>
+  <rect x="208" y="61" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s2</text>
+  <rect x="76" y="141" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s0</text>
+  <rect x="208" y="141" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="231.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s1</text>
+  <rect x="286" y="141" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="309.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="153.0,89.0 212.5,136.6"/>
+  <path d="M218.0,141.0L210.0,139.8L215.0,133.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,89.0 297.5,136.6"/>
+  <path d="M303.0,141.0L295.0,139.8L300.0,133.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Safe because no state is ever changed in place.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Redo is the mirror image; a new action clears the future.</text>
+</svg>
 ```
 
 This only works because of immutability: if states were mutable, the entries in `past` would change out from under you and "the state at step 3" would be a lie. Redux DevTools' time-travel is literally this — it retains dispatched actions and re-runs the reducer to reconstruct any point. Event sourcing gives the same power at the persistence layer: fold the event log up to timestamp *T* to see the exact historical state. The general rule: **auditability, undo/redo, and time-travel are not features you build — they fall out for free once state is an immutable fold over an event/action log.**
@@ -5386,6 +7466,74 @@ int total = nums.parallelStream().reduce(0, Integer::sum);
 int wrong = nums.parallelStream().reduce(0, (a, b) -> a - b);
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two ways to group 10, 3 and 2: plus gives 15 both ways, minus gives 5 or 9" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the combiner must be associative</text>
+  <text x="124" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">left to right</text>
+  <text x="304" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">another split</text>
+  <text x="10" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">plus</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,134.0 102.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,134.0 102.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,134.0 132.0,77.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,90.0 118.0,77.0"/>
+  <rect x="87.0" y="90" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">13</text>
+  <rect x="107" y="53" width="34" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="124.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">15</text>
+  <rect x="65" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="109" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="153" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="168.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,134.0 326.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="348.0,134.0 326.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,134.0 296.0,77.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,90.0 310.0,77.0"/>
+  <rect x="311.0" y="90" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="287" y="53" width="34" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">15</text>
+  <rect x="245" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="289" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="333" y="134" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="10.0,164.0 390.0,164.0"/>
+  <text x="10" y="222" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">minus</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,252.0 102.0,230.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,252.0 102.0,230.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,252.0 132.0,195.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,208.0 118.0,195.0"/>
+  <rect x="87.0" y="208" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="223.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="107" y="171" width="34" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="65" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="109" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="153" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="168.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,252.0 326.0,230.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="348.0,252.0 326.0,230.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,252.0 296.0,195.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,208.0 310.0,195.0"/>
+  <rect x="311.0" y="208" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="223.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="287" y="171" width="34" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="245" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <rect x="289" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="333" y="252" width="30" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="267.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="200" y="292" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The runtime picks the split. Plus does not care; minus does.</text>
+</svg>
+```
+
 Many APIs also want the seed to be an **identity** (`0` for sum, `""` for concat) and, in Java's three-arg `reduce`/`collect`, a separate associative **combiner** for merging partials. The mental checklist before parallelizing a fold: *is my combine associative, and is my seed a true identity?* If not, keep it sequential or restructure it (e.g. map to a monoid first).
 
 ### Q4. Contrast the actor model with shared-memory-plus-locks.
@@ -5403,6 +7551,39 @@ loop(Count) ->
     end.
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Other actors put messages in a queue; the counter actor takes them one at a time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An actor: private state behind a mailbox</text>
+  <rect x="10" y="58" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sender</text>
+  <rect x="10" y="118" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sender</text>
+  <rect x="118" y="88" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="143.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">get</text>
+  <rect x="168" y="88" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="193.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">incr N</text>
+  <rect x="218" y="88" width="50" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="243.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">incr N</text>
+  <text x="193" y="80" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mailbox</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,73.0 101.0,73.0 101.0,98.0 111.0,98.0"/>
+  <path d="M118.0,98.0L111.0,102.0L111.0,94.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,133.0 101.0,133.0 101.0,108.0 111.0,108.0"/>
+  <path d="M118.0,108.0L111.0,112.0L111.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="296" y="56" width="94" height="94" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">counter</text>
+  <rect x="308" y="86" width="70" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="343.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Count</text>
+  <text x="343" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">private</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,103.0 289.0,103.0"/>
+  <path d="M296.0,103.0L289.0,107.0L289.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="343.0,150.0 343.0,172.0 47.0,172.0 47.0,155.0"/>
+  <path d="M47.0,148.0L51.0,155.0L43.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a get is answered with another message</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One message at a time, and nobody else can reach Count,</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so there is no lock and no data race.</text>
+</svg>
+```
+
 Erlang and Akka build on this; the tradeoff is that message passing **copies** (or transfers ownership), so it costs more per interaction than a shared read, and you trade data races for *logical* races (message ordering, lost messages) — different, often easier, but not zero. Immutability is what makes messages safe to pass: since a sent value can't change, sender and receiver can't interfere over it.
 
 ### Q5. What is STM (software transactional memory), and how does Clojure use it?
@@ -5417,6 +7598,31 @@ Erlang and Akka build on this; the tradeoff is that message passing **copies** (
 (dosync                 ; transaction: both updates commit together or not at all
   (alter a - 50)
   (alter b + 50))
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A transaction runs, checks for conflicting transactions, then commits or runs again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">STM: run, check, commit or retry</text>
+  <rect x="110" y="34" width="180" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run the block</text>
+  <text x="300" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alter a - 50</text>
+  <text x="300" y="63" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alter b + 50</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,66.0 200.0,85.0"/>
+  <path d="M200.0,92.0L196.0,85.0L204.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="80" y="92" width="240" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">did others touch these refs?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,124.0 200.0,145.0"/>
+  <path d="M200.0,152.0L196.0,145.0L204.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="110" y="152" width="180" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit both together</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,108.0 40.0,108.0 40.0,50.0 103.0,50.0"/>
+  <path d="M110.0,50.0L103.0,54.0L103.0,46.0Z" fill="var(--accent)"/>
+  <text x="48" y="84" text-anchor="start" font-size="11.5" fill="var(--accent)">yes: retry</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No lock is taken, so there is nothing to deadlock on.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The block may run twice: keep I/O out of it.</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Until the commit, nobody sees a half-done transfer.</text>
+</svg>
 ```
 
 STM pairs naturally with FP because it *relies* on referential transparency: the "retry the block" strategy is only sound when re-running the block has no observable effect beyond the ref updates — exactly the guarantee purity gives you. Put an I/O call inside a `dosync` and a retry fires it twice. So the rule is the same functional-core/imperative-shell discipline: pure logic inside the transaction, effects outside it.
@@ -5441,6 +7647,39 @@ func main() {
         fmt.Println(v)
     }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="An actor message names its receiver; a channel message goes to whichever goroutine reads it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Send to an actor, or send to a channel</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Actor: you name the receiver</text>
+  <rect x="14" y="58" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sender</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,73.0 213.0,73.0"/>
+  <path d="M220.0,73.0L213.0,77.0L213.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="157" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to: counter</text>
+  <rect x="220" y="54" width="166" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="228" y="60" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mailbox</text>
+  <text x="338" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">counter</text>
+  <text x="14" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CSP: you name the channel</text>
+  <rect x="14" y="146" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="165.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">goroutine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,161.0 139.0,161.0"/>
+  <path d="M146.0,161.0L139.0,165.0L139.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="146" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="188.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">channel</text>
+  <rect x="290" y="128" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">goroutine</text>
+  <rect x="290" y="166" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">goroutine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="230.0,156.0 283.2,143.6"/>
+  <path d="M290.0,142.0L284.1,147.5L282.3,139.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="230.0,166.0 283.2,178.4"/>
+  <path d="M290.0,180.0L282.3,182.3L284.1,174.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Either reader may take the value. Both styles</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pass values instead of sharing memory.</text>
+</svg>
 ```
 
 Go isn't a functional language, but CSP embodies the same principle FP leans on: keep state *inside* a process and move **values** between processes instead of sharing mutable memory. (Go also exposes locks and atomics for the cases where shared memory genuinely wins — the channel style is a default, not a religion.)
@@ -5479,11 +7718,11 @@ The imperative version shares one mutable accumulator across threads and guards 
 
 ```java
 // BEFORE: shared mutable total, lock on every element. Contention + fragility.
-long total = 0;
+long[] total = {0};                // a lambda cannot reassign a local
 Object lock = new Object();
 items.parallelStream().forEach(it -> {
     synchronized (lock) {          // serializes the hot path
-        total += it.price();
+        total[0] += it.price();
     }
 });
 ```
@@ -5501,6 +7740,58 @@ long total = items.parallelStream()
 // Same shape in Rust with rayon: map is pure, sum is the associative combine.
 use rayon::prelude::*;
 let total: i64 = items.par_iter().map(|it| it.price()).sum();
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Threads queue for one lock, or each sums its own chunk and the partial sums are combined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One locked total, or one total per chunk</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shared and locked</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map, then reduce</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,52.0 200.0,208.0"/>
+  <rect x="14" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,84.0 69.8,124.4"/>
+  <path d="M74.0,130.0L66.6,126.7L73.1,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,84.0 240.0,99.0"/>
+  <path d="M240.0,106.0L236.0,99.0L244.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="106" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">partial</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,134.0 269.1,163.1"/>
+  <path d="M274.0,168.0L266.2,165.9L271.9,160.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="74" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,84.0 100.0,123.0"/>
+  <path d="M100.0,130.0L96.0,123.0L104.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,84.0 300.0,99.0"/>
+  <path d="M300.0,106.0L296.0,99.0L304.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="106" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">partial</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,134.0 300.0,161.0"/>
+  <path d="M300.0,168.0L296.0,161.0L304.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,84.0 130.2,124.4"/>
+  <path d="M126.0,130.0L126.9,122.0L133.4,126.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="334" y="56" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="360.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,84.0 360.0,99.0"/>
+  <path d="M360.0,106.0L356.0,99.0L364.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="334" y="106" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="360.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">partial</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,134.0 330.9,163.1"/>
+  <path d="M326.0,168.0L328.1,160.2L333.8,165.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="130" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">lock + total</text>
+  <rect x="250" y="168" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum</text>
+  <text x="100" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits on every element</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Works because sum is associative: partial sums can be</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merged in any grouping, with nothing shared to lock.</text>
+</svg>
 ```
 
 The lesson generalizes: whenever you catch yourself locking a shared accumulator inside a parallel loop, ask whether the update is really an **associative fold** — if so, replace the shared-mutable-plus-lock pattern with map-then-reduce and the coordination disappears. When the combine *isn't* associative, that's the signal to keep it sequential or redesign the aggregation.
@@ -5524,7 +7815,7 @@ A practical tour of what functional programming each mainstream language *actual
 
 **Mental model**
 
-Think of a spectrum, not a binary. On one end sits **imperative-first with FP bolted on** (Java, Python); in the middle, **FP-leaning multi-paradigm** (Kotlin, JS/TS, Rust); at the far end, **FP-first** (Scala, then Haskell/Clojure/Elixir/OCaml/F#). Every mainstream language now hands you the *style* of FP — map/filter/reduce, immutable values, sum types, first-class functions — but almost none give you the *runtime guarantees* that make pure FP tick. The two things that separate "FP style" from "real FP" are (1) **general tail-call optimization** (deep recursion without blowing the stack) and (2) **higher-kinded types** (abstracting over `List`/`Option`/`Future` uniformly, i.e. a real `Functor`/`Monad` typeclass). The JVM has neither by default; Python has neither; Rust has TCO-ish loops but no HKT; only Scala/Haskell give you both. So the senior move is: **adopt the idioms (pipelines, sum types, `Result`), skip the ceremony the language can't support (deep recursion, monad transformers) — and know exactly which is which.**
+Think of a spectrum, not a binary. On one end sits **imperative-first with FP bolted on** (Java, Python); in the middle, **FP-leaning multi-paradigm** (Kotlin, JS/TS, Rust); at the far end, **FP-first** (Scala, then Haskell/Clojure/Elixir/OCaml/F#). Every mainstream language now hands you the *style* of FP — map/filter/reduce, immutable values, sum types, first-class functions — but almost none give you the *runtime guarantees* that make pure FP tick. The two things that separate "FP style" from "real FP" are (1) **general tail-call optimization** (deep recursion without blowing the stack) and (2) **higher-kinded types** (abstracting over `List`/`Option`/`Future` uniformly, i.e. a real `Functor`/`Monad` typeclass). The JVM has neither by default; Python has neither; Rust has TCO-ish loops but no HKT; only Haskell gives you both (Scala has HKT, but on the JVM only self-recursive tail calls). So the senior move is: **adopt the idioms (pipelines, sum types, `Result`), skip the ceremony the language can't support (deep recursion, monad transformers) — and know exactly which is which.**
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="A new Triangle case is missing from an old match: Rust, Kotlin and Java refuse to compile, TypeScript without a never check and Python let it through to run time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -5666,6 +7957,35 @@ tailrec fun sum(n: Long, acc: Long = 0): Long =
     if (n == 0L) acc else sum(n - 1, acc + n)   // rewritten to a loop
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Without tailrec four stack frames build up; with it one frame is updated four times" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum(3): frames pile up, or one is reused</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">plain call</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tailrec</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,52.0 200.0,200.0"/>
+  <rect x="30" y="156" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="175.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 3, acc = 0</text>
+  <text x="300" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 3, acc = 0</text>
+  <rect x="30" y="122" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 2, acc = 3</text>
+  <text x="300" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 2, acc = 3</text>
+  <rect x="30" y="88" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 1, acc = 5</text>
+  <text x="300" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 1, acc = 5</text>
+  <rect x="30" y="54" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">n = 0, acc = 6</text>
+  <text x="300" y="136" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">n = 0, acc = 6</text>
+  <rect x="230" y="46" width="140" height="96" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="370.0,124.0 386.0,124.0 386.0,64.0 377.0,64.0"/>
+  <path d="M370.0,64.0L377.0,60.0L377.0,68.0Z" fill="var(--accent)"/>
+  <text x="100" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 frames for n = 3</text>
+  <text x="300" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 frame, overwritten</text>
+  <text x="300" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each time round</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The last call is all that is left to do, so its frame</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">can be reused. The compiler turns it into a loop.</text>
+</svg>
+```
+
 But it only works when the recursive call is in *tail position* and calls *itself* (not mutual recursion). The JVM has **no general TCO**, so Java and Scala (without `@tailrec`, which is also self-only) share this limit; Python and JavaScript engines don't optimize tail calls in practice either. **Consequence:** in these languages, deep or mutual recursion overflows the stack — you convert to iteration, an explicit stack, or a trampoline. Only true FP runtimes (Haskell, Clojure via `recur`, Scheme, Erlang/Elixir) give you recursion as a free replacement for loops. This is the single most common "gotcha" when someone brings a Haskell mindset to a JVM interview.
 
 ### Q4. Show the same map/filter/reduce pipeline in JS/TS, Python, and Rust.
@@ -5736,6 +8056,47 @@ function area(sh: Shape): number {
     }
   }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Each case removes one member of the union; a leftover triangle cannot be assigned to never" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How the never check catches a missed case</text>
+  <text x="163" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2 shapes</text>
+  <text x="308" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">someone adds triangle</text>
+  <text x="8" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sh is</text>
+  <rect x="120" y="54" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="71.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">circle</text>
+  <rect x="165" y="54" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="71.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">square</text>
+  <rect x="236" y="54" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="257.0" y="71.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">circle</text>
+  <rect x="281" y="54" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="71.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">square</text>
+  <rect x="326" y="54" width="54" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.0" y="71.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">triangle</text>
+  <text x="8" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after case circle</text>
+  <rect x="120" y="96" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="165" y="96" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="113.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">square</text>
+  <rect x="236" y="96" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="96" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="113.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">square</text>
+  <rect x="326" y="96" width="54" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.0" y="113.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">triangle</text>
+  <text x="8" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after case square</text>
+  <rect x="120" y="138" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="165" y="138" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="236" y="138" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="281" y="138" width="42" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="326" y="138" width="54" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="353.0" y="155.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">triangle</text>
+  <text x="8" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">default branch</text>
+  <text x="163" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never: builds</text>
+  <text x="308" y="196" text-anchor="middle" font-size="11.5" fill="var(--accent)">compile error</text>
+  <text x="308" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">names the gap</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The default assigns sh to a never. That only works</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">when nothing is left over.</text>
+</svg>
 ```
 
 This is excellent for *modeling* — the compiler narrows types per branch — but note it's **structural and erased at runtime** (no `instanceof`), and you only get exhaustiveness by adding the `never` assertion. For a heavier FP toolkit, **fp-ts** supplies real `Option`, `Either`, `Task`, and typeclass-style `pipe`/`flatMap`; **Ramda** offers curried, data-last utilities and lenses. Honest take: fp-ts brings genuine monadic composition to TS but a steep learning curve and noisy stack traces — most teams get 90% of the benefit from plain discriminated unions, `readonly`, and array HOFs. Reach for fp-ts only when typed effect composition is a real project goal, not a preference.
@@ -5839,7 +8200,7 @@ The pipeline is clearer, has no mutable temporary, and parallelizes trivially (`
 | **Python** | Imperative-first | `frozen` dataclass, tuples | `match` (3.10+), limited | No | No | comprehensions, `functools`, `itertools` |
 | **Rust** | FP-influenced systems | immutable by default | `enum` + exhaustive `match` | Loop-based, no general TCO | No | `Option`/`Result` + `?`, iterators, traits |
 | **Scala** | FP-first on JVM | `val`, persistent colls | `sealed trait` + case class | `@tailrec` + trampolines | **Yes** | typeclasses, cats, ZIO, `for`-comprehensions |
-| **Haskell / Clojure / Elixir / F# / OCaml** | Real FP reference | default / persistent | native ADTs | Yes | Haskell/OCaml yes | purity, laziness, typeclasses, effects |
+| **Haskell / Clojure / Elixir / F# / OCaml** | Real FP reference | default / persistent | native ADTs | Yes (Clojure: explicit `recur`) | Haskell/OCaml yes | purity, laziness, typeclasses, effects |
 
 Read the table as a gradient: everyone has HOFs and some sum-type story; **TCO and HKT are the dividing line** between "FP style" and "FP language." Clojure and Elixir bring persistent data structures and real recursion; F#/OCaml bring ML-style ADTs and inference; Haskell brings purity, laziness, and lawful typeclasses as the reference standard.
 
@@ -6031,7 +8392,7 @@ class Checkout {
 ```
 
 ```java
-// AFTER — the strategy is a UnaryOperator<Double>; classes vanish
+// AFTER — the strategy is a DoubleUnaryOperator; classes vanish
 class Checkout {
     private final DoubleUnaryOperator discount;
     Checkout(DoubleUnaryOperator d){ this.discount = d; }
@@ -6071,6 +8432,33 @@ val undoStack = ArrayDeque<() -> Unit>()
 fun delete(item: Item) { store.remove(item); undoStack.push { store.add(item) } } // closure captures item
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Logging wraps auth, which wraps the base handler; a request passes inwards through each" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Decorators as nested functions</text>
+  <rect x="80" y="36" width="306" height="160" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">withLogging</text>
+  <rect x="168" y="66" width="206" height="118" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="271" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">withAuth</text>
+  <rect x="262" y="98" width="100" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">baseHandler</text>
+  <rect x="10" y="105" width="42" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">req</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,120.0 73.0,120.0"/>
+  <path d="M80.0,120.0L73.0,124.0L73.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="124" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log url</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,120.0 161.0,120.0"/>
+  <path d="M168.0,120.0L161.0,124.0L161.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="214" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">token?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,120.0 255.0,120.0"/>
+  <path d="M262.0,120.0L255.0,124.0L255.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,124.0 214.0,151.0"/>
+  <path d="M214.0,158.0L210.0,151.0L218.0,151.0Z" fill="var(--accent)"/>
+  <text x="214" y="174" text-anchor="middle" font-size="11.5" fill="var(--accent)">none: deny()</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each wrapper takes a handler and returns a handler,</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so they stack. No interface and no wrapper class.</text>
+</svg>
+```
+
 The honest caveat: patterns that carry *structure* rather than *behaviour* — Composite, Builder for a complex object, Flyweight's shared-cache — don't reduce to a lambda. And even Strategy-as-a-lambda gives up a name and a state slot. Patterns aren't obsolete; a chunk of the *behavioural* ones were just first-class functions wearing a costume.
 
 ### Q7. Observer as classes vs Observer as a stream — what actually changes?
@@ -6097,6 +8485,32 @@ class Stream<T> {
   map<U>(f: (v:T)=>U): Stream<U> { const s = new Stream<U>(); this.subscribe(v => s.emit(f(v))); return s; }
 }
 // ticker.map(p => p * 1.01).subscribe(console.log)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A ticker emits to its subscribers; map makes a new stream; unsubscribe removes one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Observer when a subscriber is a function</text>
+  <rect x="14" y="80" width="76" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="52.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ticker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,90.0 126.0,90.0 126.0,61.0 143.0,61.0"/>
+  <path d="M150.0,61.0L143.0,65.0L143.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="90.0,106.0 126.0,106.0 126.0,147.0 143.0,147.0"/>
+  <path d="M150.0,147.0L143.0,151.0L143.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">emit(price)</text>
+  <rect x="150" y="46" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map: p * 1.01</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,61.0 289.0,61.0"/>
+  <path d="M296.0,61.0L289.0,65.0L289.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="296" y="46" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="65.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">console.log</text>
+  <text x="205" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a new stream</text>
+  <rect x="150" y="132" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="205.0" y="151.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another fn</text>
+  <text x="270" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">removed by calling</text>
+  <text x="270" y="159" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">what subscribe returned</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Streams chain, so .map() needs no extra class. To leave,</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call the closure; no need to keep the observer object.</text>
+</svg>
 ```
 
 What changes: subscribers are values you can pass, store, and transform; the stream composes (`.map().filter()`), which the object version can't do without more classes; and `subscribe` hands back a teardown closure instead of a `remove(observer)` method needing you to hold the original reference. This is exactly the model behind RxJS, Kotlin `Flow`, and React's event props.
@@ -6308,6 +8722,57 @@ val total = customers
     .sumOf { it.amount }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Customers are filtered, expanded to orders, mapped to amounts and summed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The nested loop as four named stages</text>
+  <text x="8" y="41" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85"></text>
+  <rect x="110" y="34" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">customer</text>
+  <rect x="204" y="34" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="246.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">customer</text>
+  <rect x="298" y="34" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">customer</text>
+  <text x="246" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not kept</text>
+  <text x="8" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">filter</text>
+  <text x="8" y="102" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">flatMap</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,62.0 139.2,101.0"/>
+  <path d="M139.0,108.0L135.2,100.9L143.2,101.1Z" fill="var(--accent)"/>
+  <rect x="110" y="108" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139.0" y="126.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="139.0,136.0 139.0,153.0"/>
+  <path d="M139.0,160.0L135.0,153.0L143.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="160" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="139.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">amount</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,62.0 194.8,102.4"/>
+  <path d="M199.0,108.0L191.6,104.9L197.9,100.0Z" fill="var(--accent)"/>
+  <rect x="170" y="108" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="126.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,136.0 199.0,153.0"/>
+  <path d="M199.0,160.0L195.0,153.0L203.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="160" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">amount</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,62.0 340.0,101.0"/>
+  <path d="M340.0,108.0L336.0,101.0L344.0,101.0Z" fill="var(--accent)"/>
+  <rect x="311" y="108" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="126.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,136.0 340.0,153.0"/>
+  <path d="M340.0,160.0L336.0,153.0L344.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="311" y="160" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">amount</text>
+  <text x="8" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">map</text>
+  <text x="8" y="206" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sum</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="139.0,186.0 139.0,217.0 197.0,217.0"/>
+  <path d="M204.0,217.0L197.0,221.0L197.0,213.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,186.0 199.0,198.0 246.0,198.0 246.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,186.0 340.0,217.0 295.0,217.0"/>
+  <path d="M288.0,217.0L295.0,213.0L295.0,221.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="204" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">total</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap: each kept customer opens into its orders,</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the result is one flat stream.</text>
+</svg>
+```
+
 The win isn't fewer lines — it's that each stage is a named, independently-readable transformation with no mutable `total` to reason about. The honest caveat: if the loop also did three unrelated things (logging, side effects, early break on a sentinel), a pipeline can be *worse*; split concerns first, and if one genuinely needs imperative control flow, keep it a loop.
 
 ### Q2. This function is hard to test because it reads the clock and hits the database. Make it pure.
@@ -6334,7 +8799,7 @@ def maybe_send_reminder(user_id):                  # thin shell
 ```
 
 ```text
-test: reminder_decision(week_ago, now) is True     # no DB, no email, no clock
+test: reminder_decision(now - 2 * WEEK, now) is True     # no DB, no email, no clock
 ```
 
 State the payoff explicitly: the interesting logic moved to a function whose test is a one-liner, and the untested shell shrank to boring plumbing. That relocation — *push effects to the edge* — is the whole game, and it's why pure functions matter in practice, not in theory.
@@ -6450,6 +8915,46 @@ function undo<S>(h: History<S>): History<S> {
 events: [AddItem(a), AddItem(b), Remove(a)]
 state  = events.reduce(applyEvent, empty)     # fold to current
 undo   = replay all but the last event
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Keep every past state and step back, or keep the events and replay all but the last" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to undo Remove(a)</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Snapshots: keep the old values</text>
+  <rect x="14" y="52" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="51.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{ }</text>
+  <rect x="110" y="52" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="147.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{a}</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,67.0 103.0,67.0"/>
+  <path d="M110.0,67.0L103.0,71.0L103.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="52" width="74" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{a, b}</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,67.0 199.0,67.0"/>
+  <path d="M206.0,67.0L199.0,71.0L199.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="52" width="74" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="339.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{b}</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,67.0 295.0,67.0"/>
+  <path d="M302.0,67.0L295.0,71.0L295.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="339.0,82.0 339.0,104.0 243.0,104.0 243.0,89.0"/>
+  <path d="M243.0,82.0L247.0,89.0L239.0,89.0Z" fill="var(--accent)"/>
+  <text x="228" y="104" text-anchor="end" font-size="11.5" fill="var(--accent)">undo: pop the stack</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Event log: keep what happened</text>
+  <rect x="14" y="152" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add(a)</text>
+  <rect x="100" y="152" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add(b)</text>
+  <rect x="186" y="152" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="226.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Remove(a)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="221.0,191.0 231.0,201.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="221.0,201.0 231.0,191.0"/>
+  <text x="236" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">drop the last</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="97.0,182.0 97.0,214.0 316.0,214.0 316.0,189.0"/>
+  <path d="M316.0,182.0L320.0,189.0L312.0,189.0Z" fill="var(--accent)"/>
+  <rect x="280" y="152" width="74" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="317.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">{a, b}</text>
+  <text x="97" y="230" text-anchor="middle" font-size="11.5" fill="var(--accent)">replay the rest</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Small states: snapshots. The log also gives redo and audit.</text>
+</svg>
 ```
 
 The framing that lands: "I don't need a Memento pattern or defensive copies — immutability means the past *is already retained*. Snapshots if states are small; an event log if I also want redo, audit, or time-travel." That connects immutability directly to a feature interviewers recognize.
