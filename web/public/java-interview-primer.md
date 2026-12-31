@@ -109,6 +109,23 @@ Every later topic in this primer assumes you can think in these primitives. The 
 
 **JDK (Java Development Kit)** — JRE + compiler (`javac`) + tools (`jar`, `javadoc`, `jdb`, `jshell`). What you need to *develop* Java apps. Modern JDKs (Temurin, Corretto, Zulu) ship the runtime inside the JDK; no separate JRE.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The JVM sits inside the JRE, which sits inside the JDK" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JDK, JRE and JVM: one inside the other</text>
+  <rect x="14" y="28" width="372" height="178" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="47" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JDK: develop Java apps</text>
+  <text x="26" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">adds javac, jar, javadoc, jdb, jshell</text>
+  <rect x="34" y="76" width="332" height="120" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46" y="95" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JRE: run Java apps</text>
+  <text x="46" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">adds the standard library</text>
+  <rect x="54" y="124" width="292" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66" y="143" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JVM: executes bytecode</text>
+  <text x="66" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">class loading, bytecode verification,</text>
+  <text x="66" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">JIT compilation, garbage collection</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The JDK is now the standard download, with no separate JRE.</text>
+</svg>
+```
+
 ### Q2. What are the main principles of OOP and how does Java implement them?
 
 **Encapsulation** — bundle data + behaviour, hide internals via access modifiers (`private`, `package-private`, `protected`, `public`).
@@ -159,6 +176,28 @@ class Outer {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="An inner object holds a hidden reference to its outer object, a static nested object does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inner class or static nested class</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inner (non-static)</text>
+  <rect x="14" y="52" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="69.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Inner object</text>
+  <rect x="266" y="52" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outer object</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,69.0 259.0,69.0"/>
+  <path d="M266.0,69.0L259.0,73.0L259.0,65.0Z" fill="var(--accent)"/>
+  <text x="195" y="62" text-anchor="middle" font-size="11.5" fill="var(--accent)">implicit reference</text>
+  <text x="14" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">While the inner object lives, the outer cannot be collected.</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Static nested</text>
+  <rect x="14" y="150" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nested object</text>
+  <rect x="266" y="150" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outer object</text>
+  <text x="195" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no reference</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An inner object that outlives its outer causes a leak.</text>
+</svg>
+```
+
 **Inner** — captures enclosing instance; useful for tightly-coupled helpers but causes leaks if inner outlives outer.
 **Static nested** — namespacing only, no implicit reference.
 **Local** — scoped to a method; can capture effectively final locals.
@@ -173,6 +212,41 @@ String a = "hello";          // pooled — interned at class loading
 String b = "hello";          // same pooled instance — a == b is true
 String c = new String("hello"); // new heap object — a == c is false
 String d = c.intern();       // returns the pooled "hello" — a == d is true
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Two literals and an interned string share one pooled object, new String makes another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The string pool sits inside the heap</text>
+  <rect x="14" y="52" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <text x="50" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">"hello"</text>
+  <rect x="14" y="92" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b</text>
+  <text x="50" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">"hello"</text>
+  <rect x="14" y="132" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">d</text>
+  <text x="50" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">c.intern()</text>
+  <rect x="14" y="180" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <text x="50" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new String(..)</text>
+  <rect x="196" y="34" width="190" height="184" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="376" y="210" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Heap</text>
+  <rect x="210" y="44" width="162" height="118" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="291" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">String pool</text>
+  <rect x="240" y="91" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="290.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"hello"</text>
+  <rect x="240" y="172" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"hello"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,66.0 170.0,66.0 233.6,94.2"/>
+  <path d="M240.0,97.0L232.0,97.8L235.2,90.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,106.0 233.0,106.0"/>
+  <path d="M240.0,106.0L233.0,110.0L233.0,102.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,146.0 170.0,146.0 233.6,117.8"/>
+  <path d="M240.0,115.0L235.2,121.5L232.0,114.2Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,194.0 175.0,194.0 233.0,188.6"/>
+  <path d="M240.0,188.0L233.4,192.6L232.7,184.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a == b and a == d are true. a == c is false.</text>
+</svg>
 ```
 
 `intern()` adds a String to the pool (or returns the existing pooled instance). Saves memory when many duplicates exist; cost is hash lookup on every call. Modern advice: rarely needed — JIT and string deduplication (G1) handle most cases.
@@ -202,6 +276,40 @@ String d = c.intern();       // returns the pooled "hello" — a == d is true
     - The two-step process in hash collections:
         1. `hashCode()` determines which bucket to look in (fast)
         2. `equals()` finds the exact match within that bucket
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A key stored in one bucket cannot be found when an equal key hashes to another bucket" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equal keys, different hash codes: a lost entry</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">a.equals(b) is true, but hashCode() differs</text>
+  <rect x="170" y="54" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="170" y="84" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="170" y="114" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="170" y="144" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="170" y="174" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="14" y="84" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">put(a, v)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,99.0 163.0,99.0"/>
+  <path d="M170.0,99.0L163.0,103.0L163.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="137" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,99.0 227.0,99.0"/>
+  <path d="M234.0,99.0L227.0,103.0L227.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="234" y="87" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a, v</text>
+  <rect x="14" y="144" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">get(b)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,159.0 163.0,159.0"/>
+  <path d="M170.0,159.0L163.0,163.0L163.0,155.0Z" fill="var(--accent)"/>
+  <text x="137" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash</text>
+  <text x="222" y="163" text-anchor="start" font-size="11.5" fill="var(--accent)">empty bucket: null</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hashCode() picks the bucket, equals() only looks inside it.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Equal objects must therefore have equal hash codes.</text>
+</svg>
+```
 
 ### Q8. Explain method overloading vs method overriding.
 
@@ -329,6 +437,37 @@ a.speak();    // dynamic — resolves to Dog.speak() at runtime
 Animal.staticMethod();  // static — resolves to Animal.staticMethod() at compile time
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A static call is fixed by the compiler, an overridden call is looked up through the object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Static and dynamic binding</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Static: fixed at compile time</text>
+  <rect x="14" y="52" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Animal.staticMethod()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,67.0 219.0,67.0"/>
+  <path d="M226.0,67.0L219.0,71.0L219.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="52" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Animal's method</text>
+  <text x="14" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dynamic: looked up at runtime</text>
+  <text x="14" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Animal a = new Dog();</text>
+  <rect x="14" y="144" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a.speak()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,159.0 115.0,159.0"/>
+  <path d="M122.0,159.0L115.0,163.0L115.0,155.0Z" fill="var(--accent)"/>
+  <rect x="122" y="144" width="88" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="166.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dog object</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,159.0 231.0,159.0"/>
+  <path d="M238.0,159.0L231.0,163.0L231.0,155.0Z" fill="var(--accent)"/>
+  <rect x="238" y="144" width="148" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dog's vtable</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="312.0,174.0 312.0,189.0"/>
+  <path d="M312.0,196.0L308.0,189.0L316.0,189.0Z" fill="var(--accent)"/>
+  <rect x="238" y="196" width="148" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dog.speak()</text>
+  <text x="14" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The declared type is Animal,</text>
+  <text x="14" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the object decides the method.</text>
+</svg>
+```
+
 ### Q15. Explain the concept of pass-by-value in Java.
 
 **Java is always pass-by-value.** No exceptions.
@@ -364,6 +503,28 @@ Annotations attach metadata to code elements. Three retention policies (`@Retent
 - **`CLASS`** — in `.class` file, not loaded at runtime (default)
 - **`RUNTIME`** — available via reflection (`@Component`, `@Test`, `@JsonProperty`)
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="SOURCE stops at the compiler, CLASS reaches the class file, RUNTIME reaches the running program" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How far each annotation survives</text>
+  <text x="140" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">source</text>
+  <text x="234" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">.class file</text>
+  <text x="336" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">at runtime</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="187.0,32.0 187.0,52.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.0,32.0 285.0,52.0"/>
+  <text x="14" y="76" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">SOURCE</text>
+  <rect x="98" y="58" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@Override</text>
+  <text x="14" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CLASS</text>
+  <rect x="98" y="98" width="182" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="189.0" y="116.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the default</text>
+  <text x="14" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">RUNTIME</text>
+  <rect x="98" y="138" width="286" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="241.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@Component, @Test, @JsonProperty</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only RUNTIME annotations are visible to reflection.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Annotation processors do their work at compile time.</text>
+</svg>
+```
+
 `@Target` restricts where they apply (`METHOD`, `TYPE`, `FIELD`, `PARAMETER`, `ANNOTATION_TYPE`, etc.). `@Repeatable` allows multiple of the same annotation on one element.
 
 ```java
@@ -397,6 +558,37 @@ Problems (Effective Java item 13 — "the clone method is generally considered b
 - Throws checked `CloneNotSupportedException`
 - Inheritance + `clone` is a minefield — subclass may not implement `Cloneable`
 - Conflicts with `final` fields (can't reassign in `clone()`)
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The original and its clone are two objects that share one referenced object" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">clone() is shallow by default</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Default: super.clone()</text>
+  <rect x="14" y="52" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">original</text>
+  <rect x="14" y="92" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">clone</text>
+  <rect x="236" y="70" width="130" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shared list</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,66.0 229.0,79.3"/>
+  <path d="M236.0,80.0L228.6,83.2L229.5,75.3Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,106.0 229.0,92.7"/>
+  <path d="M236.0,92.0L229.5,96.7L228.6,88.8Z" fill="var(--accent)"/>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Deep copy: you write it yourself</text>
+  <rect x="14" y="164" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">original</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,177.0 229.0,177.0"/>
+  <path d="M236.0,177.0L229.0,181.0L229.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="164" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">its list</text>
+  <rect x="14" y="198" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">copy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,211.0 229.0,211.0"/>
+  <path d="M236.0,211.0L229.0,215.0L229.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="198" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">its own list</text>
+  <text x="301" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a change shows in both</text>
+</svg>
+```
 
 **Alternatives:** copy constructors (`new Person(other)`), copy factory methods (`Person.copyOf(other)`), immutability + `with*` methods, serialisation roundtrip for deep copies. Records get a free shallow copy via the canonical constructor; for variations, write a `with*` style factory.
 
@@ -444,6 +636,47 @@ public static void addInts(List<? super Integer> dst) {
 public static <T> void copy(List<? super T> dst, List<? extends T> src) { ... }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Extends Number accepts lists of Number and below, super Integer accepts lists of Integer and above" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PECS: which lists each wildcard accepts</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">List&lt;? extends Number&gt;</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">List&lt;? super Integer&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,32.0 200.0,210.0"/>
+  <rect x="55" y="54" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object</text>
+  <rect x="55" y="108" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Number</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,108.0 100.0,89.0"/>
+  <path d="M100.0,82.0L104.0,89.0L96.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="162" width="82" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Integer</text>
+  <rect x="106" y="162" width="82" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Double</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,162.0 76.8,140.7"/>
+  <path d="M82.0,136.0L79.5,143.7L74.1,137.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="147.0,162.0 123.2,140.7"/>
+  <path d="M118.0,136.0L125.9,137.7L120.5,143.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="255" y="54" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object</text>
+  <rect x="255" y="108" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Number</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,108.0 300.0,89.0"/>
+  <path d="M300.0,82.0L304.0,89.0L296.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="212" y="162" width="82" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Integer</text>
+  <rect x="306" y="162" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="347.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Double</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="253.0,162.0 276.8,140.7"/>
+  <path d="M282.0,136.0L279.5,143.7L274.1,137.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="347.0,162.0 323.2,140.7"/>
+  <path d="M318.0,136.0L325.9,137.7L320.5,143.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Producer: read Numbers out</text>
+  <text x="300" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Consumer: write Integers in</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted: element types the list may have.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing can be added to a ? extends list.</text>
+</svg>
+```
+
 Without bounded wildcards, `List<Integer>` isn't a `List<Number>` (generics are invariant). PECS gives flexibility without sacrificing type safety. Trade-off: a `<? extends T>` list can't have anything added (the compiler doesn't know which subtype it actually holds).
 
 ### Q142. What's the static initialisation order in Java?
@@ -465,6 +698,38 @@ When an instance is then created (`new Child()`):
 10. Child's instance fields initialised
 11. Child's instance initialiser blocks run
 12. Child's constructor body runs
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Static parts run once per class, then instance parts run for every new object, parent first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Initialisation order: Parent, then Child</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Once, when Child is first used</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Every new Child()</text>
+  <rect x="14" y="52" width="24" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="26.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="46" y="52" width="340" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Parent: static fields and static blocks</text>
+  <rect x="14" y="82" width="24" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="26.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="46" y="82" width="340" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Child: static fields and static blocks</text>
+  <rect x="14" y="136" width="24" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="46" y="136" width="340" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="152.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Parent: instance fields and initialiser blocks</text>
+  <rect x="14" y="166" width="24" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26.0" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="46" y="166" width="340" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Parent: constructor body</text>
+  <rect x="14" y="196" width="24" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="46" y="196" width="340" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Child: instance fields and initialiser blocks</text>
+  <rect x="14" y="226" width="24" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26.0" y="242.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="46" y="226" width="340" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="242.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Child: constructor body</text>
+</svg>
+```
 
 **Key gotcha:** a `static final` field initialised by a constant expression is **inlined into callers at compile time**. References from other classes don't trigger class loading — useful for interface constants (no init), surprising when you change a constant's value and a stale class isn't recompiled.
 
@@ -622,6 +887,55 @@ nested.stream().map(List::stream);      // Stream<Stream<Integer>> — wrong sha
 nested.stream().flatMap(List::stream);  // Stream<Integer> — flattened
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Mapping lists to streams gives a stream of streams, flatMap joins them into one stream" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">map keeps the nesting, flatMap removes it</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">nested</text>
+  <rect x="120" y="36" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="128" y="42" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="160" y="42" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="174.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="210" y="36" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="218" y="42" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="232.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="250" y="42" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">map</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,72.0 158.0,97.0"/>
+  <path d="M158.0,104.0L154.0,97.0L162.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,72.0 248.0,97.0"/>
+  <path d="M248.0,104.0L244.0,97.0L252.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="104" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="128" y="110" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="160" y="110" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="174.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="210" y="104" width="76" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="218" y="110" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="232.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="250" y="110" width="28" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="300" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2 elements,</text>
+  <text x="300" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">each a stream</text>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">flatMap</text>
+  <rect x="139" y="180" width="28" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="153.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="171" y="180" width="28" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="185.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="203" y="180" width="28" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="217.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="235" y="180" width="28" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,140.0 158.0,160.0 165.6,173.9"/>
+  <path d="M169.0,180.0L162.1,175.8L169.1,171.9Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,140.0 248.0,160.0 237.2,174.4"/>
+  <path d="M233.0,180.0L234.0,172.0L240.4,176.8Z" fill="var(--accent)"/>
+  <text x="300" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">4 elements</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flatMap maps each element, then flattens one level.</text>
+</svg>
+```
+
 ### Q20. Explain `Optional` and its proper usage patterns.
 
 `Optional<T>` represents "value or absence" without using null. Three states: present, empty, never null.
@@ -696,6 +1010,38 @@ LocalDate dob = LocalDate.of(1990, 5, 6);
 Period age = Period.between(dob, LocalDate.now());
 Instant now = Instant.now();
 ZonedDateTime london = now.atZone(ZoneId.of("Europe/London"));
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Bars show which of date, time and zone each java.time type carries" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">java.time: what each type holds</text>
+  <text x="180" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">date</text>
+  <text x="260" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">time</text>
+  <text x="340" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">zone</text>
+  <text x="14" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">LocalDate</text>
+  <rect x="142" y="48" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">LocalTime</text>
+  <rect x="222" y="78" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">LocalDateTime</text>
+  <rect x="142" y="108" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="222" y="108" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">OffsetDateTime</text>
+  <rect x="142" y="138" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="222" y="138" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="302" y="138" width="76" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">offset</text>
+  <text x="14" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ZonedDateTime</text>
+  <rect x="142" y="168" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="222" y="168" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="302" y="168" width="76" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">zone</text>
+  <text x="14" y="220" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Instant</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="142.0,216.0 371.0,216.0"/>
+  <path d="M378.0,216.0L371.0,220.0L371.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="216" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="260" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one point on the UTC timeline</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Duration is a time span. Period is a calendar span.</text>
+</svg>
 ```
 
 ### Q24. Explain the difference between intermediate and terminal operations in streams.
@@ -920,6 +1266,38 @@ try { blockingIoCall(); }
 finally { lock.unlock(); }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Without pinning the carrier runs another thread during I/O, a pinned carrier sits blocked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pinning: one carrier, two virtual threads</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ReentrantLock: VT1 unmounts during I/O</text>
+  <text x="14" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Carrier</text>
+  <rect x="70" y="52" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VT1</text>
+  <rect x="140" y="52" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="215.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VT2 runs</text>
+  <rect x="290" y="52" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VT1</text>
+  <text x="14" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Parked</text>
+  <rect x="140" y="88" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="215.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VT1 waits for I/O</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">synchronized (Java 21): VT1 is pinned</text>
+  <text x="14" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Carrier</text>
+  <rect x="70" y="156" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VT1</text>
+  <rect x="140" y="156" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="215.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">blocked on I/O</text>
+  <rect x="290" y="156" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VT1</text>
+  <text x="14" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Waiting</text>
+  <rect x="140" y="192" width="150" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="215.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VT2 cannot use it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,228.0 353.0,228.0"/>
+  <path d="M360.0,228.0L353.0,232.0L353.0,224.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="378" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Java 24 removes the synchronized pinning hazard.</text>
+</svg>
+```
+
 Other pinning sources in Java 21:
 - Native frames (`native` methods, JNI calls)
 - Class initialisers running on this thread
@@ -944,6 +1322,38 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 
     return new UserView(userTask.get(), profileTask.get());
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Two subtasks run inside a scope, the first failure cancels the other before join returns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ShutdownOnFailure: one fails, all stop</text>
+  <rect x="84" y="32" width="220" height="128" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="194" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">scope</text>
+  <text x="14" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fork</text>
+  <text x="14" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fork</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,70.0 89.0,70.0"/>
+  <path d="M96.0,70.0L89.0,74.0L89.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,114.0 89.0,114.0"/>
+  <path d="M96.0,114.0L89.0,118.0L89.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="96" y="56" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fetch user</text>
+  <text x="212" y="74" text-anchor="start" font-size="11.5" fill="var(--accent)">fails</text>
+  <rect x="96" y="100" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fetch profile</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,80.0 224.0,114.0 213.0,114.0"/>
+  <path d="M206.0,114.0L213.0,110.0L213.0,118.0Z" fill="var(--accent)"/>
+  <text x="232" y="118" text-anchor="start" font-size="11.5" fill="var(--accent)">cancelled</text>
+  <text x="194" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">neither outlives the try block</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,96.0 315.0,96.0"/>
+  <path d="M322.0,96.0L315.0,100.0L315.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="322" y="82" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">join()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="355.0,110.0 355.0,165.0"/>
+  <path d="M355.0,172.0L351.0,165.0L359.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="172" width="152" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">throwIfFailed() throws</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ShutdownOnSuccess: the first success cancels the rest.</text>
+</svg>
 ```
 
 Scope flavours:
@@ -1026,6 +1436,33 @@ Virtual threads are Java-managed (not OS-managed) threads multiplexed onto a sma
 7. When the blocking operation completes, the virtual thread is rescheduled
 8. Eventually mounted again, possibly on a different carrier
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Virtual threads cycle from the scheduler to a carrier thread to parked and back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A virtual thread mounts, parks, remounts</text>
+  <rect x="14" y="40" width="140" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84" y="59" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scheduler</text>
+  <text x="84" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ready to run</text>
+  <rect x="246" y="40" width="140" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316" y="59" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Carrier OS thread</text>
+  <text x="316" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code runs here</text>
+  <rect x="130" y="156" width="140" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="175" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parked</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stack is saved</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,63.0 239.0,63.0"/>
+  <path d="M246.0,63.0L239.0,67.0L239.0,59.0Z" fill="var(--accent)"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">mount</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="316.0,86.0 316.0,179.0 277.0,179.0"/>
+  <path d="M270.0,179.0L277.0,175.0L277.0,183.0Z" fill="var(--accent)"/>
+  <text x="308" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">blocking call:</text>
+  <text x="308" y="128" text-anchor="end" font-size="11.5" fill="var(--accent)">unmount</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,179.0 84.0,179.0 84.0,93.0"/>
+  <path d="M84.0,86.0L88.0,93.0L80.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="128" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">I/O completes</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Once unmounted, the carrier runs another virtual thread.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The next mount may be on a different carrier.</text>
+</svg>
+```
+
 **Continuation:** the runtime mechanism that captures a paused virtual thread's stack and restores it on resume. Implemented in the JVM (`jdk.internal.vm.Continuation`).
 
 **Pinning:** when a virtual thread can't be unmounted from its carrier:
@@ -1092,6 +1529,63 @@ void multiplyAdd(float[] a, float[] b, float[] c, float[] out) {
     }
     for (; i < a.length; i++) out[i] = Math.fma(a[i], b[i], c[i]);   // tail
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A scalar loop handles one element per step, a vector loop handles a group, then a scalar tail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIMD: one instruction, many elements</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Scalar loop: one element per step</text>
+  <rect x="14" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="30.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="50" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="86" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="122" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="158" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="174.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="194" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="230" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="266" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="302" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="338" y="50" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <text x="200" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10 steps</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Vector loop, 4 lanes in this example</text>
+  <rect x="14" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="50" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="86" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="122" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="138.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="158" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="174.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="194" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="230" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="266" y="138" width="32" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="282.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="302" y="138" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="338" y="138" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,172.0 154.0,172.0"/>
+  <text x="84.0" y="188" text-anchor="middle" font-size="11.5" fill="var(--accent)">step 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,172.0 298.0,172.0"/>
+  <text x="228.0" y="188" text-anchor="middle" font-size="11.5" fill="var(--accent)">step 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,172.0 370.0,172.0"/>
+  <text x="336.0" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tail</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The tail is what does not fill a vector:</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a plain loop finishes it, one element at a time.</text>
+</svg>
 ```
 
 **Use cases:** numerical libraries, ML inference, image/audio processing, hashing/checksums.
@@ -1341,6 +1835,53 @@ Array of buckets (`Node[] table`), each bucket is a linked list (or red-black tr
 5. List length ≥ 8 and table size ≥ 64 → treeify bucket (red-black tree)
 6. After insert, if `size > capacity * 0.75` → resize (double + rehash)
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="The key's hash picks a bucket and the entry is added to the list in it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HashMap put: hash, index, walk the bucket</text>
+  <rect x="14" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hashCode()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,46.0 131.0,46.0"/>
+  <path d="M138.0,46.0L131.0,50.0L131.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="138" y="32" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">h ^ (h &gt;&gt;&gt; 16)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,46.0 271.0,46.0"/>
+  <path d="M278.0,46.0L271.0,50.0L271.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="32" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">&amp; (n - 1)</text>
+  <text x="64" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">of the key</text>
+  <text x="196" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">spread high bits</text>
+  <text x="332" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bucket index</text>
+  <rect x="14" y="92" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="14" y="120" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="14" y="148" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="36.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="14" y="176" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="14" y="204" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="58.0,162.0 77.0,162.0"/>
+  <path d="M84.0,162.0L77.0,166.0L77.0,158.0Z" fill="var(--accent)"/>
+  <rect x="84" y="149" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k1, v1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,162.0 163.0,162.0"/>
+  <path d="M170.0,162.0L163.0,166.0L163.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="149" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">k2, v2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,162.0 249.0,162.0"/>
+  <path d="M256.0,162.0L249.0,166.0L249.0,158.0Z" fill="var(--accent)"/>
+  <rect x="256" y="149" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="286.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new</text>
+  <text x="84" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">table[index] is the bucket</text>
+  <text x="84" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">empty: just add a node</text>
+  <text x="84" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">key equals k1 or k2: replace its value</text>
+  <text x="84" y="212" text-anchor="start" font-size="11.5" fill="var(--accent)">no match: append a node</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 or more in a bucket, table 64 or more: becomes a tree.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Size above 0.75 x capacity: the table doubles.</text>
+</svg>
+```
+
 **Constants:** initial capacity 16, load factor 0.75, treeify threshold 8, untreeify threshold 6, min tree capacity 64. Capacity must be a power of 2 so `hash & (n-1)` works as fast modulo.
 
 ### Q29. What happens during a HashMap collision?
@@ -1351,6 +1892,61 @@ A collision = two keys hash to the same bucket index. Two unrelated keys can do 
 1. New entry appended to bucket's linked list (separate chaining)
 2. Lookup walks the list, comparing each entry via `.equals()`
 3. If list length ≥ 8 and table ≥ 64, list converts to red-black tree → O(log n) lookup
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Colliding entries form a list, which becomes a red-black tree when long" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A crowded bucket: list, then tree</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Same bucket: a linked list</text>
+  <rect x="14" y="52" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="34.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="54.0,66.0 63.0,66.0"/>
+  <path d="M70.0,66.0L63.0,70.0L63.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="80" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,66.0 99.0,66.0"/>
+  <path d="M106.0,66.0L99.0,70.0L99.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="116" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,66.0 135.0,66.0"/>
+  <path d="M142.0,66.0L135.0,70.0L135.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="152" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,66.0 171.0,66.0"/>
+  <path d="M178.0,66.0L171.0,70.0L171.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="188" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,66.0 207.0,66.0"/>
+  <path d="M214.0,66.0L207.0,70.0L207.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="224" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,66.0 243.0,66.0"/>
+  <path d="M250.0,66.0L243.0,70.0L243.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="260" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,66.0 279.0,66.0"/>
+  <path d="M286.0,66.0L279.0,70.0L279.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="296" cy="66" r="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,66.0 315.0,66.0"/>
+  <path d="M322.0,66.0L315.0,70.0L315.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="332" cy="66" r="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="14" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Lookup compares entry by entry with equals().</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,108.0 240.0,125.0"/>
+  <path d="M240.0,132.0L236.0,125.0L244.0,125.0Z" fill="var(--accent)"/>
+  <text x="232" y="124" text-anchor="end" font-size="11.5" fill="var(--accent)">8 or more entries, table 64 or more</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Red-black tree</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="191.6,149.1 138.4,168.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="208.4,149.1 261.6,168.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.8,177.4 102.2,192.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="137.2,177.4 157.8,192.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.8,177.4 242.2,192.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="277.2,177.4 297.8,192.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.5,205.1 80.5,216.9"/>
+  <circle cx="200" cy="146" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="130" cy="172" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="270" cy="172" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="95" cy="198" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="165" cy="198" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="235" cy="198" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="305" cy="198" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="75" cy="224" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="386" y="226" text-anchor="end" font-size="11.5" fill="var(--accent)">lookup: O(log n)</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With a well-spread hash this almost never happens.</text>
+</svg>
+```
 
 Treeification is a defence against pathological cases — bad `hashCode`, hash-flooding attacks, or unlucky distributions. With a well-spread hash, treeification almost never triggers.
 
@@ -1365,6 +1961,71 @@ Treeification is a defence against pathological cases — bad `hashCode`, hash-f
 | Use case | Default | LRU caches, predictable iteration | Range queries, sorted iteration |
 
 `LinkedHashMap` with access-order mode + `removeEldestEntry` = LRU cache in 5 lines. `TreeMap` is `NavigableMap` — `floorKey`, `ceilingKey`, `subMap` for range queries.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Reading an entry moves it to the newest end, and adding one evicts the eldest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LinkedHashMap in access order: an LRU cache</text>
+  <text x="14" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">eldest</text>
+  <text x="312" y="40" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">newest</text>
+  <rect x="14" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="98" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="67.0,62.0 91.0,62.0"/>
+  <path d="M98.0,62.0L91.0,66.0L91.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M60.0,62.0L67.0,58.0L67.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="182" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,62.0 175.0,62.0"/>
+  <path d="M182.0,62.0L175.0,66.0L175.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M144.0,62.0L151.0,58.0L151.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="48" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="289.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,62.0 259.0,62.0"/>
+  <path d="M266.0,62.0L259.0,66.0L259.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M228.0,62.0L235.0,58.0L235.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">get(A): A moves to the newest end</text>
+  <rect x="14" y="114" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="98" y="114" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="67.0,128.0 91.0,128.0"/>
+  <path d="M98.0,128.0L91.0,132.0L91.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M60.0,128.0L67.0,124.0L67.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="182" y="114" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,128.0 175.0,128.0"/>
+  <path d="M182.0,128.0L175.0,132.0L175.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M144.0,128.0L151.0,124.0L151.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="114" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="289.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,128.0 259.0,128.0"/>
+  <path d="M266.0,128.0L259.0,132.0L259.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M228.0,128.0L235.0,124.0L235.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">put(E): B, now the eldest, is removed</text>
+  <rect x="14" y="180" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="37.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="98" y="180" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="67.0,194.0 91.0,194.0"/>
+  <path d="M98.0,194.0L91.0,198.0L91.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M60.0,194.0L67.0,190.0L67.0,198.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="182" y="180" width="46" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,194.0 175.0,194.0"/>
+  <path d="M182.0,194.0L175.0,198.0L175.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M144.0,194.0L151.0,190.0L151.0,198.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="180" width="46" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="289.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,194.0 259.0,194.0"/>
+  <path d="M266.0,194.0L259.0,198.0L259.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M228.0,194.0L235.0,190.0L235.0,198.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="346" y="180" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="366.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="366" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">evicted</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">removeEldestEntry decides when the eldest goes.</text>
+</svg>
+```
 
 ### Q31. What is the difference between `Comparable` and `Comparator`?
 
@@ -1461,6 +2122,54 @@ Reads: never blocked. Writers contend only on the same bin. Null keys/values rej
 // fail-fast: throws CME
 for (var e : list) { if (e.equals(target)) list.remove(e); }
 // safe alternatives: iterator.remove() or list.removeIf(...)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A fail-fast iterator notices a changed counter, a snapshot iterator keeps reading the old array" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fail-fast and snapshot iterators</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Fail-fast: ArrayList</text>
+  <rect x="14" y="52" width="106" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">iterator starts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,67.0 139.0,67.0"/>
+  <path d="M146.0,67.0L139.0,71.0L139.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="52" width="106" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">list.remove(x)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,67.0 271.0,67.0"/>
+  <path d="M278.0,67.0L271.0,71.0L271.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="52" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">next()</text>
+  <text x="67" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">notes modCount</text>
+  <text x="199" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">modCount goes up</text>
+  <text x="332" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mismatch:</text>
+  <text x="386" y="114" text-anchor="end" font-size="11.5" fill="var(--accent)">ConcurrentModificationException</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Snapshot: CopyOnWriteArrayList</text>
+  <rect x="14" y="160" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">iterator</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,174.0 133.0,174.0"/>
+  <path d="M140.0,174.0L133.0,178.0L133.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="160" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="158.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="176" y="160" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="212" y="160" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="258" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old array</text>
+  <rect x="14" y="204" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">writer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,218.0 133.0,218.0"/>
+  <path d="M140.0,218.0L133.0,222.0L133.0,214.0Z" fill="var(--accent)"/>
+  <rect x="140" y="204" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="158.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="176" y="204" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="212" y="204" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="248" y="204" width="36" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="294" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new copy</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No exception, but the iterator never sees D.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ConcurrentHashMap is weakly consistent, not a snapshot.</text>
+</svg>
 ```
 
 ### Q34. When would you use a TreeSet vs HashSet?
@@ -1622,6 +2331,43 @@ while (!pq.isEmpty()) System.out.println(pq.poll());
 | Memory | Compact array | Compact | Heavy (prev + next per node) |
 | Cache locality | Good | Good | Poor |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Elements wrap round the end of the array, with a head and a tail position" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ArrayDeque: a circular array</text>
+  <rect x="24" y="74" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="46.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="46" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="68" y="74" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="90" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="112" y="74" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="134" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="156" y="74" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="178" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="200" y="74" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="222" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="244" y="74" width="44" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="266" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="288" y="74" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="310" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="332" y="74" width="44" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="354.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <text x="354" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="310" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">head</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,50.0 310.0,67.0"/>
+  <path d="M310.0,74.0L306.0,67.0L314.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tail</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,50.0 134.0,67.0"/>
+  <path d="M134.0,74.0L130.0,67.0L138.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="354.0,128.0 354.0,146.0 46.0,146.0 46.0,135.0"/>
+  <path d="M46.0,128.0L50.0,135.0L42.0,135.0Z" fill="var(--accent)"/>
+  <text x="200" y="162" text-anchor="middle" font-size="11.5" fill="var(--accent)">order is A, B, C, D: it wraps to slot 0</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push adds before the head, offer adds at the tail.</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pop and poll take from the head. Nothing is shifted.</text>
+</svg>
+```
+
 `Stack` extends `Vector` — a known design mistake that exposes random-access methods (`set(int, E)`, `add(int, E)`) that violate stack semantics. Avoid.
 
 `LinkedList` implements `Deque` but has poor cache locality and per-node memory overhead. `ArrayDeque` beats it on every realistic stack/queue benchmark.
@@ -1736,6 +2482,43 @@ int totalLength = strs.parallelStream().reduce(
     (acc, s) -> acc + s.length(),   // accumulator
     Integer::sum                     // combiner
 );
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Two threads each total the lengths of their strings, then the combiner adds the two totals" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parallel reduce: accumulate, then combine</text>
+  <rect x="14" y="48" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"ab"</text>
+  <rect x="106" y="48" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"cde"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,74.0 81.1,99.1"/>
+  <path d="M86.0,104.0L78.2,101.9L83.9,96.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,74.0 122.9,99.1"/>
+  <path d="M118.0,104.0L120.1,96.2L125.8,101.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="42" y="104" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0 → 2 → 5</text>
+  <rect x="210" y="48" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"f"</text>
+  <rect x="302" y="48" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"ghij"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,74.0 277.1,99.1"/>
+  <path d="M282.0,104.0L274.2,101.9L279.9,96.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,74.0 318.9,99.1"/>
+  <path d="M314.0,104.0L316.1,96.2L321.8,101.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="238" y="104" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0 → 1 → 5</text>
+  <text x="102" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 1</text>
+  <text x="298" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 2</text>
+  <text x="200" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">accumulator: acc + s.length()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,134.0 102.0,188.0 143.0,188.0"/>
+  <path d="M150.0,188.0L143.0,192.0L143.0,184.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,134.0 298.0,188.0 257.0,188.0"/>
+  <path d="M250.0,188.0L257.0,184.0L257.0,192.0Z" fill="var(--accent)"/>
+  <rect x="150" y="173" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5 + 5 = 10</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="var(--accent)">combiner: Integer::sum</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each thread starts from the identity, 0.</text>
+</svg>
 ```
 
 The combiner is the parallel reduce step — it merges partial results from worker threads. Required for `parallelStream` correctness.
@@ -2052,6 +2835,36 @@ synchronized (lock) {
 Thread.sleep(1000);   // doesn't release any held lock
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="wait releases the lock so another thread can enter, sleep keeps it the whole time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who holds the lock during wait and sleep</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">lock.wait()</text>
+  <text x="14" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 1</text>
+  <rect x="76" y="52" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has lock</text>
+  <rect x="156" y="52" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="226.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waiting, no lock</text>
+  <rect x="296" y="52" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has lock</text>
+  <text x="14" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 2</text>
+  <rect x="166" y="88" width="120" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="226.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has lock</text>
+  <text x="226" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls notify(), then leaves</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread.sleep(1000)</text>
+  <text x="14" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 1</text>
+  <rect x="76" y="174" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has lock</text>
+  <rect x="156" y="174" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="226.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">asleep, has lock</text>
+  <rect x="296" y="174" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">has lock</text>
+  <text x="14" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Thread 2</text>
+  <rect x="156" y="210" width="140" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="226.0" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blocked</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Time runs left to right.</text>
+</svg>
+```
+
 Modern equivalents: `Condition.await()` paired with `ReentrantLock`; or `BlockingQueue` for producer/consumer instead of raw `wait`/`notify`.
 
 ### Q42. Explain `volatile` keyword and its use cases.
@@ -2089,6 +2902,35 @@ counter.compareAndSet(5, 10);           // CAS — only writes if current is 5
 counter.updateAndGet(x -> x * 2);       // arbitrary atomic transform
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Both threads read 5, one compare-and-swap wins, the other fails, rereads and retries" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two threads increment one AtomicInteger</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 1</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 2</text>
+  <text x="200" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">value</text>
+  <rect x="14" y="52" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="86.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads 5</text>
+  <text x="200" y="69" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="242" y="84" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="314.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads 5</text>
+  <text x="200" y="101" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="14" y="116" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="86.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CAS(5, 6): succeeds</text>
+  <text x="200" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="242" y="148" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="314.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CAS(5, 6): fails</text>
+  <text x="200" y="165" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="242" y="180" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="314.0" y="197.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads 6 again</text>
+  <text x="200" y="197" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="242" y="212" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="314.0" y="229.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CAS(6, 7): succeeds</text>
+  <text x="200" y="229" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CAS writes only if the value is still the one it read.</text>
+  <text x="200" y="275" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No update is lost, and no thread takes a lock.</text>
+</svg>
+```
+
 Use when:
 - Single-variable updates are the contention point
 - You want lock-free for performance under contention
@@ -2107,6 +2949,35 @@ FORMAT.get().format(date);   // each thread gets its own DateFormat
 ```
 
 Internally, each `Thread` has a `ThreadLocalMap` (similar to `WeakHashMap`) mapping `ThreadLocal` instances to values.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Each thread has its own map from the ThreadLocal to its own value" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ThreadLocal: the map lives in the thread</text>
+  <rect x="14" y="34" width="372" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="54" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread 1</text>
+  <text x="26" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">its own</text>
+  <text x="26" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ThreadLocalMap</text>
+  <rect x="136" y="52" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FORMAT</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,67.0 245.0,67.0"/>
+  <path d="M252.0,67.0L245.0,71.0L245.0,63.0Z" fill="var(--accent)"/>
+  <rect x="252" y="52" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="313.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DateFormat 1</text>
+  <rect x="14" y="112" width="372" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thread 2</text>
+  <text x="26" y="149" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">its own</text>
+  <text x="26" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ThreadLocalMap</text>
+  <rect x="136" y="130" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FORMAT</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,145.0 245.0,145.0"/>
+  <path d="M252.0,145.0L245.0,149.0L245.0,141.0Z" fill="var(--accent)"/>
+  <rect x="252" y="130" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="313.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DateFormat 2</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One key, a separate value per thread: no race.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pool threads live on, so an old value stays</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">until you call remove() in a finally block.</text>
+</svg>
+```
 
 **Use cases:**
 - Non-thread-safe utilities (`SimpleDateFormat` historically)
@@ -2359,6 +3230,35 @@ The Java Memory Model's core guarantee. If action A happens-before action B, the
 - Action that releases a `Lock` happens-before subsequent acquire of the same lock
 - `Atomic` updates: writes happen-before subsequent reads of the same atomic
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Writes before start are visible to the worker, and its writes are visible after join returns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Happens-before through start() and join()</text>
+  <text x="90" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Main thread</text>
+  <text x="310" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker thread</text>
+  <rect x="24" y="50" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x = 1</text>
+  <rect x="24" y="84" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">worker.start()</text>
+  <rect x="24" y="174" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="191.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">join() returns</text>
+  <rect x="24" y="208" width="132" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="225.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads y: sees 2</text>
+  <rect x="244" y="106" width="132" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads x: sees 1</text>
+  <rect x="244" y="140" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="157.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">y = 2, then ends</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,76.0 90.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="90.0,110.0 90.0,174.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,200.0 90.0,208.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,132.0 310.0,140.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,97.0 237.2,114.5"/>
+  <path d="M244.0,116.0L236.3,118.4L238.0,110.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,156.0 162.7,181.9"/>
+  <path d="M156.0,184.0L161.5,178.1L163.9,185.7Z" fill="var(--accent)"/>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow is a happens-before edge between threads.</text>
+</svg>
+```
+
 Without happens-before, the JVM/CPU is free to reorder reads, writes, and instructions. Lock-free code must explicitly establish happens-before via volatile or atomic ops.
 
 ### Q50. Explain CompletableFuture and its advantages.
@@ -2462,6 +3362,35 @@ if (!sl.validate(stamp)) {          // was there a write since we got the stamp?
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Read without a lock, validate the stamp, and take the read lock only if a write happened" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">StampedLock: an optimistic read</text>
+  <rect x="14" y="34" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stamp = tryOptimisticRead()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,62.0 109.0,75.0"/>
+  <path d="M109.0,82.0L105.0,75.0L113.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="82" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read x, no lock taken</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,110.0 109.0,123.0"/>
+  <path d="M109.0,130.0L105.0,123.0L113.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="130" width="190" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate(stamp)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,145.0 255.0,145.0"/>
+  <path d="M262.0,145.0L255.0,149.0L255.0,141.0Z" fill="var(--accent)"/>
+  <text x="230" y="137" text-anchor="middle" font-size="11.5" fill="var(--accent)">true</text>
+  <rect x="262" y="130" width="124" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">use x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,160.0 109.0,181.0"/>
+  <path d="M109.0,188.0L105.0,181.0L113.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">false: a write came in between</text>
+  <rect x="14" y="188" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="206.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">readLock(), read x again</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,202.0 324.0,202.0 324.0,167.0"/>
+  <path d="M324.0,160.0L328.0,167.0L320.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The fast path never writes to the lock's state.</text>
+</svg>
+```
+
 Faster on read-heavy workloads (no atomic write to the lock state). **Not reentrant** — a thread that already holds the lock and tries again deadlocks. Easy to misuse for lock upgrades.
 
 **Default:** `synchronized` or `ReentrantLock`. Reach for `ReadWriteLock` only when you have a measured read-heavy bottleneck. `StampedLock` only for high-frequency reads where atomic-write contention is the bottleneck.
@@ -2486,6 +3415,42 @@ while (running) {
     LockSupport.park();
     processWork();
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="unpark wakes a parked thread, or leaves a permit that lets the next park return at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">park and unpark: the order does not matter</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">park() first</text>
+  <text x="14" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Worker</text>
+  <rect x="74" y="52" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">park()</text>
+  <rect x="134" y="52" width="126" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="197.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blocked</text>
+  <rect x="260" y="52" width="126" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs on</text>
+  <text x="14" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Other</text>
+  <rect x="200" y="96" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="260.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">unpark(worker)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,96.0 260.0,87.0"/>
+  <path d="M260.0,80.0L264.0,87.0L256.0,87.0Z" fill="var(--accent)"/>
+  <text x="14" y="158" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">unpark() first</text>
+  <text x="14" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Other</text>
+  <rect x="74" y="168" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">unpark(worker)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="194.0,182.0 215.0,182.0"/>
+  <path d="M222.0,182.0L215.0,186.0L215.0,178.0Z" fill="var(--accent)"/>
+  <rect x="222" y="168" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="262.0" y="186.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 permit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="262.0,196.0 262.0,205.0"/>
+  <path d="M262.0,212.0L258.0,205.0L266.0,205.0Z" fill="var(--accent)"/>
+  <text x="14" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Worker</text>
+  <rect x="222" y="212" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="230.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">park()</text>
+  <rect x="302" y="212" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs on</text>
+  <text x="74" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">park() uses the permit</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A thread never has more than one permit.</text>
+</svg>
 ```
 
 Use directly only when building lock primitives. For app code, `BlockingQueue`, `Phaser`, `CountDownLatch`, `Condition` give better abstractions.
@@ -2768,6 +3733,55 @@ exec.scheduleAtFixedRate(this::work, 0, 1, SECONDS);
 exec.scheduleWithFixedDelay(this::work, 0, 1, SECONDS);
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="At a fixed rate of one second the runs are back to back, with a fixed delay there is a one second gap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fixed rate and fixed delay: a 2 s task</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">scheduleAtFixedRate, period 1 s</text>
+  <rect x="30" y="52" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 1</text>
+  <rect x="106" y="52" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 2</text>
+  <rect x="182" y="52" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 3</text>
+  <rect x="258" y="52" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 4</text>
+  <text x="200" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Already late, so the next run starts at once.</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">scheduleWithFixedDelay, delay 1 s</text>
+  <rect x="30" y="140" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 1</text>
+  <rect x="106" y="140" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125.0" y="158.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 s</text>
+  <rect x="144" y="140" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 2</text>
+  <rect x="220" y="140" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="239.0" y="158.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 s</text>
+  <rect x="258" y="140" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">run 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,184.0 365.0,184.0"/>
+  <path d="M372.0,184.0L365.0,188.0L365.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,180.0 30.0,188.0"/>
+  <text x="30" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,180.0 68.0,188.0"/>
+  <text x="68" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,180.0 106.0,188.0"/>
+  <text x="106" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,180.0 144.0,188.0"/>
+  <text x="144" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="182.0,180.0 182.0,188.0"/>
+  <text x="182" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,180.0 220.0,188.0"/>
+  <text x="220" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,180.0 258.0,188.0"/>
+  <text x="258" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,180.0 296.0,188.0"/>
+  <text x="296" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,180.0 334.0,188.0"/>
+  <text x="334" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="370" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">s</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The delay is counted from the end of each run.</text>
+</svg>
+```
+
 Critical distinction: `fixedRate` can pile up if the task runs longer than the period — multiple invocations queue, then storm when the slow one finishes. `fixedDelay` is self-throttling.
 
 **Default for periodic work:** `scheduleWithFixedDelay`. Use `fixedRate` only when you genuinely want clock-accurate firing (e.g. metrics emission every minute, regardless of duration).
@@ -2798,6 +3812,31 @@ store.compute(tableId, (k, existing) -> {
     }
     return append(current, newBooking);
 });
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Two threads both see the key missing and one write is lost, compute makes the steps atomic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Check-then-put: the race and the fix</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 1</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 2</text>
+  <rect x="24" y="50" width="152" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">containsKey: false</text>
+  <rect x="224" y="78" width="152" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="94.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">containsKey: false</text>
+  <rect x="24" y="106" width="152" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">put(k, v1)</text>
+  <rect x="224" y="134" width="152" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="150.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">put(k, v2)</text>
+  <text x="100" y="152" text-anchor="middle" font-size="11.5" fill="var(--accent)">v1 is overwritten</text>
+  <text x="14" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">compute(): check and write in one step</text>
+  <rect x="24" y="194" width="152" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">check, then write</text>
+  <rect x="224" y="194" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits</text>
+  <rect x="224" y="228" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">check sees v1</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The lambda runs while holding the bin's lock.</text>
+</svg>
 ```
 
 **Pros vs `ReentrantLock`:**
@@ -2970,6 +4009,63 @@ public void enqueue(T value) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="The first compare-and-swap links the new node, the second moves the tail to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Michael-Scott enqueue: two CAS steps</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">New node C</text>
+  <text x="14" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">older</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,86.0 69.0,86.0"/>
+  <path d="M76.0,86.0L69.0,90.0L69.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="72" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,86.0 159.0,86.0"/>
+  <path d="M166.0,86.0L159.0,90.0L159.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="166" y="72" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="256" y="72" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="281.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="205" y="61" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tail</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="191.0,54.0 191.0,65.0"/>
+  <path d="M191.0,72.0L187.0,65.0L195.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CAS 1: link B to C</text>
+  <text x="14" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">older</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,166.0 69.0,166.0"/>
+  <path d="M76.0,166.0L69.0,170.0L69.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="152" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,166.0 159.0,166.0"/>
+  <path d="M166.0,166.0L159.0,170.0L159.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="166" y="152" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="256" y="152" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,166.0 249.0,166.0"/>
+  <path d="M256.0,166.0L249.0,170.0L249.0,162.0Z" fill="var(--accent)"/>
+  <text x="205" y="141" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tail</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="191.0,134.0 191.0,145.0"/>
+  <path d="M191.0,152.0L187.0,145.0L195.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="200" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">CAS 2: swing tail</text>
+  <text x="14" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">older</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,246.0 69.0,246.0"/>
+  <path d="M76.0,246.0L69.0,250.0L69.0,242.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="76" y="232" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,246.0 159.0,246.0"/>
+  <path d="M166.0,246.0L159.0,250.0L159.0,242.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="166" y="232" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="256" y="232" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="281.0" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,246.0 249.0,246.0"/>
+  <path d="M256.0,246.0L249.0,250.0L249.0,242.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="295" y="221" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tail</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="281.0,214.0 281.0,225.0"/>
+  <path d="M281.0,232.0L277.0,225.0L285.0,225.0Z" fill="var(--accent)"/>
+  <text x="316" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tail lags</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If tail lags, any other thread can help by moving it.</text>
+</svg>
+```
+
 **`ConcurrentLinkedQueue`** in `java.util.concurrent` is a Michael-Scott queue.
 
 ### Q258. What's the LMAX Disruptor and when do you use it?
@@ -2995,6 +4091,40 @@ try {
 } finally {
     ring.publish(seq);
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Producer and consumer each follow their own sequence number round a ring of reusable slots" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disruptor: a pre-allocated ring</text>
+  <circle cx="130.0" cy="62.0" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="180.9" cy="83.1" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180.9" y="87.3" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="202.0" cy="134.0" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="202.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="180.9" cy="184.9" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="180.9" y="189.1" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <circle cx="130.0" cy="206.0" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130.0" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <circle cx="79.1" cy="184.9" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="79.1" y="189.1" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <circle cx="58.0" cy="134.0" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="58.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <circle cx="79.1" cy="83.1" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="79.1" y="87.3" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <text x="130" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 slots in</text>
+  <text x="130" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this example</text>
+  <text x="252" y="86" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">Consumer: reads 2 next</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,88.0 223.1,122.3"/>
+  <path d="M219.0,128.0L219.9,120.0L226.3,124.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="194" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">Producer: wrote 4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,192.0 170.0,216.0 155.8,212.6"/>
+  <path d="M149.0,211.0L156.7,208.7L154.9,216.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="252" y="138" text-anchor="start" font-size="11.5" fill="var(--accent)">2 to 4: published,</text>
+  <text x="252" y="154" text-anchor="start" font-size="11.5" fill="var(--accent)">not read yet</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slots are reused: nothing is allocated per message.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sequence numbers do the job of locks.</text>
+</svg>
 ```
 
 **When it earns its keep:**
@@ -3029,6 +4159,32 @@ class State {
         return -1;
     }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Data written before the volatile write is visible after the volatile read sees it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Release and acquire on a volatile flag</text>
+  <text x="96" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Writer</text>
+  <text x="304" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reader</text>
+  <rect x="14" y="52" width="164" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data = 42</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,80.0 96.0,89.0"/>
+  <path d="M96.0,96.0L92.0,89.0L100.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="96" width="164" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ready = true</text>
+  <text x="96" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">release (volatile write)</text>
+  <rect x="222" y="128" width="164" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ready is true</text>
+  <text x="304" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">acquire (volatile read)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,156.0 304.0,165.0"/>
+  <path d="M304.0,172.0L300.0,165.0L308.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="172" width="164" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data is 42</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="178.0,110.0 200.0,110.0 200.0,142.0 215.0,142.0"/>
+  <path d="M222.0,142.0L215.0,146.0L215.0,138.0Z" fill="var(--accent)"/>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What came before the release is visible after the acquire.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data itself is a plain field.</text>
+</svg>
 ```
 
 **`VarHandle`** (Java 9+) gives explicit access to memory ordering modes:
@@ -3279,6 +4435,46 @@ Automatic memory reclamation: GC identifies objects no longer reachable from GC 
 
 **GC roots** include: local variables on thread stacks, static fields, JNI references, active threads.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Objects reached from GC roots are kept, and two objects that only point at each other are reclaimed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mark from the roots, reclaim the rest</text>
+  <text x="66" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GC roots</text>
+  <text x="252" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap</text>
+  <rect x="14" y="52" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stack local</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,66.0 157.0,66.0"/>
+  <path d="M164.0,66.0L157.0,70.0L157.0,62.0Z" fill="var(--accent)"/>
+  <rect x="14" y="100" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">static field</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,114.0 157.0,114.0"/>
+  <path d="M164.0,114.0L157.0,118.0L157.0,110.0Z" fill="var(--accent)"/>
+  <rect x="164" y="52" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="186.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="244" y="52" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="324" y="52" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="164" y="100" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="186.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="208.0,66.0 237.0,66.0"/>
+  <path d="M244.0,66.0L237.0,70.0L237.0,62.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="288.0,66.0 317.0,66.0"/>
+  <path d="M324.0,66.0L317.0,70.0L317.0,62.0Z" fill="var(--accent)"/>
+  <text x="220" y="118" text-anchor="start" font-size="11.5" fill="var(--accent)">marked: reachable</text>
+  <rect x="164" y="148" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="186.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="244" y="148" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="266.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,162.0 237.0,162.0"/>
+  <path d="M244.0,162.0L237.0,166.0L237.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M208.0,162.0L215.0,158.0L215.0,166.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="298" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unmarked</text>
+  <text x="150" y="166" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no path from a root</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mark follows references from the roots.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">X and Y point at each other, but no root reaches them.</text>
+</svg>
+```
+
 **Modern algorithms (G1, ZGC, Shenandoah)** all variant of mark-and-sweep:
 1. **Mark** — start from roots, traverse references, mark reachable objects
 2. **Sweep** (or compact) — reclaim unmarked memory; sometimes compact to defragment
@@ -3301,6 +4497,43 @@ Stop-the-world phases pause Java threads briefly. Concurrent collectors do most 
 1. **Mark Phase**: Traverse from GC roots, marking all reachable objects
 2. **Sweep Phase**: Reclaim memory from unmarked objects
 3. **Compact Phase** (optional): Defragment memory to prevent fragmentation
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Timelines of application work and GC work for Serial, Parallel, G1 and ZGC" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How each collector shares time with your code</text>
+  <text x="14" y="38" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Serial: one GC thread, long pause</text>
+  <rect x="14" y="45" width="116" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="270" y="45" width="116" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="130" y="49" width="140" height="6" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Parallel: many GC threads, still a pause</text>
+  <rect x="14" y="95" width="116" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="190" y="95" width="196" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="130" y="95" width="60" height="3" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="130" y="100" width="60" height="3" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="130" y="105" width="60" height="3" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="130" y="110" width="60" height="3" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">G1: marks while you run, short pauses</text>
+  <rect x="14" y="149" width="76" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="104" y="149" width="106" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="224" y="149" width="96" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="334" y="149" width="52" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="90" y="149" width="14" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="210" y="149" width="14" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="320" y="149" width="14" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="114" y="166" width="86" height="4" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ZGC: nearly all concurrent, under 1ms</text>
+  <rect x="14" y="203" width="106" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="123" y="203" width="97" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="223" y="203" width="97" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="323" y="203" width="63" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="120" y="203" width="3" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="220" y="203" width="3" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="320" y="203" width="3" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="123" y="220" width="197" height="4" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Grey: your code runs. Blue: GC work.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Blue between greys is a pause. Not to scale.</text>
+</svg>
+```
 
 **Serial GC**
 - **How it works**: Single-threaded, stop-the-world
@@ -3356,6 +4589,26 @@ Java has GC, but leaks happen when objects stay reachable unintentionally — GC
 - Inner classes / lambdas capturing outer references
 - Class loader leaks (dynamic classes not unloaded)
 - Unclosed resources holding native buffers
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A healthy heap falls back to the same floor after each GC, a leaking heap has a rising floor" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap use over time: healthy and leaking</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,56.0 20.0,170.0 188.0,170.0"/>
+  <text x="104" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Healthy</text>
+  <text x="188" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="20" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">heap used</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,56.0 212.0,170.0 380.0,170.0"/>
+  <text x="296" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leak</text>
+  <text x="380" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="212" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">heap used</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,150.0 70.0,84.0 72.0,150.0 120.0,84.0 122.0,150.0 170.0,84.0 172.0,150.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="22.0,157.0 184.0,157.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,150.0 262.0,92.0 264.0,132.0 312.0,78.0 314.0,114.0 362.0,64.0 364.0,96.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="214.0,157.0 376.0,99.0"/>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each drop is a GC. Watch the floor, not the peaks.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A rising floor: objects are still reachable by mistake.</text>
+</svg>
+```
 
 **Detection:**
 - **Heap dump** — `-XX:+HeapDumpOnOutOfMemoryError` or `jmap -dump:format=b,file=heap.hprof <pid>`
@@ -3471,6 +4724,30 @@ void m() {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The stack frame holds an int and a reference, and the reference points to an object on the heap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What m() puts on the stack and the heap</text>
+  <text x="90" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stack: one per thread</text>
+  <rect x="14" y="50" width="152" height="124" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame of m()</text>
+  <rect x="28" y="80" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">int x = 5</text>
+  <rect x="28" y="124" width="124" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Object o</text>
+  <text x="304" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap: shared</text>
+  <rect x="222" y="50" width="164" height="124" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="248" y="122" width="112" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="144.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the Object</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="152.0,140.0 241.0,140.0"/>
+  <path d="M248.0,140.0L241.0,144.0L241.0,136.0Z" fill="var(--accent)"/>
+  <text x="194" y="132" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">points to</text>
+  <text x="304" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all objects live here,</text>
+  <text x="304" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">managed by the GC</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The frame goes when m() returns. The object waits for the GC.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Too deep: StackOverflowError. Too full: OutOfMemoryError.</text>
+</svg>
+```
+
 JIT escape analysis can sometimes stack-allocate or scalarise objects that don't escape the method.
 
 ### Q60. How do you handle OutOfMemoryError?
@@ -3536,6 +4813,37 @@ Class loaders themselves are objects. They're reachable via:
 4. The thread-pool thread still has the `ThreadLocal` → still references the old class via the wrapper class → old `WebappClassLoaderA` can't be GC'd
 5. Every redeploy leaks a full class loader → eventually `OutOfMemoryError: Metaspace`
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A chain of references from a pool thread keeps the old class loader alive" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why an undeployed webapp stays in memory</text>
+  <rect x="14" y="30" width="186" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="47.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pool thread</text>
+  <text x="212" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">outlives the webapp</text>
+  <rect x="14" y="73" width="186" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="90.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ThreadLocal value</text>
+  <text x="212" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nobody called remove()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,57.0 107.0,66.0"/>
+  <path d="M107.0,73.0L103.0,66.0L111.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="116" width="186" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="133.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Its class</text>
+  <text x="212" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">an instance keeps its class</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,100.0 107.0,109.0"/>
+  <path d="M107.0,116.0L103.0,109.0L111.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="159" width="186" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.0" y="176.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Old webapp class loader</text>
+  <text x="212" y="177" text-anchor="start" font-size="11.5" fill="var(--accent)">a class keeps its loader</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,143.0 107.0,152.0"/>
+  <path d="M107.0,159.0L103.0,152.0L111.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="202" width="186" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="219.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All its loaded classes</text>
+  <text x="212" y="220" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Metaspace fills up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,186.0 107.0,195.0"/>
+  <path d="M107.0,202.0L103.0,195.0L111.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow is a reference the GC must respect.</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every redeploy leaks one more loader.</text>
+</svg>
+```
+
 **Causes:**
 - `ThreadLocal`s on pool threads not removed
 - JDBC drivers registered in `DriverManager` (static field outside the webapp)
@@ -3579,6 +4887,32 @@ Two C2 optimisations that eliminate allocation overhead.
 - Passed to a method that might store it
 - Returned from the method
 - Thrown as exception
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="If a Point cannot escape its method the JIT keeps its fields in registers instead of allocating it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Escape analysis decides, scalar replacement acts</text>
+  <rect x="120" y="30" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new Point(x, y)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,73.0"/>
+  <path d="M200.0,80.0L196.0,73.0L204.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="80" width="200" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Can p escape the method?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,110.0 130.0,126.0 98.0,126.0 98.0,141.0"/>
+  <path d="M98.0,148.0L94.0,141.0L102.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,110.0 270.0,126.0 302.0,126.0 302.0,141.0"/>
+  <path d="M302.0,148.0L298.0,141.0L306.0,141.0Z" fill="var(--accent)"/>
+  <text x="90" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="310" y="140" text-anchor="start" font-size="11.5" fill="var(--accent)">no</text>
+  <rect x="14" y="148" width="168" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="168.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object on the heap</text>
+  <text x="98.0" y="184.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the GC must reclaim it</text>
+  <rect x="218" y="148" width="168" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.0" y="168.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x and y in registers</text>
+  <text x="302.0" y="184.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">no allocation at all</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Escapes: returned, thrown, stored in a field or array,</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or passed to a method that might store it.</text>
+</svg>
+```
 
 If proven non-escaping, two big optimisations open up:
 
@@ -3637,6 +4971,43 @@ When heap size matters, sizing just under the 32GB threshold can be more efficie
 
 Each thread gets its own slab of Eden memory called a TLAB. Allocations are **bump-pointer** within the TLAB — a single increment of the local pointer, no synchronisation. When the TLAB fills, the thread gets a new one (synchronised allocation from Eden).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Three threads each allocate by moving a pointer inside their own part of Eden" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TLABs: each thread has its own slab of Eden</text>
+  <rect x="14" y="88" width="372" height="82" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Eden</text>
+  <rect x="26" y="32" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,60.0 70.0,107.0"/>
+  <path d="M70.0,114.0L66.0,107.0L74.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="26" y="114" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="27" y="115" width="52" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="79.0,162.0 79.0,149.0"/>
+  <path d="M79.0,142.0L83.0,149.0L75.0,149.0Z" fill="var(--accent)"/>
+  <rect x="122" y="32" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,60.0 166.0,107.0"/>
+  <path d="M166.0,114.0L162.0,107.0L170.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="114" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="123" y="115" width="30" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="153.0,162.0 153.0,149.0"/>
+  <path d="M153.0,142.0L157.0,149.0L149.0,149.0Z" fill="var(--accent)"/>
+  <rect x="218" y="32" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,60.0 262.0,107.0"/>
+  <path d="M262.0,114.0L258.0,107.0L266.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="218" y="114" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="219" y="115" width="66" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="285.0,162.0 285.0,149.0"/>
+  <path d="M285.0,142.0L289.0,149.0L281.0,149.0Z" fill="var(--accent)"/>
+  <rect x="318" y="114" width="58" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="347.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">free</text>
+  <text x="332" y="161" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">next free byte</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Allocating means moving your own pointer: no lock.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TLAB full? Get a new one from Eden, which is synchronised.</text>
+</svg>
+```
+
 Why it matters:
 - Allocation cost in Java is ~5-10 ns — competitive with C/C++ stack allocation, faster than `malloc` for small objects
 - No contention on Eden's bump-pointer for small allocations
@@ -3658,6 +5029,38 @@ Solution: track every old → young reference. The **card table** is a byte arra
 ```
 Old gen:    [block1][block2][block3][block4]...
 Card table: [  0  ][  1  ][  0  ][  0  ]    (1 = dirty)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An old object points at a young object, so its card is dirty and the young GC scans only that block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The card table finds old-to-young references</text>
+  <text x="14" y="57" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Card table</text>
+  <text x="14" y="107" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Old gen</text>
+  <text x="14" y="183" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Young gen</text>
+  <rect x="98" y="40" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="98" y="86" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="170" y="40" width="72" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="170" y="86" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="242" y="40" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="242" y="86" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="314" y="40" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="314" y="86" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206" y="80" text-anchor="middle" font-size="11" fill="var(--accent)">dirty</text>
+  <rect x="182" y="91" width="48" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206.0" y="107.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old</text>
+  <rect x="98" y="162" width="288" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="178" y="167" width="56" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">young</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="206.0,115.0 206.0,160.0"/>
+  <path d="M206.0,167.0L202.0,160.0L210.0,160.0Z" fill="var(--accent)"/>
+  <text x="216" y="145" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reference</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Storing the reference runs a write barrier: card = 1.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A young GC scans the roots and dirty cards, not all of old gen.</text>
+</svg>
 ```
 
 During young-gen GC, the collector:
@@ -3684,6 +5087,28 @@ Five phases. Worth knowing for senior interviews because it ties together class 
 - **Object header** ~12-16 bytes: mark word (hashCode, GC age, lock state) + class pointer (compressed if `-XX:+UseCompressedOops`)
 - Allocation: bump-pointer in the current thread's **TLAB** (Thread-Local Allocation Buffer) in Eden — typically a single increment of a pointer
 - If TLAB exhausted, allocate a new TLAB or fall back to slow-path allocation in shared Eden
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="An object is a mark word, a class pointer, its fields and padding, in one contiguous block" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One object in memory</text>
+  <rect x="76" y="34" width="128" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mark word</text>
+  <text x="214" y="56.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hash code, GC age, lock state</text>
+  <rect x="76" y="70" width="128" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">class pointer</text>
+  <text x="214" y="92.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">which class this is</text>
+  <rect x="76" y="106" width="128" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">instance fields</text>
+  <text x="214" y="136.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">zeroed first, then assigned</text>
+  <rect x="76" y="158" width="128" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">padding</text>
+  <text x="214" y="177.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">up to a multiple of 8 bytes</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,36.0 62.0,36.0 62.0,104.0 70.0,104.0"/>
+  <text x="56" y="74" text-anchor="end" font-size="11.5" fill="var(--accent)">header</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The header alone is about 12 to 16 bytes.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It is why even a tiny object is not free.</text>
+</svg>
+```
 
 **Phase 3 — Field defaults:**
 - All instance fields zeroed: numeric → 0, boolean → false, references → null
@@ -3908,6 +5333,37 @@ asprof -d 30 -e wall -f wall.html <pid>         # wall-clock incl. blocked
 
 C2 makes speculative optimisations based on type profiles and class hierarchies. When those assumptions break, it falls back to interpreter or C1 — that's **deoptimization**.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A cycle from profiling to optimised code to a broken assumption and back to slower code" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deoptimization: a bet that stops being true</text>
+  <rect x="14" y="40" width="156" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Profile</text>
+  <text x="92.0" y="76.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one type seen here</text>
+  <rect x="230" y="40" width="156" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C2 code</text>
+  <text x="308.0" y="76.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">fast, assumes that type</text>
+  <rect x="230" y="138" width="156" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New subclass appears</text>
+  <text x="308.0" y="174.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the assumption breaks</text>
+  <rect x="14" y="138" width="156" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interpreter or C1</text>
+  <text x="92.0" y="174.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">correct, but slower</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,63.0 223.0,63.0"/>
+  <path d="M230.0,63.0L223.0,67.0L223.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">compile</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,86.0 308.0,131.0"/>
+  <path d="M308.0,138.0L304.0,131.0L312.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,161.0 177.0,161.0"/>
+  <path d="M170.0,161.0L177.0,157.0L177.0,165.0Z" fill="var(--accent)"/>
+  <text x="200" y="154" text-anchor="middle" font-size="11" fill="var(--accent)">deopt</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,138.0 92.0,93.0"/>
+  <path d="M92.0,86.0L96.0,93.0L88.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">still hot</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Frequent trips round this loop are a performance bug.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">final or sealed types keep the call site to one type.</text>
+</svg>
+```
+
 **Common triggers:**
 - New subclass of a previously-monomorphic type appears (megamorphic call site)
 - `Class.forName` loads a class C2 assumed wouldn't appear
@@ -4059,6 +5515,42 @@ jcmd <pid> VM.set_flag MaxHeapFreeRatio 70
 5. **Dominator tree** — what objects keep what alive
 6. **Path to GC roots** — for any object, what references prevent it from being collected
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A static field holds a HashMap which keeps millions of entries alive" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading a leak in a heap dump</text>
+  <rect x="110" y="32" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GC root: static field</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,79.0"/>
+  <path d="M200.0,86.0L196.0,79.0L204.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="86" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HashMap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,114.0 76.5,145.4"/>
+  <path d="M70.0,148.0L75.0,141.7L78.0,149.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="34" y="148" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.0,114.0 160.5,142.7"/>
+  <path d="M156.0,148.0L157.5,140.1L163.6,145.3Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="148" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,114.0 237.6,142.5"/>
+  <path d="M242.0,148.0L234.5,145.0L240.8,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="148" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="243.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,114.0 321.5,145.3"/>
+  <path d="M328.0,148.0L320.0,149.0L323.0,141.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="292" y="148" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="329.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">millions</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="384.0,176.0 384.0,46.0 297.0,46.0"/>
+  <path d="M290.0,46.0L297.0,42.0L297.0,50.0Z" fill="var(--accent)"/>
+  <text x="376" y="82" text-anchor="end" font-size="11.5" fill="var(--accent)">path to</text>
+  <text x="376" y="97" text-anchor="end" font-size="11.5" fill="var(--accent)">GC roots</text>
+  <text x="14" y="97" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dominates all</text>
+  <text x="14" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the entries</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dominator tree: free the map and its entries go too.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Path to GC roots: read upwards to find who holds it.</text>
+</svg>
+```
+
 **Common leak patterns to look for:**
 - A `HashMap` holding millions of entries
 - A `ThreadLocal` referenced via thread-pool threads
@@ -4167,6 +5659,32 @@ asprof -d 30 --all-user -f profile.html <pid>
 - Open source, single binary
 
 **Read the flame graph:** width = total time spent in stack frames at that level. A wide tower at the top = hot leaf method. A wide stack starting low = expensive caller chain. Look for unexpected wide bars where your mental model says "this should be fast."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Stacked frames whose width is time, with a wide leaf frame at the top marked as hot" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading a flame graph</text>
+  <rect x="50" y="148" width="330" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main()</text>
+  <rect x="50" y="120" width="300" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle()</text>
+  <rect x="50" y="92" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parse()</text>
+  <rect x="122" y="92" width="228" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">load()</text>
+  <rect x="122" y="64" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="158" y="64" width="176" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">matches()</text>
+  <text x="246" y="54" text-anchor="middle" font-size="11.5" fill="var(--accent)">wide at the top: the hot method</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,174.0 30.0,71.0"/>
+  <path d="M30.0,64.0L34.0,71.0L26.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">deeper calls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.0,186.0 373.0,186.0"/>
+  <path d="M380.0,186.0L373.0,190.0L373.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M50.0,186.0L57.0,182.0L57.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="215" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">width = total time in that frame</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A wide frame low down is only a caller. Look up from it.</text>
+</svg>
+```
 
 ### Q316. What happens when you create a new object — memory allocation, init, constructor order.
 
@@ -4289,6 +5807,34 @@ CPUs move memory in 64-byte **cache lines**. If two threads write two *different
 
 A blocking wait (`park`/`wait`/blocking queue) hands the core back to the OS — which means when work arrives you pay the **context-switch + scheduler wakeup** cost (single-digit microseconds, plus cache pollution from whatever ran in the meantime). A low-latency consumer instead **busy-spins** (or yields/backs off via an `IdleStrategy`), keeping the thread hot and the working set in cache so it reacts in nanoseconds. That only works if the OS doesn't preempt or migrate the thread, so you **pin** it: `isolcpus` + `nohz_full` + `rcu_nocbs` to evict the kernel from those cores, `taskset`/affinity to bind the thread, disable C-states and frequency scaling so the core stays at full clock. OpenHFT's Java Thread Affinity library is the usual binding tool. The cost: a spinning core is 100% busy doing nothing while idle — you trade power and a core for tail latency.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="A blocked thread must be woken before it handles a message, a spinning thread handles it at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A message arrives: blocked or spinning consumer</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Blocking</text>
+  <rect x="14" y="66" width="136" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="82.0" y="85.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parked</text>
+  <rect x="150" y="66" width="132" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.0" y="85.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">switch and wake up</text>
+  <rect x="282" y="66" width="72" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Busy-spin</text>
+  <rect x="14" y="134" width="136" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">spinning</text>
+  <rect x="150" y="134" width="72" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="186.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handle</text>
+  <text x="150" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">message arrives</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,44.0 150.0,59.0"/>
+  <path d="M150.0,66.0L146.0,59.0L154.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="150.0,96.0 150.0,127.0"/>
+  <path d="M150.0,134.0L146.0,127.0L154.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,180.0 379.0,180.0"/>
+  <path d="M386.0,180.0L379.0,184.0L379.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="176" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Waking costs microseconds. A spinner reacts in nanoseconds.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The price: a pinned core that is 100% busy even when idle.</text>
+</svg>
+```
+
 ### Q321. Explain the single-writer principle and why lock-free matters here.
 
 **Single-writer principle** (Thompson): if only one thread ever mutates a given piece of state, you need *no locks* for that state — no contention, no cache-line bouncing on a lock word, no kernel arbitration. You architect the system as a pipeline of single-writer stages handing off via ring buffers, rather than many threads contending on shared structures. Where you genuinely need concurrent access, go **lock-free** (CAS-based, e.g. `VarHandle.compareAndSet`) or **wait-free** so a stalled thread can't block others — a lock holder that gets descheduled (or hits a page fault) would otherwise stall every waiter, which is exactly the unbounded tail you're trying to kill. Locks also risk priority inversion and convoying. The senior framing: design the threading model so the *fast path never coordinates*; push any necessary coordination to setup/config, not the per-message path.
@@ -4296,6 +5842,42 @@ A blocking wait (`park`/`wait`/blocking queue) hands the core back to the OS —
 ### Q322. What's the LMAX Disruptor and where does it fit?
 
 A pre-allocated **ring buffer** for inter-thread message passing with zero per-message allocation, designed by LMAX (Thompson, Barker) for their trading exchange. Producers claim a slot by incrementing a sequence (CAS or single-writer), write into the *pre-existing* event object in place, and publish; consumers track their own sequence and batch-process whatever's available. It beats `ArrayBlockingQueue` because: no locks (sequence CAS / single-writer), no allocation (slots are reused), mechanical-sympathy layout (`@Contended` sequences, power-of-two size for masking instead of modulo), and natural batching that amortises cache misses. Use it for the handoff between stages inside one process — e.g. network-receive thread → business-logic thread → journalling thread. For *inter-process* or *inter-host* handoff, that's where Aeron comes in.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="A ring of eight slots with a producer sequence ahead of a consumer sequence" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The Disruptor: a ring of reused slots</text>
+  <circle cx="112" cy="56" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="159" cy="75" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="159" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="178" cy="122" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="178" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="159" cy="169" r="17" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="159" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <circle cx="112" cy="188" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <circle cx="65" cy="169" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="65" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <circle cx="46" cy="122" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="46" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <circle cx="65" cy="75" r="17" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="65" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <text x="112" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 slots</text>
+  <rect x="236" y="61" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer: at 9</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,75.0 183.0,75.0"/>
+  <path d="M176.0,75.0L183.0,71.0L183.0,79.0Z" fill="var(--accent)"/>
+  <rect x="236" y="155" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer: at 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,169.0 183.0,169.0"/>
+  <path d="M176.0,169.0L183.0,165.0L183.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="311" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sequence 9 is slot 1:</text>
+  <text x="311" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a mask, not a modulo</text>
+  <text x="311" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4 to 9 are ready to read</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The consumer takes every ready slot as one batch.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slots are written in place: no lock, no allocation.</text>
+</svg>
+```
 
 ### Q323. What is Aeron and when would you reach for it?
 
@@ -4305,9 +5887,77 @@ A pre-allocated **ring buffer** for inter-thread message passing with zero per-m
 
 A separate **Media Driver** process (or an embedded one) owns the transport and the **log buffers** — memory-mapped files (typically in `/dev/shm`) divided into **terms** (triple-buffered: one active, one being cleaned, one clean-ahead, so there's never a stall rotating terms). Application processes are thin **clients** that map the same buffers and communicate with the driver via a **command-and-control (CnC)** file. A **Publication** (identified by a channel URI + stream ID) appends messages into the active term; a **Subscription** reads from it. Because publisher and subscriber share the mapped log, IPC is genuinely **zero-copy** — `Publication.tryClaim()` hands you a slice of the log buffer to write your message directly into, no intermediate copy. Over UDP, the driver handles fragmentation, reassembly, and retransmission. Positions are tracked as monotonic 64-bit counters (the same mechanical-sympathy, `@Contended` counter design as the Disruptor's sequences).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Publisher and subscriber map the same log buffer, and the media driver carries it over UDP" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Aeron: a shared log and a media driver</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">log buffer</text>
+  <rect x="140" y="48" width="120" height="104" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="148" y="55" width="104" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="72.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">active term</text>
+  <rect x="148" y="86" width="104" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="103.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">being cleaned</text>
+  <rect x="148" y="117" width="104" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="134.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clean, ready</text>
+  <rect x="10" y="54" width="94" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Publication</text>
+  <rect x="296" y="54" width="94" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="73.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Subscription</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,69.0 141.0,69.0"/>
+  <path d="M148.0,69.0L141.0,73.0L141.0,65.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,69.0 289.0,69.0"/>
+  <path d="M296.0,69.0L289.0,73.0L289.0,65.0Z" fill="var(--accent)"/>
+  <text x="57" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes in place</text>
+  <text x="343" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads the same</text>
+  <text x="343" y="115" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">memory</text>
+  <rect x="140" y="180" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Media driver</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,159.0 200.0,173.0"/>
+  <path d="M200.0,180.0L196.0,173.0L204.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M200.0,152.0L204.0,159.0L196.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="306" y="180" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="346.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">UDP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="267.0,195.0 299.0,195.0"/>
+  <path d="M306.0,195.0L299.0,199.0L299.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M260.0,195.0L267.0,191.0L267.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same host: both map the log, so nothing is copied.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Other hosts: the driver sends, resends and reassembles.</text>
+</svg>
+```
+
 ### Q325. How does Aeron handle flow control, back pressure, and loss over UDP?
 
 **Loss recovery**: UDP can drop/reorder, so Aeron detects gaps in the term (a missing range of positions) and the subscriber sends a **NAK**; the publisher retransmits from its still-mapped log. There's no head-of-line-blocking ACK storm — it's negative acknowledgement only. **Flow control**: the *receiver* paces the sender — the publisher can't advance past what receivers have consumed (a sliding window over the term). For multicast, you choose **min** flow control (pace to the slowest receiver — reliable but one slow consumer throttles all) or **max/tagged** flow control (pace to the fastest / a tagged subset — fast consumers stay fast, slow ones may drop and recover). **Back pressure**: `Publication.offer()` is non-blocking — it returns a negative status code (`BACK_PRESSURED`, `NOT_CONNECTED`, `ADMIN_ACTION`, `CLOSED`) and the caller decides what to do (retry via an `IdleStrategy`, drop, or escalate). You never block a hot thread on a full buffer; you handle the signal explicitly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Message 2 is lost, the subscriber sends a NAK and the publisher sends it again from its log" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Aeron loss recovery: report only the gap</text>
+  <rect x="20" y="30" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Publisher</text>
+  <rect x="270" y="30" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Subscriber</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,58.0 75.0,222.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,58.0 325.0,222.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,78.0 318.0,85.8"/>
+  <path d="M325.0,86.0L317.9,89.8L318.1,81.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="75.0,106.0 183.0,109.8"/>
+  <path d="M190.0,110.0L182.9,113.8L183.1,105.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="135" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="200" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">lost</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,136.0 318.0,143.8"/>
+  <path d="M325.0,144.0L317.9,147.8L318.1,139.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="333" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">gap!</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,166.0 82.0,173.8"/>
+  <path d="M75.0,174.0L81.9,169.8L82.1,177.8Z" fill="var(--accent)"/>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="var(--accent)">NAK: missing 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,200.0 318.0,207.8"/>
+  <path d="M325.0,208.0L317.9,211.8L318.1,203.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 again</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Aeron does not acknowledge every message.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The resend comes from the publisher's own log.</text>
+</svg>
+```
 
 ### Q326. What are SBE and Agrona, and how do they relate to Aeron?
 
@@ -4317,9 +5967,86 @@ They're the rest of the Real Logic stack. **SBE (Simple Binary Encoding)** is a 
 
 **Aeron Archive** is durable **recording + replay** of streams — it persists publications to disk and lets a subscriber replay from any position, turning the ephemeral transport into something you can journal and recover from (event sourcing, audit, crash recovery). **Aeron Cluster** is **fault-tolerant state-machine replication** built on Archive + a **Raft**-style consensus protocol: you write your business logic as a *deterministic* state machine, Cluster replicates the input log across an odd number of nodes (typically 3 or 5), and on failover a follower replays the log to reach identical state. This is how you build a **fault-tolerant low-latency service** — e.g. an exchange matching engine — that survives node loss without losing or reordering messages and without a database in the hot path. The determinism requirement is the catch: no wall-clock reads, no random, no map-iteration-order dependence, no allocation-address dependence — the state machine must produce identical output from identical input on every replica.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Input messages are replicated to three nodes, each applying the same log to the same state machine" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Aeron Cluster: same log, same state</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Input messages</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,58.0 76.4,89.3"/>
+  <path d="M70.0,92.0L74.9,85.6L78.0,92.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="92" width="112" height="118" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node 1</text>
+  <rect x="24" y="116" width="92" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log 1 2 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,142.0 70.0,165.0"/>
+  <path d="M70.0,172.0L66.0,165.0L74.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="78" y="160" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <rect x="24" y="172" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same state</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,85.0"/>
+  <path d="M200.0,92.0L196.0,85.0L204.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="92" width="112" height="118" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node 2</text>
+  <rect x="154" y="116" width="92" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log 1 2 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,142.0 200.0,165.0"/>
+  <path d="M200.0,172.0L196.0,165.0L204.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="160" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <rect x="154" y="172" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same state</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,58.0 323.6,89.3"/>
+  <path d="M330.0,92.0L322.0,92.9L325.1,85.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="92" width="112" height="118" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node 3</text>
+  <rect x="284" y="116" width="92" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log 1 2 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,142.0 330.0,165.0"/>
+  <path d="M330.0,172.0L326.0,165.0L334.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="338" y="160" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <rect x="284" y="172" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same state</text>
+  <text x="14" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Raft-style</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A node dies: a follower already has the log and the state.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So no clock reads, random numbers or map-order dependence.</text>
+</svg>
+```
+
 ### Q328. How do you measure low-latency correctly, and what is coordinated omission?
 
 Never use a mean — it hides the tail that matters. Use **HdrHistogram** (Gil Tene): it records the full distribution in fixed memory at constant cost and reports any percentile (p99, p99.9, p99.99, max) accurately across a huge dynamic range. The trap it guards against is **coordinated omission**: if your load generator sends a request, waits for the response, *then* sends the next — and the system stalls for 100ms — you record *one* slow sample instead of the ~hundreds of requests that *would* have been sent and *would* have been slow during the stall. The stall is massively under-counted and your p99.9 looks great while production is on fire. Fixes: drive load on a **fixed schedule** (intended send time, not actual), measure **service time vs response time** separately, and use HdrHistogram's coordinated-omission correction. Also: measure on warmed-up code (discard the JIT-warmup phase), pin the measurement thread, and account for the JVM safepoint and GC events explicitly rather than averaging them away.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="During one stall a waiting tester records one slow request while a fixed schedule records many" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Coordinated omission: the samples you never took</text>
+  <rect x="110" y="30" width="200" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="45.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">system stalled</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="310.0,52.0 310.0,232.0"/>
+  <text x="14" y="74" text-anchor="start" font-size="12" font-weight="600" fill="currentColor">Tester waits for each reply: 1 slow sample</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,90.0 42.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,90.0 70.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,90.0 98.0,90.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,90.0 310.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,90.0 334.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,90.0 362.0,90.0"/>
+  <text x="14" y="120" text-anchor="start" font-size="12" font-weight="600" fill="currentColor">Fixed schedule: every request counts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,136.0 42.0,136.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,136.0 70.0,136.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,136.0 98.0,136.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,136.0 310.0,136.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="142.0,150.0 310.0,150.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,164.0 310.0,164.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="198.0,178.0 310.0,178.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,192.0 310.0,192.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="254.0,206.0 310.0,206.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="282.0,220.0 310.0,220.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="322.0,220.0 334.0,220.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,220.0 362.0,220.0"/>
+  <text x="14" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">each line is one</text>
+  <text x="14" y="211" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">request's wait</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The first tester hides the stall, so p99.9 looks fine.</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: time each request from its intended send time.</text>
+</svg>
+```
 
 ### Q329. What causes a sudden latency spike in an otherwise flat microsecond path?
 
@@ -4329,6 +6056,40 @@ The interview's favourite question — it tests whether you've actually operated
 
 Single deterministic **matching-engine thread**, pinned to an isolated core, busy-spinning on its input — **zero allocation** in the matching loop (pre-allocated order objects in an object pool, primitive-keyed `Long2ObjectHashMap` order books from Agrona, off-heap price levels). Inbound orders arrive **SBE-encoded over Aeron** (UDP from gateways, or IPC if co-located); the gateway thread (a separate pinned core) decodes onto a **Disruptor ring buffer** that hands off to the matcher with no lock and no copy. The matcher is wrapped in **Aeron Cluster** for fault tolerance — its input log is Raft-replicated across 3+ nodes, and because the engine is a deterministic state machine, any replica replays to identical state on failover (no DB in the hot path). Outbound fills go back out over Aeron to the gateways; everything durable is journalled via **Aeron Archive**, not a database. Latency is measured end-to-end with **HdrHistogram** against coordinated omission, the JVM runs zero-garbage (Epsilon or a tightly-tuned ZGC as a safety net), with `-XX:+AlwaysPreTouch`, huge pages, `isolcpus`/`nohz_full`, and IRQs steered off the trading cores. The headline: *the hot path allocates nothing, coordinates nothing, blocks on nothing, and is replicated for free by determinism.*
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Orders flow over Aeron to a gateway thread, through a ring buffer to one matching thread, and fills return" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A low-latency matching engine</text>
+  <rect x="14" y="40" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="61.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateways</text>
+  <rect x="154" y="40" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="61.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Decode thread</text>
+  <rect x="294" y="40" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="61.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disruptor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,57.0 147.0,57.0"/>
+  <path d="M154.0,57.0L147.0,61.0L147.0,53.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="50" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Aeron</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,57.0 287.0,57.0"/>
+  <path d="M294.0,57.0L287.0,61.0L287.0,53.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="204" y="90" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">SBE to ring slot</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,74.0 340.0,109.0"/>
+  <path d="M340.0,116.0L336.0,109.0L344.0,109.0Z" fill="var(--accent)"/>
+  <text x="332" y="100" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">no lock</text>
+  <rect x="230" y="116" width="156" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="137.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Matching thread</text>
+  <text x="308.0" y="153.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one pinned core</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,140.0 60.0,140.0 60.0,81.0"/>
+  <path d="M60.0,74.0L64.0,81.0L56.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="144" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fills, over Aeron</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="308.0,164.0 308.0,183.0"/>
+  <path d="M308.0,190.0L304.0,183.0L312.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="230" y="190" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="209.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Aeron Archive</text>
+  <text x="222" y="209" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">the journal, not a database</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The matching loop allocates nothing and never blocks.</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Aeron Cluster replicates its input, so a replica can replay it.</text>
+</svg>
+```
+
 ### Q331. What's the modern way to do off-heap in Java — Unsafe, DirectByteBuffer, or the Foreign Function & Memory API?
 
 **`sun.misc.Unsafe` is being removed** — it was always unofficial, and its memory-access methods are deprecated for removal. **`DirectByteBuffer`** works but is clumsy (2GB size limit, int offsets, deallocation tied to GC of the buffer object — you can't free deterministically). The current answer is the **Foreign Function & Memory (FFM) API** (`java.lang.foreign`, Project Panama, finalised in JDK 22 via JEP 454): `MemorySegment` for off-heap (or on-heap) memory with 64-bit addressing and bounds checking, allocated from an **`Arena`** that controls lifetime — a *confined* arena gives single-thread access and **deterministic deallocation** on `arena.close()` (no GC involvement, no `Cleaner` lag), a *shared* arena allows multi-thread access, an *auto* arena defers to the GC. `MemoryLayout` + `VarHandle` give structured, JIT-friendly field access. For low latency, FFM is the win: deterministic free (no allocation-rate pressure on the collector), no `Unsafe` removal risk, and FFI calls (to a C pricing lib, say) at near-JNI cost without the JNI boilerplate. Agrona's buffers and Chronicle Bytes are migrating onto it.
@@ -4336,6 +6097,24 @@ Single deterministic **matching-engine thread**, pinned to an isolated core, bus
 ### Q332. How do you eliminate JVM warmup — CRaC, Leyden, or GraalVM Native Image?
 
 Warmup is real money in trading: the first thousands of calls run interpreted/C1 before C2 kicks in, so a freshly-started process (or a cold failover) misses on the open. Three modern attacks: **(1) CRaC (Coordinated Restore at Checkpoint)** — snapshot a *warmed-up* JVM (via CRIU on Linux) and restore it in milliseconds with C2-optimised code already hot; the catch is you must release/reacquire open resources (files, sockets) around the checkpoint via `Resource` callbacks. **(2) Project Leyden** — AOT caching of loaded/linked classes (JEP 483, JDK 24) and AOT object caching working with any GC including ZGC (JEP 516, JDK 26); shrinks both startup *and* warmup with a generated `-XX:AOTCache`, no CRIU needed. **(3) GraalVM Native Image** — full AOT to a native binary: instant startup, tiny footprint — but **no JIT**, so peak throughput on a hot path often *loses* to a warmed-up C2 HotSpot (no runtime profile-guided re-optimisation unless you run PGO). The senior framing: for a long-running matching engine you want **peak hot-path speed**, so warmed HotSpot (kept warm via CRaC/Leyden) usually beats Native Image; Native Image wins for short-lived CLIs / serverless / fast-failover where startup dominates.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="HotSpot climbs to its peak, a CRaC restore starts there, and Native Image starts fast but often peaks lower" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Speed after a restart</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,48.0 24.0,196.0 384.0,196.0"/>
+  <text x="384" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time since start</text>
+  <text x="24" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hot-path speed</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="32.0,66.0 380.0,66.0"/>
+  <text x="120" y="59" text-anchor="start" font-size="11.5" fill="var(--accent)">CRaC: restored already warm</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M26.0,190.0C33.3,188.7 54.3,187.3 70.0,182.0C85.7,176.7 103.3,169.0 120.0,158.0C136.7,147.0 153.3,128.3 170.0,116.0C186.7,103.7 201.7,91.2 220.0,84.0C238.3,76.8 253.3,75.2 280.0,73.0C306.7,70.8 363.3,71.3 380.0,71.0"/>
+  <text x="196" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">HotSpot: interpreted,</text>
+  <text x="196" y="167" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">then C1, then C2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="28.0,104.0 380.0,104.0"/>
+  <text x="34" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Native Image: no JIT</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Native Image starts at once but often peaks lower.</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Leyden's cache shortens HotSpot's startup and warmup.</text>
+</svg>
+```
 
 ### Q333. When is Generational ZGC enough, and when do you still need zero-garbage?
 
@@ -4349,6 +6128,37 @@ Warmup is real money in trading: the first thousands of calls run interpreted/C1
 
 The Linux network stack — syscalls, socket buffers, softirqs, context switches, copies between kernel and user space — adds **microseconds and jitter** to every packet, which dominates once your app logic is already sub-µs. **Kernel bypass** moves the network stack into user space so packets go NIC↔application with no kernel involvement: **Solarflare/AMD Onload** (`ef_vi`, OpenOnload) gives a userspace TCP/UDP stack on supported NICs — often a drop-in `LD_PRELOAD` for socket apps, cutting latency and jitter dramatically; **DPDK** is full poll-mode userspace networking (you own the driver, no interrupts) for the most extreme cases; **io_uring** isn't bypass but slashes syscall overhead with async submission/completion ring buffers (and pairs well with the same ring-buffer mindset). In HFT, an Onload-capable NIC with a pinned, busy-polling receive thread is standard. From Java you reach these via the FFM API / JNI bindings, or you let Aeron's media driver sit on the kernel-bypass stack. The point: once the JVM hot path is tuned, **the kernel becomes the bottleneck**, and bypass is how you remove it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Normal packets pass through the kernel network stack, bypass packets go from card to application" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel bypass: skip the slow middle</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Normal path</text>
+  <rect x="20" y="50" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Application</text>
+  <rect x="20" y="176" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Network card</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel bypass</text>
+  <rect x="220" y="50" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Application</text>
+  <rect x="220" y="176" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Network card</text>
+  <rect x="20" y="100" width="160" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="125.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kernel stack</text>
+  <text x="100.0" y="141.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">softirqs, buffers, copies</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,176.0 100.0,163.0"/>
+  <path d="M100.0,156.0L104.0,163.0L96.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,100.0 100.0,87.0"/>
+  <path d="M100.0,80.0L104.0,87.0L96.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="108" y="94" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">syscall</text>
+  <rect x="220" y="80" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user-space stack</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,176.0 300.0,113.0"/>
+  <path d="M300.0,106.0L304.0,113.0L296.0,113.0Z" fill="var(--accent)"/>
+  <text x="308" y="146" text-anchor="start" font-size="11.5" fill="var(--accent)">no kernel</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each kernel step adds microseconds and jitter.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The receive thread is pinned and polls the card.</text>
+</svg>
+```
+
 ### Q336. How do you profile latency in production without distorting it?
 
 Three complementary tools. **async-profiler** — a low-overhead sampling profiler using `perf_events` + `AsyncGetCallTrace`; crucially its **wall-clock mode** captures *off-CPU* time (blocking, safepoint stalls, lock waits) that CPU-only profilers miss, and it emits flame graphs. It avoids the safepoint-bias that plagues `jstack`-based profilers (which can only sample *at* safepoints, hiding exactly the code that doesn't reach them). **JFR (Java Flight Recorder)** — built into the JVM, designed for always-on production use at ~1% overhead; records GC events, safepoints, allocation, lock contention, and (importantly) why each occurred, viewable in JDK Mission Control. **jHiccup** (Tene/Azul) — runs a tiny independent thread that records how long it's stalled, isolating **JVM+OS-induced pauses** ("hiccups": GC, safepoints, scheduler, page faults) from application load, so you can tell "is my latency the app or the platform?". The discipline: measure with tools that don't themselves stall the hot path, and that surface the *platform* pauses (safepoints, page faults) rather than averaging them into the app's numbers.
@@ -4357,6 +6167,26 @@ Three complementary tools. **async-profiler** — a low-overhead sampling profil
 
 HotSpot starts **interpreting** bytecode, then tiered compilation kicks in: **C1** (client compiler — Tiers 1-3, fast to compile, lightly optimised, gathers profiling counters) then **C2** (server compiler — Tier 4, slow to compile, aggressively optimised) once a method crosses its invocation/back-edge thresholds (~10k for C2 by default). So the first thousands of calls to a method run *un-optimised* — hence cold-path code (error handling, rare branches) that never crosses the threshold **stays slow forever**. Worse, C2 makes **speculative optimisations** based on observed profiles (e.g. "this call site is always `TypeA`, so inline and devirtualise") guarded by cheap checks; if the assumption is later violated (a `TypeB` shows up), the JVM **deoptimises** — discards the compiled code, falls back to the interpreter, and recompiles — which appears as a sudden latency spike on a previously-fast path. Mitigations: warm the JIT before going live (replay representative traffic / synthetic warmup at startup), exercise *all* branches during warmup so cold paths compile, watch `-XX:+PrintCompilation` / JFR compilation events for late C2 or repeated deopts, and consider CRaC/Leyden (Q332) to skip warmup entirely on restart.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Time per call falls from interpreted to C1 to C2, spikes on a deoptimisation and falls again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Time per call as a method warms up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,48.0 24.0,186.0 384.0,186.0"/>
+  <text x="384" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">calls so far</text>
+  <text x="24" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time per call</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="26.0,70.0 92.0,70.0 92.0,122.0 164.0,122.0 164.0,164.0 252.0,164.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,164.0 252.0,70.0 276.0,70.0 276.0,122.0 304.0,122.0 304.0,164.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,164.0 380.0,164.0"/>
+  <text x="58" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">interpreted</text>
+  <text x="128" y="115" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C1</text>
+  <text x="208" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C2</text>
+  <text x="284" y="74" text-anchor="start" font-size="11.5" fill="var(--accent)">deopt: the guess</text>
+  <text x="284" y="89" text-anchor="start" font-size="11.5" fill="var(--accent)">was wrong</text>
+  <text x="344" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C2 again</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Warm up with realistic traffic before going live.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Branches that never get hot stay slow.</text>
+</svg>
+```
+
 ### Q338. What OS and memory tuning matters — huge pages, pre-touch, NUMA?
 
 A cluster of platform-level settings that remove jitter sources the JVM can't fix alone. **Huge pages**: the default 4KB pages mean a large heap needs millions of TLB entries; a TLB miss costs a page-walk. Explicit huge pages (`-XX:+UseLargePages` over hugetlbfs, 2MB/1GB pages) slash TLB misses. But beware **Transparent Huge Pages (THP)** — the kernel's *automatic* huge-page promotion runs `khugepaged` defrag and collapses pages at fault time, which itself causes latency spikes; HFT shops typically **disable THP** and reserve explicit hugepages instead. **`-XX:+AlwaysPreTouch`** faults in (zeroes) every heap page at startup, so you never pay first-touch page-fault latency mid-trade. **`mlockall`** pins the process in RAM so nothing swaps. **NUMA**: on multi-socket boxes, accessing another socket's memory is far slower — pin threads and their memory to the same node (`-XX:+UseNUMA`, `numactl`). Combined with `isolcpus`/`nohz_full`/`rcu_nocbs` (Q320) and IRQ steering, the goal is a core that does *nothing* but run your pinned thread, on memory that's local, pre-faulted, and locked.
@@ -4364,6 +6194,37 @@ A cluster of platform-level settings that remove jitter sources the JVM can't fi
 ### Q339. How do you log on a low-latency hot path without wrecking it?
 
 You don't log the normal way. `log.info("filled {} @ {}", qty, price)` on the hot path allocates (varargs array, autoboxing, the formatted `String`), runs formatting logic, and may **block on I/O or a lock** inside the appender — any of which blows the budget. Options, in order of how serious you are: **(1) async logging** — Log4j2's `AsyncLogger` hands off to a background thread via (fittingly) an **LMAX Disruptor**, so the hot thread only enqueues; still allocates, but doesn't block on I/O. **(2) binary / deferred-format logging** — write the *raw* primitive values into a ring buffer or **Chronicle Queue** and do the string formatting off-thread (or never, until someone reads the log); zero formatting, near-zero allocation on the hot path. **(3) sampling / conditional** — only emit on exceptional events. The principle mirrors the whole topic: the hot thread should do the minimum (copy a few primitives into a pre-allocated slot) and push all formatting, I/O, and allocation to a non-latency-critical thread.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="The hot thread copies raw values into a ring buffer and a background thread formats and writes them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Logging off the hot path</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Hot thread</text>
+  <rect x="14" y="50" width="118" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="73" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy qty, price</text>
+  <text x="73" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and carry on</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="132.0,73.0 163.0,73.0"/>
+  <path d="M170.0,73.0L163.0,77.0L163.0,69.0Z" fill="var(--accent)"/>
+  <text x="278" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pre-allocated slots</text>
+  <rect x="170" y="58" width="54" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="197.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw</text>
+  <rect x="224" y="58" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="251.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw</text>
+  <rect x="278" y="58" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">raw</text>
+  <rect x="332" y="58" width="54" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,88.0 278.0,123.0"/>
+  <path d="M278.0,130.0L274.0,123.0L282.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Background thread</text>
+  <rect x="200" y="130" width="156" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">format the text</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,146.0 149.0,146.0"/>
+  <path d="M142.0,146.0L149.0,142.0L149.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="130" width="128" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="78.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write to disk</text>
+  <text x="200" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A plain log call may allocate, format and block on I/O.</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Binary logging leaves only the copy on the hot thread.</text>
+</svg>
+```
 
 ### Q340. When does the Vector API / branchless code matter, and what's the trade-off?
 
@@ -4490,6 +6351,52 @@ class OrderService {
 
 ### Q63. Explain Spring Bean lifecycle.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="Eight steps from constructor to destruction, with proxies created after initialisation" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The life of a Spring bean</text>
+  <rect x="14" y="30" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="47.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Constructor</text>
+  <text x="100.0" y="63.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the object is born</text>
+  <rect x="14" y="86" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="103.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Dependencies</text>
+  <text x="100.0" y="119.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">fields and setters</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,70.0 100.0,79.0"/>
+  <path d="M100.0,86.0L96.0,79.0L104.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="142" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="159.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Aware interfaces</text>
+  <text x="100.0" y="175.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">learns its environment</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,126.0 100.0,135.0"/>
+  <path d="M100.0,142.0L96.0,135.0L104.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="198" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="215.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Post-process</text>
+  <text x="100.0" y="231.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">before init</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,182.0 100.0,191.0"/>
+  <path d="M100.0,198.0L96.0,191.0L104.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="30" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="47.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. Init methods</text>
+  <text x="300.0" y="63.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">@PostConstruct first</text>
+  <rect x="214" y="86" width="172" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="103.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6. Post-process</text>
+  <text x="300.0" y="119.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">after init: proxies made</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,70.0 300.0,79.0"/>
+  <path d="M300.0,86.0L296.0,79.0L304.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="142" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="159.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7. Ready</text>
+  <text x="300.0" y="175.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">serves requests</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,126.0 300.0,135.0"/>
+  <path d="M300.0,142.0L296.0,135.0L304.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="198" width="172" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="215.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8. Destroy</text>
+  <text x="300.0" y="231.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">@PreDestroy first</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,182.0 300.0,191.0"/>
+  <path d="M300.0,198.0L296.0,191.0L304.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,218.0 200.0,218.0 200.0,50.0 207.0,50.0"/>
+  <path d="M214.0,50.0L207.0,54.0L207.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Step 6 is where transactions, caching and async are added.</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Prototype beans never get step 8 from Spring.</text>
+</svg>
+```
+
 **Phase 1: Bean Instantiation and Population**
 - When Spring decides to create a bean:
     1. **Constructor is called** — the object is born
@@ -4604,6 +6511,43 @@ Each auto-config class uses `@Conditional*` annotations:
 class MyDataSourceAutoConfiguration {
     @Bean DataSource dataSource() { ... }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Conditions on classpath, property and existing beans decide whether Spring Boot creates its default bean" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Does this auto-configuration apply?</text>
+  <rect x="14" y="34" width="204" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Class on the classpath?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,50.0 255.0,50.0"/>
+  <path d="M262.0,50.0L255.0,54.0L255.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="44" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="270" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">skipped</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,66.0 116.0,83.0"/>
+  <path d="M116.0,90.0L112.0,83.0L120.0,83.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="124" y="82" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="90" width="204" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Required property set?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,106.0 255.0,106.0"/>
+  <path d="M262.0,106.0L255.0,110.0L255.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="100" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="270" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">skipped</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,122.0 116.0,139.0"/>
+  <path d="M116.0,146.0L112.0,139.0L120.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="124" y="138" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="146" width="204" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="116.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You defined that bean?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,162.0 255.0,162.0"/>
+  <path d="M262.0,162.0L255.0,166.0L255.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="156" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="270" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yours is used</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,178.0 116.0,195.0"/>
+  <path d="M116.0,202.0L112.0,195.0L120.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="124" y="194" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="202" width="204" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="116.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Boot creates its default</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each check is a @Conditional annotation on the class.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start with --debug to see what matched and why.</text>
+</svg>
 ```
 
 Run with `--debug` to see what was auto-configured and why. Override by defining your own beans — `@ConditionalOnMissingBean` steps aside.
@@ -4921,6 +6865,39 @@ class NotificationService {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The caller calls the proxy, which queues the work for a pool thread and returns at once" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">@Async: the proxy hands the work over</text>
+  <rect x="14" y="46" width="88" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Caller</text>
+  <rect x="154" y="46" width="88" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Proxy</text>
+  <rect x="294" y="46" width="92" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="67.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">TaskExecutor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,56.0 147.0,56.0"/>
+  <path d="M154.0,56.0L147.0,60.0L147.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="154.0,71.0 109.0,71.0"/>
+  <path d="M102.0,71.0L109.0,67.0L109.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">returns at once</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,63.0 287.0,63.0"/>
+  <path d="M294.0,63.0L287.0,67.0L287.0,59.0Z" fill="var(--accent)"/>
+  <text x="268" y="56" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">submit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,80.0 340.0,117.0"/>
+  <path d="M340.0,124.0L336.0,117.0L344.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="332" y="106" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">runs it on</text>
+  <rect x="230" y="124" width="156" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="145.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pool thread</text>
+  <text x="308.0" y="161.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">notify() runs here</text>
+  <rect x="14" y="124" width="156" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="145.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Caller's thread</text>
+  <text x="92.0" y="161.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">does its next work</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="48.0,80.0 48.0,117.0"/>
+  <path d="M48.0,124.0L44.0,117.0L52.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The caller gets a CompletableFuture for the result.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this.notify() skips the proxy, so it is not async.</text>
+</svg>
+```
+
 **Critical gotchas:**
 - **Self-invocation bypass** — `this.async()` skips the proxy. Same as `@Transactional`. Call via injected dependency.
 - **Default executor** is `SimpleAsyncTaskExecutor` (creates a new thread per call!). Always provide a configured `ThreadPoolTaskExecutor`.
@@ -4970,6 +6947,36 @@ public void onCommitted(BookingConfirmed event) { ... }
 
 **Sync by default** — listener runs on the publisher's thread inside the publisher's transaction. Add `@Async` for off-thread.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="A plain listener runs inside the transaction, an after-commit listener runs once it has committed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When does the event listener run?</text>
+  <rect x="14" y="34" width="246" height="122" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Transaction</text>
+  <rect x="24" y="64" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">save booking</text>
+  <rect x="140" y="64" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">publishEvent()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,79.0 133.0,79.0"/>
+  <path d="M140.0,79.0L133.0,83.0L133.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,94.0 195.0,109.0"/>
+  <path d="M195.0,116.0L191.0,109.0L199.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="116" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="135.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@EventListener</text>
+  <text x="130" y="135" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">at once, same thread</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,79.0 285.0,79.0"/>
+  <path d="M292.0,79.0L285.0,83.0L285.0,75.0Z" fill="var(--accent)"/>
+  <text x="326" y="83" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">commit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="326.0,90.0 326.0,109.0"/>
+  <path d="M326.0,116.0L322.0,109.0L330.0,109.0Z" fill="var(--accent)"/>
+  <rect x="272" y="116" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="329.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AFTER_COMMIT</text>
+  <text x="329" y="164" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">@Transactional-</text>
+  <text x="329" y="178" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">EventListener</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Send the email after the commit: a rollback sends nothing.</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Events stay in this process and are lost on a restart.</text>
+</svg>
+```
+
 **Use cases:**
 - Triggering side effects (notifications, audit logs) without coupling
 - Decomposing a transactional service into smaller listeners
@@ -4980,6 +6987,35 @@ public void onCommitted(BookingConfirmed event) { ... }
 ### Q189. Spring Test types — `@SpringBootTest` vs `@WebMvcTest` vs `@DataJpaTest` vs `@JsonTest`?
 
 Each loads a **slice** of the app context — faster than booting everything.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="SpringBootTest loads every layer, WebMvcTest only the web layer and DataJpaTest only the JPA layer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How much of the app each test loads</text>
+  <rect x="10" y="52" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Controllers</text>
+  <rect x="10" y="90" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Services</text>
+  <rect x="10" y="128" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Repositories</text>
+  <rect x="10" y="166" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <text x="172" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">@SpringBootTest</text>
+  <text x="264" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">@WebMvcTest</text>
+  <text x="348" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">@DataJpaTest</text>
+  <rect x="132" y="52" width="80" height="146" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full context</text>
+  <rect x="224" y="52" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="264.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">MockMvc</text>
+  <rect x="224" y="90" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="264.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mocked</text>
+  <rect x="308" y="128" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="348.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">JPA only</text>
+  <rect x="308" y="166" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="186.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in-memory</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Load the smallest slice that tests your point: it is faster.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@JsonTest loads only Jackson, to check DTOs.</text>
+</svg>
+```
 
 **`@SpringBootTest`** — full context. Used for integration tests touching multiple layers.
 ```java
@@ -5069,6 +7105,34 @@ class IntegrationTest {
 - Works only for **setter/field injection** of singletons. Constructor cycles fail at startup with `BeanCurrentlyInCreationException`.
 - Avoid them: redesign for a one-way dependency, extract shared logic into a third bean, or use `ApplicationEventPublisher` for decoupled communication.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Spring gives B an early reference to the unfinished A, finishes B, then injects B into A" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A needs B, and B needs A</text>
+  <rect x="14" y="34" width="136" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="82.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A: empty shell</text>
+  <rect x="250" y="34" width="136" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B: being created</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,44.0 243.0,44.0"/>
+  <path d="M250.0,44.0L243.0,48.0L243.0,40.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="38" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1. needs B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="82.0,68.0 82.0,100.0 290.0,100.0 290.0,75.0"/>
+  <path d="M290.0,68.0L294.0,75.0L286.0,75.0Z" fill="var(--accent)"/>
+  <text x="186" y="93" text-anchor="middle" font-size="11.5" fill="var(--accent)">2. early reference to A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,68.0 340.0,135.0"/>
+  <path d="M340.0,142.0L336.0,135.0L344.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="332" y="122" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">3. B finishes</text>
+  <rect x="250" y="142" width="136" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B: complete</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,159.0 157.0,159.0"/>
+  <path d="M150.0,159.0L157.0,155.0L157.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="152" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">4. inject B</text>
+  <rect x="14" y="142" width="136" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A: complete</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Works for setter and field injection of singletons.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With constructors there is no shell yet: startup fails.</text>
+</svg>
+```
+
 ### Q292. Spring Modulith — what problem does it solve?
 
 `spring-modulith` (Spring 6.1+) adds **modular monolith** support to Spring Boot. Forces explicit module boundaries within a single deployable.
@@ -5078,6 +7142,34 @@ class IntegrationTest {
 - Modules can declare APIs (public types) and internals (`internal` sub-package)
 - Modules communicate via Spring events or explicitly-exposed APIs
 - Cross-module access to internals fails the build via ArchUnit-style verification
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="One module may call another module's API but not its internal package" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spring Modulith: walls inside one deployable</text>
+  <rect x="10" y="28" width="380" height="164" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one application</text>
+  <rect x="22" y="54" width="140" height="128" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">orders</text>
+  <rect x="34" y="82" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <rect x="34" y="134" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">internal</text>
+  <rect x="238" y="54" width="140" height="128" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">payments</text>
+  <rect x="250" y="82" width="116" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API</text>
+  <rect x="250" y="134" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">internal</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,99.0 243.0,99.0"/>
+  <path d="M250.0,99.0L243.0,103.0L243.0,95.0Z" fill="var(--accent)"/>
+  <text x="200" y="92" text-anchor="middle" font-size="11.5" fill="var(--accent)">allowed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="150.0,151.0 243.0,151.0"/>
+  <path d="M250.0,151.0L243.0,155.0L243.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">build fails</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each top-level package is a module.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Modules can also talk by publishing Spring events.</text>
+</svg>
+```
 
 **Test** with `@ApplicationModuleTest` — boots only one module's Spring context, integration testing per module.
 
@@ -5110,6 +7202,47 @@ public Step processOrders(JobRepository repo, PlatformTransactionManager tx,
 - Skip / retry policies per exception type
 - Parallel step partitioning across nodes
 - Job repository tracks history, status, parameters
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Each chunk is read, processed and written in its own transaction, and a restart begins at the failed chunk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spring Batch: one transaction per chunk</text>
+  <rect x="14" y="32" width="372" height="72" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="49" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One chunk = one transaction</text>
+  <rect x="24" y="60" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read 100</text>
+  <rect x="152" y="60" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">process</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.0,76.0 145.0,76.0"/>
+  <path d="M152.0,76.0L145.0,80.0L145.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="60" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="80.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,76.0 273.0,76.0"/>
+  <path d="M280.0,76.0L273.0,80.0L273.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The job</text>
+  <rect x="14" y="142" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk 1</text>
+  <text x="56" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">saved</text>
+  <rect x="110" y="142" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk 2</text>
+  <text x="152" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">saved</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,158.0 103.0,158.0"/>
+  <path d="M110.0,158.0L103.0,162.0L103.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="142" width="84" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk 3</text>
+  <text x="248" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rolled back</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,158.0 199.0,158.0"/>
+  <path d="M206.0,158.0L199.0,162.0L199.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="142" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="344.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk 4</text>
+  <text x="344" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not started</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,158.0 295.0,158.0"/>
+  <path d="M302.0,158.0L295.0,162.0L295.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,218.0 248.0,203.0"/>
+  <path d="M248.0,196.0L252.0,203.0L244.0,203.0Z" fill="var(--accent)"/>
+  <text x="240" y="215" text-anchor="end" font-size="11.5" fill="var(--accent)">restart here</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Work already committed in chunks 1 and 2 is kept.</text>
+</svg>
+```
 
 **Use cases:** ETL pipelines, nightly reconciliation jobs, bulk data imports, regulatory reports. Overkill for one-shot scripts.
 
@@ -5222,6 +7355,38 @@ Spring `@Transactional` is implemented via runtime proxies (JDK dynamic or CGLIB
 
 Spring AOP creates a proxy around the bean. On a `@Transactional` method call, `TransactionInterceptor` runs: it asks a `PlatformTransactionManager` to begin a transaction (or join an existing one per the propagation setting), invokes the target method, then commits on normal return or rolls back on a runtime exception (checked exceptions don't trigger rollback by default — configure `rollbackFor`). The transaction is bound to the thread via `TransactionSynchronizationManager` and tied to a JDBC `Connection` or JPA `EntityManager`. `@Transactional` is three things glued together: proxy interception, a transaction manager, and thread-local resource binding — not magic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="The interceptor asks the transaction manager to begin, calls the method, then commits or rolls back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">@Transactional at runtime</text>
+  <rect x="14" y="30" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interceptor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,58.0 68.0,232.0"/>
+  <rect x="146" y="30" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tx manager</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,232.0"/>
+  <rect x="278" y="30" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your method</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,58.0 332.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,84.0 193.0,84.0"/>
+  <path d="M200.0,84.0L193.0,88.0L193.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="77" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. begin or join</text>
+  <text x="208" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">connection is bound</text>
+  <text x="208" y="117" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">to this thread</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.0,144.0 325.0,144.0"/>
+  <path d="M332.0,144.0L325.0,148.0L325.0,140.0Z" fill="var(--accent)"/>
+  <text x="134" y="137" text-anchor="middle" font-size="11.5" fill="var(--accent)">2. call</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="332.0,176.0 75.0,176.0"/>
+  <path d="M68.0,176.0L75.0,172.0L75.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="266" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. return or throw</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="68.0,214.0 193.0,214.0"/>
+  <path d="M200.0,214.0L193.0,218.0L193.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4. commit or</text>
+  <text x="134" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">roll back</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The interceptor sits in the proxy around your bean.</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">By default a checked exception still commits.</text>
+</svg>
+```
+
 ### Q300. How would you log every `@Transactional` method using AOP?
 
 Write an aspect with `@Around` advice on `@annotation(...Transactional)`; Spring wires it into the existing proxy chain. Keep the advice cheap (logging only) and don't swallow exceptions — `proceed()` and rethrow.
@@ -5265,6 +7430,41 @@ Caveat: self-invocation still won't be intercepted (same proxy limitation). For 
 - Prototype: Spring instantiates and wires it, then hands it off — Spring does NOT call destroy callbacks.
 - Trap: a singleton holding a prototype dependency gets the prototype once at injection time (still effectively singleton). Fix with `@Lookup`, `ObjectProvider<T>`, or `Provider<T>` to get a fresh instance per call.
 - Other scopes: `request`, `session`, `application`, `websocket` (web only).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="An injected prototype stays the same instance for every call, while an ObjectProvider gives a new one each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A prototype inside a singleton</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Injected once: the same helper for ever</text>
+  <rect x="14" y="58" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Singleton</text>
+  <rect x="270" y="58" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">helper 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,65.0 263.0,65.0"/>
+  <path d="M270.0,65.0L263.0,69.0L263.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,75.0 263.0,75.0"/>
+  <path d="M270.0,75.0L263.0,79.0L263.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,85.0 263.0,85.0"/>
+  <path d="M270.0,85.0L263.0,89.0L263.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="194" y="58" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3 calls</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Asked for each time: a new helper</text>
+  <rect x="14" y="152" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Singleton</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,169.0 150.0,169.0 150.0,144.0 263.0,144.0"/>
+  <path d="M270.0,144.0L263.0,148.0L263.0,140.0Z" fill="var(--accent)"/>
+  <rect x="270" y="134" width="104" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="148.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helper 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,169.0 150.0,169.0 150.0,169.0 263.0,169.0"/>
+  <path d="M270.0,169.0L263.0,173.0L263.0,165.0Z" fill="var(--accent)"/>
+  <rect x="270" y="159" width="104" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="173.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helper 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="118.0,169.0 150.0,169.0 150.0,194.0 263.0,194.0"/>
+  <path d="M270.0,194.0L263.0,198.0L263.0,190.0Z" fill="var(--accent)"/>
+  <rect x="270" y="184" width="104" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="198.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">helper 3</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The prototype is created when the singleton is wired, once.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use ObjectProvider, Provider or @Lookup for a fresh one.</text>
+</svg>
+```
 
 ### Q315. What is `@ControllerAdvice`?
 
@@ -5391,12 +7591,36 @@ For complex reads, drop to raw SQL or jOOQ. ORM shines for CRUD; struggles with 
 
 ### Q72. Explain JPA entity lifecycle states.
 
-```
-new ──persist()──> managed ──remove()──> removed
-                      ↓                     ↑
-                  detach()/close()         persist()
-                      ↓                     
-                   detached ──merge()──> managed
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The four JPA entity states and the calls that move an entity between them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JPA entity states</text>
+  <rect x="14" y="58" width="70" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New</text>
+  <rect x="150" y="58" width="96" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Managed</text>
+  <rect x="318" y="58" width="68" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Removed</text>
+  <rect x="150" y="152" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="198.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Detached</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,75.0 143.0,75.0"/>
+  <path d="M150.0,75.0L143.0,79.0L143.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="68" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">persist()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,67.0 311.0,67.0"/>
+  <path d="M318.0,67.0L311.0,71.0L311.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="282" y="60" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">remove()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="318.0,84.0 253.0,84.0"/>
+  <path d="M246.0,84.0L253.0,80.0L253.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="282" y="99" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">persist()</text>
+  <text x="386" y="119" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">DELETE at flush</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,92.0 178.0,145.0"/>
+  <path d="M178.0,152.0L174.0,145.0L182.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="170" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">detach(), close()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="218.0,152.0 218.0,99.0"/>
+  <path d="M218.0,92.0L222.0,99.0L214.0,99.0Z" fill="var(--accent)"/>
+  <text x="226" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">merge(): a managed copy</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only a managed entity is tracked, so only its changes are saved.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Changes to a detached one are ignored until you merge it.</text>
+</svg>
 ```
 
 - **New / transient** — Java object exists, not associated with persistence context, no DB row
@@ -5423,6 +7647,38 @@ Loading N entities, each triggering an additional query for a related entity →
 ```java
 List<Order> orders = em.createQuery("FROM Order").getResultList();   // 1 query
 for (Order o : orders) { o.getCustomer().getName(); }                // N queries — one per order
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A lazy loop sends one query for the orders and one more for each order, a join fetch sends one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N+1: one query, then one more per row</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lazy loop over N orders: 1 + N queries</text>
+  <rect x="14" y="50" width="56" height="112" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <rect x="330" y="50" width="56" height="112" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,72.0 323.0,72.0"/>
+  <path d="M330.0,72.0L323.0,76.0L323.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all orders</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,98.0 323.0,98.0"/>
+  <path d="M330.0,98.0L323.0,102.0L323.0,94.0Z" fill="var(--accent)"/>
+  <text x="200" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">customer of order 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,124.0 323.0,124.0"/>
+  <path d="M330.0,124.0L323.0,128.0L323.0,120.0Z" fill="var(--accent)"/>
+  <text x="200" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">customer of order 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,150.0 323.0,150.0"/>
+  <path d="M330.0,150.0L323.0,154.0L323.0,146.0Z" fill="var(--accent)"/>
+  <text x="200" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">... customer of order N</text>
+  <text x="14" y="188" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JOIN FETCH: 1 query</text>
+  <rect x="14" y="198" width="56" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <rect x="330" y="198" width="56" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,220.0 323.0,220.0"/>
+  <path d="M330.0,220.0L323.0,224.0L323.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">orders joined to their customers</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">@BatchSize sits between: customers are fetched in chunks.</text>
+</svg>
 ```
 
 **Solutions:**
@@ -5454,6 +7710,33 @@ Detect with Hibernate statistics, p6spy, or Datadog SQL traces. Common cause of 
 ### Q75. What is the difference between first-level and second-level cache?
 
 **First-level (L1) cache** — per `EntityManager` / `Session`. Always on, can't be disabled. Same entity loaded twice in the same session returns the same instance from cache. Lifetime = session lifetime.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Each session has its own first-level cache, all sessions share one second-level cache above the database" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">First-level and second-level cache</text>
+  <rect x="14" y="30" width="176" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Session A</text>
+  <rect x="42" y="58" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L1 cache</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,100.0 102.0,119.0"/>
+  <path d="M102.0,126.0L98.0,119.0L106.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="30" width="176" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Session B</text>
+  <rect x="238" y="58" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L1 cache</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,100.0 298.0,119.0"/>
+  <path d="M298.0,126.0L294.0,119.0L302.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="372" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">L2 cache: shared by all sessions, optional</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,158.0 200.0,177.0"/>
+  <path d="M200.0,184.0L196.0,177.0L204.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="184" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <text x="208" y="175" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">on a miss</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">L1 is always on and ends with its session.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">L2 suits read-mostly data: countries, currencies, config.</text>
+</svg>
+```
 
 **Second-level (L2) cache** — shared across sessions, application-wide. Optional, requires provider (Ehcache, Hazelcast, Infinispan, Redis via Hibernate Hibernate-OGM/JCache).
 
@@ -5518,6 +7801,57 @@ For multi-resource transactions (DB + message broker), use the **transactional o
 abstract class Vehicle { ... }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Vehicle with subclasses A and B stored as one table, as joined tables, and as a table per concrete class" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One class tree, three table layouts</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">SINGLE_TABLE: everything in one table</text>
+  <rect x="14" y="48" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="65.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="76" y="48" width="62" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.0" y="65.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">type</text>
+  <rect x="138" y="48" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="65.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">shared</text>
+  <rect x="200" y="48" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231.0" y="65.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A only</text>
+  <rect x="262" y="48" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="293.0" y="65.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B only</text>
+  <text x="14" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">No joins. A rows leave the B columns null.</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JOINED: a table per class</text>
+  <text x="76" y="142" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Vehicle</text>
+  <text x="206" y="142" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="330" y="142" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="14" y="148" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="76" y="148" width="62" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">shared</text>
+  <rect x="150" y="148" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="178.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="206" y="148" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="234.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A only</text>
+  <rect x="274" y="148" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="330" y="148" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="165.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B only</text>
+  <text x="14" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">No null columns. Every load needs a join.</text>
+  <text x="14" y="224" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">TABLE_PER_CLASS: a table per concrete class</text>
+  <text x="101" y="240" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <text x="299" y="240" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="14" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="72" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">shared</text>
+  <rect x="130" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="159.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A only</text>
+  <rect x="212" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="241.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">id</text>
+  <rect x="270" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="299.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">shared</text>
+  <rect x="328" y="246" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="357.0" y="263.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B only</text>
+  <text x="14" y="291" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Querying all vehicles needs a UNION over the tables.</text>
+</svg>
+```
+
 **1. `SINGLE_TABLE`** (default) — one table with discriminator column.
 - Pros: fast (no joins), simple
 - Cons: nullable columns for subclass-only fields, can get wide
@@ -5554,6 +7888,41 @@ class Booking {
 
 // Pessimistic
 em.find(Booking.class, id, LockModeType.PESSIMISTIC_WRITE);
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="With optimistic locking the second writer fails its version check, with pessimistic locking it waits for the lock" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Optimistic and pessimistic locking</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Optimistic: check the version on write</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Tx A</text>
+  <text x="14" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Tx B</text>
+  <rect x="50" y="50" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read v1</text>
+  <rect x="50" y="84" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read v1</text>
+  <rect x="150" y="50" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write, now v2</text>
+  <rect x="278" y="84" width="108" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,63.0 143.0,63.0"/>
+  <path d="M150.0,63.0L143.0,67.0L143.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,97.0 271.0,97.0"/>
+  <path d="M278.0,97.0L271.0,101.0L271.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">B's UPDATE ... WHERE version = 1 matches no row.</text>
+  <text x="14" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">OptimisticLockException: retry the whole transaction.</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pessimistic: lock the row first</text>
+  <text x="14" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Tx A</text>
+  <text x="14" y="241" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Tx B</text>
+  <rect x="50" y="190" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="130.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SELECT FOR UPDATE</text>
+  <rect x="216" y="190" width="64" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit</text>
+  <rect x="74" y="224" width="206" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="177.0" y="241.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blocked, waiting for the row</text>
+  <rect x="286" y="224" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="241.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gets the lock</text>
+  <text x="200" y="283" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Low contention: optimistic. High contention: pessimistic.</text>
+</svg>
 ```
 
 **Restaurant booking case:** contention is bursty and concentrated on peak slots. Pessimistic safer — bounded blocking beats retry storms. For most CRUD: optimistic is the default — cheaper, no lock-induced contention.
@@ -5621,6 +7990,34 @@ Lazy collections / associations are loaded via Hibernate proxies that need an ac
 ```java
 User u = userRepo.findById(id).orElseThrow();   // session opens, finds user, session closes
 return u.orders();                              // BOOM — LazyInitializationException
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A lazy collection read after the session has closed fails, one fetched inside the session works" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why LazyInitializationException happens</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lazy: orders read too late</text>
+  <rect x="14" y="50" width="196" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="112" y="65" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session open</text>
+  <rect x="28" y="71" width="168" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="112.0" y="87.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">findById: user only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,83.0 255.0,83.0"/>
+  <path d="M262.0,83.0L255.0,87.0L255.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="236" y="74" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">closed</text>
+  <rect x="262" y="70" width="124" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">u.orders()</text>
+  <text x="386" y="114" text-anchor="end" font-size="11.5" fill="var(--accent)">throws: no session to load from</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JOIN FETCH or @EntityGraph</text>
+  <rect x="14" y="152" width="196" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="112" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session open</text>
+  <rect x="28" y="173" width="168" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="112.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">loads user and orders</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,185.0 255.0,185.0"/>
+  <path d="M262.0,185.0L255.0,189.0L255.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="236" y="176" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">closed</text>
+  <rect x="262" y="172" width="124" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">u.orders()</text>
+  <text x="386" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">works: already loaded</text>
+</svg>
 ```
 
 **Fixes (best to worst):**
@@ -5796,6 +8193,36 @@ Spring's `@Transactional(propagation = ...)` controls how a transactional method
 | **`NOT_SUPPORTED`** | **Suspend** outer, run without tx | Run without tx |
 | **`NEVER`** | Throw | Run without tx |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="REQUIRED joins the outer transaction, REQUIRES_NEW suspends it, NESTED sets a savepoint inside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Calling a transactional method inside another</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">REQUIRED (default): join</text>
+  <rect x="14" y="48" width="372" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer tx</text>
+  <rect x="130" y="52" width="130" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inner method</text>
+  <text x="14" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">One transaction: they commit or roll back together.</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">REQUIRES_NEW: suspend, start another</text>
+  <rect x="14" y="136" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer tx</text>
+  <rect x="130" y="136" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="195.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">suspended</text>
+  <rect x="266" y="136" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer tx</text>
+  <rect x="130" y="168" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inner tx</text>
+  <text x="270" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">commits alone</text>
+  <text x="14" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2nd connection</text>
+  <text x="14" y="222" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">NESTED: a savepoint in the outer tx</text>
+  <rect x="14" y="230" width="372" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outer tx</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,226.0 130.0,266.0"/>
+  <rect x="134" y="234" width="126" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="197.0" y="250.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inner method</text>
+  <text x="14" y="281" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Inner can roll back to the savepoint; outer carries on.</text>
+</svg>
+```
+
 **`REQUIRES_NEW`** use cases: audit logs that must commit even if outer rolls back; isolating a slow operation from the outer tx's lock scope. Cost: the outer connection is suspended (held but not used) — risks pool exhaustion with deep nesting.
 
 **`NESTED`** uses JDBC savepoints. Inner can roll back to a savepoint without affecting outer. Useful for "best-effort" sub-operations. Not supported by all DBs; Postgres yes, Oracle yes, some older MySQL configurations no.
@@ -5816,6 +8243,42 @@ Four ANSI isolation levels, each preventing a specific set of read anomalies:
 | `SERIALIZABLE` | Prevents | Prevents | Prevents |
 
 **Anomalies explained:**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Interleavings of two transactions that cause a dirty read, a non-repeatable read and a phantom read" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three read anomalies, step by step</text>
+  <text x="14" y="38" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Dirty read</text>
+  <text x="14" y="61" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T1</text>
+  <text x="14" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T2</text>
+  <rect x="42" y="72" width="104" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="87.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">writes new</text>
+  <rect x="156" y="46" width="116" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="61.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">reads new</text>
+  <rect x="282" y="72" width="104" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="87.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">rolls back</text>
+  <text x="14" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T1 saw a value that never existed.</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Non-repeatable read</text>
+  <text x="14" y="151" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T1</text>
+  <text x="14" y="177" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T2</text>
+  <rect x="42" y="136" width="104" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="151.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">row: old</text>
+  <rect x="156" y="162" width="116" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="214.0" y="177.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">updates, commits</text>
+  <rect x="282" y="136" width="104" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334.0" y="151.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">row: new</text>
+  <text x="14" y="199" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Same row, two values, in one transaction.</text>
+  <text x="14" y="218" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Phantom read</text>
+  <text x="14" y="241" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T1</text>
+  <text x="14" y="267" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">T2</text>
+  <rect x="42" y="226" width="104" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="241.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">query: n rows</text>
+  <rect x="156" y="252" width="116" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="214.0" y="267.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">inserts, commits</text>
+  <rect x="282" y="226" width="104" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="334.0" y="241.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">query: n + 1</text>
+  <text x="14" y="289" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Same query, different rows, in one transaction.</text>
+</svg>
+```
 
 - **Dirty read** — reading data another tx wrote but hasn't committed. The other tx might roll back; you saw a value that never existed.
 - **Non-repeatable read** — reading the same row twice in one tx and getting different values (another tx committed an update in between).
@@ -5845,6 +8308,30 @@ Two strategies for concurrent reads of data being modified:
 - Readers see a consistent snapshot from when their tx started
 - Writers create a new version; old version still visible to other txs
 - Garbage collection ("VACUUM" in Postgres) removes versions no other tx can see
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A writer adds a new row version while an earlier reader keeps reading the old one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MVCC: a write adds a version</text>
+  <rect x="14" y="40" width="170" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reader, older snapshot</text>
+  <rect x="216" y="40" width="170" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Writer</text>
+  <rect x="50" y="118" width="300" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one row</text>
+  <rect x="62" y="141" width="128" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="126.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old version</text>
+  <rect x="210" y="141" width="128" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="274.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new version</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,70.0 99.0,134.0"/>
+  <path d="M99.0,141.0L95.0,134.0L103.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="301.0,70.0 301.0,134.0"/>
+  <path d="M301.0,141.0L297.0,134.0L305.0,134.0Z" fill="var(--accent)"/>
+  <text x="107" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">still reads</text>
+  <text x="293" y="98" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">creates</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither one waits for the other.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">VACUUM removes the old version once no transaction can see it.</text>
+</svg>
+```
 
 **Implications:**
 - Readers don't block writers, writers don't block readers — much better concurrency
@@ -5976,6 +8463,30 @@ em.createQuery("UPDATE Booking b SET b.status = 'CANCELLED' WHERE b.date < :d")
 // Persistence context still holds OLD versions of these entities
 Booking b = em.find(Booking.class, id);
 b.getStatus();   // might still be 'CONFIRMED' — stale!
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A bulk JPQL update changes the database row but the entity held in the persistence context stays stale" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A bulk update skips the persistence context</text>
+  <rect x="14" y="98" width="86" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your code</text>
+  <rect x="196" y="38" width="190" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Persistence context</text>
+  <rect x="210" y="63" width="162" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="291.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">still CONFIRMED</text>
+  <rect x="196" y="140" width="190" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="157" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <rect x="210" y="165" width="162" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="182.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">now CANCELLED</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,67.0 57.0,67.0 57.0,91.0"/>
+  <path d="M57.0,98.0L53.0,91.0L61.0,91.0Z" fill="var(--accent)"/>
+  <text x="126" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. em.find(): stale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="57.0,132.0 57.0,169.0 189.0,169.0"/>
+  <path d="M196.0,169.0L189.0,173.0L189.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. bulk UPDATE</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: em.clear() after the update,</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or @Modifying(clearAutomatically = true).</text>
+</svg>
 ```
 
 **Fix:** call `em.clear()` after bulk updates, or use a dedicated repository method that doesn't share the persistence context. Spring Data's `@Modifying(clearAutomatically = true)` does this for you:
@@ -6176,6 +8687,55 @@ class WindowsUIFactory implements UIFactory { ... }
 
 The product types are different (Button + Menu), and the factory ensures consistency (Mac button + Mac menu, never mixed).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A factory method makes one product, an abstract factory makes a matching family of products" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Factory Method and Abstract Factory</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Factory Method: one product per subclass</text>
+  <rect x="14" y="50" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">EmailNotifier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,63.0 249.0,63.0"/>
+  <path d="M256.0,63.0L249.0,67.0L249.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">createChannel()</text>
+  <rect x="256" y="50" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SmtpChannel</text>
+  <rect x="14" y="84" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SmsNotifier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,97.0 249.0,97.0"/>
+  <path d="M256.0,97.0L249.0,101.0L249.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="195" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">createChannel()</text>
+  <rect x="256" y="84" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TwilioChannel</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Abstract Factory: a family that matches</text>
+  <rect x="140" y="152" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">UIFactory</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,200.0 102.0,189.0 200.0,189.0 200.0,185.0"/>
+  <path d="M200.0,178.0L204.0,185.0L196.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="200" width="176" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MacUIFactory</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,226.0 56.0,239.0"/>
+  <path d="M56.0,246.0L52.0,239.0L60.0,239.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,226.0 148.0,239.0"/>
+  <path d="M148.0,246.0L144.0,239.0L152.0,239.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="246" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="56.0" y="263.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Button</text>
+  <rect x="106" y="246" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="148.0" y="263.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Menu</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,200.0 298.0,189.0 200.0,189.0 200.0,185.0"/>
+  <path d="M200.0,178.0L204.0,185.0L196.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="200" width="176" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WindowsUIFactory</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,226.0 252.0,239.0"/>
+  <path d="M252.0,246.0L248.0,239.0L256.0,239.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,226.0 344.0,239.0"/>
+  <path d="M344.0,246.0L340.0,239.0L348.0,239.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="210" y="246" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="263.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Button</text>
+  <rect x="302" y="246" width="84" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344.0" y="263.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Menu</text>
+  <text x="270" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">interface</text>
+</svg>
+```
+
 In modern Java + Spring, you often skip both — use DI to inject the right implementation directly.
 
 ### Q82. How do you implement the Observer pattern in Java?
@@ -6285,6 +8845,54 @@ Don't worship them — SOLID is heuristics, not law. Sometimes a fat interface i
 Don't choose microservices for technical CV reasons. Choose them when independent teams can't progress without them.
 
 ### Q199. More GoF patterns — Decorator, Adapter, Proxy, Chain of Responsibility.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 304" role="img" aria-label="Decorator, adapter, proxy and chain of responsibility drawn as the calls they pass on" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four ways to stand in front of an object</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Decorator: same interface, added behaviour</text>
+  <rect x="14" y="48" width="230" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="76" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">WithMilk: +30</text>
+  <rect x="136" y="53" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Espresso: 200</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,65.0 283.0,65.0"/>
+  <path d="M290.0,65.0L283.0,69.0L283.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="298" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cost(): 230</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Adapter: turns one interface into another</text>
+  <rect x="14" y="118" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="135.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your interface</text>
+  <rect x="144" y="118" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="135.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adapter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,131.0 137.0,131.0"/>
+  <path d="M144.0,131.0L137.0,135.0L137.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="118" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="135.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">StripeClient</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,131.0 267.0,131.0"/>
+  <path d="M274.0,131.0L267.0,135.0L267.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="174" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Proxy: same interface, intercepts the call</text>
+  <rect x="14" y="182" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="199.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller</text>
+  <rect x="144" y="182" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="199.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">proxy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,195.0 137.0,195.0"/>
+  <path d="M144.0,195.0L137.0,199.0L137.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="182" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="199.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">real object</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,195.0 267.0,195.0"/>
+  <path d="M274.0,195.0L267.0,199.0L267.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="238" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Chain: each handler acts or passes on</text>
+  <rect x="14" y="246" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="263.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">auth handler</text>
+  <rect x="144" y="246" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="263.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next handler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,259.0 137.0,259.0"/>
+  <path d="M144.0,259.0L137.0,263.0L137.0,255.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="246" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="263.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and so on</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,259.0 267.0,259.0"/>
+  <path d="M274.0,259.0L267.0,263.0L267.0,255.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="295" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Spring uses proxies for @Transactional.</text>
+</svg>
+```
 
 **Decorator** — wrap an object to add behaviour without subclassing. Java I/O streams are the canonical example: `BufferedInputStream(FileInputStream(...))`.
 
@@ -6507,6 +9115,34 @@ SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY created_at LIMIT 100;
 UPDATE outbox SET sent_at = now() WHERE id IN (...);
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Business data and an event row are written in one transaction, and a dispatcher publishes the event later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outbox: one transaction, then publish</text>
+  <rect x="14" y="32" width="372" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one DB transaction</text>
+  <rect x="30" y="58" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">business row</text>
+  <rect x="214" y="58" width="156" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="292.0" y="77.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">outbox row</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,88.0 292.0,129.0"/>
+  <path d="M292.0,136.0L288.0,129.0L296.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="284" y="120" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">polls, or streams the log</text>
+  <rect x="236" y="136" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dispatcher</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="236.0,152.0 197.0,152.0"/>
+  <path d="M190.0,152.0L197.0,148.0L197.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="112" y="136" width="78" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kafka</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,152.0 97.0,152.0"/>
+  <path d="M90.0,152.0L97.0,148.0L97.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="136" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer</text>
+  <text x="292" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then marks the row sent</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A crash after publishing, before marking, sends the event again.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">That is at-least-once, so consumers must be idempotent.</text>
+</svg>
+```
+
 **Variants:**
 - **Polling outbox** — dispatcher polls the outbox table on a timer. Simple, lag = poll interval.
 - **CDC outbox** (Debezium, Maxwell) — DB write-ahead log streamed to Kafka. Lower latency, no polling.
@@ -6723,6 +9359,30 @@ class OrderApiTest {
 2. **Green:** write the minimum code to make it pass — even ugly
 3. **Refactor:** clean up, ensure tests still pass
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Red, green, refactor drawn as a cycle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TDD: a short loop, run again and again</text>
+  <rect x="140" y="36" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Red</text>
+  <text x="268" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">write a small</text>
+  <text x="268" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">failing test</text>
+  <rect x="252" y="128" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Green</text>
+  <text x="312" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">minimum code to pass</text>
+  <rect x="28" y="128" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="88.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Refactor</text>
+  <text x="88" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clean up, still green</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,68.0 294.6,123.5"/>
+  <path d="M300.0,128.0L292.1,126.6L297.2,120.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,144.0 155.0,144.0"/>
+  <path d="M148.0,144.0L155.0,140.0L155.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,128.0 166.6,72.5"/>
+  <path d="M172.0,68.0L169.2,75.6L164.1,69.4Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="126" y="92" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">next increment</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The test has to fail first: that proves it checks something.</text>
+</svg>
+```
+
 **Why it works:**
 - Forces you to design the interface (caller's perspective) before implementation
 - Eliminates speculative code — only build what tests demand
@@ -6888,6 +9548,29 @@ Verifies that **producer** and **consumer** of an API agree on the contract — 
 2. Tool generates a contract file (Pact JSON, Spring Cloud Contract groovy)
 3. Producer's CI runs against the contract — its tests must satisfy every consumer's expectations
 4. If producer breaks the contract, CI fails before deploy
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="The consumer's test produces a contract file, and the producer's build is checked against it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Contract testing: agree without meeting</text>
+  <rect x="14" y="38" width="150" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer's test</text>
+  <rect x="236" y="38" width="150" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Producer's CI</text>
+  <text x="89" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /orders/123</text>
+  <text x="89" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">expects id and total</text>
+  <rect x="125" y="134" width="150" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="155.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Contract file</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,114.0 89.0,151.0 118.0,151.0"/>
+  <path d="M125.0,151.0L118.0,155.0L118.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="81" y="146" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">generates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="275.0,151.0 311.0,151.0 311.0,79.0"/>
+  <path d="M311.0,72.0L315.0,79.0L307.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="319" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">runs</text>
+  <text x="319" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">against it</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The two services never run together.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the producer breaks the contract, its CI fails before deploy.</text>
+</svg>
+```
 
 **Tools:**
 - **Pact** — most popular, multi-language. Pact Broker stores contracts.
@@ -7381,10 +10064,37 @@ Best version is the one you don't have to make.
 
 **Saga pattern** — long-running transaction split into local transactions per service, with compensating actions for rollback.
 
-```
-Place Order → Reserve Inventory → Charge Payment → Confirm Order
-   ↓ fail        ↓ fail               ↓ fail            ✓
-Compensate:  Release inventory ← Refund ← (no-op, never reached)
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Four local transactions run in order, and a late failure triggers a refund and then an inventory release" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Saga: undo by compensating, in reverse</text>
+  <rect x="14" y="50" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Place order</text>
+  <rect x="14" y="96" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reserve inventory</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,78.0 89.0,89.0"/>
+  <path d="M89.0,96.0L85.0,89.0L93.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="142" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Charge payment</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,124.0 89.0,135.0"/>
+  <path d="M89.0,142.0L85.0,135.0L93.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="188" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="89.0" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Confirm order</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,170.0 89.0,181.0"/>
+  <path d="M89.0,188.0L85.0,181.0L93.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="89" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">local transactions</text>
+  <text x="311" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compensations</text>
+  <rect x="236" y="142" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Refund payment</text>
+  <rect x="236" y="96" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Release inventory</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,202.0 311.0,202.0 311.0,177.0"/>
+  <path d="M311.0,170.0L315.0,177.0L307.0,177.0Z" fill="var(--accent)"/>
+  <text x="236" y="195" text-anchor="middle" font-size="11.5" fill="var(--accent)">this step fails</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="311.0,142.0 311.0,131.0"/>
+  <path d="M311.0,124.0L315.0,131.0L307.0,131.0Z" fill="var(--accent)"/>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step has already committed, so nothing can roll back.</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A new action undoes it instead.</text>
+</svg>
 ```
 
 Two coordination styles:
@@ -7577,6 +10287,40 @@ Scale in layers: (1) horizontal — more replicas behind a load balancer, statel
 
 Idempotency key: the client generates a unique transaction ID per logical attempt and sends it as a header. The server stores `(key, status, response)` with a unique constraint on `key`, so the second insert fails; the handler returns the original response. For coordination during the in-flight window use a Redis lock keyed on the idempotency key with a short TTL. Combine with at-most-once side-effects: write the ledger entry inside the same DB transaction as the idempotency record. Stripe, PSP gateways, and every serious payments system work this way.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The first request stores its key and charges, a retry with the same key gets the stored response" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Idempotency key: the retry charges nothing</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">First attempt</text>
+  <text x="14" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Retry, same key</text>
+  <rect x="14" y="50" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.0" y="69.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">request, key K</text>
+  <rect x="143" y="50" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">insert K: ok</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="128.0,65.0 136.0,65.0"/>
+  <path d="M143.0,65.0L136.0,69.0L136.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="272" y="50" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="329.0" y="69.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">charge, save reply</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.0,65.0 265.0,65.0"/>
+  <path d="M272.0,65.0L265.0,69.0L265.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.0" y="145.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">request, key K</text>
+  <rect x="143" y="126" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="145.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">K exists: refused</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="128.0,141.0 136.0,141.0"/>
+  <path d="M143.0,141.0L136.0,145.0L136.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="272" y="126" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="329.0" y="145.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">return saved reply</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.0,141.0 265.0,141.0"/>
+  <path d="M272.0,141.0L265.0,145.0L265.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="329.0,80.0 329.0,119.0"/>
+  <path d="M329.0,126.0L325.0,119.0L333.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="321" y="106" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">stored</text>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A unique constraint on the key refuses the second insert.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Write the ledger entry in the same DB transaction as the key,</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so neither can exist without the other.</text>
+</svg>
+```
+
 ### Q306. How do you achieve zero data loss?
 
 Strict zero is impossible — what you target is RPO≈0 within a fault domain. Mechanisms: synchronous DB replication (or quorum writes), Kafka with `acks=all`, `min.insync.replicas≥2`, replication factor ≥3, transactional producers, durable WAL flushed before ack, and graceful shutdown that drains in-flight work. Cross-region requires synchronous cross-region replication (latency cost) or accepting some RPO. In finance you trade throughput for durability — `acks=all` is mandatory, not "if performance allows". Honest answer: list the trade-offs, pick the SLO, design to it.
@@ -7725,6 +10469,38 @@ Common mistake: conflating them. A login endpoint is authentication. Allowing on
 
 ### Q104. JWT vs session cookies — when each?
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A session cookie is looked up in a store on each request, a JWT is checked from its own signature" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Session cookie and JWT</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Session: the server remembers</text>
+  <rect x="14" y="50" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,66.0 159.0,66.0"/>
+  <path d="M166.0,66.0L159.0,70.0L159.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="59" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">opaque id</text>
+  <rect x="166" y="50" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="253.0,66.0 283.0,66.0"/>
+  <path d="M290.0,66.0L283.0,70.0L283.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M246.0,66.0L253.0,62.0L253.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="50" width="96" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="70.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Session store</text>
+  <text x="268" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looked up on each request</text>
+  <text x="14" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Revoke: delete the session. It stops working at once.</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">JWT: the token carries the claims</text>
+  <rect x="14" y="170" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,186.0 189.0,186.0"/>
+  <path d="M196.0,186.0L189.0,190.0L189.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="145" y="179" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">signed token</text>
+  <rect x="196" y="170" width="190" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Any service</text>
+  <text x="291" y="220" text-anchor="middle" font-size="11.5" fill="var(--accent)">checks signature and expiry</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No store and no lookup, so it scales across services.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hard to revoke: it stays valid until it expires.</text>
+</svg>
+```
+
 **Session cookies** — server-side session store, cookie holds opaque session id.
 - Pros: revocation is trivial (delete server-side session); compact cookie
 - Cons: requires session storage (sticky sessions or shared store like Redis); harder to scale across services
@@ -7755,6 +10531,39 @@ http.oauth2ResourceServer(o -> o.jwt(jwt -> jwt.decoder(jwtDecoder())));
 - **Refresh Token** — exchange a refresh token for a new access token without user interaction.
 - **Device Code** — devices without browsers (TVs, CLI). Show a code on device, user authorises on phone.
 - **Implicit / Resource Owner Password** — *deprecated.* Use Authorization Code + PKCE instead.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="The app sends the user to log in, gets a code, exchanges it for tokens and calls the resource server" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OAuth2 authorization code flow with PKCE</text>
+  <rect x="4" y="30" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="64.0,58.0 64.0,240.0"/>
+  <rect x="140" y="30" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Auth server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,58.0 200.0,240.0"/>
+  <rect x="266" y="30" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Resource server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="326.0,58.0 326.0,240.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,84.0 193.0,84.0"/>
+  <path d="M200.0,84.0L193.0,88.0L193.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. log the user in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,138.0 71.0,138.0"/>
+  <path d="M64.0,138.0L71.0,134.0L71.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. a code</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,166.0 193.0,166.0"/>
+  <path d="M200.0,166.0L193.0,170.0L193.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4. code + PKCE</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,194.0 71.0,194.0"/>
+  <path d="M64.0,194.0L71.0,190.0L71.0,198.0Z" fill="var(--accent)"/>
+  <text x="132" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5. tokens</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,224.0 319.0,224.0"/>
+  <path d="M326.0,224.0L319.0,228.0L319.0,220.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2. user signs in here</text>
+  <text x="263" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6. access token</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The app never sees the user's password.</text>
+  <text x="200" y="275" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">PKCE protects public clients: mobile apps and SPAs.</text>
+</svg>
+```
 
 **Tokens:**
 - **Access token** — short-lived (minutes-hours), used to call resource server. Often JWT.
@@ -7789,6 +10598,29 @@ boolean matches = encoder.matches(rawPassword, storedHash);
 **Cross-Site Request Forgery** — attacker tricks an authenticated user's browser into making a state-changing request to your app. Browser sends session cookie automatically; the server can't distinguish from a legitimate request.
 
 **Example:** user is logged into bank.com. Visits attacker.com which has `<form action="bank.com/transfer" method="POST">` auto-submitting on load. Browser sends bank.com cookies. Transfer happens.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A page on attacker.com makes the user's browser post to the bank with the user's own cookie" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSRF: the browser sends the cookie for them</text>
+  <rect x="14" y="88" width="124" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User's browser</text>
+  <text x="76" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bank.com cookie</text>
+  <rect x="266" y="40" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="61.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bank.com</text>
+  <rect x="266" y="152" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attacker.com</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,169.0 76.0,169.0 76.0,145.0"/>
+  <path d="M76.0,138.0L80.0,145.0L72.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="170" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. page with a form that</text>
+  <text x="170" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">submits itself on load</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="76.0,88.0 76.0,57.0 259.0,57.0"/>
+  <path d="M266.0,57.0L259.0,61.0L259.0,53.0Z" fill="var(--accent)"/>
+  <text x="170" y="50" text-anchor="middle" font-size="11.5" fill="var(--accent)">2. POST /transfer + cookie</text>
+  <text x="326" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cookie is valid,</text>
+  <text x="326" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">money moves</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: a CSRF token the attacker cannot guess, SameSite cookies.</text>
+</svg>
+```
 
 **Prevention:**
 - **CSRF token** — server-issued unguessable value, included in every state-changing request (form field or header). Server validates. Spring Security does this by default for browser sessions.
@@ -7856,6 +10688,35 @@ spring.datasource.password: ${DB_PASSWORD:}
 3. Client validates certificate (signed by trusted CA, hostname matches, not expired/revoked)
 4. Both derive shared session key from key shares (Diffie-Hellman)
 5. Encrypted data flows
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Client and server swap key shares, the client checks the certificate, and both derive the same key" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TLS 1.3 handshake</text>
+  <rect x="14" y="30" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="286" y="30" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="64.0,58.0 64.0,184.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="336.0,58.0 336.0,184.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,88.0 329.0,88.0"/>
+  <path d="M336.0,88.0L329.0,92.0L329.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="81" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ClientHello: cipher suites, key share</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="336.0,118.0 71.0,118.0"/>
+  <path d="M64.0,118.0L71.0,114.0L71.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ServerHello: key share</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="336.0,144.0 71.0,144.0"/>
+  <path d="M64.0,144.0L71.0,140.0L71.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">certificate, signature</text>
+  <text x="72" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">checks CA, hostname, expiry</text>
+  <rect x="14" y="184" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">both derive the same session key</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="71.0,234.0 329.0,234.0"/>
+  <path d="M336.0,234.0L329.0,238.0L329.0,230.0Z" fill="var(--accent)"/>
+  <path d="M64.0,234.0L71.0,230.0L71.0,238.0Z" fill="var(--accent)"/>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">encrypted data</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The session key itself never crosses the network.</text>
+</svg>
+```
 
 **Java specifics:**
 - TrustStore (CA certs) and KeyStore (own certs + keys), both `JKS` or `PKCS12`
@@ -7984,6 +10845,54 @@ Messaging connects directly to Database (outbox pattern uses the DB transaction)
 
 **Kafka** = distributed append-only log, partitioned, replicated.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="A topic split into three partitions, each an append-only log with its own offsets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A Kafka topic is a set of logs</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">topic</text>
+  <text x="14" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Partition 0</text>
+  <rect x="84" y="52" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="103.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="122" y="52" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="160" y="52" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="198" y="52" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="236" y="52" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="274" y="52" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="293.0" y="70.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">new</text>
+  <text x="14" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Partition 1</text>
+  <rect x="84" y="100" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="103.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="122" y="100" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="160" y="100" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="198" y="100" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="14" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Partition 2</text>
+  <rect x="84" y="148" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="103.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="122" y="148" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="160" y="148" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="198" y="148" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="217.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="236" y="148" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="356" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">producer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="386.0,66.0 319.0,66.0"/>
+  <path d="M312.0,66.0L319.0,62.0L319.0,70.0Z" fill="var(--accent)"/>
+  <text x="356" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash(key)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="141.0,200.0 141.0,183.0"/>
+  <path d="M141.0,176.0L145.0,183.0L137.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="150" y="197" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a consumer reads on from its own offset</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Numbers are offsets. Order holds inside a partition only.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Messages stay until they expire, not until they are read.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each partition has one leader, with copies on other brokers.</text>
+</svg>
+```
+
 **Concepts:**
 - **Topic** — named log of messages
 - **Partition** — ordered, immutable sequence within a topic. Each partition = independent log on disk.
@@ -8009,6 +10918,77 @@ Topic with 6 partitions:
   Group A (3 consumers): each gets 2 partitions  → parallel processing
   Group B (1 consumer):  reads all 6 partitions  → independent stream
   Group A (8 consumers): 6 active, 2 idle        → consumers > partitions = waste
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Six partitions read by a group of three, by a group of one and by a group of eight with two idle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Consumer groups share the partitions</text>
+  <text x="14" y="53" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Group A</text>
+  <rect x="68" y="36" width="101" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.5" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">consumer 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,106.0 92.0,69.0"/>
+  <path d="M92.0,62.0L96.0,69.0L88.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,106.0 145.0,69.0"/>
+  <path d="M145.0,62.0L149.0,69.0L141.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="174" y="36" width="101" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="224.5" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">consumer 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,106.0 198.0,69.0"/>
+  <path d="M198.0,62.0L202.0,69.0L194.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,106.0 251.0,69.0"/>
+  <path d="M251.0,62.0L255.0,69.0L247.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="36" width="101" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.5" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">consumer 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,106.0 304.0,69.0"/>
+  <path d="M304.0,62.0L308.0,69.0L300.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="357.0,106.0 357.0,69.0"/>
+  <path d="M357.0,62.0L361.0,69.0L353.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Topic</text>
+  <rect x="68" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="92.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,134.0 92.0,161.0"/>
+  <path d="M92.0,168.0L88.0,161.0L96.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="121" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="145.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,134.0 145.0,161.0"/>
+  <path d="M145.0,168.0L141.0,161.0L149.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="174" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,134.0 198.0,161.0"/>
+  <path d="M198.0,168.0L194.0,161.0L202.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="227" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,134.0 251.0,161.0"/>
+  <path d="M251.0,168.0L247.0,161.0L255.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,134.0 304.0,161.0"/>
+  <path d="M304.0,168.0L300.0,161.0L308.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="333" y="106" width="48" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="357.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="357.0,134.0 357.0,161.0"/>
+  <path d="M357.0,168.0L353.0,161.0L361.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Group B</text>
+  <rect x="68" y="168" width="313" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="224.5" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one consumer reads all six</text>
+  <text x="14" y="222" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A group of 8: two sit idle</text>
+  <rect x="14" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="35.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P0</text>
+  <rect x="61" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P1</text>
+  <rect x="108" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P2</text>
+  <rect x="155" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P3</text>
+  <rect x="202" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="223.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P4</text>
+  <rect x="249" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="270.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">P5</text>
+  <rect x="296" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="317.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idle</text>
+  <rect x="343" y="230" width="43" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="364.5" y="246.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idle</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a group, each partition has exactly one reader.</text>
+</svg>
 ```
 
 **Rebalancing** — when consumers join, leave, or crash, partitions reassign. During rebalance, all consumers in the group pause. Frequent rebalancing kills throughput.
@@ -8048,6 +11028,40 @@ Topic with 6 partitions:
 **Exactly-once** — every message processed exactly one time. Hard. Two flavours:
 - **Exactly-once delivery** — generally unsolvable across networks (FLP, two generals). Don't promise this.
 - **Exactly-once processing** — solvable when you control producer + consumer + side effects. Kafka provides this for Kafka-to-Kafka (transactions + idempotent producer + read-committed consumer). For Kafka-to-DB: transactional outbox pattern or idempotent consumers.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Committing before processing loses a message on a crash, committing after processing repeats it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When you commit decides what a crash does</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">At-most-once: commit first</text>
+  <rect x="14" y="50" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,64.0 139.0,64.0"/>
+  <path d="M146.0,64.0L139.0,68.0L139.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="50" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="216.0,64.0 241.0,64.0"/>
+  <path d="M248.0,64.0L241.0,68.0L241.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="50" width="138" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="317.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">process: never runs</text>
+  <text x="14" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The offset has moved on, so the message is lost.</text>
+  <text x="14" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">At-least-once: process first</text>
+  <rect x="14" y="130" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">process</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,144.0 139.0,144.0"/>
+  <path d="M146.0,144.0L139.0,148.0L139.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="130" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="216.0,144.0 241.0,144.0"/>
+  <path d="M248.0,144.0L241.0,148.0L241.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="248" y="130" width="138" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="317.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit: never runs</text>
+  <text x="14" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The offset has not moved, so it is processed again.</text>
+  <text x="14" y="200" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Exactly-once processing</text>
+  <rect x="14" y="210" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="228.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">effect and offset commit in one transaction</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Default to at-least-once with an idempotent consumer.</text>
+</svg>
+```
 
 **Practical advice:** assume at-least-once delivery, build idempotent consumers. Use idempotency keys + dedup tables. Don't pursue technical exactly-once unless the platform supports it natively for your specific path.
 
@@ -8139,6 +11153,38 @@ Use a consumer group: all instances share the same `group.id`. Kafka assigns eac
 Disable auto-commit; commit offsets only after the handler succeeds. Retry transient errors with backoff; on poison messages send to a dead-letter topic preserving the original key + headers so they can be replayed after a fix. Keep handlers idempotent — rebalances and retries cause redelivery. For strict guarantees use Kafka transactions (`isolation.level=read_committed`, transactional producer) so the offset commit and any downstream write are atomic. Never "commit then process" — you'll lose messages on a crash between the two.
 
 ---
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Successful messages are committed, transient errors are retried, poison messages go to a dead-letter topic" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Failed messages: retry, or set aside</text>
+  <rect x="14" y="74" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">poll</text>
+  <rect x="142" y="74" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="192.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Handler</text>
+  <rect x="286" y="74" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,90.0 135.0,90.0"/>
+  <path d="M142.0,90.0L135.0,94.0L135.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,90.0 279.0,90.0"/>
+  <path d="M286.0,90.0L279.0,94.0L279.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="264" y="83" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ok</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,74.0 224.0,50.0 160.0,50.0 160.0,67.0"/>
+  <path d="M160.0,74.0L156.0,67.0L164.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="192" y="43" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">transient error: retry with backoff</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="192.0,106.0 192.0,143.0"/>
+  <path d="M192.0,150.0L188.0,143.0L196.0,143.0Z" fill="var(--accent)"/>
+  <text x="200" y="132" text-anchor="start" font-size="11.5" fill="var(--accent)">poison message</text>
+  <rect x="118" y="150" width="148" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="192.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dead-letter topic</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="118.0,166.0 54.0,166.0 54.0,113.0"/>
+  <path d="M54.0,106.0L58.0,113.0L50.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="62" y="144" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replay</text>
+  <text x="274" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps the key</text>
+  <text x="274" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and headers</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Commit only after the handler succeeds.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Redelivery will happen, so the handler must be idempotent.</text>
+</svg>
+```
 
 ## Common Pitfalls & Spot-the-Bug
 
@@ -8477,6 +11523,38 @@ map.get(p);   // null — entry "lost"
 
 **Bug:** mutating a key after insertion changes its hash code. The entry is in a bucket determined by the OLD hash; lookups use the NEW hash → wrong bucket → not found.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The entry stays in the bucket of the old hash while the lookup goes to the bucket of the new hash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A mutated key looks in the wrong bucket</text>
+  <rect x="14" y="38" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">put(p), p = (1, 2)</text>
+  <rect x="222" y="38" width="164" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">get(p), p = (10, 2)</text>
+  <text x="97" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old hash</text>
+  <text x="312" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new hash</text>
+  <rect x="24" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="68" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="112" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="156" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="200" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="244" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="288" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="332" y="112" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,68.0 89.0,105.0"/>
+  <path d="M89.0,112.0L85.0,105.0L93.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="304.0,68.0 304.0,105.0"/>
+  <path d="M304.0,112.0L300.0,105.0L308.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,142.0 90.0,153.0"/>
+  <path d="M90.0,160.0L86.0,153.0L94.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="160" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p : hello</text>
+  <text x="310" y="162" text-anchor="middle" font-size="11.5" fill="var(--accent)">nothing here:</text>
+  <text x="310" y="178" text-anchor="middle" font-size="11.5" fill="var(--accent)">returns null</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing moves the entry when p.x changes.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use immutable keys. A record is one.</text>
+</svg>
+```
+
 **Fix:** make keys immutable. Records solve this — fields are final.
 
 ### Q287. Spot the bug — `try-with-resources` chained.
@@ -8648,6 +11726,48 @@ Maven has three built-in lifecycles: **default**, **clean**, **site**. The defau
 validate → compile → test → package → verify → install → deploy
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 294" role="img" aria-label="The main phases of the Maven default lifecycle, top to bottom, with what each one does" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Maven: a phase runs every phase before it</text>
+  <rect x="44" y="32" width="92" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">validate</text>
+  <text x="148" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">project structure is correct</text>
+  <rect x="44" y="65" width="92" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">compile</text>
+  <text x="148" y="81" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">src/main/java to target/classes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,56.0 90.0,58.0"/>
+  <path d="M90.0,65.0L86.0,58.0L94.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="98" width="92" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">test</text>
+  <text x="148" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unit tests, through Surefire</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,89.0 90.0,91.0"/>
+  <path d="M90.0,98.0L86.0,91.0L94.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="131" width="92" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">package</text>
+  <text x="148" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the JAR or WAR, in target/</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,122.0 90.0,124.0"/>
+  <path d="M90.0,131.0L86.0,124.0L94.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="164" width="92" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">verify</text>
+  <text x="148" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quality gates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,155.0 90.0,157.0"/>
+  <path d="M90.0,164.0L86.0,157.0L94.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="197" width="92" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">install</text>
+  <text x="148" y="213" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">copy to local ~/.m2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,188.0 90.0,190.0"/>
+  <path d="M90.0,197.0L86.0,190.0L94.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="230" width="92" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="246.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deploy</text>
+  <text x="148" y="246" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">upload to the remote repository</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,221.0 90.0,223.0"/>
+  <path d="M90.0,230.0L86.0,223.0L94.0,223.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="26.0,32.0 26.0,148.0"/>
+  <path d="M26.0,155.0L22.0,148.0L30.0,148.0Z" fill="var(--accent)"/>
+  <text x="200" y="285" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mvn package runs everything down to package, then stops.</text>
+</svg>
+```
+
 - **`validate`** — project structure correct, all info available
 - **`compile`** — `src/main/java` → `target/classes`
 - **`test-compile`** — `src/test/java` → `target/test-classes`
@@ -8811,6 +11931,30 @@ my-project/
 - Single `mvn install` from parent builds everything in dependency order
 - Common config (Java version, plugin versions, dependency BOMs) defined once in parent
 - Easy module isolation — `infrastructure` depends on `domain`, `api` depends on both, but `domain` has no infra dependencies (enforce hexagonal architecture)
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The api module depends on infrastructure and domain, infrastructure depends on domain, domain on neither" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Multi-module build: who depends on whom</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parent POM</text>
+  <text x="200" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shared versions, plugins and Java version</text>
+  <rect x="24" y="96" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">api</text>
+  <rect x="256" y="96" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">infrastructure</text>
+  <rect x="140" y="170" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">domain</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,112.0 249.0,112.0"/>
+  <path d="M256.0,112.0L249.0,116.0L249.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,128.0 84.0,186.0 133.0,186.0"/>
+  <path d="M140.0,186.0L133.0,190.0L133.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,128.0 316.0,186.0 267.0,186.0"/>
+  <path d="M260.0,186.0L267.0,182.0L267.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">depends on</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">domain has no infrastructure dependency.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Maven builds domain first, then infrastructure, then api.</text>
+</svg>
+```
 
 **Reactor:** Maven's term for the ordered build of all modules. `-pl module-name -am` builds a single module and its dependencies.
 
@@ -9146,6 +12290,33 @@ Three probes, three jobs.
 
 **Startup probe** — "has it finished starting?" Disables liveness/readiness until it succeeds. Use for slow-starting apps where liveness might falsely restart them during startup.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="The startup probe runs first, then liveness and readiness run for the life of the container" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three probes, three jobs</text>
+  <text x="14" y="57" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">startup</text>
+  <text x="14" y="95" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">liveness</text>
+  <text x="14" y="133" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">readiness</text>
+  <rect x="80" y="40" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135.0" y="57.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has it started?</text>
+  <rect x="80" y="78" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="135.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">held back</text>
+  <rect x="80" y="116" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="135.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">held back</text>
+  <rect x="196" y="78" width="190" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is it alive?</text>
+  <rect x="196" y="116" width="190" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">can it serve traffic?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="193.0,34.0 193.0,150.0"/>
+  <text x="201" y="57" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">startup succeeded</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,158.0 379.0,158.0"/>
+  <path d="M386.0,158.0L379.0,162.0L379.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="14" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">When it fails</text>
+  <text x="14" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">liveness: Kubernetes restarts the container</text>
+  <text x="14" y="210" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">readiness: no traffic is sent to it, and it is not restarted</text>
+</svg>
+```
+
 **Spring Boot 2.3+** built-in probes via Actuator:
 ```yaml
 management.endpoint.health.probes.enabled: true
@@ -9187,6 +12358,29 @@ class DatabaseHealthIndicator implements HealthIndicator {
 ### Q226. Graceful shutdown for Java services.
 
 When a pod terminates, K8s sends SIGTERM, then waits `terminationGracePeriodSeconds` (default 30s), then SIGKILL.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="After SIGTERM the service stops taking requests, drains and closes resources before the grace period ends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Graceful shutdown: finish before SIGKILL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,64.0 379.0,64.0"/>
+  <path d="M386.0,64.0L379.0,68.0L379.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,56.0 30.0,72.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="350.0,56.0 350.0,72.0"/>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">SIGTERM</text>
+  <text x="386" y="46" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">SIGKILL</text>
+  <rect x="30" y="80" width="116" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="88.0" y="96.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">no new requests</text>
+  <rect x="92" y="110" width="168" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.0" y="126.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">in-flight requests finish</text>
+  <rect x="196" y="140" width="124" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="156.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">close DB, consumers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="37.0,178.0 343.0,178.0"/>
+  <path d="M350.0,178.0L343.0,182.0L343.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M30.0,178.0L37.0,174.0L37.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="190" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">terminationGracePeriodSeconds, 30s by default</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Keep Spring's shutdown timeout inside the grace period.</text>
+</svg>
+```
 
 **Spring Boot 2.3+** built-in:
 ```yaml
@@ -9343,6 +12537,74 @@ Three signals. (1) **Protocol literacy** — senior engineers can articulate *wh
 Networking underpins System Design (latency budgets across hops), Security (TLS, mTLS), Cloud-Native (service mesh sidecars), and Messaging (Kafka's protocol is its own TCP-based wire format). Reverse proxies are the gateway between Kubernetes services and the outside world; their behaviour affects every observability and routing question. A candidate who can sketch an HTTP/2 frame layout and explain HPACK has the protocol literacy senior systems need.
 
 ### Q228. HTTP/1.1 vs HTTP/2 vs HTTP/3 — what changed?
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="HTTP/1.1 queues requests, HTTP/2 shares one TCP connection, HTTP/3 has independent QUIC streams" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What one stall blocks in HTTP/1.1, 2 and 3</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/1.1: one at a time per connection</text>
+  <rect x="14" y="48" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="51" width="116" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="78.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="142" y="51" width="116" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="264" y="51" width="116" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="14" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">B and C wait for A. Browsers open 6 connections to cope.</text>
+  <text x="14" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/2: many streams on one TCP connection</text>
+  <rect x="14" y="130" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20.0" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="38.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="60.5" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="78.5" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="101.0" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="141.5" y="133" width="36" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="182.0" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="222.5" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.5" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="263.0" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="303.5" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.5" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="344.0" y="133" width="36" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="362.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="159.5" y="147" text-anchor="middle" font-size="11" fill="var(--accent)">lost</text>
+  <text x="14" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">TCP keeps order, so one lost packet holds up A, B and C.</text>
+  <text x="14" y="204" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">HTTP/3: independent streams on QUIC (UDP)</text>
+  <rect x="20" y="212" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="224.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="94" y="212" width="68" height="17" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="128.0" y="224.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">lost</text>
+  <rect x="168" y="212" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="224.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="242" y="212" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.0" y="224.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="316" y="212" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="224.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="20" y="232" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="244.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="94" y="232" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="244.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="168" y="232" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="244.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="242" y="232" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.0" y="244.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="316" y="232" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="244.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="20" y="252" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="264.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="94" y="252" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="264.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="168" y="252" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="264.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="242" y="252" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="276.0" y="264.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="316" y="252" width="68" height="17" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="264.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">C</text>
+  <text x="14" y="287" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A lost packet holds up only its own stream.</text>
+</svg>
+```
 
 **HTTP/1.1 (1997, still everywhere)**
 - Text-based
@@ -9633,6 +12895,34 @@ Trips open after N consecutive failures, immediately rejecting calls until the d
 - **Open** (tripped) — calls fail immediately without hitting the backend
 - **Half-Open** (probing) — after a wait period, allow a few test calls; succeed → close, fail → open again
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Closed, open and half-open, and what moves the breaker between them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Circuit breaker states</text>
+  <rect x="14" y="44" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Closed</text>
+  <rect x="276" y="44" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Open</text>
+  <rect x="145" y="148" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Half-open</text>
+  <text x="69" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls pass</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,61.0 269.0,61.0"/>
+  <path d="M276.0,61.0L269.0,65.0L269.0,57.0Z" fill="var(--accent)"/>
+  <text x="200" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">too many failures</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="360.0,78.0 360.0,172.0 262.0,172.0"/>
+  <path d="M255.0,172.0L262.0,168.0L262.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="352" y="188" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">after a wait</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,157.0 300.0,157.0 300.0,85.0"/>
+  <path d="M300.0,78.0L304.0,85.0L296.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="292" y="118" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">a test call fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,165.0 30.0,165.0 30.0,85.0"/>
+  <path d="M30.0,78.0L34.0,85.0L26.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="38" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">test calls pass</text>
+  <text x="331" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls fail at once</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Open gives the failing service time to recover.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Half-open lets a few test calls through to check.</text>
+</svg>
+```
+
 **Resilience4j (Java standard):**
 ```java
 CircuitBreaker breaker = CircuitBreaker.of("payment", CircuitBreakerConfig.custom()
@@ -9678,6 +12968,40 @@ attempt 4: wait 8s
 wait = random(0, base * 2^attempt)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The longest wait doubles with each attempt, and each client waits a random part of it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exponential backoff with jitter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,48.0 40.0,190.0 386.0,190.0"/>
+  <text x="386" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">attempt</text>
+  <text x="40" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">longest wait</text>
+  <rect x="64" y="175" width="48" height="15" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="88" y="169" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1s</text>
+  <circle cx="98" cy="185" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="78" cy="179" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="88" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="144" y="160" width="48" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="168" y="154" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2s</text>
+  <circle cx="178" cy="181" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="158" cy="166" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="168" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="224" y="130" width="48" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248" y="124" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4s</text>
+  <circle cx="258" cy="176" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="238" cy="157" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="258" cy="139" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="248" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="304" y="70" width="48" height="120" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328" y="64" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8s</text>
+  <circle cx="338" cy="172" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="318" cy="143" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="338" cy="114" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="318" cy="82" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="328" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dots are clients: each waits a random time, from 0 to the top.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without jitter they would all retry at the same moment.</text>
+</svg>
+```
+
 **Resilience4j:**
 ```java
 RetryConfig config = RetryConfig.custom()
@@ -9718,6 +13042,51 @@ ThreadPoolBulkhead bh = ThreadPoolBulkhead.of("payment-api",
         .build());
 
 bh.executeSupplier(() -> paymentClient.charge(req));
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="With one shared pool every thread is stuck on backend X, with separate pools backend Y keeps its threads" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bulkhead: a slow backend fills only its own pool</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One shared pool</text>
+  <rect x="14" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="29.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="48" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="63.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="82" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="97.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="116" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="131.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="150" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="165.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="184" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="218" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="252" y="50" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="267.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <text x="296" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">calls to Y</text>
+  <text x="296" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">find no thread</text>
+  <text x="14" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">X is slow, so every thread is stuck waiting for it.</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A pool for each backend</text>
+  <rect x="14" y="144" width="156" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="214" y="144" width="156" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="150" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="39.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="224" y="150" width="30" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="239.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <rect x="59" y="150" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="259" y="150" width="30" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="94" y="150" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="294" y="150" width="30" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="129" y="150" width="30" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <rect x="329" y="150" width="30" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pool for X: full</text>
+  <text x="292" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pool for Y: still free</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The lighter form: a semaphore that caps calls per backend.</text>
+</svg>
 ```
 
 **Two flavours:**
@@ -9807,6 +13176,44 @@ capacity=10, rate=2/s
 - Requests fill a bucket; bucket drains at constant rate
 - Overflow → reject
 - **Smooths bursts** to a constant output rate
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A token bucket lets a burst through until it is empty, a leaky bucket releases at a constant rate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token bucket and leaky bucket</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Token bucket</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaky bucket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="55.0,76.0 55.0,150.0 145.0,150.0 145.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,76.0 255.0,150.0 345.0,150.0 345.0,76.0"/>
+  <text x="100" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tokens refill at a set rate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,63.0 100.0,81.0"/>
+  <path d="M100.0,88.0L96.0,81.0L104.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="300" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">requests pour in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,63.0 300.0,81.0"/>
+  <path d="M300.0,88.0L296.0,81.0L304.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="74" cy="108" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="265" y="99" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="100" cy="108" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="290" y="99" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="126" cy="108" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="315" y="99" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="74" cy="134" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="265" y="124" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="100" cy="134" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="290" y="124" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="126" cy="134" r="9" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="315" y="124" width="20" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,150.0 100.0,169.0"/>
+  <path d="M100.0,176.0L96.0,169.0L104.0,169.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,150.0 300.0,169.0"/>
+  <path d="M300.0,176.0L296.0,169.0L304.0,169.0Z" fill="var(--accent)"/>
+  <text x="100" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a request takes one token</text>
+  <text x="300" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">drains at a constant rate</text>
+  <text x="100" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">empty: rejected</text>
+  <text x="300" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">overflow: rejected</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Token bucket allows a burst, up to its capacity.</text>
+  <text x="200" y="259" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Leaky bucket smooths a burst into a steady output.</text>
+</svg>
+```
 
 **Fixed window:**
 - Count requests per fixed time window (per minute)
@@ -9945,6 +13352,41 @@ module com.example.api {
 
     uses com.example.spi.Plugin;               // service consumer
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="A consumer module sees only the exported package, reflection needs opens, and requires transitive re-exports" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">module-info.java decides who sees what</text>
+  <rect x="14" y="34" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">consumer</text>
+  <rect x="196" y="34" width="190" height="134" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">module com.example.api</text>
+  <rect x="208" y="62" width="166" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="291.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">exported package</text>
+  <rect x="208" y="96" width="166" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">opened package</text>
+  <rect x="208" y="130" width="166" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="291.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">any other package</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,46.0 189.0,46.0"/>
+  <path d="M196.0,46.0L189.0,50.0L189.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="157" y="39" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">requires</text>
+  <rect x="32" y="92" width="86" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="113.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">spring.core</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,109.0 201.0,109.0"/>
+  <path d="M208.0,109.0L201.0,113.0L201.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="157" y="102" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">reflects</text>
+  <text x="188" y="147" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">hidden, even if public</text>
+  <rect x="196" y="204" width="190" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="223.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">com.example.dto</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="291.0,168.0 291.0,197.0"/>
+  <path d="M291.0,204.0L287.0,197.0L295.0,197.0Z" fill="var(--accent)"/>
+  <text x="283" y="190" text-anchor="end" font-size="11.5" fill="var(--accent)">requires transitive</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="22.0,68.0 22.0,219.0 189.0,219.0"/>
+  <path d="M196.0,219.0L189.0,223.0L189.0,215.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="112" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it sees this too</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">exports: normal use of the public types.</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">opens: deep reflection, which Spring and Hibernate need.</text>
+</svg>
 ```
 
 **Directives:**
