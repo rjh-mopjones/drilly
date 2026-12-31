@@ -165,7 +165,7 @@ Logger.log("Hello")
 
 ### Q7. Explain data classes in Kotlin.
 
-Data classes (`data class User(val id: Int, val name: String)`) auto-generate `equals()`, `hashCode()`, `toString()`, and `copy()` based on declared properties. Useful for value objects and DTOs. Kotlin enforces immutability by convention — declare properties as `val` and use `copy()` for modifications. Data classes must have at least one constructor parameter and cannot be abstract or sealed (can be sealed in Kotlin 1.1+).
+Data classes (`data class User(val id: Int, val name: String)`) auto-generate `equals()`, `hashCode()`, `toString()`, and `copy()` based on declared properties. Useful for value objects and DTOs. Kotlin enforces immutability by convention — declare properties as `val` and use `copy()` for modifications. Data classes must have at least one constructor parameter and cannot be abstract, open, sealed, or inner.
 
 ### Q8. What are sealed classes and when should you use them?
 
@@ -231,7 +231,7 @@ A type alias gives a new name to an existing type: `typealias Predicate<T> = (T)
 
 ### Q13. Explain Kotlin's smart cast feature.
 
-After an `is` check, the compiler automatically casts the variable to the narrower type — no explicit cast needed. Example: `if (obj is String) println(obj.length)` — `obj` is smart-cast to `String` inside the block without writing `(obj as String).length`. Works with `is`, `is !`, `is not`, and in `when` expressions. This eliminates verbose casting code and reduces errors from forgetting to cast.
+After an `is` check, the compiler automatically casts the variable to the narrower type — no explicit cast needed. Example: `if (obj is String) println(obj.length)` — `obj` is smart-cast to `String` inside the block without writing `(obj as String).length`. Works with `is`, `!is`, and in `when` expressions. This eliminates verbose casting code and reduces errors from forgetting to cast.
 
 ### Q14. What are destructuring declarations and where are they useful?
 
@@ -367,7 +367,7 @@ Everything downstream leans on this. Collections distinguishes `List<T>` from `M
 
 ### Q17. Explain Kotlin's null safety and nullable vs non-null types.
 
-Kotlin distinguishes nullable types (`String?`) from non-nullable types (`String`) at compile time. By default, a variable is non-nullable — you cannot assign `null` without explicitly opting in. Access a nullable via the safe call operator (`.?`), Elvis operator (`?:`), or null check. This eliminates null pointer exceptions at the language level — if your code compiles, most null errors are prevented. The most significant design difference from Java.
+Kotlin distinguishes nullable types (`String?`) from non-nullable types (`String`) at compile time. By default, a variable is non-nullable — you cannot assign `null` without explicitly opting in. Access a nullable via the safe call operator (`?.`), Elvis operator (`?:`), or null check. This eliminates null pointer exceptions at the language level — if your code compiles, most null errors are prevented. The most significant design difference from Java.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The nullable type holds every String and also null, and safe call with Elvis handles both cases" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -427,19 +427,19 @@ Bounded type parameters restrict what types can be passed: `fun <T : Number> pro
 ### Q23. Explain variance in Kotlin (`out` and `in`).
 
 Variance controls whether a generic type is compatible with subtypes:
-- **Invariant** (default): `List<Number>` is not compatible with `List<Int>`, even though `Int extends Number`
-- **Covariance** (`out T`): `List<out Number>` accepts `List<Int>` (read-only, values come out)
-- **Contravariance** (`in T`): `(in Number) -> Unit` accepts `(Int) -> Unit` (write-only, values go in)
+- **Invariant** (default): `MutableList<Number>` is not compatible with `MutableList<Int>`, even though `Int` is a subtype of `Number`
+- **Covariance** (`out T`): `MutableList<out Number>` accepts `MutableList<Int>` (read-only, values come out)
+- **Contravariance** (`in T`): `MutableList<in Int>` accepts `MutableList<Number>` (write-only, values go in)
 
-Declaration-site variance (in interface): `interface Producer<out T> { fun get(): T }`. Use-site variance: `fun print(list: List<out Any>)`. Reduces type casts and enables flexible APIs while maintaining type safety.
+Declaration-site variance (in interface): `interface Producer<out T> { fun get(): T }`. Use-site variance: `fun print(list: MutableList<out Any>)`. Reduces type casts and enables flexible APIs while maintaining type safety.
 
 ### Q24. What is a type projection and how does it differ from bounds?
 
-Type projection (`List<out String>`) limits what you can do with a type at the use site, whereas bounds (`<T : String>`) constrain the type at declaration. Projections are temporary — you read-only from `List<out String>` but the actual type is still known. Bounds commit: `<T : String>` means `T` is `String` or a subclass throughout the function. Use projections for maximum flexibility in consumers; use bounds when you need to call methods on the type.
+Type projection (`MutableList<out Number>`) limits what you can do with a type at the use site, whereas bounds (`<T : String>`) constrain the type at declaration. Projections are temporary — you can only read from `MutableList<out Number>`, because the exact element type is unknown there. Bounds commit: `<T : String>` means `T` is `String` or a subclass throughout the function. Use projections for maximum flexibility in consumers; use bounds when you need to call methods on the type.
 
 ### Q25. Explain any vs Nothing.
 
-`Any` is the root class (like Java's `Object`) — every type is an `Any`. Useful for: type-erased collections (`List<Any>`), reflection. `Nothing` is the bottom type — it has no instances and can be assigned to any type. Used for: functions that never return normally (`fun fail(): Nothing = throw Exception()`), unreachable code. `Nothing` is useful for type checking unreachable branches and expressing "this doesn't return."
+`Any` is the root class (like Java's `Object`) — every non-null type is an `Any` (`Any?` also covers nullable types). Useful for: type-erased collections (`List<Any>`), reflection. `Nothing` is the bottom type — it has no instances and can be assigned to any type. Used for: functions that never return normally (`fun fail(): Nothing = throw Exception()`), unreachable code. `Nothing` is useful for type checking unreachable branches and expressing "this doesn't return."
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Any is above every non-null type and Nothing is below all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -477,11 +477,11 @@ Type projection (`List<out String>`) limits what you can do with a type at the u
 
 ### Q26. What is star projection and when is it used?
 
-Star projection (`List<*>`) means "I don't care about the type parameter." Equivalent to `List<out Any?>` — you can read but cannot write. Used when: the type parameter doesn't matter (e.g., checking list size), you have external Java code with raw types, or you want maximum flexibility. `List<*>` is less strict than `List<Any>` (which is contravariant in reading). Useful for interop with Java generics but lose type information.
+Star projection (`List<*>`) means "I don't care about the type parameter." Equivalent to `List<out Any?>` — you can read but cannot write. Used when: the type parameter doesn't matter (e.g., checking list size), you have external Java code with raw types, or you want maximum flexibility. `List<*>` is less strict than `List<Any>` (which rejects lists with nullable elements). Useful for interop with Java generics but lose type information.
 
 ### Q97. Explain contravariance in detail with an example.
 
-Contravariance (`in T`) means type parameter can only be consumed (input), never produced. `(in Int) -> Unit` is a function accepting Int. A function accepting `Number` can be passed where `(in Int) -> Unit` is expected (contravariance). Why? If you pass `Number`, the caller can pass an `Int` (number is-a int? no), but... actually, `(in Int)` means "I only read Int", so you can safely pass `(Number) -> Unit` — it handles Int as a Number. Use case: callbacks, consumers. Declaration-site: `interface Consumer<in T> { fun consume(t: T) }`. Interface can be invariant by default.
+Contravariance (`in T`) means type parameter can only be consumed (input), never produced. `(Int) -> Unit` is a function accepting Int. A function accepting `Number` can be passed where `(Int) -> Unit` is expected (contravariance). Why? The caller will only ever pass an `Int`, and a `(Number) -> Unit` can handle that because every Int is a Number. Use case: callbacks, consumers. Declaration-site: `interface Consumer<in T> { fun consume(t: T) }`. Without `in` or `out`, a type parameter is invariant.
 
 ### Q98. Explain declaration-site vs use-site variance.
 
@@ -524,7 +524,7 @@ Declaration-site variance is declared on the interface/class: `interface Produce
 
 ### Q99. What are bounds and when do you use upper bounds vs lower bounds?
 
-Upper bounds (`<T : Number>`) restrict T to Number and subclasses — you can call Number methods on T. Lower bounds (`<T : in Number>`) restrict T to Number and supertypes (rare, used with contravariance). Upper bounds are common: `fun <T : Comparable<T>> sort(list: List<T>)` ensures T is comparable. Lower bounds are advanced: `<T : in Number>` means "I only pass Number or supertypes". Most code uses upper bounds; lower bounds are niche (advanced generic patterns).
+Upper bounds (`<T : Number>`) restrict T to Number and subclasses — you can call Number methods on T. Kotlin has no lower bounds; the closest thing is an `in` projection at the use site: `MutableList<in Int>` accepts a `MutableList` of Int or any supertype (like Java's `? super Integer`). Upper bounds are common: `fun <T : Comparable<T>> sort(list: List<T>)` ensures T is comparable. Most code uses upper bounds; `in` projections are niche (parameters you only write to).
 
 ### Q100. Explain type erasure and how it affects Kotlin.
 
@@ -619,11 +619,11 @@ Lambdas are anonymous functions. Full syntax: `{ x: Int -> x * 2 }` — paramete
 
 ### Q30. Explain `flatMap` vs `flatten`.
 
-`flatMap` transforms each element into a collection and flattens: `list.flatMap { listOf(it, it * 2) }` on `[1, 2]` returns `[1, 1, 2, 2, 4]`. It's `map` then `flatten`. `flatten` only flattens: `listOf(listOf(1, 2), listOf(3, 4)).flatten()` returns `[1, 2, 3, 4]`. Use `flatMap` to transform and flatten in one step (avoids intermediate collection); use `flatten` when you only need to flatten an existing nested collection.
+`flatMap` transforms each element into a collection and flattens: `list.flatMap { listOf(it, it * 2) }` on `[1, 2]` returns `[1, 2, 2, 4]`. It's `map` then `flatten`. `flatten` only flattens: `listOf(listOf(1, 2), listOf(3, 4)).flatten()` returns `[1, 2, 3, 4]`. Use `flatMap` to transform and flatten in one step (avoids intermediate collection); use `flatten` when you only need to flatten an existing nested collection.
 
 ### Q31. What is a Sequence and when should you use it over List?
 
-Sequences are lazy — operations are not evaluated until terminal operations (like `toList()` or `forEach`) are called. `listOf(1..1000).map { it * 2 }.filter { it > 100 }` creates two intermediate lists; `sequenceOf(1..1000).map { it * 2 }.filter { it > 100 }` chains lazily, computing only needed elements. Use Sequence for: chaining many transformations (efficiency), infinite streams, or when you don't need all results. For small collections or when you need random access, List is simpler.
+Sequences are lazy — operations are not evaluated until terminal operations (like `toList()` or `forEach`) are called. `(1..1000).map { it * 2 }.filter { it > 100 }` builds a full list at each step; `(1..1000).asSequence().map { it * 2 }.filter { it > 100 }` chains lazily, computing only needed elements. Use Sequence for: chaining many transformations (efficiency), infinite streams, or when you don't need all results. For small collections or when you need random access, List is simpler.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A list chain builds a new list at each step, a sequence passes single elements to the terminal call" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -700,7 +700,7 @@ Tail recursion is when a function's last operation is a recursive call (no furth
 
 ### Q33. What are function types and how are they declared?
 
-Function types describe a function's signature: `(String, Int) -> Boolean` means a function taking `String` and `Int`, returning `Boolean`. Nullable functions: `((String) -> Int)?`. No parameters: `() -> Unit`. Suspend functions: `suspend (Int) -> String`. Function types are first-class — you can use them as type annotations, parameter types, and return types. They're syntactic sugar for SAM (single abstract method) interfaces, but cleaner and more idiomatic.
+Function types describe a function's signature: `(String, Int) -> Boolean` means a function taking `String` and `Int`, returning `Boolean`. Nullable functions: `((String) -> Int)?`. No parameters: `() -> Unit`. Suspend functions: `suspend (Int) -> String`. Function types are first-class — you can use them as type annotations, parameter types, and return types. They're types in their own right, not SAM (single abstract method) interfaces, and are cleaner and more idiomatic.
 
 ```kotlin
 val adder: (Int, Int) -> Int = { a, b -> a + b }
@@ -716,7 +716,7 @@ A lambda with receiver has access to the receiver object's members via `this`: `
 
 ### Q36. Explain crossinline and noinline modifiers.
 
-`crossinline` allows a lambda to be passed to nested functions (in the same inline function) without it being inlined itself — used when a lambda cannot be inlined due to non-local returns. `noinline` prevents a specific lambda parameter from being inlined, useful when you want to store the lambda in a field. Both are used with `inline fun` to fine-tune inlining behavior. Necessary when inline functions call other inline functions and you need to control which lambdas get inlined.
+`crossinline` forbids non-local returns in a lambda that is still inlined — used when the inline function calls it from a nested lambda or object, where such a `return` can't work. `noinline` prevents a specific lambda parameter from being inlined, useful when you want to store the lambda in a field. Both are used with `inline fun` to fine-tune inlining behavior. Necessary when an inline function stores its lambda, passes it to a non-inline function, or calls it from a nested context.
 
 ### Q124. Explain pure functions and their benefits.
 
@@ -724,7 +724,7 @@ Pure function: output depends only on inputs, no side effects (no mutation, I/O,
 
 ### Q125. Explain immutability and its relationship to functional programming.
 
-Immutability: objects don't change after creation. `val` enforces this. Functional programming relies on immutability (no shared mutable state, easier parallelism). Kotlin encourages but doesn't enforce: `var` exists, mutable collections exist. Best practice: default to immutable (`val`, `List<T>`), use mutable only when necessary. Kotlin's syntax makes immutability ergonomic (`copy()` for updates, `map` chains instead of mutation).
+Immutability: objects don't change after creation. `val` only stops the reference being reassigned; the object it points to can still be mutable. Functional programming relies on immutability (no shared mutable state, easier parallelism). Kotlin encourages but doesn't enforce: `var` exists, mutable collections exist. Best practice: default to immutable (`val`, `List<T>`), use mutable only when necessary. Kotlin's syntax makes immutability ergonomic (`copy()` for updates, `map` chains instead of mutation).
 
 ### Q126. Explain composition and why it's superior to inheritance in functional programming.
 
@@ -732,7 +732,7 @@ Composition: build larger behavior from smaller functions (`f(g(x))`). Inheritan
 
 ### Q127. Explain currying and partial application in Kotlin.
 
-Currying: transform function of N args into N functions of 1 arg each. Example: `fun add(a: Int, b: Int) = a + b` becomes `fun curried(a: Int) = { b: Int -> a + b }`. Partial application: call a multi-arg function with some args, get back a function of remaining args. Example: `fun multiply(a: Int, b: Int, c: Int) = a * b * c; fun multiplyBy2 = { b: Int, c: Int -> multiply(2, b, c) }`. Useful for: function composition, creating specialized functions. Kotlin doesn't have built-in support; you implement manually.
+Currying: transform function of N args into N functions of 1 arg each. Example: `fun add(a: Int, b: Int) = a + b` becomes `fun curried(a: Int) = { b: Int -> a + b }`. Partial application: call a multi-arg function with some args, get back a function of remaining args. Example: `fun multiply(a: Int, b: Int, c: Int) = a * b * c; val multiplyBy2 = { b: Int, c: Int -> multiply(2, b, c) }`. Useful for: function composition, creating specialized functions. Kotlin doesn't have built-in support; you implement manually.
 
 ### Q128. Explain monads and Maybe/Option pattern in Kotlin.
 
@@ -880,7 +880,7 @@ Collections appears everywhere downstream. Coroutines uses `Flow` operators that
 
 ### Q37. Explain the difference between MutableList and List.
 
-`List<T>` is immutable — after creation, you cannot add/remove elements (no mutating methods). `MutableList<T>` extends `List` and adds mutating methods: `add()`, `remove()`, `clear()`. Kotlin distinguishes read-only from mutable by type, not by runtime checks (unlike Java's `Collections.unmodifiableList` which wraps). Use `List` by default for safety; only use `MutableList` when you need to mutate. This is a design principle: immutability by default makes code easier to reason about.
+`List<T>` is read-only — you cannot add/remove elements through it (no mutating methods), but the underlying list can still change if something else holds it as a `MutableList`. `MutableList<T>` extends `List` and adds mutating methods: `add()`, `remove()`, `clear()`. Kotlin distinguishes read-only from mutable by type, not by runtime checks (unlike Java's `Collections.unmodifiableList` which wraps). Use `List` by default for safety; only use `MutableList` when you need to mutate. This is a design principle: immutability by default makes code easier to reason about.
 
 ### Q38. What are the different ways to create a Map in Kotlin?
 
@@ -989,7 +989,7 @@ The `to` infix function creates a `Pair`: `1 to "a"` is `Pair(1, "a")`. Use immu
 
 ### Q42. What is the difference between `any` and `all`?
 
-`any { condition }` returns true if at least one element matches. `all { condition }` returns true if all elements match. Both return false on empty collections (except `any` on empty is false, `all` on empty is true by vacuous truth). Example: `list.any { it > 10 }` (is there a large element?), `list.all { it > 0 }` (are all positive?). Often combined: `if (!any { it.invalid } && all { it.verified })` — logical operations on collections.
+`any { condition }` returns true if at least one element matches. `all { condition }` returns true if all elements match. On empty collections, `any` returns false and `all` returns true (vacuous truth). Example: `list.any { it > 10 }` (is there a large element?), `list.all { it > 0 }` (are all positive?). Often combined: `if (!any { it.invalid } && all { it.verified })` — logical operations on collections.
 
 ### Q43. Explain distinct, distinctBy, and dropDuplicates.
 
@@ -1001,7 +1001,7 @@ The `to` infix function creates a `Pair`: `1 to "a"` is `Pair(1, "a")`. Use immu
 
 ### Q45. Explain withIndex and its use case.
 
-`withIndex()` pairs each element with its index: `list.withIndex()` returns `List<IndexedValue<T>>`. Access via `.index` and `.value`. Useful when you need indices in a functional chain: `list.withIndex().filter { it.index % 2 == 0 }` gets even-indexed elements. Alternative to manual indexing: `for ((index, value) in list.withIndex())` using destructuring. Cleaner than `list.mapIndexed { i, x -> ... }` when you need only indices, not a transformation.
+`withIndex()` pairs each element with its index: `list.withIndex()` returns `Iterable<IndexedValue<T>>`. Access via `.index` and `.value`. Useful when you need indices in a functional chain: `list.withIndex().filter { it.index % 2 == 0 }` gets even-indexed elements. Alternative to manual indexing: `for ((index, value) in list.withIndex())` using destructuring. Cleaner than `list.mapIndexed { i, x -> ... }` when you need only indices, not a transformation.
 
 ### Q46. What is partition and when is it useful?
 
@@ -1451,11 +1451,11 @@ Flow operators transform the stream:
 
 ### Q58. Explain StateFlow and ReplayCache.
 
-`StateFlow<T>` is a hot, state-holding flow — always has a current value, new collectors get the latest immediately. Created via `MutableStateFlow(initialValue)`. Example: `val count = MutableStateFlow(0)` and `count.value = 1`. Unlike `Flow`, `StateFlow` requires a current value and replays it to new collectors. Use for: UI state, reactive variables. `Flow` also supports `replay(n)` to replay n emissions: `flow.replay(1)` acts like `StateFlow` but for one-time flows.
+`StateFlow<T>` is a hot, state-holding flow — always has a current value, new collectors get the latest immediately. Created via `MutableStateFlow(initialValue)`. Example: `val count = MutableStateFlow(0)` and `count.value = 1`. Unlike `Flow`, `StateFlow` requires a current value and replays it to new collectors. Use for: UI state, reactive variables. A plain `Flow` has no replay cache; to replay n emissions, use `MutableSharedFlow(replay = n)` or convert with `flow.shareIn(scope, started, replay = n)`.
 
 ### Q59. Explain SharedFlow.
 
-`SharedFlow<T>` is a hot, multi-collector flow with configurable replay and buffering. `MutableSharedFlow(replay = 1)` replays 1 emission to new collectors. Useful for: events (multiple interested parties), bus patterns, state sharing. Unlike `StateFlow` (which is always `replay(1)`), `SharedFlow` is flexible. Example: `val events = MutableSharedFlow<Event>()` and multiple collectors `events.collect { ... }` all receive the same events. Watch out: buffering = unbounded or configurable (affects memory).
+`SharedFlow<T>` is a hot, multi-collector flow with configurable replay and buffering. `MutableSharedFlow(replay = 1)` replays 1 emission to new collectors. Useful for: events (multiple interested parties), bus patterns, state sharing. Unlike `StateFlow` (which is always `replay(1)`), `SharedFlow` is flexible. Example: `val events = MutableSharedFlow<Event>()` and multiple collectors `events.collect { ... }` all receive the same events. Watch out: the buffer is `replay` + `extraBufferCapacity` (both 0 by default); a large one costs memory, and when it is full `emit` suspends for slow collectors.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A late collector first receives the last event again and then every new one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1554,7 +1554,7 @@ Structured concurrency: parent-child job relationships ensure orderly cancellati
 
 ### Q103. Explain channels and their relationship to Flow.
 
-Channels (`Channel<T>`) are queues for coroutine communication — `send()` and `receive()` are suspend functions. Example: `val channel = Channel<Int>(); launch { channel.send(1) }; channel.receive()`. Hot by default (emit regardless of receivers). Flow is a Channel wrapper with operators (map, filter, etc.). Channels are lower-level; Flow is higher-level and easier to use. Channels useful for: actor models, complex coordination. Flow preferable for most cases.
+Channels (`Channel<T>`) are queues for coroutine communication — `send()` and `receive()` are suspend functions. Example: `val channel = Channel<Int>(); launch { channel.send(1) }; channel.receive()`. Hot (they exist independently of receivers, though by default `send()` suspends until someone receives). Flow is a separate, cold stream type with operators (map, filter, etc.): its code runs once per collector, and it only uses a channel internally for things like `buffer` and `flowOn`. Channels are lower-level; Flow is higher-level and easier to use. Channels useful for: actor models, complex coordination. Flow preferable for most cases.
 
 ```kotlin
 val channel = Channel<Int>()
@@ -1602,7 +1602,7 @@ val x = channel.receive()
 
 ### Q105. Explain exception handling in coroutines (CoroutineExceptionHandler).
 
-By default, unhandled exceptions crash the coroutine and its scope. Use `CoroutineExceptionHandler` to customize: `val handler = CoroutineExceptionHandler { _, ex -> logger.error(ex) }`. Launch with handler: `launch(handler) { throw Exception() }`. The handler is called, exception doesn't crash. Caveat: handler only catches uncaught exceptions from `launch` (fire-and-forget); `async` stores exceptions in the result, you handle them on `await()`. Always handle exceptions in production code.
+By default, unhandled exceptions crash the coroutine and its scope. Use `CoroutineExceptionHandler` to customize: `val handler = CoroutineExceptionHandler { _, ex -> logger.error(ex) }`. Launch with handler: `launch(handler) { throw Exception() }`. The handler is called, exception doesn't crash. Caveat: handler only catches uncaught exceptions from `launch` (fire-and-forget); `async` stores exceptions in the result and rethrows them on `await()`, but a failed child `async` also cancels its parent. The handler only acts on root coroutines (or direct children of a supervisor); on a nested `launch` it is ignored. Always handle exceptions in production code.
 
 ### Q106. Explain the `runBlocking` function and when to use it.
 
@@ -1726,11 +1726,11 @@ Backpressure: producer is faster than consumer, so messages pile up (memory issu
 
 ### Q136. Explain mutex and the difference from Java locks.
 
-Mutex: mutual exclusion lock for coroutines (non-blocking). `val lock = Mutex(); lock.withLock { ... }` ensures only one coroutine enters the block at a time. Other coroutines suspend, not block. Advantage over `synchronized`: doesn't block threads. Use `Mutex` in coroutine code; use `ReentrantLock` in blocking code. Kotlin also has `RwLock` (multiple readers, single writer). Avoid low-level locking; high-level patterns (actors, channels) are often better.
+Mutex: mutual exclusion lock for coroutines (non-blocking). `val lock = Mutex(); lock.withLock { ... }` ensures only one coroutine enters the block at a time. Other coroutines suspend, not block. Advantage over `synchronized`: doesn't block threads. Use `Mutex` in coroutine code; use `ReentrantLock` in blocking code. kotlinx.coroutines has no read-write version; blocking JVM code can use `ReentrantReadWriteLock` (multiple readers, single writer). Avoid low-level locking; high-level patterns (actors, channels) are often better.
 
 ### Q137. Explain supervisor jobs and error propagation.
 
-`SupervisorJob` changes error propagation: when a child fails, other children aren't cancelled (only the failed one). Regular job (default): child failure cancels all siblings. Example: `launch(SupervisorJob()) { launch { throw Ex() }; launch { ... } }` — second launch continues even if first throws. Useful for: independent tasks (one failure shouldn't stop others). Exception still isn't caught (must handle with try/catch or exception handler). Supervisor jobs require more thought (not a silver bullet).
+`SupervisorJob` changes error propagation: when a child fails, other children aren't cancelled (only the failed one). Regular job (default): child failure cancels all siblings. Example: `supervisorScope { launch { throw Ex() }; launch { ... } }` — second launch continues even if first throws. Useful for: independent tasks (one failure shouldn't stop others). Exception still isn't caught (must handle with try/catch or exception handler). Supervisor jobs require more thought (not a silver bullet).
 
 ### Q138. Explain the `yield` function and cooperative cancellation.
 
@@ -1914,11 +1914,13 @@ LSP states: a subclass can replace a parent without breaking code. Kotlin enforc
 
 ### Q66. Explain the factory pattern and how Kotlin simplifies it.
 
-Factory pattern creates objects without specifying exact classes. Kotlin simplifies via: `companion object { fun create(...): MyClass = ... }` instead of separate `Factory` class. Better: `invoke` operator: `operator fun invoke(...) = MyClass(...)` on a companion object lets you call `MyClass(...)` as both constructor and factory. Even better: use sealed classes + factory functions to ensure exhaustiveness. Kotlin's inline functions and DSLs often eliminate factory patterns altogether.
+Factory pattern creates objects without specifying exact classes. Kotlin simplifies via: `companion object { fun create(...): MyClass = ... }` instead of separate `Factory` class. Better: `invoke` operator: `operator fun invoke(...) = MyClass(...)` on a companion object lets you call `MyClass(...)` as a factory (make the constructor `private`: a visible constructor with the same signature wins). Even better: use sealed classes + factory functions to ensure exhaustiveness. Kotlin's inline functions and DSLs often eliminate factory patterns altogether.
 
 ```kotlin
-companion object {
-  operator fun invoke(x: Int) = MyClass(x * 2)
+class MyClass private constructor(val x: Int) {
+  companion object {
+    operator fun invoke(x: Int) = MyClass(x * 2)
+  }
 }
 ```
 
@@ -1985,7 +1987,7 @@ data class Complex(val real: Double, val imag: Double) {
 
 ### Q118. Explain destructuring with component functions.
 
-`operator fun componentN()` lets destructuring unpack objects: `data class Point(x: Int, y: Int)` auto-generates `component1()` (returns x), `component2()` (returns y). Then: `val (a, b) = point` unpacks. Custom: `class Custom { operator fun component1() = "first"; operator fun component2() = "second" }`. Destructuring combines `componentN()` functions. Limited to 5 components by convention. Useful for: returning multiple values, pattern matching.
+`operator fun componentN()` lets destructuring unpack objects: `data class Point(val x: Int, val y: Int)` auto-generates `component1()` (returns x), `component2()` (returns y). Then: `val (a, b) = point` unpacks. Custom: `class Custom { operator fun component1() = "first"; operator fun component2() = "second" }`. Destructuring combines `componentN()` functions. Data classes generate one per primary constructor property; the standard library gives arrays and lists `component1()` to `component5()`. Useful for: returning multiple values, pattern matching.
 
 ---
 
@@ -2079,7 +2081,7 @@ All are stereotype annotations marking beans for Spring:
 - `@Service` — semantic: business logic layer
 - `@Repository` — semantic: data access layer, adds exception translation
 
-Spring treats them identically for autowiring; the name is convention for readability and tooling. Use `@Repository` for DAO/repository classes, `@Service` for business logic, `@Component` for generic utilities. In Kotlin with Spring Data, `@Repository` is implicit on interfaces extending `CrudRepository`. The annotations are optional if you use component scanning — just scan the packages and Spring finds them.
+Spring treats them identically for autowiring; the name is convention for readability and tooling. Use `@Repository` for DAO/repository classes, `@Service` for business logic, `@Component` for generic utilities. In Kotlin with Spring Data, `@Repository` is implicit on interfaces extending `CrudRepository`. Component scanning finds classes by these annotations; an unannotated class needs a `@Bean` method instead.
 
 ### Q73. What is @Configuration and how is it different from @Component?
 
@@ -2232,7 +2234,7 @@ Testing connects every prior topic. Coroutines tests use `runTest` and virtual t
 
 ### Q79. What is a test fixture and how do you manage them?
 
-Test fixtures are test data or setup — hardcoded values, mocks, temporary files. Example: `val mockUser = User(1, "Test")` is a fixture. Manage via: `@BeforeEach setUp()` (JUnit 4) for per-test setup, `companion object { @BeforeAll fun setUpClass() }` (JUnit 5) for once-per-suite setup, or Kotlin fixtures: `fun createTestUser() = User(...)`. Keep fixtures minimal and focused on the test's needs — big, shared fixtures make tests brittle. In Kotlin, create fixtures as helper functions or factory objects. Use `by lazy` for expensive setup.
+Test fixtures are test data or setup — hardcoded values, mocks, temporary files. Example: `val mockUser = User(1, "Test")` is a fixture. Manage via: `@BeforeEach fun setUp()` (JUnit 5; `@Before` in JUnit 4) for per-test setup, `companion object { @BeforeAll @JvmStatic fun setUpClass() }` (JUnit 5) for once-per-class setup, or Kotlin fixtures: `fun createTestUser() = User(...)`. Keep fixtures minimal and focused on the test's needs — big, shared fixtures make tests brittle. In Kotlin, create fixtures as helper functions or factory objects. Use `by lazy` for expensive setup.
 
 ### Q80. Explain mocking and when to use it.
 
@@ -2376,7 +2378,7 @@ fun setAge(age: Int) {
 
 ### Q85. What is the `repeat` function and when is it useful?
 
-`repeat(n) { ... }` executes a block n times. Example: `repeat(5) { println("hello") }` prints "hello" 5 times. Useful for: testing (repeating a test), generating data, simple loops. More concise than `for (i in 0 until 5)` when you don't need the index. If you need the index, use `repeat`'s implicit `it` parameter: nope, `repeat` doesn't provide it — use `for` instead.
+`repeat(n) { ... }` executes a block n times. Example: `repeat(5) { println("hello") }` prints "hello" 5 times. Useful for: testing (repeating a test), generating data, simple loops. More concise than `for (i in 0 until 5)` when you don't need the index. If you do need it, `repeat` passes the zero-based index to the lambda: `repeat(5) { i -> println(i) }`.
 
 ### Q86. Explain when not to use `var` and prefer `val`.
 
@@ -2408,11 +2410,11 @@ val length = name.length  // Bug: name is nullable, .length is not safe
 ```kotlin
 fun createUser(tags: MutableList<String> = mutableListOf()) {
   tags.add("default")
-  // Bug: all calls share the same list (not created per call)
+  // Looks like a bug: do all calls share the same list?
 }
 ```
 
-**Fix**: Use immutable `List<String> = emptyList()` or create a new list each call (move default out of parameter). Actually, mutableListOf creates a new list each call — no bug here. Ignore this example.
+**Fix**: None needed — this is a trick question. Kotlin evaluates a default argument on every call that omits it, so each call gets its own new list (unlike Python, where the default is created once and shared).
 
 ### Q149. Spot the bug: late-init access
 
@@ -2487,10 +2489,10 @@ println(f.bar())  // Prints "foo" (member takes precedence)
 ```kotlin
 inline fun factorial(n: Int): Int =
   if (n <= 1) 1 else n * factorial(n - 1)
-// Bug: inline prevents tail-call optimization (and works with recursion)
+// Bug: does not compile, an inline function cannot be recursive
 ```
 
-**Fix**: Use `tailrec fun factorial(...)` instead. `inline` + recursion = bytecode explosion and potential stack overflow.
+**Fix**: Drop `inline` and use `tailrec` with an accumulator: `tailrec fun factorial(n: Int, acc: Int = 1): Int = if (n <= 1) acc else factorial(n - 1, n * acc)`. Adding `tailrec` alone is not enough, because `n * factorial(n - 1)` multiplies after the call, so it is not a tail call.
 
 ### Q153. Spot the bug: reified type parameter in non-inline
 
@@ -2654,7 +2656,7 @@ Android pulls together every prior topic into one platform. Coroutines provides 
 
 ### Q90. What is LiveData and when do you use it vs StateFlow?
 
-`LiveData<T>` is an observable data holder, lifecycle-aware (only notifies active observers). Used heavily pre-Kotlin Coroutines. `StateFlow<T>` is a coroutine-based hot flow, simpler API, no lifecycle awareness. LiveData is Android-specific; StateFlow is multiplatform. Modern choice: `StateFlow` + `lifecycleScope.launchWhenStarted` for lifecycle awareness. LiveData is still valid (widely supported) but being phased out. If starting a new Android project, prefer `StateFlow` + coroutines.
+`LiveData<T>` is an observable data holder, lifecycle-aware (only notifies active observers). Used heavily pre-Kotlin Coroutines. `StateFlow<T>` is a coroutine-based hot flow, simpler API, no lifecycle awareness. LiveData is Android-specific; StateFlow is multiplatform. Modern choice: `StateFlow` collected inside `repeatOnLifecycle(Lifecycle.State.STARTED)` for lifecycle awareness. LiveData is still valid (widely supported) but being phased out. If starting a new Android project, prefer `StateFlow` + coroutines.
 
 ### Q91. What is Compose and how does it differ from XML layouts?
 
@@ -2696,15 +2698,15 @@ Recomposition: when state changes, Compose re-executes the composable function a
 
 ### Q93. What is an Intent in Android and how is it used?
 
-Intent is a message for starting activities, services, or broadcasts. Explicit: `Intent(context, TargetActivity::class.java).startActivity()` — starts a specific activity. Implicit: `Intent(ACTION_VIEW, Uri.parse("https://example.com"))` — let Android choose which app handles it. Pass data: `putExtra("key", value)`. Retrieve: `intent.getStringExtra("key")`. Modern Kotlin: use Activity Result APIs (`registerForActivityResult`) instead of `startActivityForResult` callbacks. Intents enable component communication and inter-app interaction.
+Intent is a message for starting activities, services, or broadcasts. Explicit: `context.startActivity(Intent(context, TargetActivity::class.java))` — starts a specific activity. Implicit: `Intent(ACTION_VIEW, Uri.parse("https://example.com"))` — let Android choose which app handles it. Pass data: `putExtra("key", value)`. Retrieve: `intent.getStringExtra("key")`. Modern Kotlin: use Activity Result APIs (`registerForActivityResult`) instead of `startActivityForResult` callbacks. Intents enable component communication and inter-app interaction.
 
 ### Q94. Explain Kotlin's `by lazy` and its use in Android.
 
-`val x by lazy { expensive() }` computes x on first access, then caches the result. Thread-safe by default. Useful in Android: `val sharedPref by lazy { context.getSharedPreferences(...) }` — expensive access deferred. Combine with extensions: `val viewModel by lazy { ViewModelProvider(this).get(MyViewModel::class.java) }` (now simplified by androidx extensions). Lazy is a performance optimization and readability tool. Watch out: if accessed on different threads concurrently, it initializes once but may compute multiple times; this is acceptable.
+`val x by lazy { expensive() }` computes x on first access, then caches the result. Thread-safe by default. Useful in Android: `val sharedPref by lazy { context.getSharedPreferences(...) }` — expensive access deferred. Combine with extensions: `val viewModel by lazy { ViewModelProvider(this).get(MyViewModel::class.java) }` (now simplified by androidx extensions). Lazy is a performance optimization and readability tool. Watch out: the default mode takes a lock so the value is computed only once; `LazyThreadSafetyMode.PUBLICATION` may compute it more than once, and `NONE` is not thread-safe.
 
 ### Q95. What is a Fragment and how do Kotlin extensions help?
 
-Fragment is a reusable piece of UI (like a subsection of an activity). Fragments have lifecycles, backstack support, and args passing. Kotlin extensions `androidx.fragment:fragment-ktx` provide: `val args by navArgs()` (type-safe args), `viewLifecycleOwner` scope, `Fragment.viewBinding()` (no findViewById). Example: `val viewModel: MyViewModel by viewModels()` auto-injects a ViewModel. Kotlin makes Fragment boilerplate-heavy work clean. Modern Navigation Component (Kotlin-first) simplifies fragment management.
+Fragment is a reusable piece of UI (like a subsection of an activity). Fragments have lifecycles, backstack support, and args passing. Kotlin extensions provide: `val args: MyFragmentArgs by navArgs()` (type-safe args, from `navigation-fragment-ktx`), `viewLifecycleOwner.lifecycleScope` (from `lifecycle-runtime-ktx`), and `by viewModels()` (from `fragment-ktx`). View Binding replaces `findViewById`, but is a build feature, not an extension. Example: `val viewModel: MyViewModel by viewModels()` auto-injects a ViewModel. Kotlin makes Fragment boilerplate-heavy work clean. Modern Navigation Component (Kotlin-first) simplifies fragment management.
 
 ### Q96. Explain shared preferences and how to access them in Kotlin.
 
@@ -2814,7 +2816,7 @@ val html = buildString {
 
 ### Q110. Explain the marker interface pattern in Kotlin DSLs.
 
-Marker interfaces restrict where lambdas can be nested: `@DslMarker annotation class HtmlMarker`. Annotate classes: `@HtmlMarker class Body { ... }`. Now, inside a `Body` lambda, `this` is Body, not Html. Accessing outer scope requires explicit `this@Html`. Prevents accidental nesting errors (e.g., putting a `<div>` in a `<head>`). Example: `html { body { html { } } }` — the inner `html { }` is caught at compile time because `this` is Body, not Html. Safety feature for DSLs.
+Kotlin uses a marker annotation, not an interface, to stop nested lambdas implicitly using an outer receiver: `@DslMarker annotation class HtmlMarker`. Annotate classes: `@HtmlMarker class Body { ... }`. Now, inside a `Body` lambda, `this` is Body, not Html. Accessing outer scope requires explicit `this@Html`. Prevents accidental nesting errors (e.g., putting a `<body>` in a `<head>`). Example: `html { body { body { } } }` — the inner `body { }` is caught at compile time because `body` belongs to Html, and `this` is Body, not Html. Safety feature for DSLs.
 
 ### Q111. Explain infix functions and their use in DSLs.
 
@@ -2822,7 +2824,7 @@ Infix functions: `infix fun String.to(other: String) = Pair(this, other)`. Call 
 
 ### Q139. Explain HTML DSL and its type safety.
 
-HTML builders are type-safe DSLs: `html { body { h1 { +"Hello" } } }` — compiler ensures valid nesting (h1 is valid in body, not vice versa). Implemented with sealed classes and lambdas with receivers: each element type has restricted children. Benefits: invalid HTML is caught at compile time, IDE autocomplete, readable syntax. Example: Kotlin stdlib `html {}` builder or kotlinx.html library. Type safety prevents entire categories of bugs.
+HTML builders are type-safe DSLs: `html { body { h1 { +"Hello" } } }` — compiler ensures valid nesting (h1 is valid in body, not vice versa). Implemented with sealed classes and lambdas with receivers: each element type has restricted children. Benefits: invalid HTML is caught at compile time, IDE autocomplete, readable syntax. Example: the `html {}` builder in the kotlinx.html library. Type safety prevents entire categories of bugs.
 
 ### Q140. Explain SQL DSLs and the Exposed framework.
 
@@ -3151,7 +3153,7 @@ Performance & GC tightens up almost every previous topic. Collections returns he
 
 ### Q120. Explain object allocation and garbage collection in Kotlin.
 
-Kotlin objects are allocated on the heap, garbage collected when unreachable. Collections (List, Map) allocate objects for each entry. Excessive allocation causes GC pressure, pauses. Optimization: reuse objects (e.g., object pools), use primitives (Int vs Integer via autoboxing), avoid intermediate collections (`sequence` instead of `list` chains). Kotlin standard library does this for you (`map { }.filter { }` chains use sequences internally for efficiency in some cases — not always). Profile before optimizing.
+Kotlin objects are allocated on the heap, garbage collected when unreachable. Collections (List, Map) allocate objects for each entry. Excessive allocation causes GC pressure, pauses. Optimization: reuse objects (e.g., object pools), use primitives (Int vs Integer via autoboxing), avoid intermediate collections (`sequence` instead of `list` chains). The standard library does not do this for you: `map { }.filter { }` on a List builds a new list at each step unless you call `asSequence()`. Profile before optimizing.
 
 ### Q121. What are data classes and their performance characteristics?
 
@@ -3226,7 +3228,7 @@ Data classes auto-generate `equals()`, `hashCode()`, `toString()`, `copy()`. Adv
 
 ### Q123. Explain string interning and identity vs equality.
 
-String interning: JVM caches string literals and identical strings. `"hello" === "hello"` is true (same reference). `String("hello") === "hello"` might be false (different object). Equality (`==` calls `equals()`) is safer: `"hello" == String("hello")` is true. Use `==` for comparison; `===` only when you specifically need identity. Interning is an optimization; don't rely on it in code. Kotlin uses `===` rarely (and `==` by default in equals implementations).
+String interning: JVM caches string literals (and strings you call `intern()` on). `"hello" === "hello"` is true (same reference). `String("hello".toCharArray()) === "hello"` is false (different object). Equality (`==` calls `equals()`) is safer: `"hello" == String("hello".toCharArray())` is true. Use `==` for comparison; `===` only when you specifically need identity. Interning is an optimization; don't rely on it in code. Kotlin uses `===` rarely (and `==` by default in equals implementations).
 
 ### Q144. Explain boxing and autoboxing.
 
@@ -3304,7 +3306,7 @@ Weak references don't prevent garbage collection. `val ref = WeakReference(obj)`
 
 ### Q146. Explain soft references.
 
-Soft references are like weak refs but hint to GC: "collect this if you need memory." `SoftReference(obj)` — GC prefers not to collect soft refs (but can if heap is low). Use: resource-intensive caches (images, parsers). More forgiving than weak refs — you get the object if GC hasn't been pressed for memory. Java has no soft ref collections in stdlib; use `java.util.SoftReference` manually. Less common than weak refs but useful for caching large objects.
+Soft references are like weak refs but hint to GC: "collect this if you need memory." `SoftReference(obj)` — GC prefers not to collect soft refs (but can if heap is low). Use: resource-intensive caches (images, parsers). More forgiving than weak refs — you get the object if GC hasn't been pressed for memory. Java has no soft ref collections in stdlib; use `java.lang.ref.SoftReference` manually. Less common than weak refs but useful for caching large objects.
 
 ---
 
@@ -3423,11 +3425,11 @@ Java `void` means "no return value". Kotlin `Unit` is an actual type representin
 
 ### Q132. Explain Kotlin's SAM conversion when calling Java.
 
-Java Single Abstract Method interfaces (like `Runnable`) can be implemented as lambdas in Kotlin (automatic SAM conversion): `thread(Runnable { println("hi") })` simplifies to `thread { println("hi") }`. Works only with one-method interfaces. Kotlin doesn't require SAM for its own interfaces — it has lambdas natively. SAM conversion is a convenience for Java libraries. Can be disabled with `@Suppress("FunctionName")` or `@JvmSuppressWildcards` on the interface.
+Java Single Abstract Method interfaces (like `Runnable`) can be implemented as lambdas in Kotlin (automatic SAM conversion): `Thread(Runnable { println("hi") })` simplifies to `Thread { println("hi") }`. Works only with one-method interfaces. Kotlin doesn't require SAM for its own interfaces — it has lambdas natively. SAM conversion is a convenience for Java libraries. To get the same conversion for a Kotlin interface, declare it as `fun interface`.
 
 ### Q133. What is `@JvmName` and when should you use it?
 
-`@JvmName("altName")` changes the name of a method/property seen from Java. Useful when Kotlin generates a name that Java doesn't like. Example: a Kotlin property `isEmpty` generates a Java method `isEmpty()`, but if you want the Java name to be different, use `@JvmName("empty")`. Less common case: top-level functions in a Kotlin file generate a class `FileKt`; `@JvmName` changes the class name. Use when: interoperability with Java is important, existing Java code expects certain names.
+`@JvmName("altName")` changes the name of a method/property seen from Java. Useful when Kotlin generates a name that Java doesn't like. Example: a Kotlin property `isEmpty` generates a Java method `isEmpty()`, but if you want the Java name to be different, use `@get:JvmName("empty")`. Less common case: top-level functions in a Kotlin file generate a class `FileKt`; `@file:JvmName("Utils")` at the top of the file changes the class name. Use when: interoperability with Java is important, existing Java code expects certain names.
 
 ---
 
@@ -3692,7 +3694,7 @@ Decorator pattern: wrap an object to add behavior. Example: `class LoggedReposit
 
 ### Q166. Explain the use of `crossinline` in inline functions.
 
-`crossinline` allows a lambda parameter to be passed to nested functions without being inlined itself. Example: `inline fun retry(block: crossinline () -> Unit) { ... thread { block() } ... }` — `block` is not inlined (can't inline across thread boundary), but the `retry` function is still inline. Used when: inline function calls other inline functions, and the lambda can't be inlined in the nested context. Rare but necessary for correctness.
+`crossinline` marks a lambda parameter that is still inlined but may not use non-local returns. Example: `inline fun retry(crossinline block: () -> Unit) { ... thread { block() } ... }` — `block` is inlined into the thread's lambda, but it can't `return` from the function that called `retry`, because it runs on another thread. Used when: an inline function calls its lambda from a nested lambda or object rather than directly in its own body. Rare but necessary for correctness.
 
 ### Q167. Explain the NoSuchElementException and how to avoid it.
 
