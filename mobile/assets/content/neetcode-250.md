@@ -2455,7 +2455,7 @@ def sortColors(nums):
 </svg>
 ```
 
-**Edge cases.** A single element makes the loop body run at most once and changes nothing. An already-sorted array still performs the swaps, which are self-swaps at the boundaries and harmless. An array of all `2`s decrements `high` down to `i` without ever advancing `i`, which is exactly why the `2` branch must not move the scanner.
+**Edge cases.** A single element makes the loop body run at most once and changes nothing. An already-sorted array still performs the swaps, which only exchange equal values or an element with itself and are harmless. An array of all `2`s decrements `high` down to `i` without ever advancing `i`, which is exactly why the `2` branch must not move the scanner.
 
 #### Python
 
@@ -5182,7 +5182,7 @@ def isPalindrome(s):
 </svg>
 ```
 
-**Edge cases.** A string with no alphanumeric characters at all, such as `" "` or `",."`, is a palindrome; the `l < r` guards return true without ever running a comparison. An odd number of kept characters leaves a middle one that is never compared against anything, which is correct. Digits count as alphanumeric, so `"0P"` is false.
+**Edge cases.** A string with no alphanumeric characters at all, such as `" "` or `",."`, is a palindrome; the `l < r` guards stop the pointers in bounds, so at most one character is compared with itself and the result is true. An odd number of kept characters leaves a middle one that is never compared against anything, which is correct. Digits count as alphanumeric, so `"0P"` is false.
 
 #### Python
 
@@ -6030,7 +6030,7 @@ def removeDuplicates(nums):
 
 **Wasteful because.** `x not in uniq` is a linear scan of every distinct value found so far, so the cost is `O(n * k)`, quadratic when the input is mostly distinct. That scan is searching for something sorting has already placed next door: the only element that can equal `x` is the previous one. It also allocates `uniq`, violating the `O(1)` bound, and touches each survivor twice, once to collect and once to write back.
 
-**Optimal.** Set `k = 1`, since the first element always survives. Sweep `i` from 1 to the end. If `nums[i]` differs from `nums[k-1]`, the last value written, then `nums[i]` starts a new run, so write it at `nums[k]` and advance `k`. Comparing against `nums[k-1]` rather than `nums[i-1]` is the detail worth stating: after writes have happened `nums[i-1]` may hold a value that was moved there, whereas `nums[k-1]` is by definition the most recent survivor. Since `k <= i` always, a write never lands on an unread element.
+**Optimal.** Set `k = 1`, since the first element always survives. Sweep `i` from 1 to the end. If `nums[i]` differs from `nums[k-1]`, the last value written, then `nums[i]` starts a new run, so write it at `nums[k]` and advance `k`. Comparing against `nums[k-1]` rather than `nums[i-1]` is the detail worth stating: both give the same answer on sorted input, but `nums[k-1]` is by definition the most recent survivor, so the test says exactly what it means. Since `k <= i` always, a write never lands on an unread element.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 324" role="img" aria-label="Sorted array 1 1 2 2 3; new values are written at slot k" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -7032,7 +7032,7 @@ def rotate(nums, k):
 
 **Wasteful because.** Every element is moved `k` times to end up `k` places along, when its final index was computable in one arithmetic step. With `n` and `k` both at `10^5` that is `10^10` writes, hours of work for an answer that needs `10^5`. The `k % n` reduction at the top already concedes the point: the code knows the rotation is cyclic, then proceeds to simulate every intermediate state anyway.
 
-**Optimal.** Reduce `k` modulo `n` first, so a `k` larger than the array costs nothing. Reverse the entire array: the block that should end up in front is now in front, but both blocks are internally backwards. Reverse the first `k` elements to repair one block and the remaining `n - k` to repair the other. Three linear passes, `2n` swaps in total, no allocation. The rotation could also be done as a set of cyclic permutations driven by `gcd(n, k)`, which touches each element once, but the reversal version is far easier to get right under interview pressure and has better cache behaviour.
+**Optimal.** Reduce `k` modulo `n` first, so a `k` larger than the array costs nothing. Reverse the entire array: the block that should end up in front is now in front, but both blocks are internally backwards. Reverse the first `k` elements to repair one block and the remaining `n - k` to repair the other. Three linear passes, about `n` swaps in total, no allocation. The rotation could also be done as a set of cyclic permutations driven by `gcd(n, k)`, which touches each element once, but the reversal version is far easier to get right under interview pressure and has better cache behaviour.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="The array 1 to 7 rotated by 3 using three reversals" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -10594,6 +10594,8 @@ Constraints:
 **Brute force.** Two queues. Push to the back of `a`, and on `pop` drain everything except the last element into `b`, take the last, then swap the roles. Implement `top` as a `pop` followed by a `push`.
 
 ```python
+from collections import deque
+
 class MyStack:
     def __init__(self):
         self.a = deque()
@@ -10665,6 +10667,8 @@ class MyStack:
 `deque` gives `append` and `popleft` in `O(1)`. `self.q[0]` is a front peek, which a real queue exposes, so the restriction is honoured.
 
 ```python
+from collections import deque
+
 class MyStack:
     def __init__(self):
         self.q = deque()
@@ -13305,6 +13309,8 @@ class FreqStack:
 `defaultdict` removes the initialisation branches. Note the group stack is keyed by the frequency a push *reached*, which is why `self.freq[val]` is incremented before the append.
 
 ```python
+from collections import defaultdict
+
 class FreqStack:
     def __init__(self):
         self.freq = defaultdict(int)
@@ -13514,7 +13520,7 @@ def largestRectangleArea(heights):
 
 **Wasteful because.** The double loop rediscovers, once per left edge, the same fact about each bar: where the first strictly shorter bar to its left and right sits. Those two boundaries are properties of the bar alone, not of the pair, so computing them `n` times is the whole overhead.
 
-**Optimal.** Score each bar once, as the shortest bar in its own rectangle. Push bars while heights rise, keeping the stack in increasing height order. When a shorter bar arrives at index `i`, every taller entry has just met its right boundary, so pop it and score `height * (i - start)`. The incoming bar inherits the `start` of the last entry it evicted, because it can stretch back over everything shorter-than-it just removed. Entries surviving the loop never met a shorter bar on the right, so a second pass scores them out to `n`. Each index is pushed and popped at most once, which is why the nested-looking `while` still totals `O(n)`.
+**Optimal.** Score each bar once, as the shortest bar in its own rectangle. Push bars while heights rise, keeping the stack in increasing height order. When a shorter bar arrives at index `i`, every taller entry has just met its right boundary, so pop it and score `height * (i - start)`. The incoming bar inherits the `start` of the last entry it evicted, because it can stretch back over everything taller it just removed. Entries surviving the loop never met a shorter bar on the right, so a second pass scores them out to `n`. Each index is pushed and popped at most once, which is why the nested-looking `while` still totals `O(n)`.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-label="Histogram with the best rectangle, and the pops that score bars 6 and 5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -13735,7 +13741,7 @@ def search(nums, target):
 
 **Wasteful because.** Each comparison throws away everything it just learned. In sorted data, `nums[i] < target` rules out index `i` *and every index left of it* in one shot; the scan uses that comparison to eliminate exactly one candidate.
 
-**Optimal.** Keep `[l, r]` as the closed range that could still hold the target. Compare `nums[m]` at the middle: equal ends it, less means the target sits strictly right of `m` so `l = m + 1`, greater means `r = m - 1`. Every iteration halves the range, so the loop runs at most `ceil(log2 n)` times. The condition is `l <= r`, not `l < r`, because a one-element range is still a live candidate and `<` would skip it. Compute the midpoint as `l + (r - l) // 2` rather than `(l + r) // 2`: in a fixed-width integer language `l + r` can overflow when both indices are large and perfectly valid, whereas `r - l` is bounded by the array length and cannot. Python integers are arbitrary precision so both forms are safe here, but the subtraction form is the habit worth carrying, and it is what the Java, Rust, Go and C++ versions below use.
+**Optimal.** Keep `[l, r]` as the closed range that could still hold the target. Compare `nums[m]` at the middle: equal ends it, less means the target sits strictly right of `m` so `l = m + 1`, greater means `r = m - 1`. Every iteration halves the range, so the loop runs at most `floor(log2 n) + 1` times. The condition is `l <= r`, not `l < r`, because a one-element range is still a live candidate and `<` would skip it. Compute the midpoint as `l + (r - l) // 2` rather than `(l + r) // 2`: in a fixed-width integer language `l + r` can overflow when both indices are large and perfectly valid, whereas `r - l` is bounded by the array length and cannot. Python integers are arbitrary precision so both forms are safe here, but the subtraction form is the habit worth carrying, and it is what the Java, Rust, Go and C++ versions below use.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 158" role="img" aria-label="The live range of a sorted array after each probe" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -13916,7 +13922,7 @@ def searchInsert(nums, target):
 
 **Wasteful because.** Each comparison eliminates precisely one candidate position even though the array is sorted. Knowing `nums[500] > target` in a 10,000 element array already rules out all 9,500 positions above it, and the scan throws that away and asks about index 501 next. Sortedness is information the linear walk pays for and never spends.
 
-**Optimal.** Treat the array as a boolean sequence: `false` while `nums[i] < target`, then `true` forever after. That sequence has exactly one flip point, and the flip point is the answer. Search it with `lo = 0`, `hi = n`, and the invariant that the flip lies in `[lo, hi]`. When `nums[mid] < target` the flip is strictly above `mid`, so `lo = mid + 1`; otherwise `mid` itself may be the flip, so `hi = mid`, never `mid - 1`. The range shrinks every iteration because `mid < hi` always holds, so it terminates in `log2(n)` steps. Initialising `hi` to `n` rather than `n - 1` is what makes the past-the-end answer representable.
+**Optimal.** Treat the array as a boolean sequence: `false` while `nums[i] < target`, then `true` forever after. That sequence has exactly one flip point, and the flip point is the answer. Search it with `lo = 0`, `hi = n`, and the invariant that the flip lies in `[lo, hi]`. When `nums[mid] < target` the flip is strictly above `mid`, so `lo = mid + 1`; otherwise `mid` itself may be the flip, so `hi = mid`, never `mid - 1`. The range shrinks every iteration because `mid < hi` always holds, so it terminates in at most `floor(log2 n) + 1` steps. Initialising `hi` to `n` rather than `n - 1` is what makes the past-the-end answer representable.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190" role="img" aria-label="Binary search for the first position whose value is at least the target" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -14075,7 +14081,7 @@ def guessNumber(n, pick):
 
 **Wasteful because.** It uses one bit of the oracle's answer when the oracle offers two. Every "too low" reply on guess `k` proves the pick lies in `[k+1, n]`, discarding everything at or below `k`, and the scan discards exactly one value instead. With `n` near `2^31` that is two billion calls against the 31 a halving search needs.
 
-**Optimal.** Hold a candidate window `[lo, hi]` guaranteed to contain the pick. Guess its midpoint. A reply of `-1` means the guess was too high, so the pick is in `[lo, mid - 1]`; a reply of `1` means too low, so `[mid + 1, hi]`; `0` ends it. Each reply halves the window, so the pick is found after at most `ceil(log2(n))` guesses. Note the sign convention is inverted from the intuitive reading: `guess(num) == -1` means *your guess* was too high, so it is the branch that lowers `hi`. Getting that backwards is the standard way to fail this one, and it will not show up on `n = 1`.
+**Optimal.** Hold a candidate window `[lo, hi]` guaranteed to contain the pick. Guess its midpoint. A reply of `-1` means the guess was too high, so the pick is in `[lo, mid - 1]`; a reply of `1` means too low, so `[mid + 1, hi]`; `0` ends it. Each reply halves the window, so the pick is found after at most `floor(log2(n)) + 1` guesses. Note the sign convention is inverted from the intuitive reading: `guess(num) == -1` means *your guess* was too high, so it is the branch that lowers `hi`. Getting that backwards is the standard way to fail this one, and it will not show up on `n = 1`.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="The window of candidate numbers after each guess" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -16705,7 +16711,7 @@ def findInMountainArray(target, arr):
 
 **Wasteful because.** It performs up to `10^4` reads where 100 are allowed, and it earns nothing from the mountain shape. Every comparison against a non-matching element on the ascending slope already proves whether the target lies before or after it, and the scan uses that only to step one position forward.
 
-**Optimal.** Find the peak first, since neither slope is identifiable without it. The predicate `arr[mid] < arr[mid + 1]` is true on the way up and false on the way down, flipping exactly once, so the standard boundary search over `[0, n - 2]` lands on the peak index. Then binary search `[0, peak]` ascending in the usual direction. If the target is there, that index is automatically the smallest, because ascending indices come first, which is why the order of the two searches is not arbitrary. Only on a miss search `[peak, n - 1]` with the comparison reversed, since that half is descending. Three searches, each `O(log n)`, so around 42 reads at the upper bound.
+**Optimal.** Find the peak first, since neither slope is identifiable without it. The predicate `arr[mid] < arr[mid + 1]` is true on the way up and false on the way down, flipping exactly once, so the standard boundary search over `[0, n - 2]` lands on the peak index. Then binary search `[0, peak]` ascending in the usual direction. If the target is there, that index is automatically the smallest, because ascending indices come first, which is why the order of the two searches is not arbitrary. Only on a miss search `[peak, n - 1]` with the comparison reversed, since that half is descending. Three searches, each `O(log n)`, so around 40 steps and at most 80 reads at the upper bound.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A mountain array, the search for its peak, then a search of the rising side" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -18735,7 +18741,7 @@ def findDuplicate(nums):
 
 **Wasteful because.** For each `i` the inner loop re-walks the entire suffix to ask "does this value appear again?", so the same suffix is traversed `n` times. A hash set answers that question in one pass instead, but it buys the speedup with `O(n)` space, which the problem has already ruled out.
 
-**Optimal.** Follow the pointers instead of comparing values. Start both cursors at `nums[0]` and advance `slow` by one hop and `fast` by two until they meet, which they must, because the walk is confined to a finite set and index 0 is never a target: values are at least 1, so nothing points back to the start, and the cycle entrance therefore sits strictly inside. Phase 2 resets one cursor to `nums[0]` and advances both one hop at a time; the distance from the start to the entrance equals the distance from the meeting point to the entrance, so they collide exactly at the entrance, and that index is the repeated value. Nothing is written, so the no-modify rule holds. If the cycle argument deserts you under pressure, binary search on the *value* (count how many entries are `<= mid`) is a safe `O(n log n)` fallback obeying both constraints.
+**Optimal.** Follow the pointers instead of comparing values. Start both cursors at `nums[0]` and advance `slow` by one hop and `fast` by two until they meet, which they must, because the walk is confined to a finite set and index 0 is never a target: values are at least 1, so nothing points back to the start, and the cycle entrance therefore sits strictly inside. Phase 2 resets one cursor to `nums[0]` and advances both one hop at a time; the distance from the start to the entrance equals the distance from the meeting point to the entrance plus some whole laps of the cycle, so they collide exactly at the entrance, and that index is the repeated value. Nothing is written, so the no-modify rule holds. If the cycle argument deserts you under pressure, binary search on the *value* (count how many entries are `<= mid`) is a safe `O(n log n)` fallback obeying both constraints.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" role="img" aria-label="Array values followed as pointers make a loop whose entrance is the duplicate" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -19982,6 +19988,8 @@ class LFUCache:
 `OrderedDict` gives insertion-ordered buckets, so `popitem(last=False)` is the LRU tie-break for free. `minfreq` jumps to `c + 1` only when promoting the last key out of the minimum bucket, and resets to 1 on every insert.
 
 ```python
+from collections import defaultdict
+
 class LFUCache:
     def __init__(self, capacity):
         self.cap = capacity
@@ -24021,6 +24029,8 @@ Constraints:
 **Brute force.** Ask whether the region is uniform before splitting it, by looking at every cell in it.
 
 ```python
+from collections import deque
+
 def construct(grid):
     def uniform(r, c, size):
         vals = {grid[i][j]
@@ -24139,6 +24149,8 @@ def serialize(node):
 `serialize` is here only so the examples can be printed; the judge does that for you. The merge test reads `k.isLeaf` first, so `k.val` is only compared on nodes where it means something.
 
 ```python
+from collections import deque
+
 class Node:
     def __init__(self, val, isLeaf, topLeft=None, topRight=None,
                  bottomLeft=None, bottomRight=None):
@@ -25280,7 +25292,7 @@ def rob(root):
 
 `O(2^n)` time in the worst case, `O(h)` space.
 
-**Wasteful because.** Every subtree is solved from scratch once per branch that reaches it, and grandchildren are reached from two directions: the `take` branch calls `rob` on all four grandchildren, and the `skip` branch calls `rob` on both children, which call `rob` on the same four grandchildren again. On a complete tree the number of calls follows `T(n) = 2T(n/2) + 4T(n/4)`, which is exponential, so a 30-node tree already stalls while an `O(n)` pass would finish in microseconds.
+**Wasteful because.** Every subtree is solved from scratch once per branch that reaches it, and grandchildren are reached from two directions: the `take` branch calls `rob` on all four grandchildren, and the `skip` branch calls `rob` on both children, which call `rob` on the same four grandchildren again. On a complete tree the number of calls follows `T(n) = 2T(n/2) + 4T(n/4)`, roughly `O(n^1.7)`, and on a path-shaped tree it is exponential, so a 30-node path already takes about 7 million calls while an `O(n)` pass would finish in microseconds.
 
 **Optimal.** The duplication comes from asking a subtree the same question twice, so answer both questions in a single visit and hand back both numbers. Return a pair from each node: `rob` is `node.val` plus the two children's `skip` values, because taking the node forbids taking either child, and `skip` is the sum of `max(rob, skip)` over both children, because declining the node leaves each child free to do whatever it likes. The answer is `max` of the root's pair. Each node is visited once and does constant work, so it is one clean `O(n)` postorder pass with no memo table and no hashing.
 
@@ -27868,6 +27880,8 @@ def getOrder(tasks):
 `heapq` is a min-heap, so the natural `(processingTime, index)` tuple gives both the primary key and the tie-break for free. The `while` push loop drains every arrival that the clock has passed.
 
 ```python
+import heapq
+
 def getOrder(tasks):
     order = sorted(range(len(tasks)), key=lambda i: tasks[i][0])
     res, ready = [], []
@@ -28144,6 +28158,9 @@ def reorganizeString(s):
 `heapq` is a min-heap, so counts are stored negated. `prev` is pushed back only after the next pop, which is the mechanism that stops a letter repeating.
 
 ```python
+import heapq
+from collections import Counter
+
 def reorganizeString(s):
     n = len(s)
     counts = Counter(s)
@@ -28406,6 +28423,8 @@ Roughly `O(3^n)` time. Fine for the examples, hopeless at `a = b = c = 100`.
 The `break` when the guard fires and the heap is empty is what makes the result maximal rather than merely legal; every other path appends exactly one character.
 
 ```python
+import heapq
+
 def longestDiverseString(a, b, c):
     heap = []
     for cnt, ch in ((a, "a"), (b, "b"), (c, "c")):
@@ -28668,6 +28687,8 @@ def carPooling(trips, capacity):
 The pop loop uses `<=` rather than `<`, which is what lets a drop-off at kilometre 5 free seats for a boarding at kilometre 5.
 
 ```python
+import heapq
+
 def carPooling(trips, capacity):
     trips.sort(key=lambda t: t[1])
     onboard = 0
@@ -29188,6 +29209,8 @@ def findMaximizedCapital(k, w, profits, capital):
 `heapq` is a min-heap, so profits are pushed negated and `w -= heapq.heappop(heap)` adds the true value back. The `break` is what makes `k > n` safe.
 
 ```python
+import heapq
+
 def findMaximizedCapital(k, w, profits, capital):
     idx = sorted(range(len(profits)), key=lambda i: capital[i])
     heap = []
@@ -30303,7 +30326,7 @@ def combine(n, k):
 
 #### Python
 
-`path[:]` copies at the emit point; appending `path` itself would store `k` references to one buffer that the backtracking then empties.
+`path[:]` copies at the emit point; appending `path` itself would store `C(n, k)` references to one buffer that the backtracking then empties.
 
 ```python
 def combine(n, k):
@@ -30925,7 +30948,7 @@ def permuteUnique(nums):
 
 **Wasteful because.** With `k` copies of a value, every distinct arrangement is produced `k!` times before being collapsed. An array of eight identical values generates 40320 tuples to keep one. The duplicates are not discovered late by accident, they are guaranteed by the branching, so filtering the output is fixing the symptom.
 
-**Optimal.** Sort `nums` so equal values are adjacent. At each recursion level, walk the indices and skip index `i` if it is already used, or if `nums[i] == nums[i - 1]` and index `i - 1` is *not* used at this moment. The second clause is the whole trick. Among a run of equal values, it permits taking them only in increasing index order, because taking `i` before `i - 1` is exactly the state where `i - 1` is free. So each multiset of choices is realised by one canonical index assignment and the subtree is entered once. Note the condition is `not used[i - 1]`, not `used[i - 1]`: the inverted form prunes correct branches and loses answers.
+**Optimal.** Sort `nums` so equal values are adjacent. At each recursion level, walk the indices and skip index `i` if it is already used, or if `nums[i] == nums[i - 1]` and index `i - 1` is *not* used at this moment. The second clause is the whole trick. Among a run of equal values, it permits taking them only in increasing index order, because taking `i` before `i - 1` is exactly the state where `i - 1` is free. So each multiset of choices is realised by one canonical index assignment and the subtree is entered once. Note the condition is `not used[i - 1]`, not `used[i - 1]`: the inverted form takes equal values in decreasing index order, which still finds every answer but notices dead branches later.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The search tree for 1, 1, 2, where the second 1 is skipped while the first is unused" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -35632,7 +35655,7 @@ Input: grid = [[0,0,1,0,0,0,0,1,0,0,0,0,0],
   [0,0,0,0,0,0,0,1,1,1,0,0,0],
   [0,0,0,0,0,0,0,1,1,0,0,0,0]]
 Output: 6
-Explanation: the six-cell island sits in rows 3-4, columns 4-5.
+Explanation: the six-cell island sits in rows 3-5, columns 8-10.
 
 Input: grid = [[0,0,0,0,0,0,0,0]]
 Output: 0
@@ -36172,6 +36195,8 @@ Constraints:
 **Brute force.** Run a separate BFS from each gate and keep the smallest distance written into each room.
 
 ```python
+from collections import deque
+
 def wallsAndGates(rooms):
     rows, cols = len(rooms), len(rooms[0])
     for gr in range(rows):
@@ -37485,6 +37510,8 @@ Constraints:
 **Brute force.** Materialise the whole 10,000-node graph, then BFS it.
 
 ```python
+from collections import deque
+
 def openLock(deadends, target):
     dead = set(deadends)
     graph = {}
@@ -37808,7 +37835,7 @@ def canFinish(numCourses, prerequisites):
 
 **Wasteful because.** Every sweep re-filters the whole prerequisite list for every unfinished course, re-answering "are all of `c`'s prerequisites done?" from scratch. Only the courses finished in the previous sweep can have changed any of those answers, and the sweep ignores that.
 
-**Optimal.** Ask the question once per edge instead. Build the adjacency list `a -> its prerequisites`, then run one DFS per course. The `visiting` set holds the courses on the current recursion path, so hitting a member of it means the path came back to itself: a cycle, return false. On the way out a course is removed from `visiting` and its adjacency list is cleared, which memoises "this course is verified safe" so a later DFS short-circuits on the empty list instead of re-descending. Every edge is therefore walked at most once. Kahn's BFS with in-degree counting is the equally good alternative, and it wins when you also want the order itself, which is exactly problem #91.
+**Optimal.** Ask the question once per edge instead. Build the adjacency list `a -> its prerequisites`, then run one DFS per course. The `visiting` set holds the courses on the current recursion path, so hitting a member of it means the path came back to itself: a cycle, return false. On the way out a course is removed from `visiting` and its adjacency list is cleared, which memoises "this course is verified safe" so a later DFS short-circuits on the empty list instead of re-descending. Every edge is therefore walked at most once. Kahn's BFS with in-degree counting is the equally good alternative, and it wins when you also want the order itself, which is exactly problem #155.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="A graph of five courses and the visiting set as the DFS descends until it meets course 1 again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -38172,7 +38199,7 @@ def findOrder(numCourses, prerequisites):
 
 #### Java
 
-`ArrayDeque` is the go-to FIFO queue; `offer`/`poll` beat the synchronized legacy `Stack`/`LinkedList`. Comparing `res.size() == numCourses` distinguishes a complete topological order from an early stop at a cycle.
+`ArrayDeque` is the go-to FIFO queue; `offer`/`poll` beat the synchronized legacy `Stack` and the node-per-element `LinkedList`. Comparing `res.size() == numCourses` distinguishes a complete topological order from an early stop at a cycle.
 
 ```java
 import java.util.*;
@@ -38330,7 +38357,7 @@ Constraints:
 #### Recognition
 **Signals.** "Connected and acyclic" is the definition of a tree, and the two halves pull opposite ways: connectivity wants enough edges, acyclicity wants few enough. The standard identity collapses them, since a graph on `n` nodes is a tree exactly when it has `n-1` edges and no cycle; either of those plus one more implies the third. Edges again arrive as a flat list, and "does this edge join two nodes that were already joined" is the disjoint-set query stated verbatim. **Therefore.** Reject at once unless `len(edges) == n-1`, then union every edge and fail on the first edge whose endpoints already share a root. Surviving all `n-1` edges means acyclic, and acyclic with `n-1` edges means connected. **Not cycle-detecting DFS with a parent pointer**, which is the same `O(n + E)` but leaves you two invariants to get right instead of one: it says nothing about the nodes it never reached, so it still needs a second pass confirming all `n` were visited.
 
-- **Use:** Union-Find (no cycle + connected). **O(n α(n))** time, **O(n)** space.
+- **Use:** Union-Find (no cycle + connected). **O(n log n)** time, **O(n)** space.
 
 #### Explanation
 **Brute force.** Add the edges one at a time, and before each one search the graph built so far to see whether the two endpoints are already connected.
@@ -38607,6 +38634,8 @@ Constraints:
 **Brute force.** Traverse from `u` for every query.
 
 ```python
+from collections import defaultdict, deque
+
 def checkIfPrerequisite(numCourses, prerequisites, queries):
     adj = defaultdict(list)
     for a, b in prerequisites:
@@ -38914,7 +38943,7 @@ Constraints:
 #### Recognition
 **Signals.** The input is already a graph, handed over as `n` plus a flat edge list, and the question is a pure connectivity count with no path, distance or ordering attached. Edges arriving unordered rather than as adjacency lists is the shape a disjoint-set forest consumes directly: start with `n` singleton components, and every edge either merges two of them or tells you nothing new. **Therefore.** Keep a parent array with path compression and union by rank, process each edge once, and subtract the number of successful merges from `n`. **Not recursive DFS over an adjacency list**, which is the same `O(V + E)` but has to materialise the edge list into a map of neighbour lists first and then recurses as deep as the longest path: a 2000-node chain overruns Python's default 1000-frame limit, while the disjoint-set version never recurses at all.
 
-- **Use:** Union-Find. **O(n α(n))** time, **O(n)** space.
+- **Use:** Union-Find. **O(n + E α(n))** time, **O(n)** space.
 
 #### Explanation
 **Brute force.** Give every node its own label, then sweep the edge list repeatedly, pushing the smaller label across each edge, until a full sweep changes nothing.
@@ -39533,7 +39562,7 @@ def accountsMerge(accounts):
 
 **Wasteful because.** Every successful merge restarts the whole `O(n^2)` sweep, because a fresh union can create a new overlap anywhere in the list. A chain of 1,000 accounts each sharing one email with the next collapses one link at a time, so the outer loop runs 1,000 times over a list that is still hundreds of entries long, and each comparison intersects two sets. The transitivity that makes the problem interesting is exactly what makes this shape quadratic to converge.
 
-**Optimal.** Walk the accounts once, keeping a map from email to the index of the first account that claimed it. When an email is seen again, union the current account with that first owner. Union-find handles transitivity for free: the chain case does 999 near-constant unions instead of 999 full sweeps. Afterwards, bucket every email under `find(owner[email])`, sort each bucket, and prefix the name taken from any member of the group, since all members of a real group carry the same name. The `log` in the bound is the sort, not the union-find; with path compression and union by size the merging itself is effectively linear.
+**Optimal.** Walk the accounts once, keeping a map from email to the index of the first account that claimed it. When an email is seen again, union the current account with that first owner. Union-find handles transitivity for free: the chain case does 999 near-constant unions instead of 999 full sweeps. Afterwards, bucket every email under `find(owner[email])`, sort each bucket, and prefix the name taken from any member of the group, since all members of a real group carry the same name. The `log` in the bound is the sort, not the union-find; with path compression alone the merging itself costs no more than that sort.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Three accounts linked to the emails they list, with account 1 joined to account 0 through a shared email" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -39585,6 +39614,8 @@ def accountsMerge(accounts):
 Union-find over account indices rather than email strings keeps `parent` a plain list of ints; `owner` maps each email to the first account index that claimed it, which is both the union partner and, later, the bucket key.
 
 ```python
+from collections import defaultdict
+
 def accountsMerge(accounts):
     parent = list(range(len(accounts)))
 
@@ -39819,12 +39850,14 @@ Constraints:
 #### Recognition
 **Signals.** Ratios compose along a chain: if `a/b = 2` and `b/c = 3` then `a/c = 6`, which is a weighted path product, not a sum. That makes the equations a graph whose edges carry multiplicative weights and whose reverse edge carries the reciprocal, and a query is "is there a path, and what does it multiply to". Because ratios are consistent by assumption, every path between two variables gives the same product, so any path will do. **Therefore.** Union the variables into components and store, for each variable, its ratio to the component's root; a query is then one division of two stored weights. **Not Floyd-Warshall**, correct and easy at these bounds, but `O(V^3)` where union-find is near linear. **Not a fresh DFS per query**, which rewalks the same components.
 
-- **Use:** Weighted union-find, ratio to the component root. **O((E + Q) a(V))** time, **O(V)** space.
+- **Use:** Weighted union-find, ratio to the component root. **O((E + Q) log V)** time, **O(V)** space.
 
 #### Explanation
 **Brute force.** Build an adjacency map with reciprocal reverse edges, then search for a path per query.
 
 ```python
+from collections import defaultdict
+
 def calcEquation(equations, values, queries):
     g = defaultdict(dict)
     for (a, b), v in zip(equations, values):
@@ -40190,6 +40223,8 @@ Constraints:
 **Brute force.** BFS from each node and keep the ones whose farthest distance is smallest.
 
 ```python
+from collections import deque
+
 def findMinHeightTrees(n, edges):
     adj = [[] for _ in range(n)]
     for a, b in edges:
@@ -40860,6 +40895,8 @@ Exponential time, `O(mn)` space for the stack.
 `heapq` stores `(effort, r, c)` so tuple ordering does the comparison; the stale-entry guard `if d > dist[r][c]: continue` is what makes lazy deletion safe without a decrease-key operation.
 
 ```python
+import heapq
+
 def minimumEffortPath(heights):
     rows, cols = len(heights), len(heights[0])
     dist = [[float("inf")] * cols for _ in range(rows)]
@@ -41108,7 +41145,7 @@ def networkDelayTime(times, n, k):
     return max(best.values()) if len(best) == n else -1
 ```
 
-`O(V*E)` time, `O(V)` space.
+Exponential time in the worst case, `O(V)` space.
 
 **Wasteful because.** Every recursive step rescans the entire `times` list just to find the edges leaving `u`, and a node is re-expanded together with its whole downstream subgraph each time a cheaper route into it turns up. The same suffix of the graph gets walked again and again.
 
@@ -41609,7 +41646,7 @@ Given an array of points on a 2-D plane, return the minimum cost to connect all 
 ```text
 Input: points = [[0,0],[2,2],[3,10],[5,2],[7,0]]
 Output: 20
-Explanation: 4 + 4 + 4 + 8 links all five points.
+Explanation: 4 + 3 + 4 + 9 links all five points.
 
 Input: points = [[3,12],[-2,5],[-4,1]]
 Output: 18
@@ -41963,7 +42000,7 @@ def swimInWater(grid):
 </svg>
 ```
 
-**Edge cases.** `n == 1` returns `grid[0][0]`, which the distinctness constraint pins at 0. The answer is never below `grid[n-1][n-1]`, since you must stand on it. Elevations are distinct, so heap keys never tie. A cell can be pushed with a bottleneck higher than its own elevation, which is the whole point.
+**Edge cases.** `n == 1` returns `grid[0][0]`, which the distinctness constraint pins at 0. The answer is never below `grid[n-1][n-1]`, since you must stand on it. Heap keys can tie even though elevations are distinct, since a key is the route's maximum, and either order is safe. A cell can be pushed with a bottleneck higher than its own elevation, which is the whole point.
 
 #### Python
 
@@ -43295,6 +43332,8 @@ def buildMatrix(k, rowConditions, colConditions):
 One `topo` helper serves both axes, returning `None` on a cycle so the caller does a single `is None` check rather than comparing lengths twice. Adjacency arrays are sized `k + 1` so the values stay 1-indexed throughout.
 
 ```python
+from collections import deque
+
 def buildMatrix(k, rowConditions, colConditions):
     def topo(conds):
         adj = [[] for _ in range(k + 1)]
@@ -43935,7 +43974,7 @@ class Solution {
 
 #### Rust
 
-Explicit temp `c` because Rust can't tuple-swap two `let mut` variables in one expression. `1..n` for `n-1` iterations.
+Explicit temp `c` for the swap; since Rust 1.59 a destructuring assignment, `(a, b) = (b, a + b)`, also works. `1..n` for `n-1` iterations.
 
 ```rust
 fn climb_stairs(n: i32) -> i32 {
@@ -44395,7 +44434,7 @@ Constraints:
 ```
 
 #### Recognition
-**Signals.** "Maximum amount" plus "without robbing two adjacent houses" is one binary decision per index, take it or leave it, under a constraint that reaches back exactly one position. That reach is the whole design: once you are standing at house `i`, the only thing the future needs to know about the past is the best total achievable, so the state is the index alone. **Therefore.** Let `best[i]` be the most you can take from the first `i` houses; then `best[i] = max(best[i-1], best[i-2] + nums[i])`, and only the last two values are ever read. **Not greedy**, in either of its plausible forms: robbing alternate houses gets 3 on `[2,1,1,2]` where 4 is available from indices 0 and 3, and repeatedly taking the richest house and deleting its neighbours gets 3 on `[2,3,2]` where 4 is available. **Not a two-state DP over (index, was the previous house robbed)**, which is correct but carries a bit that `best[i-2]` already encodes: reading from two back *is* the guarantee that `i-1` was skipped.
+**Signals.** "Maximum amount" plus "without robbing two adjacent houses" is one binary decision per index, take it or leave it, under a constraint that reaches back exactly one position. That reach is the whole design: once you are standing at house `i`, the only thing the future needs to know about the past is the best total achievable, so the state is the index alone. **Therefore.** Let `best[i]` be the most you can take from the first `i` houses; then `best[i] = max(best[i-1], best[i-2] + nums[i-1])`, and only the last two values are ever read. **Not greedy**, in either of its plausible forms: robbing alternate houses gets 3 on `[2,1,1,2]` where 4 is available from indices 0 and 3, and repeatedly taking the richest house and deleting its neighbours gets 3 on `[2,3,2]` where 4 is available. **Not a two-state DP over (index, was the previous house robbed)**, which is correct but carries a bit that `best[i-2]` already encodes: reading from two back *is* the guarantee that `i-1` was skipped.
 
 - **Use:** DP (rolling variables). **O(n)** time, **O(1)** space.
 
@@ -44418,7 +44457,7 @@ def rob(nums):
 
 **Wasteful because.** `go(i + 2)` is evaluated once by the take branch at `i` and again by the skip branch at `i + 1`, and the same collision repeats at every depth. Both callers are asking the identical question, "what is the best haul from house `i + 2` onward", and the answer does not depend on which of them asked.
 
-**Optimal.** Answer it once. `best[i]` is the maximum from the first `i` houses, and house `i-1` is either robbed or not: if it is, you add `nums[i-1]` to `best[i-2]`, and if it is not, you inherit `best[i-1]`. Those two cases are exhaustive, so `best[i] = max(best[i-1], best[i-2] + nums[i-1])` with `best[0] = best[1] = 0` when the array is read left to right. Conceptually that is a 1-D table of `n+1` cells at `O(n)` space, but each cell reads only the two before it, so the shipped code keeps just `prev` and `curr` and rolls them forward, giving `O(1)`. The order matters: `prev` must be updated to the *old* `curr`, which is why Python's tuple swap and the explicit `next` temp elsewhere both compute the new value before either variable moves.
+**Optimal.** Answer it once. `best[i]` is the maximum from the first `i` houses, and house `i-1` is either robbed or not: if it is, you add `nums[i-1]` to `best[i-2]`, and if it is not, you inherit `best[i-1]`. Those two cases are exhaustive, so `best[i] = max(best[i-1], best[i-2] + nums[i-1])` with `best[0] = 0` and `best[1] = nums[0]` when the array is read left to right. Conceptually that is a 1-D table of `n+1` cells at `O(n)` space, but each cell reads only the two before it, so the shipped code keeps just `prev` and `curr` and rolls them forward, giving `O(1)`. The order matters: `prev` must be updated to the *old* `curr`, which is why Python's tuple swap and the explicit `next` temp elsewhere both compute the new value before either variable moves.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Five houses and the best total after each one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -44490,7 +44529,7 @@ class Solution {
 
 #### Rust
 
-Explicit `next` temp because parallel assignment of `let mut` vars requires an intermediate.
+Explicit `next` temp keeps the update order visible; destructuring assignment would also work.
 
 ```rust
 fn rob(nums: Vec<i32>) -> i32 {
@@ -44845,7 +44884,7 @@ def longestPalindrome(s):
 </svg>
 ```
 
-**Edge cases.** A string with no palindrome longer than one character, such as `"ac"`, must return a single character and not the empty string. Even-length answers like `"bb"` are found only by the gap centers, which is why `expand(i, i + 1)` is called as well. The whole string being a palindrome means the first center already expands to the full length. A single-character input returns itself.
+**Edge cases.** A string with no palindrome longer than one character, such as `"ac"`, must return a single character and not the empty string. Even-length answers like `"bb"` are found only by the gap centers, which is why `expand(i, i + 1)` is called as well. The whole string being a palindrome means the middle center expands to the full length. A single-character input returns itself.
 
 #### Python
 
@@ -45456,7 +45495,7 @@ def coinChange(coins, amount):
 
 `O(n^amount)` time, `O(amount)` stack.
 
-**Wasteful because.** With `coins = [1,2,5]`, remainder 4 is reached from 6 by taking `2`, by taking `1,1`, and by taking `1` then `1` in the other order, and the identical subtree is rebuilt each time. Only the remainder matters, so every distinct ordering of the same coins is redundant work.
+**Wasteful because.** With `coins = [1,2,5]`, remainder 4 is reached from 7 by taking `1` then `2`, by taking `2` then `1`, and by taking `1` three times, and the identical subtree is rebuilt each time. Only the remainder matters, so every distinct ordering of the same coins is redundant work.
 
 **Optimal.** The state is a single integer, the remaining amount, so there are only `amount + 1` distinct subproblems. Solve them in increasing order and each is answered once: `dp[a] = 1 + min(dp[a - c])` over the coins that fit. Reusability is what keeps the state that small, since a coin may be taken again there is no "which coins are still available" component, unlike 0/1 knapsack. The conceptual table is 2-D, `dp[i][a]` over the first `i` denominations and every amount, at `O(n * amount)` space; because a coin can be reused, row `i` reads from row `i` rather than row `i - 1`, so the rows collapse into a single array of `amount + 1` entries and the space drops to `O(amount)`. Infinity is the honest base for unreachable amounts: `-1` would compare as smaller than any real count and poison the `min`.
 
@@ -46786,7 +46825,7 @@ def numSquares(n):
     return best
 ```
 
-`O(sqrt(n)^sqrt(n))` time, `O(n)` stack.
+Exponential time in `n`, `O(n)` stack.
 
 **Wasteful because.** Only the remainder survives a call, so every ordering of the same squares lands on the same subproblem. Reaching 4 from 13 by taking 9, or by taking 4 then 4 then 1, or by nine separate 1s, all rebuild the identical subtree beneath 4. The branching factor is `sqrt(remainder)` and the depth is up to `n` when the recursion keeps choosing 1, so the tree is astronomically larger than the `n + 1` distinct states it visits.
 
@@ -46978,7 +47017,7 @@ Constraints:
 ```
 
 #### Recognition
-**Signals.** You choose a first part, and what remains is the same question asked about a smaller number, with an added wrinkle: the remainder may either be split further or left whole. Two options per split point and an overlapping remainder is the signature of a one-dimensional DP over `n`. The bound `n <= 58` exists purely so the product stays inside a signed 64-bit integer, not because the algorithm is expensive. **Therefore.** `dp[i]` is the best product from breaking `i` into two or more parts, and `dp[i] = max(j * (i - j), j * dp[i - j])` over every `j < i`, where the first term covers stopping and the second covers splitting on. **Not greedy halving**, which gives `5 * 5 = 25` at `n = 10` and loses to 36. **Not enumerating every composition**, of which there are `2^(n-1)`.
+**Signals.** You choose a first part, and what remains is the same question asked about a smaller number, with an added wrinkle: the remainder may either be split further or left whole. Two options per split point and an overlapping remainder is the signature of a one-dimensional DP over `n`. The bound `n <= 58` exists purely so the product stays inside a signed 32-bit integer, not because the algorithm is expensive. **Therefore.** `dp[i]` is the best product from breaking `i` into two or more parts, and `dp[i] = max(j * (i - j), j * dp[i - j])` over every `j < i`, where the first term covers stopping and the second covers splitting on. **Not greedy halving**, which gives `5 * 5 = 25` at `n = 10` and loses to 36. **Not enumerating every composition**, of which there are `2^(n-1)`.
 
 - **Use:** Bottom-up DP over every split point. **O(n^2)** time, **O(n)** space.
 
@@ -47050,7 +47089,7 @@ def integerBreak(n):
 </svg>
 ```
 
-**Edge cases.** `n = 2` and `n = 3` are the only cases where the forced second part hurts, giving 1 and 2 rather than the number itself. `n = 58` produces a product above 2^31, so the typed solutions need 64-bit accumulators. `j` and `i - j` are symmetric, so the inner loop could stop at `i / 2` and halve the constant.
+**Edge cases.** `n = 2` and `n = 3` are the only cases where the forced second part hurts, giving 1 and 2 rather than the number itself. `n = 58` gives 1549681956, just under 2^31, so the 64-bit accumulators in the typed solutions are a margin rather than a need. `j` and `i - j` are symmetric, so the inner loop could stop at `i / 2` and halve the constant.
 
 #### Python
 
@@ -47068,7 +47107,7 @@ def integerBreak(n):
 
 #### Java
 
-`long[]` because `n = 58` yields 3^19 times 4, far past the 32-bit range, with one narrowing cast on return since the answer still fits `int` for the constrained bound.
+`long[]` is a safety margin: `n = 58` yields 3^18 times 4, just inside the 32-bit range, so the narrowing cast on return is safe.
 
 ```java
 class Solution {
@@ -47089,7 +47128,7 @@ class Solution {
 
 #### Rust
 
-`i64` table for the same range reason. Chained `.max()` reads as the three-way comparison without a nested call.
+`i64` table for the same margin. Chained `.max()` reads as the three-way comparison without a nested call.
 
 ```rust
 fn integer_break(n: i32) -> i32 {
@@ -47433,7 +47472,7 @@ def uniquePaths(m, n):
 
 `O(2^(m + n))` time, `O(m + n)` stack.
 
-**Wasteful because.** The subtree under a cell is rebuilt once per route that reaches it, and the number of routes reaching it is itself an answer of the same form. `walk(1, 1)` is expanded from both children of the start, `walk(2, 2)` from four ancestors, and the duplication compounds with depth.
+**Wasteful because.** The subtree under a cell is rebuilt once per route that reaches it, and the number of routes reaching it is itself an answer of the same form. `walk(1, 1)` is expanded from both children of the start, `walk(2, 2)` once for each of six routes, and the duplication compounds with depth.
 
 **Optimal.** Name the value: `dp[i][j]` is the number of paths from the start to cell `(i, j)`. Arrivals from above and from the left are disjoint sets of routes and together they are all of them, so the counts add. Cells in row 0 and column 0 have exactly one path each, which seeds the table. Because row `i` reads only row `i - 1` and its own left neighbour, a single array of `n` counters suffices: sweeping `j` upward, `dp[j]` has not been touched yet this row so it still holds the value from the row above, and `dp[j - 1]` was written a moment ago so it holds the left value. That is why `dp[j] += dp[j - 1]` is the whole recurrence. The closed form `C(m + n - 2, m - 1)` answers in `O(min(m, n))` and would win if the grid were enormous, but it needs big integers or careful cancellation.
 
@@ -47797,7 +47836,7 @@ Constraints:
 ```
 
 #### Recognition
-**Signals.** Minimise a total over a grid where every cell is entered from exactly one of two places, above or left. That is the same skeleton as Unique Paths with `min` where the count had `+`, which is the tell that the objective changed but the state did not. Right-and-down-only is what makes it a DP at all: the moves impose a partial order, so a cell's two predecessors are always finished before it. **Therefore.** `dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])`, filled row by row and collapsed to a rolling row of width `n`. **Not Dijkstra**, which is the right tool once movement in all four directions is allowed but here pays a heap for an ordering the grid already gives you. **Not greedy**, stepping toward the smaller neighbour: on the first example that walks into the 5 and never recovers.
+**Signals.** Minimise a total over a grid where every cell is entered from exactly one of two places, above or left. That is the same skeleton as Unique Paths with `min` where the count had `+`, which is the tell that the objective changed but the state did not. Right-and-down-only is what makes it a DP at all: the moves impose a partial order, so a cell's two predecessors are always finished before it. **Therefore.** `dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])`, filled row by row and collapsed to a rolling row of width `n`. **Not Dijkstra**, which is the right tool once movement in all four directions is allowed but here pays a heap for an ordering the grid already gives you. **Not greedy**, stepping toward the smaller neighbour: on the first example that goes down first and pays 9 instead of 7.
 
 - **Use:** 2-D DP collapsed to a rolling row. **O(m * n)** time, **O(n)** space.
 
@@ -48238,7 +48277,7 @@ Constraints:
 ```
 
 #### Recognition
-**Signals.** Every smash replaces `x` and `y` with `x - y` or `y - x`, so unwinding the whole process leaves one signed sum: each original stone ends up carrying a `+` or a `-`, and the survivor is the absolute value of that sum. Any assignment of signs with at least one `+` is achievable. That turns a messy simulation into a partition question: split the stones into two groups and minimise `|A - B|`. With `sum(A) + sum(B)` fixed at `total`, minimising the gap means pushing `sum(A)` as close to `total / 2` as possible. **Therefore.** Subset-sum over reachable totals up to `total / 2`, then answer `total - 2 * best`. **Not the max-heap greedy** of Last Stone Weight I, which always smashes the two heaviest: on `[31,26,33,21,40]` it leaves 9, not 5. **Not simulating** every smash order, which is `O(n!)`-shaped.
+**Signals.** Every smash replaces `x` and `y` with `x - y` or `y - x`, so unwinding the whole process leaves one signed sum: each original stone ends up carrying a `+` or a `-`, and the survivor is the absolute value of that sum. Not every assignment of signs is achievable, but the one with the smallest gap always is. That turns a messy simulation into a partition question: split the stones into two groups and minimise `|A - B|`. With `sum(A) + sum(B)` fixed at `total`, minimising the gap means pushing `sum(A)` as close to `total / 2` as possible. **Therefore.** Subset-sum over reachable totals up to `total / 2`, then answer `total - 2 * best`. **Not the max-heap greedy** of Last Stone Weight I, which always smashes the two heaviest: on `[31,26,33,21,40]` it leaves 9, not 5. **Not simulating** every smash order, which is `O(n!)`-shaped.
 
 - **Use:** Subset-sum DP over a boolean reachability table. **O(n * S)** time, **O(S)** space.
 
@@ -48262,7 +48301,7 @@ def lastStoneWeightII(stones):
     return best
 ```
 
-`O(n! * n)` time, `O(n^2)` stack.
+`O((n!)^2)` time, `O(n^2)` stack.
 
 **Wasteful because.** Smashing 7 and 4 then 8 and 1 reaches the same multiset as doing those two smashes in the other order, and the recursion explores both. With 30 stones the number of orderings is beyond astronomical, and almost all of them collapse onto the same handful of reachable partial sums. The simulation is also blind to the structure: it never notices that the order is irrelevant and only the eventual sign of each stone matters.
 
@@ -48520,7 +48559,7 @@ func lastStoneWeightII(stones []int) int {
 
 #### C++
 
-`std::vector<bool>` is bit-packed here, so the table is under 200 bytes and the sweep stays in one cache line.
+`std::vector<bool>` is bit-packed here, so the table is under 200 bytes and the sweep stays in a few cache lines.
 
 ```cpp
 #include <vector>
@@ -48569,7 +48608,7 @@ Constraints:
 ```
 
 #### Recognition
-**Signals.** "Maximize profit" over a sequence with a rule that reaches backwards in time: "after selling you must wait one day". Whether buying is legal today depends not only on whether you hold a share but on whether you sold yesterday, so a single index into `prices` does not describe your situation. That second dimension is a mode, not another sequence: three of them, `hold`, `sold` and `rest`. **Therefore.** Carry one best-balance figure per mode and advance all three together each day, reading only yesterday's triple. **Not the sum-every-rise greedy from Best Time to Buy and Sell Stock II**, which assumes you can rebuy the instant you sell: on `[1,2,3,0,2]` it banks the rises 1 and 2 for 4, and the cooldown makes 4 unreachable, so it overshoots the true 3.
+**Signals.** "Maximize profit" over a sequence with a rule that reaches backwards in time: "after selling you must wait one day". Whether buying is legal today depends not only on whether you hold a share but on whether you sold yesterday, so a single index into `prices` does not describe your situation. That second dimension is a mode, not another sequence: three of them, `hold`, `sold` and `rest`. **Therefore.** Carry one best-balance figure per mode and advance all three together each day, reading only yesterday's triple. **Not the sum-every-rise greedy from Best Time to Buy and Sell Stock II**, which assumes you can rebuy the instant you sell: on `[1,2,3,0,2]` it banks the rises 1, 1 and 2 for 4, and the cooldown makes 4 unreachable, so it overshoots the true 3.
 
 - **Use:** DP with states (holding, sold, rest). **O(n)** time, **O(1)** space.
 
@@ -48684,7 +48723,7 @@ class Solution {
 
 #### Rust
 
-Destructuring `let (new_hold, new_sold, new_rest) = (...)` then individual assignments, Rust has no parallel assignment for `let mut` variables.
+Destructuring `let (new_hold, new_sold, new_rest) = (...)` then individual assignments; a direct destructuring assignment to the three `let mut` variables also works.
 
 ```rust
 fn max_profit_cooldown(prices: Vec<i32>) -> i32 {
@@ -50713,7 +50752,7 @@ def maxCoins(nums):
 
 **Wasteful because.** It enumerates orders, not states. Any `k` bursts that remove the same set leave the identical array, so that array is re-solved once per ordering of the removed prefix, which is `k!` times over.
 
-**Optimal.** Reverse the question. Ask which balloon in `[l, r]` is the *last* one there to pop. If it is `i`, then by the time it goes every other balloon inside the range is already gone, so its neighbours are whatever sits immediately outside, `nums[l-1]` and `nums[r+1]`, and its payout is `nums[l-1] * nums[i] * nums[r+1]` no matter what happened inside. Fixing that value is what decouples the halves: `[l, i-1]` and `[i+1, r]` each still see their original untouched boundaries, so they can be solved independently and summed. Padding both ends with a 1 sentinel makes the out-of-range neighbour a normal lookup. There are `O(n²)` ranges and each scans `O(n)` split points, so 300 balloons is about 2.7 * 10^7 operations.
+**Optimal.** Reverse the question. Ask which balloon in `[l, r]` is the *last* one there to pop. If it is `i`, then by the time it goes every other balloon inside the range is already gone, so its neighbours are whatever sits immediately outside, `nums[l-1]` and `nums[r+1]`, and its payout is `nums[l-1] * nums[i] * nums[r+1]` no matter what happened inside. Fixing that value is what decouples the halves: `[l, i-1]` and `[i+1, r]` each still see their original untouched boundaries, so they can be solved independently and summed. Padding both ends with a 1 sentinel makes the out-of-range neighbour a normal lookup. There are `O(n²)` ranges and each scans `O(n)` split points, so 300 balloons is at most 2.7 * 10^7 operations.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The best last balloon for each range, from the whole row down to one balloon" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -51235,7 +51274,7 @@ def lemonadeChange(bills):
 
 **Wasteful because.** The branch that pays with three fives is never better than the branch that pays with a ten plus a five: it leaves the till with strictly fewer fives and one more ten, and a ten is usable in strictly fewer situations. So half the tree is dominated at every twenty, and the search rediscovers that fact from scratch at each of them.
 
-**Optimal.** Prove the exchange once and the choice disappears. Suppose a solution pays some `20` with three fives while a ten was available. Swap that payment for ten plus five: the till gains two fives and loses one ten, and since every future obligation is either "one five" or "fifteen", the swapped till can satisfy anything the original could. So the greedy choice is safe and one linear pass with two integers decides the whole queue. Return `false` the instant a customer cannot be paid, since the till only ever shrinks from that point.
+**Optimal.** Prove the exchange once and the choice disappears. Suppose a solution pays some `20` with three fives while a ten was available. Swap that payment for ten plus five: the till gains two fives and loses one ten, and since every future obligation is either "one five" or "fifteen", the swapped till can satisfy anything the original could. So the greedy choice is safe and one linear pass with two integers decides the whole queue. Return `false` the instant a customer cannot be paid, since each customer must get correct change on arrival and later payments cannot fix that.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The fives and tens in the till after each customer pays" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -52150,7 +52189,7 @@ def canJump(nums):
 
 `O(n^2)` time, `O(n)` space.
 
-**Wasteful because.** The ranges written by successive indices overlap almost entirely, so each index is set to `True` once per predecessor that covers it. In `[3,2,1,0,4]` indices 1 through 3 are marked three separate times, and one witness would have done.
+**Wasteful because.** The ranges written by successive indices overlap almost entirely, so each index is set to `True` once per predecessor that covers it. In `[3,2,1,0,4]` index 3 is marked three separate times, and one witness would have done.
 
 **Optimal.** Because reachability is downward closed and transitive, you never need to know *which* index reaches the end, only whether some index at or before your position does. Set `goal = n - 1` and walk backwards: if `i + nums[i] >= goal` then `i` reaches the goal, and anything reaching `i` now reaches the end, so `i` becomes the new goal. Reaching index 0 with `goal == 0` means the chain is unbroken. The mirror image works equally well and is worth knowing: sweep forward tracking `reach`, the furthest index seen so far, and fail the moment `i > reach`. Prefer the forward form when the follow-up is Jump Game II, since counting minimum jumps is that same `reach` read as BFS layers.
 
@@ -52348,7 +52387,7 @@ def jump(nums):
 
 `O(n^2)` time, `O(n)` space.
 
-**Wasteful because.** Every index in the same BFS level writes the identical number into heavily overlapping ranges. If indices 1 through 4 all sit two jumps deep, the inner loop writes `2` into the same cells four times over. The only thing that distinguishes those indices is how far right each one reaches.
+**Wasteful because.** Every index in the same BFS level offers the identical number to heavily overlapping ranges. If indices 1 through 4 all sit one jump deep, the inner loop offers `2` to the same cells up to four times over. The only thing that distinguishes those indices is how far right each one reaches.
 
 **Optimal.** Keep just that one number per level. Reachability is prefix-closed here: if index `j` is reachable in `k` jumps then so is every index below it, so a level is fully described by its right edge. Sweep left to right holding `cur_far`, the maximum of `i + nums[i]` over the level so far; when `i` arrives at `cur_end` the level has been fully scanned and `cur_far` is exactly the right edge of the next one, so increment `jumps` and set `cur_end = cur_far`. The exchange argument: swapping any jump in an optimal solution for the one that reaches farthest within the same level leaves every later index still reachable, so it can never increase the count. The loop stops at `n - 1` because the last index is the destination, not a launch point, and running to `n` would charge one extra jump.
 
@@ -52616,6 +52655,8 @@ def canReach(s, minJump, maxJump):
 `far` is the whole optimisation: `lo` is clamped above it so the scan never re-reads a character, making the total scan work linear rather than window-sized.
 
 ```python
+from collections import deque
+
 def canReach(s, minJump, maxJump):
     n = len(s)
     q = deque([0])
@@ -52806,7 +52847,7 @@ def canCompleteCircuit(gas, cost):
 
 `O(n^2)` time, `O(1)` space.
 
-**Wasteful because.** The walk from `start = 0` that dies at index `i` is re-walked from 1, from 2, and so on up to `i`, and every one of those runs dies at `i` too. The prefix sums along that stretch get recomputed once per start when the very first pass already produced them.
+**Wasteful because.** The walk from `start = 0` that dies at index `i` is re-walked from 1, from 2, and so on up to `i`, and every one of those runs dies at `i` or sooner. The prefix sums along that stretch get recomputed once per start when the very first pass already produced them.
 
 **Optimal.** Turn the failure into information. If the running surplus from `s` first goes negative at `i`, then for any `s'` in `(s, i]` the stretch from `s` to `s' - 1` summed to zero or more, so `s'` reaches `i` with the same fuel or less and fails no later. One left-to-right pass can therefore discard whole blocks: reset `tank` to 0 and jump `start` past `i`. The surviving `start` is the only candidate left, and the separate `sum(gas) < sum(cost)` test is what promotes "only survivor" to "actually works", since a total deficit is the sole other reason the scan can finish without a real answer. An equivalent framing takes prefix sums of the surplus and returns the index just after the global minimum; same `O(n)`, and easier to defend at a whiteboard if the reset argument does not land.
 
@@ -53307,7 +53348,7 @@ def predictPartyVictory(senate):
 
 **Wasteful because.** Two separate linear costs pile up. Finding the next opponent walks past every ally sitting between the current senator and their target, and those allies are walked past again on the next turn. Then `list.pop` shifts the tail of the array on every ban. With `n` bans and `O(n)` work each, a 10,000 senator input does on the order of `10^8` element moves for a decision that only depends on relative order.
 
-**Optimal.** Store indices rather than characters, one queue per party. The two fronts are the next senator due to act from each side, so comparing them names both the actor and the victim in `O(1)`, with no scanning. The banned index is simply discarded, no shifting. The winner is requeued at `index + n`, which is the clean way to express "acts again in the next round, still after everyone remaining in this one", because all live indices in the current round are below `n` and all requeued ones are above it. Each senator is popped at most once per round they survive, and each pop removes one senator permanently, so the total number of pops is bounded by `n`.
+**Optimal.** Store indices rather than characters, one queue per party. The two fronts are the next senator due to act from each side, so comparing them names both the actor and the victim in `O(1)`, with no scanning. The banned index is simply discarded, no shifting. The winner is requeued at `index + n`, which is the clean way to express "acts again in the next round, still after everyone remaining in this one", because all live indices in the current round are below `n` and all requeued ones are above it. Each comparison pops two senators, requeues one and removes the other permanently, so there are at most `n - 1` comparisons and the total work is `O(n)`.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two queues of senator indices, with the winner of each comparison put back at its index plus five" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -53362,6 +53403,8 @@ def predictPartyVictory(senate):
 `deque.popleft` and `append` are both `O(1)`. Requeueing at `i + n` is what keeps the ordering correct across round boundaries without a round counter.
 
 ```python
+from collections import deque
+
 def predictPartyVictory(senate):
     n = len(senate)
     r = deque(i for i, c in enumerate(senate) if c == 'R')
@@ -54214,7 +54257,7 @@ def candy(ratings):
 
 `O(n^2)` time worst case, `O(n)` space.
 
-**Wasteful because.** Each sweep only propagates a correction one position, so a strictly increasing run of length `k` needs `k` full passes before the far end settles. On a monotone input of 20,000 children that is 20,000 passes over 20,000 entries, and every pass re-checks the entire array to discover that only the frontier moved.
+**Wasteful because.** Each sweep only propagates a correction one position to the left, so a strictly decreasing run of length `k` needs `k` full passes before the far end settles. On a decreasing input of 20,000 children that is 20,000 passes over 20,000 entries, and every pass re-checks the entire array to discover that only the frontier moved.
 
 **Optimal.** Handle the two constraint directions separately and the fixed point is reached in two passes. Going left to right, set `c[i] = c[i-1] + 1` wherever `ratings[i] > ratings[i-1]`; this leaves every left-side constraint satisfied and every value as small as that rule allows. Going right to left, apply the mirror rule with `c[i] = max(c[i], c[i+1] + 1)`. The `max` is the crux: it keeps the left-side guarantee intact while adding the right-side one, and raising a value never breaks a satisfied "strictly greater than my neighbour" constraint that this child is on the winning side of. Each entry ends at the maximum of its two independent minimum demands, which is the pointwise minimum of all valid assignments, so the sum is minimal.
 
@@ -54476,7 +54519,7 @@ def insert(intervals, newInterval):
 </svg>
 ```
 
-**Edge cases.** An empty input list falls straight through the loop and returns `[[newInterval]]`. A `newInterval` that lands entirely before or entirely after every existing interval never enters the widening branch. Touching endpoints count as overlap, so `[1,3]` and `[3,5]` fuse into `[1,5]`. A `newInterval` swallowing several intervals emits exactly one merged result.
+**Edge cases.** An empty input list falls straight through the loop and returns `[newInterval]`. A `newInterval` that lands entirely before or entirely after every existing interval never enters the widening branch. Touching endpoints count as overlap, so `[1,3]` and `[3,5]` fuse into `[1,5]`. A `newInterval` swallowing several intervals emits exactly one merged result.
 
 #### Python
 
@@ -55501,6 +55544,8 @@ def mostBooked(n, meetings):
 `heapq` gives min-heaps directly, and tuples compare lexicographically, so `(end, room)` encodes the tie-break rule with no comparator.
 
 ```python
+import heapq
+
 def mostBooked(n, meetings):
     avail = list(range(n))
     heapq.heapify(avail)
@@ -56306,7 +56351,7 @@ def gcdOfStrings(str1, str2):
 </svg>
 ```
 
-**Edge cases.** Identical strings return themselves, since the gcd of equal lengths is the length. Strings sharing no unit, like `LEET` and `CODE`, fail the concatenation test and return the empty string, which is also the answer when lengths are coprime and the strings differ. A one-character common unit such as `AAAA` and `AA` returns `AA`, not `A`, because the gcd of the lengths is `2`.
+**Edge cases.** Identical strings return themselves, since the gcd of equal lengths is the length. Strings sharing no unit, like `LEET` and `CODE`, fail the concatenation test and return the empty string, which is also the answer when lengths are coprime, unless both strings repeat one single letter. A one-character common unit such as `AAAA` and `AA` returns `AA`, not `A`, because the gcd of the lengths is `2`.
 
 #### Python
 
@@ -59745,7 +59790,7 @@ def reverseBits(n):
 </svg>
 ```
 
-**Edge cases.** `n = 1` returns `2147483648`, the clearest reminder that the width and not the value drives the answer. `n = 4294967293` keeps its trailing 1, which becomes the new top bit, so the leading zeros of the reversed value are real. In Java the value arrives as a signed `int`, so reversing anything with bit 0 set produces a negative number; the bit pattern is right and only the printed decimal differs.
+**Edge cases.** `n = 1` returns `2147483648`, the clearest reminder that the width and not the value drives the answer. `n = 4294967293` keeps its trailing 1, which becomes the new top bit, so the reversed value has no leading zeros. In Java the value arrives as a signed `int`, so reversing anything with bit 0 set produces a negative number; the bit pattern is right and only the printed decimal differs.
 
 #### Python
 
