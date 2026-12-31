@@ -132,6 +132,46 @@ Because a backtest lies and paper trading catches the lies cheaply. On paper you
 
 Sample size and honesty. Ten winning trades tell you nothing — variance alone produces winning streaks. You need enough independent trades (dozens to hundreds, depending on win rate) before results distinguish skill from luck. A rough sanity check: a strategy with a true Sharpe of 1.0 still has meaningful odds of *losing* over any given quarter, so a good year doesn't prove skill and a bad quarter doesn't disprove it. Keep a journal, compute your realised Sharpe and drawdown, and compare live paper results honestly against the backtest. If live consistently underperforms the backtest, your edge was overfit or cost-blind. Assume luck until the evidence forces you to conclude otherwise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Distribution of one quarter's result for a true Sharpe of 1.0: most of it is above zero but a large part is below" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A real edge still has losing quarters</text>
+  <rect x="32.5" y="174.1" width="13" height="1.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="46.5" y="172.3" width="13" height="3.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="60.5" y="169.1" width="13" height="6.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="74.5" y="163.9" width="13" height="12.1" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="88.5" y="156.1" width="13" height="19.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="102.5" y="145.2" width="13" height="30.8" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="116.5" y="131.3" width="13" height="44.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="130.5" y="115.0" width="13" height="61.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="144.5" y="97.8" width="13" height="78.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="158.5" y="81.8" width="13" height="94.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="172.5" y="69.3" width="13" height="106.7" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="186.5" y="62.5" width="13" height="113.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="200.5" y="62.5" width="13" height="113.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="214.5" y="69.3" width="13" height="106.7" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="228.5" y="81.8" width="13" height="94.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="242.5" y="97.8" width="13" height="78.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="256.5" y="115.0" width="13" height="61.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="270.5" y="131.3" width="13" height="44.7" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="284.5" y="145.2" width="13" height="30.8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="298.5" y="156.1" width="13" height="19.9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="312.5" y="163.9" width="13" height="12.1" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="326.5" y="169.1" width="13" height="6.9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="340.5" y="172.3" width="13" height="3.7" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="354.5" y="174.1" width="13" height="1.9" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.0,176.0 368.0,176.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,44.0 172.0,182.0"/>
+  <text x="172" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">zero</text>
+  <text x="60" y="90" text-anchor="start" font-size="11.5" fill="var(--accent)">about 31% of</text>
+  <text x="60" y="105" text-anchor="start" font-size="11.5" fill="var(--accent)">quarters lose</text>
+  <text x="290" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the rest gain</text>
+  <text x="32" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">quarter's loss</text>
+  <text x="368" y="193" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">quarter's gain</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">True Sharpe 1.0, assuming normally distributed returns.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One quarter, good or bad, settles nothing.</text>
+</svg>
+```
+
 ### What's the single biggest mistake beginners make?
 
 Ignoring costs in the backtest. It's not glamorous, but it's the killer. A strategy that looks like it prints money at zero cost frequently goes negative once you add realistic spread, fees, and slippage — especially high-turnover strategies that trade often. Beginners see the pretty equity curve, skip the cost model, fund an account, and watch reality drain it. The fix is a discipline: model costs pessimistically (assume you cross the full spread, pay full fees, and get worse fills than you'd like), and only believe a strategy that survives *that*. If it only works at zero cost, it doesn't work.
@@ -224,6 +264,44 @@ For learning and testing, pick whichever has a good testnet and `ccxt` support �
 
 REST is request/response: you ask, it answers, connection closes. Use it for actions and one-off queries — place an order, cancel an order, fetch account balance, pull a chunk of historical bars. WebSocket is a persistent pipe the venue pushes data down: subscribe once and it streams updates to you. Use it for anything live and continuous — real-time prices, order-book updates, and your own order/fill notifications. The rule of thumb: *pull* state and *push* actions over REST; *receive* streams over WebSocket. A common beginner mistake is polling REST every second for prices — that burns your rate limit and lags reality. Subscribe to the WebSocket instead, and keep REST for the things that genuinely are one-shot requests.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Polling sends ten requests and sees something new in only three, late; the WebSocket delivers each of five changes as it happens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ask every second, or be told</text>
+  <text x="14" y="62" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Price</text>
+  <text x="14" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">REST</text>
+  <text x="14" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">polling</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">WebSocket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,58.0 388.0,58.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,112.0 388.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,166.0 388.0,166.0"/>
+  <circle cx="146.4" cy="58.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="146.4" cy="166.0" r="4.5" fill="var(--accent)"/>
+  <circle cx="157.1" cy="58.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="157.1" cy="166.0" r="4.5" fill="var(--accent)"/>
+  <circle cx="223.3" cy="58.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="223.3" cy="166.0" r="4.5" fill="var(--accent)"/>
+  <circle cx="306.8" cy="58.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="306.8" cy="166.0" r="4.5" fill="var(--accent)"/>
+  <circle cx="316.1" cy="58.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="316.1" cy="166.0" r="4.5" fill="var(--accent)"/>
+  <text x="250" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">five changes</text>
+  <rect x="135.5" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="162.0" y="100" width="6" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="188.5" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="215.0" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="241.5" y="100" width="6" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="268.0" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="294.5" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="321.0" y="100" width="6" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="347.5" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="374.0" y="100" width="6" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ten requests: three find news, each late</text>
+  <text x="250" y="152" text-anchor="middle" font-size="11.5" fill="var(--accent)">five messages, each on time</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Polling spends your rate limit and lags reality.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Keep REST for actions and one-off queries.</text>
+</svg>
+```
+
 ### How do I set up and place a first order with ccxt?
 
 `ccxt` unifies exchanges behind one interface. Rough shape (testnet, keys from environment):
@@ -275,9 +353,58 @@ A rate limit is the venue's cap on how many requests you can send in a window (e
 
 The core four. *Market* — execute immediately at the best available price; you're a taker, you cross the spread, and on thin books you can get a nasty fill (slippage). *Limit* — execute only at your price or better; you might be a maker (cheaper fees, rests on the book) but you might never fill. *Stop* (stop-loss) — becomes a market order when price crosses a trigger; used to cap losses, but gaps can fill you far below the stop. *Stop-limit* — becomes a limit order at the trigger; protects your price but can leave you unfilled in a fast move. For retail, prefer limit orders where you can (better fees, controlled price) and understand that market orders trade certainty of execution for uncertainty of price. Also learn *post-only* (rejects if it would take) and *IOC/FOK* (immediate-or-cancel / fill-or-kill) for finer control.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Price gaps below the trigger and the limit: the stop order sells far below, the stop-limit order stays unfilled" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A gap through your stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,52.0 34.0,60.0 50.0,54.0 72.0,70.0 90.0,64.0 112.0,80.0 132.0,76.0 152.0,90.0"/>
+  <line x1="152.0" y1="90.0" x2="164.0" y2="172.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,172.0 184.0,166.0 206.0,180.0 232.0,174.0 258.0,188.0 290.0,180.0 386.0,192.0"/>
+  <line x1="14.0" y1="106.0" x2="386.0" y2="106.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="14.0" y1="126.0" x2="386.0" y2="126.0" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="14" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">trigger</text>
+  <text x="14" y="141" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit</text>
+  <text x="184" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Price gaps past both levels</text>
+  <text x="166" y="146" text-anchor="start" font-size="11.5" fill="var(--accent)">Stop-limit: not filled, still holding</text>
+  <circle cx="164.0" cy="172.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="152" y="172" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Stop: sold</text>
+  <text x="152" y="187" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">far below</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A stop is sure to sell, at an unknown price.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A stop-limit protects the price but may never sell.</text>
+</svg>
+```
+
 ### What's the difference between maker and taker fees, and why do I care?
 
 You're a *maker* when your order rests on the book and waits to be filled (you *add* liquidity); you're a *taker* when your order crosses the spread and fills immediately against a resting order (you *remove* liquidity). Venues charge takers more and often charge makers less or even pay them a rebate, because makers provide the liquidity the venue needs. On crypto, taker fees of ~5-10 basis points versus maker fees near zero sounds tiny — until a strategy trades many times a day, at which point fees can dwarf your edge. So it matters enormously for high-turnover strategies: using post-only limit orders to be a maker can be the difference between profit and loss. Always model *taker* fees pessimistically in backtests unless you're confident you'll rest passively.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A maker's buy order waits at the best bid; a taker's buy order crosses the spread and fills at the best ask" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Resting on the book, or crossing the spread</text>
+  <rect x="150" y="60" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">best ask</text>
+  <rect x="150" y="142" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">best bid</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,97.0 200.0,135.0"/>
+  <path d="M200.0,142.0L196.0,135.0L204.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M200.0,90.0L204.0,97.0L196.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread</text>
+  <text x="200" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">higher price</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lower price</text>
+  <rect x="10" y="142" width="112" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your limit buy</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="122.0,157.0 143.0,157.0"/>
+  <path d="M150.0,157.0L143.0,161.0L143.0,153.0Z" fill="var(--accent)"/>
+  <text x="66" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Maker: rests, waits</text>
+  <text x="66" y="203" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fee near zero</text>
+  <rect x="284" y="142" width="108" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">market buy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,142.0 338.0,75.0 257.0,75.0"/>
+  <path d="M250.0,75.0L257.0,71.0L257.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="334" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Taker: fills now</text>
+  <text x="334" y="203" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">about 5 to 10 bps</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Maker adds liquidity, taker removes it. Typical crypto fees.</text>
+</svg>
+```
 
 ### How do I choose a venue — what should I actually look for?
 
@@ -294,6 +421,36 @@ For paper trading and learning, your laptop is fine. For anything you'd run cont
 ### How do I structure my code so I can switch venues later?
 
 Put every venue behind a thin adapter with a fixed interface, and let your strategy talk only to that interface. Define methods your strategy needs — `get_bars(symbol, timeframe)`, `place_order(...)`, `cancel_order(id)`, `get_positions()`, `stream_prices(symbols)` — then implement that interface once per venue (a `BinanceAdapter`, an `AlpacaAdapter`). Your strategy imports the interface, not the venue. Benefits: you can swap Binance for Kraken by changing one line; you can write a `PaperAdapter` that simulates fills for backtesting using the exact same interface; and you can unit-test your strategy against a fake adapter. For crypto, `ccxt` already gives you most of this. The discipline of "strategy never touches the raw API" keeps your setup layer boring, swappable, and reliable — which is the whole goal.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="The strategy calls one interface; Binance, Alpaca and paper adapters each implement it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The strategy never touches a raw API</text>
+  <rect x="130" y="32" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your strategy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,62.0 200.0,79.0"/>
+  <path d="M200.0,86.0L196.0,79.0L204.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="86" width="320" height="58" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One interface</text>
+  <text x="200" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">get_bars, place_order, cancel_order,</text>
+  <text x="200" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">get_positions, stream_prices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="68.0,178.0 68.0,151.0"/>
+  <path d="M68.0,144.0L72.0,151.0L64.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="178" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BinanceAdapter</text>
+  <text x="68" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Binance</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,178.0 200.0,151.0"/>
+  <path d="M200.0,144.0L204.0,151.0L196.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="178" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AlpacaAdapter</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alpaca</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="332.0,178.0 332.0,151.0"/>
+  <path d="M332.0,144.0L336.0,151.0L328.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="272" y="178" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="197.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PaperAdapter</text>
+  <text x="332" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">simulated fills</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Switching venue swaps one adapter. The strategy is unchanged.</text>
+</svg>
+```
 
 ## Market Data
 
@@ -349,6 +506,30 @@ Data is where the small guy actually has near-parity in crypto — you can get e
 
 OHLCV is Open, High, Low, Close, Volume for a time interval — the four prices that summarise what happened in a bucket plus how much traded. A 1-hour BTC/USDT candle tells you the price at the start of the hour, the highest and lowest prints during it, the price at the end, and total volume. It's the standard because it's a compact, lossy-but-useful summary: far smaller than every tick, yet enough to compute almost every common indicator (moving averages, RSI, z-scores, volatility). Most retail strategies live entirely on OHLCV. Its limitation is that it hides *within-bar* path detail — you don't know the order of the high and low, which matters for realistic stop-loss and slippage modelling. For most retail strategies, though, bars are the right granularity.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The same candle can come from a path that made its high first or one that made its low first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One bar, two different hours</text>
+  <line x1="46.0" y1="50.0" x2="390.0" y2="50.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="10" y="54" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">High</text>
+  <line x1="46.0" y1="84.0" x2="390.0" y2="84.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="10" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Close</text>
+  <line x1="46.0" y1="134.0" x2="390.0" y2="134.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="10" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Open</text>
+  <line x1="46.0" y1="182.0" x2="390.0" y2="182.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="10" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Low</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,50.0 74.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,134.0 74.0,182.0"/>
+  <rect x="60" y="84" width="28" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,134.0 134.0,118.0 142.0,124.0 156.0,78.0 164.0,86.0 176.0,50.0 188.0,104.0 196.0,98.0 212.0,160.0 220.0,152.0 230.0,182.0 240.0,128.0 246.0,116.0 252.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,134.0 280.0,146.0 287.0,140.0 300.0,182.0 312.0,150.0 320.0,158.0 336.0,96.0 344.0,104.0 360.0,50.0 370.0,74.0 378.0,68.0 388.0,84.0"/>
+  <text x="74" y="204" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the bar</text>
+  <text x="188" y="204" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">high came first</text>
+  <text x="328" y="204" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">low came first</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bar keeps four prices and loses the order of high and low.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">That order decides whether a stop was hit before the profit.</text>
+</svg>
+```
+
 ### What's the difference between tick data and bar data, and which do I need?
 
 A tick is a single event — one trade or one quote update — the finest resolution there is. A bar aggregates many ticks over a fixed interval into OHLCV. Ticks are enormous (millions of rows per day for a liquid asset) and mostly unnecessary for retail. You need bars for almost everything: signal generation, indicator computation, and most backtests. You need ticks only for specific things — realistic slippage/fill modelling, sub-second strategies, or microstructure research — and those are largely outside the retail-viable set anyway. Rule of thumb: start with bars (1h or 1d for most strategies, 1m if you're testing intraday), and only reach for ticks when you have a concrete reason bars can't answer. Storing and processing tick data is a real engineering burden you should avoid until you need it.
@@ -356,6 +537,37 @@ A tick is a single event — one trade or one quote update — the finest resolu
 ### What is an order book (L2 data) and when do I need it?
 
 The order book is the live list of all resting limit orders — every bid and ask at every price level, showing *depth* (how much size sits at each price). L1 is just the top of book (best bid, best ask, and their sizes); L2 is the full ladder. You need L2 for anything that depends on liquidity: market-making (you quote both sides), estimating your *real* fill price on a market order (walking the book to see how far your size pushes you), or microstructure signals like order-book imbalance. You do *not* need it for most bar-based strategies (momentum, mean-reversion over hours/days) — those trade on OHLCV. Order-book data is also heavier and streamed over WebSocket. For a beginner on bar strategies, skip it; add it only when your strategy genuinely reasons about liquidity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Order book depth by price level; a large market buy uses up the best ask and part of the levels above it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A market buy walks up the book</text>
+  <rect x="96" y="44" width="150" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="64" width="120" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="64" width="44" height="15" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="96" y="84" width="96" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="84" width="96" height="15" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="96" y="104" width="50" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="104" width="50" height="15" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="96" y="146" width="60" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="166" width="104" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="186" width="90" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="206" width="140" height="15" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="56" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Asks</text>
+  <text x="14" y="218" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bids</text>
+  <text x="88" y="116" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">best ask</text>
+  <text x="88" y="158" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">best bid</text>
+  <text x="96" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spread</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,111.0 268.0,78.0"/>
+  <path d="M268.0,71.0L272.0,78.0L264.0,78.0Z" fill="var(--accent)"/>
+  <text x="278" y="84" text-anchor="start" font-size="11.5" fill="var(--accent)">your order</text>
+  <text x="278" y="99" text-anchor="start" font-size="11.5" fill="var(--accent)">eats these</text>
+  <text x="260" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">L1 is only the best</text>
+  <text x="260" y="173" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask and best bid.</text>
+  <text x="260" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">L2 is every level.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar length is the size resting at that price.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your average fill is worse than the best ask.</text>
+</svg>
+```
 
 ### Where do I get free market data?
 
@@ -369,6 +581,24 @@ Because crypto exchanges are the data owners and they expose it openly to attrac
 
 Survivorship bias is testing your strategy only on assets that *still exist today*, silently ignoring the ones that died. If you backtest a stock strategy on today's index constituents over ten years, you've excluded every company that went bankrupt or got delisted — so your universe is pre-filtered to survivors, which flatters returns and hides risk. A "buy the dip" strategy looks brilliant when the only dips in your data are ones that recovered (because the ones that went to zero aren't in the dataset). The fix is a survivorship-bias-free universe that includes delisted names as they existed at each point in time — which for equities is a paid dataset. In crypto it's less catastrophic but still real: dead coins and delisted pairs exist. Always ask "what's missing from this data because it died?"
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Two assets dip equally; one recovers and stays in the data, the other goes to zero and is missing from it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Every dip you can see is one that recovered</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,46.0 24.0,192.0 290.0,192.0"/>
+  <text x="290" y="208" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,84.0 44.0,78.0 62.0,86.0 82.0,76.0 104.0,98.0 126.0,126.0 148.0,116.0 170.0,100.0 194.0,104.0 220.0,80.0 246.0,84.0 284.0,58.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,94.0 44.0,90.0 62.0,98.0 82.0,90.0 104.0,108.0 126.0,126.0 148.0,140.0 170.0,136.0 194.0,162.0 220.0,172.0 240.0,186.0 252.0,192.0"/>
+  <circle cx="126.0" cy="126.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="118" y="144" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">buy the dip</text>
+  <text x="296" y="60" text-anchor="start" font-size="11.5" fill="var(--accent)">in your data:</text>
+  <text x="296" y="75" text-anchor="start" font-size="11.5" fill="var(--accent)">a win</text>
+  <text x="296" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">delisted, so</text>
+  <text x="296" y="177" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">missing: a loss</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. Ask what is missing because it died.</text>
+</svg>
+```
+
 ### What is look-ahead bias and how do I avoid it?
 
 Look-ahead bias is accidentally using information in your backtest that wouldn't have been available at decision time — the most insidious backtest killer because it produces beautiful, entirely fake results. Classic forms: using a bar's *close* to generate a signal and then assuming you traded *at* that same close (you couldn't have known the close until the bar ended); using data that gets revised later (like restated fundamentals) as if you had the final version in real time; or aligning timestamps wrong so a bar's data leaks one step early. The discipline is *point-in-time correctness*: at time `t`, only use data knowable at or before `t`, and assume you can only act on the *next* bar's open after a signal forms on this bar's close. If a backtest looks too good, suspect look-ahead first.
@@ -377,9 +607,60 @@ Look-ahead bias is accidentally using information in your backtest that wouldn't
 
 Because raw prices lie across corporate actions. When a stock does a 2-for-1 split, the raw price halves overnight — a naive backtest sees a 50% crash that never happened and might fire a stop-loss or a mean-reversion buy on pure accounting. Dividends similarly cause a mechanical price drop on the ex-date. *Adjusted* prices retroactively correct the historical series so returns are continuous and reflect what a holder actually experienced. If you backtest on unadjusted data, every split and dividend injects fake signals and corrupts your returns. This is a big reason free equity data is dangerous: adjustment quality varies. Crypto largely sidesteps this — no splits or dividends — though you still watch for things like token redenominations. For stocks, always use adjusted (ideally total-return) prices.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The raw price halves overnight at the split; the adjusted series is continuous" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A 2-for-1 split is not a crash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,42.0 24.0,186.0 386.0,186.0"/>
+  <text x="386" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">days</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,66.0 36.0,65.6 48.0,64.2 60.0,64.8 72.0,63.7 84.0,61.3 96.0,60.0 108.0,56.1 120.0,57.8 132.0,57.2 144.0,58.5 156.0,59.9 168.0,59.9 180.0,59.0 192.0,57.7"/>
+  <line x1="192.0" y1="57.7" x2="204.0" y2="121.1" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,126.0 36.0,125.8 48.0,125.1 60.0,125.4 72.0,124.8 84.0,123.6 96.0,123.0 108.0,121.0 120.0,121.9 132.0,121.6 144.0,122.2 156.0,122.9 168.0,123.0 180.0,122.5 192.0,121.8 204.0,121.1 216.0,118.3 228.0,117.0 240.0,118.8 252.0,118.3 264.0,118.9 276.0,119.3 288.0,117.5 300.0,117.6 312.0,119.8 324.0,119.2 336.0,119.4 348.0,120.6 360.0,121.5 372.0,122.0"/>
+  <text x="34" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">raw price</text>
+  <text x="34" y="150" text-anchor="start" font-size="11.5" fill="var(--accent)">adjusted price</text>
+  <text x="206" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the split: raw data shows</text>
+  <text x="206" y="93" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a 50% fall nobody suffered</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Adjusting halves the older prices, so returns run on smoothly.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Raw data can fire a stop or a dip buy on pure accounting.</text>
+</svg>
+```
+
 ### How do I clean market data?
 
 Systematically, before you ever backtest on it. Steps: (1) *inspect* — plot the series and eyeball it for obvious anomalies; (2) *check for gaps* — missing bars (exchange downtime, low volume) that your indicators will silently span incorrectly; (3) *check for duplicates* — repeated timestamps from a buggy pull; (4) *filter bad ticks* — zero prices, obvious fat-finger spikes, prices outside sane bounds; (5) *verify timestamp meaning and timezone* — is the timestamp the open or close of the bar, and in what timezone; (6) *check volume* — zero-volume bars often mean no real trading. A quick pandas pass — `df.index.duplicated()`, `df.isna().sum()`, resampling to spot missing intervals — catches most of it. The rule: never trust data you haven't looked at. Most retail traders skip this and backtest on quietly broken data.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A bar series with a gap, a repeated timestamp, a zero price and a fat-finger spike marked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four defects to look for before any backtest</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,40.0 20.0,180.0 388.0,180.0"/>
+  <text x="388" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <rect x="26" y="110" width="12" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="45" y="106" width="12" height="74" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="64" y="108" width="12" height="72" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="83" y="102" width="12" height="78" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="140" y="98" width="12" height="82" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="159" y="100" width="12" height="80" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="178" y="96" width="12" height="84" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="197" y="96" width="12" height="84" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="216" y="94" width="12" height="86" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="254" y="92" width="12" height="88" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="273" y="95" width="12" height="85" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="292" y="48" width="12" height="132" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="311" y="90" width="12" height="90" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="330" y="88" width="12" height="92" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="349" y="91" width="12" height="89" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="368" y="86" width="12" height="94" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="100" y="100" width="35" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="233" y="100" width="16" height="78" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="117" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gap</text>
+  <text x="192" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same time</text>
+  <text x="192" y="91" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">twice</text>
+  <text x="241" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">zero</text>
+  <text x="298" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bad spike</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Plot it first. Then check timestamps and their timezone,</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">missing bars, duplicates, prices out of bounds,</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and bars with zero volume.</text>
+</svg>
+```
 
 ### How do I store historical data for backtesting?
 
@@ -406,6 +687,34 @@ while True:
     if len(batch) < 1000:
         break
     time.sleep(exchange.rateLimit / 1000)   # be polite
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Each call returns up to 1000 bars and the next call starts just after the last timestamp; a short batch ends the loop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Paging through history</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2021</text>
+  <text x="386" y="42" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">now</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,50.0 379.0,50.0"/>
+  <path d="M386.0,50.0L379.0,54.0L379.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="64" width="112" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1000 bars</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,76.0 140.0,91.0"/>
+  <path d="M140.0,98.0L136.0,91.0L144.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="126" y="98" width="112" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1000 bars</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,110.0 252.0,125.0"/>
+  <path d="M252.0,132.0L248.0,125.0L256.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="238" y="132" width="112" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1000 bars</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="364.0,144.0 364.0,159.0"/>
+  <path d="M364.0,166.0L360.0,159.0L368.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="350" y="166" width="36" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="14" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">since = last</text>
+  <text x="14" y="139" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">timestamp + 1</text>
+  <text x="342" y="182" text-anchor="end" font-size="11.5" fill="var(--accent)">fewer than 1000: stop</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pull once, drop duplicates, save to Parquet,</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then run every backtest from disk.</text>
+</svg>
 ```
 
 Then convert to a pandas DataFrame, set a datetime index, drop duplicates, and save to Parquet. `enableRateLimit=True` plus the sleep keeps you from getting throttled. Pull once, store, and backtest from disk.
@@ -501,6 +810,48 @@ Vectorised: you compute everything on the whole array at once — `signal = (pri
 
 Event-driven: a loop feeds bars one at a time to a strategy that emits orders, which a simulated broker fills on the next bar. Slower, more code, but it structurally prevents look-ahead and lets you model partial fills, limit orders, and realistic execution.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A vectorised backtest holds every bar at once; an event-driven one gets bars one at a time and fills on the next bar" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each kind of backtest can see</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Vectorised: the whole array at once</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Event-driven: one bar at a time</text>
+  <rect x="14" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="14" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="51" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="51" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="88" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="88" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="125" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="125" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="162" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="162" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="199" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="199" y="144" width="33" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="236" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="273" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="273" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="310" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="310" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="347" y="52" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="347" y="144" width="33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="14" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Milliseconds per run. But the future is in the dataframe,</text>
+  <text x="14" y="111" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">so one missing shift(1) leaks it.</text>
+  <text x="215" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">now</text>
+  <text x="236" y="187" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not delivered yet</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="215.0,170.0 215.0,193.0"/>
+  <path d="M215.0,200.0L211.0,193.0L219.0,193.0Z" fill="var(--accent)"/>
+  <rect x="196" y="200" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="241.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">strategy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,213.0 159.0,213.0"/>
+  <path d="M152.0,213.0L159.0,209.0L159.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="174" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order</text>
+  <rect x="14" y="200" width="138" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="83.0" y="217.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">broker fills next bar</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Screen ideas with the first, trust only the second.</text>
+</svg>
+```
+
 Use vectorised to kill bad ideas cheaply, then re-implement the survivors event-driven before you trust anything. If the two disagree wildly, you had a leak in the vectorised version.
 
 ### How does look-ahead bias sneak into my backtest?
@@ -512,6 +863,42 @@ It's the number-one edge killer and it hides everywhere. Classic forms:
 - Normalising/scaling features using stats computed over the whole dataset.
 - Using data that's revised later (fundamentals, on-chain metrics) at its final value instead of the value known then.
 - Resampling or forward-filling that drags future values backward.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A full-series mean includes bars after today; a rolling window uses only past bars" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which prices feed today's z-score?</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">today</text>
+  <rect x="14.0" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="32.6" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="51.2" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="69.8" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="88.4" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="107.0" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="125.6" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="144.2" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="162.8" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="181.4" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="200.0" y="58" width="14" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="218.6" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="237.2" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="255.8" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="274.4" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="293.0" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="311.6" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="330.2" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="348.8" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="367.4" y="58" width="14" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <line x1="209.5" y1="46.0" x2="209.5" y2="186.0" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="14" y="100" width="367" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="105" y="117" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">df.price.mean()</text>
+  <text x="298" y="117" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">includes the future</text>
+  <rect x="76" y="150" width="133" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="142.5" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">rolling(window)</text>
+  <text x="216" y="167" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">past data only</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The full-series mean and deviation already know what</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">happens next. A rolling window cannot.</text>
+</svg>
+```
 
 The `shift(1)` discipline in pandas fixes most of it: your position at t is based on info up to t-1. If a fix makes your Sharpe collapse, you found a leak — that's good, not bad.
 
@@ -529,6 +916,35 @@ Three components, all of which you must include or your backtest is fiction:
 - Spread: you buy at the ask, sell at the bid. Even liquid coins have a few bps; illiquid ones far more.
 - Slippage: your order moves the price / you don't get the top of book. Model as a fixed bps per trade, scaled up for size and volatility.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Buying costs half the spread, slippage and a fee above the mid price; selling costs the same below it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You pay on the way in and on the way out</text>
+  <line x1="14.0" y1="126.0" x2="386.0" y2="126.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="14" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mid price</text>
+  <rect x="116" y="104" width="90" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">half spread</text>
+  <rect x="116" y="78" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slippage</text>
+  <rect x="116" y="48" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fee</text>
+  <rect x="226" y="126" width="90" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">half spread</text>
+  <rect x="226" y="148" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slippage</text>
+  <rect x="226" y="174" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fee</text>
+  <text x="161" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy</text>
+  <text x="271" y="222" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sell</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,55.0 340.0,197.0"/>
+  <path d="M340.0,204.0L336.0,197.0L344.0,197.0Z" fill="var(--accent)"/>
+  <path d="M340.0,48.0L344.0,55.0L336.0,55.0Z" fill="var(--accent)"/>
+  <text x="332" y="72" text-anchor="end" font-size="11.5" fill="var(--accent)">round trip:</text>
+  <text x="332" y="87" text-anchor="end" font-size="11.5" fill="var(--accent)">15 to 25 bps</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A realistic range for retail crypto; pieces not to scale.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Drag = trades per day x round trip. Your edge must beat it.</text>
+</svg>
+```
+
 A simple honest model: `cost_per_trade = fee_bps + spread_bps/2 + slippage_bps`, applied on every entry and every exit. Round-trip of 15-25bps is realistic for retail crypto. Then compute: `friction_drag = trades_per_day * round_trip_bps`. If your gross edge is smaller than that, you're just feeding the exchange. This one line has killed more of my "strategies" than anything else.
 
 ### Why does my strategy look amazing in-sample but fall apart out-of-sample?
@@ -542,6 +958,29 @@ The fix is process, not cleverness: split your data before you start (e.g. 2019-
 Enough to include multiple market regimes — bull, bear, chop, at least one crash. A momentum strategy backtested only over 2020-2021 crypto looks like genius because everything went up; the same strategy over 2022 gets destroyed. Aim for several years and at least a few hundred independent trades so the statistics mean something.
 
 Rule of thumb: you want your Sharpe estimate to be stable. The standard error on an annualised Sharpe is roughly `1/sqrt(years of data)` — with one year of history your Sharpe of 1.5 could really be anything from about 0.5 to 2.5, and a handful of trades makes it worse. More trades and more regimes both help. Fewer than ~100 trades: treat any result as a hunch, not evidence.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A one standard error band around a measured Sharpe of 1.5 narrows from 0.5 to 2.5 at one year as history grows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How sure are you of that 1.5 Sharpe?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,186.0 386.0,186.0"/>
+  <text x="386" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">years of data</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Sharpe</text>
+  <text x="32" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="32" y="90" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="32" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,61.0C43.0,62.5 52.0,67.7 58.0,70.2C64.0,72.6 70.0,74.1 76.0,75.6C82.0,77.2 88.0,78.3 94.0,79.4C100.0,80.5 106.0,81.3 112.0,82.1C118.0,82.9 124.0,83.6 130.0,84.3C136.0,84.9 142.0,85.5 148.0,86.0C154.0,86.5 160.0,87.0 166.0,87.4C172.0,87.9 178.0,88.3 184.0,88.6C190.0,89.0 196.0,89.4 202.0,89.7C208.0,90.0 214.0,90.3 220.0,90.6C226.0,90.9 232.0,91.1 238.0,91.4C244.0,91.6 250.0,91.9 256.0,92.1C262.0,92.3 268.0,92.5 274.0,92.7C280.0,92.9 286.0,93.1 292.0,93.3C298.0,93.5 304.0,93.7 310.0,93.9C316.0,94.0 322.0,94.2 328.0,94.3C334.0,94.5 340.0,94.6 346.0,94.8C352.0,94.9 361.0,95.1 364.0,95.2"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M40.0,161.0C43.0,159.5 52.0,154.3 58.0,151.8C64.0,149.4 70.0,147.9 76.0,146.4C82.0,144.8 88.0,143.7 94.0,142.6C100.0,141.5 106.0,140.7 112.0,139.9C118.0,139.1 124.0,138.4 130.0,137.7C136.0,137.1 142.0,136.5 148.0,136.0C154.0,135.5 160.0,135.0 166.0,134.6C172.0,134.1 178.0,133.7 184.0,133.4C190.0,133.0 196.0,132.6 202.0,132.3C208.0,132.0 214.0,131.7 220.0,131.4C226.0,131.1 232.0,130.9 238.0,130.6C244.0,130.4 250.0,130.1 256.0,129.9C262.0,129.7 268.0,129.5 274.0,129.3C280.0,129.1 286.0,128.9 292.0,128.7C298.0,128.5 304.0,128.3 310.0,128.1C316.0,128.0 322.0,127.8 328.0,127.7C334.0,127.5 340.0,127.4 346.0,127.2C352.0,127.1 361.0,126.9 364.0,126.8"/>
+  <line x1="40.0" y1="111.0" x2="386.0" y2="111.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,161.0 40.0,61.0"/>
+  <text x="62" y="60.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1 year: 0.5 to 2.5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,136.0 148.0,86.0"/>
+  <text x="154" y="78.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">4 years: 1.0 to 2.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="328.0,127.7 328.0,94.3"/>
+  <text x="386" y="86.33333333333334" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">9 years: 1.2 to 1.8</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Band: one standard error, about 1 / sqrt(years), either side.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Too few trades makes it worse still.</text>
+</svg>
+```
 
 ### Should I backtest on daily bars or intraday?
 
@@ -577,6 +1016,24 @@ daily_r = strat_returns
 sharpe = daily_r.mean() / daily_r.std() * np.sqrt(365)  # 365 for 24/7 crypto
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Equity curve with its running maximum above, and the drawdown below it as distance under that maximum" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Drawdown is measured from the running peak</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,137.3 27.0,137.3 30.1,137.1 33.1,135.6 36.2,135.6 39.2,135.6 42.2,135.6 45.3,134.9 48.3,133.2 51.4,133.2 54.4,133.2 57.4,133.2 60.5,132.4 63.5,130.2 66.6,128.6 69.6,128.1 72.6,127.8 75.7,124.4 78.7,124.1 81.8,124.1 84.8,124.1 87.8,124.1 90.9,123.6 93.9,123.3 97.0,122.8 100.0,121.8 103.0,120.4 106.1,118.5 109.1,117.5 112.2,117.5 115.2,117.5 118.2,117.5 121.3,117.5 124.3,117.5 127.4,117.5 130.4,117.5 133.4,117.5 136.5,113.4 139.5,112.8 142.6,111.0 145.6,111.0 148.6,111.0 151.7,110.1 154.7,109.5 157.8,108.3 160.8,107.5 163.8,107.5 166.9,107.5 169.9,107.5 173.0,107.5 176.0,107.5 179.0,107.5 182.1,107.5 185.1,107.5 188.2,107.5 191.2,107.5 194.2,107.5 197.3,107.5 200.3,107.5 203.4,107.5 206.4,107.5 209.4,107.5 212.5,107.5 215.5,107.5 218.6,107.5 221.6,107.5 224.6,107.5 227.7,107.5 230.7,107.5 233.8,107.5 236.8,107.5 239.8,107.5 242.9,107.5 245.9,107.5 249.0,107.5 252.0,107.5 255.0,107.5 258.1,106.9 261.1,105.2 264.2,104.2 267.2,102.4 270.2,99.2 273.3,98.9 276.3,98.9 279.4,95.5 282.4,94.3 285.4,92.1 288.5,89.9 291.5,89.9 294.6,86.2 297.6,82.5 300.6,81.4 303.7,79.2 306.7,78.1 309.8,78.1 312.8,78.0 315.8,76.4 318.9,73.6 321.9,71.4 325.0,70.3 328.0,66.9 331.0,66.9 334.1,64.9 337.1,61.8 340.2,61.4 343.2,61.4 346.2,61.4 349.3,61.4 352.3,61.0 355.4,57.0 358.4,57.0 361.4,56.8 364.5,54.5 367.5,53.8 370.6,53.8 373.6,53.8 376.6,49.2 379.7,46.0 382.7,46.0 385.8,46.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,137.3 27.0,138.0 30.1,137.1 33.1,135.6 36.2,135.6 39.2,136.4 42.2,135.9 45.3,134.9 48.3,133.2 51.4,133.9 54.4,134.7 57.4,133.4 60.5,132.4 63.5,130.2 66.6,128.6 69.6,128.1 72.6,127.8 75.7,124.4 78.7,124.1 81.8,124.4 84.8,125.1 87.8,124.3 90.9,123.6 93.9,123.3 97.0,122.8 100.0,121.8 103.0,120.4 106.1,118.5 109.1,117.5 112.2,119.1 115.2,117.6 118.2,118.6 121.3,118.2 124.3,119.3 127.4,118.7 130.4,119.0 133.4,118.1 136.5,113.4 139.5,112.8 142.6,111.0 145.6,112.0 148.6,111.7 151.7,110.1 154.7,109.5 157.8,108.3 160.8,107.5 163.8,109.8 166.9,110.1 169.9,112.1 173.0,110.7 176.0,112.3 179.0,112.4 182.1,113.4 185.1,113.1 188.2,114.8 191.2,114.5 194.2,115.6 197.3,115.0 200.3,115.1 203.4,115.9 206.4,117.8 209.4,117.8 212.5,118.1 215.5,117.0 218.6,118.4 221.6,118.6 224.6,118.9 227.7,117.9 230.7,117.0 233.8,116.1 236.8,116.2 239.8,116.8 242.9,116.6 245.9,115.2 249.0,112.7 252.0,110.7 255.0,108.7 258.1,106.9 261.1,105.2 264.2,104.2 267.2,102.4 270.2,99.2 273.3,98.9 276.3,99.1 279.4,95.5 282.4,94.3 285.4,92.1 288.5,89.9 291.5,90.8 294.6,86.2 297.6,82.5 300.6,81.4 303.7,79.2 306.7,78.1 309.8,78.7 312.8,78.0 315.8,76.4 318.9,73.6 321.9,71.4 325.0,70.3 328.0,66.9 331.0,67.3 334.1,64.9 337.1,61.8 340.2,61.4 343.2,63.7 346.2,64.4 349.3,63.0 352.3,61.0 355.4,57.0 358.4,57.9 361.4,56.8 364.5,54.5 367.5,53.8 370.6,57.4 373.6,54.8 376.6,49.2 379.7,46.0 382.7,46.8 385.8,46.5"/>
+  <text x="24" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dashed: running_max</text>
+  <text x="24" y="76" text-anchor="start" font-size="11.5" fill="var(--accent)">solid: equity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,168.0 386.0,168.0"/>
+  <text x="24" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">drawdown: 0 at every new peak</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,168.0 27.0,171.9 30.1,168.0 33.1,168.0 36.2,168.0 39.2,172.5 42.2,169.8 45.3,168.0 48.3,168.0 51.4,171.9 54.4,176.2 57.4,169.1 60.5,168.0 63.5,168.0 66.6,168.0 69.6,168.0 72.6,168.0 75.7,168.0 78.7,168.0 81.8,169.4 84.8,172.8 87.8,169.2 90.9,168.0 93.9,168.0 97.0,168.0 100.0,168.0 103.0,168.0 106.1,168.0 109.1,168.0 112.2,175.2 115.2,168.1 118.2,173.2 121.3,171.1 124.3,176.4 127.4,173.3 130.4,174.7 133.4,170.4 136.5,168.0 139.5,168.0 142.6,168.0 145.6,172.5 148.6,171.1 151.7,168.0 154.7,168.0 157.8,168.0 160.8,168.0 163.8,178.1 166.9,179.2 169.9,188.0 173.0,181.8 176.0,188.8 179.0,189.1 182.1,193.3 185.1,192.1 188.2,199.5 191.2,198.2 194.2,202.9 197.3,200.2 200.3,200.9 203.4,204.1 206.4,212.3 209.4,212.2 212.5,213.7 215.5,209.0 218.6,214.9 221.6,216.0 224.6,217.2 227.7,212.9 230.7,209.0 233.8,205.2 236.8,205.5 239.8,208.0 242.9,207.3 245.9,201.3 249.0,190.3 252.0,181.9 255.0,173.0 258.1,168.0 261.1,168.0 264.2,168.0 267.2,168.0 270.2,168.0 273.3,168.0 276.3,168.9 279.4,168.0 282.4,168.0 285.4,168.0 288.5,168.0 291.5,171.4 294.6,168.0 297.6,168.0 300.6,168.0 303.7,168.0 306.7,168.0 309.8,170.0 312.8,168.0 315.8,168.0 318.9,168.0 321.9,168.0 325.0,168.0 328.0,168.0 331.0,169.3 334.1,168.0 337.1,168.0 340.2,168.0 343.2,175.2 346.2,177.3 349.3,172.9 352.3,168.0 355.4,168.0 358.4,170.7 361.4,168.0 364.5,168.0 367.5,168.0 370.6,178.5 373.6,170.9 376.6,168.0 379.7,168.0 382.7,170.2 385.8,169.4"/>
+  <circle cx="224.6" cy="217.2" r="4.5" fill="var(--accent)"/>
+  <text x="224.64000000000001" y="234.2127922158926" text-anchor="middle" font-size="11.5" fill="var(--accent)">max_dd</text>
+  <line x1="224.6" y1="107.5" x2="224.6" y2="118.9" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">equity / running_max - 1. Illustrative curve.</text>
+  <text x="200" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Could you have sat through the lowest point?</text>
+</svg>
+```
+
 `max_dd` is the worst peak-to-trough loss — the number that tells you whether you could actually have held on. A Sharpe 1.2 strategy with a -60% drawdown is unholdable in practice; you'd have panic-sold. Always look at drawdown alongside Sharpe, and imagine living through the worst stretch.
 
 ### backtrader vs vectorbt vs zipline — which should I pick?
@@ -591,6 +1048,49 @@ Practical path: screen in vectorbt, validate in backtrader. All are free. Don't 
 
 Chronologically, never randomly — shuffling time-series data leaks future into past. Take the earliest chunk as in-sample (say 70%) and the most recent as OOS (30%). Develop everything on in-sample. Lock the OOS away and touch it once, at the very end, to confirm.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Oldest 70 percent for development, newest 30 percent run once; a shuffled split mixes future bars into the training set" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Split by time, then lock the end away</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,40.0 379.0,40.0"/>
+  <path d="M386.0,40.0L379.0,44.0L379.0,36.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="34" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">oldest</text>
+  <text x="386" y="34" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">newest</text>
+  <rect x="14" y="52" width="260" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">in-sample, 70%</text>
+  <rect x="274" y="52" width="112" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OOS, 30%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,86.0 180.0,106.0 108.0,106.0 108.0,93.0"/>
+  <path d="M108.0,86.0L112.0,93.0L104.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="144" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build, tune, repeat</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,108.0 330.0,93.0"/>
+  <path d="M330.0,86.0L334.0,93.0L326.0,93.0Z" fill="var(--accent)"/>
+  <text x="330" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">run once, at the end</text>
+  <text x="14" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Never shuffled</text>
+  <rect x="14.0" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="32.6" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="51.2" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="69.8" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="88.4" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="107.0" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="125.6" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="144.2" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="162.8" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="181.4" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="200.0" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="218.6" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="237.2" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="255.8" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="274.4" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="293.0" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="311.6" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="330.2" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="348.8" y="164" width="17" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="367.4" y="164" width="17" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tuning would see bars from after each test bar</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Look at OOS and re-tune, and it has become in-sample.</text>
+</svg>
+```
+
 Better still, add a third untouched "holdout" period for a final sanity check. The cardinal sin is iterating against OOS: every time you look and adjust, OOS becomes in-sample. If you've burned your OOS by peeking, the honest move is to wait for genuinely new future data. Discipline here is the whole difference between a backtest and a fantasy.
 
 ### What's the single biggest source of fake edges in backtesting?
@@ -602,6 +1102,53 @@ The defence is paranoia plus process: shift everything, only ever use rolling/ex
 ### How do I know if my backtest result is just luck?
 
 Ask what the result would look like with no edge. Run your exact rules on shuffled or randomised returns hundreds of times and build a distribution of Sharpes from pure noise. If your real Sharpe sits comfortably inside that noise distribution, you have nothing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Histogram of Sharpe ratios from 500 runs on random returns, with one result inside it and one far outside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Could pure noise have done this?</text>
+  <rect x="46.5" y="180" width="9" height="4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="66.5" y="174" width="9" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="76.5" y="180" width="9" height="4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="86.5" y="178" width="9" height="6" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96.5" y="168" width="9" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="106.5" y="152" width="9" height="32" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="116.5" y="146" width="9" height="38" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="126.5" y="146" width="9" height="38" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="136.5" y="114" width="9" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="146.5" y="78" width="9" height="106" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="156.5" y="84" width="9" height="100" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="166.5" y="102" width="9" height="82" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="176.5" y="84" width="9" height="100" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="186.5" y="76" width="9" height="108" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="196.5" y="104" width="9" height="80" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="206.5" y="110" width="9" height="74" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="216.5" y="150" width="9" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="226.5" y="144" width="9" height="40" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="236.5" y="162" width="9" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="246.5" y="168" width="9" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="256.5" y="176" width="9" height="8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="266.5" y="180" width="9" height="4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="276.5" y="180" width="9" height="4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="286.5" y="182" width="9" height="2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="296.5" y="182" width="9" height="2" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,184.0 386.0,184.0"/>
+  <text x="176" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="386" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Sharpe</text>
+  <text x="20" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your rules on</text>
+  <text x="20" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">shuffled returns,</text>
+  <text x="20" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">500 times</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,74.0 216.0,177.0"/>
+  <path d="M216.0,184.0L212.0,177.0L220.0,177.0Z" fill="var(--accent)"/>
+  <text x="216" y="52" text-anchor="start" font-size="11.5" fill="var(--accent)">inside the pile:</text>
+  <text x="216" y="67" text-anchor="start" font-size="11.5" fill="var(--accent)">you have nothing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="346.0,128.0 346.0,177.0"/>
+  <path d="M346.0,184.0L342.0,177.0L350.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="346" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">far outside:</text>
+  <text x="346" y="121" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">worth more tests</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: 500 simulated one-year runs with no edge.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If you tried 200 ideas, one will look great by luck alone.</text>
+</svg>
+```
 
 Also: bootstrap your trade returns (resample with replacement) to get a confidence interval on Sharpe — if it straddles zero, the edge isn't established. And remember the multiple-testing problem: if you tried 200 ideas, one will look great by chance alone. The cleanest luck-check is genuinely fresh out-of-sample data, because you can't overfit data you haven't seen. Everything else is a proxy for that.
 
@@ -713,9 +1260,58 @@ The deflated Sharpe ratio (DSR) adjusts your observed Sharpe downward to account
 
 You don't need the exact formula to use the idea. Keep an honest count of trials; the more you ran, the higher the bar the survivor must clear. Conceptually the expected max Sharpe from N pure-noise trials grows roughly with `sqrt(2 * ln(N))` in standard-error units — so testing hundreds of variants can manufacture a Sharpe well above 1 from nothing. If your best idea barely beats that noise expectation, you have nothing. It's a formalisation of "I tried a lot of stuff, so discount the winner."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The Sharpe expected from the best of N pure-noise trials rises steeply at first and then slowly with N" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The best of many lucky tries</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,186.0 386.0,186.0"/>
+  <text x="386" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">strategies tried</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best Sharpe from noise, in standard errors</text>
+  <text x="32" y="190" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="32" y="155" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="32" y="120" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="32" y="85" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.7,186.0 41.4,144.8 42.0,134.1 42.7,127.7 43.4,123.2 44.1,119.7 44.8,117.0 45.4,114.6 46.1,112.6 46.8,110.9 47.5,109.4 48.2,108.0 48.8,106.7 49.5,105.6 50.2,104.5 50.9,103.6 51.6,102.7 52.2,101.8 52.9,101.1 53.6,100.3 60.4,94.7 67.2,90.9 74.0,88.1 80.8,85.8 87.6,84.0 94.4,82.4 101.2,81.0 108.0,79.8 114.8,78.7 121.6,77.7 128.4,76.8 135.2,76.0 142.0,75.2 148.8,74.5 155.6,73.8 162.4,73.2 169.2,72.6 176.0,72.1 182.8,71.5 189.6,71.0 196.4,70.6 203.2,70.1 210.0,69.7 216.8,69.3 223.6,68.9 230.4,68.5 237.2,68.1 244.0,67.8 250.8,67.4 257.6,67.1 264.4,66.8 271.2,66.5 278.0,66.2 284.8,65.9 291.6,65.6 298.4,65.4 305.2,65.1 312.0,64.8 318.8,64.6 325.6,64.4 332.4,64.1 339.2,63.9 346.0,63.7 352.8,63.4 359.6,63.2 366.4,63.0 373.2,62.8 380.0,62.6"/>
+  <circle cx="74.0" cy="88.1" r="4.5" fill="var(--accent)"/>
+  <text x="83.0" y="102.0997632112212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">50 tries: 2.8</text>
+  <circle cx="380.0" cy="62.6" r="4.5" fill="var(--accent)"/>
+  <text x="380.0" y="80.60717265118541" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">500 tries: 3.5</text>
+  <text x="210" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No strategy here has any edge.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A rough ceiling: sqrt(2 x ln(N)). The more you tried,</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the higher the bar your winner has to clear.</text>
+</svg>
+```
+
 ### Why does simpler usually generalise better?
 
 Because a simple model has fewer knobs to fit noise with, so more of what it captures has to be real signal. A 2-parameter momentum rule can only express coarse structure — and coarse structure is more likely to be a genuine market feature than a fine-tuned 8-parameter contraption that snakes precisely through your sample's random bumps.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A simple line follows the points roughly in both halves; a many-parameter curve hits every sample point and misses the new ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The curve that fits everything, until tomorrow</text>
+  <line x1="218.0" y1="38.0" x2="218.0" y2="188.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="120" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your sample</text>
+  <text x="302" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new data</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M30.0,150.0C30.5,147.3 32.0,138.7 33.0,134.1C34.0,129.5 35.0,125.7 36.0,122.4C37.0,119.1 38.0,116.5 39.0,114.3C40.0,112.1 41.0,110.5 42.0,109.3C43.0,108.0 44.0,107.2 45.0,106.7C46.0,106.2 47.0,106.1 48.0,106.2C49.0,106.3 50.0,106.8 51.0,107.3C52.0,107.9 53.0,108.7 54.0,109.6C55.0,110.6 56.0,111.7 57.0,112.8C58.0,114.0 59.0,115.3 60.0,116.6C61.0,117.9 62.0,119.3 63.0,120.6C64.0,122.0 65.0,123.4 66.0,124.8C67.0,126.1 68.0,127.5 69.0,128.8C70.0,130.1 71.0,131.3 72.0,132.5C73.0,133.7 74.0,134.8 75.0,135.9C76.0,136.9 77.0,137.9 78.0,138.7C79.0,139.6 80.0,140.3 81.0,141.0C82.0,141.6 83.0,142.2 84.0,142.6C85.0,143.1 86.0,143.4 87.0,143.7C88.0,143.9 89.0,144.0 90.0,144.0C91.0,144.0 92.0,143.9 93.0,143.8C94.0,143.6 95.0,143.3 96.0,142.9C97.0,142.5 98.0,142.0 99.0,141.5C100.0,140.9 101.0,140.3 102.0,139.6C103.0,138.9 104.0,138.1 105.0,137.2C106.0,136.4 107.0,135.5 108.0,134.6C109.0,133.6 110.0,132.6 111.0,131.6C112.0,130.6 113.0,129.6 114.0,128.6C115.0,127.5 116.0,126.5 117.0,125.4C118.0,124.4 119.0,123.3 120.0,122.3C121.0,121.3 122.0,120.3 123.0,119.3C124.0,118.4 125.0,117.4 126.0,116.5C127.0,115.7 128.0,114.8 129.0,114.1C130.0,113.3 131.0,112.6 132.0,112.0C133.0,111.4 134.0,110.8 135.0,110.4C136.0,109.9 137.0,109.6 138.0,109.3C139.0,109.0 140.0,108.8 141.0,108.7C142.0,108.7 143.0,108.7 144.0,108.8C145.0,108.9 146.0,109.2 147.0,109.5C148.0,109.8 149.0,110.3 150.0,110.8C151.0,111.3 152.0,112.0 153.0,112.7C154.0,113.4 155.0,114.2 156.0,115.1C157.0,116.0 158.0,117.0 159.0,118.0C160.0,119.0 161.0,120.1 162.0,121.3C163.0,122.4 164.0,123.6 165.0,124.8C166.0,126.0 167.0,127.2 168.0,128.4C169.0,129.6 170.0,130.8 171.0,131.9C172.0,133.0 173.0,134.1 174.0,135.1C175.0,136.0 176.0,137.0 177.0,137.7C178.0,138.4 179.0,139.0 180.0,139.4C181.0,139.7 182.0,139.9 183.0,139.8C184.0,139.7 185.0,139.4 186.0,138.7C187.0,137.9 188.0,137.0 189.0,135.5C190.0,134.0 191.0,132.2 192.0,129.7C193.0,127.3 194.0,124.5 195.0,121.0C196.0,117.4 197.0,113.4 198.0,108.6C199.0,103.7 200.0,98.3 201.0,91.9C202.0,85.6 203.5,74.0 204.0,70.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,148.0 376.0,66.0"/>
+  <circle cx="30.0" cy="150.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="64.0" cy="122.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="98.0" cy="142.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="132.0" cy="112.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="166.0" cy="126.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="200.0" cy="98.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="236.0" cy="106.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="270.0" cy="84.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="304.0" cy="94.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="338.0" cy="70.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="372.0" cy="76.0" r="3.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="232" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">many parameters: passes</text>
+  <text x="232" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">through each point, then</text>
+  <text x="232" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">flies off</text>
+  <text x="34" y="180" text-anchor="start" font-size="11.5" fill="var(--accent)">simple rule: rough, but holds</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. A flexible model spends its freedom on the noise,</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the noise does not repeat.</text>
+</svg>
+```
 
 This is the bias-variance trade-off: complex models fit training data better (low bias) but swing wildly on new data (high variance). In markets, where signal-to-noise is brutally low, variance is your enemy, so you lean simple deliberately. Practically: start with the simplest rule that expresses your idea, add complexity only when it survives walk-forward, and be deeply suspicious of any rule you added purely because it improved the backtest.
 
@@ -737,6 +1333,133 @@ Plot a performance metric (Sharpe, return) over a 2D grid of two parameters. A t
 
 A dangerous strategy shows an isolated spike: one bright cell surrounded by poor ones. That spike is almost certainly where random noise aligned, and live you'll land somewhere in the surrounding mediocrity — or worse. When you see a plateau, pick parameters from the middle of it, not the peak, so small regime shifts don't drop you off the edge. The heatmap is one of the fastest visual overfitting detectors you have.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Two parameter grids shaded by performance: one has a broad bright region, the other a single bright cell" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trust the plateau, not the spike</text>
+  <rect x="24" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.16"/>
+  <rect x="45" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.23"/>
+  <rect x="66" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.22"/>
+  <rect x="87" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.23"/>
+  <rect x="108" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.27"/>
+  <rect x="129" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.26"/>
+  <rect x="150" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.21"/>
+  <rect x="171" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="24" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.21"/>
+  <rect x="45" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.49"/>
+  <rect x="66" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.68"/>
+  <rect x="87" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.69"/>
+  <rect x="108" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.70"/>
+  <rect x="129" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.67"/>
+  <rect x="150" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.49"/>
+  <rect x="171" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.23"/>
+  <rect x="24" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.27"/>
+  <rect x="45" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.63"/>
+  <rect x="66" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.89"/>
+  <rect x="87" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="108" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="129" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.86"/>
+  <rect x="150" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.62"/>
+  <rect x="171" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.23"/>
+  <rect x="24" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.24"/>
+  <rect x="45" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.66"/>
+  <rect x="66" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="87" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="108" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="129" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.88"/>
+  <rect x="150" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.62"/>
+  <rect x="171" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.22"/>
+  <rect x="24" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.24"/>
+  <rect x="45" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.65"/>
+  <rect x="66" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="87" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="108" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="129" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.90"/>
+  <rect x="150" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.64"/>
+  <rect x="171" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.26"/>
+  <rect x="24" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.22"/>
+  <rect x="45" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.50"/>
+  <rect x="66" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.66"/>
+  <rect x="87" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.74"/>
+  <rect x="108" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.74"/>
+  <rect x="129" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.65"/>
+  <rect x="150" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.50"/>
+  <rect x="171" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.22"/>
+  <rect x="24" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.13"/>
+  <rect x="45" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.20"/>
+  <rect x="66" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.25"/>
+  <rect x="87" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.28"/>
+  <rect x="108" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.25"/>
+  <rect x="129" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.27"/>
+  <rect x="150" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.19"/>
+  <rect x="171" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.16"/>
+  <rect x="216" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="237" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="258" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.06"/>
+  <rect x="279" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.06"/>
+  <rect x="300" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.16"/>
+  <rect x="321" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="342" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.14"/>
+  <rect x="363" y="54" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.09"/>
+  <rect x="216" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.13"/>
+  <rect x="237" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.13"/>
+  <rect x="258" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.13"/>
+  <rect x="279" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.07"/>
+  <rect x="300" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.11"/>
+  <rect x="321" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.10"/>
+  <rect x="342" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.14"/>
+  <rect x="363" y="72" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.18"/>
+  <rect x="216" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="237" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="258" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.11"/>
+  <rect x="279" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.08"/>
+  <rect x="300" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.05"/>
+  <rect x="321" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.95"/>
+  <rect x="342" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.11"/>
+  <rect x="363" y="90" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.09"/>
+  <rect x="216" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.10"/>
+  <rect x="237" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="258" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="279" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="300" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.08"/>
+  <rect x="321" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.05"/>
+  <rect x="342" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.09"/>
+  <rect x="363" y="108" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.07"/>
+  <rect x="216" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="237" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.18"/>
+  <rect x="258" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.14"/>
+  <rect x="279" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.07"/>
+  <rect x="300" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="321" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="342" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="363" y="126" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="216" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="237" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="258" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.10"/>
+  <rect x="279" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.18"/>
+  <rect x="300" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.18"/>
+  <rect x="321" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.07"/>
+  <rect x="342" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+  <rect x="363" y="144" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.14"/>
+  <rect x="216" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.11"/>
+  <rect x="237" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="258" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.11"/>
+  <rect x="279" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.17"/>
+  <rect x="300" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.12"/>
+  <rect x="321" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.16"/>
+  <rect x="342" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.10"/>
+  <rect x="363" y="162" width="20" height="17" rx="2" fill="var(--accent)" fill-opacity="0.16"/>
+  <text x="108" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Broad plateau</text>
+  <text x="300" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lonely spike</text>
+  <rect x="87" y="90" width="41" height="35" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pick from the middle</text>
+  <text x="300" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">noise lined up once</text>
+  <text x="16" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Axes: two parameters, A across and B down.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Brighter is a better Sharpe or return. Illustrative.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neighbours that all work suggest a real effect.</text>
+</svg>
+```
+
 ### Is machine learning more prone to overfitting than simple rules?
 
 Much more, in the hands of a retail trader. ML models have enormous capacity — thousands of effective parameters — and markets have terrible signal-to-noise, so an unconstrained model will memorise noise spectacularly. A random forest or neural net will happily produce a flawless in-sample equity curve that means absolutely nothing.
@@ -752,6 +1475,29 @@ The count feeds directly into how much you deflate the survivor's Sharpe: 5 idea
 ### My strategy worked for two years then stopped. Was it overfit or did the edge decay?
 
 Could be either, and they need different responses. Genuine edge decay: the strategy worked live for a meaningful period on data it never saw, then faded as more traders found the same thing or the market structure changed. That's normal — real edges erode as they get crowded. Overfitting: it never really worked; the "two good years" were the in-sample period you fitted, and it failed the moment it hit true OOS.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="In decay the good years are live data after the build; in overfitting the good years are the build data itself" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two good years, then nothing: which was it?</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Edge decay</text>
+  <line x1="110.0" y1="46.0" x2="110.0" y2="118.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="14" y="118" width="96" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">built on</text>
+  <rect x="110" y="118" width="276" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live or never seen</text>
+  <text x="14" y="158" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Overfit</text>
+  <line x1="236.0" y1="164.0" x2="236.0" y2="236.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="14" y="236" width="222" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="249.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you built on this</text>
+  <rect x="236" y="236" width="150" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="249.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live or never seen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,112.0 23.6,111.0 33.2,109.9 42.8,108.4 52.4,107.5 62.0,103.9 71.6,103.4 81.2,94.2 90.8,95.7 100.4,97.5 110.0,92.0 119.0,90.3 128.0,89.5 137.0,80.3 146.0,80.3 155.0,75.7 164.0,75.2 173.0,72.6 182.0,65.2 191.0,64.0 200.0,61.7 209.0,63.9 218.0,59.8 227.0,52.1 236.0,52.0 245.2,54.5 254.5,49.4 263.8,53.3 273.0,49.5 282.2,48.6 291.5,55.7 300.8,50.6 310.0,50.7 319.2,57.0 328.5,56.2 337.8,51.7 347.0,57.2 356.2,53.9 365.5,55.2 374.8,51.5 384.0,54.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,228.0 23.2,229.2 32.5,224.9 41.8,224.7 51.0,221.8 60.2,214.7 69.5,212.9 78.8,209.0 88.0,206.5 97.2,203.5 106.5,203.1 115.8,203.2 125.0,196.0 134.2,199.1 143.5,194.0 152.8,191.5 162.0,193.2 171.2,188.2 180.5,184.5 189.8,183.5 199.0,183.0 208.2,175.5 217.5,180.5 226.8,170.5 236.0,172.0 245.2,175.1 254.5,177.0 263.8,171.5 273.0,178.8 282.2,176.6 291.5,179.4 300.8,175.9 310.0,177.4 319.2,179.6 328.5,186.9 337.8,181.9 347.0,187.5 356.2,190.1 365.5,191.3 374.8,187.6 384.0,190.0"/>
+  <text x="246" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">worked live, then faded</text>
+  <text x="246" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">failed at first contact</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ask whether the good years were unseen data. Illustrative.</text>
+</svg>
+```
 
 Tell them apart by asking whether the good period was in-sample or genuinely live/OOS. If you were paper/live trading it forward and it worked, then decayed, that's decay — move on and find the next edge. If the good years were your development sample, it was overfit from the start. Either way the response is the same discipline: keep hunting, keep validating OOS, and never assume any edge is permanent.
 
@@ -843,6 +1589,32 @@ Everything about execution friction, mostly:
 - Market impact: your size is assumed free; live, size moves price.
 - Your own infrastructure: dropped connections, downtime, rate limits.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The simulator fills a buy at the signal price at once; the live order fills later and higher because of latency and the spread" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the simulator fills you, and where life does</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,46.0 24.0,186.0 386.0,186.0"/>
+  <text x="386" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,156.0 44.0,150.0 62.0,154.0 84.0,142.0 106.0,146.0 128.0,134.0 150.0,122.0 172.0,126.0 194.0,112.0 216.0,100.0 238.0,104.0 262.0,92.0 290.0,96.0 320.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,142.0 44.0,136.0 62.0,140.0 84.0,128.0 106.0,132.0 128.0,120.0 150.0,108.0 172.0,112.0 194.0,98.0 216.0,86.0 238.0,90.0 262.0,78.0 290.0,82.0 320.0,70.0"/>
+  <line x1="128.0" y1="60.0" x2="128.0" y2="186.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="216.0" y1="60.0" x2="216.0" y2="186.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="128.0" cy="134.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="216.0" cy="86.0" r="4.5" fill="var(--accent)"/>
+  <text x="326" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <text x="326" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">last price</text>
+  <text x="122" y="58" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">signal</text>
+  <text x="222" y="58" text-anchor="start" font-size="11.5" fill="var(--accent)">live fill</text>
+  <text x="136" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">sim fill</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,172.0 209.0,172.0"/>
+  <path d="M216.0,172.0L209.0,176.0L209.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M128.0,172.0L135.0,168.0L135.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="224" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">latency</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative buy. The gap between the dots is slippage.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Partial fills and market impact widen it further.</text>
+</svg>
+```
+
 Net effect: paper is systematically rosier than live. Treat paper P&L as an optimistic ceiling and mentally haircut it for these gaps.
 
 ### How long should I paper trade before trusting a strategy?
@@ -929,7 +1701,35 @@ These are exactly the failures that quietly bleed real accounts, and they only a
 
 If you ever size real positions, yes — a fraction of Kelly, never full Kelly. Kelly gives the growth-optimal bet size: `kelly_f = edge / odds` (for even-money-ish bets, roughly `expected_return / variance`). The problem is full Kelly assumes you know your edge exactly, which you never do — your edge estimate is noisy and probably overstated — so full Kelly bets are wildly too aggressive and produce stomach-churning drawdowns.
 
-Practitioners use half-Kelly or quarter-Kelly, which sacrifice a little theoretical growth for dramatically lower drawdown and far more robustness to a mis-estimated edge. For retail, even quarter-Kelly is often too hot given how uncertain your edge really is. In paper trading you can experiment with sizing freely and see the drawdown consequences at zero cost — a great use of the paper environment. The meta-lesson: bet small relative to what the maths says, because the maths trusts your edge estimate more than you should.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Growth against bet size is a hump: it peaks at full Kelly and is back to zero at twice Kelly" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why traders bet a fraction of Kelly</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,46.0 34.0,178.0 386.0,178.0"/>
+  <text x="34" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">long-run growth</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M34.0,178.0C36.7,174.5 44.7,163.4 50.0,156.7C55.3,150.0 60.7,143.7 66.0,137.7C71.3,131.7 76.7,126.1 82.0,120.9C87.3,115.7 92.7,110.8 98.0,106.3C103.3,101.8 108.7,97.7 114.0,94.0C119.3,90.3 124.7,86.9 130.0,83.9C135.3,80.9 140.7,78.3 146.0,76.1C151.3,73.8 156.7,72.0 162.0,70.5C167.3,69.0 172.7,67.9 178.0,67.1C183.3,66.4 188.7,66.0 194.0,66.0C199.3,66.0 204.7,66.4 210.0,67.1C215.3,67.9 220.7,69.0 226.0,70.5C231.3,72.0 236.7,73.8 242.0,76.1C247.3,78.3 252.7,80.9 258.0,83.9C263.3,86.9 268.7,90.3 274.0,94.0C279.3,97.7 284.7,101.8 290.0,106.3C295.3,110.8 300.7,115.7 306.0,120.9C311.3,126.1 316.7,131.7 322.0,137.7C327.3,143.7 332.7,150.0 338.0,156.7C343.3,163.4 351.3,174.5 354.0,178.0"/>
+  <line x1="74.0" y1="129.0" x2="74.0" y2="178.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="74.0" cy="129.0" r="4.5" fill="var(--accent)"/>
+  <text x="74.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">quarter</text>
+  <line x1="114.0" y1="94.0" x2="114.0" y2="178.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="114.0" cy="94.0" r="4.5" fill="var(--accent)"/>
+  <text x="114.0" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">half</text>
+  <line x1="194.0" y1="66.0" x2="194.0" y2="178.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="194.0" cy="66.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="194" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">full Kelly</text>
+  <line x1="354.0" y1="178.0" x2="354.0" y2="178.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="354.0" cy="178.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="354" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">double</text>
+  <text x="83.0" y="142.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">44%</text>
+  <text x="123.0" y="107.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">75%</text>
+  <text x="194" y="57" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100% of the best growth</text>
+  <text x="252" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">overbet: more risk,</text>
+  <text x="252" y="141" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">less growth</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Half Kelly keeps most of the growth with far less drawdown.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If your edge is overstated, your "full Kelly" is past the peak.</text>
+</svg>
+```
+
+Practitioners use half-Kelly or quarter-Kelly, which give up some theoretical growth (about a quarter of it at half-Kelly, over half at quarter-Kelly) for dramatically lower drawdown and far more robustness to a mis-estimated edge. For retail, even quarter-Kelly is often too hot given how uncertain your edge really is. In paper trading you can experiment with sizing freely and see the drawdown consequences at zero cost — a great use of the paper environment. The meta-lesson: bet small relative to what the maths says, because the maths trusts your edge estimate more than you should.
 
 ### What are the signs I'm ready to move from paper to live (if I choose to)?
 
@@ -961,7 +1761,7 @@ Trend following is the oldest documented edge in markets: buy things that are go
 *Time-series momentum (TSMOM / absolute momentum):* an asset's own past return predicts its future return — if BTC is up over the last 3 months, go long it. *Cross-sectional momentum (relative momentum):* rank a universe and go long the winners, short the losers, regardless of whether the whole market is up. *Moving average (MA):* rolling mean of price; *SMA* simple, *EMA* exponential (weights recent prices more). *Crossover:* fast MA crossing above/below a slow MA. *Breakout:* price exceeding the highest high of the last N bars (Donchian channel). *Lookback:* the window length (e.g. 50/200 days). *Whipsaw:* getting chopped in and out during a sideways market. *Chop / range-bound:* no persistent direction.
 
 **How it actually works**
-The canonical signal is the crossover: compute a fast MA (e.g. 20-day) and a slow MA (e.g. 100-day); go long when fast > slow, flat or short when fast < slow. Breakout systems (the old Turtle rules) instead go long on a new 20- or 55-day high and exit on a symmetric low. TSMOM sizes each asset by the sign of its own trailing return, often risk-scaled by recent volatility so a calm asset gets more size than a wild one. Data needs are trivial — daily OHLC candles are enough. Steps: pick a universe, pick a lookback, generate the entry/exit rule, size by volatility (target constant risk per position), and hold. The holding period is what makes it retail-friendly: days to months, so you rebalance daily or weekly, not per-tick.
+The canonical signal is the crossover: compute a fast MA (e.g. 20-day) and a slow MA (e.g. 100-day); go long when fast > slow, flat or short when fast < slow. Breakout systems (the old Turtle rules) instead go long on a new 20- or 55-day high and exit on a shorter 10- or 20-day low. TSMOM sizes each asset by the sign of its own trailing return, often risk-scaled by recent volatility so a calm asset gets more size than a wild one. Data needs are trivial — daily OHLC candles are enough. Steps: pick a universe, pick a lookback, generate the entry/exit rule, size by volatility (target constant risk per position), and hold. The holding period is what makes it retail-friendly: days to months, so you rebalance daily or weekly, not per-tick.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Price with a fast and a slow moving average: buy when fast crosses above slow, exit when it crosses back; sideways markets cause false signals" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -1005,6 +1805,55 @@ This is genuinely doable from a bedroom. Signals are simple, data is free (excha
 ### What exactly is the difference between time-series and cross-sectional momentum?
 Time-series (absolute) momentum looks at each asset in isolation: is this thing's own return over the last N months positive? If yes, be long; if no, be flat or short. It can put you 100% in cash in a bear market. Cross-sectional (relative) momentum ranks a whole universe and goes long the top performers, short the bottom — it's typically market-neutral-ish and always fully invested, so it can lose money even when its longs rise, if its shorts rise faster. For a bedroom trader, TSMOM is usually the better starting point because it naturally de-risks in bear markets and works fine on a single asset or a handful. Cross-sectional needs a decent-sized universe (say 20+ coins or 50+ stocks) to rank meaningfully.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Six assets ranked by past return with only one positive: time-series momentum holds that one, cross-sectional buys the top two and shorts the bottom two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same bear market, two kinds of momentum</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,74.0 388.0,74.0"/>
+  <text x="12" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Past return</text>
+  <text x="12" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best to worst</text>
+  <rect x="122" y="52" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="136" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="116" y="152" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="136.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">long</text>
+  <rect x="116" y="192" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="136.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">long</text>
+  <rect x="168" y="74" width="28" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="182" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="162" y="152" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <rect x="162" y="192" width="40" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="182.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">long</text>
+  <rect x="214" y="74" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="228" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="208" y="152" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="228.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <rect x="208" y="192" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="260" y="74" width="28" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="274" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="254" y="152" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="274.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <rect x="254" y="192" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="306" y="74" width="28" height="48" fill="currentColor" fill-opacity="0.3"/>
+  <text x="320" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <rect x="300" y="152" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <rect x="300" y="192" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">short</text>
+  <rect x="352" y="74" width="28" height="62" fill="currentColor" fill-opacity="0.3"/>
+  <text x="366" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <rect x="346" y="152" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cash</text>
+  <rect x="346" y="192" width="40" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="366.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">short</text>
+  <text x="12" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Time-series</text>
+  <text x="12" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">own return &gt; 0?</text>
+  <text x="12" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cross-section</text>
+  <text x="12" y="216" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">rank in the pack</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Time-series can step aside into cash (or go short).</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cross-sectional stays invested, so it buys B while B falls.</text>
+</svg>
+```
+
 ### How do I code a basic moving-average crossover in pandas?
 Keep it boring:
 
@@ -1024,13 +1873,32 @@ strat_ret = sig * df["close"].pct_change()
 equity = (1 + strat_ret).cumprod()
 ```
 
-The `shift(1)` is the single most important line for beginners: it means you decide at the close of bar t and get filled at bar t+1, so you're not cheating by using the same bar's close to both signal and trade. Skip it and your backtest will look magical and be a lie.
+The `shift(1)` is the single most important line for beginners: it means you decide at the close of bar t and only earn from bar t+1 onwards, so you're not cheating by collecting the same move that produced the signal. Skip it and your backtest will look magical and be a lie.
 
 ### Which lookback period should I use — 50/200, 20/100, something else?
 There is no magic number, and hunting for one is how you overfit. The famous 50/200 "golden cross" is popular precisely because it's famous, not because it's optimal. Slower pairs (100/200) trade less, whipsaw less, but enter and exit late. Faster pairs (10/30) catch moves early but get chopped to death in ranges. The honest approach: pick a small set of sensible lookbacks *a priori*, and either average several (an ensemble of 3-4 crossover speeds is more robust than any single one) or accept a reasonable middle like 20/100. If your results fall apart when you nudge the lookback by 10%, you don't have an edge — you have a curve fit.
 
 ### Why does momentum work at all? Isn't it just buying high?
 Yes, and that's the point — it exploits behavioural biases. Investors under-react to new information (they anchor to old prices and adjust slowly), so good news gets priced in over weeks rather than instantly, creating a persistent drift. Then herding and FOMO cause over-reaction late in the trend, which is why momentum eventually reverses. There's also a rational strand: momentum may pay you for bearing the risk of the occasional violent crash (the negative-skew months). The practical takeaway: it works because it's psychologically hard to do — you're buying things that already went up and feel expensive. If it were comfortable, it would already be arbitraged away.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Good news lifts fair value at once; price drifts up to it slowly, overshoots as the crowd piles in, then reverses" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Slow to react, then too late to stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,46.0 24.0,184.0 386.0,184.0"/>
+  <text x="386" y="200" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,156.0 92.0,156.0 92.0,100.0 386.0,100.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M24.0,158.0C30.0,157.5 48.7,155.7 60.0,155.0C71.3,154.3 81.3,156.0 92.0,154.0C102.7,152.0 112.7,148.0 124.0,143.0C135.3,138.0 148.0,130.5 160.0,124.0C172.0,117.5 184.7,111.3 196.0,104.0C207.3,96.7 217.7,86.7 228.0,80.0C238.3,73.3 248.7,66.3 258.0,64.0C267.3,61.7 275.3,62.7 284.0,66.0C292.7,69.3 300.7,78.8 310.0,84.0C319.3,89.2 327.7,94.2 340.0,97.0C352.3,99.8 376.7,100.3 384.0,101.0"/>
+  <text x="92" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">good news</text>
+  <text x="98" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fair value</text>
+  <text x="166" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">under-reaction: a drift</text>
+  <text x="166" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">momentum can ride</text>
+  <text x="206" y="62" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">herding, FOMO</text>
+  <text x="318" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">reversal</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. Buying here feels expensive,</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which is why the edge is hard to arbitrage away.</text>
+</svg>
+```
 
 ### When does trend following stop working?
 Two ways it dies. Short-term: choppy, range-bound, mean-reverting regimes — low-volatility drift with no direction — where the system buys every fake breakout and sells every fake breakdown, bleeding on whipsaws. Long-term / structural: an edge gets crowded and decays as more capital chases it (equity momentum's Sharpe has thinned since it was published in the 1990s). The failure mode you must survive is the multi-month flat stretch: trend systems can go a year or more underwater, and that's *normal*, not broken. The mistake is switching it off during the drawdown, which is exactly when the next trend that pays for everything begins.
@@ -1044,11 +1912,58 @@ In one specific sense, yes: crypto trends are unusually strong, long, and violen
 ### How should I size positions in a trend system?
 Volatility targeting is the standard and it matters more than the entry signal. Instead of fixed dollar amounts, size each position so each contributes roughly equal risk: `position_size = target_vol / recent_vol_of_asset`. If BTC's recent daily vol is 4% and you target 1% portfolio risk per position, you hold a smaller notional than in a calm asset at 1% vol. This stops one wild asset from dominating your P&L and keeps portfolio risk stable across regimes. In code, estimate recent vol with a 20-30 day rolling std of returns and scale inversely. Skipping this is the most common reason a decent signal produces an ugly, lumpy equity curve.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="An asset with 4 percent daily volatility gets a quarter position and one with 1 percent gets a full position, so both carry 1 percent risk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same risk, very different sizes</text>
+  <text x="112" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">daily vol</text>
+  <text x="232" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">position size</text>
+  <text x="348" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">risk</text>
+  <text x="12" y="82" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">BTC</text>
+  <rect x="88" y="64" width="40" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="134" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">4%</text>
+  <text x="162" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="182" y="64" width="18.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="206.0" y="82" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.25</text>
+  <text x="302" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">=</text>
+  <rect x="330" y="64" width="12" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="348" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1%</text>
+  <text x="12" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Calm asset</text>
+  <rect x="88" y="124" width="10" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="104" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1%</text>
+  <text x="162" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="182" y="124" width="72.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="260.0" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="302" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">=</text>
+  <rect x="330" y="124" width="12" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="348" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1%</text>
+  <text x="200" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">position_size = target_vol / recent_vol, target 1%</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A size of 1 means the full notional. With equal sizes instead,</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the wild asset would dominate your profit and loss.</text>
+</svg>
+```
+
 ### Should I go short in downtrends or just move to cash?
 Depends on the market and your instrument. Time-series momentum classically goes short when the trend is down, and shorting is what lets trend funds profit in crashes. But shorting has real costs: borrow fees on stocks, funding on crypto perps, and unlimited-loss tail risk if a shorted asset squeezes. For a bedroom trader, a perfectly valid simplification is long/flat — be long in uptrends, sit in cash (or stablecoins) in downtrends. You give up the crisis-alpha of shorts but you dodge squeeze risk and funding drag, and you sleep better. Test both; long/flat is often more robust net of costs at retail scale.
 
 ### How do breakouts (Donchian / Turtle) differ from MA crossovers?
 A breakout system enters when price makes a new N-bar extreme — e.g. long on a new 20-day high — and exits on the opposite N-bar extreme or a shorter trailing channel. Crossovers respond to *averages* crossing; breakouts respond to *price levels* breaking. Breakouts tend to get you in slightly earlier on explosive moves and are conceptually cleaner (you're literally buying strength), but they generate more false signals in choppy markets because every little poke above resistance triggers an entry. The classic Turtle rules used a 20-day breakout entry with a 10-day exit, plus vol-based sizing. Neither is universally better; ensembling a breakout and a crossover often smooths results.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Price with its prior 20-day high and prior 10-day low: long when price breaks the high, out when it breaks the low" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buy the 20-day high, leave at the 10-day low</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="16.0,150.0 21.6,150.0 27.2,150.0 32.7,150.0 38.3,150.0 43.9,150.0 49.5,150.0 55.0,150.0 60.6,150.0 66.2,150.0 71.8,150.0 77.3,150.0 82.9,150.0 88.5,150.0 94.1,150.0 99.6,150.0 105.2,150.0 110.8,150.0 116.4,150.0 121.9,150.0 127.5,153.0 133.1,153.0 138.7,153.0 144.2,153.0 149.8,149.0 155.4,149.0 161.0,149.0 166.5,147.6 172.1,143.6 177.7,138.0 183.3,135.9 188.8,135.9 194.4,133.8 200.0,131.1 205.6,130.7 211.2,128.4 216.7,122.8 222.3,122.8 227.9,120.5 233.5,111.5 239.0,108.1 244.6,105.8 250.2,101.7 255.8,88.9 261.3,87.8 266.9,84.0 272.5,70.9 278.1,70.9 283.6,70.9 289.2,68.4 294.8,58.0 300.4,53.9 305.9,50.0 311.5,50.0 317.1,50.0 322.7,50.0 328.2,50.0 333.8,50.0 339.4,50.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="16.0,190.0 21.6,188.5 27.2,181.8 32.7,181.1 38.3,177.2 43.9,171.2 49.5,170.4 55.0,170.4 60.6,170.4 66.2,170.4 71.8,170.4 77.3,170.4 82.9,171.3 88.5,179.8 94.1,181.0 99.6,181.0 105.2,181.0 110.8,181.0 116.4,181.0 121.9,181.0 127.5,181.0 133.1,181.0 138.7,181.0 144.2,181.0 149.8,176.1 155.4,176.1 161.0,176.1 166.5,176.1 172.1,176.1 177.7,168.6 183.3,163.9 188.8,162.4 194.4,156.1 200.0,155.8 205.6,155.8 211.2,152.6 216.7,147.6 222.3,143.6 227.9,138.0 233.5,137.6 239.0,137.6 244.6,133.8 250.2,131.1 255.8,130.7 261.3,128.4 266.9,123.7 272.5,123.7 278.1,120.5 283.6,111.5 289.2,108.1 294.8,105.8 300.4,101.7 305.9,88.9 311.5,87.8 317.1,84.0 322.7,72.7 328.2,72.7 333.8,72.7 339.4,71.1"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="16.0,155.9 21.6,156.7 27.2,162.2 32.7,170.4 38.3,163.5 43.9,163.3 49.5,155.2 55.0,156.7 60.6,153.0 66.2,166.0 71.8,170.4 77.3,171.3 82.9,179.8 88.5,181.0 94.1,176.0 99.6,170.9 105.2,175.1 110.8,174.7 116.4,176.1 121.9,168.6 127.5,163.9 133.1,162.4 138.7,156.1 144.2,149.0 149.8,155.8 155.4,152.6 161.0,147.6 166.5,143.6 172.1,138.0 177.7,135.9 183.3,137.6 188.8,133.8 194.4,131.1 200.0,130.7 205.6,128.4 211.2,122.8 216.7,123.7 222.3,120.5 227.9,111.5 233.5,108.1 239.0,105.8 244.6,101.7 250.2,88.9 255.8,87.8 261.3,84.0 266.9,70.9 272.5,72.7 278.1,72.7 283.6,68.4 289.2,58.0 294.8,53.9 300.4,50.0 305.9,54.7 311.5,59.4 317.1,66.6 322.7,71.1 328.2,68.3 333.8,70.0 339.4,78.1 345.0,85.9 350.5,89.4 356.1,87.4 361.7,101.0 367.3,105.9 372.8,97.3 378.4,98.6 384.0,106.1"/>
+  <circle cx="144.2" cy="149.0" r="4.5" fill="var(--accent)"/>
+  <circle cx="339.4" cy="78.1" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="135.24242424242425" y="144.0070192286654" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">enter</text>
+  <text x="348.3939393939394" y="74.14525035190012" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">exit</text>
+  <text x="20" y="142.99699234451316" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">20-day high</text>
+  <text x="20" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">10-day low</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simulated price. The levels use earlier days only.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a choppy market every small poke above triggers a buy.</text>
+</svg>
+```
 
 ### How much do fees and slippage hurt a trend system?
 Less than they hurt fast strategies, because you trade infrequently — but they still bite during chop when the system flip-flops. Rough sizing: a crossover system might trade a given asset 5-15 times a year in calm conditions and far more when it whipsaws. At crypto taker fees around 0.04-0.10% per side plus slippage, that's a manageable drag on a system holding for weeks. The danger is a fast crossover (10/30) in a ranging market generating dozens of round-trips — now costs compound and can turn a marginal edge negative. Always backtest with realistic per-side fees *and* a slippage assumption, and prefer maker/limit fills where you can. If the edge only survives at zero cost, it isn't real.
@@ -1132,7 +2047,32 @@ def zscore_signal(close, lookback=20, entry=2.0, exit=0.5):
     return z, long_entry, short_entry, flat
 ```
 
-You then build a position that goes long on `long_entry`, short on `short_entry`, and closes when `flat`. As always, shift your signal by one bar before applying returns so you trade on the *next* bar's price, not the same close you used to compute z. The `entry`/`exit` split (enter at 2, exit at 0.5 rather than 0) is deliberate: exiting exactly at the mean churns you in and out on noise near zero.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A z-score series: a short opens above plus 2 and a long opens below minus 2, each closed once z is within 0.5 of zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Enter at 2, leave at 0.5</text>
+  <rect x="40" y="99.0" width="346" height="26" fill="currentColor" fill-opacity=".1"/>
+  <line x1="40.0" y1="60.0" x2="386.0" y2="60.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="34" y="64" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+2</text>
+  <line x1="40.0" y1="164.0" x2="386.0" y2="164.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="34" y="168" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">-2</text>
+  <text x="34" y="116" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,142.8 47.4,122.5 54.7,137.0 62.1,138.2 69.4,132.3 76.8,130.6 84.2,98.6 91.5,61.9 98.9,53.3 106.3,75.8 113.6,67.8 121.0,65.1 128.3,56.5 135.7,63.9 143.1,102.4 150.4,115.7 157.8,120.1 165.1,96.6 172.5,100.4 179.9,81.9 187.2,81.4 194.6,112.7 202.0,111.3 209.3,98.0 216.7,90.4 224.0,141.9 231.4,123.6 238.8,139.2 246.1,180.6 253.5,168.3 260.9,178.8 268.2,171.7 275.6,132.6 282.9,84.6 290.3,73.6 297.7,76.0 305.0,62.4 312.4,71.4 319.7,91.9 327.1,123.4 334.5,108.6 341.8,133.9 349.2,155.6 356.6,147.9 363.9,135.6 371.3,135.3 378.6,116.7 386.0,113.4"/>
+  <text x="12" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">held</text>
+  <circle cx="98.9" cy="53.3" r="4.5" fill="var(--accent)"/>
+  <circle cx="143.1" cy="102.4" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <rect x="98.9" y="192" width="44.2" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="121.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">short</text>
+  <circle cx="246.1" cy="180.6" r="4.5" fill="var(--accent)"/>
+  <circle cx="327.1" cy="123.4" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <rect x="246.1" y="192" width="81.0" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="286.6" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">long</text>
+  <text x="90.8936170212766" y="52" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">enter</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simulated price, 20-bar window. Shaded: within 0.5 of the mean,</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">where trades close. Trade on the bar after each signal.</text>
+</svg>
+```
+
+You then build a position that goes long on `long_entry`, short on `short_entry`, and closes when `flat`. As always, shift your signal by one bar before applying returns so you earn only the *next* bar's return, not the move that produced z. The `entry`/`exit` split (enter at 2, exit at 0.5 rather than 0) is deliberate: exiting exactly at the mean churns you in and out on noise near zero.
 
 ### What's the difference between Bollinger Bands, z-scores, and RSI?
 They're three dialects of the same idea. A z-score is the raw, unbounded measure of how many standard deviations price is from its mean. Bollinger Bands are literally a z-score drawn on a chart — the bands sit at the mean ±2 sd, so "price touches the lower band" *is* "z = -2." RSI is different in construction (it's built from the ratio of average up-moves to down-moves over a window, squashed to 0-100) but used the same way: extremes signal overbought/oversold. Practically, z-scores and Bollinger are interchangeable and best for statistically defining overextension; RSI is a bounded, smoother oscillator many find easier to eyeball. Pick one, don't stack three correlated versions and pretend they're confirmation.
@@ -1153,19 +2093,89 @@ ranging = slope.abs() < some_threshold  # near-flat = safe to mean-revert
 take_trade = mean_rev_signal & ranging
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A 200-day average is flat, then climbs, then flattens; mean-reversion trades are allowed only in the flat parts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Only trade while the long average is flat</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,140.0 30.0,153.0 36.0,148.4 42.0,147.5 48.0,134.6 54.0,123.1 60.0,132.9 66.0,137.8 72.0,147.5 78.0,155.3 84.0,140.7 90.0,133.3 96.0,128.2 102.0,124.4 108.0,141.4 114.0,148.7 120.0,146.9 126.0,145.8 132.0,127.6 138.0,105.2 144.0,112.1 150.0,113.1 156.0,125.2 162.0,124.9 168.0,108.7 174.0,101.7 180.0,88.7 186.0,86.2 192.0,99.8 198.0,99.5 204.0,99.9 210.0,92.4 216.0,70.6 222.0,67.1 228.0,66.9 234.0,69.4 240.0,83.4 246.0,77.3 252.0,67.1 258.0,60.7 264.0,62.1 270.0,67.7 276.0,80.1 282.0,82.6 288.0,90.2 294.0,80.2 300.0,64.6 306.0,65.5 312.0,63.5 318.0,74.1 324.0,88.8 330.0,82.6 336.0,78.8 342.0,68.9 348.0,56.7 354.0,67.4 360.0,75.2 366.0,81.5 372.0,89.3 378.0,74.8 384.0,64.9"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M24.0,140.0C31.7,139.8 54.7,139.3 70.0,139.0C85.3,138.7 103.3,138.8 116.0,138.0C128.7,137.2 135.3,137.3 146.0,134.0C156.7,130.7 168.7,124.0 180.0,118.0C191.3,112.0 203.0,104.0 214.0,98.0C225.0,92.0 236.0,85.7 246.0,82.0C256.0,78.3 261.7,77.3 274.0,76.0C286.3,74.7 301.3,74.5 320.0,74.0C338.7,73.5 375.0,73.2 386.0,73.0"/>
+  <line x1="136.0" y1="40.0" x2="136.0" y2="192.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="262.0" y1="40.0" x2="262.0" y2="192.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="24" y="166" width="112" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">trade</text>
+  <rect x="136" y="166" width="126" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="199.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stand aside</text>
+  <rect x="262" y="166" width="124" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">trade</text>
+  <text x="30" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <text x="30" y="66" text-anchor="start" font-size="11.5" fill="var(--accent)">200-day average</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. No filter is perfect,</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">but it skips the most dangerous stretch.</text>
+</svg>
+```
+
 No filter is perfect — regimes change without warning — but even a crude one turns off the strategy during the most dangerous conditions, and that alone often separates a survivable system from a blowup.
 
 ### How should I size positions to survive the outlier?
 Assume the outlier *will* come and size so it can't ruin you. Because losses are fat-tailed and negatively skewed, a high win rate lies to you about risk — do not let it seduce you into leverage. Concretely: risk a small fixed fraction of equity per trade (e.g. 0.5-1%), define that fraction by the distance to your stop, and cap total exposure so a correlated cluster of positions all reverting-against-you at once (they will correlate in a crash) can't take out more than a set percentage of the account. Never use a full-Kelly sizing off a backtested edge — the backtest under-samples the tail, so honest sizing is a fraction of Kelly at most. The mantra: a mean-reversion trader's job is to still be here after the trade that "couldn't happen" happens.
 
 ### Do I need a stop-loss on a mean-reversion trade? It feels contradictory.
-It feels contradictory because a stop cuts you out exactly where the signal says "even better entry now." But without a stop, your worst case is unbounded, and one non-reverting move can erase a long run of wins — that's the whole risk. Resolve it with a stop that's wide enough not to be hit by normal noise (e.g. at z = -4 when you entered at z = -2, or a fixed % beyond the band) plus a *time stop*: if it hasn't reverted within N bars, the thesis is stale, get out. The stop isn't there to catch every wiggle; it's there to convert the catastrophic tail into a merely-bad day. Yes, you'll occasionally get stopped right before it would have reverted. That's the premium you pay to never blow up.
+It feels contradictory because a stop cuts you out exactly where the signal says "even better entry now." But without a stop, your worst case is unbounded, and one non-reverting move can erase a long run of wins — that's the whole risk. Resolve it with a stop that's wide enough not to be hit by normal noise (e.g. at the price that was z = -4 when you entered at z = -2, or a fixed % beyond the band) plus a *time stop*: if it hasn't reverted within N bars, the thesis is stale, get out. The stop isn't there to catch every wiggle; it's there to convert the catastrophic tail into a merely-bad day. Yes, you'll occasionally get stopped right before it would have reverted. That's the premium you pay to never blow up.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="After buying at two standard deviations below the mean, price either returns to the mean, drifts until a time stop, or falls to the stop at four" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three ways a mean-reversion trade ends</text>
+  <line x1="60.0" y1="56.0" x2="300.0" y2="56.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="54" y="60" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">mean</text>
+  <line x1="60.0" y1="112.0" x2="250.0" y2="112.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="54" y="116" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">-2 sd</text>
+  <line x1="60.0" y1="168.0" x2="300.0" y2="168.0" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="54" y="172" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">-4 sd</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,66.0 76.0,60.0 88.0,80.0 98.0,94.0 110.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,112.0 126.0,102.0 140.0,106.0 160.0,82.0 176.0,86.0 196.0,56.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="110.0,112.0 128.0,122.0 146.0,108.0 168.0,120.0 190.0,110.0 214.0,122.0 238.0,114.0 262.0,118.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,112.0 122.0,130.0 134.0,126.0 150.0,150.0 160.0,146.0 172.0,168.0"/>
+  <circle cx="110.0" cy="112.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <text x="102" y="128" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">buy</text>
+  <circle cx="196.0" cy="56.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="262.0" cy="118.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="172.0" cy="168.0" r="4.5" fill="var(--accent)"/>
+  <text x="206" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reverted: a small win</text>
+  <text x="272" y="114" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">time stop: N bars</text>
+  <text x="272" y="129" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">and no reversion</text>
+  <text x="182" y="186" text-anchor="start" font-size="11.5" fill="var(--accent)">stop: a bad day, not a ruin</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative. The stop sits wide enough to survive normal noise.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without it the third path has no end.</text>
+</svg>
+```
 
 ### What return and win rate can I realistically expect?
 Mean reversion typically shows a *high win rate* — 60-70% or more is common in backtests — which is exactly what makes it psychologically dangerous, because the losses are fat and rare. Realistic net Sharpe after costs for a retail intraday/short-term mean-reversion system is modest and highly regime-dependent; in-sample it can look like 1.5-2+, but live, after spread and slippage on a high-turnover strategy, a lot of that evaporates. The honest framing: you'll have many pleasant green days and periodic ugly ones, and your long-run edge lives or dies on (a) staying out of trends and (b) keeping costs below your thin per-trade edge. Treat any smooth, high-Sharpe mean-reversion backtest with deep suspicion — it's usually a curve fit to a calm period.
 
 ### Why are costs such a big deal for mean reversion specifically?
 Because it's high-turnover and thin-edge. Where a trend system might trade an asset a dozen times a year, a mean-reversion system can trade many times a week, sometimes multiple times a day. If your expected edge per trade is, say, 15-20 basis points, and a round-trip costs you 10-20 bps in taker fees plus spread plus slippage, the costs can eat most or all of the edge. This is why the strategy that looks brilliant at zero cost dies in live trading. The fix: trade only the most liquid pairs, use *limit* orders so you earn the spread instead of paying it (you're providing liquidity, which is philosophically aligned with mean reversion anyway), and mercilessly include realistic costs in every backtest. If it needs zero fees to work, it doesn't work.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Edge of 15 to 20 basis points less costs of 10 to 20 leaves between minus 5 and plus 10" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A thin edge meets a round trip</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,38.0 150.0,164.0"/>
+  <text x="150.0" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="255.0" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <line x1="255.0" y1="38.0" x2="255.0" y2="164.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="360.0" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20</text>
+  <line x1="360.0" y1="38.0" x2="360.0" y2="164.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="388" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">basis points per trade</text>
+  <rect x="307.5" y="46" width="52.5" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="12" y="63" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Expected edge</text>
+  <rect x="255.0" y="88" width="105.0" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="12" y="105" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Round-trip cost</text>
+  <rect x="97.5" y="130" width="157.5" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="12" y="147" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Left over</text>
+  <text x="333.75" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">15 to 20</text>
+  <text x="307.5" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10 to 20</text>
+  <text x="194.25" y="147" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-5 to +10</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Costs here are taker fees plus spread plus slippage.</text>
+</svg>
+```
 
 ### Can I earn the spread instead of paying it with limit orders?
 Yes, and for mean reversion this is close to essential. If you place a *limit* buy at the lower Bollinger band and wait for price to come to you, you're providing liquidity — you often pay the lower maker fee (or a rebate on some venues) and you buy at your price instead of crossing the spread. That flips a chunk of your transaction cost from a drag into a small tailwind, which matters enormously on a thin-edge, high-turnover strategy. The trade-off: limit orders don't always fill (price may reverse before touching your level), so you'll miss some trades and your live fill rate won't match a backtest that assumed every signal got filled. Model that: assume you only catch a fraction of limit signals, and never backtest as if maker orders fill 100% of the time.
@@ -1178,6 +2188,28 @@ Both can work in their range-bound phases, with different hazards. Crypto is ext
 
 ### What's the difference between fading noise and fading a real breakout?
 Fading noise is what you *want* to do: price wobbles above resistance on no real flow, you short it, it drops back into the range — clean win. Fading a real breakout is how you die: price breaks out on genuine new information/flow, you short it as "overbought," and it never comes back. The problem is they look identical at the moment of the trade. Partial defences: don't fade extremes that occur *with* a strong higher-timeframe trend (that's a likely real move), be wary of extremes on unusually high volume (volume often confirms a genuine break), and always have the stop that turns "it was a real breakout" from a disaster into a small, defined loss. You will fade some real breakouts — accept it and cap the damage.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Price pokes above resistance and you short it; it may drop back into the range or keep climbing through your stop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Identical until after you have traded</text>
+  <line x1="14.0" y1="116.0" x2="330.0" y2="116.0" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="150.0" y1="82.0" x2="330.0" y2="82.0" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,160.0 32.0,134.0 50.0,122.0 70.0,150.0 90.0,164.0 108.0,140.0 124.0,122.0 138.0,126.0 156.0,100.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.0,100.0 172.0,108.0 188.0,126.0 204.0,122.0 224.0,146.0 244.0,140.0 262.0,158.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,100.0 170.0,104.0 182.0,82.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="182.0,82.0 198.0,72.0 212.0,78.0 236.0,56.0 262.0,48.0"/>
+  <circle cx="156.0" cy="100.0" r="4.5" fill="currentColor" fill-opacity=".8"/>
+  <circle cx="182.0" cy="82.0" r="4.5" fill="var(--accent)"/>
+  <text x="148" y="90" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">you short here</text>
+  <text x="14" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">resistance</text>
+  <text x="336" y="86" text-anchor="start" font-size="11.5" fill="var(--accent)">your stop</text>
+  <text x="272" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">real breakout</text>
+  <text x="272" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">noise: a win</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Be wary when the move goes with a strong larger trend,</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or comes on unusually high volume.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The stop turns the bad case into a small, known loss.</text>
+</svg>
+```
 
 ### How do I backtest and paper-trade mean reversion honestly?
 The honesty bar is higher here than for slow strategies because the failure mode is a rare tail your backtest under-samples. Steps: include realistic per-side fees, spread, and slippage from the start; if you assume limit fills, model a realistic fill rate below 100%; reserve genuine out-of-sample data and refuse to peek. Critically, test across *both* a calm/ranging period and a trending/crash period — a mean-reversion system that was never tested through a strong trend hasn't been tested at all, because that's precisely where it breaks. Then paper-trade live through varied conditions, logging live slippage and fill rates versus assumptions. Watch specifically for the day the strategy *should* lose (a trend day) and confirm your stops and sizing behave as designed. If it only survives calm markets, you don't have a strategy — you have a time bomb.
@@ -1233,19 +2265,44 @@ This is one of the more genuinely retail-viable edges, precisely *because* it's 
 ### What's the difference between correlation and cointegration, and why does it matter?
 Correlation measures whether two assets' *returns* move together day-to-day; cointegration measures whether their *price levels* stay tethered over the long run. This distinction is the whole game and where most beginners go wrong. Two assets can be highly correlated (they zig and zag together) yet drift steadily apart in level, so a spread built on them never reverts — you'd be short a widening gap forever. Cointegration is the property you actually need: it means there's a linear combination of the two prices (the spread) that is stationary and mean-reverting. Correlation tells you they wiggle in sync; cointegration tells you the leash exists. Trade cointegration, use correlation at most as a rough pre-filter to shortlist candidates.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Correlated prices can wiggle together while their gap keeps widening; cointegrated prices keep a gap that returns to its mean" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Moving in sync is not being tied together</text>
+  <text x="94" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Correlated only</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,100.0C14.7,100.8 16.7,103.9 18.0,104.9C19.3,105.9 20.7,106.3 22.0,106.0C23.3,105.7 24.7,104.3 26.0,103.1C27.3,102.0 28.7,100.2 30.0,99.2C31.3,98.2 32.7,97.5 34.0,97.0C35.3,96.5 36.7,96.7 38.0,96.3C39.3,95.9 40.7,95.5 42.0,94.5C43.3,93.5 44.7,91.8 46.0,90.2C47.3,88.7 48.7,86.5 50.0,85.4C51.3,84.3 52.7,83.5 54.0,83.7C55.3,83.9 56.7,85.3 58.0,86.6C59.3,88.0 60.7,90.5 62.0,91.9C63.3,93.4 64.7,94.8 66.0,95.3C67.3,95.8 68.7,95.3 70.0,94.7C71.3,94.2 72.7,92.7 74.0,91.9C75.3,91.0 76.7,90.1 78.0,89.7C79.3,89.3 80.7,89.5 82.0,89.3C83.3,89.1 84.7,89.2 86.0,88.4C87.3,87.7 88.7,86.4 90.0,84.8C91.3,83.3 92.7,80.7 94.0,79.0C95.3,77.3 96.7,75.3 98.0,74.5C99.3,73.8 100.7,73.9 102.0,74.6C103.3,75.3 104.7,77.3 106.0,78.7C107.3,80.1 108.7,82.2 110.0,83.1C111.3,84.1 112.7,84.6 114.0,84.6C115.3,84.6 116.7,83.7 118.0,83.1C119.3,82.6 120.7,81.7 122.0,81.4C123.3,81.1 124.7,81.3 126.0,81.3C127.3,81.4 128.7,82.0 130.0,81.7C131.3,81.4 132.7,80.9 134.0,79.6C135.3,78.4 136.7,76.1 138.0,74.1C139.3,72.1 140.7,69.4 142.0,67.8C143.3,66.2 144.7,64.9 146.0,64.7C147.3,64.5 148.7,65.4 150.0,66.4C151.3,67.4 152.7,69.4 154.0,70.5C155.3,71.7 156.7,72.8 158.0,73.3C159.3,73.7 160.7,73.3 162.0,73.1C163.3,72.9 164.7,72.1 166.0,71.9C167.3,71.7 168.7,71.8 170.0,72.1C171.3,72.4 173.3,73.4 174.0,73.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,108.0C14.7,109.0 16.7,112.7 18.0,114.1C19.3,115.5 20.7,116.3 22.0,116.4C23.3,116.5 24.7,115.5 26.0,114.7C27.3,114.0 28.7,112.6 30.0,112.0C31.3,111.4 32.7,111.1 34.0,111.0C35.3,110.9 36.7,111.5 38.0,111.5C39.3,111.5 40.7,111.5 42.0,110.9C43.3,110.3 44.7,109.0 46.0,107.8C47.3,106.7 48.7,104.9 50.0,104.2C51.3,103.5 52.7,103.1 54.0,103.7C55.3,104.3 56.7,106.1 58.0,107.8C59.3,109.6 60.7,112.5 62.0,114.3C63.3,116.2 64.7,118.0 66.0,118.9C67.3,119.8 68.7,119.7 70.0,119.5C71.3,119.4 72.7,118.3 74.0,117.9C75.3,117.4 76.7,116.9 78.0,116.9C79.3,116.9 80.7,117.5 82.0,117.7C83.3,117.9 84.7,118.4 86.0,118.0C87.3,117.7 88.7,116.8 90.0,115.6C91.3,114.5 92.7,112.3 94.0,111.0C95.3,109.7 96.7,108.1 98.0,107.7C99.3,107.4 100.7,107.9 102.0,109.0C103.3,110.1 104.7,112.5 106.0,114.3C107.3,116.1 108.7,118.6 110.0,119.9C111.3,121.3 112.7,122.2 114.0,122.6C115.3,123.0 116.7,122.5 118.0,122.3C119.3,122.2 120.7,121.7 122.0,121.8C123.3,121.9 124.7,122.5 126.0,122.9C127.3,123.4 128.7,124.4 130.0,124.5C131.3,124.6 132.7,124.5 134.0,123.6C135.3,122.8 136.7,120.9 138.0,119.3C139.3,117.7 140.7,115.4 142.0,114.2C143.3,113.0 144.7,112.1 146.0,112.3C147.3,112.5 148.7,113.8 150.0,115.2C151.3,116.6 152.7,119.0 154.0,120.5C155.3,122.1 156.7,123.6 158.0,124.5C159.3,125.3 160.7,125.3 162.0,125.5C163.3,125.7 164.7,125.3 166.0,125.5C167.3,125.7 168.7,126.2 170.0,126.9C171.3,127.6 173.3,129.2 174.0,129.6"/>
+  <text x="186" y="77.62587717977968" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">A</text>
+  <text x="186" y="133.62587717977968" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,210.0C14.7,209.8 16.7,209.2 18.0,208.8C19.3,208.4 20.7,208.0 22.0,207.6C23.3,207.2 24.7,206.8 26.0,206.4C27.3,206.0 28.7,205.6 30.0,205.2C31.3,204.8 32.7,204.4 34.0,204.0C35.3,203.6 36.7,203.2 38.0,202.8C39.3,202.4 40.7,202.0 42.0,201.6C43.3,201.2 44.7,200.8 46.0,200.4C47.3,200.0 48.7,199.6 50.0,199.2C51.3,198.8 52.7,198.4 54.0,198.0C55.3,197.6 56.7,197.2 58.0,196.8C59.3,196.4 60.7,196.0 62.0,195.6C63.3,195.2 64.7,194.8 66.0,194.4C67.3,194.0 68.7,193.6 70.0,193.2C71.3,192.8 72.7,192.4 74.0,192.0C75.3,191.6 76.7,191.2 78.0,190.8C79.3,190.4 80.7,190.0 82.0,189.6C83.3,189.2 84.7,188.8 86.0,188.4C87.3,188.0 88.7,187.6 90.0,187.2C91.3,186.8 92.7,186.4 94.0,186.0C95.3,185.6 96.7,185.2 98.0,184.8C99.3,184.4 100.7,184.0 102.0,183.6C103.3,183.2 104.7,182.8 106.0,182.4C107.3,182.0 108.7,181.6 110.0,181.2C111.3,180.8 112.7,180.4 114.0,180.0C115.3,179.6 116.7,179.2 118.0,178.8C119.3,178.4 120.7,178.0 122.0,177.6C123.3,177.2 124.7,176.8 126.0,176.4C127.3,176.0 128.7,175.6 130.0,175.2C131.3,174.8 132.7,174.4 134.0,174.0C135.3,173.6 136.7,173.2 138.0,172.8C139.3,172.4 140.7,172.0 142.0,171.6C143.3,171.2 144.7,170.8 146.0,170.4C147.3,170.0 148.7,169.6 150.0,169.2C151.3,168.8 152.7,168.4 154.0,168.0C155.3,167.6 156.7,167.2 158.0,166.8C159.3,166.4 160.7,166.0 162.0,165.6C163.3,165.2 164.7,164.8 166.0,164.4C167.3,164.0 168.7,163.6 170.0,163.2C171.3,162.8 173.3,162.2 174.0,162.0"/>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">gap: keeps growing</text>
+  <text x="292" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cointegrated</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,95.6C212.7,96.3 214.7,98.8 216.0,99.5C217.3,100.3 218.7,100.6 220.0,100.2C221.3,99.9 222.7,98.5 224.0,97.6C225.3,96.6 226.7,95.2 228.0,94.6C229.3,93.9 230.7,93.8 232.0,93.8C233.3,93.9 234.7,94.7 236.0,94.9C237.3,95.1 238.7,95.4 240.0,95.0C241.3,94.5 242.7,93.4 244.0,92.3C245.3,91.2 246.7,89.4 248.0,88.5C249.3,87.7 250.7,86.9 252.0,87.1C253.3,87.3 254.7,88.6 256.0,89.8C257.3,90.9 258.7,93.0 260.0,94.1C261.3,95.2 262.7,96.3 264.0,96.3C265.3,96.4 266.7,95.5 268.0,94.5C269.3,93.6 270.7,91.8 272.0,90.7C273.3,89.6 274.7,88.6 276.0,88.1C277.3,87.7 278.7,87.9 280.0,87.9C281.3,87.9 282.7,88.4 284.0,88.0C285.3,87.7 286.7,86.9 288.0,85.9C289.3,84.9 290.7,83.0 292.0,81.9C293.3,80.8 294.7,79.5 296.0,79.3C297.3,79.1 298.7,79.7 300.0,80.9C301.3,82.0 302.7,84.3 304.0,86.0C305.3,87.6 306.7,89.8 308.0,90.8C309.3,91.8 310.7,92.1 312.0,91.9C313.3,91.7 314.7,90.4 316.0,89.5C317.3,88.6 318.7,87.3 320.0,86.6C321.3,85.9 322.7,85.6 324.0,85.3C325.3,85.0 326.7,85.2 328.0,84.7C329.3,84.2 330.7,83.5 332.0,82.2C333.3,81.0 334.7,78.8 336.0,77.0C337.3,75.2 338.7,72.8 340.0,71.6C341.3,70.5 342.7,69.7 344.0,70.0C345.3,70.4 346.7,72.0 348.0,73.6C349.3,75.1 350.7,77.8 352.0,79.5C353.3,81.2 354.7,82.9 356.0,83.8C357.3,84.6 358.7,84.6 360.0,84.6C361.3,84.6 362.7,83.9 364.0,83.7C365.3,83.5 366.7,83.5 368.0,83.5C369.3,83.6 371.3,84.0 372.0,84.1"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M212.0,112.4C212.7,113.4 214.7,117.3 216.0,118.8C217.3,120.2 218.7,121.0 220.0,121.0C221.3,120.9 222.7,119.6 224.0,118.5C225.3,117.3 226.7,115.4 228.0,114.2C229.3,113.0 230.7,112.0 232.0,111.1C233.3,110.3 234.7,110.0 236.0,109.2C237.3,108.4 238.7,107.6 240.0,106.2C241.3,104.8 242.7,102.7 244.0,101.0C245.3,99.3 246.7,96.9 248.0,95.8C249.3,94.6 250.7,93.9 252.0,94.3C253.3,94.7 254.7,96.4 256.0,98.1C257.3,99.9 258.7,102.9 260.0,104.9C261.3,106.9 262.7,109.0 264.0,110.1C265.3,111.2 266.7,111.4 268.0,111.4C269.3,111.4 270.7,110.4 272.0,110.0C273.3,109.6 274.7,109.1 276.0,108.9C277.3,108.7 278.7,109.0 280.0,108.8C281.3,108.6 282.7,108.6 284.0,107.6C285.3,106.7 286.7,105.0 288.0,103.1C289.3,101.2 290.7,98.2 292.0,96.1C293.3,94.0 294.7,91.5 296.0,90.4C297.3,89.3 298.7,89.0 300.0,89.5C301.3,90.0 302.7,91.8 304.0,93.2C305.3,94.6 306.7,96.7 308.0,97.9C309.3,99.1 310.7,99.9 312.0,100.3C313.3,100.7 314.7,100.3 316.0,100.4C317.3,100.4 318.7,100.1 320.0,100.4C321.3,100.8 322.7,101.6 324.0,102.2C325.3,102.8 326.7,104.0 328.0,104.1C329.3,104.3 330.7,104.1 332.0,103.0C333.3,102.0 334.7,99.8 336.0,97.8C337.3,95.9 338.7,92.9 340.0,91.1C341.3,89.4 342.7,87.7 344.0,87.1C345.3,86.5 346.7,87.1 348.0,87.6C349.3,88.2 350.7,89.7 352.0,90.5C353.3,91.3 354.7,92.1 356.0,92.3C357.3,92.5 358.7,92.0 360.0,91.8C361.3,91.6 362.7,90.8 364.0,90.9C365.3,90.9 366.7,91.3 368.0,92.1C369.3,92.8 371.3,94.6 372.0,95.1"/>
+  <text x="384" y="84.14685685703131" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">A</text>
+  <text x="384" y="104.10489750252805" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M212.0,188.3C212.7,187.9 214.7,186.4 216.0,185.7C217.3,185.1 218.7,184.5 220.0,184.3C221.3,184.0 222.7,183.9 224.0,184.1C225.3,184.3 226.7,184.7 228.0,185.3C229.3,185.9 230.7,186.8 232.0,187.7C233.3,188.6 234.7,189.7 236.0,190.7C237.3,191.7 238.7,192.8 240.0,193.8C241.3,194.7 242.7,195.6 244.0,196.3C245.3,197.0 246.7,197.5 248.0,197.8C249.3,198.0 250.7,198.1 252.0,197.9C253.3,197.7 254.7,197.2 256.0,196.6C257.3,196.0 258.7,195.2 260.0,194.3C261.3,193.4 262.7,192.2 264.0,191.2C265.3,190.2 266.7,189.1 268.0,188.2C269.3,187.2 270.7,186.3 272.0,185.7C273.3,185.0 274.7,184.5 276.0,184.2C277.3,184.0 278.7,183.9 280.0,184.1C281.3,184.3 282.7,184.8 284.0,185.4C285.3,186.0 286.7,186.9 288.0,187.8C289.3,188.7 290.7,189.8 292.0,190.8C293.3,191.8 294.7,193.0 296.0,193.9C297.3,194.8 298.7,195.7 300.0,196.4C301.3,197.0 302.7,197.5 304.0,197.8C305.3,198.0 306.7,198.1 308.0,197.9C309.3,197.6 310.7,197.2 312.0,196.6C313.3,195.9 314.7,195.1 316.0,194.1C317.3,193.2 318.7,192.1 320.0,191.1C321.3,190.1 322.7,189.0 324.0,188.1C325.3,187.1 326.7,186.2 328.0,185.6C329.3,184.9 330.7,184.4 332.0,184.2C333.3,184.0 334.7,183.9 336.0,184.2C337.3,184.4 338.7,184.9 340.0,185.5C341.3,186.1 342.7,187.0 344.0,187.9C345.3,188.8 346.7,189.9 348.0,190.9C349.3,192.0 350.7,193.1 352.0,194.0C353.3,194.9 354.7,195.8 356.0,196.4C357.3,197.1 358.7,197.6 360.0,197.8C361.3,198.0 362.7,198.1 364.0,197.8C365.3,197.6 366.7,197.1 368.0,196.5C369.3,195.9 371.3,194.4 372.0,194.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="212.0,191.0 372.0,191.0"/>
+  <text x="212" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">gap: comes back</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="199.0,34.0 199.0,214.0"/>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left: nothing pulls the gap closed, so it is no trade.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right: the leash exists, so the gap can be traded.</text>
+</svg>
+```
+
 ### How do I actually test if two assets are cointegrated?
 The standard retail approach is the Engle-Granger two-step:
 
 ```python
 import statsmodels.api as sm
-from statsmodels.tsa.stattools import adfuller
+from statsmodels.tsa.stattools import coint
 
 def cointegration_test(price_a, price_b):
     b = sm.add_constant(price_b)
     model = sm.OLS(price_a, b).fit()
-    hedge_ratio = model.params[1]
+    hedge_ratio = model.params.iloc[1]
     spread = price_a - hedge_ratio * price_b
-    adf_stat, pvalue, *_ = adfuller(spread)
+    # ADF on the residuals, with Engle-Granger critical values
+    adf_stat, pvalue, *_ = coint(price_a, price_b)
     return hedge_ratio, spread, pvalue
 ```
 
@@ -1262,6 +2319,30 @@ Because it strips out the thing you can't predict — overall market direction �
 
 ### How do I set z-score entry and exit levels on the spread?
 Same mechanics as single-asset mean reversion, applied to the spread's z-score. A common template: enter when `abs(z) > 2` (spread stretched two sd from its mean), exit when the spread reverts back toward the mean, e.g. `abs(z) < 0.5` or crossing zero. Use asymmetric enter/exit thresholds (enter at 2, exit at 0.5) so you're not churning near zero on noise. Add a *stop* at a wider z (e.g. abs(z) > 3-4) or a time stop: if the spread hasn't reverted in N bars, assume the relationship may have broken and get out. The z-score should be computed on a rolling window, not the full history, so it adapts as the spread's mean and vol drift. Don't over-tune the thresholds — 2-in / 0.5-out is a reasonable, robust default; a pair that only works at oddly specific levels is probably a fluke.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The spread z-score is sold above 2, closed near 0.5, and stopped out if it keeps widening past 3 to 4" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Enter wide, exit near the mean, stop wider still</text>
+  <rect x="14" y="46" width="290" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="22" y="68.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stop zone</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,118.0 304.0,118.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,172.0 304.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,190.0 304.0,190.0"/>
+  <text x="310" y="68.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3 to 4: stop</text>
+  <text x="310" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2: enter</text>
+  <text x="310" y="176.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.5: exit</text>
+  <text x="310" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0: mean</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,179.2C17.3,182.2 27.3,200.8 34.0,197.2C40.7,193.6 47.7,170.8 54.0,157.6C60.3,144.4 66.3,127.6 72.0,118.0C77.7,108.4 82.7,98.2 88.0,100.0C93.3,101.8 97.7,116.8 104.0,128.8C110.3,140.8 119.0,160.0 126.0,172.0C133.0,184.0 139.3,199.0 146.0,200.8C152.7,202.6 159.0,191.2 166.0,182.8C173.0,174.4 181.0,161.2 188.0,150.4C195.0,139.6 201.3,125.8 208.0,118.0C214.7,110.2 221.7,105.4 228.0,103.6C234.3,101.8 239.7,110.8 246.0,107.2C252.3,103.6 259.7,89.8 266.0,82.0C272.3,74.2 281.0,64.0 284.0,60.4"/>
+  <circle cx="72" cy="118" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="126" cy="172.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="208" cy="118" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="266" cy="82" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="98" y="218" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reverts: profit</text>
+  <text x="240" y="218" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">keeps widening: out</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative path. Below zero it is the mirror image:</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">enter at -2, exit near -0.5, stop at -3 to -4.</text>
+</svg>
+```
 
 ### Why and how do these relationships decay?
 Cointegration is a statistical property of the *past*; the economic reason two assets were tethered can change, and then the leash snaps. A pair of peer companies decointegrates when one pivots its business, gets acquired, or its fundamentals diverge. A crypto pair breaks when one coin changes its tokenomics, gets delisted, loses developer activity, or when liquidity migrates between exchanges. Even without a dramatic event, relationships slowly drift as market structure evolves. The practical consequence: never treat a cointegrated pair as permanent. Re-run the cointegration test on a rolling basis, watch whether the spread's reversions are getting slower (rising half-life) or the ADF p-value is creeping up, and be ruthless about retiring a pair that's decointegrating. The blowups happen to people who assumed a good historical relationship would last forever.
@@ -1281,8 +2362,139 @@ Worse than single-asset strategies, because you pay *twice* — every trade open
 ### Should I use a rolling hedge ratio or a fixed one?
 A fixed hedge ratio estimated once over history is simplest and fine for a stable, strongly cointegrated pair over a short horizon — but the ratio genuinely drifts as the two assets' relationship evolves, and a stale ratio silently makes your position no longer neutral. Rolling re-estimation (recompute the regression over a trailing window) adapts to that drift and is a common upgrade. The more sophisticated version is a Kalman filter, which updates the hedge ratio continuously and smoothly rather than in chunks. For a bedroom trader, a rolling-window ratio is a reasonable middle ground — more robust than fixed, less fiddly than a Kalman filter. Whichever you choose, be careful not to use future data in estimating the ratio (recompute using only data available up to each point), or your backtest will look far better than reality.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The true hedge ratio drifts; a fixed ratio stays flat and falls away from it, a rolling ratio follows with a lag" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A fixed hedge ratio goes stale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,52.0 24.0,186.0 380.0,186.0"/>
+  <text x="380" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hedge ratio</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M30.0,150.0C32.0,149.3 38.0,147.1 42.0,145.7C46.0,144.3 50.0,142.7 54.0,141.4C58.0,140.1 62.0,138.8 66.0,137.7C70.0,136.7 74.0,135.7 78.0,135.0C82.0,134.3 86.0,133.7 90.0,133.3C94.0,133.0 98.0,132.8 102.0,132.8C106.0,132.7 110.0,132.9 114.0,133.1C118.0,133.2 122.0,133.6 126.0,133.9C130.0,134.1 134.0,134.5 138.0,134.8C142.0,135.0 146.0,135.2 150.0,135.3C154.0,135.3 158.0,135.3 162.0,135.0C166.0,134.7 170.0,134.3 174.0,133.6C178.0,132.9 182.0,132.0 186.0,130.9C190.0,129.8 194.0,128.5 198.0,127.0C202.0,125.4 206.0,123.7 210.0,121.9C214.0,120.0 218.0,118.0 222.0,115.9C226.0,113.9 230.0,111.7 234.0,109.6C238.0,107.5 242.0,105.3 246.0,103.3C250.0,101.3 254.0,99.3 258.0,97.5C262.0,95.8 266.0,94.1 270.0,92.6C274.0,91.2 278.0,89.9 282.0,88.9C286.0,87.8 290.0,87.0 294.0,86.3C298.0,85.7 302.0,85.2 306.0,84.9C310.0,84.5 316.0,84.4 318.0,84.3"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M74.0,142.4C76.0,141.8 82.0,139.9 86.0,138.9C90.0,137.8 94.0,136.8 98.0,136.1C102.0,135.3 106.0,134.7 110.0,134.2C114.0,133.8 118.0,133.5 122.0,133.4C126.0,133.2 130.0,133.3 134.0,133.3C138.0,133.4 142.0,133.6 146.0,133.8C150.0,134.0 154.0,134.3 158.0,134.4C162.0,134.6 166.0,134.8 170.0,134.8C174.0,134.8 178.0,134.7 182.0,134.4C186.0,134.1 190.0,133.7 194.0,133.1C198.0,132.5 202.0,131.7 206.0,130.6C210.0,129.6 214.0,128.4 218.0,126.9C222.0,125.5 226.0,123.9 230.0,122.2C234.0,120.5 238.0,118.6 242.0,116.6C246.0,114.7 250.0,112.6 254.0,110.6C258.0,108.6 262.0,106.5 266.0,104.6C270.0,102.7 274.0,100.7 278.0,99.0C282.0,97.2 286.0,95.6 290.0,94.1C294.0,92.6 298.0,91.3 302.0,90.2C306.0,89.1 311.3,88.0 314.0,87.4C316.7,86.8 317.3,86.8 318.0,86.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,150.0 318.0,150.0"/>
+  <text x="324" y="82.29093363282419" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">true</text>
+  <text x="324" y="95.71614149810883" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">rolling</text>
+  <text x="324" y="154.0" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">fixed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,110.0 290.0,141.0"/>
+  <path d="M290.0,148.0L286.0,141.0L294.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M290.0,103.0L294.0,110.0L286.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="290" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no longer neutral</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rolling lags a little but adapts. Illustrative.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use only data available up to each point.</text>
+</svg>
+```
+
 ### How do I avoid overfitting when data-mining for pairs?
 This is the biggest statistical trap in pairs trading. If you test thousands of possible pairs for cointegration, some will pass the test *by pure chance* — with a 5% significance threshold, roughly 1 in 20 random pairs will look cointegrated even if there's no real relationship. Blindly trading the "best" data-mined pairs is trading noise. Defences: start from an *economic* rationale (pairs that *should* be related — same sector, shared driver, same asset on two venues) rather than brute-forcing every combination; use a stricter significance threshold when testing many candidates; and always validate a discovered pair out-of-sample and require the relationship to persist on data you didn't mine. If a pair only looks cointegrated on the exact history you searched and falls apart out-of-sample, it was a coincidence, not an edge.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 218" role="img" aria-label="A grid of one hundred random pairs with five lit up as passing a five percent test by luck" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Test 100 unrelated pairs and about 5 will pass</text>
+  <circle cx="29" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="47" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="65" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="83" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="101" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="155" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="173" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="191" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="209" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="227" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="245" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="263" cy="48" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="281" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="299" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="317" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="335" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="353" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="371" cy="48" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="29" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="47" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="65" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="83" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="101" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="155" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="173" cy="72" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="191" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="209" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="227" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="245" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="263" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="281" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="299" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="317" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="335" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="353" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="371" cy="72" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="29" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="47" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="65" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="83" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="101" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="155" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="173" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="191" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="209" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="227" cy="96" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="245" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="263" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="281" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="299" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="317" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="335" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="353" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="371" cy="96" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="29" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="47" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="65" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="83" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="101" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="155" cy="120" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="173" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="191" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="209" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="227" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="245" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="263" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="281" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="299" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="317" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="335" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="353" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="371" cy="120" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="29" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="47" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="65" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="83" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="101" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="119" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="137" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="155" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="173" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="191" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="209" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="227" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="245" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="263" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="281" cy="144" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="299" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="317" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="335" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="353" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="371" cy="144" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="118" cy="170" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130" y="174" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">looks cointegrated, by luck</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A 5% threshold lets through roughly 1 in 20.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start from a reason, then check on data you did not mine.</text>
+</svg>
+```
 
 ### Is a market-neutral pairs trade actually risk-free?
 No — "market-neutral" is one of the most misunderstood phrases in trading. It means neutral to the *overall market direction*, not neutral to *all risk*. You've deliberately swapped one risk (the market goes down) for another (your specific relationship breaks). And that relationship risk is often *worse* in a subtle way: it's a fat left tail — most of the time the spread reverts and you make small steady profits, but occasionally a pair decointegrates and you take an outsized loss, the same negative-skew profile as single-asset mean reversion. Additional non-market risks: borrow/funding costs, short-squeeze risk on the short leg, execution risk from having to fill two legs, and liquidity risk on the thinner leg. Market-neutral removes the risk you were most scared of and leaves you with quieter but genuinely dangerous risks — respect them with stops and small sizing.
@@ -1375,6 +2587,44 @@ Estimate fair value first — the simplest is mid = (bid+ask)/2, better is the m
 microprice = (bid * ask_size + ask * bid_size) / (bid_size + ask_size)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Microprice sits nearer the side with less size; when you are long both of your quotes shift down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Find fair value, then lean against inventory</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1  Fair value leans to the thin side</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,104.0 360.0,104.0"/>
+  <rect x="56" y="56" width="28" height="48" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="316" y="88" width="28" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="90" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">big size</text>
+  <text x="330" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">small size</text>
+  <text x="70" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best bid</text>
+  <text x="330" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best ask</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,98.0 200.0,110.0"/>
+  <text x="200" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mid</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="265.0,94.0 265.0,110.0"/>
+  <text x="265.0" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">microprice</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2  Your quotes around it</text>
+  <text x="14" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">flat</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,180.0 285.0,180.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,173.0 165.0,187.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.0,173.0 285.0,187.0"/>
+  <text x="159" y="184" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <text x="291" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <text x="14" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">long</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,222.0 240.0,222.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,215.0 120.0,229.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,215.0 240.0,229.0"/>
+  <text x="114" y="226" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <text x="246" y="226" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="225.0,172.0 225.0,230.0"/>
+  <text x="225" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fair</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="362.0,222.0 339.0,222.0"/>
+  <path d="M332.0,222.0L339.0,218.0L339.0,226.0Z" fill="var(--accent)"/>
+  <text x="347" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">skew</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Long: both quotes drop, so you sell more and buy less.</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Widen the gap between them when volatility rises.</text>
+</svg>
+```
+
 Then quote a half-spread each side: `my_bid = fair - half_spread - skew`, `my_ask = fair + half_spread - skew`. The `half_spread` should at minimum cover fees and your desired edge; widen it when volatility rises. The `skew` term leans your quotes against inventory (positive skew when you're long pushes both quotes down so you sell more). Everything else in market making is refinements on these three lines.
 
 ### What is inventory risk and why does it dominate?
@@ -1389,6 +2639,31 @@ Adverse selection is the ugly truth that the people who fill your quote are disp
 
 Speed and queue position. On liquid pairs, pro firms colocate next to the matching engine and react in microseconds; your API order travels over the public internet with tens of milliseconds of latency. When news hits, they cancel and re-quote before your packet arrives, so the only fills you get are the stale ones — i.e. the ones that are bad for you. You're also last in the FIFO queue at each price level, so on the *good* fills the pros get filled first and you get nothing, while on the *bad* fills (adverse) you're still sitting there. Structurally, you get the negative selection without the positive. That asymmetry is why bedroom MM on majors is a losing game.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="After news a professional re-quotes at once; your old quote is hit before your cancel arrives" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the fills you get are the stale ones</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,36.0 70.0,176.0"/>
+  <text x="76" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">news hits</text>
+  <text x="62" y="76" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">Pro firm</text>
+  <text x="62" y="126" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">You</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,72.0 81.0,72.0"/>
+  <path d="M88.0,72.0L81.0,76.0L81.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="88" y="58" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="163.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cancelled, re-quoted</text>
+  <text x="246" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">microseconds</text>
+  <rect x="74" y="108" width="226" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="187.0" y="126.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">old quote still resting</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,160.0 200.0,143.0"/>
+  <path d="M200.0,136.0L204.0,143.0L196.0,143.0Z" fill="var(--accent)"/>
+  <text x="200" y="174" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">taker fills it at the old price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,100.0 302.0,142.0"/>
+  <text x="308" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your cancel</text>
+  <text x="308" y="133" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">arrives</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Your order takes tens of milliseconds to get there.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Time runs left to right, not to scale.</text>
+</svg>
+```
+
 ### Can I market-make smaller crypto pairs profitably?
 
 This is the actual retail angle. On thin altcoin pairs, natural spreads are wide (50-200+ bps) because pro MMs don't deploy there — the volume is too small to matter to them but not to you. Less competition means better queue position and less adverse selection from ultra-fast players. The trade-offs: thin books mean your own orders move the price, volatility is brutal, and inventory you accumulate can be near-impossible to offload without eating a huge spread yourself. Withdrawal/listing risk is real (small tokens get delisted or rugged). It's a genuine niche but a dangerous one — the wide spread is compensation for real tail risk, not free money. Size tiny, cap inventory hard.
@@ -1396,6 +2671,43 @@ This is the actual retail angle. On thin altcoin pairs, natural spreads are wide
 ### What is grid trading and is it just market making?
 
 Grid trading places a ladder of buy orders below the current price and sell orders above it, spaced by a fixed step. As price oscillates, buys fill on dips and sells fill on rips, capturing the step size each cycle. It is essentially market making with a static, pre-committed quote schedule and zero fair-value modelling — you're not reacting to the book, you're just carpeting a range. It prints money in a choppy sideways range and bleeds in a trend (in a sustained drop you fill every buy on the way down and hold a growing bag). It's popular with retail precisely because it's simple and needs no infrastructure. Treat it as directional-range-betting in disguise: define the range you believe in, and accept you're wrong-way if it breaks out.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="In a range the ladder buys dips and sells rips; in a sustained drop every buy fills and the bag grows" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A grid earns in a range and bleeds in a trend</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Range</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sustained drop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,72.0 186.0,72.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,92.0 186.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,132.0 186.0,132.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,152.0 186.0,152.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M12.0,112.0C13.0,114.5 16.0,123.1 18.0,127.1C20.0,131.1 22.0,134.7 24.0,136.1C26.0,137.4 28.0,137.1 30.0,135.2C32.0,133.4 34.0,129.2 36.0,124.9C38.0,120.6 40.0,114.3 42.0,109.3C44.0,104.3 46.0,98.5 48.0,94.8C50.0,91.1 52.0,88.1 54.0,87.3C56.0,86.5 58.0,87.5 60.0,89.9C62.0,92.3 64.0,96.9 66.0,101.5C68.0,106.1 70.0,112.4 72.0,117.4C74.0,122.3 76.0,127.8 78.0,131.1C80.0,134.3 82.0,136.7 84.0,137.0C86.0,137.2 88.0,135.5 90.0,132.7C92.0,129.9 94.0,124.8 96.0,120.0C98.0,115.2 100.0,108.8 102.0,104.0C104.0,99.2 106.0,94.1 108.0,91.3C110.0,88.5 112.0,86.8 114.0,87.0C116.0,87.3 118.0,89.7 120.0,92.9C122.0,96.2 124.0,101.7 126.0,106.6C128.0,111.6 130.0,117.9 132.0,122.5C134.0,127.1 136.0,131.7 138.0,134.1C140.0,136.5 142.0,137.5 144.0,136.7C146.0,135.9 148.0,132.9 150.0,129.2C152.0,125.5 154.0,119.7 156.0,114.7C158.0,109.7 160.0,103.4 162.0,99.1C164.0,94.8 166.0,90.6 168.0,88.8C170.0,86.9 172.0,86.6 174.0,87.9C176.0,89.3 178.0,92.9 180.0,96.9C182.0,100.9 185.0,109.5 186.0,112.0"/>
+  <circle cx="22" cy="132" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="50" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="80" cy="132" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="108" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="138" cy="132" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="166" cy="92" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,76.0 388.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,100.0 388.0,100.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,124.0 388.0,124.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,148.0 388.0,148.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,172.0 388.0,172.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M214.0,58.0C215.0,59.1 218.0,62.4 220.0,64.3C222.0,66.3 224.0,68.3 226.0,69.9C228.0,71.5 230.0,72.9 232.0,74.1C234.0,75.3 236.0,76.2 238.0,77.0C240.0,77.8 242.0,78.3 244.0,79.0C246.0,79.6 248.0,80.0 250.0,80.7C252.0,81.4 254.0,82.1 256.0,83.1C258.0,84.1 260.0,85.2 262.0,86.7C264.0,88.1 266.0,89.8 268.0,91.6C270.0,93.5 272.0,95.6 274.0,97.7C276.0,99.8 278.0,102.1 280.0,104.1C282.0,106.2 284.0,108.3 286.0,110.1C288.0,112.0 290.0,113.6 292.0,115.0C294.0,116.4 296.0,117.6 298.0,118.5C300.0,119.5 302.0,120.2 304.0,120.8C306.0,121.5 308.0,122.0 310.0,122.6C312.0,123.2 314.0,123.7 316.0,124.6C318.0,125.4 320.0,126.3 322.0,127.5C324.0,128.7 326.0,130.2 328.0,131.8C330.0,133.5 332.0,135.5 334.0,137.5C336.0,139.4 338.0,141.7 340.0,143.8C342.0,145.9 344.0,148.2 346.0,150.1C348.0,152.1 350.0,154.0 352.0,155.6C354.0,157.2 356.0,158.6 358.0,159.8C360.0,160.9 362.0,161.8 364.0,162.6C366.0,163.4 368.0,163.9 370.0,164.5C372.0,165.1 374.0,165.6 376.0,166.3C378.0,167.0 380.0,167.7 382.0,168.7C384.0,169.7 387.0,171.7 388.0,172.3"/>
+  <circle cx="236" cy="76" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="278" cy="100" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="316" cy="124" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="344" cy="148" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="388" cy="172" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,34.0 200.0,184.0"/>
+  <circle cx="130" cy="200" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="140" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">buy fills</text>
+  <circle cx="220" cy="200" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="230" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sell fills</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left: each dip you buy is later sold higher.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right: five buys, no sells, and the price is still falling.</text>
+</svg>
+```
 
 ### How do maker rebates change the maths?
 
@@ -1409,9 +2721,56 @@ You need capital parked on the exchange to back both sides: quote (USDT) to buy 
 
 Widen or pull entirely. When realized volatility jumps, adverse selection spikes — informed flow picks you off faster than you can re-quote. The correct response is to widen your spread proportionally to volatility (Avellaneda-Stoikov literally scales spread with variance) or, if you can't react fast enough, cancel all quotes and stand aside. A hard kill switch is non-negotiable: "if price moves more than X% in Y seconds, cancel everything and stop." Most bedroom MM blowups are a flash move where the bot kept quoting into a one-way market and accumulated a catastrophic inventory. Standing aside costs you some spread income; not standing aside costs you the account.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Quotes sit close to the price when calm, widen as volatility rises and are cancelled when the price jumps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Widen first, then get out of the way</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,80.0C14.7,80.2 16.9,80.8 18.3,81.0C19.7,81.3 21.2,81.5 22.6,81.5C24.0,81.5 25.5,81.4 26.9,81.2C28.3,81.0 29.8,80.5 31.2,80.2C32.6,79.9 34.1,79.4 35.5,79.1C36.9,78.9 38.4,78.6 39.8,78.5C41.2,78.5 42.7,78.5 44.1,78.7C45.5,78.9 47.0,79.3 48.4,79.6C49.8,79.9 51.3,80.4 52.7,80.7C54.1,81.0 55.6,81.3 57.0,81.4C58.4,81.5 59.9,81.5 61.3,81.4C62.7,81.3 64.2,80.9 65.6,80.6C67.0,80.3 68.5,79.8 69.9,79.5C71.3,79.2 72.8,78.8 74.2,78.7C75.6,78.5 77.1,78.5 78.5,78.5C79.9,78.6 81.4,78.9 82.8,79.2C84.2,79.5 85.7,79.9 87.1,80.3C88.5,80.6 90.0,81.0 91.4,81.2C92.8,81.4 94.3,81.5 95.7,81.5C97.1,81.5 98.6,81.2 100.0,81.0C101.4,80.7 102.9,80.3 104.3,79.9C105.7,79.6 107.2,79.2 108.6,78.9C110.0,78.7 111.5,78.5 112.9,78.5C114.3,78.5 115.8,78.6 117.2,78.9C118.6,79.1 120.1,79.5 121.5,79.9C122.9,80.2 124.4,80.6 125.8,80.9C127.2,81.2 128.7,81.4 130.1,81.5C131.5,81.5 133.0,81.4 134.4,81.3C135.8,81.1 137.3,80.7 138.7,80.4C140.1,80.0 141.6,79.7 143.0,79.3C144.4,78.8 145.9,78.0 147.3,77.6C148.7,77.1 150.2,76.8 151.6,76.7C153.0,76.5 154.5,76.6 155.9,76.7C157.3,76.8 158.8,77.2 160.2,77.4C161.6,77.5 163.1,77.8 164.5,77.8C165.9,77.7 167.4,77.6 168.8,77.2C170.2,76.8 171.7,76.1 173.1,75.3C174.5,74.6 176.0,73.5 177.4,72.6C178.8,71.7 180.3,70.7 181.7,70.0C183.1,69.3 184.6,68.8 186.0,68.5C187.4,68.3 188.9,68.4 190.3,68.7C191.7,69.0 193.2,69.6 194.6,70.1C196.0,70.5 197.5,71.2 198.9,71.5C200.3,71.8 201.8,72.0 203.2,71.7C204.6,71.4 206.1,70.8 207.5,70.0C208.9,69.1 210.4,67.8 211.8,66.6C213.2,65.5 214.7,64.0 216.1,63.0C217.5,61.9 219.0,61.0 220.4,60.5C221.8,60.1 223.3,60.1 224.7,60.3C226.1,60.6 227.6,61.4 229.0,62.1C230.4,62.8 231.9,63.9 233.3,64.6C234.7,65.2 236.2,65.9 237.6,65.9C239.0,66.0 240.5,65.6 241.9,64.8C243.3,64.1 244.8,62.7 246.2,61.3C247.6,59.9 249.8,57.4 250.5,56.7"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,104.0C14.7,104.2 16.9,104.8 18.3,105.0C19.7,105.3 21.2,105.5 22.6,105.5C24.0,105.5 25.5,105.4 26.9,105.2C28.3,105.0 29.8,104.5 31.2,104.2C32.6,103.9 34.1,103.4 35.5,103.1C36.9,102.9 38.4,102.6 39.8,102.5C41.2,102.5 42.7,102.5 44.1,102.7C45.5,102.9 47.0,103.3 48.4,103.6C49.8,103.9 51.3,104.4 52.7,104.7C54.1,105.0 55.6,105.3 57.0,105.4C58.4,105.5 59.9,105.5 61.3,105.4C62.7,105.3 64.2,104.9 65.6,104.6C67.0,104.3 68.5,103.8 69.9,103.5C71.3,103.2 72.8,102.8 74.2,102.7C75.6,102.5 77.1,102.5 78.5,102.5C79.9,102.6 81.4,102.9 82.8,103.2C84.2,103.5 85.7,103.9 87.1,104.3C88.5,104.6 90.0,105.0 91.4,105.2C92.8,105.4 94.3,105.5 95.7,105.5C97.1,105.5 98.6,105.2 100.0,105.0C101.4,104.7 102.9,104.3 104.3,103.9C105.7,103.6 107.2,103.2 108.6,102.9C110.0,102.7 111.5,102.5 112.9,102.5C114.3,102.5 115.8,102.6 117.2,102.9C118.6,103.1 120.1,103.5 121.5,103.9C122.9,104.2 124.4,104.6 125.8,104.9C127.2,105.2 128.7,105.4 130.1,105.5C131.5,105.5 133.0,105.4 134.4,105.3C135.8,105.1 137.3,104.7 138.7,104.4C140.1,104.0 141.6,103.4 143.0,103.3C144.4,103.1 145.9,103.1 147.3,103.3C148.7,103.4 150.2,103.6 151.6,104.1C153.0,104.5 154.5,105.1 155.9,105.8C157.3,106.5 158.8,107.4 160.2,108.2C161.6,108.9 163.1,109.7 164.5,110.3C165.9,110.8 167.4,111.2 168.8,111.4C170.2,111.6 171.7,111.4 173.1,111.2C174.5,111.0 176.0,110.5 177.4,110.2C178.8,109.9 180.3,109.4 181.7,109.3C183.1,109.2 184.6,109.2 186.0,109.5C187.4,109.9 188.9,110.6 190.3,111.4C191.7,112.2 193.2,113.4 194.6,114.5C196.0,115.5 197.5,116.8 198.9,117.6C200.3,118.4 201.8,119.2 203.2,119.5C204.6,119.8 206.1,119.7 207.5,119.5C208.9,119.2 210.4,118.4 211.8,117.8C213.2,117.2 214.7,116.3 216.1,115.9C217.5,115.4 219.0,115.0 220.4,115.1C221.8,115.3 223.3,115.8 224.7,116.6C226.1,117.4 227.6,118.8 229.0,120.1C230.4,121.4 231.9,123.1 233.3,124.3C234.7,125.5 236.2,126.7 237.6,127.3C239.0,127.9 240.5,128.1 241.9,127.9C243.3,127.7 244.8,126.9 246.2,126.1C247.6,125.3 249.8,123.7 250.5,123.2"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M14.0,92.0C14.7,92.3 16.9,93.5 18.3,94.0C19.7,94.5 21.2,94.9 22.6,95.0C24.0,95.0 25.5,94.8 26.9,94.3C28.3,93.9 29.8,93.1 31.2,92.4C32.6,91.7 34.1,90.8 35.5,90.3C36.9,89.7 38.4,89.2 39.8,89.1C41.2,88.9 42.7,89.1 44.1,89.4C45.5,89.8 47.0,90.5 48.4,91.2C49.8,91.8 51.3,92.7 52.7,93.4C54.1,94.0 55.6,94.6 57.0,94.8C58.4,95.1 59.9,95.0 61.3,94.8C62.7,94.5 64.2,93.9 65.6,93.2C67.0,92.6 68.5,91.7 69.9,91.0C71.3,90.4 72.8,89.7 74.2,89.4C75.6,89.0 77.1,88.9 78.5,89.1C79.9,89.3 81.4,89.8 82.8,90.4C84.2,91.0 85.7,91.9 87.1,92.5C88.5,93.2 90.0,94.0 91.4,94.4C92.8,94.8 94.3,95.1 95.7,95.0C97.1,94.9 98.6,94.5 100.0,94.0C101.4,93.4 102.9,92.6 104.3,91.9C105.7,91.2 107.2,90.3 108.6,89.9C110.0,89.4 111.5,89.0 112.9,89.0C114.3,89.0 115.8,89.3 117.2,89.7C118.6,90.2 120.1,91.0 121.5,91.7C122.9,92.4 124.4,93.3 125.8,93.8C127.2,94.4 128.7,94.8 130.1,95.0C131.5,95.1 133.0,94.9 134.4,94.5C135.8,94.1 137.3,93.4 138.7,92.7C140.1,92.1 141.6,91.2 143.0,90.5C144.4,89.9 145.9,89.2 147.3,88.9C148.7,88.6 150.2,88.5 151.6,88.7C153.0,89.0 154.5,89.7 155.9,90.5C157.3,91.3 158.8,92.6 160.2,93.5C161.6,94.4 163.1,95.5 164.5,96.0C165.9,96.6 167.4,96.8 168.8,96.6C170.2,96.3 171.7,95.5 173.1,94.6C174.5,93.6 176.0,92.0 177.4,90.8C178.8,89.6 180.3,88.1 181.7,87.3C183.1,86.5 184.6,85.9 186.0,86.1C187.4,86.2 188.9,87.0 190.3,88.1C191.7,89.2 193.2,91.1 194.6,92.6C196.0,94.1 197.5,96.0 198.9,97.1C200.3,98.2 201.8,99.1 203.2,99.2C204.6,99.3 206.1,98.5 207.5,97.4C208.9,96.3 210.4,94.2 211.8,92.4C213.2,90.7 214.7,88.3 216.1,86.8C217.5,85.4 219.0,84.0 220.4,83.7C221.8,83.4 223.3,83.8 224.7,84.9C226.1,86.0 227.6,88.2 229.0,90.2C230.4,92.2 231.9,95.0 233.3,96.9C234.7,98.7 236.2,100.6 237.6,101.3C239.0,101.9 240.5,101.8 241.9,100.8C243.3,99.8 244.8,97.6 246.2,95.4C247.6,93.2 249.1,89.8 250.5,87.8C251.9,85.9 253.4,84.5 254.8,83.8C256.2,83.0 257.7,82.8 259.1,83.5C260.5,84.2 262.0,85.0 263.4,87.8C264.8,90.6 266.3,96.4 267.7,100.4C269.1,104.4 270.6,108.6 272.0,111.7C273.4,114.7 274.9,117.2 276.3,118.8C277.7,120.4 279.2,120.9 280.6,121.3C282.0,121.6 283.5,120.9 284.9,120.9C286.3,120.8 287.8,120.4 289.2,121.1C290.6,121.8 292.1,122.9 293.5,125.0C294.9,127.1 296.4,130.3 297.8,133.8C299.2,137.2 300.7,141.8 302.1,145.9C303.5,149.9 305.0,154.5 306.4,158.0C307.8,161.5 309.3,165.8 310.7,167.0C312.1,168.1 313.6,166.3 315.0,165.1C316.4,163.8 317.9,161.4 319.3,159.4C320.7,157.4 322.2,154.7 323.6,153.0C325.0,151.3 326.5,149.7 327.9,149.2C329.3,148.8 330.8,149.2 332.2,150.2C333.6,151.2 335.1,153.4 336.5,155.4C337.9,157.3 339.4,160.1 340.8,161.9C342.2,163.8 343.7,165.7 345.1,166.4C346.5,167.1 348.0,167.1 349.4,166.4C350.8,165.6 352.3,163.7 353.7,161.8C355.1,160.0 356.6,157.2 358.0,155.3C359.4,153.3 360.9,151.2 362.3,150.1C363.7,149.1 365.2,148.8 366.6,149.3C368.0,149.7 369.5,151.3 370.9,153.1C372.3,154.8 373.8,157.5 375.2,159.5C376.6,161.5 378.8,164.2 379.5,165.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="258.0,40.0 258.0,176.0"/>
+  <text x="76" y="66" text-anchor="middle" font-size="11.5" fill="var(--accent)">your ask</text>
+  <text x="76" y="124" text-anchor="middle" font-size="11.5" fill="var(--accent)">your bid</text>
+  <text x="264" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">kill switch:</text>
+  <text x="264" y="67" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">cancel everything</text>
+  <text x="76" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">calm: tight</text>
+  <text x="196" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">choppy: wider</text>
+  <text x="322" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">jump: no quotes</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Standing aside costs some spread income.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Quoting into a one-way market can cost the account.</text>
+</svg>
+```
+
 ### How do I backtest a market-making strategy honestly?
 
 This is where MM backtests lie the hardest, because fills are counterfactual. A naive backtest assumes "if the traded price touched my quote, I got filled at my price" — but in reality you're at the back of the queue and often *don't* get filled on the good moves, and *do* get filled on the bad ones. To be honest you need order-book (L2/L3) data, model queue position (estimate how much size was ahead of you), and only count a fill when the volume traded at your level exceeds the queue ahead of you. Also bake in latency: your quote reflects information a few ms stale. If you can't model queue and latency, don't trust the Sharpe — go straight to paper trading against the live book instead.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Orders queue at one price; you are filled only when the traded volume is larger than the queue ahead of you" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A touch of your price is not a fill</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The queue at your price, first in first out</text>
+  <rect x="14" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ahead</text>
+  <rect x="76" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ahead</text>
+  <rect x="138" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="169.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ahead</text>
+  <rect x="200" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ahead</text>
+  <rect x="262" y="52" width="62" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="293.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you</text>
+  <rect x="324" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">behind</text>
+  <text x="14" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Small trade at this price</text>
+  <rect x="14" y="114" width="150" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="172" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no fill</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Big trade at this price</text>
+  <rect x="14" y="162" width="310" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="332" y="174" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">filled</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="262.0,84.0 262.0,184.0"/>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Count a fill only when volume exceeds the queue ahead.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Counting every touch as a fill flatters the backtest.</text>
+</svg>
+```
 
 ### What's a realistic return and Sharpe for retail market making?
 
@@ -1489,6 +2848,42 @@ tr = pd.concat([
 atr = tr.ewm(alpha=1/14, adjust=False).mean()
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Three cases: a normal bar uses high minus low, a gap up uses high minus previous close, a gap down uses previous close minus low" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">True range counts the gap as well</text>
+  <text x="70" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No gap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,90.0 22.0,134.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,112.0 29.0,112.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="31.0,112.0 108.0,112.0"/>
+  <rect x="64" y="84" width="12" height="60" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,91.0 98.0,137.0"/>
+  <path d="M98.0,144.0L94.0,137.0L102.0,137.0Z" fill="var(--accent)"/>
+  <path d="M98.0,84.0L102.0,91.0L94.0,91.0Z" fill="var(--accent)"/>
+  <text x="70" y="186" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">high - low</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gap up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,120.0 152.0,164.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="152.0,142.0 159.0,142.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="161.0,142.0 238.0,142.0"/>
+  <rect x="194" y="64" width="12" height="36" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="228.0,71.0 228.0,135.0"/>
+  <path d="M228.0,142.0L224.0,135.0L232.0,135.0Z" fill="var(--accent)"/>
+  <path d="M228.0,64.0L232.0,71.0L224.0,71.0Z" fill="var(--accent)"/>
+  <text x="200" y="186" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">high - prev close</text>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gap down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,50.0 282.0,94.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,72.0 289.0,72.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="291.0,72.0 368.0,72.0"/>
+  <rect x="324" y="110" width="12" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="358.0,79.0 358.0,145.0"/>
+  <path d="M358.0,152.0L354.0,145.0L362.0,145.0Z" fill="var(--accent)"/>
+  <path d="M358.0,72.0L362.0,79.0L354.0,79.0Z" fill="var(--accent)"/>
+  <text x="330" y="186" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">prev close - low</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed line: the previous close. Bar: today, high to low.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">True range is the largest of the three distances.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ATR is its moving average, usually over 14 bars.</text>
+</svg>
+```
+
 Use ATR for two things: (1) stop placement — `stop = entry - 2*atr` normalizes risk to current volatility so the same rule works in calm and wild markets; (2) position sizing — risk a fixed fraction of capital and let ATR set the size: `size = risk_dollars / (2*atr)`. ATR-based rules are what make a breakout system portable across assets with wildly different price scales.
 
 ### What is an opening-range breakout and does it work in crypto?
@@ -1499,6 +2894,47 @@ ORB defines a range from the first X minutes of a session (classically 30-60 min
 
 Fakeouts are the tax you pay for breakout trading; you reduce but never eliminate them. Practical filters: (1) require a *close* beyond the level, not just an intrabar poke — wicks lie; (2) require a volatility squeeze first (breakouts from low-ATR compression follow through better than breakouts from chop); (3) require a volume surge on the break (real breakouts have participation); (4) add a small buffer beyond the level (e.g. break by 0.5*ATR) so noise doesn't trigger you; (5) require a retest hold — wait for price to break, pull back to the level, and hold, before entering. Every filter reduces fakeouts *and* reduces how many real breakouts you catch and how early — that trade-off is the whole design problem.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A wick above the level that closes back below is ignored, a close above counts, and a retest that holds is stronger" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A poke is not a break</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,100.0 386.0,100.0"/>
+  <text x="14" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">level</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,64.0 28.0,90.0"/>
+  <path d="M28.0,97.0L24.0,90.0L32.0,90.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,118.0 52.0,124.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,142.0 52.0,150.0"/>
+  <rect x="46" y="124" width="12" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,70.0 78.0,110.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,132.0 78.0,140.0"/>
+  <rect x="72" y="110" width="12" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="70" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wick only</text>
+  <text x="70" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closed below: skip</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,116.0 172.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,140.0 172.0,148.0"/>
+  <rect x="166" y="122" width="12" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,74.0 198.0,82.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,126.0 198.0,134.0"/>
+  <rect x="192" y="82" width="12" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="190" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Close beyond</text>
+  <text x="190" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a better signal</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,114.0 272.0,120.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,138.0 272.0,146.0"/>
+  <rect x="266" y="120" width="12" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,70.0 294.0,78.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,122.0 294.0,130.0"/>
+  <rect x="288" y="78" width="12" height="44" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,72.0 316.0,80.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.0,94.0 316.0,98.0"/>
+  <rect x="310" y="80" width="12" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,56.0 338.0,62.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,92.0 338.0,98.0"/>
+  <rect x="332" y="62" width="12" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="316" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Retest holds</text>
+  <text x="316" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">break, pull back, hold</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stricter filters mean fewer fakeouts, but later entries.</text>
+</svg>
+```
+
 ### What is volatility expansion and how do I trade it?
 
 Volatility clusters: calm periods precede storms and vice versa (this is why GARCH models exist). Volatility-expansion trading positions for the storm during the calm. Detect compression with a Bollinger Band squeeze (band width at a multi-month low), a low ATR percentile, or narrowing Donchian range. When compression is extreme, a breakout has unusually good odds of a real move — so you only take breakout signals that fire *out of* a squeeze. The logic: energy builds up during contraction and releases directionally. You still don't know the direction until the break, so you wait for price to pick a side. This filter meaningfully improves breakout quality versus taking every signal in all regimes.
@@ -1506,6 +2942,34 @@ Volatility clusters: calm periods precede storms and vice versa (this is why GAR
 ### What's a straddle-like idea I can do without options?
 
 A true straddle (buy a call and a put) profits from a big move either way and is the cleanest long-volatility bet, but retail crypto options are illiquid and wide. The poor-man's version: a *bracket* or *stop-both-sides* entry. Place a buy-stop above the range and a sell-stop below it; whichever triggers, you're in the direction of the break, and you cancel the other (OCO — one-cancels-other). You've synthesized "I don't care which way, just that it moves." The difference from a real straddle: a straddle can profit even if it whipsaws (you own both legs), whereas a stop-both-sides bracket gets *whipsawed* by a fakeout (you get triggered then stopped). So it's a directional breakout in a straddle costume, not real long-vol.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A buy-stop above and a sell-stop below a range; a real break pays, a fakeout triggers you and then stops you out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two stop orders: whichever breaks first</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real break</text>
+  <rect x="12" y="92" width="96" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,84.0 190.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="12.0,144.0 190.0,144.0"/>
+  <text x="12" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">buy-stop</text>
+  <text x="12" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sell-stop</text>
+  <text x="298" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Whipsaw</text>
+  <rect x="210" y="92" width="96" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="210.0,84.0 388.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="210.0,144.0 388.0,144.0"/>
+  <text x="210" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">buy-stop</text>
+  <text x="210" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sell-stop</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M12.0,114.0C14.3,111.7 21.0,97.7 26.0,100.0C31.0,102.3 36.3,128.2 42.0,128.0C47.7,127.8 54.0,98.8 60.0,99.0C66.0,99.2 71.7,128.2 78.0,129.0C84.3,129.8 92.7,111.5 98.0,104.0C103.3,96.5 105.0,90.3 110.0,84.0C115.0,77.7 122.7,67.7 128.0,66.0C133.3,64.3 136.7,76.0 142.0,74.0C147.3,72.0 153.0,58.0 160.0,54.0C167.0,50.0 180.0,50.7 184.0,50.0"/>
+  <circle cx="110" cy="84" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="152" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cancelled</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M210.0,114.0C212.3,111.7 219.0,97.7 224.0,100.0C229.0,102.3 234.3,128.2 240.0,128.0C245.7,127.8 252.0,98.8 258.0,99.0C264.0,99.2 269.7,128.2 276.0,129.0C282.3,129.8 290.7,111.5 296.0,104.0C301.3,96.5 303.7,89.7 308.0,84.0C312.3,78.3 317.3,69.3 322.0,70.0C326.7,70.7 331.3,81.0 336.0,88.0C340.7,95.0 345.0,106.0 350.0,112.0C355.0,118.0 363.3,122.0 366.0,124.0"/>
+  <circle cx="308" cy="84" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="350" cy="112" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="350" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stopped out</text>
+  <text x="200" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You do not pick the side, only that it moves.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A real straddle owns both sides, so it can survive a</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">whipsaw. This is a breakout entry, not long volatility.</text>
+</svg>
+```
 
 ### How do vol regimes affect which strategy to run?
 
@@ -1519,9 +2983,59 @@ Crypto returns have much fatter tails than a normal distribution — extreme mov
 
 Stops: ATR-based, placed beyond the noise, typically 1.5-3*ATR from entry or just back inside the broken range (a real breakout shouldn't re-enter the range). Targets: mostly *don't* use fixed targets — the strategy relies on tail runners, so a fixed 1:1 target caps exactly the winners you need. Instead trail: a chandelier stop (highest high since entry minus 3*ATR), a shorter-period Donchian on the opposite side, or a moving average. Let the trend take you out. If you must bank some, scale: take partial profit at 1-2R to ease the psychology and trail the rest. The cardinal sin is a tight fixed target that turns your rare 8R runner into a capped 1R — that single change can flip a profitable system to a losing one.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The stop steps up under the highest price and only exits when the trend turns; a fixed target would have exited early" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trail the stop, do not cap the runner</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,170.0 45.0,160.0 60.0,164.0 75.0,150.0 90.0,156.0 105.0,140.0 120.0,146.0 135.0,128.0 150.0,134.0 165.0,112.0 180.0,120.0 195.0,98.0 210.0,104.0 225.0,80.0 240.0,88.0 255.0,66.0 270.0,72.0 285.0,54.0 300.0,66.0 315.0,76.0 330.0,88.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,203.0 45.0,203.0 45.0,193.0 60.0,193.0 60.0,193.0 75.0,193.0 75.0,183.0 90.0,183.0 90.0,183.0 105.0,183.0 105.0,173.0 120.0,173.0 120.0,173.0 135.0,173.0 135.0,161.0 150.0,161.0 150.0,161.0 165.0,161.0 165.0,145.0 180.0,145.0 180.0,145.0 195.0,145.0 195.0,131.0 210.0,131.0 210.0,131.0 225.0,131.0 225.0,113.0 240.0,113.0 240.0,113.0 255.0,113.0 255.0,99.0 270.0,99.0 270.0,99.0 285.0,99.0 285.0,87.0 300.0,87.0 300.0,87.0 315.0,87.0 315.0,87.0 330.0,87.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,137.0 390.0,137.0"/>
+  <text x="390" y="152" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">fixed 1:1 target</text>
+  <text x="390" y="167" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ends the trade here</text>
+  <circle cx="30" cy="170" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="14" y="153" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">entry</text>
+  <text x="166" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">stop</text>
+  <circle cx="330" cy="87" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="390" y="75" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">trailed out</text>
+  <text x="200" y="224" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stop: highest high since entry minus 3 x ATR.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It rises with the price and never moves down. Illustrative.</text>
+</svg>
+```
+
 ### What win rate and payoff should I expect?
 
 Breakout/trend systems are low win rate, high payoff. Expect to win 30-45% of trades with an average winner 2-4x the average loser. Net expectancy per trade is small and positive; the equity curve is jagged with long flat-or-down stretches punctuated by sharp gains when a trend hits. This distribution is psychologically brutal — you'll have losing streaks of 8-12 in a row that are statistically normal for a 35% win rate. Most people abandon the system exactly during a normal drawdown, right before a runner. Know your expected max losing streak in advance (you can simulate it) so you don't mistake normal variance for a broken strategy.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="Twenty trades: thirteen small losses including a run of eight, and seven wins each three times as large" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wrong most of the time, still ahead</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="16.0,128.0 384.0,128.0"/>
+  <rect x="20.0" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="38.2" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="56.4" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="74.6" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="92.8" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="111.0" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="129.2" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="147.4" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="165.6" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="183.8" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="202.0" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="220.2" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="238.4" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="256.6" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="274.8" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="293.0" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="311.2" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="329.4" y="128" width="13" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="347.6" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="365.8" y="62" width="13" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="30" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">win: 3x the loss</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="147.0,158.0 147.0,163.0 288.0,163.0 288.0,158.0"/>
+  <text x="218" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">8 losses in a row is normal</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7 wins x 3 = 21, minus 13 losses of 1 = 8 units ahead</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A 35% win rate. Illustrative order of trades.</text>
+</svg>
+```
 
 ### How do I backtest a breakout system without fooling myself?
 
@@ -1595,9 +3109,51 @@ Because to profit from "BTC is 60050 on exchange B but 60000 on A," you need BTC
 
 Mechanically yes, practically it's a losing race. Triangular arb stays *within* one venue (no transfers), walking three pairs — e.g. USDT -> BTC -> ETH -> USDT — and profiting when the round-trip product exceeds 1 after three sets of fees. Since it's on one exchange, there's no withdrawal problem, which is why it sounds retail-friendly. The catch: any profitable triangle is spotted and closed by bots in milliseconds, and each leg pays a taker fee (3 legs = ~0.3% round-trip on many venues), so the surviving mispricings are smaller than your fee stack. You'd need maker fills on all three legs (slow, uncertain) or genuinely lower latency than the field (you don't have it). It's a great learning exercise and a bad income source.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A loop from USDT to BTC to ETH and back to USDT, paying a fee on each leg" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Triangular arbitrage: three trades, one venue</text>
+  <rect x="155" y="36" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">USDT</text>
+  <rect x="50" y="134" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BTC</text>
+  <rect x="260" y="134" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ETH</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,66.0 109.8,128.9"/>
+  <path d="M105.0,134.0L106.9,126.2L112.7,131.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,149.0 253.0,149.0"/>
+  <path d="M260.0,149.0L253.0,153.0L253.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,134.0 234.8,71.1"/>
+  <path d="M230.0,66.0L237.7,68.3L231.9,73.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="128" y="98" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1  buy BTC</text>
+  <text x="200" y="141" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2  buy ETH</text>
+  <text x="272" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3  sell ETH</text>
+  <text x="200" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a fee on</text>
+  <text x="200" y="123" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">every leg</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Profit only if the three rates multiply to more than 1</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">after three fees: about 0.3% on many venues.</text>
+  <text x="200" y="230" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bots close anything bigger in milliseconds.</text>
+</svg>
+```
+
 ### What is funding-rate arbitrage and why is it actually reachable?
 
 Perpetual futures have no expiry, so exchanges use a *funding rate* to tether the perp price to spot: when the perp trades above spot (crowd is long), longs pay shorts a periodic fee (often every 8h); when below, shorts pay longs. Funding arb harvests this: you take the side that *receives* funding on the perp and hedge the price exposure with the opposite spot position, so you're market-neutral and collect the funding stream. It's reachable precisely because it's *not* a latency race — it's a position you hold for hours to weeks. The edge is a real yield (funding can annualize to 10-50%+ in bullish frenzies, low single digits in calm markets), and it's capacity-limited enough that it isn't fully arbed away. See topic 14 for the full carry mechanics.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="When the perp trades above spot longs pay shorts; when it trades below spot shorts pay longs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Funding pulls the perp back to spot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,108.0 346.0,108.0"/>
+  <text x="352" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">spot</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,108.0C16.0,106.7 22.0,102.8 26.0,100.3C30.0,97.9 34.0,95.4 38.0,93.1C42.0,90.8 46.0,88.6 50.0,86.6C54.0,84.6 58.0,82.8 62.0,81.2C66.0,79.6 70.0,78.2 74.0,77.2C78.0,76.1 82.0,75.3 86.0,74.7C90.0,74.2 94.0,74.0 98.0,74.0C102.0,74.1 106.0,74.4 110.0,75.0C114.0,75.6 118.0,76.6 122.0,77.7C126.0,78.9 130.0,80.4 134.0,82.0C138.0,83.6 142.0,85.6 146.0,87.6C150.0,89.6 154.0,91.9 158.0,94.2C162.0,96.6 166.0,99.1 170.0,101.6C174.0,104.1 178.0,106.7 182.0,109.3C186.0,111.8 190.0,114.4 194.0,116.9C198.0,119.4 202.0,121.8 206.0,124.1C210.0,126.3 214.0,128.5 218.0,130.4C222.0,132.3 226.0,134.1 230.0,135.6C234.0,137.1 238.0,138.4 242.0,139.3C246.0,140.3 250.0,141.1 254.0,141.5C258.0,141.9 262.0,142.1 266.0,141.9C270.0,141.8 274.0,141.4 278.0,140.6C282.0,139.9 286.0,138.9 290.0,137.7C294.0,136.4 298.0,134.9 302.0,133.2C306.0,131.4 310.0,129.5 314.0,127.4C318.0,125.3 322.0,122.9 326.0,120.6C330.0,118.2 334.7,115.2 338.0,113.1C341.3,111.0 344.7,108.9 346.0,108.0"/>
+  <text x="97" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">perp above spot</text>
+  <text x="97" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">longs pay shorts</text>
+  <text x="263" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shorts pay longs</text>
+  <text x="263" y="162" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">perp below spot</text>
+  <text x="200" y="188" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">To collect: hold the side that gets paid,</text>
+  <text x="200" y="203" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">and the opposite position in spot.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Price moves cancel. The payments, often every 8h, stay.</text>
+</svg>
+```
 
 ### How do I actually set up a market-neutral funding trade?
 
@@ -1615,6 +3171,40 @@ Both are carry trades that harvest a premium from futures being priced above spo
 
 These two frictions gate the two families of arb. *Latency* kills the instantaneous ones (spatial, triangular): the profitable gap exists for milliseconds and colocated bots take it before your order arrives — you're structurally too slow from a home or even VPS setup. *Withdrawal limits and transfer time* kill the ones that need moving assets between venues (cross-exchange rebalancing): daily caps, withdrawal fees, and minutes-to-hours of blockchain confirmation mean you can't reposition inventory fast enough to chase a live gap. What *survives* both filters is anything that (a) lives on a single venue and (b) is a *held position*, not a race — which is exactly why funding and cash-and-carry are the reachable ones. If a strategy requires speed or transfers, assume it's not for you.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Price gap trades fail on speed, anything that moves coins fails on transfers, and the two carry trades pass both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two filters, and what is left for you</text>
+  <text x="202" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is it a</text>
+  <text x="202" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">speed race?</text>
+  <text x="292" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Must coins</text>
+  <text x="292" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">move?</text>
+  <text x="10" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Price gap, 2 venues</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,78.0 193.0,78.0"/>
+  <path d="M200.0,78.0L193.0,82.0L193.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="201" y="69" width="6" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="214" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bots win</text>
+  <text x="10" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Triangular</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,106.0 193.0,106.0"/>
+  <path d="M200.0,106.0L193.0,110.0L193.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="201" y="97" width="6" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="214" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bots win</text>
+  <text x="10" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Sending coins over</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,134.0 283.0,134.0"/>
+  <path d="M290.0,134.0L283.0,138.0L283.0,130.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="291" y="125" width="6" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="304" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">too slow</text>
+  <text x="10" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Funding carry</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,162.0 333.0,162.0"/>
+  <path d="M340.0,162.0L333.0,166.0L333.0,158.0Z" fill="var(--accent)"/>
+  <text x="346" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">yours</text>
+  <text x="10" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Cash and carry</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,190.0 333.0,190.0"/>
+  <path d="M340.0,190.0L333.0,194.0L333.0,186.0Z" fill="var(--accent)"/>
+  <text x="346" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">yours</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What survives sits on one venue and is held, not raced for.</text>
+</svg>
+```
+
 ### What's the counterparty risk in these trades and how do I manage it?
 
 This is the risk that actually blows up crypto "arb," not the price. Your capital and collateral sit *on the exchange*, and if that exchange freezes withdrawals, gets hacked, or fails, your "market-neutral" position is worthless — you were long the exchange's solvency the whole time. History is full of traders who had perfectly hedged books wiped out because the venue failed. Management: split capital across reputable venues, never keep more than you can afford to lose on any one, prefer exchanges with proof-of-reserves and clean track records, withdraw idle profits rather than compounding everything on-venue, and treat the yield as compensation for real counterparty risk, not free money. The carry pays *because* someone has to hold this risk — that someone is you.
@@ -1622,6 +3212,25 @@ This is the risk that actually blows up crypto "arb," not the price. Your capita
 ### How do I compute whether a funding trade is worth it after fees?
 
 Add up every cost against the expected funding. Per round trip you pay: taker/maker fees to open both legs, fees to close both legs, and the spread on each of the four executions. Suppose funding is +0.01% per 8h (0.03%/day, ~11% annualized) and total open+close fees across both legs are 0.2% of notional. You need to hold long enough for accumulated funding to clear that 0.2% — here about 7 days just to break even on fees, then it's profit. So funding arb is only worth it when funding stays favorable for a decent stretch; flipping in and out on every wiggle burns fees. Compute `days_to_breakeven = total_fee_pct / daily_funding_pct` before entering, and only take it if you believe funding persists well beyond that.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Net result starts at minus 0.2 percent for fees and rises 0.03 percent a day, crossing zero at about day seven" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The first week of funding only pays the fees</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,48.0 56.0,184.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,118.0 378.0,118.0"/>
+  <text x="56" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">net, % of notional</text>
+  <text x="50" y="122" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="50" y="178.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">-0.2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,174.0 364.0,56.4"/>
+  <circle cx="202.66666666666669" cy="118" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="196.66666666666669" y="104" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">about day 7</text>
+  <text x="378" y="134" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">days held</text>
+  <text x="86" y="180.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fees on both legs, in and out</text>
+  <text x="364" y="48.400000000000006" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">profit</text>
+  <text x="200" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0.2% fees / 0.03% funding a day = about 7 days</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If funding flips before that, the trade loses.</text>
+</svg>
+```
 
 ### Is there any residual cross-exchange edge a small trader can capture?
 
@@ -1642,6 +3251,36 @@ Fantasy: instant cross-exchange price-gap arb and profitable triangular arb — 
 ### How does exchange leverage and liquidation threaten a "neutral" arb?
 
 Your funding or cash-and-carry position is only neutral if *both* legs stay open. The short leg (perp or future) is margined, and if price rips against it and your collateral is thin, the exchange liquidates your short — now you're left holding only the long spot, suddenly fully directional at the worst possible moment, and the "neutral" trade just became a naked long that you also paid liquidation fees on. This is the number-one way carry trades blow up. Defense: over-collateralize the short heavily (post far more margin than the minimum), monitor the liquidation price with room for a large move, and use cross-margin or auto-top-up carefully. The yield tempts you to run thin margin for capital efficiency — resist it; the liquidation tail is where the whole profit and then some disappears.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A long spot and short perp pair cancels; after a price spike liquidates the short only the long remains" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Lose the short leg and you are just long</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Both legs open</text>
+  <rect x="14" y="54" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Long spot</text>
+  <text x="135" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <rect x="146" y="54" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Short leg</text>
+  <text x="267" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">=</text>
+  <rect x="278" y="54" width="108" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Neutral</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="201.0,88.0 201.0,137.0"/>
+  <path d="M201.0,144.0L197.0,137.0L205.0,137.0Z" fill="var(--accent)"/>
+  <text x="211" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price jumps, collateral</text>
+  <text x="211" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">too thin</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After liquidation</text>
+  <rect x="14" y="144" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Long spot</text>
+  <text x="135" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+</text>
+  <rect x="146" y="144" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="201.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gone, plus fee</text>
+  <text x="267" y="166" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">=</text>
+  <rect x="278" y="144" width="108" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Naked long</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Exposed to price at the worst moment.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Post far more margin on the short than the minimum.</text>
+</svg>
+```
 
 ## Edges That Actually Survive for Retail
 
@@ -1692,6 +3331,24 @@ This is where you win. No redemptions means no forced selling at the bottom. No 
 ### What does "an edge that survives for retail" actually mean?
 
 It means an inefficiency whose profit ceiling is low enough that professional money rationally ignores it, and whose mechanism you can still capture at your size after your costs. Two conditions must both hold. First, capacity: if the whole opportunity is worth $80k/yr, a $2bn fund can't be bothered — that's 0.004% of AUM and the ops/compliance cost exceeds it. Second, cost survival: the edge must clear *your* spread, fees, and slippage. Plenty of "edges" pass the first test and fail the second — the micro-cap trap. A surviving edge is the narrow intersection: too small for them, still profitable for you.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Two overlapping circles: too small for funds, and still profitable after your costs; the overlap is a surviving edge" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An edge has to pass two tests</text>
+  <circle cx="148" cy="116" r="84" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="252" cy="116" r="84" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="112" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Too small</text>
+  <text x="112" y="114" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">for a fund</text>
+  <text x="112" y="130" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">to bother</text>
+  <text x="288" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clears your</text>
+  <text x="288" y="114" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">spread, fees,</text>
+  <text x="288" y="130" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">slippage</text>
+  <text x="200" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Your</text>
+  <text x="200" y="127" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">edge</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left only: costs eat it. That is the micro-cap trap.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right only: big enough for funds, so they compete it away.</text>
+</svg>
+```
 
 ### Why does small size make me *more* competitive, not less?
 
@@ -1745,6 +3402,29 @@ New token listings and initial exchange offerings have predictable, mechanical p
 
 Stablecoins are designed to hold a peg (usually $1). Occasionally they wobble — trading at $0.98 or $1.02 during stress — and the vast majority of the time they revert to peg. The edge is buying the small discount and collecting the reversion. It persists because peg wobbles are driven by short-term panic and liquidity crunches that resolve, and because the reversion is unglamorous. The critical caveat that makes this dangerous: *sometimes a depeg is not a wobble but a death.* A stablecoin that loses its backing goes to zero and never reverts (this has happened, spectacularly). So this edge is explicitly selling insurance against a rare catastrophe — a risk premium, not free money. Position tiny, and understand you're betting the peg holds.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Usually the coin dips to 0.98 and returns to one dollar; sometimes it falls to zero and never comes back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A wobble, or a death</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Most of the time</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sometimes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,56.0 44.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="44.0,76.0 184.0,76.0"/>
+  <text x="38" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,56.0 246.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="246.0,76.0 386.0,76.0"/>
+  <text x="240" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$1</text>
+  <text x="38" y="144" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$0.98</text>
+  <text x="240" y="170" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">$0</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,76.0C47.7,76.2 59.3,77.2 66.0,77.0C72.7,76.8 79.0,71.2 84.0,75.0C89.0,78.8 92.3,89.2 96.0,100.0C99.7,110.8 102.3,135.3 106.0,140.0C109.7,144.7 113.7,135.0 118.0,128.0C122.3,121.0 126.7,106.0 132.0,98.0C137.3,90.0 144.3,83.7 150.0,80.0C155.7,76.3 160.3,76.7 166.0,76.0C171.7,75.3 181.0,76.0 184.0,76.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M246.0,76.0C249.7,76.2 261.3,77.0 268.0,77.0C274.7,77.0 281.0,72.8 286.0,76.0C291.0,79.2 294.0,94.0 298.0,96.0C302.0,98.0 306.0,83.7 310.0,88.0C314.0,92.3 317.3,111.7 322.0,122.0C326.7,132.3 332.0,143.3 338.0,150.0C344.0,156.7 350.0,159.3 358.0,162.0C366.0,164.7 381.3,165.3 386.0,166.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,34.0 200.0,176.0"/>
+  <text x="114" y="190" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">small gain</text>
+  <text x="316" y="190" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nearly everything lost</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The first dip can look the same in both. Keep it tiny.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative; the two scales differ.</text>
+</svg>
+```
+
 ### Where do momentum and pairs fit as retail edges?
 
 They're your workhorse behavioural and statistical edges, covered in depth in topics 7 and 9 — here the point is *why you can hold them*. Momentum persists because of under-reaction and because funds get benchmarked out of trends; you can ride it for weeks because you have no benchmark and no redemptions. Pairs/mean-reversion persists because of temporary supply-demand dislocations between related assets; you can hold a diverging pair through the drawdown because nobody's going to margin-call your conviction or fire you for a red month. In both cases the strategy isn't uniquely retail — the *holding power* is. Cross-reference those topics for the signals; internalise here that your edge in them is patience and lack of career risk.
@@ -1756,6 +3436,28 @@ Yes, and you probably should — this is the realistic path. No single retail ed
 ### How do I know when to retire an edge?
 
 When the mechanism breaks or the live performance persistently diverges from expectation. Concretely: (1) the structural reason disappears — the exchange changed funding, the name got an ETF, the market consolidated; (2) realised returns drift below backtest for long enough that it's not noise (compare a rolling window of live P&L to the backtest confidence band, not a single bad week); (3) the crowd arrived — you read about "your" edge everywhere. Don't confuse a normal drawdown (which you're being paid to endure) with a dead edge (mechanism gone). Keep a one-line written thesis for each edge stating *why it persists*; when that sentence stops being true, retire it without sentimentality. Retiring a decayed edge is a skill, not a failure.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Live profit dips inside the range the backtest expects, then drifts below the range and stays there" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A bad month or a dead edge?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,52.0 24.0,188.0 384.0,188.0"/>
+  <text x="384" y="204" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="24" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">profit</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M24.0,158.0C25.8,157.5 31.3,156.0 35.0,155.0C38.7,154.0 42.3,153.0 46.0,152.0C49.7,151.0 53.3,150.0 57.0,149.0C60.7,148.0 64.3,147.0 68.0,146.0C71.7,145.0 75.3,144.0 79.0,143.0C82.7,142.0 86.3,141.0 90.0,140.0C93.7,139.0 97.3,138.0 101.0,137.0C104.7,136.0 108.3,135.0 112.0,134.0C115.7,133.0 119.3,132.0 123.0,131.0C126.7,130.0 130.3,129.0 134.0,128.0C137.7,127.0 141.3,126.0 145.0,125.0C148.7,124.0 152.3,123.0 156.0,122.0C159.7,121.0 163.3,120.0 167.0,119.0C170.7,118.0 174.3,117.0 178.0,116.0C181.7,115.0 185.3,114.0 189.0,113.0C192.7,112.0 196.3,111.0 200.0,110.0C203.7,109.0 207.3,108.0 211.0,107.0C214.7,106.0 218.3,105.0 222.0,104.0C225.7,103.0 229.3,102.0 233.0,101.0C236.7,100.0 240.3,99.0 244.0,98.0C247.7,97.0 251.3,96.0 255.0,95.0C258.7,94.0 262.3,93.0 266.0,92.0C269.7,91.0 273.3,90.0 277.0,89.0C280.7,88.0 284.3,87.0 288.0,86.0C291.7,85.0 297.2,83.5 299.0,83.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,158.0C25.8,156.2 31.3,150.3 35.0,147.5C38.7,144.7 42.3,143.3 46.0,141.4C49.7,139.5 53.3,137.7 57.0,136.0C60.7,134.3 64.3,132.6 68.0,131.0C71.7,129.4 75.3,127.8 79.0,126.2C82.7,124.7 86.3,123.1 90.0,121.6C93.7,120.1 97.3,118.6 101.0,117.2C104.7,115.7 108.3,114.2 112.0,112.8C115.7,111.3 119.3,109.9 123.0,108.5C126.7,107.1 130.3,105.7 134.0,104.3C137.7,102.9 141.3,101.5 145.0,100.1C148.7,98.7 152.3,97.4 156.0,96.0C159.7,94.7 163.3,93.3 167.0,92.0C170.7,90.6 174.3,89.3 178.0,87.9C181.7,86.6 185.3,85.3 189.0,84.0C192.7,82.6 196.3,81.3 200.0,80.0C203.7,78.7 207.3,77.4 211.0,76.1C214.7,74.8 218.3,73.5 222.0,72.2C225.7,70.9 229.3,69.6 233.0,68.3C236.7,67.0 240.3,65.7 244.0,64.5C247.7,63.2 251.3,61.9 255.0,60.6C258.7,59.4 262.3,58.1 266.0,56.8C269.7,55.6 273.3,54.3 277.0,53.0C280.7,51.8 284.3,50.5 288.0,49.3C291.7,48.0 297.2,46.1 299.0,45.5"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M24.0,158.0C25.8,158.8 31.3,161.7 35.0,162.5C38.7,163.3 42.3,162.7 46.0,162.6C49.7,162.5 53.3,162.3 57.0,162.0C60.7,161.7 64.3,161.4 68.0,161.0C71.7,160.6 75.3,160.2 79.0,159.8C82.7,159.3 86.3,158.9 90.0,158.4C93.7,157.9 97.3,157.4 101.0,156.8C104.7,156.3 108.3,155.8 112.0,155.2C115.7,154.7 119.3,154.1 123.0,153.5C126.7,152.9 130.3,152.3 134.0,151.7C137.7,151.1 141.3,150.5 145.0,149.9C148.7,149.3 152.3,148.6 156.0,148.0C159.7,147.3 163.3,146.7 167.0,146.0C170.7,145.4 174.3,144.7 178.0,144.1C181.7,143.4 185.3,142.7 189.0,142.0C192.7,141.4 196.3,140.7 200.0,140.0C203.7,139.3 207.3,138.6 211.0,137.9C214.7,137.2 218.3,136.5 222.0,135.8C225.7,135.1 229.3,134.4 233.0,133.7C236.7,133.0 240.3,132.3 244.0,131.5C247.7,130.8 251.3,130.1 255.0,129.4C258.7,128.6 262.3,127.9 266.0,127.2C269.7,126.4 273.3,125.7 277.0,125.0C280.7,124.2 284.3,123.5 288.0,122.7C291.7,122.0 295.3,121.2 299.0,120.5C302.7,119.8 306.3,119.0 310.0,118.2C313.7,117.5 317.3,116.7 321.0,116.0C324.7,115.2 328.3,114.5 332.0,113.7C335.7,112.9 339.3,112.2 343.0,111.4C346.7,110.6 352.2,109.5 354.0,109.1"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M24.0,158.0C25.8,157.3 31.3,155.2 35.0,154.0C38.7,152.8 42.3,152.2 46.0,151.0C49.7,149.8 53.3,148.5 57.0,147.0C60.7,145.5 64.3,143.5 68.0,142.0C71.7,140.5 75.3,139.0 79.0,138.0C82.7,137.0 86.3,136.0 90.0,136.0C93.7,136.0 97.3,136.8 101.0,138.0C104.7,139.2 108.3,141.7 112.0,143.0C115.7,144.3 119.3,145.2 123.0,146.0C126.7,146.8 130.3,148.3 134.0,148.0C137.7,147.7 141.3,145.8 145.0,144.0C148.7,142.2 152.3,139.3 156.0,137.0C159.7,134.7 163.3,132.3 167.0,130.0C170.7,127.7 174.3,125.0 178.0,123.0C181.7,121.0 185.3,118.5 189.0,118.0C192.7,117.5 196.3,119.3 200.0,120.0C203.7,120.7 207.3,122.0 211.0,122.0C214.7,122.0 218.3,119.5 222.0,120.0C225.7,120.5 229.3,123.7 233.0,125.0C236.7,126.3 240.3,126.7 244.0,128.0C247.7,129.3 251.3,132.5 255.0,133.0C258.7,133.5 262.3,130.5 266.0,131.0C269.7,131.5 273.3,135.5 277.0,136.0C280.7,136.5 284.3,133.3 288.0,134.0C291.7,134.7 295.3,139.3 299.0,140.0C302.7,140.7 306.3,137.5 310.0,138.0C313.7,138.5 317.3,142.5 321.0,143.0C324.7,143.5 328.3,140.7 332.0,141.0C335.7,141.3 339.3,144.2 343.0,145.0C346.7,145.8 352.2,145.8 354.0,146.0"/>
+  <text x="196" y="62" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">backtest range</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,62.0 225.3,70.0"/>
+  <path d="M232.0,72.0L224.2,73.9L226.4,66.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">normal bad spell</text>
+  <text x="316" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">below, and staying</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,168.0 134.0,160.0"/>
+  <path d="M134.0,153.0L138.0,160.0L130.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Below the range and staying there: retire it. The same goes</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">if the reason it worked has gone. Illustrative.</text>
+</svg>
+```
 
 ### If I only have limited time and capital, what should I actually study first?
 
@@ -1814,6 +3516,30 @@ A perp is a futures contract with no expiry date — you can hold it forever. Tr
 
 Funding has two components on most venues: an interest-rate component (small, often a flat 0.01% per interval) plus a premium component that measures how far the perp trades from spot. Roughly: funding_rate = premium + clamp(interest - premium). When the perp trades above spot (crowd long), the premium is positive, funding is positive, and longs pay shorts. It's typically paid every 8 hours (00:00, 08:00, 16:00 UTC on many venues), though some do hourly. Crucially, you only pay or receive if you hold a position at the funding timestamp — hold through the snapshot to collect, or dodge it if you'd owe. The exact formula varies per exchange, so read the venue's docs; don't assume they're identical.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Funding is exchanged at 00:00, 08:00 and 16:00; a position held across two of them settles twice, one between them settles none" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Funding counts only at the timestamp</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,150.0 383.0,150.0"/>
+  <path d="M390.0,150.0L383.0,154.0L383.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,44.0 40.0,156.0"/>
+  <text x="40" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">00:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="146.0,44.0 146.0,156.0"/>
+  <text x="146" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">08:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="252.0,44.0 252.0,156.0"/>
+  <text x="252" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">16:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="358.0,44.0 358.0,156.0"/>
+  <text x="358" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">00:00</text>
+  <rect x="80" y="58" width="226" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="199" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">held here</text>
+  <circle cx="146" cy="72" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="252" cy="72" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="158" y="104" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">held here</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Top: crosses two timestamps, so funding settles twice.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bottom: opened and closed in between, so nothing is due.</text>
+</svg>
+```
+
 ### What does "delta-neutral funding carry" actually mean in practice?
 
 You hold two legs of equal size and opposite direction so your net exposure to price is zero, and you collect funding on the short-perp leg. Concretely: long 1 BTC on spot, short 1 BTC-notional on the perp. If BTC rises 10%, spot gains ~10%, the perp short loses ~10%, net ~0 — but across that time you banked funding payments every 8h. Your P&L is (funding collected) minus (fees, any spot borrow cost, slippage). The "neutral" part is what makes it attractive: you're not betting on direction, you're renting out liquidity to leveraged longs. In practice perfect neutrality is impossible (basis wiggles, funding is variable), but it's close enough that the dominant driver of your P&L becomes the funding stream, not the coin price.
@@ -1825,6 +3551,42 @@ In normal conditions, delta-neutral BTC/ETH funding carry nets roughly 5-15% APR
 ### What is the basis trade and how is it different from funding carry?
 
 Basis trade uses dated futures instead of perps. basis = future_price - spot_price. Dated futures usually trade at a premium in bull markets (contango): a Dec future might sit 8% above spot. You buy spot, short the dated future, and if you hold to expiry the future converges to spot — you capture that 8% as a locked-in return regardless of price path. It's the same neutral idea as funding carry, but the payoff is a fixed convergence rather than a variable stream, and it has a defined end date (expiry). Funding carry is "floating rate," basis trade is "fixed rate." Basis is cleaner to reason about (you know your yield at entry) but requires rolling into the next contract if you want to keep going, and the annualised premium is often lower than perp funding in hot markets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The basis gap shrinks from eight percent to zero at expiry; funding payments vary and can turn negative with no end date" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Basis is a fixed rate, funding is floating</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Basis trade</text>
+  <text x="302" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Funding carry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="36.0,66.0 36.0,156.0 186.0,156.0"/>
+  <text x="30" y="82" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">8%</text>
+  <text x="30" y="160" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M36.0,78.0C40.0,79.7 51.8,84.7 60.0,88.0C68.2,91.3 76.7,93.8 85.0,98.0C93.3,102.2 101.7,108.3 110.0,113.0C118.3,117.7 126.7,121.0 135.0,126.0C143.3,131.0 152.5,138.0 160.0,143.0C167.5,148.0 176.7,153.8 180.0,156.0"/>
+  <text x="96" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gap to spot</text>
+  <text x="192" y="172" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">expiry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,126.0 388.0,126.0"/>
+  <rect x="219" y="112" width="8" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="231" y="108" width="8" height="18" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="243" y="114" width="8" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="255" y="100" width="8" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="267" y="82" width="8" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="279" y="74" width="8" height="52" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="291" y="96" width="8" height="30" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="303" y="110" width="8" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="315" y="120" width="8" height="6" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="327" y="126" width="8" height="8" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="339" y="126" width="8" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="351" y="126" width="8" height="6" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="363" y="118" width="8" height="8" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="375" y="112" width="8" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="338" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you pay</text>
+  <text x="302" y="62" text-anchor="middle" font-size="11.5" fill="var(--accent)">you collect</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,34.0 200.0,180.0"/>
+  <text x="98" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">known at entry, then ends</text>
+  <text x="302" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">varies, no end date</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both buy spot and short the future or perp, so price</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">direction cancels. Illustrative paths.</text>
+</svg>
+```
 
 ### How do I compute the annualised yield of a funding or basis position?
 
@@ -1853,6 +3615,24 @@ Because the two legs are margined separately and can be liquidated independently
 ### What exactly triggers a liquidation and how do I avoid one?
 
 Liquidation triggers when your position's mark-price loss consumes your maintenance margin — the minimum equity the exchange requires you to keep. It uses the mark price (an index-blended fair price), not the last traded price, specifically so a single-venue wick can't nuke you unfairly. To avoid it: use low leverage so your liquidation price is far from the current price; use isolated margin if you want to cap the damage to one position, or cross margin if you want your whole balance to defend it (with the risk that a bad trade can drain everything). Keep a buffer of spare collateral. And know your exact liquidation price at all times — every venue shows it. Getting liquidated also costs a penalty fee on top of the loss, so it's strictly worse than closing manually.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A single-venue wick takes the last price below the liquidation level, but the mark price stays above it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Liquidation follows the mark price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,150.0 386.0,150.0"/>
+  <text x="386" y="166" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">liquidation price of a long</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,82.0 34.0,74.0 54.0,86.0 74.0,78.0 94.0,90.0 114.0,80.0 134.0,88.0 150.0,84.0 162.0,176.0 174.0,92.0 190.0,98.0 210.0,86.0 230.0,96.0 250.0,88.0 270.0,100.0 290.0,92.0 310.0,98.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M14.0,80.0C20.7,80.2 40.7,80.3 54.0,81.0C67.3,81.7 80.7,83.2 94.0,84.0C107.3,84.8 122.7,84.3 134.0,86.0C145.3,87.7 152.7,92.5 162.0,94.0C171.3,95.5 178.7,95.3 190.0,95.0C201.3,94.7 216.7,92.0 230.0,92.0C243.3,92.0 256.7,94.3 270.0,95.0C283.3,95.7 303.3,95.8 310.0,96.0"/>
+  <text x="316" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">mark</text>
+  <text x="316" y="107" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">last</text>
+  <text x="196" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a wick on one venue</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,130.0 177.0,130.0"/>
+  <path d="M170.0,130.0L177.0,126.0L177.0,134.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The mark is blended from an index, so the wick is ignored.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Low leverage pushes the dashed line further from the price.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative.</text>
+</svg>
+```
 
 ### Can I harvest funding on altcoins for higher yield?
 
@@ -1947,11 +3727,60 @@ def amm_out(reserve_in, reserve_out, amount_in, fee=0.003):
     return reserve_out - new_reserve_out  # tokens you receive
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="The constant product curve: removing equal amounts of X needs larger and larger amounts of Y" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each unit you take costs more than the last</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,44.0 50.0,206.0 350.0,206.0"/>
+  <text x="350" y="222" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">X left in the pool</text>
+  <text x="50" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Y in the pool</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M112.0,56.0C114.1,60.2 120.3,73.9 124.4,81.0C128.5,88.1 132.7,93.6 136.8,98.9C140.9,104.1 145.1,108.3 149.2,112.2C153.3,116.2 157.5,119.5 161.6,122.7C165.7,125.8 169.9,128.5 174.0,131.0C178.1,133.5 182.3,135.7 186.4,137.8C190.5,139.9 194.7,141.8 198.8,143.5C202.9,145.2 207.1,146.8 211.2,148.3C215.3,149.8 219.5,151.1 223.6,152.4C227.7,153.7 231.9,154.9 236.0,156.0C240.1,157.1 244.3,158.1 248.4,159.1C252.5,160.1 256.7,161.0 260.8,161.9C264.9,162.8 269.1,163.6 273.2,164.3C277.3,165.1 281.5,165.8 285.6,166.5C289.7,167.2 293.9,167.9 298.0,168.5C302.1,169.1 306.3,169.7 310.4,170.3C314.5,170.9 318.7,171.4 322.8,171.9C326.9,172.4 333.1,173.1 335.2,173.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="298.0,168.5 236.0,168.5 236.0,161.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="236.0,156.0 174.0,156.0 174.0,136.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="174.0,131.0 112.0,131.0 112.0,61.0"/>
+  <circle cx="298" cy="168.5" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="236" cy="156.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="174" cy="131.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="112" cy="56.0" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="106" y="98.5" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">+6</text>
+  <text x="168" y="147.25" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">+2</text>
+  <text x="227" y="171.5" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">+1</text>
+  <text x="304" y="158.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">start</text>
+  <text x="210" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reserve X times reserve Y</text>
+  <text x="210" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stays constant</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Example with X times Y = 12, no fee: taking X out one at a</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time costs 1, then 2, then 6 Y. That is slippage.</text>
+</svg>
+```
+
 No counterparty needed — the pool is always willing to trade, just at a price that gets worse the more you take. This is elegant and permissionless, but it also means you telegraph exactly what your trade does to the price, which is what bots exploit.
 
 ### What is impermanent loss and how big is it really?
 
 IL is the gap between holding an LP position versus just holding the two tokens in your wallet. It happens because arbitrageurs continuously rebalance the pool toward the true market price, and every rebalance leaves you holding more of the falling asset and less of the rising one. The maths for a constant-product pool: for a price ratio change of factor p, IL = 2*sqrt(p)/(1+p) - 1. Concretely: a 1.25x move = ~0.6% IL; a 2x move = ~5.7%; a 4x move = ~20%; a 5x move = ~25%. It's called "impermanent" because it reverses if the price returns to the entry ratio — but if it doesn't, the loss is real and permanent. You only come out ahead if the swap fees you earn exceed IL, which is why stable-stable pools (tiny price divergence) are the sane place to LP.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Loss against simply holding: 0.6 percent at 1.25 times, 5.7 at two times, 20 at four times and 25 at five times" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Impermanent loss grows with the price move</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,56.0 380.0,56.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,56.0 44.0,190.0"/>
+  <text x="44" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price ratio against entry</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M44.0,56.0C45.3,56.1 49.2,56.2 51.8,56.5C54.4,56.8 57.0,57.3 59.6,57.9C62.2,58.5 64.8,59.2 67.4,59.9C70.0,60.7 72.6,61.5 75.2,62.4C77.8,63.3 80.4,64.3 83.0,65.3C85.6,66.3 88.2,67.3 90.8,68.4C93.4,69.5 96.0,70.6 98.6,71.7C101.2,72.9 103.8,74.0 106.4,75.2C109.0,76.3 111.6,77.5 114.2,78.7C116.8,79.9 119.4,81.1 122.0,82.3C124.6,83.5 127.2,84.7 129.8,85.9C132.4,87.1 135.0,88.4 137.6,89.6C140.2,90.8 142.8,92.0 145.4,93.2C148.0,94.4 150.6,95.6 153.2,96.8C155.8,98.0 158.4,99.2 161.0,100.4C163.6,101.6 166.2,102.8 168.8,103.9C171.4,105.1 174.0,106.3 176.6,107.4C179.2,108.6 181.8,109.7 184.4,110.9C187.0,112.0 189.6,113.2 192.2,114.3C194.8,115.4 197.4,116.5 200.0,117.6C202.6,118.7 205.2,119.8 207.8,120.9C210.4,122.0 213.0,123.1 215.6,124.2C218.2,125.2 220.8,126.3 223.4,127.3C226.0,128.4 228.6,129.4 231.2,130.5C233.8,131.5 236.4,132.5 239.0,133.5C241.6,134.5 244.2,135.5 246.8,136.5C249.4,137.5 252.0,138.5 254.6,139.5C257.2,140.5 259.8,141.4 262.4,142.4C265.0,143.3 267.6,144.3 270.2,145.2C272.8,146.2 275.4,147.1 278.0,148.0C280.6,148.9 283.2,149.8 285.8,150.7C288.4,151.6 291.0,152.5 293.6,153.4C296.2,154.3 298.8,155.2 301.4,156.0C304.0,156.9 306.6,157.8 309.2,158.6C311.8,159.5 314.4,160.3 317.0,161.2C319.6,162.0 322.2,162.8 324.8,163.6C327.4,164.5 330.0,165.3 332.6,166.1C335.2,166.9 337.8,167.7 340.4,168.5C343.0,169.3 345.6,170.1 348.2,170.8C350.8,171.6 354.7,172.8 356.0,173.1"/>
+  <circle cx="63.5" cy="58.848324600042965" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="63.5,100.0 63.5,73.0"/>
+  <path d="M63.5,66.0L67.5,73.0L59.5,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="52" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1.25x: 0.6%</text>
+  <circle cx="122" cy="82.30784087225081" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130" y="76.30784087225081" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2x: 5.7%</text>
+  <circle cx="278" cy="147.99999999999997" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="270" y="159.99999999999997" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">4x: 20%</text>
+  <circle cx="356" cy="173.13624345003223" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="346" y="187.13624345003223" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">5x: 25%</text>
+  <text x="52" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss against</text>
+  <text x="52" y="201" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">just holding</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It undoes itself only if the price ratio comes back.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You come out ahead only if swap fees beat it.</text>
+</svg>
+```
 
 ### Should I provide liquidity? When does it actually pay?
 
@@ -1964,6 +3793,39 @@ MEV is value that block builders/searchers can extract by choosing the order of 
 ### How does a sandwich attack work and how do I avoid it?
 
 A sandwich exploits your slippage tolerance. The bot sees your pending buy in the mempool, submits its own buy just before yours (front-run) which pushes the pool price up, lets your trade execute at that inflated price, then immediately sells (back-run) into the price your buy created — pocketing the difference. The more slippage tolerance you set and the bigger your trade relative to the pool, the more they can steal. Defences: (1) set tight slippage tolerance (e.g. 0.1-0.5%) so a sandwich would revert your trade; (2) use a private RPC / MEV-protected transaction path that keeps your trade out of the public mempool; (3) split large trades; (4) trade in deep pools where your impact is small. Being small genuinely helps — a tiny trade often isn't worth sandwiching after the bot's own gas.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A swap through the public mempool is seen and sandwiched by bots; a private route goes to the block unseen" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keep the trade out of the public queue</text>
+  <rect x="12" y="92" width="76" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your buy</text>
+  <rect x="136" y="44" width="120" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Public mempool</text>
+  <rect x="136" y="140" width="120" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="196.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Private route</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,92.0 50.0,61.0 129.0,61.0"/>
+  <path d="M136.0,61.0L129.0,65.0L129.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="50.0,126.0 50.0,157.0 129.0,157.0"/>
+  <path d="M136.0,157.0L129.0,161.0L129.0,153.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,61.0 293.0,61.0"/>
+  <path d="M300.0,61.0L293.0,65.0L293.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,157.0 293.0,157.0"/>
+  <path d="M300.0,157.0L293.0,161.0L293.0,153.0Z" fill="var(--accent)"/>
+  <rect x="300" y="38" width="88" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="53.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bot buys</text>
+  <rect x="300" y="60" width="88" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your buy</text>
+  <rect x="300" y="82" width="88" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bot sells</text>
+  <rect x="300" y="146" width="88" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="344.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your buy</text>
+  <text x="196" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bots read it here</text>
+  <text x="344" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sandwiched</text>
+  <text x="344" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left alone</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A tight slippage limit also helps: a sandwich that moves</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the price past it makes your trade revert.</text>
+</svg>
+```
 
 ### What are realistic gas costs and how do they change the game for small trades?
 
@@ -1988,6 +3850,28 @@ Slippage tolerance is the maximum price movement you'll accept between submittin
 ### What is concentrated liquidity and is it better for a small LP?
 
 Concentrated liquidity (Uniswap v3-style) lets you provide liquidity only within a chosen price range instead of across the whole curve. Inside your range you earn far more fees per dollar deposited (capital efficiency); outside it, you earn nothing and are fully converted into one asset. It can dramatically boost fee income for stable pairs or ranges you predict well — but it amplifies IL and demands active management: every time price leaves your range you must decide whether to rebalance (paying gas each time). For a small LP on a high-gas chain, the rebalancing gas can eat the extra fees. It's a real tool for informed, active LPs on cheap chains; it's a way to lose faster for passive small players who set a range and forget it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Liquidity spread thinly across all prices, or stacked in a chosen range that earns more inside and nothing outside" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same money, narrower range</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Spread over the whole curve</text>
+  <rect x="14" y="60" width="366" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="102" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Packed into a range you choose</text>
+  <rect x="144" y="118" width="106" height="41" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="197" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">more fees</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,159.0 383.0,159.0"/>
+  <path d="M390.0,159.0L383.0,163.0L383.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="390" y="176" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <text x="78" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outside: no fees,</text>
+  <text x="78" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all one asset</text>
+  <text x="318" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outside: no fees,</text>
+  <text x="318" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all the other</text>
+  <text x="197" y="176" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">your range</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">When the price leaves, you choose: rebalance and pay gas,</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or sit there earning nothing.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The range also amplifies impermanent loss.</text>
+</svg>
+```
 
 ### If bots always win, where is any on-chain edge for retail at all?
 
@@ -2109,6 +3993,31 @@ Keep it few, keep it simple, keep it justified. Combine a small number (2-4) of 
 
 A regime filter is a condition that identifies the market state and switches your strategy accordingly, because most signals only work in one regime and actively lose in the other. Mean reversion prints in ranging markets and gets steamrolled in trends; trend-following prints in trends and gets chopped to death in ranges. A simple regime filter — e.g. "trend regime if price is above its 200-period MA and ADX is high; range regime otherwise" — lets you run mean reversion only when ranging and trend-following only when trending. This single idea rescues more strategies than any indicator, because it stops you deploying a signal in the exact conditions that kill it. It also reduces trading (you sit out ambiguous regimes), which cuts costs. Most retail strategies fail not because the signal is bad but because it's run in the wrong regime.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A regime filter sends trending markets to trend-following and ranging markets to mean reversion" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ask what the market is doing first</text>
+  <rect x="90" y="34" width="220" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Above its 200-period average</text>
+  <text x="200" y="69" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">and ADX high?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,80.0 140.0,100.0 98.0,100.0 98.0,115.0"/>
+  <path d="M98.0,122.0L94.0,115.0L102.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,80.0 260.0,100.0 302.0,100.0 302.0,115.0"/>
+  <path d="M302.0,122.0L298.0,115.0L306.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="106" y="115" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">yes: trending</text>
+  <text x="294" y="115" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">no: ranging</text>
+  <rect x="20" y="122" width="156" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trend-following</text>
+  <rect x="224" y="122" width="156" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mean reversion</text>
+  <text x="98" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in a range it gets</text>
+  <text x="98" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">chopped to death</text>
+  <text x="302" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in a trend it gets</text>
+  <text x="302" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">steamrolled</text>
+  <text x="200" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each signal loses in the other one's market.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sitting out unclear regimes also cuts trading costs.</text>
+</svg>
+```
+
 ### What is "indicator soup" and why is it a trap?
 
 Indicator soup is loading a chart with a dozen indicators and trading when "enough of them agree." It feels rigorous and is a trap for two reasons. First, the indicators are correlated (all price-derived), so their agreement is manufactured, not independent confirmation — you've counted one noisy signal many times. Second, the more conditions you require, the more you've implicitly fitted the past: with enough indicators you can always find a combination that "would have worked," and it means nothing forward. Soup also trades rarely in weird, over-specified conditions that don't recur, so you get tiny, unreliable samples. The cure is subtraction: strip to two or three genuinely different, economically-justified signals plus a regime filter, and trust that a clean simple rule generalises better than an ornate one.
@@ -2116,6 +4025,34 @@ Indicator soup is loading a chart with a dozen indicators and trading when "enou
 ### Why does simple usually beat complex in signals?
 
 Because markets are mostly noise with a thin layer of signal, and complex models have enough flexibility to fit the noise and mistake it for signal — that's overfitting, and it's punished out-of-sample. A two-parameter rule has few ways to be wrong and, if it works in-sample, has a real chance of working forward. A fifty-parameter model has near-infinite ways to conform to the past coincidentally, so a great backtest tells you almost nothing. Simple signals also degrade gracefully and are debuggable — you can reason about why they work and when they'll stop. Complex ones fail silently and mysteriously. The empirical record of retail (and much of the industry) is that robust, simple, economically-motivated signals outlast clever ones. When in doubt, remove a parameter.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A wiggly curve passes through every past point then misses new ones; a straight line misses a little and keeps working" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The perfect fit is the one that fails</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M30.0,156.0C34.7,152.2 48.7,134.3 58.0,133.0C67.3,131.7 76.7,150.0 86.0,148.0C95.3,146.0 104.7,123.7 114.0,121.0C123.3,118.3 132.7,135.2 142.0,132.0C151.3,128.8 160.7,104.8 170.0,102.0C179.3,99.2 188.7,116.7 198.0,115.0C207.3,113.3 217.3,89.8 226.0,92.0C234.7,94.2 242.0,115.3 250.0,128.0C258.0,140.7 266.3,159.3 274.0,168.0C281.7,176.7 292.3,178.0 296.0,180.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,155.4 380.0,53.6"/>
+  <circle cx="30" cy="156" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="58" cy="133" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="86" cy="148" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="114" cy="121" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="142" cy="132" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="170" cy="102" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="198" cy="115" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="226" cy="92" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="262" cy="93.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="288" cy="70.6" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="314" cy="80.3" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="340" cy="57.9" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="366" cy="62.6" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="240.0,40.0 240.0,188.0"/>
+  <text x="130" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">past data</text>
+  <text x="312" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new data</text>
+  <text x="304" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">many knobs</text>
+  <text x="384" y="122" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">simple rule</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With enough knobs a model can trace the noise exactly,</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so a great backtest tells you almost nothing. Illustrative.</text>
+</svg>
+```
 
 ### How do I avoid overfitting when testing signals?
 
@@ -2255,9 +4192,72 @@ z = (price - ma) / sd          # uses only data up to now
 label = (price.shift(-1) / price - 1) > 0   # strictly future target
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Features use bars up to the close of bar t; the label is the return from t to t plus 1 and must not touch the features" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Features look back, the label looks forward</text>
+  <rect x="31" y="92" width="18" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="40" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t-4</text>
+  <rect x="89" y="84" width="18" height="38" fill="currentColor" fill-opacity="0.3"/>
+  <text x="98" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t-3</text>
+  <rect x="147" y="90" width="18" height="30" fill="currentColor" fill-opacity="0.3"/>
+  <text x="156" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t-2</text>
+  <rect x="205" y="78" width="18" height="36" fill="currentColor" fill-opacity="0.3"/>
+  <text x="214" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">t-1</text>
+  <rect x="263" y="70" width="18" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="272" y="146" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t</text>
+  <rect x="321" y="60" width="18" height="36" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="330" y="146" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t+1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="286.0,40.0 286.0,186.0"/>
+  <text x="280" y="48" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">close of bar t</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="282.0,160.0 31.0,160.0"/>
+  <path d="M24.0,160.0L31.0,156.0L31.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,160.0 345.0,160.0"/>
+  <path d="M352.0,160.0L345.0,164.0L345.0,156.0Z" fill="var(--accent)"/>
+  <text x="154" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">features: this side only</text>
+  <text x="338" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">the label</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Anything on the right that leaks into a feature is the future.</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rolling means and scalers must obey the same line.</text>
+</svg>
+```
+
 ### What's a sane validation setup for a trading model?
 
 Walk-forward, out-of-sample, cost-aware. Concretely: pick an initial train window (say 2 years), a test window (say 3 months). Train, predict the test window, record trades, then roll the whole thing forward by the test length and repeat across all history. Stitch the out-of-sample predictions into one equity curve and evaluate *that* — after fees and slippage. Never tune hyperparameters on the test folds; if you need tuning, nest a validation split inside each train window. Report net Sharpe, max drawdown, turnover, and hit rate. Compare against two baselines: buy-and-hold and a random-sign strategy with the same turnover. If you cannot beat both convincingly and consistently across folds, you have nothing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Five folds, each training on two years and testing on the following three months, with the test pieces joined into one curve" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Train, test on what came next, roll forward</text>
+  <text x="14" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Fold 1</text>
+  <rect x="70" y="38" width="192" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">train: 2 years</text>
+  <rect x="262" y="38" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Fold 2</text>
+  <rect x="94" y="64" width="192" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="64" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Fold 3</text>
+  <rect x="118" y="90" width="192" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="310" y="90" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Fold 4</text>
+  <rect x="142" y="116" width="192" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="334" y="116" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="14" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Fold 5</text>
+  <rect x="166" y="142" width="192" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="358" y="142" width="24" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="292" y="52" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">test: 3 months</text>
+  <text x="14" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Joined</text>
+  <rect x="262.5" y="176" width="23" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="286.5" y="176" width="23" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="310.5" y="176" width="23" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="334.5" y="176" width="23" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="358.5" y="176" width="23" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="254" y="190" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">judge only this strip</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,210.0 379.0,210.0"/>
+  <path d="M386.0,210.0L379.0,214.0L379.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="62" y="214" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Score the joined test pieces after fees and slippage.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never tune on them: tune inside each training window.</text>
+</svg>
+```
 
 ### Can I just throw an LSTM / transformer at price data?
 
@@ -2278,6 +4278,33 @@ Because trading PnL depends on *when* you are right and *how big* the moves are,
 ### How do I turn model output into position sizes?
 
 Map the model's *confidence* to size, then cap it hard. If the model outputs a probability p of up, a simple scheme is a signed edge: `signal = 2*p - 1` (ranges -1 to +1), then `position = clip(signal, -1, 1) * max_position`. For a calibrated probability you can lean on fractional Kelly (see [[bq-risk-management-position-sizing]]): compute an expected edge and size a small fraction of it. Two guardrails: (1) apply a dead-zone — if `abs(signal)` is below a threshold, hold flat, because trading tiny edges just pays fees; (2) volatility-target the whole thing so position size shrinks when the asset gets wild. Never let a single confident-but-wrong prediction size you into ruin. The sizing layer often matters more than the model.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Position against predicted probability: a straight line from full short to full long with a dead zone around one half" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Confidence sets the size, with a flat middle</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,116.0 366.0,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,46.0 60.0,186.0"/>
+  <text x="52" y="58" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">+max</text>
+  <text x="52" y="120" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="52" y="182" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">-max</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="176.0,128.4 234.0,103.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,178.0 176.0,128.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,116.0 234.0,116.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="234.0,103.6 350.0,54.0"/>
+  <text x="208" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">unsure: hold flat</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,182.0 60.0,188.0"/>
+  <text x="60" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="205.0,182.0 205.0,188.0"/>
+  <text x="205.0" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,182.0 350.0,188.0"/>
+  <text x="350" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,186.0 366.0,186.0"/>
+  <text x="78" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">position</text>
+  <text x="340" y="176" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">probability of up</text>
+  <text x="200" y="228" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signal = 2p - 1, times the maximum position.</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dead zone width is illustrative. Then target volatility.</text>
+</svg>
+```
 
 ### Isn't there leakage risk in feature scaling and cross-validation too?
 
@@ -2345,7 +4372,7 @@ This is where the small guy has a real, unfair advantage: you can be *nimble and
 
 ### What's a sensible amount to risk per trade?
 
-For most retail traders, 0.5% to 2% of account equity per trade, with 1% a solid default. "Risk" means the loss you'd take if the trade hits its stop — not the position's notional size. The logic: with 1% risk per trade, a horrible streak of 10 straight losses costs about 10% (less, since you're sizing off shrinking equity), which is survivable and recoverable. At 10% risk per trade, that same streak roughly halves your account and can trigger the panic that ends careers. Lower is almost always safer than your instinct. As a beginner, or while paper-trading a new strategy, 0.5% is prudent — you're still discovering whether the edge is real, and small size buys you time to learn without ruin.
+For most retail traders, 0.5% to 2% of account equity per trade, with 1% a solid default. "Risk" means the loss you'd take if the trade hits its stop — not the position's notional size. The logic: with 1% risk per trade, a horrible streak of 10 straight losses costs about 10% (less, since you're sizing off shrinking equity), which is survivable and recoverable. At 10% risk per trade, that same streak costs about 65% of your account and can trigger the panic that ends careers. Lower is almost always safer than your instinct. As a beginner, or while paper-trading a new strategy, 0.5% is prudent — you're still discovering whether the edge is real, and small size buys you time to learn without ruin.
 
 ### How do I actually calculate position size from a stop?
 
@@ -2364,13 +4391,94 @@ Example: $10,000 account, 1% risk = $100. You buy at $50 with a stop at $48, so 
 
 At the price where your reason for the trade is *wrong* — not at an arbitrary percentage that "feels safe." If you bought expecting a bounce off support, the stop goes just below that support; if it breaks, the thesis is dead. Volatility-based stops are more robust than fixed percentages: place the stop a multiple (e.g. 2-3x) of the Average True Range (ATR) away, so a calm asset gets a tight stop and a wild one gets room to breathe. Avoid the classic trap of stops clustered at obvious round numbers or just below visible lows — those get "hunted" (price wicks down, triggers the crowd's stops, then reverses). Give the stop enough room to survive normal noise but tight enough that the loss is acceptable. And decide the stop *before* you enter, when you're rational.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A calm asset gets a tight stop and a wild asset gets a wide one, both two ATRs below entry" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stop distance follows the asset's own noise</text>
+  <text x="102" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Calm asset</text>
+  <rect x="20" y="104.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="35" y="108.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="50" y="101.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="65" y="109.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="80" y="102.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="95" y="98.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="110" y="101.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="125" y="96.0" width="8" height="16" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,112.0 142.0,112.0"/>
+  <text x="147" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,144.0 142.0,144.0"/>
+  <text x="147" y="148" text-anchor="start" font-size="11.5" fill="var(--accent)">stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="160.0,121.0 160.0,128.0"/>
+  <path d="M160.0,135.0L156.0,128.0L164.0,128.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="298" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wild asset</text>
+  <rect x="216" y="91.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="231" y="105.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="246" y="81.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="261" y="111.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="276" y="87.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="291" y="75.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="306" y="97.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="321" y="77.0" width="8" height="42" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="216.0,112.0 338.0,112.0"/>
+  <text x="343" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="216.0,196.0 338.0,196.0"/>
+  <text x="343" y="200" text-anchor="start" font-size="11.5" fill="var(--accent)">stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="356.0,121.0 356.0,180.0"/>
+  <path d="M356.0,187.0L352.0,180.0L360.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both stops sit 2 x ATR (average true range) below entry.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Normal noise stays above the stop. Illustrative.</text>
+</svg>
+```
+
 ### What is the Kelly criterion and should I use it?
 
 Kelly gives the bet fraction that maximises long-run growth. For a simple bet: `kelly_f = edge / odds`, or equivalently `f = p - (1-p)/b`, where p is win probability and b is the win/loss payoff ratio. Example: 55% win rate, wins equal to losses (b=1): f = 0.55 - 0.45/1 = 0.10, so Kelly says bet 10% of bankroll. Should you use full Kelly? No. Full Kelly assumes you know your edge *exactly* (you don't — it's estimated and non-stationary), and it produces violent drawdowns — a full-Kelly bettor is frequently down 40-50%. Overestimating your edge with full Kelly is a fast route to ruin. Kelly is best used as a *ceiling* and a sanity check: if your intended size exceeds Kelly, you're definitely betting too big.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Growth rises with bet size to a peak at 10 percent of bankroll, then falls below zero past about 20 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Kelly is the top of the growth curve</text>
+  <text x="46" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">long-run growth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,46.0 46.0,206.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,156.0 384.0,156.0"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M46.0,156.0C48.4,153.1 55.7,144.3 60.5,138.9C65.3,133.5 70.2,128.4 75.0,123.6C79.8,118.8 84.7,114.3 89.5,110.1C94.3,105.9 99.2,102.0 104.0,98.4C108.8,94.8 113.7,91.5 118.5,88.5C123.3,85.4 128.2,82.7 133.0,80.3C137.8,77.9 142.7,75.8 147.5,74.0C152.3,72.2 157.2,70.7 162.0,69.5C166.8,68.3 171.7,67.4 176.5,66.8C181.3,66.2 186.2,65.8 191.0,65.8C195.8,65.8 200.7,66.2 205.5,66.8C210.3,67.4 215.2,68.3 220.0,69.5C224.8,70.7 229.7,72.2 234.5,74.1C239.3,75.9 244.2,78.0 249.0,80.5C253.8,82.9 258.7,85.7 263.5,88.8C268.3,91.8 273.2,95.2 278.0,98.9C282.8,102.6 287.7,106.6 292.5,110.9C297.3,115.3 302.2,119.9 307.0,124.9C311.8,129.8 316.7,135.1 321.5,140.7C326.3,146.3 331.2,152.2 336.0,158.5C340.8,164.7 345.7,171.3 350.5,178.2C355.3,185.1 362.6,196.3 365.0,199.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="191.0,156.0 191.0,71.8"/>
+  <circle cx="191.0" cy="65.84939676557602" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="191.0" y="53.84939676557602" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">full Kelly: 10%</text>
+  <text x="191.0" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10%</text>
+  <text x="343.0" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">20%</text>
+  <text x="62" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bet too small:</text>
+  <text x="62" y="209" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slower growth</text>
+  <text x="336" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bet too big:</text>
+  <text x="336" y="209" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">growth turns negative</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">55% win rate, wins equal to losses: 0.55 - 0.45 = 0.10.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Across: share of the bankroll bet each time.</text>
+</svg>
+```
+
 ### What is fractional Kelly and why is it the practical choice?
 
 Fractional Kelly means betting a fraction — commonly half (0.5) or quarter (0.25) — of the full Kelly amount. Why: half-Kelly captures about 75% of the growth rate with roughly *half* the volatility and far shallower drawdowns, and it's robust to overestimating your edge. Since your edge estimate is always uncertain and drifting, betting the "optimal" full amount on a wrong estimate is dangerous, while betting half the amount on a wrong estimate is forgiving. Practical recipe: estimate Kelly conservatively (use a pessimistic win rate and payoff), then take a quarter to a half of it, then cap it below your fixed per-trade risk limit anyway. Most successful sizing rules end up looking like "risk ~1% per trade," which for typical edges is well *inside* fractional Kelly — which is exactly why it works.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Half Kelly keeps about 75 percent of full Kelly's growth with about half its volatility" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Half the bet, most of the growth</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Growth rate</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">full Kelly</text>
+  <rect x="90" y="54" width="240.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="336.0" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100%</text>
+  <text x="14" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">half Kelly</text>
+  <rect x="90" y="80" width="180.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="276.0" y="94" text-anchor="start" font-size="11.5" fill="var(--accent)">about 75%</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Volatility</text>
+  <text x="14" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">full Kelly</text>
+  <rect x="90" y="138" width="240.0" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="336.0" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">100%</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">half Kelly</text>
+  <rect x="90" y="164" width="120.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="216.0" y="178" text-anchor="start" font-size="11.5" fill="var(--accent)">about 50%</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Give up a quarter of the growth, lose half the swings.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It also forgives an edge you estimated too high.</text>
+</svg>
+```
 
 ### What is volatility targeting and how do I do it?
 
@@ -2382,39 +4490,230 @@ asset_vol = daily_returns.std() * (252 ** 0.5)   # annualized
 weight = target_vol / asset_vol   # scale exposure inversely to vol
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Position weight equals 15 percent divided by asset volatility, falling from 1 at 15 percent to 0.15 at 100 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Weight shrinks as volatility grows</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="46.0,52.0 46.0,194.0 384.0,194.0"/>
+  <text x="384" y="210" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">asset volatility, a year</text>
+  <text x="46" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">weight (x notional)</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M94.0,64.0C96.1,68.6 102.5,83.8 106.8,91.4C111.1,98.9 115.3,104.1 119.6,109.2C123.9,114.3 128.1,118.1 132.4,121.8C136.7,125.4 140.9,128.3 145.2,131.1C149.5,133.8 153.7,136.1 158.0,138.3C162.3,140.4 166.5,142.3 170.8,144.0C175.1,145.7 179.3,147.2 183.6,148.7C187.9,150.1 192.1,151.3 196.4,152.5C200.7,153.7 204.9,154.8 209.2,155.8C213.5,156.8 217.7,157.7 222.0,158.5C226.3,159.4 230.5,160.2 234.8,160.9C239.1,161.7 243.3,162.4 247.6,163.0C251.9,163.7 256.1,164.3 260.4,164.9C264.7,165.5 268.9,166.0 273.2,166.5C277.5,167.1 281.7,167.5 286.0,168.0C290.3,168.5 294.5,168.9 298.8,169.3C303.1,169.7 307.3,170.1 311.6,170.5C315.9,170.9 320.1,171.2 324.4,171.6C328.7,171.9 332.9,172.3 337.2,172.6C341.5,172.9 345.7,173.2 350.0,173.5C354.3,173.8 358.5,174.0 362.8,174.3C367.1,174.6 373.5,174.9 375.6,175.1"/>
+  <circle cx="94.0" cy="64.0" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="238.0" cy="161.5" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="366.0" cy="174.5" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="104.0" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">15% vol: 1.0x</text>
+  <text x="232.0" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">60% vol: 0.25x</text>
+  <text x="388" y="160" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">100% vol: 0.15x</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">weight = 15% target / asset volatility</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">When volatility spikes, the position shrinks by itself.</text>
+</svg>
+```
+
 If an asset's annualized vol is 60% and you target 15%, you hold 0.25x notional. When vol spikes (crises), your position automatically shrinks — which is exactly when you want less exposure. This single technique smooths equity curves dramatically and is used by nearly every professional systematic fund. For crypto especially, where vol swings enormously, vol-targeting is close to essential — a fixed-notional position in a 100%-vol coin is a rollercoaster you didn't consent to.
 
 ### What is risk of ruin and how do I keep it near zero?
 
 Risk of ruin is the probability that a losing streak drops you below a threshold where you're forced to stop (blown account, or psychological give-up). It rises steeply with bet size and falls with edge and bankroll. The key insight: even a *positive-edge* strategy has a non-trivial risk of ruin if you bet too big, because losing streaks are normal — with a 55% win rate, a run of 6-7 consecutive losses will happen regularly over hundreds of trades. Keep ruin negligible by: (1) small risk per trade (1% means a 10-loss streak costs ~10%); (2) a hard portfolio drawdown limit at which you stop and reassess (e.g. -20%); (3) never using leverage that can liquidate you on a normal adverse move. The asymmetry is merciless: a 50% drawdown requires a 100% gain to recover. Avoiding the big loss matters more than catching the big win.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Losses of 10, 20, 30 and 50 percent need gains of 11, 25, 43 and 100 percent to recover" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The gain you need grows faster than the loss</text>
+  <text x="14" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gain needed</text>
+  <text x="14" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">to recover</text>
+  <text x="14" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">loss taken</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,158.0 386.0,158.0"/>
+  <rect x="104" y="146.88888888888889" width="44" height="11.11111111111111" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="104" y="158" width="44" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="126" y="139.88888888888889" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+11%</text>
+  <text x="126" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-10%</text>
+  <rect x="176" y="133.0" width="44" height="25.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="176" y="158" width="44" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="198" y="126.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+25%</text>
+  <text x="198" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-20%</text>
+  <rect x="248" y="115.14285714285714" width="44" height="42.857142857142854" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="248" y="158" width="44" height="30" fill="currentColor" fill-opacity="0.3"/>
+  <text x="270" y="108.14285714285714" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+43%</text>
+  <text x="270" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-30%</text>
+  <rect x="320" y="58.0" width="44" height="100.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="320" y="158" width="44" height="50" fill="currentColor" fill-opacity="0.3"/>
+  <text x="342" y="51.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">+100%</text>
+  <text x="342" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-50%</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Halve the account and you must double it to get back.</text>
+</svg>
+```
+
 ### How do I handle correlation risk / "fake" diversification?
 
 By measuring correlation, not assuming it. Ten different altcoins is *one* bet on crypto — in a market-wide crash they all dump together and correlations snap toward 1.0 exactly when you need diversification most. Real diversification means holding things driven by *different* forces (e.g. a long-momentum crypto position and a market-neutral pairs trade, or trend-following that can go short). Practical steps: (1) compute the correlation matrix of your positions' returns and treat highly-correlated positions as one aggregate risk; (2) cap total exposure to any single risk factor (e.g. "net crypto beta"); (3) prefer market-neutral or hedged structures ([[bq-pairs-trading]], [[bq-funding-rate-carry]]) whose risk doesn't collapse into "the market." Assume correlations rise in a crisis; size for the crash, not the calm.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Ten altcoins all driven by the crypto market are one bet; positions driven by different forces are separate bets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ten coins, one bet</text>
+  <text x="96" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fake diversification</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real diversification</text>
+  <circle cx="32" cy="66" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="64" cy="66" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="96" cy="66" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="128" cy="66" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="160" cy="66" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="32" cy="96" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="64" cy="96" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="96" cy="96" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="128" cy="96" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="160" cy="96" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="96" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ten altcoins</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="96.0,134.0 96.0,151.0"/>
+  <path d="M96.0,158.0L92.0,151.0L100.0,151.0Z" fill="var(--accent)"/>
+  <rect x="22" y="158" width="148" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Crypto market</text>
+  <text x="96" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a crash hits all ten</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,34.0 200.0,212.0"/>
+  <rect x="222" y="54" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Long momentum</text>
+  <text x="300" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price trend</text>
+  <rect x="222" y="106" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pairs trade</text>
+  <text x="300" y="147" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gap between two</text>
+  <rect x="222" y="158" width="156" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trend, can short</text>
+  <text x="300" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">falls as well as rises</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a crisis correlations move toward 1,</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so treat positions that move together as one risk.</text>
+</svg>
+```
 
 ### Should I use leverage as a small trader?
 
 Mostly no, and never carelessly. Leverage multiplies both returns *and* the speed at which a normal adverse move liquidates you. On crypto perps, high leverage means a small wick can hit your liquidation price and close the position at the worst moment — you can be "right" about direction and still get liquidated by noise before the move happens. If you do use leverage, treat it as a tool to hit a *risk target*, not to amplify size: e.g. using 2x leverage to vol-target a low-vol pairs trade is defensible; using 20x to "make the winners bigger" is gambling. The safe default for a bedroom trader learning the ropes is 1x (no leverage) or very low leverage with liquidation prices far, far from any plausible move. Remember your stop must fire well before liquidation, accounting for slippage.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="The same price dip liquidates a highly leveraged long but leaves a low leverage long open" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same wick, two outcomes</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">High leverage</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,90.0 164.0,90.0"/>
+  <text x="130" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,90.0 30.0,82.0 44.0,92.0 58.0,86.0 70.0,100.0 78.0,128.0 86.0,98.0 100.0,84.0 116.0,74.0 134.0,60.0 150.0,54.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,114.0 164.0,114.0"/>
+  <circle cx="75" cy="114" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="14" y="144" text-anchor="start" font-size="11.5" fill="var(--accent)">liquidated here,</text>
+  <text x="14" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">before the rise</text>
+  <text x="296" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Low leverage</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="212.0,90.0 362.0,90.0"/>
+  <text x="328" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,90.0 228.0,82.0 242.0,92.0 256.0,86.0 268.0,100.0 276.0,128.0 284.0,98.0 298.0,84.0 314.0,74.0 332.0,60.0 348.0,54.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="212.0,204.0 362.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,154.0 362.0,154.0"/>
+  <text x="212" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your stop, well before</text>
+  <text x="212" y="220" text-anchor="start" font-size="11.5" fill="var(--accent)">liquidation, far away</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right about direction in both cases, paid in only one.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative.</text>
+</svg>
+```
+
 ### What's a maximum drawdown limit and how do I use it?
 
 A max drawdown limit is a pre-committed line where you *stop trading the strategy* and reassess — e.g. "if the account is down 20% from its peak, I halt and review." It exists because drawdowns can mean one of two things: normal variance (keep going) or the edge has decayed/broken (stop). You can't tell in the moment emotionally, so you decide the rule cold, in advance. Two flavours: a hard portfolio limit (halt everything) and per-strategy limits (turn off the strategy that's bleeding while keeping others). The point isn't that hitting the limit proves the strategy is dead — it's that it forces a rational pause instead of "revenge trading" bigger to win it back, which is how survivable drawdowns become account-ending ones. Set it at a level you can tolerate financially and emotionally; for many retail traders that's -20% to -30%.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="An equity curve falls 20 percent from its peak, crosses the limit set in advance, and trading halts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The line you draw before you need it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,186.0 384.0,186.0"/>
+  <text x="384" y="202" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="159.0,58.0 384.0,58.0"/>
+  <text x="380" y="51" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">highest point so far</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="159.0,138.0 384.0,138.0"/>
+  <text x="200" y="155" text-anchor="middle" font-size="11.5" fill="var(--accent)">limit: 20% below the peak</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,130.0 57.0,118.0 74.0,122.0 91.0,102.0 108.0,90.0 125.0,98.0 142.0,78.0 159.0,58.0 176.0,70.0 193.0,66.0 210.0,90.0 227.0,82.0 244.0,110.0 261.0,102.0 278.0,126.0 295.0,118.0 312.0,138.0"/>
+  <circle cx="312" cy="138" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="352.0,67.0 352.0,129.0"/>
+  <path d="M352.0,136.0L348.0,129.0L356.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M352.0,60.0L356.0,67.0L348.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="358" y="102" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">-20%</text>
+  <text x="330" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">halt</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It does not prove the strategy is dead.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It forces a review instead of revenge trading. Illustrative.</text>
+</svg>
+```
 
 ### How many consecutive losses should I expect from a good strategy?
 
 More than feels normal, which is why sizing matters. With a 55% win rate, the probability of a run of 6 losses somewhere in 200 trades is high — losing streaks of 5-8 are routine, not a signal the edge is gone. With a 40% win rate (common for trend-following, which wins big occasionally and loses small often), streaks of 8-12 losses happen regularly. This is *the* reason to size small: at 1% risk per trade, even a 10-loss streak is a ~10% dip you'll recover; at 5% risk it's a demoralising ~40% hole. Before trading (even on paper), simulate your strategy's streak distribution so you *expect* the pain and don't panic-quit at the worst time. The traders who survive are the ones who pre-lived the drawdowns in their head.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="After ten straight losses, risking 1 percent a trade leaves about 90 percent of equity and risking 5 percent leaves about 60 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ten losses in a row, two bet sizes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,46.0 50.0,188.0 300.0,188.0"/>
+  <text x="50" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">equity</text>
+  <text x="50" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="165" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <text x="280" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="222.5" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">losses in a row</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,58.0 73.0,60.8 96.0,63.6 119.0,66.3 142.0,69.0 165.0,71.7 188.0,74.4 211.0,77.0 234.0,79.6 257.0,82.2 280.0,84.8"/>
+  <circle cx="280" cy="84.77301899753476" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="50.0,58.0 73.0,72.0 96.0,85.3 119.0,97.9 142.0,109.9 165.0,121.3 188.0,132.2 211.0,142.5 234.0,152.2 257.0,161.5 280.0,170.4"/>
+  <circle cx="280" cy="170.35365701325395" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="292" y="82.88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1% risk:</text>
+  <text x="292" y="97.88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">about 10% down</text>
+  <text x="292" y="168.28" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">5% risk:</text>
+  <text x="292" y="183.28" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">about 40% down</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same streak, same strategy. Only the bet size differs.</text>
+</svg>
+```
+
 ### What is an R-multiple and why do traders think in R?
 
 R is the amount you risked on a trade — your entry-to-stop distance in money terms. Expressing results in R-multiples normalises everything: a trade that made 3x what you risked is +3R; one that hit its stop is -1R. This decouples performance from position size and lets you evaluate the *strategy* cleanly. Your expectancy is `avg_R = (win_rate * avg_win_R) - (loss_rate * avg_loss_R)`; if that's positive, sizing just scales it. Thinking in R also enforces discipline: you plan "I'll risk 1R and target 2R" (a 2:1 reward-to-risk), and you can accept a string of -1R losses calmly because you know a couple of +3R winners cover them. It reframes trading from "did I make money today" to "did I execute positive-expectancy R correctly," which is the healthier and more durable mindset.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Four losses of 1R and two wins of 3R add up to plus 2R" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trades counted in units of risk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,130.0 300.0,130.0"/>
+  <text x="12" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="50" y="130" width="28" height="25" fill="currentColor" fill-opacity="0.3"/>
+  <text x="64" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1R</text>
+  <rect x="91" y="130" width="28" height="25" fill="currentColor" fill-opacity="0.3"/>
+  <text x="105" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1R</text>
+  <rect x="132" y="55" width="28" height="75" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="146" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+3R</text>
+  <rect x="173" y="130" width="28" height="25" fill="currentColor" fill-opacity="0.3"/>
+  <text x="187" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1R</text>
+  <rect x="214" y="130" width="28" height="25" fill="currentColor" fill-opacity="0.3"/>
+  <text x="228" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-1R</text>
+  <rect x="255" y="55" width="28" height="75" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="269" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">+3R</text>
+  <rect x="308" y="92" width="80" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="348.0" y="113.2" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">+2R</text>
+  <text x="348" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">net of six</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1R is what you risked: entry to stop, in money.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Four stops cost 4R. Two 3R winners pay 6R.</text>
+</svg>
+```
 
 ### Should I move my stop, add to winners, or add to losers?
 
 Move the stop only in one direction — *toward* profit (a trailing stop to lock in gains), never further away to avoid being stopped out (that's how a small loss becomes a catastrophe). Adding to winners ("pyramiding") is defensible if done on a plan: as the trade proves right, you add smaller tranches while trailing the stop so total risk stays capped — this lets winners run bigger. Adding to losers ("averaging down") is the dangerous one: it *feels* smart (better average price) but it increases size in a trade the market is telling you is wrong, and it's the classic account-killer — you commit the most capital right before the biggest loss. If your strategy legitimately scales into positions, that must be pre-planned with total risk capped from the start, not an emotional reaction to being underwater.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="As price rises, smaller tranches are added and the stop is moved up in steps, never down" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Add to winners, and trail the stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,160.0 62.0,140.0 84.0,148.0 130.0,112.0 152.0,122.0 206.0,82.0 228.0,92.0 290.0,54.0 330.0,60.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,190.0 108.0,190.0 108.0,160.0 186.0,160.0 186.0,130.0 268.0,130.0 268.0,102.0 340.0,102.0"/>
+  <circle cx="30" cy="160" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="130" cy="112" r="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="206" cy="82" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="46" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">first buy</text>
+  <text x="124" y="98" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">smaller add</text>
+  <text x="198" y="70" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">smaller still</text>
+  <text x="338" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <text x="346" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">stop</text>
+  <text x="200" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the stop only moves up</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each add is smaller, so total risk stays capped.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Adding to a loser does the reverse. Illustrative.</text>
+</svg>
+```
+
 ### How do I size across a whole portfolio, not just one trade?
 
-Budget risk at the portfolio level, then allocate it. Steps: (1) set a total portfolio risk/vol target (e.g. 15% annualized vol, or "no more than 6% of equity at risk across all open trades combined"); (2) vol-target each position so each contributes roughly equal risk; (3) account for correlation — two correlated positions count as more than the sum of their individual risks, so scale them down together; (4) cap concentration (no single trade or factor above X% of total risk). A simple robust approach: equal risk contribution — inverse-vol weight positions, then haircut correlated clusters. The goal is that no single position, and no single correlated *group*, can produce a portfolio drawdown you haven't consented to. Most retail blowups come from ignoring the portfolio view: each trade looked fine alone, but they were all the same crypto-beta bet stacked up.
+Budget risk at the portfolio level, then allocate it. Steps: (1) set a total portfolio risk/vol target (e.g. 15% annualized vol, or "no more than 6% of equity at risk across all open trades combined"); (2) vol-target each position so each contributes roughly equal risk; (3) account for correlation — the risks of two correlated positions nearly add up instead of partly cancelling, so scale them down together; (4) cap concentration (no single trade or factor above X% of total risk). A simple robust approach: equal risk contribution — inverse-vol weight positions, then haircut correlated clusters. The goal is that no single position, and no single correlated *group*, can produce a portfolio drawdown you haven't consented to. Most retail blowups come from ignoring the portfolio view: each trade looked fine alone, but they were all the same crypto-beta bet stacked up.
 
 ### What are the highest-leverage risk habits for a bedroom trader?
 
@@ -2478,6 +4777,37 @@ Depends on urgency vs cost. *Taker* (market/aggressive orders) fill immediately 
 
 A *market order* says "fill me now at the best available price" — it guarantees execution but not price; in a thin or fast book it can slip badly, walking up multiple price levels. A *limit order* says "fill me only at price X or better" — it guarantees price but not execution; it may sit unfilled forever if the market never reaches X. The subtle danger of market orders is that "best available price" can be far from the last-traded price you saw, especially on illiquid pairs or during volatility — your $50 "buy" might average $50.30. Limit orders protect you from that but risk missing the trade. For most retail purposes: use limit orders with a small tolerance (a "marketable limit" priced slightly through the spread) to get near-immediate fills *and* a worst-case price cap — the best of both.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A market buy fills through rising sell levels at an average of 50.30 dollars, a marketable limit stops at its price cap" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A market order walks up the book</text>
+  <text x="98" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market order</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Marketable limit</text>
+  <rect x="14" y="156" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="14" y="124" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="14" y="92" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="14" y="60" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="98.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="216" y="156" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="216" y="124" width="168" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filled</text>
+  <rect x="216" y="92" width="168" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not taken</text>
+  <rect x="216" y="60" width="168" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not taken</text>
+  <text x="98" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">best price $50 at the bottom</text>
+  <text x="98" y="214" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">average paid: $50.30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,120.0 390.0,120.0"/>
+  <text x="300" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">line = your worst price</text>
+  <text x="300" y="214" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">price capped, rest may wait</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each bar is a sell level, dearer as you go up.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Market: sure to fill. Limit: sure of the price.</text>
+</svg>
+```
+
 ### What exactly is slippage and how big is it for me?
 
 Slippage is the gap between the price you expected and the price you actually got. It comes from two sources: crossing the spread, and the market moving/your order walking the book between decision and fill. For a *small* retail trader on a *liquid* instrument (BTC, ETH, large-cap stocks), slippage is usually tiny — a few basis points — because your order is small relative to the book and market impact is negligible. It gets ugly in three situations: (1) illiquid instruments (thin altcoins, small-cap stocks) where even a modest order walks several price levels; (2) volatile moments (news, liquidation cascades) when the book is thin and moving fast; (3) exactly when your stop-loss fires, since that's a market exit during adverse movement. Model slippage pessimistically — assume it's worst when you can least afford it, because that's the truth.
@@ -2502,17 +4832,109 @@ Then run a *sensitivity sweep*: rerun at 2x and 3x your assumed costs. If the st
 
 TWAP (Time-Weighted Average Price) and VWAP (Volume-Weighted Average Price) are ways to break one big order into many small pieces executed over time, so you don't move the price against yourself. TWAP slices evenly across a time window; VWAP weights slices to match the market's volume profile (trading more when volume is high). They reduce *market impact* — the price move your own order causes. Do *you* need them? For most bedroom traders on liquid instruments: no — your orders are too small to move the price, so a single order (or a marketable limit) is fine and splitting just adds more fee events. You'd only need TWAP-ish splitting if your position is large relative to the order book (illiquid altcoins, or a large account in a thin market), where dumping it all at once would walk the book badly. A crude manual TWAP — splitting a chunky order into a few pieces over a few minutes — is a reasonable habit when a fill looks like it'll be expensive.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="TWAP trades equal slices over time, VWAP trades bigger slices when market volume is higher" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to slice one big order</text>
+  <text x="104" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TWAP: equal slices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,158.0 188.0,158.0"/>
+  <rect x="26" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="46" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="66" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="86" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="106" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="126" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="146" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="166" y="118.0" width="14" height="40.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M33.0,125.0C36.3,122.4 46.3,116.2 53.0,109.6C59.7,103.0 66.3,92.7 73.0,85.4C79.7,78.1 86.3,64.5 93.0,65.6C99.7,66.7 106.3,83.9 113.0,92.0C119.7,100.1 126.3,108.1 133.0,114.0C139.7,119.9 146.3,128.7 153.0,127.2C159.7,125.7 169.7,108.9 173.0,105.2"/>
+  <text x="188" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="298" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VWAP: follows volume</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="216.0,158.0 382.0,158.0"/>
+  <rect x="220" y="134.0" width="14" height="24.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="240" y="122.8" width="14" height="35.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="260" y="105.19999999999999" width="14" height="52.800000000000004" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="280" y="90.8" width="14" height="67.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="300" y="110.0" width="14" height="48.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="320" y="126.0" width="14" height="32.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="340" y="135.6" width="14" height="22.400000000000002" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="360" y="119.6" width="14" height="38.400000000000006" fill="var(--accent)" fill-opacity="0.6"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M227.0,125.0C230.3,122.4 240.3,116.2 247.0,109.6C253.7,103.0 260.3,92.7 267.0,85.4C273.7,78.1 280.3,64.5 287.0,65.6C293.7,66.7 300.3,83.9 307.0,92.0C313.7,100.1 320.3,108.1 327.0,114.0C333.7,119.9 340.3,128.7 347.0,127.2C353.7,125.7 363.7,108.9 367.0,105.2"/>
+  <text x="382" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <rect x="66" y="188" width="14" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="86" y="197" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your slices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,193.0 226.0,193.0"/>
+  <text x="232" y="197" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">market volume</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same total order both ways. The aim: move the price less.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Small orders in liquid markets need neither. Illustrative.</text>
+</svg>
+```
+
 ### Should I trade illiquid altcoins for the bigger moves?
 
-Be very careful — the bigger moves are usually more than offset by bigger costs and risk. Illiquid coins have wide spreads (sometimes 1%+), thin order books (heavy slippage on any real size), and manipulation risk (pump-and-dumps, spoofing). A 5% "opportunity" that costs you 1% spread + 1% slippage each way is a 4% opportunity paying you 2% in costs round-trip — and that's if you can even exit when it dumps. Liquid instruments (BTC, ETH, majors) have tight spreads, deep books, and near-zero impact for retail size, so a much larger fraction of any edge actually reaches your account. The general rule: your realistic edge net of costs is often *higher* in liquid markets despite smaller headline moves, because you keep more of what you make. If you do touch illiquids, size tiny and treat exit liquidity as the real risk.
+Be very careful — the bigger moves are usually more than offset by bigger costs and risk. Illiquid coins have wide spreads (sometimes 1%+), thin order books (heavy slippage on any real size), and manipulation risk (pump-and-dumps, spoofing). A 5% "opportunity" that costs you 1% spread + 1% slippage each way keeps only 1 to 2 points of that after round-trip costs — and that's if you can even exit when it dumps. Liquid instruments (BTC, ETH, majors) have tight spreads, deep books, and near-zero impact for retail size, so a much larger fraction of any edge actually reaches your account. The general rule: your realistic edge net of costs is often *higher* in liquid markets despite smaller headline moves, because you keep more of what you make. If you do touch illiquids, size tiny and treat exit liquidity as the real risk.
 
 ### How do funding fees on perpetual futures affect my costs?
 
 If you hold crypto perps overnight, funding is a recurring cost (or income) most beginners forget. Funding is a periodic payment (typically every 8 hours) between longs and shorts to keep the perp price near spot: when the perp trades above spot (bullish crowd), longs pay shorts; when below, shorts pay longs. `funding_pnl = notional * funding_rate` per interval. Rates are usually small (a few bps per 8h) but compound — a persistent 0.03%/8h against you is ~0.09%/day, ~33%/year, which can quietly bleed a leveraged position. For a directional trader holding a long in a euphoric market, funding is a real drag on top of fees. For a *carry* trader it flips into the edge itself — you can collect funding by being short the perp and long spot (delta-neutral), see [[bq-funding-rate-carry]]. Either way: always include funding in the cost model for anything held across a funding timestamp.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="When the perp trades above spot longs pay shorts, when it trades below spot shorts pay longs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Funding: who pays whom</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Perp above spot</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,58.0 106.0,58.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,90.0 106.0,90.0"/>
+  <text x="112" y="62" text-anchor="start" font-size="11.5" fill="var(--accent)">perp</text>
+  <text x="112" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spot</text>
+  <rect x="168" y="58" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Longs</text>
+  <rect x="312" y="58" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shorts</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,74.0 305.0,74.0"/>
+  <path d="M312.0,74.0L305.0,78.0L305.0,70.0Z" fill="var(--accent)"/>
+  <text x="278" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pay</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Perp below spot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,148.0 106.0,148.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,180.0 106.0,180.0"/>
+  <text x="112" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spot</text>
+  <text x="112" y="184" text-anchor="start" font-size="11.5" fill="var(--accent)">perp</text>
+  <rect x="168" y="148" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Longs</text>
+  <rect x="312" y="148" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shorts</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="312.0,164.0 251.0,164.0"/>
+  <path d="M244.0,164.0L251.0,160.0L251.0,168.0Z" fill="var(--accent)"/>
+  <text x="278" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pay</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Paid typically every 8 hours, on the full notional.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The payment pulls the perp price back toward spot.</text>
+</svg>
+```
+
 ### How do costs interact with my stop-loss?
 
 Badly, and predictably — your stop is usually your most expensive fill. A stop-loss almost always executes as a *taker/market* order (you need out now), during *adverse, fast* movement (thin, moving book), which is the exact recipe for maximum slippage. So your realised loss when stopped is typically *worse* than your stop price implies. Two consequences: (1) widen your effective stop_distance in position sizing to include expected slippage, or you'll consistently lose more than your planned 1% ([[bq-risk-management-position-sizing]]); (2) don't cluster stops at obvious levels where everyone else's stops sit — cascades there produce the worst fills. On crypto, stop-market orders during a liquidation cascade can slip enormously. Budget for it: assume your stop costs you the stop distance *plus* a slippage buffer, and size accordingly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Price falls quickly through the stop level and the exit fills lower, so the realised loss is the stop distance plus slippage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your stop fills below your stop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,62.0 56.0,54.0 80.0,66.0 104.0,60.0 128.0,78.0 150.0,74.0 172.0,128.0 186.0,162.0 200.0,184.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,62.0 384.0,62.0"/>
+  <text x="236" y="56" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">entry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,128.0 384.0,128.0"/>
+  <text x="34" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stop price</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,162.0 384.0,162.0"/>
+  <circle cx="186" cy="162" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="112" y="166" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">actual fill</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,71.0 262.0,119.0"/>
+  <path d="M262.0,126.0L258.0,119.0L266.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M262.0,64.0L266.0,71.0L258.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270" y="99" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">planned loss</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="262.0,137.0 262.0,153.0"/>
+  <path d="M262.0,160.0L258.0,153.0L266.0,153.0Z" fill="var(--accent)"/>
+  <path d="M262.0,130.0L266.0,137.0L258.0,137.0Z" fill="var(--accent)"/>
+  <text x="270" y="149" text-anchor="start" font-size="11.5" fill="var(--accent)">slippage</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A stop is a market order in a thin, fast-moving book.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Size the trade on both parts, not the first. Illustrative.</text>
+</svg>
+```
 
 ### What fee tiers and rebates should a small trader care about?
 
@@ -2521,6 +4943,29 @@ Enough to not overpay, but don't expect miracles at small size. Most exchanges h
 ### Can I earn the spread instead of paying it?
 
 Yes — that's essentially what market-making is, and it's the maker's reward. If you consistently post limit orders and get filled, you *earn* the spread (buy at bid, sell at ask) plus any maker rebate, instead of paying it. But capturing the spread reliably is a genuine strategy with its own hard problems: *adverse selection* (you get filled on your buy right before price drops, and your sell right before it rises — you're picked off by faster/informed flow), and *inventory risk* (you accumulate a position you didn't want when the market trends one way). Professional market-makers manage this with speed and sophisticated quoting you can't match from a bedroom. So: you can *save* the spread on non-urgent entries by using limit orders, and you can dabble in spread-earning on very liquid pairs, but full market-making as a retail edge is largely a losing race against faster players. Treat "use maker orders" as cost reduction, not as a standalone income strategy.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="A taker buys at the ask and sells at the bid and pays the spread, a maker buys at the bid and sells at the ask and earns it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who earns the spread</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,70.0 384.0,70.0"/>
+  <text x="14" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ask</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,150.0 384.0,150.0"/>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">bid</text>
+  <text x="124" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Taker pays it</text>
+  <text x="304" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Maker earns it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,34.0 214.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,70.0 159.1,145.1"/>
+  <path d="M164.0,150.0L156.2,147.9L161.9,142.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="264.0,150.0 339.1,74.9"/>
+  <path d="M344.0,70.0L341.9,77.8L336.2,72.1Z" fill="var(--accent)"/>
+  <text x="84" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <text x="164" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="264" y="166" text-anchor="middle" font-size="11.5" fill="var(--accent)">buy</text>
+  <text x="344" y="62" text-anchor="middle" font-size="11.5" fill="var(--accent)">sell</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The maker's catch: fills often come just before price</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">moves against them, and a trend leaves them holding.</text>
+</svg>
+```
 
 ### How do I estimate my strategy's turnover before trading it?
 
@@ -2613,6 +5058,35 @@ On a Linux VPS, use `cron`. Edit the crontab with `crontab -e` and add a line:
 5 0 * * * /usr/bin/python3 /home/trader/bot/daily_run.py >> /home/trader/bot/logs/run.log 2>&1
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="The five cron fields 5 0 star star star mean minute 5, hour 0, any day of month, any month, any day of week" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading a cron line</text>
+  <rect x="16" y="40" width="68" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="50.0" y="63.2" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">5</text>
+  <text x="50" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">minute</text>
+  <rect x="91" y="40" width="68" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="125.0" y="63.2" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">0</text>
+  <text x="125" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hour</text>
+  <rect x="166" y="40" width="68" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="63.2" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">*</text>
+  <text x="200" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">day of</text>
+  <text x="200" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">month</text>
+  <rect x="241" y="40" width="68" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="275.0" y="63.2" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">*</text>
+  <text x="275" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">month</text>
+  <rect x="316" y="40" width="68" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="63.2" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">*</text>
+  <text x="350" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">day of</text>
+  <text x="350" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">week</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="16.0,124.0 159.0,124.0"/>
+  <text x="87" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">00:05</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,124.0 384.0,124.0"/>
+  <text x="275" y="142" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">every day</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cron uses the server's clock, so set the server to UTC.</text>
+  <text x="200" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">*/5 in the first field means every 5 minutes.</text>
+</svg>
+```
+
 That runs `daily_run.py` at 00:05 UTC every day and appends both stdout and stderr to a log file. The five fields are minute, hour, day-of-month, month, day-of-week. Key gotchas: cron uses the server's timezone (set it to UTC and do all your reasoning in UTC to avoid daylight-saving pain), cron has a minimal `PATH` (use absolute paths to python and your script), and cron won't load your shell profile (so `.env` won't auto-load — load it explicitly in the script). For sub-daily cadence, `*/5 * * * *` runs every 5 minutes. Always redirect output to a log; a silent cron job is a debugging nightmare.
 
 ### How do I stop my bot from placing the same order twice?
@@ -2630,6 +5104,35 @@ Write to a rolling file (`logging` module with a `RotatingFileHandler`) so it do
 ### How do I get alerted when something breaks?
 
 Two kinds of alert, and beginners only build the first. (1) **Error alerts**: when the bot hits an exception or a failed order, push a message to yourself. A free Telegram bot is the easiest — create one via BotFather, then POST to the send-message API from your code. Email or a Discord webhook work too. (2) **Silence alerts / heartbeat**: the more important one. If your bot *crashes*, it can't send you an error — so you need something watching for its *absence*. Have the bot ping a dead-man's-switch service (Healthchecks.io has a free tier) on every successful run; if the ping doesn't arrive on schedule, *that service* emails you.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A running bot can report its own errors, but when it crashes only an outside watcher notices the missing ping and emails you" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A dead bot cannot send an alert</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bot running, order fails</text>
+  <rect x="14" y="54" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot</text>
+  <rect x="290" y="54" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,70.0 283.0,70.0"/>
+  <path d="M290.0,70.0L283.0,74.0L283.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">error message</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bot crashed</text>
+  <rect x="14" y="136" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot (dead)</text>
+  <rect x="152" y="136" width="96" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Watcher</text>
+  <rect x="290" y="136" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="110.0,152.0 145.0,152.0"/>
+  <path d="M152.0,152.0L145.0,156.0L145.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,152.0 283.0,152.0"/>
+  <path d="M290.0,152.0L283.0,156.0L283.0,148.0Z" fill="var(--accent)"/>
+  <text x="131" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no ping</text>
+  <text x="269" y="186" text-anchor="middle" font-size="11.5" fill="var(--accent)">email</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bot pings the watcher after every good run.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Silence is the alarm, so it works when the bot cannot.</text>
+</svg>
+```
 
 The failure mode this prevents is the worst one: a bot that died Tuesday and you notice Friday, having missed three days of exits. Wire the heartbeat before you wire anything clever. For paper trading it feels like overkill, but building the reflex now means it's already there when it matters.
 
@@ -2649,11 +5152,59 @@ On the VPS, set them in a `.env` (readable only by your user: `chmod 600 .env`) 
 
 **Reconcile** at the start of every run: fetch your actual balances and open positions from the exchange and treat *that* as ground truth, not your bot's internal memory. Never trust a variable that says "I hold 0.5 BTC" — ask the exchange. Positions drift from a bot's assumptions for many reasons: a partial fill, a manual trade you made on your phone, a liquidation, a fee deducted in the base asset, or a missed order confirmation.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Each run fetches the actual position, computes the target, takes the difference and trades only that" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sync to target, every run</text>
+  <rect x="14" y="40" width="164" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Fetch actual</text>
+  <rect x="222" y="40" width="164" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Compute target</text>
+  <rect x="222" y="134" width="164" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Difference</text>
+  <rect x="14" y="134" width="164" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Trade only that</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,62.0 215.0,62.0"/>
+  <path d="M222.0,62.0L215.0,66.0L215.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,84.0 304.0,127.0"/>
+  <path d="M304.0,134.0L300.0,127.0L308.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,156.0 185.0,156.0"/>
+  <path d="M178.0,156.0L185.0,152.0L185.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="96.0,134.0 96.0,91.0"/>
+  <path d="M96.0,84.0L100.0,91.0L92.0,91.0Z" fill="var(--accent)"/>
+  <text x="104" y="113" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">next run</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Step 1 asks the exchange, not the bot's memory,</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the next run corrects any drift by itself.</text>
+</svg>
+```
+
 A robust loop looks like: fetch actual position -> compute target position from the signal -> compute the *difference* -> trade only the difference. This "sync to target" pattern is self-healing: if the bot was wrong about its state, the next run corrects it automatically, rather than compounding the error. Log both the assumed and actual positions each run so you can spot persistent drift (which usually means a bug or an unaccounted fee). For paper trading, simulate this by keeping a positions table and reconciling against your simulated fills the same way — the discipline transfers directly.
 
 ### What happens when my internet or the exchange goes down mid-trade?
 
 Assume it *will* happen and design so an outage is survivable, not catastrophic. Three principles. (1) **Don't hold state that only your bot knows.** If your exit logic lives only in a running process and that process dies, your position is now unmanaged. Prefer resting orders *on the exchange* — a stop-loss or take-profit order sitting server-side keeps working even if your bot is offline. (2) **On reconnect, reconcile before acting** (see the position-sync question) — never resume assuming nothing changed while you were dark. (3) **Wrap every API call in retry-with-backoff and timeouts**, and make trade actions idempotent so a retry after a dropped connection can't double-fire.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="An exit rule inside the bot dies with the bot, a stop order resting on the exchange keeps working" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where does your exit live?</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Exit logic only in the bot</text>
+  <rect x="14" y="52" width="110" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="69.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot offline</text>
+  <rect x="230" y="52" width="156" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No exit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,72.0 230.0,72.0"/>
+  <text x="177" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">link down</text>
+  <text x="308" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">position unmanaged</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Stop resting on the exchange</text>
+  <rect x="14" y="142" width="110" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="69.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot offline</text>
+  <rect x="230" y="142" width="156" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stop still fires</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,162.0 230.0,162.0"/>
+  <text x="177" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">link down</text>
+  <text x="308" y="198" text-anchor="middle" font-size="11.5" fill="var(--accent)">position protected</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On reconnect, check real positions before acting.</text>
+</svg>
+```
 
 Exchange outages are their own beast: during high volatility, exchanges throttle, lag, or reject orders exactly when you most want to act — and their APIs sometimes report stale data. There's no clean fix; the honest answer is that server-side protective orders plus small size are your real safety net. For a bedroom setup, resting stops on the exchange beat any clever client-side logic.
 
@@ -2666,6 +5217,30 @@ Match the tool to the architecture. For a **cron script**, you need none of them
 ### How do I test infra changes without risking real money?
 
 Use the exchange's **testnet/paper endpoint** and a hard config switch. Most major exchanges (Binance, Bybit, etc.) offer a testnet with fake funds and a separate API base URL — point your bot there with a single `MODE = "paper"` flag that swaps the base URL and keys. Build a **dry-run mode** too: the bot computes and logs every order it *would* place but calls a no-op instead of the real API. Run every infra change through dry-run first, then testnet, then (if you ever go live) tiny real size.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="Infrastructure changes go through a dry run, then the testnet, then tiny real size if you ever go live" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prove the plumbing before the money</text>
+  <rect x="40" y="34" width="140" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Dry run</text>
+  <text x="198" y="49" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">logs every order,</text>
+  <text x="198" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sends nothing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,72.0 110.0,87.0"/>
+  <path d="M110.0,94.0L106.0,87.0L114.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="94" width="140" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Testnet</text>
+  <text x="198" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">real order calls,</text>
+  <text x="198" y="125" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fake funds</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,132.0 110.0,147.0"/>
+  <path d="M110.0,154.0L106.0,147.0L114.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="154" width="140" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="110.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Tiny size</text>
+  <text x="198" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">real money, only if</text>
+  <text x="198" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">you ever go live</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On the way, send a fake error and kill the bot:</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both alerts should reach you.</text>
+</svg>
+```
 
 The infra-specific traps testnet catches: wrong timezone in cron, keys not loading, log rotation misconfigured, alerting not actually firing (test your alert path deliberately — send yourself a fake error), and the dead-man's switch actually notifying you when the bot stops. A good habit: intentionally kill your bot and confirm you get the silence alert. Given the reader is paper-trading throughout, testnet plus dry-run *is* the whole game — and it's the perfect place to prove the plumbing is boring and correct.
 
@@ -2743,6 +5318,37 @@ The fix is mechanical, not motivational. **Automate execution** so there's no cl
 
 Revenge trading is trying to immediately win back a loss with a bigger, unplanned trade — turning one bad outcome into a spiral. It's the single most destructive pattern in retail because it explicitly abandons your sizing rules at the exact moment you're least rational. The loss triggers a threat response; you size up to "get even fast"; that trade is unvetted so it's more likely to lose too; now you're down more and even more desperate. Accounts don't die from one bad trade — they die from the revenge sequence after it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="A loss leads to the urge to get even, a bigger unplanned trade and a bigger loss, unless a daily loss limit stops it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The revenge spiral, and the way out</text>
+  <rect x="20" y="40" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loss</text>
+  <rect x="230" y="40" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Get even fast</text>
+  <rect x="230" y="126" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bigger trade</text>
+  <rect x="20" y="126" width="150" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Likely loses too</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,59.0 223.0,59.0"/>
+  <path d="M230.0,59.0L223.0,63.0L223.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,78.0 305.0,119.0"/>
+  <path d="M305.0,126.0L301.0,119.0L309.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,145.0 177.0,145.0"/>
+  <path d="M170.0,145.0L177.0,141.0L177.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,126.0 95.0,85.0"/>
+  <path d="M95.0,78.0L99.0,85.0L91.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="297" y="106" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">unplanned</text>
+  <text x="103" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">further down</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="95.0,164.0 95.0,189.0"/>
+  <path d="M95.0,196.0L91.0,189.0L99.0,189.0Z" fill="var(--accent)"/>
+  <rect x="20" y="196" width="200" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="215.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Daily loss limit: locked out</text>
+  <text x="232" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Code cuts the loop,</text>
+  <text x="232" y="223" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">willpower does not.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A fixed size in code also blocks the bigger trade.</text>
+</svg>
+```
+
 Stopping it is about removing your ability to act in the hot moment. Hard rules that work: a **daily loss limit** that shuts the bot (and locks you out) once hit; a **fixed position size** that your code enforces so you *can't* size up on tilt; and a mandatory break after any loss beyond a threshold. Automating execution helps enormously because the machine has no ego to avenge. On paper trading, notice the urge when it comes — that flash of "I'll just make it back" is the exact feeling that empties real accounts, and recognizing it is half the battle.
 
 ### How do I size positions so a drawdown doesn't wreck me?
@@ -2772,6 +5378,31 @@ The discipline is to trade *only* what the system signals, no more. If you're bo
 ### Do I owe tax on trades if I never withdraw to my bank?
 
 Almost certainly yes, in most jurisdictions — and this catches people out badly. Tax is generally triggered by the **disposal** of an asset (selling, or in crypto, swapping one coin for another), *not* by withdrawing fiat to your bank. So if you sell BTC for a profit and immediately buy ETH, you've realized a taxable gain even though no money left the exchange. Cashing out to your bank is usually not itself the taxable event — the trade was.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Selling a coin or swapping it for another is usually a taxable disposal, withdrawing cash to a bank usually is not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The swap is the event, not the withdrawal</text>
+  <rect x="14" y="44" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BTC</text>
+  <rect x="302" y="44" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ETH</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,61.0 295.0,61.0"/>
+  <path d="M302.0,61.0L295.0,65.0L295.0,57.0Z" fill="var(--accent)"/>
+  <text x="200" y="53" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">swap: usually taxable</text>
+  <rect x="302" y="104" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cash</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="56.0,78.0 56.0,121.0 295.0,121.0"/>
+  <path d="M302.0,121.0L295.0,125.0L295.0,117.0Z" fill="var(--accent)"/>
+  <text x="180" y="113" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">sale: usually taxable</text>
+  <rect x="14" y="164" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bank</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="344.0,138.0 344.0,181.0 105.0,181.0"/>
+  <path d="M98.0,181.0L105.0,177.0L105.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="220" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">withdrawal: usually not the event</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing has to leave the exchange for tax to arise.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rules vary by country.</text>
+</svg>
+```
 
 This is why active crypto traders can end a year *up* in tax owed while *down* in their wallet: a string of profitable swaps generated taxable gains, then a later crash erased the value, but the earlier gains are still taxable (and the later losses only offset if they're realized and the rules allow it). The lesson: track every disposal as it happens, and set aside a portion of each realized gain for tax rather than assuming "I'll deal with it when I cash out." This is not tax advice — rules vary by country and change; the point is to *know your jurisdiction's rules early*, not discover them in April.
 
@@ -2900,6 +5531,37 @@ Concretely, that pushes a typical bedroom trader toward low-frequency, structura
 
 Five stages, each a small testable piece: **data -> signal -> risk -> execution -> monitoring.** *Data*: fetch prices (via `ccxt` or the exchange API), clean them, handle gaps and bad ticks — everything downstream trusts this, so validate it. *Signal*: compute your indicator and turn it into a target position (e.g. "be long 1 unit if z-score < -2, flat otherwise"). *Risk*: convert the target into an actual size using your fixed-fractional sizing and exposure caps — this is where you *refuse* a trade that's too big, not the signal stage. *Execution*: reconcile current vs. target position and place only the difference, with a client order ID for idempotency. *Monitoring*: log everything, alert on errors and silence, snapshot P&L.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Data feeds signal, signal feeds risk, risk feeds execution, execution feeds monitoring" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Five stages, one job each</text>
+  <rect x="30" y="28" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="46.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data</text>
+  <text x="164" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fetch, clean, validate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,56.0 90.0,63.0"/>
+  <path d="M90.0,70.0L86.0,63.0L94.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="70" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signal</text>
+  <text x="164" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">which direction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,98.0 90.0,105.0"/>
+  <path d="M90.0,112.0L86.0,105.0L94.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="112" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Risk</text>
+  <text x="164" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">how much, or refuse the trade</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,140.0 90.0,147.0"/>
+  <path d="M90.0,154.0L86.0,147.0L94.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="154" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Execution</text>
+  <text x="164" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">trade only the difference</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,182.0 90.0,189.0"/>
+  <path d="M90.0,196.0L86.0,189.0L94.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="196" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Monitoring</text>
+  <text x="164" y="214" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">log, alert, snapshot P&amp;L</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Keep signal and risk apart: mixing them</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is how people over-size by accident.</text>
+</svg>
+```
+
 Build them as separate functions so each can be unit-tested in isolation and dry-run before wiring together. The discipline of separating risk from signal matters: the signal says *what direction*, risk says *how much*, and conflating them is how people accidentally over-size. A clean pipeline is also debuggable — when something looks wrong, you can inspect the output of each stage. Keep the whole thing small enough to hold in your head; complexity here is where unattended bots quietly break.
 
 ### How long should I paper trade before considering anything else?
@@ -2935,6 +5597,30 @@ A staged path where each step gates the next. **(1) Learn the tools**: get `ccxt
 ### How do I avoid fooling myself with a good backtest?
 
 Assume every impressive backtest is lying until proven otherwise, and make it earn your trust. The three big lies: **lookahead bias** (using data that wouldn't have been available at decision time — e.g. today's close to trade today's open), **overfitting** (tuning parameters until the curve is beautiful on history and useless live), and **ignoring costs** (no fees, no slippage, no spread). Defences: split your data into in-sample and out-of-sample and only trust performance on data you never touched during development; keep the strategy simple (fewer parameters = less room to overfit); and bake in realistic, even pessimistic, cost assumptions.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="In-sample data is used to build, out-of-sample data to check, and paper trading runs on data that did not exist yet" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which data can still be trusted</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="286.0,36.0 286.0,118.0"/>
+  <rect x="14" y="58" width="160" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">In-sample</text>
+  <rect x="176" y="58" width="108" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230.0" y="82.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Out-of-sample</text>
+  <rect x="288" y="58" width="98" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Paper</text>
+  <text x="280" y="46" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">history</text>
+  <text x="292" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">future</text>
+  <text x="94" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build here</text>
+  <text x="230" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">check here</text>
+  <text x="337" y="116" text-anchor="middle" font-size="11.5" fill="var(--accent)">cannot be</text>
+  <text x="337" y="131" text-anchor="middle" font-size="11.5" fill="var(--accent)">gamed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,144.0 379.0,144.0"/>
+  <path d="M386.0,144.0L379.0,148.0L379.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A strategy that only works in-sample is overfit.</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tune on the check data and it stops being a check.</text>
+</svg>
+```
 
 The ultimate defence is **forward testing on paper** — a backtest can be gamed, but out-of-sample *future* data cannot, because it didn't exist when you built the strategy. Also sanity-check the magnitude: a backtested Sharpe above ~2, a smooth equity curve with tiny drawdowns, or returns that dwarf what professionals achieve are red flags, not triumphs. Ask "what's the *mechanism*?" — if you can't explain *why* the edge exists and why it should persist, the backtest is probably fitting noise. Healthy skepticism toward your own results is the most valuable analytical habit you can build.
 
@@ -3033,6 +5719,24 @@ You have no investors asking for a monthly number, so you can wait. Use that. Fi
 
 Because a month of returns is mostly noise, whatever the strategy. Suppose a strategy runs at 10% annual volatility. Its monthly swing is about 2.9% (10% divided by the square root of 12). If its true Sharpe is 1, its average monthly gain is about 0.8%. The thing you want to see is less than a third of the size of the noise around it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Two almost overlapping bell curves of monthly returns, one with no edge and one with a Sharpe of 1, with a 3 percent month inside both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A +3% month fits both stories</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="16.0,176.0 384.0,176.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M28.0,173.5C29.8,173.2 35.0,172.6 38.5,172.0C42.0,171.3 45.5,170.6 49.0,169.8C52.5,168.9 56.0,167.9 59.5,166.6C63.0,165.4 66.5,164.0 70.0,162.4C73.5,160.7 77.0,158.9 80.5,156.8C84.0,154.7 87.5,152.3 91.0,149.7C94.5,147.0 98.0,144.1 101.5,141.0C105.0,137.8 108.5,134.4 112.0,130.8C115.5,127.2 119.0,123.3 122.5,119.4C126.0,115.5 129.5,111.3 133.0,107.2C136.5,103.1 140.0,98.9 143.5,94.9C147.0,90.9 150.5,86.8 154.0,83.2C157.5,79.5 161.0,76.0 164.5,72.9C168.0,69.9 171.5,67.1 175.0,64.9C178.5,62.7 182.0,60.9 185.5,59.8C189.0,58.6 192.5,58.0 196.0,58.0C199.5,58.0 203.0,58.6 206.5,59.8C210.0,60.9 213.5,62.7 217.0,64.9C220.5,67.1 224.0,69.9 227.5,72.9C231.0,76.0 234.5,79.5 238.0,83.2C241.5,86.8 245.0,90.9 248.5,94.9C252.0,98.9 255.5,103.1 259.0,107.2C262.5,111.3 266.0,115.5 269.5,119.4C273.0,123.3 276.5,127.2 280.0,130.8C283.5,134.4 287.0,137.8 290.5,141.0C294.0,144.1 297.5,147.0 301.0,149.7C304.5,152.3 308.0,154.7 311.5,156.8C315.0,158.9 318.5,160.7 322.0,162.4C325.5,164.0 329.0,165.4 332.5,166.6C336.0,167.9 339.5,168.9 343.0,169.8C346.5,170.6 350.0,171.3 353.5,172.0C357.0,172.6 360.5,173.0 364.0,173.5C367.5,173.9 372.8,174.3 374.5,174.5"/>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M28.0,174.9C29.8,174.8 35.0,174.5 38.5,174.2C42.0,173.9 45.5,173.5 49.0,173.0C52.5,172.6 56.0,172.0 59.5,171.3C63.0,170.6 66.5,169.8 70.0,168.8C73.5,167.8 77.0,166.7 80.5,165.4C84.0,164.0 87.5,162.5 91.0,160.7C94.5,158.9 98.0,156.9 101.5,154.6C105.0,152.3 108.5,149.8 112.0,147.0C115.5,144.1 119.0,141.1 122.5,137.8C126.0,134.5 129.5,130.9 133.0,127.1C136.5,123.4 140.0,119.4 143.5,115.4C147.0,111.4 150.5,107.2 154.0,103.1C157.5,99.0 161.0,94.8 164.5,90.9C168.0,87.0 171.5,83.0 175.0,79.6C178.5,76.1 182.0,72.7 185.5,69.9C189.0,67.1 192.5,64.7 196.0,62.8C199.5,61.0 203.0,59.6 206.5,58.8C210.0,58.0 213.5,57.8 217.0,58.2C220.5,58.6 224.0,59.6 227.5,61.1C231.0,62.6 234.5,64.8 238.0,67.3C241.5,69.8 245.0,72.8 248.5,76.1C252.0,79.4 255.5,83.2 259.0,87.0C262.5,90.8 266.0,94.9 269.5,99.0C273.0,103.0 276.5,107.3 280.0,111.3C283.5,115.4 287.0,119.5 290.5,123.3C294.0,127.2 297.5,130.9 301.0,134.4C304.5,137.8 308.0,141.1 311.5,144.1C315.0,147.0 318.5,149.8 322.0,152.2C325.5,154.7 329.0,156.9 332.5,158.8C336.0,160.8 339.5,162.5 343.0,164.0C346.5,165.4 350.0,166.7 353.5,167.8C357.0,168.9 360.5,169.8 364.0,170.6C367.5,171.4 372.8,172.2 374.5,172.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="259.0,176.0 259.0,72.0"/>
+  <text x="265" y="68" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">+3% month</text>
+  <text x="196" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0%</text>
+  <text x="259" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+3%</text>
+  <text x="384" y="192" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">monthly return</text>
+  <text x="114" y="80" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">no edge</text>
+  <text x="288" y="112" text-anchor="start" font-size="11.5" fill="var(--accent)">true Sharpe 1</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Average gain about 0.8%, monthly swing about 2.9%.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10% annual volatility; bell curves assumed.</text>
+</svg>
+```
+
 So a +3% month is an ordinary event for a strategy with an edge and an ordinary event for one without. The month has not told you which one you own. What matters is never how good the result feels, but how differently the two explanations would have behaved over the same period. Over a month, they barely differ.
 
 ### How noisy is a Sharpe ratio, in numbers?
@@ -3041,6 +5745,51 @@ For daily returns that are roughly independent and normal, the standard error of
 
 That gives about 2.0 after a quarter, 1.4 after six months, 1.0 after a year, 0.71 after two, 0.5 after four and 0.33 after nine. A fair way to quote a one-year Sharpe of 1.2 is "1.2, plus or minus 2". It could be a superb strategy or a losing one.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The standard error of a Sharpe ratio shrinks from 2.0 after a quarter to 0.33 after nine years" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How far a measured Sharpe can stray</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,116.0 386.0,116.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,52.0 44.0,180.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="36.0,52.0 52.0,52.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="36.0,180.0 52.0,180.0"/>
+  <circle cx="44" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="44" y="44.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±2.0</text>
+  <text x="44" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3 months</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="106.0,70.7 106.0,161.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,70.7 114.0,70.7"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="98.0,161.3 114.0,161.3"/>
+  <circle cx="106" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="106" y="62.74516600406096" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±1.4</text>
+  <text x="106" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">6 months</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="168.0,84.0 168.0,148.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,84.0 176.0,84.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,148.0 176.0,148.0"/>
+  <circle cx="168" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="168" y="76.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±1.0</text>
+  <text x="168" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1 year</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,93.4 230.0,138.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="222.0,93.4 238.0,93.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="222.0,138.6 238.0,138.6"/>
+  <circle cx="230" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="230" y="85.37258300203048" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±0.71</text>
+  <text x="230" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">2 years</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="292.0,100.0 292.0,132.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,100.0 300.0,100.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,132.0 300.0,132.0"/>
+  <circle cx="292" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="292" y="92.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±0.5</text>
+  <text x="292" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">4 years</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="354.0,105.3 354.0,126.7"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="346.0,105.3 362.0,105.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="346.0,126.7 362.0,126.7"/>
+  <circle cx="354" cy="116" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="354" y="97.33333333333333" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">±0.33</text>
+  <text x="354" y="200" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">9 years</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dots: the Sharpe you measured. Bars: one standard error.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The error is about 1 / sqrt(years).</text>
+</svg>
+```
+
 Real returns make this worse, not better. If gains and losses cluster, or returns are positively correlated from day to day, you have less independent information than the day count suggests. Treat the simple formula as the optimistic case.
 
 ### How many months before a Sharpe of 1 can be told apart from zero?
@@ -3048,6 +5797,26 @@ Real returns make this worse, not better. If gains and losses cluster, or return
 About 48. You want the measured Sharpe to be two standard errors above zero, so you need `1 / sqrt(years)` to be 0.5, which is four years, or roughly 1,008 trading days. The rule of thumb is `years = (2 / Sharpe) squared`.
 
 It scales brutally. A Sharpe of 2 needs one year. A Sharpe of 1.5 needs about 21 months. A Sharpe of 0.5 needs 16 years. Small edges are the ones retail can realistically find, and they are the ones that take longest to confirm.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Years needed to separate a Sharpe from zero fall from 16 at a Sharpe of 0.5 to 1 at a Sharpe of 2" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Small edges take longest to confirm</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,50.0 50.0,198.0 384.0,198.0"/>
+  <text x="384" y="214" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">true Sharpe</text>
+  <text x="50" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">years of returns</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M87.0,60.4C90.1,67.4 99.3,91.2 105.5,102.4C111.7,113.7 117.8,120.8 124.0,127.8C130.2,134.8 136.3,139.6 142.5,144.2C148.7,148.9 154.8,152.3 161.0,155.5C167.2,158.8 173.3,161.3 179.5,163.6C185.7,165.9 191.8,167.8 198.0,169.6C204.2,171.3 210.3,172.8 216.5,174.1C222.7,175.5 228.8,176.6 235.0,177.6C241.2,178.7 247.3,179.6 253.5,180.4C259.7,181.3 265.8,182.0 272.0,182.7C278.2,183.4 284.3,184.0 290.5,184.6C296.7,185.1 302.8,185.6 309.0,186.1C315.2,186.6 321.3,187.0 327.5,187.4C333.7,187.8 339.8,188.1 346.0,188.5C352.2,188.8 358.3,189.1 364.5,189.4C370.7,189.7 379.9,190.1 383.0,190.2"/>
+  <circle cx="87.0" cy="60.400000000000006" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="97.0" y="58.400000000000006" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.5: 16 years</text>
+  <circle cx="179.5" cy="163.6" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="189.5" y="151.6" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1: 4 years</text>
+  <circle cx="272.0" cy="182.7111111111111" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="264.0" y="170.7111111111111" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">1.5: 21 months</text>
+  <circle cx="364.5" cy="189.4" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="354.5" y="177.4" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">2: 1 year</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">years = (2 / Sharpe) squared</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Even then, a real edge passes only about half the time.</text>
+</svg>
+```
 
 Four years is also the lenient version. It is the point at which a true Sharpe of 1 passes the test about half the time, since your measurement is as likely to land below 1 as above it. To pass four times out of five you need nearly eight years. This is why nobody sensible relies on forward results alone.
 
@@ -3072,6 +5841,28 @@ Then discount for overlap. Ten altcoin longs opened on the same signal on the sa
 That your code runs. That is worth having, but it says almost nothing about the edge. Over 20 trading days the standard error on an annualised Sharpe is about 3.6. In my simulation, a strategy with no edge showed a Sharpe above 2 in 29% of 20-day windows, and it made money in half of them.
 
 Now the comparison that matters. A strategy with a true Sharpe of 1 made money in 61% of the same windows. So seeing a profitable first month barely moves the odds between "real" and "nothing": 61 against 50.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Over 20 days a strategy with no edge makes money 50 percent of the time and one with a true Sharpe of 1 makes money 61 percent of the time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20 days of paper trading barely move the odds</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Made money over 20 days</text>
+  <text x="14" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no edge</text>
+  <rect x="104" y="52" width="120.0" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="230.0" y="67" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">50%</text>
+  <rect x="104" y="52" width="240" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="97" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">true Sharpe 1</text>
+  <rect x="104" y="82" width="146.4" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="256.4" y="97" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">61%</text>
+  <rect x="104" y="82" width="240" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no edge</text>
+  <rect x="104" y="148" width="69.6" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="179.6" y="163" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">29%</text>
+  <rect x="104" y="148" width="240" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Showed a Sharpe above 2</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A good first month looks much the same either way.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use these weeks to test the code, not the edge.</text>
+</svg>
+```
 
 Use the first weeks for what they can test: orders arriving, positions reconciling, fills close to your cost model, signals matching the backtest bar for bar. Those checks give clear answers in days. Leave the profit figure alone until there is enough of it to read.
 
@@ -3102,11 +5893,51 @@ An ordinary test asks "is this Sharpe above zero?" The deflated Sharpe ratio, fr
 
 Work one through. You tried 50 independent variants and the winner shows a Sharpe of 2.0 over one year. In my simulation, the average best of 50 worthless variants was 2.27. Your winner is below the noise line, so you have found nothing. Now suppose the 2.0 came from three years. The noise line falls to about 1.31, the standard error is 0.58, and you are 1.2 standard errors above it. That is roughly 88% confidence: interesting, not settled.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A Sharpe of 2.0 from 50 trials is below the noise line of 2.27 after one year but above the line of 1.31 after three years" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The bar is the luckiest loser, not zero</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One year of returns</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,82.0 379.2,82.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,76.0 40.0,88.0"/>
+  <text x="40" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.6,68.0 330.6,96.0"/>
+  <text x="330.56" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">noise line 2.27</text>
+  <circle cx="296.0" cy="82" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="296.0" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">yours 2.0</text>
+  <text x="200" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">below the bar: nothing found</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Three years of returns</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,194.0 379.2,194.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,188.0 40.0,200.0"/>
+  <text x="40" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="207.7,180.0 207.7,208.0"/>
+  <text x="207.68" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">noise line 1.31</text>
+  <circle cx="296.0" cy="194" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="296.0" y="214" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">yours 2.0</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">above it: about 88% confidence</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Noise line: the average best of 50 worthless variants.</text>
+</svg>
+```
+
 The full version also adjusts for how much the trials varied, and for skewed and fat-tailed returns. You can go a long way with just the two inputs people leave out: how many trials, and how many years.
 
 ### Why can a strategy with rare big losses look brilliant for a year?
 
 Because the event that pays for the smooth line may not be in your sample. I simulated a strategy that earns 0.04% a day on average with 0.3% daily noise, and loses 20% on a random day about once in 500. Its true edge is zero. In 61% of simulated years the bad day never came, and the typical Sharpe in those years was 2.1.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="An equity curve climbs smoothly for a year, then a single 20 percent loss wipes out the gains" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The loss that is not in your record yet</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,46.0 40.0,200.0 384.0,200.0"/>
+  <text x="384" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="40" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">equity</text>
+  <rect x="41" y="48" width="130.04" height="151" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="106" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">your one-year record</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,165.0 43.1,163.9 46.2,161.4 49.4,161.8 52.5,159.7 55.6,155.8 58.7,153.5 61.8,147.5 65.0,149.3 68.1,148.0 71.2,149.2 74.3,150.7 77.4,150.2 80.6,148.5 83.7,146.1 86.8,143.4 89.9,135.1 93.0,131.2 96.2,135.4 99.3,133.6 102.4,134.6 105.5,135.3 108.6,129.9 111.8,129.5 114.9,135.0 118.0,132.8 121.1,132.7 124.2,135.5 127.4,137.5 130.5,138.5 133.6,137.5 136.7,137.8 139.8,136.5 143.0,129.4 146.1,131.0 149.2,132.6 152.3,132.3 155.4,127.6 158.6,128.9 161.7,123.0 164.8,126.3 167.9,128.7 171.0,127.8 174.2,129.6 177.3,130.5 180.4,127.9 183.5,124.4 186.6,122.9 189.8,122.8 192.9,117.1 196.0,114.6 199.1,114.3 202.2,108.9 205.4,110.9 208.5,109.2 211.6,105.8 214.7,104.7 217.8,105.5 221.0,103.2 224.1,103.9 227.2,104.9 230.3,107.3 233.4,101.6 236.6,102.4 239.7,97.1 242.8,94.6 245.9,94.4 249.0,90.8 252.2,88.6 255.3,86.9 258.4,90.8 261.5,89.3 264.6,84.9 267.8,81.9 270.9,77.0 274.0,70.2 277.1,67.4 280.2,58.7 283.4,63.3 286.5,62.9 289.6,71.4 292.7,67.0 295.8,65.4 299.0,57.7 301.6,57.9 302.1,163.3 305.2,168.6 308.3,163.7 311.4,166.8 314.6,169.7 317.7,169.2 320.8,166.3 323.9,166.9 327.0,165.3 330.2,170.1 333.3,163.8 336.4,163.0 339.5,161.6 342.6,158.8 345.8,157.3 348.9,155.6 352.0,157.5 355.1,156.8 358.2,154.4 361.4,150.1 364.5,149.4 367.6,148.1"/>
+  <text x="310.08" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">one -20% day</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bad day comes about once in 500 days, so most</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one-year records miss it. One simulated path.</text>
+</svg>
+```
 
 No standard error formula warns you, since it is computed from the returns you have. The missing loss is invisible to it. Selling options, averaging down, fading every move and some carry trades share this shape.
 
@@ -3115,6 +5946,28 @@ So ask what the strategy is being paid to put up with, then check whether that t
 ### How long can a drawdown last when nothing is wrong?
 
 Longer than most people will tolerate. I simulated five-year runs at 10% volatility. With a true Sharpe of 1, the longest stretch below the previous peak had a median of 14 months, and one run in twenty had a stretch of about 35 months. The median worst drawdown was only 13%.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Over five years an equity curve with a real edge spends 14 months below its previous peak, with a 13 percent worst fall" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A healthy strategy, under water for over a year</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,52.0 40.0,200.0 384.0,200.0"/>
+  <text x="384" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">five years</text>
+  <text x="40" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">equity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="135.2,144.0 213.6,144.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,180.0 51.2,174.0 62.4,178.0 79.2,164.0 90.4,168.0 107.2,154.0 118.4,158.0 135.2,144.0 146.4,156.0 157.6,152.0 174.4,170.0 182.8,174.7 191.2,166.0 199.6,170.0 208.0,154.0 213.6,144.0 230.4,132.0 241.6,138.0 258.4,118.0 275.2,126.0 297.6,102.0 308.8,108.0 331.2,84.0 342.4,92.0 359.2,72.0 376.0,64.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="142.2,130.0 206.6,130.0"/>
+  <path d="M213.6,130.0L206.6,134.0L206.6,126.0Z" fill="var(--accent)"/>
+  <path d="M135.2,130.0L142.2,126.0L142.2,134.0Z" fill="var(--accent)"/>
+  <text x="152.0" y="106.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent)">longest wait for a new high</text>
+  <text x="152.0" y="121.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">14 months</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.8,151.0 224.8,167.7"/>
+  <path d="M224.8,174.7L220.8,167.7L228.8,167.7Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M224.8,144.0L228.8,151.0L220.8,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="232.79999999999998" y="172.68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">worst fall 13%</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Medians for a true Sharpe of 1 at 10% volatility.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Length makes people quit, not depth. Illustrative path.</text>
+</svg>
+```
 
 That is a strong strategy by retail standards, and the typical experience still includes more than a year without a new high. With a Sharpe of 0.5, the median longest stretch was 22 months.
 
@@ -3311,6 +6164,38 @@ For investments, the FSCS can pay up to £85,000 per person, per firm, if an aut
 
 The answer can surprise you. Interactive Brokers says ordinary UK account assets are held with its US company, where the American scheme, SIPC, covers up to $500,000, including at most $250,000 of cash. For its ISA it points to the FSCS instead. Same broker, two schemes. Any account with a US broker needs the same question asked.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A UK firm's failure may be covered by the FSCS, assets held with a US broker by SIPC, and crypto by nothing you should count on" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who stands behind your account</text>
+  <rect x="10" y="34" width="138" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="57.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">UK authorised firm</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,53.0 165.0,53.0"/>
+  <path d="M172.0,53.0L165.0,57.0L165.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="34" width="60" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FSCS</text>
+  <text x="242" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">up to £85,000</text>
+  <text x="242" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">per person, per firm</text>
+  <rect x="10" y="90" width="138" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">US broker holds it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,109.0 165.0,109.0"/>
+  <path d="M172.0,109.0L165.0,113.0L165.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="90" width="60" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIPC</text>
+  <text x="242" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">up to $500,000, of which</text>
+  <text x="242" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">at most $250,000 cash</text>
+  <rect x="10" y="146" width="138" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Crypto exchange</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="148.0,165.0 165.0,165.0"/>
+  <path d="M172.0,165.0L165.0,169.0L165.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="146" width="60" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">None</text>
+  <text x="242" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cover highly unlikely;</text>
+  <text x="242" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">you may be a creditor</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cover is for a failed firm, never for a bad trade.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ask which scheme applies to your exact account.</text>
+</svg>
+```
+
 Assume crypto has nothing behind it. The FCA says you are highly unlikely to be covered by the FSCS and should not expect compensation for crypto losses. If an exchange holding your coins collapses, you may simply be a creditor. Keep balances small and check the limits on the FSCS site, because they do change.
 
 ### Does the US pattern day trader rule apply to a UK account?
@@ -3364,6 +6249,37 @@ Automated, frequent and organised does describe a serious bedroom operation, tho
 ### What does an ISA change for a systematic trader?
 
 It removes the tax calculation. GOV.UK says you pay no tax on income or capital gains from investments in an ISA, and need not declare them on a return. For a strategy with many small disposals, that means no pools and no 30-day matching. You can pay in up to £20,000 across your ISAs in a tax year, a figure to check each April.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Outside an ISA each sale needs matching and a gain calculation, inside an ISA there is no tax calculation" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the ISA wrapper removes</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outside an ISA</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Inside an ISA</text>
+  <rect x="14" y="50" width="172" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sale</text>
+  <rect x="14" y="88" width="172" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30-day matching, pool</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,76.0 100.0,81.0"/>
+  <path d="M100.0,88.0L96.0,81.0L104.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="172" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Gain or loss</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,114.0 100.0,119.0"/>
+  <path d="M100.0,126.0L96.0,119.0L104.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="164" width="172" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Count toward tax</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,152.0 100.0,157.0"/>
+  <path d="M100.0,164.0L96.0,157.0L104.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="214" y="50" width="172" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sale</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,76.0 300.0,119.0"/>
+  <path d="M300.0,126.0L296.0,119.0L304.0,119.0Z" fill="var(--accent)"/>
+  <rect x="214" y="126" width="172" height="64" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300" y="154" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No tax on the gain</text>
+  <text x="300" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing to declare</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pay in up to £20,000 a tax year across your ISAs.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Losses inside cannot reduce gains outside.</text>
+</svg>
+```
 
 The limits matter as much. A stocks and shares ISA holds things like company shares, funds and bonds. Coins held directly are not on GOV.UK's list, and cETNs now belong in the innovative finance type. You cannot move shares you already own straight into an ISA, except from some employee schemes. Losses inside an ISA are no use against gains outside.
 
@@ -3527,11 +6443,52 @@ Then do one by eye: pick three dates, open a public chart of the same exchange, 
 
 Because that is the convention this exchange documents: the time is the start of the bucket. A daily bar marked 2 December covers the whole of 2 December and is not finished until midnight at the end of it. Its close is first knowable at 00:00 UTC on 3 December.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 202" role="img" aria-label="A daily bar is stamped at its start, and its close is first known a day later" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The bar marked 2 December</text>
+  <text x="90" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time on the bar</text>
+  <text x="290" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">close first known</text>
+  <rect x="96" y="66" width="188" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2 December bar</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,118.0 373.0,118.0"/>
+  <path d="M380.0,118.0L373.0,122.0L373.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,52.0 90.0,111.0"/>
+  <path d="M90.0,118.0L86.0,111.0L94.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,52.0 290.0,111.0"/>
+  <path d="M290.0,118.0L286.0,111.0L294.0,111.0Z" fill="var(--accent)"/>
+  <text x="90" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 Dec, 00:00 UTC</text>
+  <text x="290" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 Dec, 00:00 UTC</text>
+  <text x="200" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Treat the close as known at the stamp and your backtest</text>
+  <text x="200" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gets a full day of foresight.</text>
+</svg>
+```
+
 This is where off-by-one errors are born. If you think the 2 December close was known at the start of 2 December, your backtest gets a full day of foresight. Some data sources stamp the close instead, so check the documentation of whichever source you use and write the answer at the top of your file.
 
 ### What happens if I keep today's unfinished bar?
 
 You get a row that looks normal and is not. Its close is the latest trade, its high and low are still growing, and it will change every time you fetch. When I pulled a few days up to the present, six rows came back and only five were finished.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Five finished bars and a sixth that is still open because now falls inside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Six rows came back, five were finished</text>
+  <rect x="30" y="56" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="86" y="56" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="142" y="56" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="198" y="56" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="254" y="56" width="52" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="310" y="56" width="52" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,46.0 340.0,98.0"/>
+  <text x="340" y="41" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">now</text>
+  <text x="168" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closed: keep</text>
+  <text x="336" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">open: drop</text>
+  <text x="200" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The test in clean()</text>
+  <rect x="85" y="150" width="230" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bar time + bar width &lt;= now</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Its close is only the latest trade. Keep it, and the bot</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">could buy at noon and sell at three from the same bar.</text>
+</svg>
+```
 
 In a backtest the harm is a wrong final row. In the bot it is worse: the rule can say buy at noon and sell at three from the same bar, and you trade on a signal that never existed at the close. The line in `clean` that compares bar time plus bar width with the clock is the fix, and it works for any bar size.
 
@@ -3539,17 +6496,115 @@ In a backtest the harm is a wrong final row. In the bot it is worse: the rule ca
 
 Mostly from your own paging. If each page starts at the last bar you received, that bar arrives twice. If a page fails and you retry it, a whole block can arrive twice. Some exchanges also return newest first, so rows run backwards inside each page until a library sorts them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Page two starts at the last bar of page one, so that bar appears twice when joined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How paging repeats a bar</text>
+  <text x="14" y="54" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Page 1</text>
+  <text x="14" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Page 2</text>
+  <text x="14" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Joined</text>
+  <rect x="72" y="36" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="204" y="74" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="223.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="116" y="36" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="248" y="74" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="267.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="160" y="36" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="292" y="74" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="204" y="36" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="223.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="336" y="74" width="38" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,74.0 180.0,127.0"/>
+  <path d="M180.0,134.0L176.0,127.0L184.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="72" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="112" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="152" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="192" y="138" width="36" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="232" y="138" width="36" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="272" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5</text>
+  <rect x="312" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6</text>
+  <rect x="352" y="138" width="36" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="370.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Page 2 starts at the last bar received: it arrives twice.</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Retrying a failed page can repeat a whole block.</text>
+</svg>
+```
+
 I tested `clean` by damaging a good year on purpose: two rows deleted, two others copied onto the end. The report said two duplicates, one step backwards in time, and named the two missing dates. Do the same with your version. A checker that has never caught anything has not been tested.
 
 ### What do I do when a day is missing?
 
 First find out why. Fetch that day on its own, then check a second exchange. A failed request is fixed by fetching again. A real outage, or a quiet market where nobody traded, is a fact about the world and should stay visible.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Decision path for a missing day: a failed request is fetched again, a real hole gets one of three honest choices" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A day is missing: find out why first</text>
+  <rect x="60" y="32" width="280" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fetch it alone, check a second exchange</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,62.0 94.0,85.0"/>
+  <path d="M94.0,92.0L90.0,85.0L98.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="289.0,62.0 289.0,85.0"/>
+  <path d="M289.0,92.0L285.0,85.0L293.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="92" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A request failed</text>
+  <rect x="190" y="92" width="198" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="289.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The hole is real</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,122.0 94.0,145.0"/>
+  <path d="M94.0,152.0L90.0,145.0L98.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="289.0,122.0 289.0,145.0"/>
+  <path d="M289.0,152.0L285.0,145.0L293.0,145.0Z" fill="var(--accent)"/>
+  <rect x="14" y="152" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fetch it again</text>
+  <rect x="190" y="152" width="198" height="72" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="289" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Copy another exchange, note it</text>
+  <text x="289" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or leave the day out</text>
+  <text x="289" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or start your history after it</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never copy the previous close forward without a word:</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it creates a day with zero movement.</text>
+</svg>
+```
+
 If the hole is real, you have three honest choices: copy the row from another exchange and note it, leave the day out and accept that averages span a slightly longer period, or start your history after it. What you should not do is copy the previous close forward without a word. It creates a day with zero movement on which your simulated bot could happily trade.
 
 ### Does it matter which hour my daily bar closes?
 
 Less than people fear, but it is a real choice. I built daily bars twice from the same hourly data: once ending at midnight UTC, once ending at 21:00 UTC. The two closes differed by 0.45% on average. The 20 and 100 day rule then gave a different answer on 1 day out of 448.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The same hourly data cut into a day ending at midnight UTC and a day ending at 21:00 UTC" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to cut the same hours into a day</text>
+  <rect x="83.3" y="34" width="266.7" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216.64999999999998" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ends at midnight UTC</text>
+  <rect x="50.0" y="74" width="266.7" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="183.35" y="93.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ends at 21:00 UTC</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,122.0 373.0,122.0"/>
+  <path d="M380.0,122.0L373.0,126.0L373.0,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="350.0,64.0 350.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="316.7,104.0 316.7,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,118.0 50.0,126.0"/>
+  <text x="50.0" y="139" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">21:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="83.3,118.0 83.3,126.0"/>
+  <text x="83.3" y="139" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">00:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="316.7,118.0 316.7,126.0"/>
+  <text x="316.7" y="139" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">21:00</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,118.0 350.0,126.0"/>
+  <text x="350.0" y="139" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".85">00:00</text>
+  <text x="388" y="162" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">closes differ by 0.45% on average</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The 20/100 rule then answered differently on 1 day of 448.</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pick one boundary and use it everywhere.</text>
+</svg>
+```
 
 A slow rule shrugs that off; a fast one would not. The point is to pick one boundary and use it everywhere. A backtest on UTC days and a bot that wakes at your local midnight are two different strategies.
 
@@ -3693,11 +6748,81 @@ Read the ugly figures first. The rule fell 59% from a peak along the way, and it
 
 Three tests. First, set the signal to 1 on every row: growth must equal the last close divided by the first. Mine gives 4.42 both ways. Second, set it to 0: growth must be exactly 1. Third, the truncation test: for a spread of past dates, recompute the signal from only the rows up to that date and check that it matches the full run. I checked every 25th row and all agreed.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="The signal at a past date must be the same from the full file and from a file cut at that date" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The truncation test</text>
+  <text x="14" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Full file</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cut file</text>
+  <text x="236" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a past date</text>
+  <rect x="88" y="52" width="134" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier rows</text>
+  <rect x="222" y="52" width="28" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="236.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="250" y="52" width="138" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">later rows</text>
+  <rect x="88" y="122" width="134" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier rows</text>
+  <rect x="222" y="122" width="28" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="236.0" y="141.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="250" y="122" width="138" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="319.0" y="141.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">removed</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,89.0 236.0,115.0"/>
+  <path d="M236.0,122.0L232.0,115.0L240.0,115.0Z" fill="var(--accent)"/>
+  <path d="M236.0,82.0L240.0,89.0L232.0,89.0Z" fill="var(--accent)"/>
+  <text x="248" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">signal must match</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the signal on that date changes, the rule was reading</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">beyond the cut. Repeat for a spread of past dates.</text>
+</svg>
+```
+
 Those three cover the arithmetic, the accounting and the timing. A fourth is optional but satisfying: pick one trade and work out its return by hand from the two closes.
 
 ### Why is the signal shifted by exactly one bar?
 
 Because the signal on a row uses that row's close, and you cannot have earned the move that produced it. `held = sig.shift(1)` says that whatever the rule wanted at the end of yesterday is what you owned today. The return from yesterday's close to today's close is then fairly yours.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Each day's signal becomes the position held on the following day" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">held = sig.shift(1)</text>
+  <text x="14" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">signal</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">held</text>
+  <text x="98" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Mon</text>
+  <rect x="72" y="54" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="72" y="128" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,82.0 152.6,123.6"/>
+  <path d="M158.0,128.0L150.1,126.6L155.1,120.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="162" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tue</text>
+  <rect x="136" y="54" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="162.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="136" y="128" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="166.0,82.0 216.6,123.6"/>
+  <path d="M222.0,128.0L214.1,126.6L219.1,120.5Z" fill="var(--accent)"/>
+  <text x="226" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Wed</text>
+  <rect x="200" y="54" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="226.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="200" y="128" width="52" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="226.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,82.0 280.6,123.6"/>
+  <path d="M286.0,128.0L278.1,126.6L283.1,120.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="290" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Thu</text>
+  <rect x="264" y="54" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="264" y="128" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,82.0 344.6,123.6"/>
+  <path d="M350.0,128.0L342.1,126.6L347.1,120.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="354" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fri</text>
+  <rect x="328" y="54" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="328" y="128" width="52" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tuesday's close says hold, so you own the coin from</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then on. Wednesday's move is the first you earn.</text>
+</svg>
+```
 
 Zero shifts is cheating. Two shifts is not cheating, but it tests a lazier trader who acts a day late, and it will disagree with your bot. Do the shift inside `backtest` and nowhere else, so that `signal` can be reused live, where the shift happens by itself: you decide now and the future has not arrived.
 
@@ -3730,17 +6855,58 @@ tomorrow  {'growth': 1.5007340528592658e+16, 'sharpe': 10.52, 'max_dd': 0.0, 'ro
 
 Nobody believes the third row. Fifteen quadrillion times your money with no drawdown announces itself as a bug. The second row does not. It says 11.5 instead of 7.93, with the same trades and a similar drawdown, and you would accept it without a blink.
 
-The damage also grows with trading speed. With 5 and 20 day averages, the honest version gave 8.75 times and the unshifted one 192, because it gains one free day on each of 93 round trips. So the rule of thumb "too good means a leak" catches the loud bugs only. The quiet ones are caught by the truncation test and by keeping the shift in one place.
+The damage also grows with trading speed. With 5 and 20 day averages, the honest version gave 8.75 times and the unshifted one 192, because it gains one free day at each end of 93 round trips. So the rule of thumb "too good means a leak" catches the loud bugs only. The quiet ones are caught by the truncation test and by keeping the shift in one place.
 
 ### Can I assume a fill at the close I just used?
 
 For this market, near enough. The bar closes at midnight UTC and the next opens in the same instant. Across my file the typical distance between a close and the next open was about a hundredth of a basis point, and the worst was 31 basis points. Rerunning the rule on open-to-open returns gave 7.92 instead of 7.93.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 208" role="img" aria-label="On this pair the next open is the same instant as the close; on shares it can jump overnight" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From one close to the next open</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">This pair</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shares</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M20.0,118.0C24.2,115.5 36.7,104.3 45.0,103.0C53.3,101.7 60.5,111.8 70.0,110.0C79.5,108.2 92.0,93.8 102.0,92.0C112.0,90.2 121.2,100.3 130.0,99.0C138.8,97.7 145.8,85.5 155.0,84.0C164.2,82.5 180.0,89.0 185.0,90.0"/>
+  <circle cx="102" cy="92" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="102" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">close, next open</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M215.0,124.0C219.2,121.3 230.5,109.7 240.0,108.0C249.5,106.3 266.7,113.0 272.0,114.0"/>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M316.0,76.0C320.8,77.3 334.3,84.7 345.0,84.0C355.7,83.3 374.2,74.0 380.0,72.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="272.0,114.0 316.0,76.0"/>
+  <circle cx="272" cy="114" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="316" cy="76" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="280" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">close</text>
+  <text x="310" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next open</text>
+  <text x="102" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the same instant</text>
+  <text x="298" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">can be several percent away</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On shares, trade at the next open and measure from it.</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Paths are illustrative.</text>
+</svg>
+```
 
 For shares this assumption is wrong. The next open can be several percent away after overnight news. There you should trade at the next open and measure returns from that price. Check it on your own data instead of trusting either claim: it is a one-line change.
 
 ### How many trades is this result really based on?
 
 Seventeen, of which seven made money. The best returned 336% and the second best 171%. Without the best one, growth drops from 7.93 to 1.82. Without the best two, it is 0.67, a loss.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Growth is 7.93 with all trades, 1.82 without the best one and 0.67 without the best two" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Growth without the best trades</text>
+  <text x="14" y="56" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">All 17 trades</text>
+  <rect x="130" y="40" width="214.1" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="352.11" y="56" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">7.93x</text>
+  <text x="14" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the best</text>
+  <rect x="130" y="76" width="49.1" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <text x="187.14" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1.82x</text>
+  <text x="14" y="128" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Without best two</text>
+  <rect x="130" y="112" width="18.1" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <text x="165" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.67x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="157.0,32.0 157.0,144.0"/>
+  <text x="157" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1x: your money back</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Seven of the seventeen made money. The best returned</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">336% and the second best 171%.</text>
+</svg>
+```
 
 That is normal for trend rules, which lose small and often and win big and rarely. It also means the headline rests on whether you happened to be holding during two long rises. Always run this check. When a result depends on a couple of trades, say so in your notes beside the number.
 
@@ -3858,6 +7024,42 @@ if __name__ == "__main__":
 
 `break_even` uses halving: if some profit is left at the middle cost, the answer lies above it, otherwise below. Fifty halvings is far more than you need and still takes a fraction of a second. The `floor` argument lets you ask a harder question, such as the cost at which the rule only matches holding the coin.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Five halvings of the cost interval closing in on 11.8 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Finding the break-even by halving</text>
+  <text x="67.8" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">11.8%</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="67.8,46.0 67.8,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,60.0 190.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,55.0 30.0,65.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,55.0 190.0,65.0"/>
+  <circle cx="110.0" cy="60" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">try 25%: none left, go lower</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,84.0 110.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,79.0 30.0,89.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,79.0 110.0,89.0"/>
+  <circle cx="70.0" cy="84" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">try 12.5%: none left, go lower</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,108.0 70.0,108.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,103.0 30.0,113.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,103.0 70.0,113.0"/>
+  <circle cx="50.0" cy="108" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">try 6.25%: profit, go higher</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,132.0 70.0,132.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,127.0 50.0,137.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,127.0 70.0,137.0"/>
+  <circle cx="60.0" cy="132" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">try 9.375%: profit, go higher</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,156.0 70.0,156.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,151.0 60.0,161.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,151.0 70.0,161.0"/>
+  <circle cx="65.0" cy="156" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="204" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and so on, fifty times</text>
+  <text x="30" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0%</text>
+  <text x="190" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50%</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The dot is the cost tried. Profit left: the answer is above it.</text>
+</svg>
+```
+
 ### What should the cost sweep print?
 
 Mine, on the 2018 to 2026 file:
@@ -3881,6 +7083,30 @@ Also confirm that the backtest with zero cost still gives exactly the stage two 
 
 They are assumptions with the working shown. The lower one is a 0.10% fee plus 0.05% slippage on each side. The higher one swaps in a 0.60% fee, which is the default taker rate `ccxt` listed for Coinbase's exchange on the day I ran this. That is entry-level pricing and it is several times what people quote from memory.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Fee and slippage on each side add up to 0.30 percent or 1.30 percent for a round trip" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What makes up a round trip</text>
+  <text x="30" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.10% fee + 0.05% slippage, each side</text>
+  <rect x="30" y="52" width="22.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="52.0" y="52" width="11.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="46.5" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <rect x="66.0" y="52" width="22.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="88.0" y="52" width="11.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="82.5" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="108.0" y="69" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.30%</text>
+  <text x="30" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">0.60% fee + 0.05% slippage, each side</text>
+  <rect x="30" y="126" width="132.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="162.0" y="126" width="11.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="101.5" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buy</text>
+  <rect x="176.0" y="126" width="132.0" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="308.0" y="126" width="11.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="247.5" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sell</text>
+  <text x="328.0" y="143" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1.30%</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted: the fee. Grey: slippage. Both are</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">assumptions, so read your own venue's fee page.</text>
+</svg>
+```
+
 Do not copy either number. Open the current fee page of the venue you would use, find the row for the smallest monthly volume, and take the taker column. Fees change, and they differ by country and by account type.
 
 ### How wide is the spread on this pair, really?
@@ -3899,11 +7125,53 @@ A small paper position would not push this market, so the allowance is for delay
 
 The number of trades. Over the same history the 5/20 rule made 93 round trips and the 20/100 rule 17. At 1.3% per trip, the fast one keeps only 30% of its pre-cost result and the slow one keeps 80%.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 194" role="img" aria-label="At 1.3 percent per trip the slow rule keeps 80 percent of its result and the fast rule 30 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What is left at 1.3% per round trip</text>
+  <text x="20" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">20/100 rule: 17 round trips</text>
+  <rect x="20" y="54" width="288.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="308.0" y="54" width="72.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="164.0" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">keeps 80%</text>
+  <text x="344.0" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">costs</text>
+  <text x="20" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">5/20 rule: 93 round trips</text>
+  <rect x="20" y="116" width="108.0" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="128.0" y="116" width="252.0" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <text x="74.0" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">keeps 30%</text>
+  <text x="254.0" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lost to costs</text>
+  <text x="200" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Full width is each rule's result before costs. Same</text>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">prices: only the number of trades differs.</text>
+</svg>
+```
+
 So the fast rule wins at zero cost and loses badly at a realistic one, on the same prices. Its break-even was 2.3% per round trip and the slow one's 11.8%. Whenever you compare two rules, print the trade count beside the growth. If you see only the growth, you are looking at half of the result.
 
 ### What does a break-even cost actually tell me?
 
 How much error your cost estimate can absorb. If the break-even is 11.8% and you expect to pay between 0.3% and 1.3%, being wrong by a factor of three does not matter. If it is 0.4% and you expect 0.3%, you have no result at all, only a bet on your fee estimate.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" role="img" aria-label="Expected cost of 0.3 to 1.3 percent, 3.4 percent to match holding, and break-even at 11.8 percent on one line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Room for error in the cost estimate</text>
+  <text x="34" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">you expect 0.3% to 1.3%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.4,52.0 56.4,85.0"/>
+  <path d="M56.4,92.0L52.4,85.0L60.4,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="42.4" y="94" width="28" height="16" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="81.4,88.0 357.4,88.0"/>
+  <path d="M364.4,88.0L357.4,92.0L357.4,84.0Z" fill="var(--accent)"/>
+  <path d="M74.4,88.0L81.4,84.0L81.4,92.0Z" fill="var(--accent)"/>
+  <text x="220" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">room to be wrong</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,110.0 373.0,110.0"/>
+  <path d="M380.0,110.0L373.0,114.0L373.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="34.0,105.0 34.0,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.2,105.0 129.2,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="364.4,105.0 364.4,116.0"/>
+  <text x="34" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0%</text>
+  <text x="129.2" y="131" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3.4%: matches holding</text>
+  <text x="392" y="131" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">11.8%: break-even</text>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Break-even at 0.4% with an expected 0.3% would leave</text>
+  <text x="200" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no result at all, only a bet on the fee estimate.</text>
+</svg>
+```
 
 Two limits. It says nothing about whether the profit was luck. And "break-even" here means getting your money back, which is a low bar. The harder version, matching the holder of the coin, came out at 3.4% for the slow rule and 0.7% for the fast one.
 
@@ -4067,6 +7335,23 @@ Then try a trap. Change the last 180 closes in a copy of the file to nonsense an
 
 Because a moving average is backward-looking. The 100 day average on 1 March is the same number whether or not the file continues to December. The truncation test from stage two already proved that for your `signal` function.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="A 100 day average on 1 March reads only the days before it; a full-period average reads the whole file" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each number is allowed to read</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">100 day average on 1 March: safe</text>
+  <rect x="80" y="52" width="80" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100 days</text>
+  <rect x="160" y="52" width="226" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="273.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">later rows: never read</text>
+  <text x="160" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 March</text>
+  <text x="386" y="98" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">December</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Scaling by the full-period average: not safe</text>
+  <rect x="14" y="136" width="372" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads every row, before and after</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Anything like the second kind goes inside the loop.</text>
+</svg>
+```
+
 Computing them once also solves warm-up. Each test window begins with averages that are already full, exactly as a bot running continuously would have them. This would not be safe for anything that uses the whole series at once, such as scaling by the full-period average. If you add a feature like that, it has to be computed inside the loop.
 
 ### What does a healthy drop from train to test look like?
@@ -4080,6 +7365,28 @@ Some drop is guaranteed. You picked the best of fifteen, and part of being best 
 Large, with the winner changing all the time. Mine leans that way: 1.35 down to 0.30, and eight different pairs chosen in thirteen steps. That says the training window was mostly picking whichever pair had suited the last two years by chance.
 
 To see how little a good training figure means, I ran the same code on 100 made-up price series with bitcoin-like daily moves and no trend to find. The average training Sharpe of the winners was still 0.42, and the following windows averaged minus 0.28. Choosing the best of fifteen creates a positive number out of nothing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Average Sharpe falls from 1.35 to 0.30 on bitcoin and from 0.42 to minus 0.28 on made-up series with no trend" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sharpe: training, then the next windows</text>
+  <text x="140" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">training</text>
+  <text x="260" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">test</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="100.0,160.0 300.0,160.0"/>
+  <text x="92" y="164" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,65.5 260.0,139.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,130.6 260.0,179.6"/>
+  <circle cx="140" cy="65.5" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="260" cy="139.0" r="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="140" cy="130.6" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="260" cy="179.6" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="130" y="69.5" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bitcoin 1.35</text>
+  <text x="270" y="143.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">0.30</text>
+  <text x="130" y="134.6" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">no trend 0.42</text>
+  <text x="270" y="183.6" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">-0.28</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted: 100 made-up series with no trend to find.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The best of fifteen still looks good in training.</text>
+</svg>
+```
 
 ### Why did choosing parameters do worse than never choosing?
 
@@ -4102,6 +7409,58 @@ That is a fair summary of what a long-or-cash trend rule offers when it offers a
 ### How big should my list of parameters be?
 
 Small and boring. Four fast lengths and four slow ones, keeping only pairs where fast is shorter, gives fifteen. Spread them widely, because 20 and 21 days are the same idea and only add chances for luck.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Four fast lengths by four slow lengths, leaving out 50 against 50" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The grid: fifteen pairs</text>
+  <text x="230" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow average, days</text>
+  <text x="14" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fast</text>
+  <text x="14" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">average,</text>
+  <text x="14" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">days</text>
+  <text x="134" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">50</text>
+  <text x="200" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100</text>
+  <text x="266" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">150</text>
+  <text x="332" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">200</text>
+  <text x="90" y="80" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="104" y="62" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10/50</text>
+  <rect x="170" y="62" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10/100</text>
+  <rect x="236" y="62" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10/150</text>
+  <rect x="302" y="62" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10/200</text>
+  <text x="90" y="110" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <rect x="104" y="92" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20/50</text>
+  <rect x="170" y="92" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20/100</text>
+  <rect x="236" y="92" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20/150</text>
+  <rect x="302" y="92" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">20/200</text>
+  <text x="90" y="140" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">30</text>
+  <rect x="104" y="122" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30/50</text>
+  <rect x="170" y="122" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30/100</text>
+  <rect x="236" y="122" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30/150</text>
+  <rect x="302" y="122" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30/200</text>
+  <text x="90" y="170" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">50</text>
+  <rect x="104" y="152" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="134.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left out</text>
+  <rect x="170" y="152" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50/100</text>
+  <rect x="236" y="152" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50/150</text>
+  <rect x="302" y="152" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">50/200</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only pairs where fast is shorter than slow. Spread them</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">widely: 20 and 21 days are the same idea.</text>
+</svg>
+```
 
 Every extra pair raises the best training score without raising the truth. If you feel the need for hundreds of combinations, the rule itself is not doing much. Record the size of the grid next to the result; a Sharpe that was the best of fifteen and one that was the best of five hundred are different facts.
 
@@ -4231,6 +7590,52 @@ def step(db, bars, bid, ask, start_cash=10_000.0):
 
 The file knows nothing about clocks or networks. It takes bars and two prices, and writes a row. That split lets you feed it old bars at full speed to test it, which the next stage does.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Flow of the paper bot's step: check the log, read the balance, get the target, fill, write one row" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What step() does with one bar</text>
+  <rect x="14" y="28" width="232" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="46.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bar already in the log?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,42.0 279.0,42.0"/>
+  <path d="M286.0,42.0L279.0,46.0L279.0,38.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="264" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="286" y="28" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="46.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Do nothing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,56.0 130.0,73.0"/>
+  <path d="M130.0,80.0L126.0,73.0L134.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="138" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="80" width="232" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read units and cash from last row</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,108.0 130.0,123.0"/>
+  <path d="M130.0,130.0L126.0,123.0L134.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="130" width="232" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ask signal() for the target, 1 or 0</text>
+  <rect x="14" y="188" width="118" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">BUY</text>
+  <text x="73" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target 1, no coins</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,230.0 73.0,247.0"/>
+  <path d="M73.0,254.0L69.0,247.0L77.0,247.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="141" y="188" width="118" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SELL</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">target 0, coins</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,230.0 200.0,247.0"/>
+  <path d="M200.0,254.0L196.0,247.0L204.0,247.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="268" y="188" width="118" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327" y="205" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HOLD</text>
+  <text x="327" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">anything else</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="327.0,230.0 327.0,247.0"/>
+  <path d="M327.0,254.0L323.0,247.0L331.0,247.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,158.0 73.0,181.0"/>
+  <path d="M73.0,188.0L69.0,181.0L77.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,158.0 200.0,181.0"/>
+  <path d="M200.0,188.0L196.0,181.0L204.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,144.0 327.0,144.0 327.0,181.0"/>
+  <path d="M327.0,188.0L323.0,181.0L331.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="254" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="272.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One row: decision, price, new balance</text>
+  <text x="200" y="299" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It lands together or not at all.</text>
+</svg>
+```
+
 ### What does the loop itself look like?
 
 This is `bot.py`. It handles time, fetching and failure, and passes the result to `step`.
@@ -4273,6 +7678,42 @@ if __name__ == "__main__":
 
 Run `python bot.py demo` first. It uses one-minute bars and stops after four turns, so you can watch the whole cycle in about five minutes. Without the word `demo` it runs on daily bars until you stop it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The bot wakes, fetches bars, retries if the newest is missing, decides, logs and sleeps" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One turn of the bot's loop</text>
+  <rect x="24" y="34" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wake after close</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,49.0 219.0,49.0"/>
+  <path d="M226.0,49.0L219.0,53.0L219.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="34" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fetch closed bars</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,64.0 330.0,101.0"/>
+  <path d="M330.0,108.0L326.0,101.0L334.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="108" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Newest bar there?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,123.0 181.0,123.0"/>
+  <path d="M174.0,123.0L181.0,119.0L181.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="24" y="108" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Wait 10 seconds</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.0,108.0 99.0,86.0 270.0,86.0 270.0,71.0"/>
+  <path d="M270.0,64.0L274.0,71.0L266.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,138.0 306.0,173.0"/>
+  <path d="M306.0,180.0L302.0,173.0L310.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="314" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="226" y="180" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Decide and log</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,195.0 181.0,195.0"/>
+  <path d="M174.0,195.0L181.0,191.0L181.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="24" y="180" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sleep to next close</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,195.0 10.0,195.0 10.0,49.0 17.0,49.0"/>
+  <path d="M24.0,49.0L17.0,53.0L17.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Timeouts, outages and rate limits also wait and retry.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Any other error stops the bot.</text>
+</svg>
+```
+
 ### What should the demo print?
 
 Mine printed this, and then I started it again straight away:
@@ -4298,6 +7739,33 @@ Then switch to daily bars and look at it after two midnights UTC. Two new rows, 
 
 It buys at the ask and sells at the bid, the way someone in a hurry does, instead of using the last price or the midpoint. It then makes the price 5 basis points worse to stand in for delay, and takes a 0.10% fee. Those match the 0.3% round trip in the backtest.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Buys fill just above the ask and sells just below the bid, never at the midpoint" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the pretend trade is filled</text>
+  <text x="84" y="50" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">buy fill</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,46.0 206.0,46.0"/>
+  <text x="214" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ask + 0.05%, then the fee</text>
+  <text x="84" y="88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ask</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,84.0 206.0,84.0"/>
+  <text x="214" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best price to buy at</text>
+  <text x="84" y="114" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">midpoint</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="92.0,110.0 206.0,110.0"/>
+  <text x="214" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">not used</text>
+  <text x="84" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">bid</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,136.0 206.0,136.0"/>
+  <text x="214" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">best price to sell at</text>
+  <text x="84" y="178" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">sell fill</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,174.0 206.0,174.0"/>
+  <text x="214" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bid - 0.05%, then the fee</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="149.0,84.0 149.0,55.0"/>
+  <path d="M149.0,48.0L153.0,55.0L145.0,55.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="149.0,136.0 149.0,165.0"/>
+  <path d="M149.0,172.0L145.0,165.0L153.0,165.0Z" fill="var(--accent)"/>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.05% for delay and a 0.10% fee on each side make the</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">backtest's 0.3% round trip. Not to scale.</text>
+</svg>
+```
+
 Two things it does not model: the depth of the book and other people's reactions. For a few hundred pretend dollars in a major pair neither matters. If you point this at a small coin, check how much is on offer at the best price before you believe the fill.
 
 ### Why log every bar and not only the trades?
@@ -4318,11 +7786,66 @@ They get no row, and that is deliberate. The bot does not pretend it was awake. 
 
 This works because it trades towards a target instead of reacting to crossings. A version that says "buy when the averages cross" would miss a crossing that happened during an outage and then sit in the wrong position for weeks. The late trade happens at a worse or better price than the backtest assumed, and the missing rows explain why. You will meet exactly that in stage six.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The rule turns to cash while the bot is down; a target bot corrects on waking, a crossing bot stays wrong" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A crossing during an outage</text>
+  <rect x="200" y="50" width="70" height="140" fill="currentColor" fill-opacity="0.3"/>
+  <text x="235" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bot down</text>
+  <text x="14" y="73" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">The rule</text>
+  <text x="14" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">wants</text>
+  <text x="14" y="117" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Trades to</text>
+  <text x="14" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a target</text>
+  <text x="14" y="161" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Trades on</text>
+  <text x="14" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">crossings</text>
+  <rect x="84" y="60" width="146" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hold</text>
+  <rect x="230" y="60" width="156" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cash</text>
+  <rect x="84" y="104" width="186" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="177.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hold</text>
+  <rect x="270" y="104" width="116" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cash</text>
+  <rect x="84" y="148" width="302" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">still holding</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The target bot trades late but ends in the right place.</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bars it slept through get no row.</text>
+</svg>
+```
+
 ### Why did my bot keep saying the newest bar was not published?
 
 In my case it was a cache. My first version asked for candles with a start date but no time, so every request had an identical address. The exchange's response headers said the answer could be reused for 300 seconds, and I was handed the same stale page for minutes while the bot retried politely.
 
 Putting the current hour and minute into the start time made each wake-up a new request and cured it. The useful part is that the bot noticed. Without the check that the newest bar is the expected one, it would have decided on old data and logged it as if all were well.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Identical requests were answered with a stale page; adding hour and minute makes each request new" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why the retries kept getting old prices</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Start date only: an identical address each time</text>
+  <rect x="14" y="52" width="70" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot</text>
+  <rect x="170" y="52" width="80" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cache</text>
+  <rect x="306" y="52" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="346.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,61.0 163.0,61.0"/>
+  <path d="M170.0,61.0L163.0,65.0L163.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,77.0 91.0,77.0"/>
+  <path d="M84.0,77.0L91.0,73.0L91.0,81.0Z" fill="var(--accent)"/>
+  <text x="14" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stale page, reusable for 300 seconds</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Hour and minute added: a new request</text>
+  <rect x="14" y="148" width="70" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bot</text>
+  <rect x="306" y="148" width="80" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exchange</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,157.0 299.0,157.0"/>
+  <path d="M306.0,157.0L299.0,161.0L299.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,173.0 91.0,173.0"/>
+  <path d="M84.0,173.0L91.0,169.0L91.0,177.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fresh bars</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The check on the newest bar is what caught it.</text>
+</svg>
+```
 
 ### Which errors should it survive and which should stop it?
 
@@ -4397,6 +7920,31 @@ Trading firms have people whose job is to reconcile what happened with what shou
 A reconciliation: one script that compares the paper log with the backtest for the same days. It comes before any judgement of the strategy, because you cannot judge a rule using a bot that did not follow it.
 
 The balance mixes three things together: what the market did, what the rule did, and what your program did. The review separates them. If the bot and the backtest agree, the program is fine and the rest is market and rule. If they disagree, the balance means nothing yet.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 194" role="img" aria-label="The balance combines the market, the rule and the program; the review separates them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What one balance mixes together</text>
+  <rect x="20" y="30" width="360" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The balance</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,88.0 76.0,67.0"/>
+  <path d="M76.0,60.0L80.0,67.0L72.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="88" width="112" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Market</text>
+  <text x="76" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it did</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,88.0 200.0,67.0"/>
+  <path d="M200.0,60.0L204.0,67.0L196.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="88" width="112" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rule</text>
+  <text x="200" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it did</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="324.0,88.0 324.0,67.0"/>
+  <path d="M324.0,60.0L328.0,67.0L320.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="268" y="88" width="112" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Program</text>
+  <text x="324" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what it did</text>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bot and backtest agree: the program is fine.</text>
+  <text x="200" y="177" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">They disagree: the balance means nothing yet.</text>
+</svg>
+```
 
 ### What does the review code look like?
 
@@ -4489,11 +8037,68 @@ Do not call it noise. Same rule, same closes, same answer. When it differs, comp
 
 If the closes agree, look at the amount of history. The bot loads about 200 bars, and a gap in them shifts the averages. If that is fine too, the averages may have been within a hair of each other, so that a tiny price correction flipped the answer. That is the only innocent case, and you should be able to show the two numbers.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Three checks in order: the closes, the history, then how close the two averages were" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tracing a decision that differs</text>
+  <rect x="14" y="30" width="188" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same close in both?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="202.0,50.0 243.0,50.0"/>
+  <path d="M250.0,50.0L243.0,54.0L243.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="224" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="250" y="30" width="138" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319" y="47" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read before it was</text>
+  <text x="319" y="63" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">final, or corrected</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,70.0 108.0,89.0"/>
+  <path d="M108.0,96.0L104.0,89.0L112.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="116" y="87" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="96" width="188" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">History complete?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="202.0,116.0 243.0,116.0"/>
+  <path d="M250.0,116.0L243.0,120.0L243.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="224" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="250" y="96" width="138" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319" y="113" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A gap in the bars</text>
+  <text x="319" y="129" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shifts the averages</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,136.0 108.0,155.0"/>
+  <path d="M108.0,162.0L104.0,155.0L112.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="116" y="153" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="162" width="188" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Averages a hair apart?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="202.0,182.0 243.0,182.0"/>
+  <path d="M250.0,182.0L243.0,186.0L243.0,178.0Z" fill="var(--accent)"/>
+  <text x="224" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="250" y="162" width="138" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The innocent case:</text>
+  <text x="319" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">show the numbers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,202.0 108.0,221.0"/>
+  <path d="M108.0,228.0L104.0,221.0L112.0,221.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="116" y="219" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="228" width="188" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="248.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Not noise: find the bug</text>
+</svg>
+```
+
 ### How large a gap between paper and backtest is acceptable?
 
 For this rule, a few tenths of a percent a month when no bars were missed. The clean replay was out by 0.01 points. The assumptions are nearly the same on both sides, so there is little room for honest difference beyond a few basis points per fill.
 
 A gap that is steady and small on every trade means the cost guess is off, and you now have the data to correct it. A gap that arrives all in one day is an event: find the day. A gap in your favour deserves the same effort. Luck in the fills is still a sign that the model is wrong.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 204" role="img" aria-label="A gap that grows a little with each trade, and a gap that appears all in one day" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two shapes of tracking gap</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A little on every trade</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All in one day</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,64.0 185.0,64.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="215.0,64.0 380.0,64.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,64.0 50.0,64.0 50.0,74.0 85.0,74.0 85.0,84.0 120.0,84.0 120.0,94.0 155.0,94.0 155.0,104.0 185.0,104.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="215.0,64.0 300.0,64.0 300.0,114.0 380.0,114.0"/>
+  <text x="102" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the cost guess is off</text>
+  <text x="298" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an event: find the day</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: zero gap. Solid: paper minus backtest, illustrative.</text>
+  <text x="200" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A gap in your favour deserves the same effort.</text>
+</svg>
+```
 
 ### What goes into a short weekly review?
 
@@ -4617,6 +8222,65 @@ if __name__ == "__main__":
 
 The order of the checks is the argument of the whole topic. The machine first, then the emergency stop, then the model, then patience, then the result. Notice how far down the profit comes.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Five checks in order: machine, drawdown, gap, date, result; passing all of them means keep" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The checks, in this order</text>
+  <rect x="14" y="28" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="46.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Machine at fault?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,42.0 263.0,42.0"/>
+  <path d="M270.0,42.0L263.0,46.0L263.0,38.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="270" y="28" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="46.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CHANGE</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,56.0 114.0,65.0"/>
+  <path d="M114.0,72.0L110.0,65.0L118.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="72" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Drawdown limit hit?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,86.0 263.0,86.0"/>
+  <path d="M270.0,86.0L263.0,90.0L263.0,82.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="270" y="72" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KILL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,100.0 114.0,109.0"/>
+  <path d="M114.0,116.0L110.0,109.0L118.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="116" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Paper far from backtest?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,130.0 263.0,130.0"/>
+  <path d="M270.0,130.0L263.0,134.0L263.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="270" y="116" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CHANGE</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,144.0 114.0,153.0"/>
+  <path d="M114.0,160.0L110.0,153.0L118.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="160" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before the date?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,174.0 263.0,174.0"/>
+  <path d="M270.0,174.0L263.0,178.0L263.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="270" y="160" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WAIT</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,188.0 114.0,197.0"/>
+  <path d="M114.0,204.0L110.0,197.0L118.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="204" width="200" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Result limit hit?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,218.0 263.0,218.0"/>
+  <path d="M270.0,218.0L263.0,222.0L263.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="240" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="270" y="204" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KILL</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,232.0 114.0,241.0"/>
+  <path d="M114.0,248.0L110.0,241.0L118.0,241.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="244" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="248" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="266.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KEEP: same rules</text>
+  <text x="200" y="295" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CHANGE restarts the clock. The result is judged last.</text>
+</svg>
+```
+
 ### What should the verdict print?
 
 I gave it four invented situations, and it printed:
@@ -4648,6 +8312,28 @@ A limit placed there says: this is worse than almost anything the rule did in ni
 Not by moving the limit. A 55% fall is what this rule's history contains when it puts the entire account into one coin. A tighter limit does not make that calmer; it just stops the test at a random time. In my history, minus 10% on the half-year would have tripped 30% of the time.
 
 If you would never sit through it, change the size instead. Put a quarter of the pretend account in the coin and leave the rest in cash, and the figures shrink with it: in my run the one-in-twenty bad half-year went from a 39% loss to about 10%, and the matching drawdown from 53% to 15%. Decide that before the start, run the backtest the same way, and derive the limits again.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Putting a quarter of the account in the coin cuts a bad half-year loss from 39 to about 10 percent and the drawdown from 53 to 15 percent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Change the size, not the limit</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Loss in a one-in-twenty bad half-year</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Whole account</text>
+  <rect x="108" y="53" width="171.60000000000002" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="287.6" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">39%</text>
+  <text x="14" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A quarter</text>
+  <rect x="108" y="79" width="44.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="160.0" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">about 10%</text>
+  <text x="14" y="122" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Matching drawdown</text>
+  <text x="14" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Whole account</text>
+  <rect x="108" y="131" width="233.20000000000002" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="349.20000000000005" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">53%</text>
+  <text x="14" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A quarter</text>
+  <rect x="108" y="157" width="66.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="182.0" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">15%</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Share of the pretend account in the coin, the rest in cash.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Decide before the start, then derive the limits again.</text>
+</svg>
+```
 
 ### What result means keep?
 
@@ -4690,6 +8376,29 @@ Then expect the pull in both directions. After a good month you will want to dec
 It is long enough to reject, and not to confirm. Six months of this rule holds about one round trip, sometimes none. If the paper result follows the backtest, you have learned that your process is sound. You have not learned that the rule has an edge.
 
 The arithmetic is sobering. The uncertainty in a yearly Sharpe is about 1 divided by the square root of the number of years. For a true Sharpe of 0.74 to stand two of those units above zero takes about 7.3 years. Nobody waits that long, so treat every keep as provisional and never talk about it as proof.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Two units of uncertainty shrink with the square root of years and fall to 0.74 after about 7.3 years" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How long until 0.74 stands clear of zero</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="50.0,48.0 50.0,196.0 380.0,196.0"/>
+  <text x="50" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Sharpe</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M82.0,60.0C83.3,62.4 87.3,70.2 90.0,74.4C92.7,78.6 95.3,81.9 98.0,85.0C100.7,88.1 103.3,90.7 106.0,93.2C108.7,95.7 111.3,97.8 114.0,99.8C116.7,101.8 119.3,103.6 122.0,105.3C124.7,107.0 127.3,108.5 130.0,110.0C132.7,111.5 135.3,112.8 138.0,114.0C140.7,115.2 143.3,116.4 146.0,117.5C148.7,118.6 151.3,119.6 154.0,120.6C156.7,121.6 159.3,122.4 162.0,123.3C164.7,124.2 167.3,125.0 170.0,125.8C172.7,126.6 175.3,127.3 178.0,128.0C180.7,128.7 183.3,129.3 186.0,130.0C188.7,130.7 191.3,131.3 194.0,131.9C196.7,132.5 199.3,133.1 202.0,133.6C204.7,134.1 207.3,134.7 210.0,135.2C212.7,135.7 215.3,136.1 218.0,136.6C220.7,137.1 223.3,137.6 226.0,138.0C228.7,138.4 231.3,138.9 234.0,139.3C236.7,139.7 239.3,140.1 242.0,140.5C244.7,140.9 247.3,141.2 250.0,141.6C252.7,142.0 255.3,142.3 258.0,142.7C260.7,143.0 263.3,143.4 266.0,143.7C268.7,144.0 271.3,144.3 274.0,144.6C276.7,144.9 279.3,145.2 282.0,145.5C284.7,145.8 287.3,146.0 290.0,146.3C292.7,146.6 295.3,146.8 298.0,147.1C300.7,147.4 303.3,147.6 306.0,147.9C308.7,148.2 311.3,148.4 314.0,148.7C316.7,148.9 319.3,149.2 322.0,149.4C324.7,149.6 327.3,149.8 330.0,150.0C332.7,150.2 335.3,150.5 338.0,150.7C340.7,150.9 343.3,151.1 346.0,151.3C348.7,151.5 351.3,151.7 354.0,151.9C356.7,152.1 359.3,152.2 362.0,152.4C364.7,152.6 368.7,152.9 370.0,153.0"/>
+  <text x="128" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">two units: 2 / root of years</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="50.0,145.7 380.0,145.7"/>
+  <text x="44" y="149.7" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">0.74</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="283.7,145.7 283.7,196.0"/>
+  <circle cx="283.7" cy="145.7" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="283.7" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">7.3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,196.0 82.0,201.0"/>
+  <text x="82" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,196.0 210.0,201.0"/>
+  <text x="210" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,196.0 370.0,201.0"/>
+  <text x="370" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">years of record</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Six months can reject a rule. It cannot confirm one.</text>
+</svg>
+```
 
 ### What do I write down when it is over, and what next?
 
